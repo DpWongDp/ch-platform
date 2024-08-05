@@ -1,0 +1,21 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.sn.platform</groupId>
+        <artifactId>sn</artifactId>
+        <version>${revision}</version>
+    </parent>
+        <modules>
+        <module>sn-module-energy-api</module>
+        <module>sn-module-energy-biz</module>
+    </modules>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>sn-module-energy</artifactId>
+    <packaging>pom</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>
+        energy 模块，主要提供能力：
+        1. 能源管理
+    </description>
+</project>

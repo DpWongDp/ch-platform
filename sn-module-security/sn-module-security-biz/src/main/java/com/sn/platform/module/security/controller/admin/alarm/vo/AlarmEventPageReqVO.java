@@ -1,0 +1,124 @@
+package com.sn.platform.module.security.controller.admin.alarm.vo;
+
+import com.sn.platform.framework.common.pojo.PageParam;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDateTime;
+
+import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
+
+@Schema(description = "安全管理 - 安全管理告警分页 Request VO")
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+public class AlarmEventPageReqVO extends PageParam {
+
+    @Schema(description = "告警事件")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] alarmTime;
+
+    @Schema(description = "告警等级")
+    private String alarmLevel;
+
+    @Schema(description = "告警类型（1门禁异常故障告警、2黑名单人员告警、3陌生人告警、4未穿戴安全帽告警、5未穿戴劳保服告警、6人员匹配告警、7玩手机告警、8打电话告警、9在离岗告警、10倒地告警、11人数异常告警、12车辆违停告警、13车辆超速告警、14声光报警、15高温告警、16明火告警、17烟雾告警）", example = "2")
+    private String alarmType;
+
+    @Schema(description = "事件编码")
+    private String eventCode;
+
+    @Schema(description = "设备id", example = "21361")
+    private String deviceId;
+
+    @Schema(description = "设备code")
+    private String deviceCode;
+
+    @Schema(description = "处理状态 0待处理 1已经派单 2已处理", example = "2")
+    private String status;
+
+    @Schema(description = "是否生成工单 true转换成1，false转换成0")
+    private Byte isOrder;
+
+    @Schema(description = "是否误报 1正常 2误报")
+    private Integer isFalse;
+
+    @Schema(description = "处理人", example = "8388")
+    private String handlerId;
+
+    @Schema(description = "处理时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] handleTime;
+
+    @Schema(description = "处理结果")
+    private String handleResult;
+
+    @Schema(description = "告警地点")
+    private String alarmAddress;
+
+    @Schema(description = "创建人")
+    private String createBy;
+
+    @Schema(description = "创建时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] createTime;
+
+    @Schema(description = "告警描述")
+    private String alarmDesc;
+
+    @Schema(description = "备注")
+    private String remarks;
+
+    @Schema(description = "告警图片URL", example = "https://www.iocoder.cn")
+    private String photoUrl;
+
+    @Schema(description = "处理照片文件名   ----暂时废弃")
+    private String handlePhoto;
+
+    @Schema(description = "流程id", example = "30634")
+    private String flowId;
+
+    @Schema(description = "工单编号")
+    private String orderCode;
+
+    @Schema(description = "工单类型", example = "2")
+    private Integer orderType;
+
+    @Schema(description = "工单名称", example = "芋艿")
+    private String orderName;
+
+    @Schema(description = "处理图片URL", example = "https://www.iocoder.cn")
+    private String handleUrl;
+
+    @Schema(description = "设备位置")
+    private String devicePlace;
+
+    @Schema(description = "设备位置Id")
+    private String devicePlaceId;
+
+    @Schema(description = "录像回放地址")
+    private String videoBackUrl;
+
+    @Schema(description = "第三方标识")
+    private String deviceNameEn;
+
+    @Schema(description = "设备名称")
+    private String deviceName;
+
+    @Schema(description = "处理方式（0人工处理 1仅做记录）")
+    private Integer dealType;
+
+    @Schema(description = "id")
+    private Long id;
+
+    @Schema(description = "'设备规则引擎告警类型'")
+    private String deAlarmType;
+
+    @Schema(description = "'一体化平台确认'")
+    private Boolean platConfirm;
+
+    @Schema(description = "'低碳平台确认'")
+    private Boolean dtConfirm;
+}

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.risk.dal.mysql.reportrisk.ReportRiskMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+
+    <select id="getRiskInfoPage" resultType="com.sn.platform.module.risk.controller.admin.riskinfo.vo.RiskInfoRespVO">
+        SELECT rri.*,rrr.id reportRiskId,rrr.description taskRiskDescription,rrr.updated reportUpdated
+        FROM risk_report rr
+        LEFT JOIN risk_report_risk rrr ON rr.id = rrr.report_id
+        LEFT JOIN risk_risk_info rri ON rrr.risk_id = rri.id AND rrr.risk_version = rri.version
+        <where>
+            <if test="vo.reportId != null and vo.reportId != ''">
+                AND rr.id = #{vo.reportId}
+            </if>
+            <if test="vo.type != null">
+                AND rrr.risk_type = #{vo.type}
+            </if>
+            <if test="vo.rangeId != null and vo.rangeId != ''">
+                AND rri.range_id = #{vo.rangeId}
+            </if>
+            <if test="vo.rangeVersion != null">
+                AND rri.range_version = #{vo.rangeVersion}
+            </if>
+            <if test="vo.rangeType != null">
+                AND rri.range_type = #{vo.rangeType}
+            </if>
+            <if test="vo.rangeName != null and vo.rangeName != ''">
+                AND rri.range_name LIKE CONCAT('%', #{vo.rangeName}, '%')
+            </if>
+            <if test="vo.objectName != null and vo.objectName != ''">
+                AND rri.object_name LIKE CONCAT('%', #{vo.objectName}, '%')
+            </if>
+            <if test="vo.factorType != null and vo.factorType != ''">
+                AND FIND_IN_SET(#{vo.factorType}, rri.factor_type) > 0
+            </if>
+            <if test="vo.riskLevel != null">
+                AND rri.risk_level = #{vo.riskLevel}
+            </if>
+            <if test="vo.noRisk != null">
+                AND rri.no_risk = #{vo.noRisk}
+            </if>
+            <if test="vo.detailHarm != null and vo.detailHarm != ''">
+                AND FIND_IN_SET(#{vo.detailHarm}, rri.detail_harm) > 0
+            </if>
+            <if test="vo.deptId != null and vo.deptId != ''">
+                AND rri.dept_id = #{vo.deptId}
+            </if>
+            <if test="vo.reportUpdated != null">
+                AND rrr.updated = #{vo.reportUpdated}
+            </if>
+        </where>
+        <choose>
+            <when test="vo.isSort != null and vo.isSort">
+                ORDER BY rri.range_type ASC,rri.range_name ASC,rri.object_name ASC
+            </when>
+            <otherwise>
+                ORDER BY rrr.index_sort ASC
+            </otherwise>
+        </choose>
+    </select>
+</mapper>

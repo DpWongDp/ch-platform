@@ -1,0 +1,80 @@
+package com.sn.platform.module.maintenance.dal.mysql.patrolorder;
+
+import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolAnalysisOrderRespVO;
+import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolOrderExportReqVO;
+import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolOrderPageReqVO;
+import com.sn.platform.module.maintenance.controller.admin.patrolorderdevice.vo.PatrolOrderDevicePageReqVO;
+import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
+import com.sn.platform.module.maintenance.dal.dataobject.patrolorderdevice.PatrolOrderDeviceDO;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 巡检工单记录管理 Mapper
+ *
+ * @author 广西文船
+ */
+@Mapper
+public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
+
+    default PageResult<PatrolOrderDO> selectPage(PatrolOrderPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<PatrolOrderDO>()
+                .eqIfPresent(PatrolOrderDO::getPlanId, reqVO.getPlanId())
+                .eqIfPresent(PatrolOrderDO::getOrderCode, reqVO.getOrderCode())
+                .likeIfPresent(PatrolOrderDO::getName, reqVO.getName())
+                .betweenIfPresent(PatrolOrderDO::getCompleteStartTime, reqVO.getCompleteStartTime())
+                .eqIfPresent(PatrolOrderDO::getMaintenanceCycle, reqVO.getMaintenanceCycle())
+                .eqIfPresent(PatrolOrderDO::getUserId, reqVO.getUserId())
+                .eqIfPresent(PatrolOrderDO::getStatus, reqVO.getStatus())
+                .inIfPresent(PatrolOrderDO::getStatus, reqVO.getStatusList())
+                .ltIfPresent(PatrolOrderDO::getStatus,reqVO.getOrderStatus())
+                .betweenIfPresent(PatrolOrderDO::getCompleteStartTime, reqVO.getCreateTime())
+                .orderByDesc(PatrolOrderDO::getId));
+    }
+
+    default List<PatrolOrderDO> selectList(PatrolOrderExportReqVO reqVO) {
+        return selectList(new LambdaQueryWrapperX<PatrolOrderDO>()
+                .eqIfPresent(PatrolOrderDO::getPlanId, reqVO.getPlanId())
+                .eqIfPresent(PatrolOrderDO::getOrderCode, reqVO.getOrderCode())
+                .likeIfPresent(PatrolOrderDO::getName, reqVO.getName())
+                .betweenIfPresent(PatrolOrderDO::getCompleteStartTime, reqVO.getCompleteStartTime())
+                .betweenIfPresent(PatrolOrderDO::getCompleteEndTime, reqVO.getCompleteEndTime())
+                .eqIfPresent(PatrolOrderDO::getMaintenanceCycle, reqVO.getMaintenanceCycle())
+                .eqIfPresent(PatrolOrderDO::getUserId, reqVO.getUserId())
+                .eqIfPresent(PatrolOrderDO::getStatus, reqVO.getStatus())
+                .betweenIfPresent(PatrolOrderDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(PatrolOrderDO::getId));
+    }
+
+    default PageResult<PatrolOrderDO> selectLeftPage(PatrolOrderDevicePageReqVO reqVO) {
+        MPJLambdaWrapper<PatrolOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<PatrolOrderDO>()
+                .selectAll(PatrolOrderDO.class)
+                .leftJoin(PatrolOrderDeviceDO.class, PatrolOrderDeviceDO::getOrderId, PatrolOrderDO::getId)
+                .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), PatrolOrderDeviceDO::getDeviceId, reqVO.getDeviceId());
+        IPage<PatrolOrderDO> page = this.selectJoinPage(new Page<PatrolOrderDO>(reqVO.getPageNo(), reqVO.getPageSize()), PatrolOrderDO.class, mpjLambdaWrapper);
+        return new PageResult<>(page.getRecords(), page.getTotal());
+    }
+
+    default Long selectDeviceOrderCount(Long deviceId) {
+        MPJLambdaWrapper<PatrolOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<PatrolOrderDO>()
+                .select(PatrolOrderDO::getId)
+                .leftJoin(PatrolOrderDeviceDO.class, PatrolOrderDeviceDO::getOrderId, PatrolOrderDO::getId)
+                .eq(ObjectUtil.isNotEmpty(deviceId), PatrolOrderDeviceDO::getDeviceId, deviceId);
+        return selectJoinCount(mpjLambdaWrapper);
+    }
+    /**
+     *
+     * 根据时间统计工单数量(不同状态)
+     * */
+    List<PatrolAnalysisOrderRespVO> countOrderStatus(@Param("startTime") LocalDateTime startTime, @Param("endTime")LocalDateTime endTime);
+}

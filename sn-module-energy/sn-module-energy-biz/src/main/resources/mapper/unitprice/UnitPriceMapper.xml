@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.energy.dal.mysql.unitprice.UnitPriceMapper">
+
+    <select id="selectEffectUnitPrice"
+            resultType="com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO">
+        select up.*
+        from  energy_unit_price up
+        where time(#{localDateTime}) between time(up.start_date) and time(up.end_date)
+        and up.energy_type = #{energyType}
+        and up.enabled = 1
+        <if test="null != energyType and energyType == 1">
+            and up.name in ('峰电', '谷电', '平电')
+        </if>
+        limit 1
+    </select>
+
+</mapper>

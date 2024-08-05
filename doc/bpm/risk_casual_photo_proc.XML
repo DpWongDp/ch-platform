@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                   xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                   xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                   xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="diagram_Process_1710915520824"
+                   targetNamespace="http://flowable.org/bpmn">
+    <bpmn2:process id="risk_casual_photo_proc" name="随手拍处理流程" isExecutable="true">
+        <bpmn2:startEvent id="Event_0eilxun" name="开始">
+            <bpmn2:outgoing>Flow_13zrmxl</bpmn2:outgoing>
+        </bpmn2:startEvent>
+        <bpmn2:userTask id="Activity_1qxa5ff" name="整改人">
+            <bpmn2:incoming>Flow_13zrmxl</bpmn2:incoming>
+            <bpmn2:incoming>Flow_01uwoqv</bpmn2:incoming>
+            <bpmn2:outgoing>Flow_0vbo0o9</bpmn2:outgoing>
+        </bpmn2:userTask>
+        <bpmn2:sequenceFlow id="Flow_13zrmxl" sourceRef="Event_0eilxun" targetRef="Activity_1qxa5ff"/>
+        <bpmn2:userTask id="Activity_0nw6iv0" name="验收人">
+            <bpmn2:incoming>Flow_0vbo0o9</bpmn2:incoming>
+            <bpmn2:outgoing>Flow_0ot81ye</bpmn2:outgoing>
+        </bpmn2:userTask>
+        <bpmn2:sequenceFlow id="Flow_0vbo0o9" sourceRef="Activity_1qxa5ff" targetRef="Activity_0nw6iv0"/>
+        <bpmn2:exclusiveGateway id="Gateway_12wxu0z" name="验收">
+            <bpmn2:incoming>Flow_0ot81ye</bpmn2:incoming>
+            <bpmn2:outgoing>Flow_183fxyn</bpmn2:outgoing>
+            <bpmn2:outgoing>Flow_01uwoqv</bpmn2:outgoing>
+        </bpmn2:exclusiveGateway>
+        <bpmn2:sequenceFlow id="Flow_0ot81ye" sourceRef="Activity_0nw6iv0" targetRef="Gateway_12wxu0z"/>
+        <bpmn2:endEvent id="Event_05v5vzc" name="通过">
+            <bpmn2:incoming>Flow_183fxyn</bpmn2:incoming>
+        </bpmn2:endEvent>
+        <bpmn2:sequenceFlow id="Flow_183fxyn" name="通过" sourceRef="Gateway_12wxu0z" targetRef="Event_05v5vzc">
+            <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">${result == 1}</bpmn2:conditionExpression>
+        </bpmn2:sequenceFlow>
+        <bpmn2:sequenceFlow id="Flow_01uwoqv" name="不通过" sourceRef="Gateway_12wxu0z" targetRef="Activity_1qxa5ff">
+            <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">${result == 0}</bpmn2:conditionExpression>
+        </bpmn2:sequenceFlow>
+    </bpmn2:process>
+    <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+        <bpmndi:BPMNPlane id="risk_casual_photo_proc_di" bpmnElement="risk_casual_photo_proc">
+            <bpmndi:BPMNEdge id="Flow_01uwoqv_di" bpmnElement="Flow_01uwoqv">
+                <di:waypoint x="480" y="-15"/>
+                <di:waypoint x="480" y="-90"/>
+                <di:waypoint x="160" y="-90"/>
+                <di:waypoint x="160" y="-30"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="304" y="-108" width="33" height="14"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="Flow_183fxyn_di" bpmnElement="Flow_183fxyn" bioc:stroke="#000" bioc:fill="#fff">
+                <di:waypoint x="505" y="10"/>
+                <di:waypoint x="582" y="10"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="535" y="-12" width="22" height="14"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="Flow_0ot81ye_di" bpmnElement="Flow_0ot81ye">
+                <di:waypoint x="380" y="10"/>
+                <di:waypoint x="455" y="10"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="Flow_0vbo0o9_di" bpmnElement="Flow_0vbo0o9">
+                <di:waypoint x="210" y="10"/>
+                <di:waypoint x="280" y="10"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="Flow_13zrmxl_di" bpmnElement="Flow_13zrmxl">
+                <di:waypoint x="48" y="10"/>
+                <di:waypoint x="110" y="10"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNShape id="Event_0eilxun_di" bpmnElement="Event_0eilxun" bioc:stroke="#000" bioc:fill="#fff">
+                <dc:Bounds x="12" y="-8" width="36" height="36"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="19" y="35" width="22" height="14"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="Activity_1qxa5ff_di" bpmnElement="Activity_1qxa5ff">
+                <dc:Bounds x="110" y="-30" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="Activity_0nw6iv0_di" bpmnElement="Activity_0nw6iv0">
+                <dc:Bounds x="280" y="-30" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="Gateway_12wxu0z_di" bpmnElement="Gateway_12wxu0z" isMarkerVisible="true"
+                              bioc:stroke="#000" bioc:fill="#fff">
+                <dc:Bounds x="455" y="-15" width="50" height="50"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="469" y="45" width="22" height="14"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="Event_05v5vzc_di" bpmnElement="Event_05v5vzc" bioc:stroke="#000" bioc:fill="#fff">
+                <dc:Bounds x="582" y="-8" width="36" height="36"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="589" y="35" width="22" height="14"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+        </bpmndi:BPMNPlane>
+    </bpmndi:BPMNDiagram>
+</bpmn2:definitions>

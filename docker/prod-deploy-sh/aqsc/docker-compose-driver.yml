@@ -1,0 +1,112 @@
+﻿version: '3'
+services:  
+  sn-drive-http-alarm-hikvision:
+    build:
+      context: sn-drive-http-alarm-hikvision
+      dockerfile: sn-drive-http-alarm-hikvision/Dockerfile
+    image: sn-drive-http-alarm-hikvision:${IMAGE_VERSION}
+    container_name: sn-drive-http-alarm-hikvision
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+     # - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+     # - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+     # - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+     # - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+     # - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-drive-http-alarm-hikvision/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host 
+  sn-drive-http-video-hikvision:
+    build:
+      context: sn-drive-http-video-hikvision
+      dockerfile: sn-drive-http-video-hikvision/Dockerfile
+    image: sn-drive-http-video-hikvision:${IMAGE_VERSION}
+    container_name: sn-drive-http-video-hikvision
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      #- SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      #- SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      #- SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+      #- SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      #- SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-drive-http-video-hikvision/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+  sn-drive-http-entranceguard-hikvision:
+    build:
+      context: sn-drive-http-entranceguard-hikvision
+      dockerfile: sn-drive-http-entranceguard-hikvision/Dockerfile
+    image: sn-drive-http-entranceguard-hikvision:${IMAGE_VERSION}
+    container_name: sn-drive-http-entranceguard-hikvision
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      #- SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      #- SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      #- SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+      #- SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      #- SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-drive-http-entranceguard-hikvision/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+  sn-drive-http-device-common:
+    build:
+      context: sn-drive-http-device-common
+      dockerfile: sn-drive-http-device-common/Dockerfile
+    image: sn-drive-http-device-common:${IMAGE_VERSION}
+    container_name: sn-drive-http-device-common
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      #- SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      #- SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      #- SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+      #- SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      #- SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-drive-http-device-common/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+  sn-drive-http-energy-common:
+    build:
+      context: sn-drive-http-energy-common
+      dockerfile: sn-drive-http-energy-common/Dockerfile
+    image: sn-drive-http-energy-common:${IMAGE_VERSION}
+    container_name: sn-drive-http-energy-common
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      #- SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      #- SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      #- SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+      #- SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      #- SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=276c4f49-73c4-4b56-90c6-9ad20cbf136f # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-drive-http-energy-common/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host

@@ -1,0 +1,485 @@
+package com.sn.platform.module.assets.controller.admin.device;
+
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.metadata.WriteSheet;
+import com.sn.platform.framework.common.enums.UserTypeEnum;
+import com.sn.platform.framework.common.exception.ServiceException;
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.excel.core.util.ExcelUtils;
+import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
+import com.sn.platform.module.assets.api.hk.HkBaseApi;
+import com.sn.platform.module.assets.api.hk.vo.CameraV2DTO;
+import com.sn.platform.module.assets.api.hk.vo.DeviceReqVO;
+import com.sn.platform.module.assets.controller.admin.device.excel.hander.DeviceHandler;
+import com.sn.platform.module.assets.controller.admin.device.excel.listen.DeviceImportListener;
+import com.sn.platform.module.assets.controller.admin.device.vo.*;
+import com.sn.platform.module.assets.convert.device.DeviceConvert;
+import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
+import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
+import com.sn.platform.module.assets.service.device.DeviceService;
+import com.sn.platform.module.assets.service.product.ProductService;
+import com.sn.platform.module.assets.service.space.SpaceService;
+import com.sn.platform.module.assets.util.CustomCellWriteUtil;
+import com.sn.platform.module.assets.util.EasyExcelUtil;
+import com.sn.platform.module.assets.util.qrcode.QRcodeImageFont;
+import com.sn.platform.module.infra.api.file.FileApi;
+import com.sn.platform.module.infra.api.file.dto.FileCreateReqDTO;
+import com.sn.platform.module.infra.api.websocket.WebSocketSenderApi;
+import com.sn.platform.module.infra.enums.websocket.MessageTypeEnum;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import jakarta.annotation.Resource;
+import jakarta.annotation.security.PermitAll;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.net.URLEncoder;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR;
+import static com.sn.platform.framework.common.pojo.CommonResult.error;
+import static com.sn.platform.framework.common.pojo.CommonResult.success;
+import static com.sn.platform.framework.operatelog.core.enums.OperateTypeEnum.EXPORT;
+
+@Tag(name = "管理后台 - 设备信息")
+@RestController
+@RequestMapping("/assets/device")
+@Validated
+@Slf4j
+public class DeviceController {
+
+    @Resource
+    private DeviceService deviceService;
+    @Resource
+    private DeviceMapper deviceMapper;
+    @Resource
+    private ProductService productService;
+    @Resource
+    private SpaceService spaceService;
+    @Resource
+    private FileApi fileApi;
+    @Resource
+    private HkBaseApi hkBaseApi;
+
+    @Resource
+    private WebSocketSenderApi webSocketSenderApi;
+
+    @Value("classpath:PingFangSCRegular.ttf")
+    org.springframework.core.io.Resource resourceFile_PingFangSCRegular;
+
+    @Value("classpath:QR.png")
+    org.springframework.core.io.Resource QR;
+
+    @PostMapping("/create")
+    @Operation(summary = "创建设备信息")
+    @PreAuthorize("@ss.hasPermission('assets:device:create')")
+    public CommonResult<Long> createDevice(@Valid @RequestBody DeviceCreateReqVO createReqVO) throws Exception {
+        return success(deviceService.createDevice(createReqVO));
+    }
+
+    @PutMapping("/update")
+    @Operation(summary = "更新设备信息")
+    @PreAuthorize("@ss.hasPermission('assets:device:update')")
+    public CommonResult<Boolean> updateDevice(@Valid @RequestBody DeviceUpdateReqVO updateReqVO) throws Exception {
+        String result = deviceService.updateDevice(updateReqVO);
+        if (StringUtils.isNotBlank(result)) {
+            return error(500, result);
+        }
+        return success(true);
+    }
+
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除设备信息")
+    @Parameter(name = "id", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('assets:device:delete')")
+    public CommonResult<Boolean> deleteDevice(@RequestParam("id") Long id) {
+        deviceService.deleteDevice(id);
+        return success(true);
+    }
+
+    @DeleteMapping("/delete-batch")
+    @Operation(summary = "批量设备信息")
+    @Parameter(name = "ids", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('assets:device:delete')")
+    public CommonResult<Boolean> deleteBatchDevice(@RequestParam("ids") Set<Long> ids) {
+        deviceService.deleteBatchDevice(ids);
+        return success(true);
+    }
+
+    @GetMapping("/get")
+    @Operation(summary = "获得设备信息")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PermitAll
+    public CommonResult<DeviceRespVO> getDevice(@RequestParam("id") Long id) {
+        DeviceDO device = deviceService.getDevice(id);
+        return success(DeviceConvert.INSTANCE.convert(device));
+    }
+    
+    @GetMapping("/list-by-space")
+    @Operation(summary = "通过位置获得设备信息列表")
+    @Parameter(name = "spaceId", description = "空间id", required = true, example = "2048")
+    @PreAuthorize("@ss.hasPermission('assets:device:query')")
+    public CommonResult<List<DeviceRespVO>> getDeviceListBySpace(Long spaceId) {
+        List<DeviceDO> list = deviceService.getDeviceListBySpace(spaceId);
+        return success(DeviceConvert.INSTANCE.convertList(list));
+    }
+
+    @GetMapping("/list")
+    @Operation(summary = "获得设备信息列表")
+    @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
+    @PreAuthorize("@ss.hasPermission('assets:device:query')")
+    public CommonResult<List<DeviceRespVO>> getDeviceList(@RequestParam("ids") Collection<Long> ids) {
+        List<DeviceDO> list = deviceService.getDeviceList(ids);
+        return success(DeviceConvert.INSTANCE.convertList(list));
+    }
+
+    @GetMapping("/page")
+    @Operation(summary = "获得设备信息分页")
+    @PreAuthorize("@ss.hasPermission('assets:device:query')")
+    public CommonResult<PageResult<DeviceRespVO>> getDevicePage(@Valid DevicePageReqVO pageVO) {
+        PageResult<DeviceDO> pageResult = deviceService.getDevicePage(pageVO);
+        return success(DeviceConvert.INSTANCE.convertPage(pageResult));
+    }
+    
+    @GetMapping("/with-category/page")
+    @Operation(summary = "获得设备信息分页")
+    @PreAuthorize("@ss.hasPermission('assets:device:query')")
+    public CommonResult<PageResult<DeviceRespVO>> getDeviceList(@Valid DevicePageReqVO pageVO) {
+        PageResult<DeviceRespVO> pageResult = deviceService.getDeviceWithCategoryPage(pageVO);
+        return success(pageResult);
+    }
+
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出设备信息 Excel")
+    @PreAuthorize("@ss.hasPermission('assets:device:export')")
+    @OperateLog(type = EXPORT)
+    public void exportDeviceExcel(@Valid DeviceExportReqVO exportReqVO,
+              HttpServletResponse response) throws IOException {
+        List<DeviceDO> list = deviceService.getDeviceList(exportReqVO);
+        if (list.size() > 0) {
+            for (DeviceDO deviceDO : list) {
+                CommonResult<String> urlByPath = fileApi.getUrlByPath(deviceDO.getId() + "" + ".png");
+                String checkedData = urlByPath.getCheckedData();
+                deviceDO.setQrcodeUrl(checkedData);
+            }
+        }
+        // 导出 Excel
+        List<DeviceExcelVO> datas = DeviceConvert.INSTANCE.convertList02(list);
+        ExcelUtils.write(response, "设备信息.xls", "数据", DeviceExcelVO.class, datas);
+    }
+
+    @GetMapping("/get-list")
+    @Operation(summary = "获取设备列表")
+    @PermitAll
+    public CommonResult<List<DeviceRespVO>> getDeviceList(@Valid DeviceExportReqVO exportReqVO) {
+        List<DeviceDO> list = deviceService.getDeviceList(exportReqVO);
+        return success(DeviceConvert.INSTANCE.convertList(list));
+    }
+
+    @Operation(summary = "下载导入模板")
+    @GetMapping("/dropDownTemplate")
+    public void downTemplate(HttpServletResponse response) {
+        try {
+            // 响应字段对应的下拉集合
+            Map<Integer, String[]> map = new HashMap<>();
+            //文件以流形式返回前端下载
+            OutputStream fileOutputStream = null;
+            response.setContentType("application/vnd.ms-excel");
+            response.setCharacterEncoding("utf-8");
+            // 这里URLEncoder.encode可以防止中文乱码，所有通过后端的文件下载都可以如此处理
+            String fileName = URLEncoder.encode("设备管理导入模板", "UTF-8");
+            response.setHeader("Access-Control-Expose-Headers", "Content-Disposition");
+            response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
+            response.flushBuffer();
+            fileOutputStream = response.getOutputStream();
+            ExcelWriter excelWriter = EasyExcel.write(fileOutputStream, DeviceImportVO.class)
+                    .registerWriteHandler(new DeviceHandler(map))
+                    .registerWriteHandler(new CustomCellWriteUtil())
+                    .registerWriteHandler(EasyExcelUtil.getStyleStrategy()).build();
+            WriteSheet sheet = EasyExcel.writerSheet(0, "设备管理导入模板").build();
+            List<DeviceImportVO> data = new ArrayList<>();
+            excelWriter.write(data, sheet);
+            excelWriter.finish();
+            fileOutputStream.flush();
+            fileOutputStream.close();
+        } catch (Exception e) {
+            log.error("设备管理导入模板出错，原因：{}", e.getMessage());
+        }
+    }
+    @Operation(summary = "设备导入")
+    @PostMapping("/importExcel")
+    public CommonResult<Object> upload(MultipartFile file, HttpServletRequest servletRequest) {
+        try {
+            if (file == null) {
+                throw new RuntimeException("文件是空");
+            }
+            //创建、更新用户和时间
+            DeviceDO device = new DeviceDO();
+            //查询设备编号
+            DeviceExportReqVO exportReqVO = new DeviceExportReqVO();
+            List<String> deviceCodeList = deviceService.getDeviceList(exportReqVO).stream().map(DeviceDO::getDeviceCode).collect(Collectors.toList());
+            EasyExcel.read(file.getInputStream(),
+                    DeviceImportVO.class,
+                    new DeviceImportListener(deviceService, spaceService,
+                            productService, device, deviceCodeList)
+            ).sheet().doRead();
+            return CommonResult.success("设备导入成功！");
+        } catch (ServiceException e) {
+            log.error(e.getMessage());
+            return error(500, "设备导入出错，原因：" + e.getMessage());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    @Operation(summary ="全部重新生成二维码")
+    @PostMapping("createQRCode")
+    @Scheduled(cron = "0 0 5 1 * ?")
+    public CommonResult<Object> createQRCode() {
+        try {
+            deviceService.updateQrCode(null);
+            return CommonResult.success("成功！");
+        } catch (Exception e) {
+            log.error("生成二维码失败", e);
+            return error(300, e.getMessage());
+        }
+    }
+
+
+    @Operation(summary ="根据设备Id生成二维码")
+    @Parameters({
+            @Parameter(name = "id", description = "设备Id", required = true, example = "1024,2048"),
+    })
+    @PostMapping("createQRCodeById")
+    public CommonResult<Object> createQRCodeById(String id) {
+        try {
+            InputStream pngInStream = QR.getInputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] bytes = new byte[1024];
+            int n;
+            while ((n = pngInStream.read(bytes)) != -1) {
+                out.write(bytes,0,n);
+            }
+            DeviceDO device = deviceService.getDevice(Long.valueOf(id));
+            fileApi.deleteByName(device.getId() + ".png");
+            BufferedImage imageBuff = QRcodeImageFont.drawString(device, bytes, resourceFile_PingFangSCRegular.getInputStream());
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            ImageIO.write(imageBuff, "png", outputStream);
+            InputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
+            FileCreateReqDTO createReqDTO = new FileCreateReqDTO();
+            createReqDTO.setName(device.getId()+".png");
+            createReqDTO.setPath(device.getId()+".png");
+            createReqDTO.setContent(IOUtils.toByteArray(inputStream));
+            fileApi.createFilesOrigin(createReqDTO);
+            return CommonResult.success("成功！");
+        } catch (Exception e) {
+            log.error("根据设备Id生成二维码失败", e);
+            return error(300, e.getMessage());
+        }
+    }
+
+    @Operation(summary ="摄像设备录入")
+    @PostMapping("freshDevice")
+    public CommonResult<Object> freshDevice() {
+        try {
+            DeviceReqVO requestVo = new DeviceReqVO();
+            requestVo.setPageNo(1);
+            requestVo.setPageSize(1000);
+            requestVo.setResourceType("camera");
+            String response = hkBaseApi.postJsonRequest("/api/resource/v2/camera/search", requestVo);
+            JSONArray data = JSONUtil.parseObj(JSONUtil.parseObj(response).get("data")).getJSONArray("list");
+            List<CameraV2DTO> cameraDTOS = new ArrayList<>(data.toList(CameraV2DTO.class));
+            ProductDO product = productService.getProduct(5l);
+            List <DeviceDO> insert = new ArrayList<>();
+            cameraDTOS.forEach(
+                    cameraDTO -> {
+                        DeviceDO deviceDO = new DeviceDO();
+                        deviceDO.setDeviceName(cameraDTO.getName());
+                        deviceDO.setDeviceCode(String.valueOf(cameraDTO.getIndexCode()));
+                        deviceDO.setThirdId(String.valueOf(cameraDTO.getIndexCode()));
+                        deviceDO.setDeviceType("device");
+                        deviceDO.setDeriveMetadata(product.getMetadata());
+                        deviceDO.setProductId("1");
+                        deviceDO.setProductName("摄像机");
+                        deviceDO.setState("offline");
+                        deviceDO.setSpaceId("1");
+                        deviceDO.setSpaceName("1");
+                        DevicePageReqVO qu = new DevicePageReqVO();
+                        qu.setThirdId(deviceDO.getThirdId());
+                        PageResult<DeviceDO> devicePage = deviceService.getDevicePage(qu);
+                        if (devicePage.getList().size() == 0) {
+                            insert.add(deviceDO);
+                        }
+                    }
+            );
+            deviceService.insertBatch(insert);
+            return CommonResult.success("成功！");
+        } catch (Exception e) {
+            log.error("根据设备Id生成二维码失败", e);
+            return error(300, e.getMessage());
+        }
+    }
+
+    @Operation(summary ="根据摄像设备名称第三方标识更新")
+    @PostMapping("freshDeviceThirdId")
+    public CommonResult<Object> freshDeviceThirdId() {
+        try {
+            DeviceReqVO requestVo = new DeviceReqVO();
+            requestVo.setPageNo(1);
+            requestVo.setPageSize(1000);
+            requestVo.setResourceType("camera");
+            String response = hkBaseApi.postJsonRequest("/api/resource/v2/camera/search", requestVo);
+            JSONArray data = JSONUtil.parseObj(JSONUtil.parseObj(response).get("data")).getJSONArray("list");
+            List<CameraV2DTO> cameraDTOS = new ArrayList<>(data.toList(CameraV2DTO.class));
+            cameraDTOS.forEach(
+                    cameraDTO -> {
+                        DevicePageReqVO qu = new DevicePageReqVO();
+                        qu.setDeviceName(cameraDTO.getName());
+                        PageResult<DeviceDO> devicePage = deviceService.getDevicePage(qu);
+                        if (devicePage.getList().size() == 1) {
+                            devicePage.getList().get(0).setThirdId(cameraDTO.getIndexCode());
+                            devicePage.getList().get(0).setDeviceCode(cameraDTO.getIndexCode());
+                            deviceMapper.updateById(devicePage.getList().get(0));
+                        }
+                    }
+            );
+            return CommonResult.success("成功！");
+        } catch (Exception e) {
+            log.error("根据设备Id生成二维码失败", e);
+            return error(300, e.getMessage());
+        }
+    }
+
+    @Operation(summary = "根据文件名下载图片")
+    @Parameters({
+            @Parameter(name = "fileName", description = "文件名", required = true),
+    })
+    @GetMapping(value="/downloadByFileName")
+    public void downloadByFileName(HttpServletRequest request, HttpServletResponse response, String fileName){
+        OutputStream outputStream = null;
+        try{
+            response.setHeader("content-disposition", "attachement;filename="+ URLEncoder.encode(fileName, "utf-8"));
+            response.setContentType("application/octet-stream;charset=UTF-8");
+            byte[] bytes = fileApi.getByteByName(fileName).getData();
+            outputStream = new BufferedOutputStream(response.getOutputStream());
+            outputStream.write(bytes);
+            //写图片
+            outputStream.flush();
+        }catch(Exception e){
+            log.error("根据文件名下载时异常",e);
+        }finally {
+            try {
+                Objects.requireNonNull(outputStream).close();
+            } catch (IOException e) {
+                log.error("根据文件名下载时异常",e);
+            }
+        }
+    }
+
+    @GetMapping("/test-websocket")
+    @Operation(summary = "低碳工厂-重点设备房-websocket设备推送")
+    public CommonResult<List<DeviceRespVO>> getDeviceListWebsocket(@Valid DeviceExportReqVO exportReqVO) {
+        List<DeviceDO> list = deviceService.getDeviceList(exportReqVO);
+        webSocketSenderApi.sendObject(UserTypeEnum.ADMIN.getValue(), MessageTypeEnum.DEVICE_SAND.getValue(), list);
+        return success(DeviceConvert.INSTANCE.convertList(list));
+    }
+
+    @Operation(summary ="摄像设备更新地点")
+    @PostMapping("freshDevicePlace")
+    public CommonResult<Object> freshDevicePlace() {
+        try {
+            DeviceReqVO requestVo = new DeviceReqVO();
+            requestVo.setPageNo(1);
+            requestVo.setPageSize(1000);
+            requestVo.setParentIndexCode("b4940e12-e449-4b6a-b79f-97cf090836de");
+            requestVo.setSubRegion(false);
+            requestVo.setPageSize(1000);
+            requestVo.setResourceType("camera");
+            String response = hkBaseApi.postJsonRequest("/api/irds/v2/region/nodesByParams", requestVo);
+            JSONArray data = JSONUtil.parseObj(JSONUtil.parseObj(response).get("data")).getJSONArray("list");
+            List<CameraV2DTO> cameraDTOS = new ArrayList<>(data.toList(CameraV2DTO.class));
+            cameraDTOS.forEach(
+                    cameraDTO -> {
+                        DevicePageReqVO qu = new DevicePageReqVO();
+                        qu.setDeviceName(cameraDTO.getName());
+                        PageResult<DeviceDO> devicePage = deviceService.getDevicePage(qu);
+                        if (devicePage.getList().size() == 1) {
+                            devicePage.getList().get(0).setThirdId(cameraDTO.getIndexCode());
+                            devicePage.getList().get(0).setDeviceCode(cameraDTO.getIndexCode());
+                            deviceMapper.updateById(devicePage.getList().get(0));
+                        }
+                    }
+            );
+            return CommonResult.success("成功！");
+        } catch (Exception e) {
+            log.error("摄像设备更新地点", e);
+            return error(300, e.getMessage());
+        }
+    }
+
+    @Operation(summary ="根据第三方标识更新摄像设备名称")
+    @PostMapping("freshDeviceName")
+    public CommonResult<Object> freshDeviceName() {
+        try {
+            DeviceReqVO requestVo = new DeviceReqVO();
+            requestVo.setPageNo(1);
+            requestVo.setPageSize(1000);
+            requestVo.setResourceType("camera");
+            String response = hkBaseApi.postJsonRequest("/api/resource/v2/camera/search", requestVo);
+            JSONArray data = JSONUtil.parseObj(JSONUtil.parseObj(response).get("data")).getJSONArray("list");
+            List<CameraV2DTO> cameraDTOS = new ArrayList<>(data.toList(CameraV2DTO.class));
+            cameraDTOS.forEach(
+                    cameraDTO -> {
+                        DevicePageReqVO qu = new DevicePageReqVO();
+                        qu.setThirdId(cameraDTO.getIndexCode());
+                        PageResult<DeviceDO> devicePage = deviceService.getDevicePage(qu);
+                        if (devicePage.getList().size() == 1) {
+                            devicePage.getList().get(0).setThirdId(cameraDTO.getIndexCode());
+                            devicePage.getList().get(0).setDeviceName(cameraDTO.getName());
+                            devicePage.getList().get(0).setDeviceCode(cameraDTO.getIndexCode());
+                            deviceMapper.updateById(devicePage.getList().get(0));
+                        }
+                    }
+            );
+            return CommonResult.success("成功！");
+        } catch (Exception e) {
+            log.error("根据设备Id生成二维码失败", e);
+            return error(300, e.getMessage());
+        }
+    }
+
+    //写一个新接口 获取设备实时物模型数据
+    @Operation(summary = "根据设备id和物模型参数获取实时物模型数据")
+    @PostMapping("/get-real-time-meta")
+    public CommonResult<List<DeviceMetaVO>> getRealTimeMetaData(@Valid @RequestBody DeviceMetaReqVO deviceMetaReq){
+        try{
+            List<DeviceMetaVO> deviceMetaList = deviceService.getDeviceMetaList(deviceMetaReq);
+            return success(deviceMetaList);
+        }catch (Exception e){
+            log.error("实时物模型查询失败！",e);
+            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),e.getMessage());
+        }
+    }
+
+
+}

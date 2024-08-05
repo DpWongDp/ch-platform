@@ -1,0 +1,73 @@
+[ {
+  "contentPath" : "java/InfraStudentPageReqVO",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/controller/admin/demo/vo/InfraStudentPageReqVO.java"
+}, {
+  "contentPath" : "java/InfraStudentRespVO",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/controller/admin/demo/vo/InfraStudentRespVO.java"
+}, {
+  "contentPath" : "java/InfraStudentSaveReqVO",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/controller/admin/demo/vo/InfraStudentSaveReqVO.java"
+}, {
+  "contentPath" : "java/InfraStudentController",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/controller/admin/demo/InfraStudentController.java"
+}, {
+  "contentPath" : "java/InfraStudentDO",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/dal/dataobject/demo/InfraStudentDO.java"
+}, {
+  "contentPath" : "java/InfraStudentContactDO",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/dal/dataobject/demo/InfraStudentContactDO.java"
+}, {
+  "contentPath" : "java/InfraStudentTeacherDO",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/dal/dataobject/demo/InfraStudentTeacherDO.java"
+}, {
+  "contentPath" : "java/InfraStudentMapper",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/dal/mysql/demo/InfraStudentMapper.java"
+}, {
+  "contentPath" : "java/InfraStudentContactMapper",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/dal/mysql/demo/InfraStudentContactMapper.java"
+}, {
+  "contentPath" : "java/InfraStudentTeacherMapper",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/dal/mysql/demo/InfraStudentTeacherMapper.java"
+}, {
+  "contentPath" : "xml/InfraStudentMapper",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/resources/mapper/demo/InfraStudentMapper.xml"
+}, {
+  "contentPath" : "java/InfraStudentServiceImpl",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/service/demo/InfraStudentServiceImpl.java"
+}, {
+  "contentPath" : "java/InfraStudentService",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/main/java/com.sn.platform/module/infra/service/demo/InfraStudentService.java"
+}, {
+  "contentPath" : "java/InfraStudentServiceImplTest",
+  "filePath" : "sn-module-infra/sn-module-infra-biz/src/test/java/com.sn.platform/module/infra/service/demo/InfraStudentServiceImplTest.java"
+}, {
+  "contentPath" : "java/ErrorCodeConstants_手动操作",
+  "filePath" : "sn-module-infra/sn-module-infra-api/src/main/java/com.sn.platform/module/infra/enums/ErrorCodeConstants_手动操作.java"
+}, {
+  "contentPath" : "sql/sql",
+  "filePath" : "sql/sql.sql"
+}, {
+  "contentPath" : "sql/h2",
+  "filePath" : "sql/h2.sql"
+}, {
+  "contentPath" : "vue/index",
+  "filePath" : "sn-ui-admin-vue3/src/views/infra/demo/index.vue"
+}, {
+  "contentPath" : "vue/StudentForm",
+  "filePath" : "sn-ui-admin-vue3/src/views/infra/demo/StudentForm.vue"
+}, {
+  "contentPath" : "vue/StudentContactForm",
+  "filePath" : "sn-ui-admin-vue3/src/views/infra/demo/components/StudentContactForm.vue"
+}, {
+  "contentPath" : "vue/StudentTeacherForm",
+  "filePath" : "sn-ui-admin-vue3/src/views/infra/demo/components/StudentTeacherForm.vue"
+}, {
+  "contentPath" : "vue/StudentContactList",
+  "filePath" : "sn-ui-admin-vue3/src/views/infra/demo/components/StudentContactList.vue"
+}, {
+  "contentPath" : "vue/StudentTeacherList",
+  "filePath" : "sn-ui-admin-vue3/src/views/infra/demo/components/StudentTeacherList.vue"
+}, {
+  "contentPath" : "ts/index",
+  "filePath" : "sn-ui-admin-vue3/src/api/infra/demo/index.ts"
+} ]

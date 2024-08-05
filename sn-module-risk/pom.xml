@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.sn.platform</groupId>
+        <artifactId>sn</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>sn-module-risk</artifactId>
+    <packaging>pom</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>
+        安全风险管理模块：风险分级管控、隐患排查治理、风险研判、风险管控设置、隐患排查设置
+    </description>
+
+    <modules>
+        <module>sn-module-risk-api</module>
+        <module>sn-module-risk-biz</module>
+    </modules>
+</project>

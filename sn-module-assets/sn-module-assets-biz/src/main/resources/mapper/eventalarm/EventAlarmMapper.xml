@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.assets.dal.mysql.eventalarm.EventAlarmMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <select id="selectMapByStatus" resultType="com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmMapByStatusRespVO">
+        select `status` as status,count(id) as value from assets_event_alarm
+        <where>
+            1=1 and deleted=0
+            <if test=" startTime != null  and endTime != null ">
+                and alarm_time between #{startTime} and #{endTime}
+            </if>
+        </where>
+        GROUP BY status
+    </select>
+    <select id="selectMapByIsFalse" resultType="java.lang.Integer">
+        select count(id) as value from assets_event_alarm m
+        <where>
+            1=1 and m.deleted=0
+            <if test=" startTime != null  and endTime != null ">
+                and m.alarm_time between #{startTime} and #{endTime}
+            </if>
+            <if test=" type != null and type != ''">
+                and m.is_false =#{type}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectChildTypeByDevice" resultType="java.lang.Integer">
+
+        select m.alarm_type from assets_event_alarm m
+        <where>
+            1=1 and m.deleted=0
+            <if test=" startTime != null  and endTime != null ">
+                and m.alarm_time between #{startTime} and #{endTime}
+            </if>
+            <if test=" deviceCode != null and deviceCode != ''">
+                and m.device_code =#{deviceCode}
+            </if>
+            GROUP  BY m.alarm_type
+        </where>
+    </select>
+    <select id="selectMapByChildType" resultType="com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmChildTypeRespVO">
+
+        select count(id) as value,alarm_type as name from assets_event_alarm m
+        <where>
+            1=1 and m.deleted=0
+            <if test=" startTime != null  and endTime != null ">
+                and m.alarm_time between #{startTime} and #{endTime}
+            </if>
+            <if test=" deviceCode != null and deviceCode != ''">
+                and m.device_code =#{deviceCode}
+            </if>
+            <if test=" alarmTriggerType != null and alarmTriggerType != ''">
+                and m.alarm_trigger_type =#{alarmTriggerType}
+            </if>
+            GROUP  BY m.alarm_type
+        </where>
+    </select>
+    <select id="recentThirtyAlarmNum" resultType="com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmPointCountRespVO">
+        SELECT IFNULL(COUNT(1), 0) thirtyNum,
+        IFNULL(COUNT(IF(e.status = 2, 1, null)), 0) dealNum,
+        IFNULL(COUNT(IF(e.status &lt; 2, 1, null)), 0)toDealNum
+        FROM assets_event_alarm e
+        left join assets_device de on de.id = e.device_id
+        <where>
+            <if test="spaceId != null and spaceId !=''">
+                AND  de.space_id = #{spaceId}
+            </if>
+            and  DATE_FORMAT(e.alarm_time,'%Y-%m-%d') >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 29 DAY) ,'%Y-%m-%d')
+        </where>
+    </select>
+    <select id="selectProductDeviceAlarmAnalysis" resultType="java.lang.Long">
+        SELECT IFNULL(COUNT(1), 0) thirtyNum
+        FROM assets_event_alarm e
+        LEFT JOIN assets_device d on e.device_code=d.device_code
+        LEFT JOIN assets_product ap  on d.product_id=ap.id
+        LEFT JOIN assets_product_category apc on ap.classified_id=apc.id
+        <where>
+            1=1 and e.deleted=0 and apc.deleted=0 and ap.deleted=0
+            <if test=" startTime != null  and endTime != null ">
+                and e.alarm_time between #{startTime} and #{endTime}
+            </if>
+            <if test="categoryCode != null ">
+                and apc.category_code=#{categoryCode}
+            </if>
+            <if test="alarmType!= null">
+                and e.alarm_type=#{alarmType}
+            </if>
+            <if test="alarmTriggerType!=null">
+                and e.alarm_trigger_type=#{alarmTriggerType}
+            </if>
+        </where>
+    </select>
+    <select id="selectProductCategoryIdAlarmAnalysis" resultType="java.lang.Long">
+        SELECT IFNULL(COUNT(1), 0) thirtyNum
+        FROM assets_event_alarm e
+        LEFT JOIN assets_device d on e.device_code=d.device_code
+        LEFT JOIN assets_product ap  on d.product_id=ap.id
+        LEFT JOIN assets_product_category apc on ap.classified_id=apc.id
+        <where>
+            1=1 and e.deleted=0 and apc.deleted=0 and ap.deleted=0
+            <if test="categoryId != null ">
+                and (apc.id=#{categoryId} || apc.parent_id=#{categoryId})
+            </if>
+            <if test="alarmType!= null">
+                and e.alarm_type=#{alarmType}
+            </if>
+            <if test="alarmTriggerType!=null">
+                and e.alarm_trigger_type=#{alarmTriggerType}
+            </if>
+            <if test=" startTime != null  and endTime != null ">
+                and e.alarm_time between #{startTime} and #{endTime}
+            </if>
+        </where>
+    </select>
+    <select id="getProductDeviceAlarmFaultType" resultType="com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO">
+        SELECT IFNULL(COUNT(1), 0) as  total,e.alarm_type as alarmType,e.alarm_child_type as alarmChildType
+        FROM assets_event_alarm e
+        LEFT JOIN assets_device d on e.device_code=d.device_code
+        LEFT JOIN assets_product ap  on d.product_id=ap.id
+        LEFT JOIN assets_product_category apc on ap.classified_id=apc.id
+        <where>
+            1=1 and e.deleted=0 and apc.deleted=0 and ap.deleted=0
+            <if test="categoryId != null ">
+                and (apc.id=#{categoryId} || apc.parent_id=#{categoryId})
+            </if>
+            <if test="alarmType!= null">
+                and e.alarm_type=#{alarmType}
+            </if>
+            <if test="alarmTriggerType!=null">
+                and e.alarm_trigger_type=#{alarmTriggerType}
+            </if>
+            <if test=" startTime != null  and endTime != null ">
+                and e.alarm_time between #{startTime} and #{endTime}
+            </if>
+        </where>
+        GROUP BY  alarm_type
+        limit 0,10
+    </select>
+    <select id="selectSpaceCodePage" resultType="com.sn.platform.module.assets.dal.dataobject.eventalarm.EventAlarmDO">
+        select * from assets_event_alarm a
+            left JOIN assets_device ad on a.device_code =ad.device_code
+            LEFT JOIN assets_space aps on ad.space_id=aps.id
+                 <where>
+                     1=1
+                     <if test="vo.spaceId!=null">
+                     and aps.id=#{vo.spaceId}
+                     </if>
+                     order by a.alarm_time desc
+                 </where>
+
+    </select>
+</mapper>

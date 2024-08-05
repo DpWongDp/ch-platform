@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.assets.dal.mysql.device.DeviceMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+
+    <select id="getDeviceListBySpace"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select d.*
+        from assets_device d
+        inner join assets_device_space_relation rel on rel.device_id = d.id
+        inner join assets_space s on s.id = rel.space_id
+        <where>
+            s.id = #{spaceId}
+        </where>
+        group by d.id
+    </select>
+
+    <select id="getDeviceListBySpaceAndProduct"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select d.*
+        from assets_device d
+--         inner join assets_device_space_relation rel on rel.device_id = d.id
+--         inner join assets_space s on s.id = rel.space_id
+        inner join assets_product pro on pro.id = d.product_id
+        inner join assets_product_category ca on pro.classified_id = ca.id
+        <where>
+            <if test="null != spaceId ">
+                and d.space_id = #{spaceId}
+            </if>
+            <if test="null != productIds and '' != productIds">
+                and d.product_id in
+                <foreach item="item" index="index" collection="productIds.split(',')"  open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="null != categoryCode and '' != categoryCode">
+                and ca.category_code = #{categoryCode}
+            </if>
+        </where>
+    </select>
+
+    <sql id="findCondition">
+        <where>
+            1=1
+            <if test="reqVO.deviceName != null and reqVO.deviceName  !=''">
+                and d.device_name LIKE CONCAT('%',#{reqVO.deviceName,jdbcType=VARCHAR},'%')
+            </if>
+            <if test="reqVO.deviceCode != null and reqVO.deviceCode  !=''">
+                and d.device_code LIKE CONCAT('%',#{reqVO.deviceCode,jdbcType=VARCHAR},'%')
+            </if>
+            <if test="reqVO.thirdId != null and reqVO.thirdId  !=''">
+                and d.third_id LIKE CONCAT('%',#{reqVO.thirdId,jdbcType=VARCHAR},'%')
+            </if>
+            <if test="reqVO.deviceType != null and reqVO.deviceType  !=''">
+                and d.device_type = #{reqVO.deviceType}
+            </if>
+            <if test="reqVO.productId != null and reqVO.productId  !=''">
+                and d.product_id = #{reqVO.productId}
+            </if>
+            <if test="reqVO.productName != null and reqVO.productName  !=''">
+                and d.product_name LIKE CONCAT('%',#{reqVO.productName},'%')
+            </if>
+            <if test="reqVO.parentId != null and reqVO.parentId  !=''">
+                and d.parent_id = #{reqVO.parentId}
+            </if>
+            <if test="reqVO.state != null and reqVO.state  !=''">
+                and d.state = #{reqVO.state}
+            </if>
+            <if test="reqVO.brands != null and reqVO.brands  !=''">
+                and d.brands = #{reqVO.brands}
+            </if>
+            <if test="reqVO.model != null and reqVO.model  !=''">
+                and d.model = #{reqVO.model}
+            </if>
+            <if test="reqVO.geoPoint != null and reqVO.geoPoint  !=''">
+                and d.geo_point = LIKE CONCAT('%',#{reqVO.geo_point},'%')
+            </if>
+            <if test="reqVO.spec != null and reqVO.spec  !=''">
+                and d.spec = LIKE CONCAT('%',#{reqVO.spec},'%')
+            </if>
+            <if test="reqVO.createTime != null and reqVO.createTime.length > 0">
+                    AND d.create_time BETWEEN DATE_FORMAT(#{reqVO.createTime[0]}, '%Y-%m-%d %H:%i:%s') AND DATE_FORMAT(#{reqVO.createTime[1]}, '%Y-%m-%d %H:%i:%s')
+            </if>
+            <if test="reqVO.categoryCode != null and reqVO.categoryCode  !=''">
+                and ca.category_code = #{reqVO.categoryCode}
+            </if>
+            <if test="reqVO.spaceId != null and reqVO.spaceId  !=''">
+                and d.space_id = #{reqVO.spaceId}
+            </if>
+            <if test="reqVO.spaceName != null and reqVO.spaceName  !=''">
+                and d.space_name  LIKE CONCAT('%',#{reqVO.spaceName},'%')
+            </if>
+            <if test="reqVO.useState != null and reqVO.useState  !=''">
+                and d.use_state = #{reqVO.useState}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="findListCondition">
+        <where>
+            1=1
+            <if test="reqVO.deviceName != null and reqVO.deviceName  !=''">
+                and d.device_name LIKE CONCAT('%',#{reqVO.deviceName,jdbcType=VARCHAR},'%')
+            </if>
+            <if test="reqVO.deviceCode != null and reqVO.deviceCode  !=''">
+                and (d.device_code = #{reqVO.deviceCode,jdbcType=VARCHAR} or d.third_id = #{reqVO.deviceCode,jdbcType=VARCHAR})
+            </if>
+            <if test="reqVO.thirdId != null and reqVO.thirdId  !=''">
+                and d.third_id LIKE CONCAT('%',#{reqVO.thirdId,jdbcType=VARCHAR},'%')
+            </if>
+            <if test="reqVO.deviceType != null and reqVO.deviceType  !=''">
+                and d.device_type = #{reqVO.deviceType}
+            </if>
+            <if test="reqVO.productId != null and reqVO.productId  !=''">
+                and d.product_id = #{reqVO.productId}
+            </if>
+            <if test="reqVO.productName != null and reqVO.productName  !=''">
+                and d.product_name = LIKE CONCAT('%',#{reqVO.productName},'%')
+            </if>
+            <if test="reqVO.parentId != null and reqVO.parentId  !=''">
+                and d.parent_id = #{reqVO.parentId}
+            </if>
+            <if test="reqVO.state != null and reqVO.state  !=''">
+                and d.state = #{reqVO.state}
+            </if>
+            <if test="reqVO.brands != null and reqVO.brands  !=''">
+                and d.brands = #{reqVO.brands}
+            </if>
+            <if test="reqVO.model != null and reqVO.model  !=''">
+                and d.model = #{reqVO.model}
+            </if>
+            <if test="reqVO.geoPoint != null and reqVO.geoPoint  !=''">
+                and d.geo_point = LIKE CONCAT('%',#{reqVO.geo_point},'%')
+            </if>
+            <if test="reqVO.spec != null and reqVO.spec  !=''">
+                and d.spec = LIKE CONCAT('%',#{reqVO.spec},'%')
+            </if>
+            <if test="reqVO.createTime != null and reqVO.createTime.length > 0">
+                AND d.create_time BETWEEN DATE_FORMAT(#{reqVO.createTime[0]}, '%Y-%m-%d %H:%i:%s') AND DATE_FORMAT(#{reqVO.createTime[1]}, '%Y-%m-%d %H:%i:%s')
+            </if>
+            <if test="reqVO.categoryCode != null and reqVO.categoryCode  !=''">
+                and ca.category_code = #{reqVO.categoryCode}
+            </if>
+            <if test="reqVO.spaceId != null and reqVO.spaceId  !=''">
+                and d.space_id = #{reqVO.spaceId}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="Base_Column_List">
+        d.id,
+        d.device_name,
+        d.device_code,
+        d.third_id,
+        d.device_type,
+        d.derive_metadata,
+        d.product_id,
+        pro.product_name,
+        d.parent_id,
+        d.state,
+        d.tenant_id,
+        d.photo_url,
+        d.qrcode_url,
+        d.brands,
+        d.model,
+        d.geo_point,
+        d.spec,
+        d.creator,
+        d.create_time,
+        d.description,
+        d.updater,
+        d.update_time,
+        d.space_id,
+        d.space_name,
+        d.installation_date,
+        d.production_date,
+        d.mac,
+        d.`port`,
+        d.ip,
+        d.use_state
+    </sql>
+
+    <select id="selectPageSql"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select
+        <include refid="Base_Column_List"/>
+        from assets_device d
+        inner join assets_product pro on pro.id = d.product_id
+        inner join assets_product_category ca on pro.classified_id = ca.id
+        <include refid="findCondition"/>
+        <if test="reqVO.productCodes != null and reqVO.productCodes !=''" >
+            and    pro.product_code in
+            <foreach item="item" index="index" collection="reqVO.productCodes.split(',')"  open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        order by d.id desc
+    </select>
+
+    <select id="selectWithCategoryPageSql"
+            resultType="com.sn.platform.module.assets.controller.admin.device.vo.DeviceRespVO">
+        select
+            d.id,
+            d.device_name,
+            d.device_code,
+            d.third_id,
+            d.device_type,
+            d.derive_metadata,
+            d.product_id,
+            d.product_name,
+            d.parent_id,
+            d.state,
+            d.tenant_id,
+            d.photo_url,
+            d.qrcode_url,
+            d.brands,
+            d.model,
+            d.geo_point,
+            d.spec,
+            d.creator,
+            d.create_time,
+            d.description,
+            d.updater,
+            d.update_time,
+            d.space_id,
+            d.space_name,
+            d.installation_date,
+            d.production_date,
+            d.mac,
+            d.`port`,
+            d.ip,
+            ca.category_code,
+            ca.category_name
+        from assets_device d
+        inner join assets_product pro on pro.id = d.product_id
+        inner join assets_product_category ca on pro.classified_id = ca.id
+        <include refid="findCondition"/>
+        <if test="reqVO.productCodes != null and reqVO.productCodes !=''" >
+            and    pro.product_code in
+            <foreach item="item" index="index" collection="reqVO.productCodes.split(',')"  open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        order by d.id desc
+    </select>
+
+    <select id="selectListSql"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select
+        <include refid="Base_Column_List"/>
+        from assets_device d
+        inner join assets_product pro on pro.id = d.product_id
+        inner join assets_product_category ca on pro.classified_id = ca.id
+        <include refid="findListCondition"/>
+        <if test="reqVO.productCodes != null and reqVO.productCodes !=''" >
+            and    pro.product_code in
+            <foreach item="item" index="index" collection="reqVO.productCodes.split(',')"  open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        order by d.id
+    </select>
+
+    <select id="analysisSecuritySituation"
+            resultType="com.sn.platform.module.assets.controller.admin.device.vo.DeviceProductCategoryRespVO">
+        select
+            IFNULL(sum(CASE WHEN d.state = 'online' or d.state = 'offline' or d.state = 'fault' THEN 1 ELSE 0 END), 0)                                          AS total,
+            IFNULL(sum(CASE WHEN d.state = 'online' THEN 1 ELSE 0 END), 0)   AS online,
+            IFNULL(sum(CASE WHEN d.state = 'offline' THEN 1 ELSE 0 END), 0)   AS offline,
+            IFNULL(sum(CASE WHEN d.state = 'fault' THEN 1 ELSE 0 END), 0)   AS fault,
+            ca.category_code productCategory
+        from assets_device d
+        inner join assets_product pro on pro.id = d.product_id
+        <choose>
+            <when test="vo.categoryCode != null and vo.categoryCode  !=''">
+                inner join assets_product_category ca on (ca.category_code = #{vo.categoryCode})
+            </when>
+            <otherwise>
+                inner join assets_product_category ca on pro.classified_id = ca.id
+            </otherwise>
+        </choose>
+        <choose>
+            <when test="vo.categoryCode != null and vo.categoryCode  !=''">
+                inner JOIN (SELECT t3.*
+                FROM (
+                SELECT t1.*, IF ( FIND_IN_SET( parent_id, @pids ) > 0, @pids := CONCAT( @pids, ',', id ), '0' ) AS is_child
+                FROM assets_product_category AS t1,
+                ( SELECT @pids := (SELECT id FROM assets_product_category WHERE category_code = #{vo.categoryCode} LIMIT 1) ) AS t2
+                ORDER BY t1.id ASC
+                ) t3
+                WHERE t3.is_child != '0' or category_code = #{vo.categoryCode}) t4  on t4.id = pro.classified_id
+            </when>
+            <otherwise>
+                inner JOIN assets_product_category t3 ON ( t3.id = pro.classified_id)
+            </otherwise>
+        </choose>
+        <where>
+            1=1
+            and d.state != 'notActive'
+            <if test="vo.productId != null and vo.productId != ''">
+                and pro.id = #{vo.productId}
+            </if>
+            <if test="vo.spaceId != null and vo.spaceId  !=''">
+                and d.space_id = #{vo.spaceId}
+            </if>
+        </where>
+        <if test="vo.spaceId != null and vo.spaceId  !=''">
+            group by d.space_id
+        </if>
+        order by d.id
+    </select>
+
+    <select id="selectPageBySpace"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select
+        <include refid="Base_Column_List"/>
+        from assets_device d
+        --         inner join assets_device_space_relation rel on rel.device_id = d.id
+        --         inner join assets_space s on s.id = rel.space_id
+        inner join assets_product pro on pro.id = d.product_id
+        <where>
+        1=1
+        <if test="reqVO.productCategory != null and reqVO.productCategory !=''" >
+            and    pro.product_code=#{reqVO.productCategory}
+        </if>
+            <if test="reqVO.id != null and reqVO.id !=''" >
+                and   d.space_id in (SELECT id FROM assets_space where parent_id=#{reqVO.id})
+            </if>
+        </where>
+        order by d.id
+    </select>
+
+    <select id="selectListBySpace"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select
+        <include refid="Base_Column_List"/>
+        from assets_device d
+        --         inner join assets_device_space_relation rel on rel.device_id = d.id
+        --         inner join assets_space s on s.id = rel.space_id
+        inner join assets_product pro on pro.id = d.product_id
+        <where>
+            1=1
+            <if test="reqVO.productCategory != null and reqVO.productCategory !=''" >
+                and    pro.product_code=#{reqVO.productCategory}
+            </if>
+        <if test="reqVO.productCodes != null and reqVO.productCodes !=''" >
+                and    pro.product_code in
+            <foreach item="item" index="index" collection="reqVO.productCodes.split(',')"  open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+            <if test="reqVO.id != null and reqVO.id !=''" >
+                and   d.space_id in (SELECT id FROM assets_space where parent_id=#{reqVO.id}) or d.space_id=#{reqVO.id}
+            </if>
+        </where>
+        order by d.id
+    </select>
+
+    <select id="selectProductDeviceCount"
+            resultType="java.lang.Long">
+    select count(ad.id) from assets_device ad
+    LEFT JOIN assets_product pro  on ad.product_id=pro.id
+    LEFT JOIN assets_product_category apc on pro.classified_id=apc.id
+    <where>
+    1=1
+    <if test="categoryId!=null and categoryId!=''">
+      and  apc.id=#{categoryId}
+    </if>
+    </where>
+    </select>
+    <select id="selectDevicePageOnCategoryCode"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select
+        <include refid="Base_Column_List"/>
+        from assets_device d
+        LEFT JOIN assets_product pro  on d.product_id=pro.id
+        LEFT JOIN assets_product_category apc on pro.classified_id=apc.id
+        <where>
+            1=1
+            <if test="reqVO.categoryCode!=null and reqVO.categoryCode!=''">
+                and  apc.category_code=#{reqVO.categoryCode}
+            </if>
+            <if test="reqVO.parentId!=null and reqVO.parentId!=''">
+                and  apc.parent_id=#{reqVO.parentId}
+            </if>
+            <if test="reqVO.deviceName!=null and reqVO.deviceName!=''">
+                and  d.device_name  like CONCAT('%', #{reqVO.deviceName}, '%')
+            </if>
+        </where>
+    </select>
+    <select id="selectDeviceListOnCategoryCode"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select
+        <include refid="Base_Column_List"/>
+        from assets_device d
+        LEFT JOIN assets_product pro  on d.product_id=pro.id
+        LEFT JOIN assets_product_category apc on pro.classified_id=apc.id
+        <where>
+            1=1 and pro.deleted=0 and apc.deleted=0
+            <if test="categoryCodes!=null and categoryCodes!=''">
+                and  apc.category_code in
+                <foreach item="item" index="index" collection="categoryCodes.split(',')"  open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+
+    <select id="selectDeviceListByCategoryCode"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select d.*
+        from assets_device d
+                 LEFT JOIN assets_product pro on d.product_id = pro.id
+                 LEFT JOIN assets_product_category apc on pro.classified_id = apc.id
+        where apc.category_code = #{categoryCode}
+    </select>
+
+    <select id="getBIMCount"
+            resultType="Map">
+        SELECT
+            t1.space_name spaceName,
+            COUNT( t.id ) AS countNum
+        FROM
+            assets_device t
+                LEFT JOIN assets_space t1 ON ( t1.id = t.space_id )
+                LEFT JOIN assets_product t2 ON ( t2.id = t.product_id )
+                inner JOIN assets_product_category t4 ON (t4.category_code = #{categoryCode})
+                inner JOIN (SELECT t3.*
+                            FROM (
+                                     SELECT t1.*, IF ( FIND_IN_SET( parent_id, @pids ) > 0, @pids := CONCAT( @pids, ',', id ), '0' ) AS is_child
+                                     FROM assets_product_category AS t1,
+                                          ( SELECT @pids := (SELECT id FROM assets_product_category WHERE category_code = #{categoryCode} LIMIT 1) ) AS t2
+                                     ORDER BY t1.id ASC
+                                 ) t3
+                            WHERE t3.is_child != '0') t3  on t3.id = t2.classified_id
+        WHERE 1=1
+        GROUP BY
+            t.space_name
+        order by countNum  desc limit 5
+    </select>
+</mapper>

@@ -1,0 +1,3 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.sn.platform.framework.lite.config.LiteflowMainAutoConfiguration,\
+  com.sn.platform.framework.lite.config.LiteflowPropertyAutoConfiguration

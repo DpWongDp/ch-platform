@@ -1,0 +1,138 @@
+package com.sn.platform.module.assets.service.space;
+
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.assets.controller.admin.space.vo.SpaceCreateReqVO;
+import com.sn.platform.module.assets.controller.admin.space.vo.SpaceExportReqVO;
+import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
+import com.sn.platform.module.assets.controller.admin.space.vo.SpaceUpdateReqVO;
+import com.sn.platform.module.assets.dal.dataobject.space.SpaceDO;
+import com.sn.platform.module.assets.dal.dataobject.space.SpaceDeviceDO;
+import jakarta.validation.Valid;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * 空间信息 Service 接口
+ *
+ * @author lidongming
+ */
+public interface SpaceService {
+
+    /**
+     * 创建空间信息
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createSpace(@Valid SpaceCreateReqVO createReqVO);
+
+    /**
+     * 更新空间信息
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateSpace(@Valid SpaceUpdateReqVO updateReqVO);
+
+    /**
+     * 删除空间信息
+     *
+     * @param id 编号
+     */
+    void deleteSpace(Long id);
+
+    /**
+    * 批量删除空间信息
+    * @param ids ids
+    */
+    void deleteBatchSpace(Set<Long> ids);
+
+    /**
+     * 获得空间信息
+     *
+     * @param id 编号
+     * @return 空间信息
+     */
+    SpaceDO getSpace(Long id);
+
+    /**
+     * 获得空间信息列表
+     *
+     * @param ids 编号
+     * @return 空间信息列表
+     */
+    List<SpaceDO> getSpaceList(Collection<Long> ids);
+
+    /**
+     * 获得空间信息分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 空间信息分页
+     */
+    PageResult<SpaceDO> getSpacePage(SpacePageReqVO pageReqVO);
+
+    /**
+     * 获得空间信息列表, 用于 Excel 导出
+     *
+     * @param exportReqVO 查询条件
+     * @return 空间信息列表
+     */
+    List<SpaceDO> getSpaceList(SpaceExportReqVO exportReqVO);
+
+    /**
+     * 获得指定空间的所有子空间
+     *
+     * @param id 空间id
+     * @return 子空间列表
+     */
+    public List<SpaceDO> getChildSpaceList(Long id);
+
+    /**
+     * 获取空间列表
+     * @param id 空间id
+     * @return 空间列表
+     */
+    List<SpaceDO> getSpaceList(Long id);
+
+    /**
+     * 获取带设备的空间位置树
+     * @param id 空间id
+     * @param productCategoryCode 产品类别编码
+     * @return 带设备的空间列表
+     */
+    List<SpaceDeviceDO> getSpaceDeviceTree(Long id,String productCategoryCode);
+
+    /**
+     * 获得指定空间的所有子空间设备
+     *
+     * @param id 空间id
+     * @param productCategoryCode 产品类别编码
+     * @return 子空间列表
+     */
+    public List<SpaceDeviceDO> getChildSpaceDeviceList(Long id, String productCategoryCode);
+    
+    /**
+     * 获取空间列表
+     * @return 空间列表
+     */
+    List<SpaceDO> getAllSpaceList(SpaceExportReqVO reqVO);
+
+
+    /**
+     * 获取带设备的空间位置树
+     * @param id 空间id
+     * @param productCategoryCode 产品类别编码
+     * @return 带设备的空间列表
+     */
+    List<SpaceDeviceDO> getSpaceFullDeviceTree(Long id,String productCategoryCode);
+
+    /**
+     * 获得指定空间的所有子空间设备
+     *
+     * @param id 空间id
+     * @param productCategoryCode 产品类别编码
+     * @return 子空间列表
+     */
+    public List<SpaceDeviceDO> getChildSpaceFullDeviceList(Long id, String productCategoryCode);
+}

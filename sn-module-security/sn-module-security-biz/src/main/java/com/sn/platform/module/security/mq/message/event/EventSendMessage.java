@@ -1,0 +1,48 @@
+package com.sn.platform.module.security.mq.message.event;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+/**
+ * 短信发送消息
+ *
+ * @author ""
+ */
+@Data
+public class EventSendMessage {
+
+    @Schema(description = "事件类型(详见字典event_type)", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "事件类型(详见字典event_type)不能为空")
+    private Integer eventType;
+
+    @Schema(description = "根据实际业务传入", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @NotNull(message = "处理状态 根据实际业务传入 不能为空")
+    private Integer status;
+
+    @Schema(description = "业务的唯一标识", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "业务的唯一标识")
+    private String businessKey;
+
+    @Schema(description = "发起人用户Id")
+    private Long userId;
+
+    @Schema(description = "deviceCode")
+    private String deviceCode;
+
+    @Schema(description = "deviceId")
+    private String deviceId;
+
+    @Schema(description = "备注")
+    private String remarks;
+
+    @Schema(description = "事件名称")
+    private String eventName;
+
+    @Schema(description = "事件级别")
+    private Integer eventLevel;
+
+    @Schema(description = "扩展字段")
+    private String extended;
+
+}

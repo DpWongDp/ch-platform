@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.sn.platform</groupId>
+        <artifactId>sn</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>sn-module-rules</artifactId>
+    <packaging>pom</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>
+        规则引擎模块：this module function is unclear.
+        i wall complete it when waiting for me to charge of this module.
+    </description>
+    <modules>
+        <module>sn-module-rules-api</module>
+        <module>sn-module-rules-biz</module>
+    </modules>
+
+</project>

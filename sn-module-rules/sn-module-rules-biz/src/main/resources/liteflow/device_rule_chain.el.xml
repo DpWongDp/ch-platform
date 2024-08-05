@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE flow PUBLIC  "liteflow" "liteflow.dtd">
+<flow>
+    <chain name="deviceRuleChain">
+        // 串行编排
+        SER(processDataNode, fetchRulesNode, matchRulesNode, storeDataNode, logDataNode, triggerAlarmNode);
+    </chain>
+</flow>

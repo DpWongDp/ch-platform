@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.assets.dal.mysql.devicemodelhis.DeviceModelHisMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <select id="statisticsDeviceByDateCount" resultType="com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisDeviceRespVO">
+        select  #{startTime} as dimension, IFNULL(avg(ifnull(m.value, 0)), 0) as value
+        FROM  assets_device_model_his m
+        <where>
+            1=1
+            <if test="deviceCode != null and deviceCode != ''">
+                and m.device_code = #{deviceCode}
+            </if>
+            <if test="modelType != null and modelType != ''">
+                and m.attr = #{modelType}
+            </if>
+            <if test=" startTime != null and endTime != null ">
+                AND m.create_time &gt;= #{startTime} and m.create_time &lt; #{endTime}
+            </if>
+
+        </where>
+    </select>
+    <select id="selectDeviceByDateCount" resultType="com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisAttrRespVO">
+        SELECT A.id as id,A.create_time as atime,B.create_time as btime,
+               TIMESTAMPDIFF(MINUTE,A.create_time,B.create_time) as  mins
+        FROM(
+                SELECT a.*,(@i := @i + 1) AS ord_num FROM assets_device_model_his a,(SELECT @i := #{sort_i}) d where a.attr=#{attr} and a.deleted=0 and a.device_code =#{deviceCode} and a.value='1' and a.create_time between #{start} and #{end}   ORDER BY a.create_time
+            ) AS A
+                LEFT JOIN (
+            SELECT a.*,(@j := @j + 1) AS ord_num FROM assets_device_model_his a,(SELECT @j := #{sort_j}) c where a.attr=#{attr} and a.deleted=0 and a.device_code =#{deviceCode} and a.value='0' and a.create_time between #{start} and #{end}  ORDER BY a.create_time
+        )AS B ON A.ord_num=B.ord_num
+    </select>
+    <select id="selectDeviceByDate" resultType="java.math.BigDecimal">
+        select  IFNULL(avg(ifnull(m.value, 0)), 0) as value from assets_device_model_his m
+        <where>
+            1=1
+            <if test="modelType != null and modelType != ''">
+                and m.attr = #{modelType}
+            </if>
+            <if test=" endTime != null ">
+             and m.create_time &lt; #{endTime}
+            </if>
+            order by m.create_time desc limit 1
+        </where>
+    </select>
+</mapper>

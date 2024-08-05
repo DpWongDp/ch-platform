@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.assets.dal.mysql.productplan.ProductPlanMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <select id="getProcessTypeList" resultType="com.sn.platform.module.assets.controller.admin.productplan.vo.ProcessTypeRespVO">
+        select pro.process_type as value from assets_product_plan pro
+        <where>
+            1=1 and pro.deleted=0
+                and pro.finish !=  pro.planned_output
+        </where>
+        GROUP BY pro.process_type
+        order by pro.process_type
+    </select>
+
+    <select id="productionDispatch" resultType="com.sn.platform.module.assets.controller.admin.productplan.vo.ProductPlanCountRespVO">
+        select IFNULL(ROUND(a.finish / (a.finish+a.notFinish) * 100, 2),0) AS finishRate, (finish+notFinish) total, a.finish,
+        a.notFinish from
+        (SELECT
+        COUNT(IF(pro.finish = pro.planned_output, 1, null)) finish,
+        COUNT(IF(pro.finish != pro.planned_output, 1, null)) notFinish
+        FROM assets_product_plan pro
+        left join assets_process_type_link li on li.process_type_de_id = pro.process_type
+        left join assets_process_detail_type de on de.id = pro.process_type
+        <where>
+            <if test="processType != null and isMacro == true">
+                AND li.process_type_id = #{processType}
+                and li.deleted=0
+            </if>
+            <if test="processType != null  and isMacro == false">
+                AND de.id = #{processType}
+                and de.deleted=0
+            </if>
+            and MONTH(pro.plan_cycle_begin_time) = MONTH(CURDATE())
+        </where>
+        )a
+    </select>
+
+    <select id="productionDispatchSix" resultType="com.sn.platform.module.assets.controller.admin.productplan.vo.ProductPlanCountRespVO">
+        select IFNULL(ROUND(a.finish / (a.finish+a.notFinish) * 100, 2),0) AS finishRate, (finish+notFinish) total, a.finish,
+        a.notFinish, a.time
+        from
+        (SELECT
+        sum(IF(pro.finish = pro.planned_output, 1, 0)) finish,
+        sum(IF(pro.finish != pro.planned_output, 1, 0)) notFinish,
+        RIGHT(DATE_FORMAT( pro.plan_cycle_begin_time, '%Y-%m'),5) time
+        FROM assets_product_plan pro
+        left join assets_process_type_link li on li.process_type_de_id = pro.process_type
+        left join assets_process_detail_type de on de.id = pro.process_type
+        <where>
+           1=1
+           and pro.plan_cycle_begin_time BETWEEN DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND NOW()
+            <if test="processType != null and isMacro == true">
+                AND li.process_type_id = #{processType}
+                and li.deleted=0
+            </if>
+            <if test="processType != null  and isMacro == false">
+                AND de.id = #{processType}
+                and de.deleted=0
+            </if>
+        </where>
+        group by  RIGHT(DATE_FORMAT( pro.plan_cycle_begin_time, '%Y-%m'),5)
+        order by DATE_FORMAT( pro.plan_cycle_begin_time, '%Y-%m')
+        )a
+    </select>
+
+    <select id="completedThisYear" resultType="java.math.BigDecimal">
+        select IFNULL(ROUND(sum(IFNULL(b.finishsum, 0)) / sum(IFNULL(b.plansum, 0)), 2),0) rate
+        from  (
+            select DATE_FORMAT(adddate(DATE_SUB(CURDATE(), INTERVAL dayofyear(now()) - 1 DAY),
+            INTERVAL numlist.id - 1 month), '%Y-%m') as date
+            from (SELECT @xi := @xi + 1 as id
+            from (SELECT 1 UNION SELECT 2 UNION SELECT 3) xc1,
+            (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4) xc2,
+            (SELECT @xi := 0) xc0) as numlist
+            ) a
+            left join
+            (
+            SELECT sum(IFNULL(planned_output,0)) plansum, sum(IFNULL(`finish`,0)) finishsum, DATE_FORMAT(plan_cycle_begin_time, '%Y-%m') as date
+            FROM assets_product_plan
+            left join assets_process_type_link li on li.process_type_de_id = process_type
+            WHERE YEAR(plan_cycle_begin_time) = YEAR(NOW())
+            <if test="processType != null">
+                AND li.process_type_id = #{processType}
+            </if>
+                and li.deleted=0
+                                     GROUP BY date ORDER BY date
+            ) b
+        on a.date = b.date
+    </select>
+
+    <select id="completedThisMonth" resultType="java.math.BigDecimal">
+        select IFNULL(ROUND(sum(IFNULL(b.finishsum, 0)) / sum(IFNULL(b.plansum, 0)), 2),0) rate
+        from  (
+            select date from (
+            SELECT DATE_FORMAT(DATE_SUB(last_day(curdate()), INTERVAL xc-1 day), '%Y-%m-%d') as date
+            FROM (
+            SELECT @xi:=@xi+1 as xc from
+            (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6) xc1,
+            (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6) xc2,
+            (SELECT @xi:=0) xc0
+            ) xcxc) x0 where x0.date >= (select date_add(curdate(),interval-day(curdate())+1 day))
+            ) a
+            left join
+            (
+            select sum(IFNULL(planned_output,0)) plansum, sum(IFNULL(`finish`,0)) finishsum ,DATE_FORMAT(plan_cycle_begin_time, '%Y-%m-%d' ) AS date from assets_product_plan
+                left join assets_process_type_link li on li.process_type_de_id = process_type
+            <if test="processType != null">
+                AND li.process_type_id = #{processType}
+            </if>
+            and li.deleted=0
+            group by DATE_FORMAT(plan_cycle_begin_time, '%Y%m%d')
+            ) b
+        on a.date =b.date
+    </select>
+
+    <select id="completedThisWeek" resultType="java.math.BigDecimal">
+        select IFNULL(ROUND(sum(IFNULL(b.finishsum, 0)) / sum(IFNULL(b.plansum, 0)), 2),0) rate
+        from (
+            SELECT DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 1 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 2 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 3 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 4 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 5 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 6 - WEEKDAY(CURDATE()) DAY) date
+            ) a
+            left join
+            (
+            select sum(IFNULL(planned_output,0)) plansum, sum(IFNULL(`finish`,0)) finishsum ,DATE_FORMAT(plan_cycle_begin_time, '%Y-%m-%d' ) AS date from assets_product_plan
+            left join assets_process_type_link li on li.process_type_de_id = process_type
+            WHERE DATE_FORMAT( plan_cycle_begin_time, '%Y%m') = DATE_FORMAT( CURDATE(), '%Y%m' )
+            <if test="processType != null">
+                AND li.process_type_id = #{processType}
+            </if>
+            and li.deleted=0
+            group by DATE_FORMAT(plan_cycle_begin_time, '%Y%m%d')
+            ) b
+        on a.date =b.date
+    </select>
+
+    <select id="getProcessTypeQualityList" resultType="com.sn.platform.module.assets.controller.admin.productplan.vo.ProductPlanRespVO">
+        select pro.process_type,pro.quantity_type,sum(IFNULL(pro.planned_output, 0)) planned_output, sum(IFNULL(pro.finish, 0)) finish  from assets_product_plan pro
+        left join assets_process_type_link li on li.process_type_de_id = pro.process_type
+        <where>
+            1=1 and pro.deleted=0
+            <if test="beginTime != null and endTime != null">
+                AND pro.plan_cycle_begin_time between #{beginTime} and #{endTime}
+            </if>
+            <if test="processType != null">
+                AND li.process_type_id = #{processType}
+            </if>
+            and li.deleted=0
+        </where>
+        GROUP BY pro.process_type,pro.quantity_type
+    </select>
+
+
+    <select id="getThisWeekProcessProgress" resultType="com.sn.platform.module.assets.controller.admin.productplan.vo.ProductPlanCountRespVO">
+        select sum(IFNULL(b.finishsum, 0)) finish , sum(IFNULL(b.finishsum, 0)+IFNULL(b.tofinishsum, 0)) total , sum(IFNULL(b.tofinishsum, 0)) notFinish
+        from (
+            SELECT DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 1 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 2 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 3 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 4 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 5 - WEEKDAY(CURDATE()) DAY) date
+            UNION ALL
+            SELECT DATE_ADD(CURDATE(), INTERVAL 6 - WEEKDAY(CURDATE()) DAY) date
+            ) a
+            left join
+            (
+            select sum(IF(finish != planned_output, 1, 0)) tofinishsum, sum(IF(finish = planned_output, 1, 0)) finishsum ,DATE_FORMAT(plan_cycle_begin_time, '%Y-%m-%d' ) AS date from assets_product_plan
+            inner join assets_process_type_link li on li.process_type_de_id = process_type
+            <where>
+                1=1
+                <if test="processType != null">
+                    AND li.process_type_id = #{processType}
+                </if>
+                and li.deleted=0
+                and DATE_FORMAT( plan_cycle_begin_time, '%Y%m') = DATE_FORMAT( CURDATE(), '%Y%m' )
+            </where>
+            group by DATE_FORMAT(plan_cycle_begin_time, '%Y%m%d')
+            ) b
+        on a.date =b.date
+    </select>
+
+    <select id="getWeekVolumeRate" resultType="com.sn.platform.module.assets.controller.admin.productplan.vo.ProductPlanCountTempRespVO">
+        select b.quantity_type `time`,IFNULL(ROUND(sum(IFNULL(b.finishsum, 0)) / sum(IFNULL(b.plansum, 0)), 3),0) finishRate
+        from (
+                 SELECT DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY) date
+                 UNION ALL
+                 SELECT DATE_ADD(CURDATE(), INTERVAL 1 - WEEKDAY(CURDATE()) DAY) date
+                 UNION ALL
+                 SELECT DATE_ADD(CURDATE(), INTERVAL 2 - WEEKDAY(CURDATE()) DAY) date
+                 UNION ALL
+                 SELECT DATE_ADD(CURDATE(), INTERVAL 3 - WEEKDAY(CURDATE()) DAY) date
+                 UNION ALL
+                 SELECT DATE_ADD(CURDATE(), INTERVAL 4 - WEEKDAY(CURDATE()) DAY) date
+                 UNION ALL
+                 SELECT DATE_ADD(CURDATE(), INTERVAL 5 - WEEKDAY(CURDATE()) DAY) date
+                 UNION ALL
+                 SELECT DATE_ADD(CURDATE(), INTERVAL 6 - WEEKDAY(CURDATE()) DAY) date
+             ) a
+                 left join
+             (
+                 select sum(IFNULL(to_finish,0)) tofinishsum, sum(IFNULL(planned_output,0)) plansum, sum(IFNULL(`finish`,0)) finishsum ,DATE_FORMAT(plan_cycle_begin_time, '%Y-%m-%d' ) AS date, quantity_type  from assets_product_plan
+                 left join assets_process_type_link li on li.process_type_de_id = process_type
+                 WHERE DATE_FORMAT( plan_cycle_begin_time, '%Y%m') = DATE_FORMAT( CURDATE(), '%Y%m' ) and quantity_type is not null
+                <if test="processType != null">
+                    AND li.process_type_id = #{processType}
+                </if>
+                and li.deleted=0
+        group by DATE_FORMAT(plan_cycle_begin_time, '%Y%m%d'),quantity_type
+             ) b
+             on a.date =b.date
+        group by  b.quantity_type
+    </select>
+
+
+
+</mapper>

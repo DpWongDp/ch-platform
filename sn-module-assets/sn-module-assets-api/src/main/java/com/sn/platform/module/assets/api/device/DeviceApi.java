@@ -1,0 +1,166 @@
+package com.sn.platform.module.assets.api.device;
+
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.assets.api.device.dto.*;
+import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
+import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
+import com.sn.platform.module.assets.enums.ApiConstants;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author lidongming
+ */
+@FeignClient(name = ApiConstants.NAME)
+@Tag(name = "RPC 服务 - 设备")
+public interface DeviceApi {
+
+    String PREFIX = ApiConstants.PREFIX + "/device";
+
+    @GetMapping(PREFIX + "/get")
+    @Operation(summary = "获得设备信息")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    CommonResult<DeviceRespDTO> getDevice(@RequestParam("id") Long id);
+
+    @GetMapping(PREFIX + "/changeParam")
+    @Operation(summary = "更新设备属性")
+    @Parameters({
+        @Parameter(name = "param", description = "code,attr,value", required = true, example = "1024"),
+        @Parameter(name = "deviceCode", description = "编号", required = true, example = "1024"),
+        @Parameter(name = "deviceId", description = "id", required = true, example = "1024"),
+        @Parameter(name = "productId", description = "产品id", required = true, example = "1024")
+    })
+    CommonResult<String> changeParam(@RequestParam("param") Map<String, Object> param, @RequestParam("deviceCode") String deviceCode, @RequestParam("deviceId") Long deviceId, @RequestParam("productId") Long productId);
+
+    @GetMapping(PREFIX + "/analysisSecuritySituation")
+    @Operation(summary = "统计各类设备在离线设备数")
+    @Parameters({
+            @Parameter(name = "productCategory", description = "产品分类编码", required = true, example = "1,2,3")
+    })
+    CommonResult<List<DeviceProductCategoryRespDTO>> analysisSecuritySituation(@RequestParam("productCategory") String productCategory);
+
+    @PostMapping(PREFIX + "/getByDeviceCode")
+    @Operation(summary = "获得设备信息设备编码")
+    CommonResult<DeviceRespDTO> getByDeviceCode(@RequestBody DeviceQueryRespDTO queryRespDTO);
+
+    @PostMapping(PREFIX + "/get-device-page")
+    @Operation(summary = "根据空间id和产品id查询设备分页列表")
+    CommonResult<PageResult<DeviceRespDTO>> getDeviceTreePage(@RequestBody SpaceDevicePageReqDTO spaceDevicePageReqDTO);
+
+    @PostMapping(PREFIX + "/get-device-List")
+    @Operation(summary = "根据空间id和产品id查询设备列表")
+    CommonResult<List<DeviceRespDTO>> getDeviceTreeList(@RequestBody SpaceDevicePageReqDTO spaceDevicePageReqDTO);
+
+    @GetMapping(PREFIX + "/get-space")
+    @Operation(summary = "根据空间id和产品id查询空间信息")
+    CommonResult<DeviceRespDTO> getSpace(@RequestParam("id") Long id);
+
+    @PostMapping(PREFIX + "/get-device-page-by-productCategoryCode")
+    @Operation(summary = "根据产品分类code查询设备分页列表")
+    CommonResult<PageResult<DeviceRespDTO>> getDeviceTreebyProductCategoryCode(@RequestBody SpaceDevicePageReqDTO spaceDevicePageReqDTO);
+    
+    @GetMapping(PREFIX + "/product/get-simple")
+    @Operation(summary = "根据产品ID获取简要信息")
+    CommonResult<ProductSimpleInfoDTO> getProductInfo(@RequestParam("id") Long productId);
+
+    @GetMapping(PREFIX + "/device/run/static")
+    @Operation(summary = "根据设备code获取运行参数")
+    CommonResult<DeviceModelHisStatisticDTO>  getDeviceRunStatic(@RequestParam("deviceCode") String deviceCode, @RequestParam("modelType") String modelType);
+
+    @PostMapping(PREFIX + "/device/run/static/parking")
+    @Operation(summary = "根据设备code获取运行参数")
+    CommonResult<Map<String, Object>> analysisDeviceRunByStatus(@RequestBody DeviceParkingReqDTO deviceParkingReqDTO);
+
+    @PostMapping(PREFIX + "/process/progress/overview")
+    @Operation(summary = "生产进度总览")
+    CommonResult<List<BigDecimal>> getProcessProgressOverview(@RequestBody BimProductProcessReqDTO bimProductProcessReqDTO);
+
+    @PostMapping(PREFIX + "/process/plan")
+    @Operation(summary = "工艺计划")
+    CommonResult<List<DeviceProductProcessCountRespDTO>> getProcessPlan(@RequestBody BimProductProcessReqDTO bimProductProcessReqDTO);
+
+    @PostMapping(PREFIX + "/six/month/process/plan")
+    @Operation(summary = "近六月生产计划")
+    CommonResult<List<DeviceBimStatisticsFinishRespDTO>> getSixMonthProcessPlan(@RequestBody BimProductProcessReqDTO bimProductProcessReqDTO);
+
+
+    @PostMapping(PREFIX + "/this/week/process/progress")
+    @Operation(summary = "本周生产进度")
+    CommonResult<List<DeviceBimStatisticsRespDTO>> getThisWeekProcessProgress(@RequestBody BimProductProcessReqDTO bimProductProcessReqDTO);
+
+    @PostMapping(PREFIX + "/this/week/volume/finish")
+    @Operation(summary = "本周物量完成率")
+    CommonResult<List<DeviceProductQualityRespDTO>> getWeekVolumeRate(@RequestBody BimProductProcessReqDTO bimProductProcessReqDTO);
+
+
+    @PostMapping(PREFIX + "/this/week/process/plan")
+    @Operation(summary = "本周生产计划")
+    CommonResult<List<DeviceProductProcessThisWeekRespDTO>> getThisWeekProductPlan(@RequestBody BimProductProcessReqDTO bimProductProcessReqDTO);
+
+
+    @PostMapping(PREFIX + "/process/progress/device")
+    @Operation(summary = "具体生产工艺-设备运行态势")
+    CommonResult<List<DeviceBimStatisticsRespDTO>> getDetailProcessProgress(@RequestBody BimProductProcessReqDTO bimProductProcessReqDTO);
+
+
+    @GetMapping(PREFIX + "/update/parking/status")
+    @Operation(summary = "更新车位状态")
+    CommonResult<Boolean> updateParkingStatus(int i);
+
+    @PostMapping(PREFIX + "/getDeviceMetadataByDeviceCode")
+    @Operation(summary = "获得设备信息属性")
+    CommonResult<Map<String,String>> getDeviceMetadataByDeviceCode(@RequestBody DeviceQueryRespDTO queryRespDTO);
+
+
+    @PostMapping(PREFIX + "/getProductPlan")
+    @Operation(summary = "获得设备生产计划")
+    CommonResult<List<DeviceProductPlanRespDTO>> getProductPlan(@RequestParam(value = "deviceCode")String deviceCode);
+
+
+    @GetMapping(PREFIX + "/product/get-simple-list")
+    @Operation(summary = "根据产品Codes获取简要信息")
+    CommonResult<List<ProductSimpleInfoDTO>> getProductListByCode(@RequestParam(value = "productCodes", required = false) String productCodes);
+
+    @GetMapping(PREFIX + "/weather/record")
+    @Operation(summary = "获取气象记录最新值")
+    CommonResult<List<LatestWeatherStation>> getWeatherRecord();
+
+
+    @PostMapping(PREFIX + "/product-info/_query")
+    @Operation(summary = "通过设备ID获取产品信息")
+    CommonResult<List<DeviceProductInfoDTO>> getProductInfoByDeviceIds(
+            @NotNull(message = "deviceIds 不允许为空") @RequestBody Collection<Long> deviceIds);
+
+
+    @GetMapping(PREFIX + "/count/device/status")
+    @Operation(summary = "根据产品Codes获取设备状态统计信息")
+    CommonResult<DeviceStatusDTO> countDeviceStatus(@RequestParam("productCodes") String productCode);
+
+
+    @PostMapping(PREFIX + "/get/device/list")
+    @Operation(summary = "查询设备列表")
+    CommonResult<List<DeviceRespDTO>> getDeviceList(@RequestBody DeviceQueryRespDTO queryRespDTO);
+
+
+    @PostMapping(PREFIX + "/get/device/up/down/log")
+    @Operation(summary = "查询启停日志")
+    CommonResult<List<DeviceRunLogsDTO>> getUpDownRecord(@RequestBody DeviceQueryRespDTO queryRespDTO);
+
+    @PostMapping(PREFIX + "/device-info/query")
+    @Operation(summary = "通过设备ID集合获取设备信息")
+    CommonResult<List<DeviceRespDTO>> getDeviceListByIds(@NotNull(message = "deviceIds 不允许为空") @RequestBody Collection<Long> deviceIds);
+}

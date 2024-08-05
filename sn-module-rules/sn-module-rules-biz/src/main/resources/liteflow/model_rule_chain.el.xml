@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE flow PUBLIC  "liteflow" "liteflow.dtd">
+<flow>
+    <chain name="modelRuleChain">
+        selectChannel = SWITCH(channelSelectorCmp)
+            .TO(channelBoolCmp, channelNumCmp)
+            .id("channelSelector");
+
+        THEN(
+            checkCmp,
+            initCmp,
+            ITERATOR(iteratorDispatchCmp).DO(
+                THEN(
+                    selectChannel,
+                    resultSenderCmp
+                )
+            )
+        );
+    </chain>
+</flow>

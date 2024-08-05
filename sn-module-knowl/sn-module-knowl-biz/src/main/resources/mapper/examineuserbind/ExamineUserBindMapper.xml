@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.knowl.dal.mysql.examineuserbind.ExamineUserBindMapper">
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+
+    <select id="selectPage" resultType="com.sn.platform.module.knowl.controller.admin.examineuserbind.vo.ExamineUserBindRespVO">
+        SELECT eub.id,ei.id examineInfoId,ei.type examineInfoType,ei.dept_id,ei.dept_name,ei.start_time examineStartTime,
+               ei.end_time examineEndTime,eub.papers_content,eub.examine_state,eub.examine_result,eub.result_num,
+               ei.name examineInfoName
+        FROM knowl_examine_user_bind eub
+        INNER JOIN knowl_examine_info ei ON ei.id = eub.examine_info_id
+        WHERE eub.user_id = #{vo.loginUserId} AND ei.publish_state = 1
+        <if test="vo.id != null">
+            AND eub.id = #{vo.id}
+        </if>
+        <if test="vo.examineInfoName != null and vo.examineInfoName != ''">
+            AND ei.name LIKE CONCAT('%', #{vo.examineInfoName}, '%')
+        </if>
+        <if test="vo.examineStartTime != null and vo != '' and vo.examineEndTime != null and vo.examineEndTime != ''">
+            AND ei.start_time BETWEEN #{vo.examineStartTime} AND #{vo.examineEndTime}
+        </if>
+        AND ei.examine_state != 0
+    </select>
+
+    <select id="getExamineInfoCount" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM knowl_examine_user_bind eub
+        INNER JOIN knowl_examine_info ei ON ei.id = eub.examine_info_id
+        WHERE eub.user_id = #{userId} AND ei.publish_state = 1 AND ei.examine_state != 0
+        AND eub.examine_state = 1
+        <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+            AND (ei.create_time BETWEEN #{startTime} AND #{endTime})
+        </if>
+    </select>
+
+    <select id="getExamineTypeCount" resultType="com.sn.platform.module.knowl.controller.admin.examineuserbind.vo.ExamineTypeCountVO">
+        SELECT COUNT(IF(eub.examine_state = -1, 1, null)) awaitExamine,
+        COUNT(IF(eub.examine_state = 0, 1, null)) unfinishedExamine,
+        COUNT(IF(eub.examine_state = 1, 1, null)) finishedExamine
+        FROM knowl_examine_user_bind eub
+        INNER JOIN knowl_examine_info ei ON ei.id = eub.examine_info_id
+        WHERE eub.user_id = #{userId} AND ei.publish_state = 1 AND ei.examine_state != 0
+        <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+            AND (ei.create_time BETWEEN #{startTime} AND #{endTime})
+        </if>
+    </select>
+
+    <select id="getPassRateCount" resultType="com.sn.platform.module.knowl.controller.admin.examineuserbind.vo.ExaminePassRateCountVO">
+        SELECT COUNT(1) total,
+        COUNT(IF(eub.examine_result = 0 OR eub.examine_result IS NULL, 1, null)) failureNumber,
+        COUNT(IF(eub.examine_result = 1, 1, null)) passNumber
+        FROM knowl_examine_user_bind eub
+        INNER JOIN knowl_examine_info ei ON ei.id = eub.examine_info_id
+        WHERE eub.user_id = #{userId} AND ei.publish_state = 1
+        AND eub.examine_state = 1
+        <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+            AND (ei.create_time BETWEEN #{startTime} AND #{endTime})
+        </if>
+    </select>
+
+    <select id="getAvgCount" resultType="com.sn.platform.module.knowl.controller.admin.examineinfo.vo.ExamineInfoRespVO">
+        SELECT COUNT(IF(k.examine_state = 1,1,NULL)) realityTotal,
+               COUNT(IF(k.examine_state = 1,IF(k.examine_result = 1,1,NULL),NULL)) qualifiedTotal,
+               AVG(k.result_num) avgNumber
+        FROM knowl_examine_user_bind k
+        WHERE k.examine_state = 1 AND k.examine_info_id = #{examineInfoId}
+    </select>
+
+</mapper>

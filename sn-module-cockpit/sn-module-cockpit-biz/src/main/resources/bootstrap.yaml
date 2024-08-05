@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: cockpit-server
+
+  profiles:
+    active: @profiles.active@
+
+server:
+  port: 48092
+
+# 日志文件配置。注意，如果 logging.file.name 不放在 bootstrap.yaml 配置文件，而是放在 application.yaml 中，会导致出现 LOG_FILE_IS_UNDEFINED 文件
+logging:
+  file:
+    name: ./logs/${spring.application.name}.log # 日志文件名，全路径
+
+hk:
+  appKey: 29281348
+  appSecret: Tz0pzS95tOucNeDU0g6d
+  agreement: https://
+  hostIp: 192.168.20.5:443
+  artemisPath: /artemis
+
+##视频监控
+videoMonitoring:
+  host:
+  ##对接厂家
+  factoryCode: HK
+  ##取流协议
+  protocol: HLS

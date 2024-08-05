@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.sn.platform</groupId>
+        <artifactId>sn-module-assets</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>sn-module-assets-biz</artifactId>
+    <name>sn-module-assets-biz</name>
+
+    <description>sn-module-assets-biz</description>
+
+    <dependencies>
+        <!-- Spring Cloud 基础 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-bootstrap</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-env</artifactId>
+        </dependency>
+
+        <!-- 依赖服务 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-assets-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-system-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-infra-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-bpm-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-energy-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-rules-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <!-- 业务组件 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-banner</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-biz-operatelog</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-biz-dict</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-biz-data-permission</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-biz-social</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-biz-tenant</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-biz-error-code</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-biz-ip</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-biz-es</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.elasticsearch.client</groupId>
+            <artifactId>elasticsearch-rest-client</artifactId>
+            <version>${elasticsearch.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.elasticsearch</groupId>
+            <artifactId>elasticsearch</artifactId>
+            <version>${elasticsearch.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.elasticsearch.client</groupId>
+            <artifactId>elasticsearch-rest-high-level-client</artifactId>
+            <version>${elasticsearch.version}</version>
+        </dependency>
+
+        <!-- Web 相关 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- RPC 远程调用相关 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-rpc</artifactId>
+        </dependency>
+
+        <!-- DB 相关 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-mybatis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-redis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-captcha</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <!-- Job 定时任务相关 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-job</artifactId>
+        </dependency>
+
+        <!-- 工具类相关 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-excel</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.velocity</groupId>
+            <artifactId>velocity-engine-core</artifactId> <!-- 实现代码生成 -->
+        </dependency>
+
+        <dependency>
+            <groupId>cn.smallbun.screw</groupId>
+            <artifactId>screw-core</artifactId> <!-- 实现数据库文档 -->
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-mqtt</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-mq</artifactId>
+        </dependency>
+        <!-- 监控相关 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-monitor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>de.codecentric</groupId>
+            <artifactId>spring-boot-admin-starter-server</artifactId> <!-- 实现 Spring Boot Admin Server 服务端 -->
+        </dependency>
+
+        <!-- 三方云服务相关 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-file</artifactId>
+        </dependency>
+
+        <!-- 测试 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-test</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.3.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>javase</artifactId>
+            <version>3.3.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.hikvision.ga</groupId>
+            <artifactId>artemis-http-client</artifactId>
+            <version>${artemis-http-client.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-security-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 分库分表-Sharding-JDBC 的自动化配置 -->
+        <!--<dependency>
+            <groupId>org.apache.shardingsphere</groupId>
+            <artifactId>sharding-jdbc-spring-boot-starter</artifactId>
+            <version>4.1.1</version>
+        </dependency>-->
+
+    </dependencies>
+
+    <build>
+        <!-- 设置构建的 jar 包名 -->
+        <finalName>${project.artifactId}</finalName>
+        <plugins>
+            <!-- 打包 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal> <!-- 将引入的 jar 打入其中 -->
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <configuration>
+                    <!-- 过滤后缀不需要转码的文件后缀名.crt/.ttf-->
+                    <nonFilteredFileExtensions>
+                        <nonFilteredFileExtension>ttf</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>xlsx</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>xls</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>zip</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>cer</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>pfx</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>py</nonFilteredFileExtension>
+                    </nonFilteredFileExtensions>
+                </configuration>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <!-- 根据选择环境进行打包编译 -->
+                <includes>
+                    <!-- 能让配置文件中@profiles.active@生效 -->
+                    <include>application.yaml</include>
+                    <include>bootstrap.yaml</include>
+                    <include>application-${profiles.active}.yaml</include>
+                    <include>bootstrap-${profiles.active}.yaml</include>
+                    <include>**/*.xml</include>
+                    <include>*.ttf</include>
+                    <include>QR.*</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
+</project>

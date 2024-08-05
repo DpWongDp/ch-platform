@@ -1,0 +1,5 @@
+com.sn.platform.framework.security.config.SnSecurityRpcAutoConfiguration
+com.sn.platform.framework.security.config.SnSecurityAutoConfiguration
+com.sn.platform.framework.security.config.SnWebSecurityConfigurerAdapter
+com.sn.platform.framework.operatelog.config.SnOperateLogConfiguration
+com.sn.platform.framework.operatelog.config.SnOperateLogRpcAutoConfiguration

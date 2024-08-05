@@ -1,0 +1,6 @@
+com.sn.platform.framework.apilog.config.SnApiLogAutoConfiguration
+com.sn.platform.framework.jackson.config.SnJacksonAutoConfiguration
+com.sn.platform.framework.swagger.config.SnSwaggerAutoConfiguration
+com.sn.platform.framework.web.config.SnWebAutoConfiguration
+com.sn.platform.framework.apilog.config.SnApiLogRpcAutoConfiguration
+com.sn.platform.framework.banner.config.SnBannerAutoConfiguration

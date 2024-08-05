@@ -1,0 +1,2 @@
+com.sn.platform.framework.env.config.SnEnvWebAutoConfiguration
+com.sn.platform.framework.env.config.SnEnvRpcAutoConfiguration

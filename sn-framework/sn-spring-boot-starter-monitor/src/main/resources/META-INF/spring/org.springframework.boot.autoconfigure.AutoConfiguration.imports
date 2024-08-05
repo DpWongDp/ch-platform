@@ -1,0 +1,2 @@
+com.sn.platform.framework.tracer.config.SnTracerAutoConfiguration
+com.sn.platform.framework.tracer.config.SnMetricsAutoConfiguration

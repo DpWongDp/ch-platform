@@ -1,0 +1,1 @@
+DELETE FROM security_face_list

@@ -1,0 +1,5 @@
+com.sn.platform.framework.mq.redis.config.SnRedisMQProducerAutoConfiguration
+com.sn.platform.framework.mq.redis.config.SnRedisMQConsumerAutoConfiguration
+com.sn.platform.framework.mq.rocketmq.config.SnMQAutoConfiguration
+com.sn.platform.framework.mq.rabbitmq.config.SnRabbitMQAutoConfiguration
+org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration

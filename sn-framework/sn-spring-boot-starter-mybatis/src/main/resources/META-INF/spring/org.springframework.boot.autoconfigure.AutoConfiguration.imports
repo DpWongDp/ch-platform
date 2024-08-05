@@ -1,0 +1,3 @@
+com.sn.platform.framework.datasource.config.SnDataSourceAutoConfiguration
+com.sn.platform.framework.mybatis.config.SnMybatisAutoConfiguration
+com.sn.platform.framework.translate.config.SnTranslateAutoConfiguration

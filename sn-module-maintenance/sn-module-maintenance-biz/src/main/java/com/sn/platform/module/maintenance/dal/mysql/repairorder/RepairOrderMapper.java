@@ -1,0 +1,66 @@
+package com.sn.platform.module.maintenance.dal.mysql.repairorder;
+
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderExportReqVO;
+import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderPageReqVO;
+import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+/**
+ * 保修工单管理 Mapper
+ *
+ * @author 广西文船
+ */
+@Mapper
+public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
+
+    default PageResult<RepairOrderDO> selectPage(RepairOrderPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<RepairOrderDO>()
+                .eqIfPresent(RepairOrderDO::getCaseNo, reqVO.getCaseNo())
+                .eqIfPresent(RepairOrderDO::getRepairType, reqVO.getRepairType())
+                .eqIfPresent(RepairOrderDO::getRepairUserId, reqVO.getRepairUserId())
+                .betweenIfPresent(RepairOrderDO::getRepairTime, reqVO.getRepairTime())
+                .eqIfPresent(RepairOrderDO::getRepairUserPhone, reqVO.getRepairUserPhone())
+                .eqIfPresent(RepairOrderDO::getRepairDeviceId, reqVO.getRepairDeviceId())
+                .eqIfPresent(RepairOrderDO::getRepairTitle, reqVO.getRepairTitle())
+                .eqIfPresent(RepairOrderDO::getOrderStatus, reqVO.getOrderStatus())
+                .eqIfPresent(RepairOrderDO::getRepairImages, reqVO.getRepairImages())
+                .eqIfPresent(RepairOrderDO::getOrderSource, reqVO.getOrderSource())
+                .eqIfPresent(RepairOrderDO::getRepairPersonnel, reqVO.getRepairPersonnel())
+                .betweenIfPresent(RepairOrderDO::getFinishedTime, reqVO.getFinishedTime())
+                .eqIfPresent(RepairOrderDO::getAddress, reqVO.getAddress())
+                .eqIfPresent(RepairOrderDO::getDeviceLocationId, reqVO.getDeviceLocationId())
+                .eqIfPresent(RepairOrderDO::getReworkingReason, reqVO.getReworkingReason())
+                .eqIfPresent(RepairOrderDO::getDeviceId, reqVO.getDeviceId())
+                .betweenIfPresent(RepairOrderDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(RepairOrderDO::getId));
+    }
+
+    default List<RepairOrderDO> selectList(RepairOrderExportReqVO reqVO) {
+        return selectList(new LambdaQueryWrapperX<RepairOrderDO>()
+                .eqIfPresent(RepairOrderDO::getCaseNo, reqVO.getCaseNo())
+                .eqIfPresent(RepairOrderDO::getRepairType, reqVO.getRepairType())
+                .eqIfPresent(RepairOrderDO::getRepairUserId, reqVO.getRepairUserId())
+                .betweenIfPresent(RepairOrderDO::getRepairTime, reqVO.getRepairTime())
+                .eqIfPresent(RepairOrderDO::getRepairUserPhone, reqVO.getRepairUserPhone())
+                .eqIfPresent(RepairOrderDO::getRepairDeviceId, reqVO.getRepairDeviceId())
+                .eqIfPresent(RepairOrderDO::getRepairTitle, reqVO.getRepairTitle())
+                .eqIfPresent(RepairOrderDO::getOrderStatus, reqVO.getOrderStatus())
+                .eqIfPresent(RepairOrderDO::getRepairImages, reqVO.getRepairImages())
+                .eqIfPresent(RepairOrderDO::getOrderSource, reqVO.getOrderSource())
+                .eqIfPresent(RepairOrderDO::getRepairPersonnel, reqVO.getRepairPersonnel())
+                .betweenIfPresent(RepairOrderDO::getFinishedTime, reqVO.getFinishedTime())
+                .eqIfPresent(RepairOrderDO::getAddress, reqVO.getAddress())
+                .eqIfPresent(RepairOrderDO::getDeviceLocationId, reqVO.getDeviceLocationId())
+                .eqIfPresent(RepairOrderDO::getReworkingReason, reqVO.getReworkingReason())
+                .eqIfPresent(RepairOrderDO::getDeviceId, reqVO.getDeviceId())
+                .betweenIfPresent(RepairOrderDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(RepairOrderDO::getId));
+    }
+    int countDeviceByTime(@Param("startTime") String startTime, @Param("endTime") String endTime,@Param("type") String type);
+}

@@ -1,0 +1,2 @@
+com.sn.platform.framework.quartz.config.SnXxlJobAutoConfiguration
+com.sn.platform.framework.quartz.config.SnAsyncAutoConfiguration

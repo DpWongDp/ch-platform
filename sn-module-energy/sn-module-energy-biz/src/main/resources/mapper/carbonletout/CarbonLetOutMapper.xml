@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.energy.dal.mysql.carbonletout.CarbonLetOutMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+
+    <select id="selectPage" resultType="com.sn.platform.module.energy.dal.dataobject.carbonletout.CarbonLetOutDO">
+        SELECT clo.id,clo.count_time,clo.device_type,clo.energy_type,clo.radius_type,clo.let_out_type,clo.capita_carbon,
+               clo.create_time,SUM(clo.this_energy_expend) this_energy_expend,SUM(clo.carbon_divisor) carbon_divisor,
+               SUM(clo.this_carbon) this_carbon
+        FROM energy_carbon_let_out clo
+        <where>
+            1=1
+            <if test="vo.countTime != null and vo.countTime != ''">
+                AND DATE_FORMAT(clo.count_time, '%Y-%m') = #{vo.countTime}
+            </if>
+            <if test="null != vo.deviceType">
+                AND clo.device_type = #{vo.deviceType}
+            </if>
+            <if test="null != vo.energyType">
+                AND clo.energy_type = #{vo.energyType}
+            </if>
+            <choose>
+                <when test="vo.countType != null and vo.countType != '' and vo.countType == 'active'">
+                    GROUP BY DATE_FORMAT(clo.count_time,'%Y-%m'),clo.energy_type
+                </when>
+                <otherwise>
+                    GROUP BY DATE_FORMAT(clo.count_time,'%Y-%m')
+                </otherwise>
+            </choose>
+        </where>
+    </select>
+</mapper>

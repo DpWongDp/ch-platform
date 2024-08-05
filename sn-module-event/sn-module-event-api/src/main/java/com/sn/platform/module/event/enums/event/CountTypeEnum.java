@@ -1,0 +1,79 @@
+package com.sn.platform.module.event.enums.event;
+
+import lombok.Getter;
+import org.springframework.util.ObjectUtils;
+
+/**
+ * @author ZHH
+ * @description 分析统计类型
+ * @date 2023/11/13 17:06
+ */
+@Getter
+public enum CountTypeEnum {
+	
+	/**
+	 * 按年统计
+	 */
+	YEAR(1, "year"),
+	/**
+	 * 按月统计
+	 */
+	MONTH(2, "month"),
+	/**
+	 * 按天统计
+	 */
+	DAY(3, "day"),
+	/**
+	 * 按小时统计
+	 */
+	HOUR(4, "hour"),
+	/**
+	 * 按分钟统计
+	 */
+	MINUTE(5, "minute"),
+	
+	WEEK(6, "week");
+	
+	/**
+	 * 唯一编码
+	 */
+	private final Integer code;
+	/**
+	 * 属性值
+	 */
+	private final String value;
+	
+	CountTypeEnum(Integer code, String value) {
+		this.code = code;
+		this.value = value;
+	}
+	
+	/**
+	 * <h2>通过 code 唯一编码转换成 {@link CountTypeEnum} 分析统计类型枚举类 </h2>
+	 * @param code 唯一编码
+	 * @return {@link CountTypeEnum} 分析统计类型枚举类
+	 */
+	public static CountTypeEnum valueOf(Integer code) {
+		for (CountTypeEnum ast : CountTypeEnum.values()) {
+			if (ObjectUtils.nullSafeEquals(ast.getCode(), code)) {
+				return ast;
+			}
+		}
+		return null;
+	}
+	
+	/**
+	 * <h2>通过 code 唯一编码转换成 {@link CountTypeEnum} 分析统计类型枚举类 </h2>
+	 * @param value 唯一编码
+	 * @return {@link CountTypeEnum} 分析统计类型枚举类
+	 */
+	public static CountTypeEnum of(String value) {
+		for (CountTypeEnum ast : CountTypeEnum.values()) {
+			if (ObjectUtils.nullSafeEquals(ast.getValue(), value)) {
+				return ast;
+			}
+		}
+		return null;
+	}
+	
+}

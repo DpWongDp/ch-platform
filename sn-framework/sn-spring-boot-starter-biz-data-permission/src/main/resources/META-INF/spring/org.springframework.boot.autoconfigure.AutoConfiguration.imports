@@ -1,0 +1,3 @@
+com.sn.platform.framework.datapermission.config.SnDataPermissionAutoConfiguration
+com.sn.platform.framework.datapermission.config.SnDeptDataPermissionAutoConfiguration
+com.sn.platform.framework.datapermission.config.SnDataPermissionRpcAutoConfiguration

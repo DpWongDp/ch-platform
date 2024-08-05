@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.security.dal.mysql.personnel.PersonnelMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <resultMap id="BaseResultMap" type="com.sn.platform.module.security.dal.dataobject.personnel.PersonnelDO">
+        <id column="id" jdbcType="VARCHAR" property="id" />
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="job_number" jdbcType="VARCHAR" property="jobNumber" />
+        <result column="gender" jdbcType="VARCHAR" property="gender" />
+        <result column="type" jdbcType="VARCHAR" property="type" />
+        <result column="tag_number" jdbcType="VARCHAR" property="tagNumber" />
+        <result column="phone" jdbcType="VARCHAR" property="phone" />
+        <result column="certificate_type" jdbcType="VARCHAR" property="certificateType" />
+        <result column="certificate_number" jdbcType="VARCHAR" property="certificateNumber" />
+        <result column="email" jdbcType="VARCHAR" property="email" />
+        <result column="department" jdbcType="VARCHAR" property="department" />
+        <result column="status" jdbcType="VARCHAR" property="status" />
+        <result column="picture_url" jdbcType="VARCHAR" property="pictureUrl" />
+        <result column="creator" jdbcType="VARCHAR" property="creator" />
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="updater" jdbcType="VARCHAR" property="updater" />
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+        <result column="remarks" jdbcType="VARCHAR" property="remarks" />
+        <result column="index_code" jdbcType="VARCHAR" property="indexCode"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        a.id, a.name, a.gender, a.type, a.job_number, a.tag_number, a.phone, a.certificate_type, a.certificate_number, a.email,
+    a.department, a.status, a.picture_url, a.creator, a.create_time, a.updater, a.update_time, a.remarks, a.index_code
+    </sql>
+
+    <sql id="findCondition">
+        where 1 = 1
+        <if test="name != null and name != ''">
+            and a.name like concat(#{name},'%')
+        </if>
+        <if test="jobNumber != null and jobNumber != ''">
+            and a.job_number = #{jobNumber}
+        </if>
+        <if test="phone != null and phone != ''">
+            and a.phone like concat(#{phone},'%')
+        </if>
+        <if test="certificateNumber != null and certificateNumber != ''">
+            and a.certificate_number = #{certificateNumber}
+        </if>
+        <if test="department != null and department != ''">
+            and a.department = #{department}
+        </if>
+        <if test="type != null and type != ''">
+            and a.type = #{type}
+        </if>
+        <if test="email != null and email != ''">
+            and a.email like concat(#{email},'%')
+        </if>
+    </sql>
+
+    <select id="findListPage" resultType="com.sn.platform.module.security.dal.dataobject.personnel.PersonnelDO">
+        select
+        <include refid="Base_Column_List" />
+        from security_personnel a
+        left join security_personnel_group_relation b on a.id = b.personnel_id
+        <include refid="findConditionPage"/>
+        order by update_time desc
+    </select>
+
+    <sql id="findConditionPage">
+        where 1 = 1
+        <if test="personnel.name != null and personnel.name != ''">
+            and a.name like concat(#{personnel.name},'%')
+        </if>
+        <if test="personnel.certificateNumber != null and personnel.certificateNumber != ''">
+            and a.certificate_number = #{personnel.certificateNumber}
+        </if>
+        <if test="personnel.gender != null and personnel.gender != ''">
+            and a.gender like concat(#{personnel.gender},'%')
+        </if>
+        <if test="personnel.groupId != null and personnel.groupId != ''">
+            and b.group_id = #{personnel.groupId}
+        </if>
+    </sql>
+
+</mapper>

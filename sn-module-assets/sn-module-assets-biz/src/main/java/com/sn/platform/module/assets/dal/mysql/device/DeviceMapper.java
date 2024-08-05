@@ -1,0 +1,132 @@
+package com.sn.platform.module.assets.dal.mysql.device;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
+import com.sn.platform.module.assets.controller.admin.device.vo.*;
+import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 设备信息 Mapper
+ *
+ * @author lidongming
+ */
+@Mapper
+public interface DeviceMapper extends BaseMapperX<DeviceDO> {
+
+    default PageResult<DeviceDO> selectPage(DevicePageReqVO reqVO) {
+        IPage<DeviceDO> page = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+        selectPageSql(page, reqVO);
+        return new PageResult<>(page.getRecords(), page.getTotal());
+    }
+    
+    default PageResult<DeviceRespVO> selectWithCategoryPageSql(DevicePageReqVO reqVO) {
+        IPage<DeviceRespVO> page = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+        selectWithCategoryPageSql(page, reqVO);
+        return new PageResult<>(page.getRecords(), page.getTotal());
+    }
+    
+    default List<DeviceDO> selectList(DeviceExportReqVO reqVO) {
+        return selectListSql(reqVO);
+    }
+
+    /**
+     * 通过空间id获取设备列表
+     * @param spaceId 空间ID
+     * @return 设备信息列表
+     */
+    List<DeviceDO> getDeviceListBySpace(@Param("spaceId") Long spaceId);
+
+    /**
+     * 通过空间id获取设备列表
+     * @param spaceId 空间ID
+     * @return 设备信息列表
+     */
+    List<DeviceDO> getDeviceListBySpaceAndProduct(@Param("spaceId") Long spaceId, @Param("categoryCode") String categoryCode, @Param("productIds") String productIds);
+    /**
+    * 分页查询设备
+    * @param page 分页参数
+    * @param reqVO 请求参数
+    * @return {@link IPage<DeviceDO>}
+    * @author ZHH
+    */
+    IPage<DeviceDO> selectPageSql(IPage<DeviceDO> page, @Param("reqVO") DevicePageReqVO reqVO);
+    
+    /**
+     * 分页查询设备
+     * @param page 分页参数
+     * @param reqVO 请求参数
+     * @return {@link IPage<DeviceDO>}
+     */
+    IPage<DeviceRespVO> selectWithCategoryPageSql(IPage<DeviceRespVO> page, @Param("reqVO") DevicePageReqVO reqVO);
+    
+    /**
+     * 查询设备列表
+     * @param reqVO 请求参数
+     * @return {@link IPage<DeviceDO>}
+     * @author ZHH
+     */
+    List<DeviceDO> selectListSql(@Param("reqVO") DeviceExportReqVO reqVO);
+    /**
+     * 查询分类在线离线情况
+     * @param vo 入参
+     * @return {@link DeviceProductCategoryRespVO}
+     * @author ZHH
+     */
+    DeviceProductCategoryRespVO analysisSecuritySituation(@Param("vo") DeviceRunOverviewVO vo);
+
+    /**
+     * 根据位置id和产品code查询设备
+     * @param page 分页参数
+     * @param reqVO 请求参数
+     * @return {@link IPage<DeviceDO>}
+     * @author ZHH
+     */
+    IPage<DeviceDO> selectPageBySpace(IPage<DeviceDO> page, @Param("reqVO") SpaceDevicePageReqDTO deviceReqDTO);
+    /**
+     * 根据位置id和产品code查询设备
+     * @param page 分页参数
+     * @param reqVO 请求参数
+     * @return {@link IPage<DeviceDO>}
+     * @author ZHH
+     */
+    List<DeviceDO> selectListBySpace(@Param("reqVO") SpaceDevicePageReqDTO deviceReqDTO);
+    /**
+     * 根据产品分类id查询所有的设备数量
+     * @return {@link IPage<DeviceDO>}
+     * @author LG
+     */
+    Long selectProductDeviceCount(@Param("categoryId") Long categoryId);
+    /**
+     * 根据产品分类code和分页查询设备
+     * @param page 分页参数
+     * @param reqVO 请求参数
+     * @return {@link IPage<DeviceDO>}
+     * @author ZHH
+     */
+    IPage<DeviceDO> selectDevicePageOnCategoryCode(IPage<DeviceDO> page,@Param("reqVO")DevicePageReqVO pageVO);
+    /**
+     * 根据产品分类code和分页查询设备
+     * @param page 分页参数
+     * @param reqVO 请求参数
+     * @return {@link IPage<DeviceDO>}
+     * @author ZHH
+     */
+    List<DeviceDO> selectDeviceListOnCategoryCode(@Param("categoryCodes") String CategoryCode);
+    
+    /**
+     * 通过产品分类编码 code 查询设备
+     * @param productCategoryCode 产品分类编码 code
+     * @return 设备信息
+     */
+    List<DeviceDO> selectDeviceListByCategoryCode(@Param("categoryCode")String productCategoryCode);
+
+    List<Map<String, Object>> getBIMCount(@Param("categoryCode")String productCategoryCode);
+}

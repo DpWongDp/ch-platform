@@ -1,0 +1,408 @@
+﻿version: '3'
+services:
+  sn-gateway:
+    build:
+      context: sn-gateway
+      dockerfile: sn-gateway/Dockerfile
+    image: sn-gateway:${IMAGE_VERSION}
+    container_name: sn-gateway
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-gateway/logs:/root/logs/
+    #      - /data/skywalking/skywalking-asn-systemgent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host # 以主机网络环境运行
+  sn-system:
+    build:
+      context: sn-system
+      dockerfile: sn-system/Dockerfile
+    image: sn-module-system-biz:${IMAGE_VERSION}
+    container_name: sn-system
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-system/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    healthcheck:
+      test: [ "CMD","curl","-f","http://localhost:48081" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: always
+    network_mode: host
+  sn-infra:
+    build:
+      context: sn-infra
+      dockerfile: sn-infra/Dockerfile
+    image: sn-module-infra-biz:${IMAGE_VERSION}
+    container_name: sn-infra
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-infra/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    healthcheck:
+      test: [ "CMD","curl","-f","http://localhost:48082" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    depends_on:
+      sn-system:
+        condition: service_healthy
+  sn-report:
+    build:
+      context: sn-report
+      dockerfile: sn-report/Dockerfile
+    image: sn-module-report-biz:${IMAGE_VERSION}
+    container_name: sn-report
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-report/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+  sn-bpm:
+    build:
+      context: sn-bpm
+      dockerfile: sn-bpm/Dockerfile
+    image: sn-module-bpm-biz:${IMAGE_VERSION}
+    container_name: sn-bpm
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-bpm/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+  sn-risk:
+    build:
+      context: sn-risk
+      dockerfile: sn-risk/Dockerfile
+    image: sn-module-risk-biz:${IMAGE_VERSION}
+    container_name: sn-risk
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-risk/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+  sn-knowl:
+    build:
+      context: sn-knowl
+      dockerfile: sn-knowl/Dockerfile
+    image: sn-module-knowl-biz:${IMAGE_VERSION}
+    container_name: sn-knowl
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-knowl/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+  sn-assets:
+    build:
+      context: sn-assets
+      dockerfile: sn-assets/Dockerfile
+    image: sn-module-assets-biz:${IMAGE_VERSION}
+    container_name: sn-assets
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-assets/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+  sn-event:
+    build:
+      context: sn-event
+      dockerfile: sn-event/Dockerfile
+    image: sn-module-event-biz:${IMAGE_VERSION}
+    container_name: sn-event
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-event/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+  sn-maintenance:
+    build:
+      context: sn-maintenance
+      dockerfile: sn-maintenance/Dockerfile
+    image: sn-module-maintenance-biz:${IMAGE_VERSION}
+    container_name: sn-maintenance
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-maintenance/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+  sn-rules:
+    build:
+      context: sn-rules
+      dockerfile: sn-rules/Dockerfile
+    image: sn-module-rules-biz:${IMAGE_VERSION}
+    container_name: sn-rules
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-rules/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+        
+  sn-emergency:
+    build:
+      context: sn-emergency
+      dockerfile: sn-emergency/Dockerfile
+    image: sn-module-emergency-biz:${IMAGE_VERSION}
+    container_name: sn-emergency
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-emergency/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+        
+  sn-cockpit:
+    build:
+      context: sn-cockpit
+      dockerfile: sn-cockpit/Dockerfile
+    image: sn-module-cockpit-biz:${IMAGE_VERSION}
+    container_name: sn-cockpit
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-cockpit/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy   
+      
+  sn-security:
+    build:
+      context: sn-security
+      dockerfile: sn-security/Dockerfile
+    image: sn-module-security-biz:${IMAGE_VERSION}
+    container_name: sn-security
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-security/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+  sn-energy:
+    build:
+      context: sn-energy
+      dockerfile: sn-energy/Dockerfile
+    image: sn-module-energy-biz:${IMAGE_VERSION}
+    container_name: sn-energy
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-energy/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy
+  sn-ferry:
+    build:
+      context: sn-ferry
+      dockerfile: sn-ferry/Dockerfile
+    image: sn-module-ferry-biz:${IMAGE_VERSION}
+    container_name: sn-ferry
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
+      #      - SW_AGENT_NAME=sn-gateway
+      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
+      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
+      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=wczg-prod # 命名空间
+      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=wczg-prod # 命名空间
+    volumes:
+      - /home/data/wczg-data/sn-ferry/logs:/root/logs/
+    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
+    restart: always
+    network_mode: host
+    depends_on:
+      sn-infra:
+        condition: service_healthy

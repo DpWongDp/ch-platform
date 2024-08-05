@@ -1,0 +1,292 @@
+--- #################### 数据库相关配置 ####################
+spring:
+
+  # 数据源配置项
+  autoconfigure:
+    exclude:
+      - com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceAutoConfigure # 排除 Druid 的自动配置，使用 dynamic-datasource-spring-boot-starter 配置多数据源
+      - de.codecentric.boot.admin.server.config.AdminServerAutoConfiguration # 禁用 Spring Boot Admin 的 Server 的自动配置
+      - de.codecentric.boot.admin.server.cloud.config.AdminServerDiscoveryAutoConfiguration # 禁用 Spring Boot Admin 的 Server 的自动配置
+      - de.codecentric.boot.admin.server.ui.config.AdminServerUiAutoConfiguration # 禁用 Spring Boot Admin 的 Server UI 的自动配置
+      - de.codecentric.boot.admin.client.config.SpringBootAdminClientAutoConfiguration # 禁用 Spring Boot Admin 的 Client 的自动配置
+  datasource:
+    druid: # Druid 【监控】相关的全局配置
+      web-stat-filter:
+        enabled: true
+      stat-view-servlet:
+        enabled: true
+        allow: # 设置白名单，不填则允许所有访问
+        url-pattern: /druid/*
+        login-username: # 控制台管理用户名和密码
+        login-password:
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true # 慢 SQL 记录
+          slow-sql-millis: 100
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+    dynamic: # 多数据源配置
+      druid: # Druid 【连接池】相关的全局配置
+        initial-size: 1 # 初始连接数
+        min-idle: 1 # 最小连接池数量
+        max-active: 20 # 最大连接池数量
+        max-wait: 600000 # 配置获取连接等待超时的时间，单位：毫秒
+        time-between-eviction-runs-millis: 60000 # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位：毫秒
+        min-evictable-idle-time-millis: 300000 # 配置一个连接在池中最小生存的时间，单位：毫秒
+        max-evictable-idle-time-millis: 900000 # 配置一个连接在池中最大生存的时间，单位：毫秒
+        validation-query: SELECT 1 FROM DUAL # 配置检测连接是否有效
+        test-while-idle: true
+        test-on-borrow: false
+        test-on-return: false
+      primary: master
+      datasource:
+        master:
+          name: gxwc-assets
+          url: jdbc:mysql://138.168.1.5:3306/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
+          #          url: jdbc:mysql://127.0.0.1:3306/${spring.datasource.dynamic.datasource.master.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT # MySQL Connector/J 5.X 连接的示例
+          #          url: jdbc:postgresql://127.0.0.1:5432/${spring.datasource.dynamic.datasource.master.name} # PostgreSQL 连接的示例
+          #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
+          #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=${spring.datasource.dynamic.datasource.master.name} # SQLServer 连接的示例
+          username: root
+          password: wczg@123
+        #          username: sa
+        #          password: JSm:g(*%lU4ZAkz06cd52KqT3)i1?H7W
+#        slave: # 模拟从库，可根据自己需要修改 （已移除从库配置）
+#          name: gxwc-assets
+#          url: jdbc:mysql://138.168.1.5:3306/${spring.datasource.dynamic.datasource.slave.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
+          #          url: jdbc:mysql://127.0.0.1:3306/${spring.datasource.dynamic.datasource.slave.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT # MySQL Connector/J 5.X 连接的示例
+          #          url: jdbc:postgresql://127.0.0.1:5432/${spring.datasource.dynamic.datasource.slave.name} # PostgreSQL 连接的示例
+          #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
+          #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=${spring.datasource.dynamic.datasource.slave.name} # SQLServer 连接的示例
+#          username: root
+#          password: wczg@123
+  #          username: sa
+  #          password: JSm:g(*%lU4ZAkz06cd52KqT3)i1?H7W
+
+  # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
+  redis:
+    host: 138.168.1.5 # 地址
+    port: 6379 # 端口
+    database: 2 # 数据库索引
+#    auth: senergy123 # 密码，建议生产环境开启
+
+--- #################### MQ 消息队列相关配置 ####################
+defaultPrefix: sc_    # 根据平台区分当前环境
+moduleName: assets_
+defaultConsumerGroup: ${defaultPrefix}${moduleName}consumer_group
+defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
+
+spring:
+  cloud:
+    # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
+    stream:
+      function:
+        definition: busConsumer
+      bindings:
+        # 生产安全与事件中心消息传递
+        busConsumerProducer-out-0:
+          destination: ${defaultPrefix}tp_assets_alarm_data
+        # 子系统实时物模型上报消息生产者(目前供规则模块需要处理)
+        rulesEngineProducer-out-0:
+          destination: ${defaultPrefix}tp_assets_realtime_report
+        # 水电表 ES 入库消费者
+        energyMessageProducer-out-0:
+          destination: ${defaultPrefix}tp_energy_realtime_report
+        # 安全模块业务数据
+        eventRegisterEventProducer-out-0:
+          destination: ${defaultPrefix}tp_security_biz_data
+      # Spring Cloud Stream RocketMQ 配置项
+      rocketmq:
+        # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
+        binder:
+          name-server: 138.168.1.5:9876 # RocketMQ Namesrv 地址
+        default: # 默认 bindings 全局配置
+          producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
+            group: ${defaultProducerGroup} # 生产者分组
+            sync: true # 发送模式，SYNC 同步
+            send-type: SYNC # 发送模式，SYNC 同步
+          consumer:
+            group: ${defaultConsumerGroup}
+            concurrency: 1
+        bindings:
+          springCloudBusInput:
+            consumer:
+              message-model: BROADCASTING # 重要，解决 Spring Cloud Bus RocketMQ 默认不是 BROADCASTING 广播消费的问题
+
+    # Spring Cloud Bus 配置项，对应 BusProperties 类
+    bus:
+      enabled: true # 是否开启，默认为 true
+      id: ${spring.application.name}:${server.port} # 编号，Spring Cloud Alibaba 建议使用“应用:端口”的格式
+      destination: ${defaultPrefix}springCloudBus # 目标消息队列，默认为 springCloudBus
+
+--- #################### 定时任务相关配置 ####################
+xxl:
+  job:
+    enabled: true # 是否开启调度中心，默认为 true 开启
+    admin:
+      addresses: http://138.168.1.5:8089/xxl-job-admin # 调度中心部署跟地址
+    accessToken: wczg@123
+    executor:
+      appName: ${spring.application.name} # 执行器 AppName
+      logPath: ${user.home}/logs/xxl-job/${spring.application.name} # 执行器运行日志文件存储磁盘路径
+      ip: 138.168.1.5
+
+--- #################### 服务保障相关配置 ####################
+
+# Lock4j 配置项
+lock4j:
+  acquire-timeout: 3000 # 获取分布式锁超时时间，默认为 3000 毫秒
+  expire: 30000 # 分布式锁的超时时间，默认为 30 毫秒
+
+--- #################### 监控相关配置 ####################
+
+# Actuator 监控端点的配置项
+management:
+  endpoints:
+    web:
+      base-path: /actuator # Actuator 提供的 API 接口的根目录。默认为 /actuator
+      exposure:
+        include: '*' # 需要开放的端点。默认值只打开 health 和 info 两个端点。通过设置 * ，可以开放所有端点。
+
+# Spring Boot Admin 配置项
+spring:
+  boot:
+    admin:
+      # Spring Boot Admin Client 客户端的相关配置
+      client:
+        instance:
+          service-host-type: IP # 注册实例时，优先使用 IP [IP, HOST_NAME, CANONICAL_HOST_NAME]
+      # Spring Boot Admin Server 服务端的相关配置
+      context-path: /admin # 配置 Spring
+
+# 日志文件配置
+logging:
+  level:
+    # 配置自己写的 MyBatis Mapper 打印日志
+    com.sn.platform.module.assets.dal.mysql: debug
+    com.sn.platform.module.assets.dal.mysql.file.FileConfigMapper: INFO # 配置 FileConfigMapper 的日志级别为 info
+
+--- #################### easy-es相关配置 ####################
+easy-es:
+  #  enable: true
+  address: 138.168.1.5:9200
+  schema: http
+  #  username: elastic
+  #  password: WG7WVmuNMtM4GwNYkyWH
+  keep-alive-millis: 18000
+  banner: true # 默认为true 打印banner 若您不期望打印banner,可配置为false
+  global-config:
+    i-kun-mode: false # 是否开启小黑子模式,默认关闭, 开启后日志将更有趣,提升编码乐趣,仅供娱乐,切勿用于其它任何用途
+    process-index-mode: manual #索引处理模式,smoothly:平滑模式, not_smoothly:非平滑模式, manual:手动模式,,默认开启此模式
+    print-dsl: true # 开启控制台打印通过本框架生成的DSL语句,默认为开启,测试稳定后的生产环境建议关闭,以提升少量性能
+    distributed: false # 当前项目是否分布式项目,默认为true,在非手动托管索引模式下,若为分布式项目则会获取分布式锁,非分布式项目只需synchronized锁.
+    reindexTimeOutHours: 72 # 重建索引超时时间 单位小时,默认72H 可根据ES中存储的数据量调整
+    async-process-index-blocking: true # 异步处理索引是否阻塞主线程 默认阻塞 数据量过大时调整为非阻塞异步进行 项目启动更快
+    active-release-index-max-retry: 4320 # 分布式环境下,平滑模式,当前客户端激活最新索引最大重试次数,若数据量过大,重建索引数据迁移时间超过4320/60=72H,可调大此参数值,此参数值决定最大重试次数,超出此次数后仍未成功,则终止重试并记录异常日志
+    active-release-index-fixed-delay: 60 # 分布式环境下,平滑模式,当前客户端激活最新索引最大重试次数 分布式环境下,平滑模式,当前客户端激活最新索引重试时间间隔 若您期望最终一致性的时效性更高,可调小此值,但会牺牲一些性能
+
+    db-config:
+      map-underscore-to-camel-case: true # 是否开启下划线转驼峰 默认为false
+      #      index-prefix: local_ # 索引前缀,可用于区分环境  默认为空 用法和MP的tablePrefix一样的作用和用法
+      id-type: none # id生成策略 customize为自定义,id值由用户生成,比如取MySQL中的数据id,如缺省此项配置,则id默认策略为es自动生成
+      field-strategy: not_empty # 字段更新策略 默认为not_null
+      enable-track-total-hits: true # 默认开启,开启后查询所有匹配数据,若不开启,会导致无法获取数据总条数,其它功能不受影响,若查询数量突破1W条时,需要同步调整@IndexName注解中的maxResultWindow也大于1w,并重建索引后方可在后续查询中生效(不推荐,建议分页查询).
+      refresh-policy: immediate # 数据刷新策略,默认为不刷新,若对数据时效性要求比较高,可以调整为immediate,但性能损耗高,也可以调整为折中的wait_until
+      batch-update-threshold: 10000 # 批量更新接口的阈值 默认值为1万,突破此值需要同步调整enable-track-total-hits=true,@IndexName.maxResultWindow > 1w,并重建索引.
+      smartAddKeywordSuffix: true # 是否智能为字段添加.keyword后缀 默认开启,开启后会根据当前字段的索引类型及当前查询类型自动推断本次查询是否需要拼接.keyword后缀
+
+  logging:
+    level:
+      tracer: trace # 开启trace级别日志,在开发时可以开启此配置,则控制台可以打印es全部请求信息及DSL语句,为了避免重复,开启此项配置后,可以将EE的print-dsl设置为false.
+
+--- #################### 芋道相关配置 ####################
+
+# 芋道配置项，设置当前项目所有自定义的配置
+sn:
+  env: # 多环境的配置项
+    tag: ${HOSTNAME}
+  security:
+    mock-enable: true
+    mock-secret: test # Token 模拟机制的 Token 前缀
+  xss:
+    enable: false
+    exclude-urls: # 如下两个 url，仅仅是为了演示，去掉配置也没关系
+      - ${spring.boot.admin.context-path}/** # 不处理 Spring Boot Admin 的请求
+      - ${management.endpoints.web.base-path}/** # 不处理 Actuator 的请求
+  access-log: # 访问日志的配置项
+    enable: false
+  error-code: # 错误码相关配置项
+    enable: false
+  demo: false # 关闭演示模式
+
+hk:
+  appKey: 29822126
+  appSecret: vmAN3EvmxR5APN3Ibqic
+  agreement: https://
+  hostIp: 138.168.1.6:443
+  artemisPath: /artemis
+
+driver:
+  mqtt:
+    username: senergy
+    password: senergy.123!
+    url: tcp://138.168.1.5:1883
+    qos:
+      - 0
+    topics:
+      - /common/#
+    clientId: sn-mqtt-client-assets-211
+    default:
+      topic: sn-mqtt-topic
+      qos: 1
+      receive:
+        enable: true
+    keep-alive: 5
+    completion-timeout: 3000
+    maxInflight: 10000
+    config:
+      event:
+        consumer-enable: true
+        producer-enable: true
+        url: tcp://138.168.1.5:1883
+        topics: [ /event/# ]
+        qos: [ 0 ]
+        username: senergy
+        password: senergy.123!
+        timeout: 60
+        kep-alive-interval: 60
+        async: true
+        automatic-reconnect: true
+        clean-session: true
+        max-inflight: 50
+        #mqtt-version:
+        client-id-append-ip: true
+        consumer-client-id: consumer_client_pro1
+        producer-client-id: producer_client_pro1
+        consumer-will:
+          qos: 0
+          topic: will_topic
+          payload: '{"id": "consumer_client_pro1"}'
+          retained: false
+        producer-will:
+          qos: 0
+          topic: will_topic
+          payload: '{"id": "producer_client_pro1"}'
+          retained: false
+
+# 网络模式
+network:
+  # WAN or LAN (详细见 NetworkModeConstants)
+  mode: LAN
+
+# 告警
+alarm:
+  receive: true
+  isDiTanPlatform: false
+processPlan:
+  projectUrl: http://138.168.1.20:9701/api/project/getAllListForExternal
+  processUrl: http://138.168.1.20:9701/api/baseTechnology/getAllListForExternal
+  projectDetailUrl: http://138.168.1.20:9701/api/constructionPlanDetail/getPageListForExternal

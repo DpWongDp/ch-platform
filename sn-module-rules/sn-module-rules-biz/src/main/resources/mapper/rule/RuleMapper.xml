@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.rules.dal.mysql.rule.RuleMapper">
+
+    <select id="selectWorkRule" resultType="com.sn.platform.module.rules.dal.dataobject.rule.RuleDO">
+        select r.*
+        from rules_rule r
+            inner join rules_config_rule_bind rb on rb.rule_id = r.id
+            inner join rules_rule_config rc on rc.id = rb.rule_id
+        where r.enabled = 1
+          and (now() between rc.resp_start_time and rc.resp_end_time)
+          and rc.enabled = 1
+        <if test="deviceId != null and deviceId != ''">
+            and r.trigger_id = #{deviceId}
+        </if>
+    </select>
+
+</mapper>

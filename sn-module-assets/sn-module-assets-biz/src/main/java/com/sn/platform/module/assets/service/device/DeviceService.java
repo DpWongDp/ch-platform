@@ -1,0 +1,322 @@
+package com.sn.platform.module.assets.service.device;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
+import com.sn.platform.module.assets.controller.admin.device.vo.*;
+import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO;
+import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmPointRunCountRespVO;
+import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
+import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
+import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import jakarta.validation.Valid;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 设备信息 Service 接口
+ *
+ * @author lidongming
+ */
+public interface DeviceService {
+
+    /**
+     * 创建设备信息
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createDevice(@Valid DeviceCreateReqVO createReqVO) throws Exception;
+
+    /**
+     * 更新设备信息
+     *
+     * @param updateReqVO 更新信息
+     */
+    String updateDevice(@Valid DeviceUpdateReqVO updateReqVO) throws Exception;
+
+    /**
+     * 删除设备信息
+     *
+     * @param id 编号
+     */
+    void deleteDevice(Long id);
+
+    /**
+    * 批量删除设备信息
+    * @param ids ids
+    */
+    void deleteBatchDevice(Set<Long> ids);
+
+    /**
+     * 获得设备信息
+     *
+     * @param id 编号
+     * @return 设备信息
+     */
+    DeviceDO getDevice(Long id);
+
+    /**
+     * 获得设备信息列表
+     *
+     * @param ids 编号
+     * @return 设备信息列表
+     */
+    List<DeviceDO> getDeviceList(Collection<Long> ids);
+
+    /**
+     * 获得设备信息分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 设备信息分页
+     */
+    PageResult<DeviceDO> getDevicePage(DevicePageReqVO pageReqVO);
+    
+    /**
+     * 获得设备信息分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 设备信息分页
+     */
+    PageResult<DeviceRespVO> getDeviceWithCategoryPage(DevicePageReqVO pageReqVO);
+
+    /**
+     * 获得设备信息列表, 用于 Excel 导出
+     *
+     * @param exportReqVO 查询条件
+     * @return 设备信息列表
+     */
+    List<DeviceDO> getDeviceList(DeviceExportReqVO exportReqVO);
+
+    /**
+     * 根据产品id获得产品下的所有设备
+     *
+     * @param Id 产品id
+     * @param productCategory 产品类别编码
+     * @param productIds 产品id
+     * @return 设备信息列表
+     */
+    List<DeviceDO> getDeviceList(Long Id, String productCategory, String productIds);
+
+    /**
+     * 根据空间ID获取所有设备
+     * @param spaceId 空间id
+     * @return 设备信息列表
+     */
+    List<DeviceDO> getDeviceListBySpace(Long spaceId);
+
+    /**
+     * 批量新增
+     * */
+    int insertBatch(List<DeviceDO> devices);
+
+    /**
+    * 更改属性(传入map根据map与设备更新属性，不传模版与设备属性同步)
+    * @param param 属性名值 put("attr","属性code")，put("value","属性值")
+    * @param deviceCode 设备编号
+    * @param deviceId 设备id
+    * @param productId 产品id
+    * @param deviceDO 设备实体
+    * @return {@link boolean}
+    * @author ZHH
+    */
+    String changeParam(Map<String, Object> param,String deviceCode, Long deviceId, Long productId, DeviceDO deviceDO);
+    /**
+    * 查询分类在线离线情况
+    * @param vo 入参
+    * @return {@link DeviceProductCategoryRespVO}
+    * @author ZHH
+    */
+    DeviceProductCategoryRespVO analysisSecuritySituation(DeviceRunOverviewVO vo);
+
+    /**
+    *
+    * @param page 分页参数
+    * @param deviceReqDTO 设备信息
+    * @return {@link DeviceDO}
+    * @author ZHH
+    */
+    IPage<DeviceDO> selectPageBySpace(IPage<DeviceDO> page, SpaceDevicePageReqDTO deviceReqDTO);
+    /**
+     *
+     * @param
+     * @param spaceDevicePageReqDTO 查询条件
+     * @return {@link DeviceDO}
+     * @author ZHH
+     */
+    List<DeviceDO> selectListBySpace(SpaceDevicePageReqDTO spaceDevicePageReqDTO);
+    /**
+     * 批量更新
+     * */
+    void updateBatch(List<DeviceDO> devices);
+
+    /**
+     * 获得生产工艺设备信息列表
+     *
+     * @param exportReqVO 查询条件
+     * @return 设备信息列表
+     */
+    List<DeviceCarbonRespVO> getDeviceListOnRate(DeviceExportReqVO exportReqVO);
+    /**
+     * 获得生产工艺设备信息分页
+     *
+     * @param pageVO 查询条件
+     * @return 设备信息列表
+     */
+    PageResult<DeviceCarbonRespVO> getDevicePageOnRate(DevicePageReqVO pageVO);
+
+    /**
+    * 设备运行概览
+    * @param vo 入参
+    * @return {@link EventAlarmPointRunCountRespVO}
+    * @author ZHH
+    */
+    EventAlarmPointRunCountRespVO pointRoomDeviceRunStatistics(DeviceRunOverviewVO vo);
+    /**
+     *
+     * @param
+     * @return {@link  List<Map<String,Object>>}
+     * @author
+     */
+    List<DeviceProductCountRespVO> getProductDeviceCount(String categoryCode);
+
+    /**
+     * 获得生产工艺设备信息分页
+     *
+     * @param pageVO 查询条件
+     * @return 设备信息列表
+     */
+    PageResult<DeviceDO> getDevicePageOnCategoryCode(DevicePageReqVO pageVO);
+    /**
+     * 告警故障分析
+     *
+     * @param pageVO 查询条件
+     * @return 设备信息列表
+     */
+    PageResult<DeviceFaultAnalysisRespVO> getProductDeviceFaultAnalysis(DevicePageReqVO pageVO);
+    /**
+     * 告警故障分析
+     *
+     * @param categoryCode 查询类型code
+     * @return 设备信息列表
+     */
+    ProductDeviceAlarmAnalysisRespVO getProductDeviceAlarmAnalysis(String categoryCode);
+     /**
+     * 告警故障类型(top10)
+     *
+     * @param type 查询类型(1.故障，2.告警)
+     *@param categoryCode 产品类型
+     * @return 类型
+     */
+    List<EventAlarmFaultTypeRespVO> getProductDeviceAlarmFaultType(Integer type, String categoryCode);
+    /**
+     * 今日运行概览
+     *
+     * @param categoryCode
+     * @return 类型
+     */
+    ProductDeviceRunRespVO getProductDeviceRunOverview(String categoryCode);
+    /**
+     * 运行检测
+     *
+     * @param pageVO
+     * @return 类型
+     */
+    DeviceOperationMonitoringnRespVO getProductDeviceOperationMonitoringn( DevicePageReqVO pageVO);
+    /**
+     * 近一个月的统计
+     *
+     * @param categoryCode
+     * @return 类型
+     */
+    List<DeviceOperationPastMonthRespVO> getProductDeviceOperationPastMonth(String categoryCode);
+    /**
+     * 车间设备设备运行统计
+     *
+     * @param
+     * @return 类型
+     */
+    List<DeviceProductCountRespVO> getEquipmentRunOverview(String categoryCode);
+    /**
+     * 车间设备设备运行统计
+     *
+     * @param
+     * @return 类型
+     */
+    List<EquipmentOperationMonitoringnRespVO> getEquipmentOperationMonitoringn(String categoryCode);
+    /**
+     * 告警故障分析
+     *
+     * @param
+     * @return 类型
+     */
+    List<EquipmentOperationMonitoringnRespVO> getEquipmentAlarmFaultAnalysis(Integer type,String categoryCode);
+    /**
+     * 重点设备房(环境监测)分页
+     *
+     * @param
+     * @return 重点设备房
+     */
+    PageResult<DevicePointRoomRespVO> pointRoomPage( SpacePageReqVO devicePointRoomReqVO);
+    /**
+     * 重点设备房(环境监测)列表
+     *
+     * @param
+     * @return 重点设备房
+     */
+    List<SpaceRespVO> pointRoomList(@Valid String spaceCode);
+    /**
+     * 今日运行概览(BIM)
+     *
+     * @param categoryCode
+     * @return 类型
+     */
+    ProductDeviceRunBimRespVO getBIMProductDeviceRunOverview(String categoryCode);
+    /**
+     * 根据spaceId获取设备数量(BIM)
+     *
+     * @param categoryCode
+     * @return 类型
+     */
+    List<Map<String, Object>> getBIMCount(String categoryCode);
+
+
+    /**
+    * 更新二维码
+    * @param id
+    * @author ZHH
+    */
+    void updateQrCode(Long id) throws Exception;
+
+    /**
+     *
+     * @param page 分页参数
+     * @param deviceReqDTO 设备信息
+     * @return {@link DeviceDO}
+     * @author lg
+     */
+    IPage<DeviceDO> selectDeviceListByProductCategoryCode(IPage<DeviceDO> page, DevicePageReqVO deviceReqDTO);
+    
+    /**
+     * 获取 baseMapper
+     */
+    BaseMapperX<DeviceDO> getBaseMapper();
+    
+    /**
+     * 通过产品分类编码查找设备信息
+     * @param productCategoryCode 产品分类编码
+     * @return 设备信息
+     */
+    List<DeviceDO> getDeviceListByCategoryCode(String productCategoryCode);
+
+    /**
+     * 通过设备id和物模型key查找设备物模型信息
+     * @param deviceMetaReqVO 包含设备id和物模型key，如物模型key为null，则查询所有物模型信息
+     * @return
+     */
+    List<DeviceMetaVO> getDeviceMetaList(DeviceMetaReqVO deviceMetaReqVO);
+}

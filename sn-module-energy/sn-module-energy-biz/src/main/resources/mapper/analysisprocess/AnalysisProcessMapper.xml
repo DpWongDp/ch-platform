@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.energy.dal.mysql.analysisprocess.AnalysisProcessMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <select id="selectPageSql"
+            resultType="com.sn.platform.module.energy.controller.admin.analysisprocess.vo.AnalysisProcessGroupPageVO">
+        select
+        <if test="reqVO.type != null and reqVO.type == 1">
+            DATE_FORMAT( d.measure_time, '%Y-%m-%d') measureTime,
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 2">
+            DATE_FORMAT( d.measure_time, '%Y') measureTime,
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 3">
+            DATE_FORMAT( d.measure_time, '%Y-%m-%d') measureTime,
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 4">
+            DATE_FORMAT( d.measure_time, '%Y') measureTime,
+        </if>
+        d.quantity_type,
+        d.process_type,
+        sum(d.actual_product) actualProduct,
+        sum(d.unit_carbon) unitCarbon,
+        sum(d.unit_elect) unitElect,
+        sum(d.unit_water) unitWater,
+        sum(d.unit_gas) unitGas,
+        sum(d.total_fee) totalFee,
+        sum(d.total_elect_fee) totalElectFee,
+        sum(d.total_water_fee) totalWaterFee,
+        sum(d.total_gas_fee) totalGasFee,
+        sum(d.unit_elect_fee) unitElectFee,
+        sum(d.unit_water_fee) unitWaterFee,
+        sum(d.unit_gas_fee) unitGasFee,
+        sum(d.total_carbon) totalCarbon,
+        sum(d.total_gas) totalGas,
+        sum(d.total_water) totalWater,
+        sum(d.total_elect) totalElect,
+        d.project_name,
+        d.creator,
+        d.create_time,
+        d.updater,
+        d.update_time,
+        d.deleted,
+        d.tenant_id
+        FROM  `energy_analysis_process` d
+        <include refid="findCondition"/>
+        <if test="reqVO.type != null and reqVO.type == 1">
+            group by d.process_type, d.quantity_type, d.measure_time
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 2">
+            group by d.quantity_type, DATE_FORMAT(d.measure_time,'%Y')
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 3">
+            group by d.process_type, d.project_name, d.measure_time
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 4">
+            group by d.process_type,  DATE_FORMAT(d.measure_time,'%Y')
+        </if>
+        order by d.measure_time
+    </select>
+
+    <select id="selectListSql"
+            resultType="com.sn.platform.module.energy.controller.admin.analysisprocess.vo.AnalysisProcessGroupPageVO">
+        select
+        <if test="reqVO.type != null and reqVO.type == 1">
+            DATE_FORMAT( d.measure_time, '%Y-%m-%d') measureTime,
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 2">
+            DATE_FORMAT( d.measure_time, '%Y') measureTime,
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 3">
+            DATE_FORMAT( d.measure_time, '%Y-%m-%d') measureTime,
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 4">
+            DATE_FORMAT( d.measure_time, '%Y') measureTime,
+        </if>
+        d.quantity_type,
+        d.process_type,
+        sum(d.actual_product) actualProduct,
+        sum(d.unit_carbon) unitCarbon,
+        sum(d.unit_elect) unitElect,
+        sum(d.unit_water) unitWater,
+        sum(d.unit_gas) unitGas,
+        sum(d.total_fee) totalFee,
+        sum(d.total_elect_fee) totalElectFee,
+        sum(d.total_water_fee) totalWaterFee,
+        sum(d.total_gas_fee) totalGasFee,
+        sum(d.unit_elect_fee) unitElectFee,
+        sum(d.unit_water_fee) unitWaterFee,
+        sum(d.unit_gas_fee) unitGasFee,
+        sum(d.total_carbon) totalCarbon,
+        sum(d.total_gas) totalGas,
+        sum(d.total_water) totalWater,
+        sum(d.total_elect) totalElect,
+        d.project_name,
+        d.creator,
+        d.create_time,
+        d.updater,
+        d.update_time,
+        d.deleted,
+        d.tenant_id
+        FROM  `energy_analysis_process` d
+        <include refid="findCondition"/>
+        <if test="reqVO.type != null and reqVO.type == 1">
+            group by d.process_type, d.quantity_type, d.measure_time
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 2">
+            group by d.quantity_type, DATE_FORMAT(d.measure_time,'%Y')
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 3">
+            group by d.process_type, d.project_name, d.measure_time
+        </if>
+        <if test="reqVO.type != null and reqVO.type == 4">
+            group by d.process_type,  DATE_FORMAT(d.measure_time,'%Y')
+        </if>
+        order by d.measure_time
+    </select>
+
+    <sql id="findCondition">
+        <where>
+            1=1
+            <if test="reqVO.quantityType != null">
+                and d.quantity_type = #{reqVO.quantityType}
+            </if>
+            <if test="reqVO.processType != null">
+                and d.process_type = #{reqVO.processType}
+            </if>
+            <if test="reqVO.projectName != null and reqVO.projectName  !=''">
+                and d.project_name LIKE CONCAT('%',#{reqVO.projectName},'%')
+            </if>
+            <if test="reqVO.measureTime != null and reqVO.measureTime.length > 0">
+                AND d.measure_time BETWEEN DATE_FORMAT(#{reqVO.measureTime[0]}, '%Y-%m-%d %H:%i:%s') AND DATE_FORMAT(#{reqVO.measureTime[1]}, '%Y-%m-%d %H:%i:%s')
+            </if>
+            and d.deleted = 0
+        </where>
+    </sql>
+
+    <select id="productEnergyStatistics"
+            resultType="com.sn.platform.module.energy.controller.admin.analysisprocess.vo.AnalysisIconXYRespVO">
+            SELECT
+            <if test="null != reqVO.dataType and reqVO.dataType == 2">
+                DATE_FORMAT( energy_analysis_process.measure_time, '%Y') name
+            </if>
+            <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+                DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m') name
+            </if>
+            <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+                DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d') name
+            </if>
+            ,IFNULL(sum(ifnull(energy_analysis_process.unit_elect, 0)), 0) as electValue
+            ,IFNULL(sum(ifnull(energy_analysis_process.unit_water, 0)), 0) as waterValue
+            ,IFNULL(sum(ifnull(energy_analysis_process.unit_gas, 0)), 0) as gasValue
+            FROM  `energy_analysis_process` WHERE `measure_time`
+            BETWEEN #{reqVO.measureTime[0]} AND #{reqVO.measureTime[1]}
+            <if test="reqVO.quantityType !=null">
+                and quantity_type=#{reqVO.quantityType}
+            </if>
+            <if test="reqVO.processType !=null">
+                and process_type=#{reqVO.processType}
+            </if>
+            GROUP BY
+            <if test="null != reqVO.dataType and reqVO.dataType == 2">
+                DATE_FORMAT( energy_analysis_process.measure_time, '%Y')
+            </if>
+            <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+                DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m')
+            </if>
+            <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+                DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d')
+            </if>
+--             ,quantity_type
+            ORDER BY
+            <if test="null != reqVO.dataType and reqVO.dataType == 2">
+                DATE_FORMAT( energy_analysis_process.measure_time, '%Y')
+            </if>
+            <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+                DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m')
+            </if>
+            <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+                DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d')
+            </if>
+    </select>
+
+
+    <select id="workmanshipEnergyStatistics"
+            resultType="com.sn.platform.module.energy.controller.admin.analysisprocess.vo.AnalysisIconXYRespVO">
+        SELECT
+        <if test="null != reqVO.dataType and reqVO.dataType == 2">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y') name
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m') name
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d') name
+        </if>
+        ,IFNULL(sum(ifnull(energy_analysis_process.total_elect, 0)), 0) as electValue
+        ,IFNULL(sum(ifnull(energy_analysis_process.total_water, 0)), 0) as waterValue
+        ,IFNULL(sum(ifnull(energy_analysis_process.total_gas, 0)), 0) as gasValue
+        FROM  `energy_analysis_process` WHERE `measure_time`
+        BETWEEN #{reqVO.measureTime[0]} AND #{reqVO.measureTime[1]}
+        <if test="reqVO.processType !=null">
+            and process_type=#{reqVO.processType}
+        </if>
+        <if test="reqVO.projectName !=null and reqVO.projectName !=''">
+            and project_name like CONCAT('%', #{reqVO.projectName}, '%')
+        </if>
+        GROUP BY
+        <if test="null != reqVO.dataType and reqVO.dataType == 2">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d')
+        </if>
+--         ,process_type
+        ORDER BY
+        <if test="null != reqVO.dataType and reqVO.dataType == 2">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d')
+        </if>
+    </select>
+
+
+    <select id="fxProductEnergyStatistics"
+            resultType="com.sn.platform.module.energy.controller.admin.analysisprocess.vo.AnalysisIconFxXYRespVO">
+        SELECT
+        <if test="null != reqVO.dataType and reqVO.dataType == 2">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y') name
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m') name
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d') name
+        </if>
+        ,quantity_type
+        ,IFNULL(sum(ifnull(energy_analysis_process.unit_elect, 0)), 0) as electValue
+        ,IFNULL(sum(ifnull(energy_analysis_process.unit_water, 0)), 0) as waterValue
+        ,IFNULL(sum(ifnull(energy_analysis_process.unit_gas, 0)), 0) as gasValue
+        FROM  `energy_analysis_process` WHERE `measure_time`
+        BETWEEN #{reqVO.measureTime[0]} AND #{reqVO.measureTime[1]}
+        <if test="reqVO.quantityType !=null">
+            and quantity_type=#{reqVO.quantityType}
+        </if>
+        GROUP BY
+        <if test="null != reqVO.dataType and reqVO.dataType == 2">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d')
+        </if>
+        ,quantity_type
+        ORDER BY
+        <if test="null != reqVO.dataType and reqVO.dataType == 2">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d')
+        </if>
+    </select>
+
+
+    <select id="fxWorkmanshipEnergyStatistics"
+            resultType="com.sn.platform.module.energy.controller.admin.analysisprocess.vo.AnalysisIconFxXYRespVO">
+        SELECT
+        <if test="null != reqVO.dataType and reqVO.dataType == 2">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y') name
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m') name
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d') name
+        </if>
+        ,process_type
+        ,IFNULL(sum(ifnull(energy_analysis_process.total_elect, 0)), 0) as electValue
+        ,IFNULL(sum(ifnull(energy_analysis_process.total_water, 0)), 0) as waterValue
+        ,IFNULL(sum(ifnull(energy_analysis_process.total_gas, 0)), 0) as gasValue
+        FROM  `energy_analysis_process` WHERE `measure_time`
+        BETWEEN #{reqVO.measureTime[0]} AND #{reqVO.measureTime[1]}
+        <if test="reqVO.processType !=null">
+            and process_type=#{reqVO.processType}
+        </if>
+        <if test="reqVO.projectName !=null and reqVO.projectName !=''">
+            and project_name like CONCAT('%', #{reqVO.projectName}, '%')
+        </if>
+        GROUP BY
+        <if test="null != reqVO.dataType and reqVO.dataType == 2">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d')
+        </if>
+        ,process_type
+        ORDER BY
+        <if test="null != reqVO.dataType and reqVO.dataType == 2">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 1 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m')
+        </if>
+        <if test="null != reqVO.dataType and reqVO.dataType == 0 ">
+            DATE_FORMAT( energy_analysis_process.measure_time, '%Y-%m-%d')
+        </if>
+    </select>
+</mapper>

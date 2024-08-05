@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <artifactId>sn</artifactId>
+        <groupId>com.sn.platform</groupId>
+        <version>${revision}</version>
+    </parent>
+    <packaging>pom</packaging>
+    <modules>
+        <module>sn-common</module>
+        <module>sn-spring-boot-starter-env</module>
+        <module>sn-spring-boot-starter-mybatis</module>
+        <module>sn-spring-boot-starter-redis</module>
+        <module>sn-spring-boot-starter-web</module>
+        <module>sn-spring-boot-starter-security</module>
+        <module>sn-spring-boot-starter-websocket</module>
+
+        <module>sn-spring-boot-starter-monitor</module>
+        <module>sn-spring-boot-starter-protection</module>
+<!--        <module>sn-spring-boot-starter-config</module>-->
+        <module>sn-spring-boot-starter-job</module>
+        <module>sn-spring-boot-starter-mq</module>
+        <module>sn-spring-boot-starter-rpc</module>
+
+        <module>sn-spring-boot-starter-excel</module>
+        <module>sn-spring-boot-starter-test</module>
+
+        <module>sn-spring-boot-starter-biz-tenant</module>
+        <module>sn-spring-boot-starter-biz-data-permission</module>
+        <module>sn-spring-boot-starter-biz-ip</module>
+
+        <module>sn-spring-boot-starter-flowable</module>
+        <module>sn-spring-boot-starter-captcha</module>
+        <module>sn-spring-boot-starter-desensitize</module>
+        <module>sn-spring-boot-starter-liteflow</module>
+        <module>sn-spring-boot-starter-mqtt</module>
+        <module>sn-spring-boot-starter-event</module>
+        <module>sn-spring-boot-starter-biz-es</module>
+        <module>sn-spring-boot-starter-file</module>
+        <module>sn-spring-boot-starter-banner</module>
+        <module>sn-spring-boot-starter-biz-error-code</module>
+        <module>sn-spring-boot-starter-biz-dict</module>
+        <module>sn-spring-boot-starter-biz-operatelog</module>
+        <module>sn-spring-boot-starter-biz-social</module>
+    </modules>
+
+    <artifactId>sn-framework</artifactId>
+    <description>
+        该包是技术组件，每个子包，代表一个组件。每个组件包括两部分：
+            1. core 包：是该组件的核心封装
+            2. config 包：是该组件基于 Spring 的配置
+
+        技术组件，也分成两类：
+            1. 框架组件：和我们熟悉的 MyBatis、Redis 等等的拓展
+            2. 业务组件：和业务相关的组件的封装，例如说数据字典、操作日志等等。
+        如果是业务组件，Maven 名字会包含 biz
+    </description>
+    <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
+
+</project>

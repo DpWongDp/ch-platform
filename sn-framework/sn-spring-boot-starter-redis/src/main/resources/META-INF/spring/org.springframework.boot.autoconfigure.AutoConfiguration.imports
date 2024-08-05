@@ -1,0 +1,3 @@
+com.sn.platform.framework.redis.config.SnRedisAutoConfiguration
+com.sn.platform.framework.redis.config.SnCacheAutoConfiguration
+com.sn.platform.framework.redis.utils.RedisUtil

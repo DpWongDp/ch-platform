@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.knowl.dal.mysql.traininfo.TrainInfoMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+
+    <select id="getTrainCount" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM knowl_train_info ti
+        <where>
+            <if test="trainState != null and trainState == 1">
+                AND ti.train_state = 3
+            </if>
+            <if test="trainState != null and trainState == 2">
+                AND ti.train_state != 3
+            </if>
+            <if test="times != null and times.length > 0">
+                AND ti.create_time BETWEEN DATE_FORMAT(#{times[0]}, '%Y-%m-%d %H:%i:%s') AND DATE_FORMAT(#{times[1]}, '%Y-%m-%d %H:%i:%s')
+            </if>
+        </where>
+    </select>
+
+    <select id="getTrainInfoCount" resultType="com.sn.platform.module.knowl.controller.admin.traininfo.vo.TrainInfoCountVO">
+        SELECT
+        (
+            SELECT COUNT(1) FROM knowl_train_info
+            <if test="vo.publishState != null">
+                WHERE publish_state = #{vo.publishState}
+            </if>
+        ) total,
+        COUNT(1) screenTotal,
+        COUNT(IF(ti.publish_state = 0, 1, NULL)) unPublishTotal,
+        COUNT(IF(ti.publish_state = 1, 1, NULL)) publishTotal,
+        COUNT(IF(ti.train_state = 0, 1, NULL)) noStartTotal,
+        COUNT(IF(ti.train_state = 1, 1, NULL)) beDoingTotal,
+        COUNT(IF(ti.train_state = 2, 1, NULL)) endTotal
+        FROM knowl_train_info ti
+        <where>
+            <if test="vo.name != null and vo.name != ''">
+                AND ti.name LIKE CONCAT('%',#{vo.name},'%')
+            </if>
+            <if test="vo.type != null">
+                AND ti.type = #{vo.type}
+            </if>
+            <if test="vo.publishState != null">
+                AND ti.publish_state = #{vo.publishState}
+            </if>
+            <if test="vo.trainState != null">
+                AND ti.train_state = #{vo.trainState}
+            </if>
+        </where>
+    </select>
+</mapper>

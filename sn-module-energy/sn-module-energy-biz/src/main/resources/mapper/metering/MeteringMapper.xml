@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.energy.dal.mysql.metering.MeteringMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <select id="selectByStatisticsValue" resultType="java.math.BigDecimal">
+        select IFNULL(sum(ifnull(m.value, 0)), 0) as total from  energy_metering m
+        where 1=1 and m.deleted=0
+        <if test="req.deviceCode != null and req.deviceCode != ''">
+            and m.device_code = #{req.deviceCode}
+        </if>
+        <if test="req.deviceCodeList != null and req.deviceCodeList != '' and req.deviceCodeList.size() > 0 ">
+            and m.device_code in
+            <foreach  item="item" collection="req.deviceCodeList" index="index"  open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="req.type !=null and req.type !=''">
+            and m.type=#{req.type}
+        </if>
+        <if test="req.startTime != null and req.endTime != null">
+            and m.collection_time &lt;= #{req.endTime} and m.collection_time &gt;= #{req.startTime}
+        </if>
+    </select>
+    <select id="statisticsDeviceByDateCount" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringDeviceRespVO">
+        select  DATE_FORMAT(#{req.startStringTime}, '%Y-%m-%d %H:%i:%s') as dimension, IFNULL(sum(ifnull(m.value, 0)), 0) as value
+        FROM  energy_metering m
+        <where>
+            1=1 and m.deleted=0
+            <if test="req.deviceCode != null and req.deviceCode != ''">
+                and m.device_code = #{req.deviceCode}
+            </if>
+            <if test="req.deviceCodeList != null and req.deviceCodeList != '' and req.deviceCodeList.size() > 0 ">
+                and m.device_code in
+                <foreach  item="item" collection="req.deviceCodeList" index="index"  open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.type !=null">
+                and m.type=#{req.type}
+            </if>
+            <if test=" req.startStringTime != null  and req.endStringTime != null  ">
+                and m.collection_time BETWEEN #{req.startStringTime} AND #{req.endStringTime}
+            </if>
+        </where>
+    </select>
+    <select id="getStatisticsDeviceByCount" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringDeviceRespVO">
+        select  DATE_FORMAT(#{req.startStringTime}, '%Y-%m-%d %H:%i:%s') as dimension, IFNULL(sum(ifnull(m.value, 0)), 0) as value
+        FROM  (select distinct eds.device_id   from energy_product_device_relation ed
+        left join energy_device_level eds on ed.device_id =eds.id
+        <where>1=1
+            <if test="req.deviceId != null and req.deviceId != ''">
+                and ed.product_id = #{req.deviceId}
+            </if>
+            <if test="req.relationType != null and req.relationType != ''">
+                and ed.type = #{req.relationType}
+            </if>
+        </where>)eds
+        LEFT JOIN energy_metering m on eds.device_id=m.device_id
+        <where>
+            1=1 and m.deleted=0
+            <if test="req.type !=null and req.type !=''">
+                and m.type=#{req.type}
+            </if>
+            <if test="req.startStringTime != null and req.endStringTime != null">
+                and m.collection_time &lt;= #{req.endStringTime} and m.collection_time &gt;= #{req.startStringTime}
+            </if>
+            <if test="req.startTime != null and req.endTime != null">
+                and m.collection_time &lt;= #{req.endTime} and m.collection_time &gt;= #{req.startTime}
+            </if>
+        </where>
+    </select>
+    <select id="statisticsDeviceStandardByDateCount" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringDeviceRespVO">
+        select  DATE_FORMAT(#{req.startStringTime}, '%Y-%m-%d %H:%i:%s') as dimension, (sum(ifnull(m.value, 0)) *  ec.standard_coal) as value
+        FROM  energy_metering m
+        left join energy_carbon_data_configuration ec
+        on m.type=ec.type
+        <where>
+            1=1 and m.deleted=0
+            <if test="req.deviceCode != null and req.deviceCode != ''">
+                and m.device_code = #{req.deviceCode}
+            </if>
+            <if test="req.deviceCodeList != null and req.deviceCodeList != '' and req.deviceCodeList.size() > 0 ">
+                and m.device_code in
+                <foreach  item="item" collection="req.deviceCodeList" index="index"  open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.type !=null">
+                and m.type=#{req.type}
+            </if>
+            <if test=" req.startStringTime != null  and req.endStringTime != null  ">
+                and m.collection_time BETWEEN #{req.startStringTime} AND #{req.endStringTime}
+            </if>
+        </where>
+    </select>
+    <select id="selectPageByDevice" resultType="com.sn.platform.module.energy.dal.dataobject.metering.MeteringDO">
+        select
+        m.*,pro.id as levelId
+        from energy_metering m
+        inner join energy_device_level pro on pro.device_code = m.device_code
+        <where>
+            1=1
+            <if test="reqVO.deviceIds != null and reqVO.deviceIds !='' and reqVO.deviceIds.size() > 0" >
+                and pro.device_id in
+                <foreach  item="item" collection="reqVO.deviceIds" index="index"  open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="reqVO.parentId !=null ">
+                and pro.parent_id=#{reqVO.parentId}
+            </if>
+            <if test="reqVO.type !=null ">
+                and m.type=#{reqVO.type} and pro.type=#{reqVO.type}
+            </if>
+            and m.deleted =0
+            <if test=" reqVO.startTime != null and reqVO.startTime != '' and reqVO.endTime != null and reqVO.endTime != '' ">
+                AND m.collection_time BETWEEN #{reqVO.startTime} AND #{reqVO.endTime}
+            </if>
+
+        </where>
+        order by m.id
+    </select>
+    <select id="selectByDeviceList" resultType="com.sn.platform.module.energy.dal.dataobject.metering.MeteringDO">
+        select
+        m.*,pro.id as levelId
+        from energy_metering m
+        inner join energy_device_level pro on pro.device_code = m.device_code
+        <where>
+            1=1
+            <if test="reqVO.deviceIds != null and reqVO.deviceIds !='' and reqVO.deviceIds.size() > 0" >
+                and pro.device_id in
+                <foreach  item="item" collection="reqVO.deviceIds" index="index"  open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="reqVO.parentId !=null ">
+                and pro.parent_id=#{reqVO.parentId}
+            </if>
+            <if test="reqVO.type !=null ">
+                and m.type=#{reqVO.type} and pro.type=#{reqVO.type}
+            </if>
+            and m.deleted =0
+            <if test=" reqVO.startTime != null and reqVO.startTime != '' and reqVO.endTime != null and reqVO.endTime != '' ">
+                AND m.collection_time BETWEEN #{reqVO.startTime} AND #{reqVO.endTime}
+            </if>
+
+        </where>
+        order by m.id
+    </select>
+    <select id="statisticsDevicesCounts" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringDeviceRespVO">
+        select  #{startTime} as dimension, IFNULL(sum(ifnull(m.value, 0)), 0) as value
+        FROM  energy_metering m
+        <where>
+            1=1 and m.deleted=0
+            <if test="deviceCode != null and deviceCode != '' and deviceCode.size() > 0">
+                and m.device_code in
+                <foreach  item="item" collection="deviceCode" index="index"  open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="type !=null">
+                and m.type=#{type}
+            </if>
+            <if test=" startTime != null and startTime != '' and endTime != null and endTime != '' ">
+                AND m.collection_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <select id="statisticsEventByDateCount" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringCountRespVO">
+        SELECT
+        <if test="null != type and type == 2">
+            DATE_FORMAT( energy_metering.collection_time, '%Y') name
+        </if>
+        <if test="null != type and type == 1 ">
+            DATE_FORMAT( energy_metering.collection_time, '%Y-%m') name
+        </if>
+        <if test="null != type and type == 0 ">
+            DATE_FORMAT( energy_metering.collection_time, '%Y-%m-%d') name
+        </if>
+        ,count(1) as value
+        FROM  `energy_metering` WHERE `collection_time`
+        BETWEEN #{startTime} AND #{endTime}
+        <if test="null != deviceCodes and '' != deviceCodes">
+            and device_code in (#{deviceCodes})
+        </if>
+        <if test="energyType !=null">
+            and type=#{energyType}
+        </if>
+        GROUP BY
+        <if test="null != type and type == 2">
+            DATE_FORMAT( energy_metering.collection_time, '%Y')
+        </if>
+        <if test="null != type and type == 1 ">
+            DATE_FORMAT( energy_metering.collection_time, '%Y-%m')
+        </if>
+        <if test="null != type and type == 0 ">
+            DATE_FORMAT( energy_metering.collection_time, '%Y-%m-%d')
+        </if>
+        ORDER BY
+        <if test="null != type and type == 2">
+            DATE_FORMAT( energy_metering.collection_time, '%Y')
+        </if>
+        <if test="null != type and type == 1 ">
+            DATE_FORMAT( energy_metering.collection_time, '%Y-%m')
+        </if>
+        <if test="null != type and type == 0 ">
+            DATE_FORMAT( energy_metering.collection_time, '%Y-%m-%d')
+        </if>
+    </select>
+
+    <select id="selectCountEnergyCost" resultType="java.math.BigDecimal">
+        select  ifnull(sum(ifnull(m.value, 0)* m.unit_price),0  ) as total
+        FROM  energy_metering m
+        <where>
+            1=1 and m.deleted=0
+            <if test="  startTime != null  and endTime != null  ">
+                AND m.collection_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+        </where>
+    </select>
+    <select id="selectCountEnergyCarbonEmissions" resultType="java.math.BigDecimal">
+        select  ifnull(sum(ifnull(m.value, 0) *  ecdc.carbon_dioxide ), 0) as total
+        FROM  energy_metering m
+        LEFT JOIN energy_carbon_data_configuration as ecdc on m.type=ecdc.type
+        <where>
+            1=1 and m.deleted=0
+            <if test="  startTime != null   and endTime != null  ">
+                AND m.collection_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+        </where>
+    </select>
+    <select id="statisticsCarbonByDateCount" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringDeviceRespVO">
+        select  DATE_FORMAT(#{req.startStringTime}, '%Y-%m-%d') as dimension,ifnull(sum(ifnull(m.value, 0) *  ecdc.carbon_dioxide ), 0) as value
+        FROM  energy_metering m
+        LEFT JOIN energy_carbon_data_configuration as ecdc on m.type=ecdc.type
+        <where>
+            1=1 and m.deleted=0
+            <if test=" req.startStringTime != null  and req.endStringTime != null  ">
+                and m.collection_time BETWEEN #{req.startStringTime} AND #{req.endStringTime}
+            </if>
+        </where>
+    </select>
+    <select id="statisticsCarbonByLocalCount" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringDeviceRespVO">
+        select  DATE_FORMAT(#{req.startStringTime}, '%Y-%m-%d %H:%i:%s') as dimension, ifnull(sum(ifnull(m.value, 0) *  ecdc.carbon_dioxide ), 0) as value
+        FROM  (select distinct eds.device_id   from energy_location_device_relation ed
+        left join energy_device_level eds on ed.device_id =eds.id
+        <where>1=1
+            <if test="req.localId != null and req.localId != ''">
+                and ed.location_id = #{req.localId}
+            </if>
+            <if test="req.relationType != null and req.relationType != ''">
+                and ed.type = #{req.relationType}
+            </if>
+        </where>)eds
+        LEFT JOIN energy_metering m on eds.device_id=m.device_id
+        LEFT JOIN energy_carbon_data_configuration as ecdc on m.type=ecdc.type
+        <where>
+            1=1 and m.deleted=0
+            <if test="req.type !=null and req.type !=''">
+                and m.type=#{req.type}
+            </if>
+            <if test="req.startStringTime != null and req.endStringTime != null">
+                and m.collection_time &lt;= #{req.endStringTime} and m.collection_time &gt;= #{req.startStringTime}
+            </if>
+        </where>
+    </select>
+    <select id="getRankByType" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringPlaceTopRespVO">
+        select r.location_id, IFNULL(sum(m.value), 0) `value`
+        FROM energy_location_device_relation r
+                 LEFT JOIN energy_metering as m on m.device_id = r.device_id
+        <where>
+            1=1
+            <if test="null != type">
+                and m.type = #{type}
+            </if>
+        </where>
+        group by r.location_id
+        order by `value` limit 5
+    </select>
+
+    <select id="meteringOverviewEnergyRanking" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringEnergyRankingRespVO">
+        SELECT
+        IFNULL(sum(en.value), 0) as `value`,
+        el.location_id as name
+        FROM  `energy_metering` en
+        left join energy_location_device_relation el on el.device_id = en.device_id
+        WHERE 1=1
+        <if test="null != energyType">
+            and en.type = #{energyType}
+        </if>
+        <if test="'' != type and null != type and type == 'month'">
+            and  DATE_FORMAT(en.collection_time,'%Y-%m-%d') >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH) ,'%Y-%m-%d')
+        </if>
+        <if test="'' != type and null != type and type == 'week'">
+            and  DATE_FORMAT(en.collection_time,'%Y-%m-%d') >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 7 DAY) ,'%Y-%m-%d')
+        </if>
+        <if test="'' != type and null != type and type == 'year'">
+            and  DATE_FORMAT(en.collection_time,'%Y-%m-%d') >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 YEAR) ,'%Y-%m-%d')
+        </if>
+        group by el.location_id
+    </select>
+
+    <select id="selectByStatisticsDeviceValue" resultType="java.math.BigDecimal">
+        select IFNULL(sum(ifnull(m.value, 0)), 0) as total
+        FROM  (select distinct eds.device_id   from energy_product_device_relation ed
+        left join energy_device_level eds on ed.device_id =eds.id
+        <where>1=1
+            <if test="req.deviceId != null and req.deviceId != ''">
+                and ed.product_id = #{req.deviceId}
+            </if>
+            <if test="req.relationType != null and req.relationType != ''">
+                and ed.type = #{req.relationType}
+            </if>
+        </where>)eds
+        LEFT JOIN energy_metering m on eds.device_id=m.device_id
+        <where>
+            1=1 and m.deleted=0
+            <if test="req.type !=null and req.type !=''">
+                and m.type=#{req.type}
+            </if>
+            <if test="req.startStringTime != null and req.endStringTime != null">
+                and m.collection_time &lt;= #{req.endStringTime} and m.collection_time &gt;= #{req.startStringTime}
+            </if>
+        </where>
+    </select>
+
+    <select id="getStatisticsLocalCounts" resultType="com.sn.platform.module.energy.controller.admin.metering.vo.MeteringDeviceRespVO">
+        select  DATE_FORMAT(#{req.startStringTime}, '%Y-%m-%d %H:%i:%s') as dimension, IFNULL(sum(ifnull(m.value, 0)), 0) as value
+        FROM  (select distinct eds.device_id   from energy_location_device_relation ed
+        left join energy_device_level eds on ed.device_id =eds.device_id
+        <where>1=1
+            <if test="req.localId != null and req.localId != ''">
+                and ed.location_id = #{req.localId}
+            </if>
+            <if test="req.relationType != null and req.relationType != ''">
+                and ed.type = #{req.relationType}
+            </if>
+        </where>)eds
+        LEFT JOIN energy_metering m on eds.device_id=m.device_id
+        <where>
+            1=1 and m.deleted=0
+            <if test="req.type !=null and req.type !=''">
+                and m.type=#{req.type}
+            </if>
+            <if test="req.startStringTime != null and req.endStringTime != null">
+                and m.collection_time &lt;= #{req.endStringTime} and m.collection_time &gt;= #{req.startStringTime}
+            </if>
+        </where>
+    </select>
+    <select id="selectEfficiencyDevicePage" resultType="com.sn.platform.module.energy.controller.admin.efficiencyconfig.vo.EfficiencyDeviceAnalysisRespVO">
+        select epdr.product_id as deviceId,sum(em.`value`) as actualPlanTotal, DATE_FORMAT( em.collection_time, '%Y-%m') as convertTime,em.type as type
+        from energy_metering as em
+        LEFT JOIN energy_device_level as edl on edl.device_id=em.device_id
+        LEFT JOIN energy_product_device_relation as epdr on epdr.device_id=edl.id
+        <where>
+            1=1 and epdr.product_id is not null
+         <if test="reqVO.type!=null">
+            and  edl.type=#{reqVO.type}
+         </if>
+         <if test="reqVO.startLocalTime!=null and reqVO.endLocalTime!=null">
+            and em.collection_time between #{reqVO.startLocalTime} and #{reqVO.endLocalTime}
+         </if>
+         <if test="reqVO.proType!=null and reqVO.proType!=''">
+            and epdr.type = #{reqVO.proType}
+         </if>
+         <if test="reqVO.configId!=null">
+                and epdr.product_id = #{reqVO.configId}
+         </if>
+        GROUP BY em.type, epdr.product_id,DATE_FORMAT( em.collection_time, '%Y-%m')
+        Order by DATE_FORMAT( em.collection_time, '%Y-%m') desc
+        </where>
+    </select>
+
+    <select id="selectEfficiencyDeviceOne" resultType="com.sn.platform.module.energy.controller.admin.efficiencyconfig.vo.EfficiencyDeviceAnalysisRespVO">
+        select epdr.product_id as deviceId,sum(em.`value`) as actualPlanTotal, DATE_FORMAT( em.collection_time, '%Y-%m') as convertTime, em.type as type
+        from energy_metering as em
+        LEFT JOIN energy_device_level as edl on edl.device_id=em.device_id
+        LEFT JOIN energy_product_device_relation as epdr on epdr.device_id=edl.id
+        <where>
+            1=1 and epdr.product_id is not null
+            <if test="reqVO.type!=null">
+                and  edl.type=#{reqVO.type}
+            </if>
+            <if test="reqVO.startLocalTime!=null and reqVO.endLocalTime!=null">
+                and em.collection_time between #{reqVO.startLocalTime} and #{reqVO.endLocalTime}
+            </if>
+            <if test="reqVO.proType!=null and reqVO.proType!=''">
+                and epdr.type = #{reqVO.proType}
+            </if>
+            <if test="reqVO.configId!=null">
+                and epdr.product_id = #{reqVO.configId}
+            </if>
+            GROUP BY  em.type, epdr.product_id,DATE_FORMAT( em.collection_time, '%Y-%m')
+            Order by DATE_FORMAT( em.collection_time, '%Y-%m') desc
+        </where>
+    </select>
+    <select id="selectEfficiencyDeviceByList" resultType="com.sn.platform.module.energy.controller.admin.efficiencyconfig.vo.EfficiencyDeviceAnalysisRespVO">
+        select epdr.product_id as deviceId,sum(em.`value`) as actualPlanTotal, DATE_FORMAT( em.collection_time, '%Y-%m') as convertTime,em.type as type
+        from energy_metering as em
+        LEFT JOIN energy_device_level as edl on edl.device_id=em.device_id
+        LEFT JOIN energy_product_device_relation as epdr on epdr.device_id=edl.id
+        <where>
+            1=1 and epdr.product_id is not null
+            <if test="reqVO.type!=null">
+                and  edl.type=#{reqVO.type}
+            </if>
+            <if test="reqVO.startLocalTime!=null and reqVO.endLocalTime!=null">
+                and em.collection_time between #{reqVO.startLocalTime} and #{reqVO.endLocalTime}
+            </if>
+            <if test="reqVO.proType!=null and reqVO.proType!=''">
+                and epdr.type = #{reqVO.proType}
+            </if>
+            <if test="reqVO.configId!=null ">
+                and epdr.product_id = #{reqVO.configId}
+            </if>
+            GROUP BY em.type, epdr.product_id,DATE_FORMAT( em.collection_time, '%Y-%m')
+            Order by DATE_FORMAT( em.collection_time, '%Y-%m') desc
+        </where>
+    </select>
+    <select id="selectEfficiencyEnergyByList" resultType="com.sn.platform.module.energy.controller.admin.efficiencyconfig.vo.EfficiencyConfigAnalysisRespVO">
+        select sum(em.`value`) as actualPlanTotal, DATE_FORMAT( em.collection_time, '%Y-%m') as convertTime,em.type as type
+        from energy_metering as em
+        <where>
+            1=1
+            <if test="reqVO.startLocalTime!=null and reqVO.endLocalTime!=null">
+                and em.collection_time between #{reqVO.startLocalTime} and #{reqVO.endLocalTime}
+            </if>
+            <if test="reqVO.type !=null and reqVO.type !=''">
+                and  em.type=#{reqVO.type}
+            </if>
+            GROUP BY em.type, DATE_FORMAT( em.collection_time, '%Y-%m')
+            Order by DATE_FORMAT( em.collection_time, '%Y-%m') desc
+        </where>
+    </select>
+    <select id="selectEfficiencyEnergyPage" resultType="com.sn.platform.module.energy.controller.admin.efficiencyconfig.vo.EfficiencyConfigAnalysisRespVO">
+        select sum(em.`value`) as actualPlanTotal, DATE_FORMAT( em.collection_time, '%Y-%m') as convertTime,em.type as type
+        from energy_metering as em
+        <where>
+            1=1
+            <if test="reqVO.startLocalTime!=null and reqVO.endLocalTime!=null">
+                and em.collection_time between #{reqVO.startLocalTime} and #{reqVO.endLocalTime}
+            </if>
+            <if test="reqVO.type !=null and reqVO.type !=''">
+                and em.type=#{reqVO.type}
+            </if>
+            GROUP BY em.type,DATE_FORMAT( em.collection_time, '%Y-%m')
+            Order by DATE_FORMAT( em.collection_time, '%Y-%m') desc
+        </where>
+    </select>
+</mapper>

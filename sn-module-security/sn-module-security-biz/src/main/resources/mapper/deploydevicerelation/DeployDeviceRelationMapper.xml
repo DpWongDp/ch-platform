@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.security.dal.mysql.deploydevicerelation.DeployDeviceRelationMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <resultMap id="BaseResultMap" type="com.sn.platform.module.security.dal.dataobject.deploydevicerelation.DeployDeviceRelationDO">
+        <id column="deploy_id" jdbcType="VARCHAR" property="deployId" />
+        <id column="device_code" jdbcType="VARCHAR" property="deviceCode" />
+        <id column="camera_index_codes" jdbcType="VARCHAR" property="cameraIndexCodes" />
+    </resultMap>
+    <delete id="deleteByPrimaryKey" parameterType="com.sn.platform.module.security.dal.dataobject.deploydevicerelation.DeployDeviceRelationDO">
+        delete from security_deploy_device_relation
+        where deploy_id = #{deployId,jdbcType=VARCHAR}
+          and device_code = #{deviceCode,jdbcType=VARCHAR}
+          and camera_index_codes = #{cameraIndexCodes,jdbcType=VARCHAR}
+    </delete>
+
+    <select id="syncDeployPage" resultType="com.sn.platform.module.security.controller.admin.facelist.vo.FacelistRespVO">
+        select
+        b.name groupName,
+        c.cat_place deviceName,
+        a.id,
+        a.`name`,
+        a.task_type,
+        a.group_type,
+        a.similarity,
+        a.create_time,
+        a.remarks,
+        a.update_time,
+        a.group_id,
+        a.start_time,
+        a.end_time,
+        a.index_code,
+        a.job_no,
+        a.deploy_device_relations,
+        a.creator,
+        a.updater,
+        a.tenant_id,
+        a.deleted,
+        a.alarm_type,
+        a.alarm_level
+        from security_face_list a
+        left join security_face_group b on a.group_id = b.id
+        left join security_deploy_device_relation c on a.id = c.deploy_id
+        <include refid="findConditionPage"/>
+        order by update_time desc
+    </select>
+
+    <sql id="findConditionPage">
+        where 1 = 1
+        <if test="deploy.groupType != null">
+            and a.group_type = #{deploy.groupType}
+        </if>
+        <if test="deploy.name != null and deploy.name != ''">
+            and a.name = like concat(#{deploy.name} ,'%')
+        </if>
+        <if test="deploy.groupId != null and deploy.groupId != ''">
+            and b.group_id = #{personnel.groupId}
+        </if>
+        <if test="deploy.groupName != null and deploy.groupName != ''">
+            and b.name = like concat(#{deploy.groupName} ,'%')
+        </if>
+    </sql>
+</mapper>

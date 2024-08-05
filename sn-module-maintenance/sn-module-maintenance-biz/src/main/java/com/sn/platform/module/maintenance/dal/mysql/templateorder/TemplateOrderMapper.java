@@ -1,0 +1,82 @@
+package com.sn.platform.module.maintenance.dal.mysql.templateorder;
+
+import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateAnalysisRespVO;
+import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderExportReqVO;
+import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderPageReqVO;
+import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDevicePageReqVO;
+import com.sn.platform.module.maintenance.dal.dataobject.templateorder.TemplateOrderDO;
+import com.sn.platform.module.maintenance.dal.dataobject.templateorderdevice.TemplateOrderDeviceDO;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 工单记录管理 Mapper
+ *
+ * @author 广西文船
+ */
+@Mapper
+public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
+
+    default PageResult<TemplateOrderDO> selectPage(TemplateOrderPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<TemplateOrderDO>()
+                .eqIfPresent(TemplateOrderDO::getPlanId, reqVO.getPlanId())
+                .eqIfPresent(TemplateOrderDO::getOrderCode, reqVO.getOrderCode())
+                .likeIfPresent(TemplateOrderDO::getName, reqVO.getName())
+                .betweenIfPresent(TemplateOrderDO::getPeriodEndTime, reqVO.getPeriodEndTime())
+                .eqIfPresent(TemplateOrderDO::getUserId, reqVO.getUserId())
+                .eqIfPresent(TemplateOrderDO::getStatus, reqVO.getStatus())
+                .inIfPresent(TemplateOrderDO::getStatus, reqVO.getStatusList())
+                .ltIfPresent(TemplateOrderDO::getStatus,reqVO.getOrderStatus())
+                .betweenIfPresent(TemplateOrderDO::getCompleteStartTime, reqVO.getCompleteStartTime())
+                .orderByDesc(TemplateOrderDO::getId));
+    }
+
+    default List<TemplateOrderDO> selectList(TemplateOrderExportReqVO reqVO) {
+        return selectList(new LambdaQueryWrapperX<TemplateOrderDO>()
+                .eqIfPresent(TemplateOrderDO::getPlanId, reqVO.getPlanId())
+                .eqIfPresent(TemplateOrderDO::getOrderCode, reqVO.getOrderCode())
+                .likeIfPresent(TemplateOrderDO::getName, reqVO.getName())
+                .betweenIfPresent(TemplateOrderDO::getCompleteStartTime, reqVO.getCompleteStartTime())
+                .betweenIfPresent(TemplateOrderDO::getPeriodEndTime, reqVO.getPeriodEndTime())
+                .betweenIfPresent(TemplateOrderDO::getCompleteEndTime, reqVO.getCompleteEndTime())
+                .eqIfPresent(TemplateOrderDO::getUserId, reqVO.getUserId())
+                .eqIfPresent(TemplateOrderDO::getStatus, reqVO.getStatus())
+                .betweenIfPresent(TemplateOrderDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(TemplateOrderDO::getId));
+    }
+    default PageResult<TemplateOrderDO> selectLeftPage(TemplateOrderDevicePageReqVO reqVO) {
+        MPJLambdaWrapper<TemplateOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<TemplateOrderDO>()
+                .selectAll(TemplateOrderDO.class)
+                .leftJoin(TemplateOrderDeviceDO.class, TemplateOrderDeviceDO::getOrderId, TemplateOrderDeviceDO::getId)
+                .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), TemplateOrderDeviceDO::getDeviceId, reqVO.getDeviceId());
+        IPage<TemplateOrderDO> page = this.selectJoinPage(new Page<TemplateOrderDO>(reqVO.getPageNo(), reqVO.getPageSize()), TemplateOrderDO.class, mpjLambdaWrapper);
+        return new PageResult<>(page.getRecords(), page.getTotal());
+    }
+    default Long selectDeviceOrderCount(Long deviceId) {
+        MPJLambdaWrapper<TemplateOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<TemplateOrderDO>()
+                .select(TemplateOrderDO::getId)
+                .leftJoin(TemplateOrderDeviceDO.class, TemplateOrderDeviceDO::getOrderId, TemplateOrderDO::getId)
+                .eq(ObjectUtil.isNotEmpty(deviceId), TemplateOrderDeviceDO::getDeviceId, deviceId);
+        return selectJoinCount(mpjLambdaWrapper);
+    }
+    /**
+     *
+     * 统计完成数
+     * */
+     List<TemplateAnalysisRespVO> countFinishRate(@Param("startTime") LocalDateTime startTime, @Param("endTime")LocalDateTime endTime);
+    /**
+     *
+     * 根据时间统计工单数量(不同状态)
+     * */
+    List<TemplateAnalysisRespVO> countOrderStatus(@Param("startTime") LocalDateTime startTime, @Param("endTime")LocalDateTime endTime);
+}

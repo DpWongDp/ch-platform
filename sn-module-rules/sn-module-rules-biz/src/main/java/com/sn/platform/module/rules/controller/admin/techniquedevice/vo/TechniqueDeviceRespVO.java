@@ -1,0 +1,17 @@
+package com.sn.platform.module.rules.controller.admin.techniquedevice.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+
+@Schema(description = "管理后台 - 生产工艺设备 Response VO")
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+public class TechniqueDeviceRespVO extends TechniqueDeviceBaseVO {
+
+    @Schema(description = "主键ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "18129")
+    private String id;
+
+}
