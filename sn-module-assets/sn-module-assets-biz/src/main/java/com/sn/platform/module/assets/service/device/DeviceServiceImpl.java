@@ -1241,10 +1241,10 @@ public class DeviceServiceImpl implements DeviceService {
     public List<String> dataSpaceList() {
         //bim图表固定区域。然后改进
         List<String> stringList = new ArrayList<>();
-        stringList.add("gxwc_flood1_10");
-        stringList.add("gxwc_flood1_9");
-        stringList.add("gxwc_flood1_38");
-        stringList.add("gxwc_flood1_31_1");
+        stringList.add("kxc_flood1_10");
+        stringList.add("kxc_flood1_9");
+        stringList.add("kxc_flood1_38");
+        stringList.add("kxc_flood1_31_1");
         return stringList;
     }
 

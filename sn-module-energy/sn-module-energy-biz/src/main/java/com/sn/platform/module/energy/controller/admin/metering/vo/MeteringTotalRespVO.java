@@ -6,7 +6,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 /**
- * @author gxwc
+ * @author kxc
  */
 @Data
 @Schema(description = "能耗总量统计Response VO")

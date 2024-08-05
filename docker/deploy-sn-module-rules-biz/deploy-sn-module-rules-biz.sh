@@ -1,7 +1,7 @@
 #!/bin/bash
 
 module_name="rules"
-container_name="gxwc-$module_name"
+container_name="kxc-$module_name"
 time=$(date "+%Y.%m.%d")
 
 echo "$container_name version: $time"
@@ -17,7 +17,7 @@ docker run -d --name=$container_name \
   --restart always \
   --privileged=true \
   -p 48093:48093 \
-  -v /home/data/gxwc-data/"$module_name"/logs:/data/sn-"$module_name"/logs \
+  -v /home/data/kxc-data/"$module_name"/logs:/data/sn-"$module_name"/logs \
   "$container_name":"$time"
 
 echo "container is running, use command 'docker logs -f $container_name' "

@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 /**
- * @author gxwc
+ * @author kxc
  */
 @Data
 @AllArgsConstructor

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.math.BigDecimal;
 /**
- * @author gxwc
+ * @author kxc
  */
 @Schema(description = "管理后台 - 工单统计管理 Response VO")
 @Data

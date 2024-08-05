@@ -7,7 +7,7 @@ import lombok.ToString;
 import java.math.BigDecimal;
 
 /**
- * @author gxwc
+ * @author kxc
  */
 
 @Schema(description = "管理后台 - 统计本年各能源的统计 Response VO")

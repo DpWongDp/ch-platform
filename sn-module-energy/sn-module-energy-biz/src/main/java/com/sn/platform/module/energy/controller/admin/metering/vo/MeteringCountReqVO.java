@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.ToString;
 
 /**
- * @author gxwc
+ * @author kxc
  */
 @Schema(description = "管理后台 - 电表,水表,气表用能参数传递类 Request VO")
 @Data

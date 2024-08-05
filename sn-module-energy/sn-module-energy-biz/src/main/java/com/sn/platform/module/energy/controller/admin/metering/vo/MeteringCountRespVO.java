@@ -8,7 +8,7 @@ import lombok.ToString;
 import java.math.BigDecimal;
 
 /**
- * @author gxwc
+ * @author kxc
  */
 @Schema(description = "管理后台 - 电表,水表,气表用能统计 Request VO")
 @Data

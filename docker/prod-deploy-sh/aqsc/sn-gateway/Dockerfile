@@ -1,4 +1,4 @@
-FROM openjdk:8u272-jdk
+FROM eclipse-temurin:17-jre
 
 ## 创建目录，并使用它作为工作目录
 RUN mkdir -p /sn-gateway

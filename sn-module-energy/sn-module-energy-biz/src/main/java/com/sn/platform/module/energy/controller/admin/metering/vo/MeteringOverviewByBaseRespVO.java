@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * @author gxwc
+ * @author kxc
  */
 @Schema(description = "管理后台 - 设备告警管理 Response VO")
 @Data

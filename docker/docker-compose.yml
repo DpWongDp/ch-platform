@@ -14,11 +14,11 @@ services:
       #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
       - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
       - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/gxwc-data/sn-gateway/logs:/root/logs/
+      - /home/data/kxc-data/sn-gateway/logs:/root/logs/
     #      - /data/skywalking/skywalking-asn-systemgent:/data/skywalking/skywalking-agent
     restart: always
     network_mode: host # 以主机网络环境运行
@@ -36,11 +36,11 @@ services:
       #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
       - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
       - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/gxwc-data/sn-system/logs:/root/logs/
+      - /home/data/kxc-data/sn-system/logs:/root/logs/
     #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
     healthcheck:
       test: [ "CMD","curl","-f","http://localhost:48081" ]
@@ -64,11 +64,11 @@ services:
       #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
       - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
       - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/gxwc-data/sn-infra/logs:/root/logs/
+      - /home/data/kxc-data/sn-infra/logs:/root/logs/
     #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
     restart: always
     network_mode: host
@@ -95,11 +95,11 @@ services:
       #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
       - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
       - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/gxwc-data/sn-report/logs:/root/logs/
+      - /home/data/kxc-data/sn-report/logs:/root/logs/
     #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
     restart: always
     network_mode: host
@@ -120,11 +120,11 @@ services:
       #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
       - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
       - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/gxwc-data/sn-bpm/logs:/root/logs/
+      - /home/data/kxc-data/sn-bpm/logs:/root/logs/
     #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
     restart: always
     network_mode: host
@@ -145,11 +145,11 @@ services:
       #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
       - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
       - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/gxwc-data/sn-risk/logs:/root/logs/
+      - /home/data/kxc-data/sn-risk/logs:/root/logs/
     #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
     restart: always
     network_mode: host
@@ -170,11 +170,11 @@ services:
       #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
       - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
       - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/gxwc-data/sn-knowl/logs:/root/logs/
+      - /home/data/kxc-data/sn-knowl/logs:/root/logs/
     #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
     restart: always
     network_mode: host
@@ -195,11 +195,11 @@ services:
       #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
       - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
       - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
       - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=gxwc-prod # 命名空间
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/gxwc-data/sn-assets/logs:/root/logs/
+      - /home/data/kxc-data/sn-assets/logs:/root/logs/
     #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
     restart: always
     network_mode: host
