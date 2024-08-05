@@ -119,7 +119,6 @@ sn:
       - /rpc-api/risk/vulnerability-handling/**  # 隐患处理
       - /rpc-api/risk/info/risk-level-count # 风险等级统计数
       - /rpc-api/risk/vulnerability-record/** # 隐患汇总
-      - /rpc-api/risk/risk-ferry/**  # 摆渡模块回调方法
     ignore-tables:
       - risk_codegen_column
       - risk_codegen_table

@@ -2,14 +2,11 @@ package com.sn.platform.module.risk.event;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.lang.ClassScanner;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.utils.OrmCacheUtils;
-import com.sn.platform.module.ferry.api.datasync.DataSyncApi;
-import com.sn.platform.module.ferry.api.datasync.dto.DataSyncCreateReqDTO;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Mapper;
 import org.springframework.context.ApplicationContext;
@@ -20,8 +17,6 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.Resource;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Set;
@@ -35,9 +30,7 @@ import java.util.Set;
 @Slf4j
 @Component
 public class GlobalRiskEventRecordHandler {
-    
-    @Resource
-    private DataSyncApi dataSyncApi;
+
     @Resource
     private ApplicationContext applicationContext;
     
@@ -46,37 +39,6 @@ public class GlobalRiskEventRecordHandler {
     @EventListener
     @Transactional(isolation = Isolation.READ_UNCOMMITTED, rollbackFor = Exception.class, propagation = Propagation.NESTED)
     public void riskEventRecordHandler(EntityEvent event) {
-        // 推送到摆渡系统
-        DataSyncCreateReqDTO reqDTO = new DataSyncCreateReqDTO();
-        // 后移一位取出 '.'
-        String mapperName = event.getClzzName().substring(event.getClzzName().lastIndexOf(".") + 1);
-        OrmCacheUtils.OrmCache ormCache = OrmCacheUtils.getByMapperName(mapperName);
-        if (ObjectUtil.isNull(ormCache)) {
-            log.warn("[GlobalRiskEventRecordHandler] 当前ORM对象没有缓存，mapperName: [{}]", mapperName);
-            return;
-        }
-        BaseMapperX<Object> baseMapper = ormCache.getMapperClazz();
-        Object record = baseMapper.selectById(event.getId());
-        if (log.isDebugEnabled()) {
-            log.info("从数据库查询出来的数据: [{}]", JSONUtil.toJsonStr(record));
-        }
-        
-        reqDTO.setOperator(event.getOperator());
-        reqDTO.setAction(event.getSqlCommandType());
-        reqDTO.setBusinessId(event.getId());
-        reqDTO.setContent(JSONUtil.toJsonStr(record));
-        reqDTO.setBusinessType(ormCache.getTableName());
-        
-        CommonResult<Boolean> result = dataSyncApi.pushDataByNetWork(reqDTO);
-        if (result.isError()) {
-            log.error("[GlobalRiskEventRecordHandler] Entity变动推送到摆渡系统失败: [{}], [{}], [{}]",
-                    result.getMsg(), JSONUtil.toJsonStr(event), JSONUtil.toJsonStr(reqDTO));
-        } else {
-            if (log.isDebugEnabled()) {
-                log.info("[GlobalRiskEventRecordHandler] Entity变动推送到摆渡系统成功: [{}], [{}]",
-                        JSONUtil.toJsonStr(event), JSONUtil.toJsonStr(reqDTO));
-            }
-        }
     }
     
     @SuppressWarnings("Unchecked")

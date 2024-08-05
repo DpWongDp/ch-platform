@@ -1,7 +1,6 @@
 package com.sn.platform.module.risk.event;
 
 import cn.hutool.core.collection.CollectionUtil;
-import com.sn.platform.module.ferry.enums.ferry.NetworkModeConstants;
 import com.sn.platform.module.risk.dal.dataobject.vulnerabilityrecord.VulnerabilityRecordDO;
 import com.sn.platform.module.risk.dal.mysql.vulnerabilityrecord.VulnerabilityRecordMapper;
 import com.sn.platform.module.risk.enums.vulnerability.VulnerabilityRecordStateEnum;
@@ -26,7 +25,7 @@ import java.util.function.UnaryOperator;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(value = "network.mode", havingValue = NetworkModeConstants.LAN, matchIfMissing = true)
+@ConditionalOnProperty(value = "network.mode", matchIfMissing = true)
 public class RiskRecordExpiredHandler {
     
     // 是否逾期(0否,1是)

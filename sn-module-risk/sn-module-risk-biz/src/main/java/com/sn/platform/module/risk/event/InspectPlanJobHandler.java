@@ -10,7 +10,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
-import com.sn.platform.module.ferry.enums.ferry.NetworkModeConstants;
 import com.sn.platform.module.risk.controller.admin.inspectplantask.vo.InspectPlanTaskCreateReqVO;
 import com.sn.platform.module.risk.controller.admin.inspectrecord.vo.InspectRecordCreateReqVO;
 import com.sn.platform.module.risk.controller.admin.inspectsignin.vo.InspectSignInCreateReqVO;
@@ -28,11 +27,11 @@ import com.sn.platform.module.risk.service.inspectsignin.InspectSignInService;
 import com.sn.platform.module.risk.service.notify.NotifyMessageServiceImpl;
 import com.sn.platform.module.risk.util.RiskCronUtil;
 import com.xxl.job.core.handler.annotation.XxlJob;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -46,7 +45,7 @@ import java.util.List;
 @Slf4j
 @Component
 @SuppressWarnings("unused")
-@ConditionalOnProperty(value = "network.mode", havingValue = NetworkModeConstants.LAN, matchIfMissing = true)
+@ConditionalOnProperty(value = "network.mode", matchIfMissing = true)
 public class InspectPlanJobHandler {
 
     @Resource

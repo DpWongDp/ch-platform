@@ -18,7 +18,6 @@ import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskResultEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
-import com.sn.platform.module.ferry.enums.ferry.NetworkModeConstants;
 import com.sn.platform.module.risk.controller.admin.casualphoto.vo.*;
 import com.sn.platform.module.risk.convert.casualphoto.CasualPhotoConvert;
 import com.sn.platform.module.risk.convert.vulnerabilityrecord.VulnerabilityRecordConvert;
@@ -31,6 +30,7 @@ import com.sn.platform.module.risk.event.vulberability.VulnerabilityRecordEvent;
 import com.sn.platform.module.risk.service.notify.NotifyMessageService;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -41,7 +41,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -211,9 +210,9 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
         }
         // 持久化
         this.updateCasualPhoto(updateReqVO);
-        
+
         // 内网才会进行工作流程推进 +
-        if (NetworkModeConstants.isNetworkOfLAN(networkMode)) {
+//        if (NetworkModeConstants.isNetworkOfLAN(networkMode)) {
             // 处理工作流
             CasualPhotoHandleReqVO approveReqVO = new CasualPhotoHandleReqVO();
             approveReqVO.setResult(TaskResultEnum.APPROVE.getResult());
@@ -229,12 +228,12 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
                 approveReqVO.setReason(casualPhotoDO.getReformResult());
                 approveReqVO.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", casualPhotoDO.getReformId())));
             }
-            
+
             // 防止 NPE
             if (StrUtil.isBlank(approveReqVO.getReason())) {
                 approveReqVO.setReason("同意/审批通过");
             }
-            
+
             // 通过审批操作
             CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(approveReqVO);
             if (commonResult.isError()) {
@@ -252,7 +251,7 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
                 log.error("随手拍事件不存在: [{}]", resultData.getBusinessKey());
                 throw exception(CASUAL_PHOTO_NOT_EXISTS);
             }
-        }
+//        }
         
         // 发布事件
         VulnerabilityRecordEvent recordEvent = VulnerabilityRecordConvert.INSTANCE.convert(casualPhotoDO);
@@ -284,7 +283,7 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
         updateCasualPhoto(updateReqVO);
         
         // 如果是 LAN 模式则按正常进行， WAN 没有工作流程
-        if (NetworkModeConstants.isNetworkOfLAN(networkMode)) {
+//        if (NetworkModeConstants.isNetworkOfLAN(networkMode)) {
             CasualPhotoHandleReqVO approveReqVO = new CasualPhotoHandleReqVO();
             approveReqVO.setResult(TaskResultEnum.REJECT.getResult());
             approveReqVO.setBusinessId(casualPhotoDO.getId());
@@ -312,7 +311,7 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
                 log.error("随手拍事件不存在: [{}]", resultData.getBusinessKey());
                 throw exception(CASUAL_PHOTO_NOT_EXISTS);
             }
-        }
+//        }
         
         // 发布事件
         VulnerabilityRecordEvent recordEvent = VulnerabilityRecordConvert.INSTANCE.convert(casualPhotoDO);
@@ -346,7 +345,7 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
         casualPhotoMapper.updateById(updateObj);
         
         // 只有内网才会有工作流程
-        if (NetworkModeConstants.isNetworkOfLAN(networkMode)) {
+//        if (NetworkModeConstants.isNetworkOfLAN(networkMode)) {
             // 创建工作流
             Long loginUserId = SecurityFrameworkUtils.getLoginUserId();
             Assert.notNull(loginUserId, () -> ServiceExceptionUtil.exception(CASUAL_PHOTO_USER_NOT_EXISTS.getMsg()));
@@ -372,7 +371,7 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
                 log.info("casualPhoto ID is [{}], processInstance ID is [{}]", updateObj.getId(), processInstanceId);
             }
             casualPhotoDO = validateCasualPhotoExists(updateObj.getId());
-        }
+//        }
         
         // 发送站内信
         notifyMessageService.sendCasualPhotoMessage(casualPhotoDO.getId(), casualPhotoDO.getName());

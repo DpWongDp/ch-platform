@@ -23,12 +23,6 @@
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
-        <!-- 依赖服务 -->
-        <dependency>
-            <groupId>com.sn.platform</groupId>
-            <artifactId>sn-module-ferry-api</artifactId>
-            <version>${revision}</version>
-        </dependency>
 
         <dependency>
             <groupId>com.sn.platform</groupId>
