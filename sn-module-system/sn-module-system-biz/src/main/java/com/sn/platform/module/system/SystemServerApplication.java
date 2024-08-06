@@ -2,7 +2,7 @@ package com.sn.platform.module.system;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 项目的启动类
  *

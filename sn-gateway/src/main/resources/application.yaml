@@ -170,6 +170,76 @@ spring:
             - Path=/admin-api/ai/**
           filters:
             - RewritePath=/admin-api/ai/v3/api-docs, /v3/api-docs # 配置，保证转发到 /v3/api-docs
+        ## knowl-server 服务
+        - id: knowl-admin-api # 路由的编号
+          uri: grayLb://knowl-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/knowl/**
+          filters:
+            - RewritePath=/admin-api/knowl/v3/api-docs, /v3/api-docs
+        ## risk-server 服务
+        - id: risk-admin-api # 路由的编号
+          uri: grayLb://risk-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/risk/**
+          filters:
+            - RewritePath=/admin-api/risk/v3/api-docs, /v3/api-docs
+        ## emergency-server 服务
+        - id: emergency-admin-api # 路由的编号
+          uri: grayLb://emergency-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/emergency/**
+          filters:
+            - RewritePath=/admin-api/emergency/v3/api-docs, /v3/api-docs
+        ## assets-server 服务
+        - id: assets-admin-api # 路由的编号
+          uri: grayLb://assets-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/assets/**
+          filters:
+            - RewritePath=/admin-api/assets/v3/api-docs, /v3/api-docs, /admin-api/assets/device/downloadByFileName
+        ## event-server 服务
+        - id: event-admin-api # 路由的编号
+          uri: grayLb://event-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/event/**
+          filters:
+            - RewritePath=/admin-api/event/v3/api-docs, /v3/api-docs
+        ## security-server 服务
+        - id: security-admin-api # 路由的编号
+          uri: grayLb://security-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/security/**
+          filters:
+            - RewritePath=/admin-api/security/v3/api-docs, /v3/api-docs, /admin-api/security/videoMonitoring/monitoringPoint/getPreviewUrl
+        ## cockpit-server 服务
+        - id: cockpit-admin-api # 路由的编号
+          uri: grayLb://cockpit-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/cockpit/**,/admin-api/bim/**
+          filters:
+            - RewritePath=/admin-api/cockpit/v3/api-docs, /v3/api-docs
+        ## rules-server 服务
+        - id: rules-admin-api # 路由的编号
+          uri: grayLb://rules-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/rules/**
+          filters:
+            - RewritePath=/admin-api/rules/v3/api-docs, /v3/api-docs
+        ## maintenance-server 服务
+        - id: maintenance-admin-api # 路由的编号
+          uri: grayLb://maintenance-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/maintenance/**
+          filters:
+            - RewritePath=/admin-api/maintenance/v3/api-docs, /v3/api-docs
+        ## energy-server 服务
+        - id: energy-admin-api # 路由的编号
+          uri: grayLb://energy-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/energy/**
+          filters:
+            - RewritePath=/admin-api/energy/v3/api-docs, /v3/api-docs
       x-forwarded:
         prefix-enabled: false # 避免 Swagger 重复带上额外的 /admin-api/system 前缀
 
