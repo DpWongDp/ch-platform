@@ -166,6 +166,21 @@
                 </executions>
             </plugin>
         </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <!-- 根据选择环境进行打包编译 -->
+                <includes>
+                    <!-- 能让配置文件中@profiles.active@生效 -->
+                    <include>application.yaml</include>
+                    <include>bootstrap.yaml</include>
+                    <include>application-${profiles.active}.yaml</include>
+                    <include>bootstrap-${profiles.active}.yaml</include>
+                    <include>**/*.xml</include>
+                </includes>
+            </resource>
+        </resources>
     </build>
 
 </project>
