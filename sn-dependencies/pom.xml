@@ -21,7 +21,7 @@
         <spring.cloud.version>2023.0.3</spring.cloud.version>
         <spring.cloud.alibaba.version>2023.0.1.2</spring.cloud.alibaba.version>
         <!-- Web 相关 -->
-        <springdoc.version>1.6.15</springdoc.version>
+        <springdoc.version>1.7.0</springdoc.version>
         <springdoc-open.version>2.3.0</springdoc-open.version>
         <knife4j.version>4.5.0</knife4j.version>
         <!-- DB 相关 -->
@@ -85,8 +85,10 @@
         <screw.version>1.0.5</screw.version>
         <tomcat.annotations.version>6.0.53</tomcat.annotations.version>
         <joda-time.version>2.10.13</joda-time.version>
-        <swagger.annotations.version>2.2.8</swagger.annotations.version>
+        <swagger.annotations.version>2.2.22</swagger.annotations.version>
         <httpclient.version>3.1</httpclient.version>
+        <jackson-module.version>2.13.3</jackson-module.version>
+        <jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
     </properties>
 
     <dependencyManagement>
@@ -654,7 +656,17 @@
                 <version>${swagger.annotations.version}</version>
             </dependency>
 
+            <dependency>
+                <groupId>com.fasterxml.jackson.module</groupId>
+                <artifactId>jackson-module-jakarta-xmlbind-annotations</artifactId>
+                <version>${jackson-module.version}</version>
+            </dependency>
 
+            <dependency>
+                <groupId>javax.xml.bind</groupId>
+                <artifactId>jaxb-api</artifactId>
+                <version>${jaxb-api.version}</version>
+            </dependency>
 
             <!-- SMS SDK begin -->
             <dependency>
