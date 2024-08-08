@@ -117,7 +117,7 @@ sn:
     constants-class-list:
       - com.sn.platform.module.bpm.enums.ErrorCodeConstants
   tenant: # 多租户相关配置项
-    enable: false
+    enable: true
     ignore-urls:
       - /rpc-api/bpm/instance/*      # 获取流程实例
       - /rpc-api/bpm/process/*      # 获取流程实例

@@ -122,7 +122,7 @@ sn:
     constants-class-list:
       - com.sn.platform.module.energy.enums.ErrorCodeConstants
   tenant: # 多租户相关配置项
-    enable: false
+    enable: true
     ignore-urls:
       - /admin-api/energy/analysis-process-show/workmanship-energy-statistics # 查询统计不需要租户id
       - /rpc-api/energy/metering-overview/metering-overview-analysis #能耗趋势去除租户信息

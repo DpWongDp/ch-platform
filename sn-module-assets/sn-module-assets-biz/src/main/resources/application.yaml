@@ -103,7 +103,7 @@ sn:
     constants-class-list:
       - com.sn.platform.module.assets.enums.ErrorCodeConstants
   tenant: # 多租户相关配置项
-    enable: false
+    enable: true
     ignore-urls:
       - /admin-api/assets/tenant/get-id-by-name # 基于名字获取租户，不许带租户编号
       - /rpc-api/assets/device/getByDeviceCode # 查询

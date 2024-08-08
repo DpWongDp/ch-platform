@@ -105,7 +105,7 @@ sn:
     constants-class-list:
       - com.sn.platform.module.security.enums.ErrorCodeConstants
   tenant: # 多租户相关配置项
-    enable: false
+    enable: true
     ignore-urls:
       - /admin-api/security/file/*/get/** # 获取图片，和租户无关
       - /admin-api/security/videoMonitoring/monitoringPoint/getPreviewUrl # 获取预览流

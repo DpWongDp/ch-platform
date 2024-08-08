@@ -105,7 +105,7 @@ sn:
     constants-class-list:
       - com.sn.platform.module.cockpit.enums.ErrorCodeConstants
   tenant: # 多租户相关配置项
-    enable: false
+    enable: true
     ignore-urls:
       - /admin-api/cockpit/file/*/get/** # 获取图片，和租户无关
       - /admin-api/bim/** # BIM所有接口免租户

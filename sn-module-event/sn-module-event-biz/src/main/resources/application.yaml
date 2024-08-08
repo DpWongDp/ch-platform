@@ -105,7 +105,7 @@ sn:
     constants-class-list:
       - com.sn.platform.module.event.enums.ErrorCodeConstants
   tenant: # 多租户相关配置项
-    enable: false
+    enable: true
     ignore-urls:
       - /admin-api/event/file/*/get/** # 获取图片，和租户无关
       - /rpc-api/event/event-rpc/find-event-to-hik # 查询
