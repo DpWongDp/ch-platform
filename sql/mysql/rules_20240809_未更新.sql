@@ -1,0 +1,14 @@
+alter table rule_technique_device add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_alarm_type add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_config_rule_bind add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_device_rule add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_device_rule_bind add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_el_table add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_manufacturing_technique add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_rule add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_rule_config add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_rule_execute add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_script_node_table add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_technique add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_technique_device add column tenant_id bigint default 0 comment '租户ID';
+alter table rules_technique_volume add column tenant_id bigint default 0 comment '租户ID';
