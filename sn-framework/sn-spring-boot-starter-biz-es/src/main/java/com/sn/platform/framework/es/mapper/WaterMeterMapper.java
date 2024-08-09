@@ -97,7 +97,7 @@ public interface WaterMeterMapper extends BaseEsMapper<ElectricMeterDocument> {
                         .mapping(ElectricMeterDocument::getCost, FieldType.DOUBLE)
                         .mapping(ElectricMeterDocument::getTimestamp, FieldType.DATE, dateFormat)
                         .mapping(ElectricMeterDocument::getCreateTime, FieldType.DATE, dateFormat);
-                indexWrapper.settings(1, 0);
+                indexWrapper.settings(3, 0);
                 createIndex.apply(indexWrapper);
             }
         }

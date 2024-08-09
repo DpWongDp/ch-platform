@@ -82,7 +82,7 @@ public interface EventDocumentMapper extends BaseEsMapper<EventDocument> {
                 LambdaEsIndexWrapper<EventDocument> indexWrapper = new LambdaEsIndexWrapper<>();
                 indexWrapper.indexName(indexName);
                 indexWrapper.createAlias(getAndFormatIndexNameAlias.get(productIdSupplier.get()));
-                indexWrapper.settings(2, 0);
+                indexWrapper.settings(3, 0);
                 indexWrapper.mapping(EventDocument::getLogId, FieldType.KEYWORD)
                         .mapping(EventDocument::getDeviceId, FieldType.KEYWORD_TEXT)
                         .mapping(EventDocument::getProperty, FieldType.TEXT)

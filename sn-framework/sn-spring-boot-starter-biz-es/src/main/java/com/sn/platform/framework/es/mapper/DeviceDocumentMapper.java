@@ -82,7 +82,7 @@ public interface DeviceDocumentMapper extends BaseEsMapper<DeviceDocument> {
                 LambdaEsIndexWrapper<DeviceDocument> indexWrapper = new LambdaEsIndexWrapper<>();
                 indexWrapper.indexName(indexName);
                 indexWrapper.createAlias(getAndFormatIndexNameAlias.get(productIdSupplier.get()));
-                indexWrapper.settings(2, 0);
+                indexWrapper.settings(3, 0);
                 indexWrapper.mapping(DeviceDocument::getLogId, FieldType.KEYWORD)
                         .mapping(DeviceDocument::getType, FieldType.TEXT)
                         .mapping(DeviceDocument::getDeviceId, FieldType.KEYWORD_TEXT)
