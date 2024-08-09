@@ -1893,7 +1893,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
 
     @Override
     public EnergyExpendAnalyzeVO countExpendEfficiency() {
-        EnergyExpendAnalyzeVO vo = new EnergyExpendAnalyzeVO();
+        EnergyExpendAnalyzeVO vo = EnergyExpendAnalyzeVO.of();
         // 本年
         DateTime startTime = DateUtil.beginOfYear(new Date());
         DateTime endTime = DateUtil.endOfYear(new Date());
@@ -1908,26 +1908,25 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 .eq(DeviceLevelDO::getParentId, 0L)
                 .eq(DeviceLevelDO::getType, EnergyDeviceTypeEnum.ELECTRICITY.getValue()));
 
-        List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
-                .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
+        if(deviceList != null && deviceList.size() > 0){
+            List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
+                    .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
 
-        Set<String> indexNames = esUtils.indexNames(productList.stream()
-                .map(dto -> String.valueOf(dto.getId()))
-                .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
-        // 如果没有索引则全部赋0
-        if(null != indexNames && indexNames.size() > 0){
-            SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
-                    .indexName(indexNames.toArray(new String[0]))
-                    .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
-                            .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
-                    .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime.toLocalDateTime()),
-                            LocalDateTimeUtils.getTimestamp(endTime))
-                    .sum(ElectricMeterDocument::getValue));
-            vo.setActualEnergy(BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue()));
-        }else {
-            vo.setActualEnergy(BigDecimal.ZERO);
+            Set<String> indexNames = esUtils.indexNames(productList.stream()
+                    .map(dto -> String.valueOf(dto.getId()))
+                    .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
+            // 如果没有索引则全部赋0
+            if(null != indexNames && indexNames.size() > 0){
+                SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
+                        .indexName(indexNames.toArray(new String[0]))
+                        .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
+                                .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
+                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime.toLocalDateTime()),
+                                LocalDateTimeUtils.getTimestamp(endTime))
+                        .sum(ElectricMeterDocument::getValue));
+                vo.setActualEnergy(BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue()));
+            }
         }
-
         vo.setEconomizeEnergy(vo.getActualEnergy().compareTo(BigDecimal.ZERO) <= 0 ? BigDecimal.ZERO
                 : vo.getActualEnergy().divide(vo.getProjectEnergy(), 2, RoundingMode.HALF_UP));
         return vo;
