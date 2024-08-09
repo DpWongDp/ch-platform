@@ -142,6 +142,13 @@ sn:
       - energy_carbon_quota
       - energy_carbon_target
       - energy_carbon_trading_platform
+      - energy_division_config
+      - energy_efficiency_config
+      - energy_product_device_relation
+      - energy_real_book_value
+      - energy_subitem_device_relation
+      - energy_subitem_level
+      - energy_target_manage
   sms-code: # 短信验证码相关的配置项
     expire-times: 10m
     send-frequency: 1m
