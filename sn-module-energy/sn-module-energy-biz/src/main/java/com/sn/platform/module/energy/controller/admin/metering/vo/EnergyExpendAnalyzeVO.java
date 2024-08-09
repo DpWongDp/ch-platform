@@ -21,4 +21,12 @@ public class EnergyExpendAnalyzeVO {
 
     @Schema(description = "实际用能")
     private BigDecimal actualEnergy;
+
+    public static EnergyExpendAnalyzeVO of(){
+        EnergyExpendAnalyzeVO vo = new EnergyExpendAnalyzeVO();
+        vo.setEconomizeEnergy(BigDecimal.ZERO);
+        vo.setProjectEnergy(BigDecimal.ZERO);
+        vo.setActualEnergy(BigDecimal.ZERO);
+        return vo;
+    }
 }
