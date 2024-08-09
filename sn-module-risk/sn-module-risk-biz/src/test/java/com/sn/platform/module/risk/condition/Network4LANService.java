@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
  * @since 2024/1/18
  */
 @Slf4j
-@ConditionalOnProperty(value = "network.mode",  matchIfMissing = true)
 @Component
 public class Network4LANService implements NetworkService {
     

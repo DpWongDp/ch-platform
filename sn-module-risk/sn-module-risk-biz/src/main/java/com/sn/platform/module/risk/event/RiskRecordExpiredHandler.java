@@ -25,7 +25,6 @@ import java.util.function.UnaryOperator;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(value = "network.mode", matchIfMissing = true)
 public class RiskRecordExpiredHandler {
     
     // 是否逾期(0否,1是)

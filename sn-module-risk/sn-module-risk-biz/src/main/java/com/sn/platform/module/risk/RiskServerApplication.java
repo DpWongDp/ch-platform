@@ -16,5 +16,4 @@ public class RiskServerApplication {
         SpringApplication.run(RiskServerApplication.class, args);
     }
     
-
 }

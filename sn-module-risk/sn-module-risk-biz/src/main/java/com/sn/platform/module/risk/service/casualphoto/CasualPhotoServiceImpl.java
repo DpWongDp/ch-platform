@@ -70,11 +70,6 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
     private BpmTaskApi bpmTaskApi;
     @Resource
     private ApplicationEventPublisher publisher;
-    /**
-     * 网络模式
-     */
-    @Value("${network.mode}")
-    private String networkMode;
     @Resource
     @Lazy
     private NotifyMessageService notifyMessageService;
