@@ -4,7 +4,7 @@ spring:
   # 数据源配置项
   autoconfigure:
     exclude:
-      - com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceAutoConfigure # 排除 Druid 的自动配置，使用 dynamic-datasource-spring-boot-starter 配置多数据源
+      - com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure # 排除 Druid 的自动配置，使用 dynamic-datasource-spring-boot-starter 配置多数据源
       - de.codecentric.boot.admin.server.config.AdminServerAutoConfiguration # 禁用 Spring Boot Admin 的 Server 的自动配置
       - de.codecentric.boot.admin.server.cloud.config.AdminServerDiscoveryAutoConfiguration # 禁用 Spring Boot Admin 的 Server 的自动配置
       - de.codecentric.boot.admin.server.ui.config.AdminServerUiAutoConfiguration # 禁用 Spring Boot Admin 的 Server UI 的自动配置
@@ -146,6 +146,9 @@ lock4j:
 
 # Actuator 监控端点的配置项
 management:
+  health:
+    elasticsearch:
+      enabled: false
   endpoints:
     web:
       base-path: /actuator # Actuator 提供的 API 接口的根目录。默认为 /actuator
@@ -178,7 +181,7 @@ easy-es:
   #  username: elastic
   #  password: WG7WVmuNMtM4GwNYkyWH
   keep-alive-millis: 18000
-  banner: true # 默认为true 打印banner 若您不期望打印banner,可配置为false
+  banner: false # 默认为true 打印banner 若您不期望打印banner,可配置为false
   global-config:
     i-kun-mode: false # 是否开启小黑子模式,默认关闭, 开启后日志将更有趣,提升编码乐趣,仅供娱乐,切勿用于其它任何用途
     process-index-mode: manual #索引处理模式,smoothly:平滑模式, not_smoothly:非平滑模式, manual:手动模式,,默认开启此模式
