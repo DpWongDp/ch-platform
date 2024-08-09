@@ -103,5 +103,20 @@ sn:
   error-code: # 错误码相关配置项
     constants-class-list:
       - com.sn.platform.module.knowl.enums.ErrorCodeConstants
+  tenant:
+    enable: true
+    ignore-tables:
+      - knowl_examine_info
+      - knowl_examine_user_bind
+      - knowl_incident
+      - knowl_laws
+      - knowl_others
+      - knowl_risk
+      - knowl_train_courseware
+      - knowl_train_info
+      - knowl_train_papers
+      - knowl_train_question
+      - knowl_train_user_bind
+      - knowl_vulnerability
 
 debug: false

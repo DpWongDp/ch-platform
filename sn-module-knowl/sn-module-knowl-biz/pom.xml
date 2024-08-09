@@ -75,7 +75,10 @@
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-biz-operatelog</artifactId>
         </dependency>
-
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-biz-tenant</artifactId>
+        </dependency>
 
         <!-- Web 相关 -->
         <dependency>
