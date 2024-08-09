@@ -20,6 +20,7 @@ import com.sn.platform.module.maintenance.dal.mysql.template.TemplateMapper;
 import com.sn.platform.module.maintenance.dal.mysql.templateitems.TemplateItemsMapper;
 import com.sn.platform.module.maintenance.enums.DataTypeConstants;
 import com.sn.platform.module.system.api.user.AdminUserApi;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -210,7 +211,8 @@ public class TemplateServiceImpl implements TemplateService {
             List<TemplateDO> list=templateDOPageResult.getList();
             list.forEach(e->{
                 if (StringUtils.isNotEmpty(e.getUpdater())){
-                    e.setUpdater(adminUserApi.getUser(Long.valueOf(e.getUpdater())).getData().getNickname());
+                    AdminUserRespDTO adminUser = adminUserApi.getUser(Long.valueOf(e.getUpdater())).getData();
+                    e.setUpdater(adminUser != null ? adminUser.getNickname() : null);
                 }
 
             });
