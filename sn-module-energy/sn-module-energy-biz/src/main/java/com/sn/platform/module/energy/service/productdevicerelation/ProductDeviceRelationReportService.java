@@ -136,14 +136,17 @@ public class ProductDeviceRelationReportService {
             return result;
         }
         // 索引名称列表
-        Set<String> indexNames = esUtils.indexNames(
-                productInfoDTOList.stream()
-                        .map(dto -> String.valueOf(dto.getId()))
-                        .collect(Collectors.toSet()),
-                ElectricMeterMapper.getAndFormatIndexNameAlias::get
-        );
+        Set<String> indexNames = productInfoDTOList.stream()
+                .map(dto -> String.valueOf(dto.getId()))
+                .map(ElectricMeterMapper.getAndFormatIndexNameAlias::get)
+                .filter(electricMeterMapper::existsIndex)
+                .collect(Collectors.toSet());
         // 检查 ES 是否存在当前索引
         indexNames = indexNames.stream().filter(electricMeterMapper::existsIndex).collect(Collectors.toSet());
+        if (CollectionUtil.isEmpty(indexNames)) {
+            log.warn("索引名称列表为空: [{}]", JSONUtil.toJsonStr(productDeviceRelationDOList));
+            return result;
+        }
         // aggs key
         final String valueSumKey = "valueSum";
         
