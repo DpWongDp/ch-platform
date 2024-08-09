@@ -203,27 +203,6 @@
                 <profiles.active>local</profiles.active>
             </properties>
         </profile>
-        <profile>
-            <!-- 阿里云 WAN 测试环境-->
-            <id>wan-test</id>
-            <properties>
-                <profiles.active>wan-test</profiles.active>
-            </properties>
-        </profile>
-        <profile>
-            <!-- 文船 WAN 生产环境-->
-            <id>wan-prod</id>
-            <properties>
-                <profiles.active>wan-prod</profiles.active>
-            </properties>
-        </profile>
-        <profile>
-            <!-- 文船 低碳工厂 生产环境-->
-            <id>dt-prod</id>
-            <properties>
-                <profiles.active>dt-prod</profiles.active>
-            </properties>
-        </profile>
     </profiles>
 
 </project>
