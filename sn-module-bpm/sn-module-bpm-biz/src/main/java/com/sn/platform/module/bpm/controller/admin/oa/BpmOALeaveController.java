@@ -1,22 +1,21 @@
 package com.sn.platform.module.bpm.controller.admin.oa;
 
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.bpm.controller.admin.oa.vo.BpmOALeaveCreateReqVO;
 import com.sn.platform.module.bpm.controller.admin.oa.vo.BpmOALeavePageReqVO;
 import com.sn.platform.module.bpm.controller.admin.oa.vo.BpmOALeaveRespVO;
-import com.sn.platform.module.bpm.convert.oa.BpmOALeaveConvert;
 import com.sn.platform.module.bpm.dal.dataobject.oa.BpmOALeaveDO;
-import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.bpm.service.oa.BpmOALeaveService;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import jakarta.annotation.Resource;
-import jakarta.validation.Valid;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 import static com.sn.platform.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -25,7 +24,7 @@ import static com.sn.platform.framework.security.core.util.SecurityFrameworkUtil
  * OA 请假申请 Controller，用于演示自己存储数据，接入工作流的例子
  *
  * @author jason
- * @author ""
+ * @author 芋道源码
  */
 @Tag(name = "管理后台 - OA 请假申请")
 @RestController
@@ -49,7 +48,7 @@ public class BpmOALeaveController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<BpmOALeaveRespVO> getLeave(@RequestParam("id") Long id) {
         BpmOALeaveDO leave = leaveService.getLeave(id);
-        return success(BpmOALeaveConvert.INSTANCE.convert(leave));
+        return success(BeanUtils.toBean(leave, BpmOALeaveRespVO.class));
     }
 
     @GetMapping("/page")
@@ -57,7 +56,7 @@ public class BpmOALeaveController {
     @Operation(summary = "获得请假申请分页")
     public CommonResult<PageResult<BpmOALeaveRespVO>> getLeavePage(@Valid BpmOALeavePageReqVO pageVO) {
         PageResult<BpmOALeaveDO> pageResult = leaveService.getLeavePage(getLoginUserId(), pageVO);
-        return success(BpmOALeaveConvert.INSTANCE.convertPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, BpmOALeaveRespVO.class));
     }
 
 }

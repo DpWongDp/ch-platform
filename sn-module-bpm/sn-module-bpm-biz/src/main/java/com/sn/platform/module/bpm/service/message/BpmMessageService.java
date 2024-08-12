@@ -3,7 +3,6 @@ package com.sn.platform.module.bpm.service.message;
 import com.sn.platform.module.bpm.service.message.dto.BpmMessageSendWhenProcessInstanceApproveReqDTO;
 import com.sn.platform.module.bpm.service.message.dto.BpmMessageSendWhenProcessInstanceRejectReqDTO;
 import com.sn.platform.module.bpm.service.message.dto.BpmMessageSendWhenTaskCreatedReqDTO;
-
 import jakarta.validation.Valid;
 
 /**
@@ -11,7 +10,7 @@ import jakarta.validation.Valid;
  *
  * TODO 芋艿：未来支持消息的可配置；不同的流程，在什么场景下，需要发送什么消息，消息的内容是什么；
  *
- * @author ""
+ * @author 芋道源码
  */
 public interface BpmMessageService {
 

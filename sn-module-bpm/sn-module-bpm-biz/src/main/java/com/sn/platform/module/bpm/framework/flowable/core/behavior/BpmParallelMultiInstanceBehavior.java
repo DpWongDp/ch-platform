@@ -1,25 +1,14 @@
 package com.sn.platform.module.bpm.framework.flowable.core.behavior;
 
-import cn.hutool.core.lang.Assert;
-import com.sn.platform.framework.common.util.collection.CollectionUtils;
-import com.sn.platform.framework.flowable.core.util.FlowableUtils;
-import com.sn.platform.module.bpm.framework.flowable.core.behavior.script.BpmTaskAssignScript;
-import com.sn.platform.module.bpm.service.definition.BpmTaskAssignRuleService;
+import com.sn.platform.module.bpm.framework.flowable.core.candidate.BpmTaskCandidateInvoker;
+import com.sn.platform.module.bpm.framework.flowable.core.util.FlowableUtils;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.Activity;
-import org.flowable.bpmn.model.CollectionHandler;
-import org.flowable.common.engine.impl.el.ExpressionManager;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.impl.bpmn.behavior.AbstractBpmnActivityBehavior;
 import org.flowable.engine.impl.bpmn.behavior.ParallelMultiInstanceBehavior;
-import org.flowable.engine.impl.cfg.ProcessEngineConfigurationImpl;
-import org.flowable.engine.impl.delegate.FlowableCollectionHandler;
-import org.flowable.engine.impl.util.TaskHelper;
-import org.flowable.task.service.TaskService;
-import org.flowable.task.service.impl.persistence.entity.TaskEntity;
 
-import java.util.*;
+import java.util.Set;
 
 /**
  * 自定义的【并行】的【多个】流程任务的 assignee 负责人的分配
@@ -27,13 +16,12 @@ import java.util.*;
  * 第二步，将【多个】任务候选人们，设置到 DelegateExecution 的 collectionVariable 变量中，以便 BpmUserTaskActivityBehavior 使用它
  *
  * @author kemengkai
- * @date 2022-04-21 16:57
+ * @since 2022-04-21 16:57
  */
-@Slf4j
+@Setter
 public class BpmParallelMultiInstanceBehavior extends ParallelMultiInstanceBehavior {
 
-    @Setter
-    private BpmTaskAssignRuleService bpmTaskRuleService;
+    private BpmTaskCandidateInvoker taskCandidateInvoker;
 
     public BpmParallelMultiInstanceBehavior(Activity activity,
                                             AbstractBpmnActivityBehavior innerActivityBehavior) {
@@ -55,36 +43,14 @@ public class BpmParallelMultiInstanceBehavior extends ParallelMultiInstanceBehav
         // 第一步，设置 collectionVariable 和 CollectionVariable
         // 从  execution.getVariable() 读取所有任务处理人的 key
         super.collectionExpression = null; // collectionExpression 和 collectionVariable 是互斥的
-        super.collectionVariable = FlowableUtils.formatCollectionVariable(execution.getCurrentActivityId());
+        super.collectionVariable = FlowableUtils.formatExecutionCollectionVariable(execution.getCurrentActivityId());
         // 从 execution.getVariable() 读取当前所有任务处理的人的 key
-        super.collectionElementVariable = FlowableUtils.formatCollectionElementVariable(execution.getCurrentActivityId());
+        super.collectionElementVariable = FlowableUtils.formatExecutionCollectionElementVariable(execution.getCurrentActivityId());
 
         // 第二步，获取任务的所有处理人
-        Set<Long> assigneeUserIds = bpmTaskRuleService.calculateTaskCandidateUsers(execution);
+        Set<Long> assigneeUserIds = taskCandidateInvoker.calculateUsers(execution);
         execution.setVariable(super.collectionVariable, assigneeUserIds);
         return assigneeUserIds.size();
-    }
-
-    @Override
-    protected int createInstances(DelegateExecution multiInstanceRootExecution) {
-        log.info("MultiInstanceParallelBehavior.createInstances start");
-        // 获取当前节点的候选执行人
-        List<String> userList = new ArrayList<>();
-        super.collectionExpression = null; // collectionExpression 和 collectionVariable 是互斥的
-        super.collectionVariable = FlowableUtils.formatCollectionVariable(multiInstanceRootExecution.getCurrentActivityId());
-        // 从 execution.getVariable() 读取当前所有任务处理的人的 key
-        super.collectionElementVariable = FlowableUtils.formatCollectionElementVariable(multiInstanceRootExecution.getCurrentActivityId());
-
-        // 第二步，获取任务的所有处理人
-        Set<Long> assigneeUserIds = bpmTaskRuleService.calculateTaskCandidateUsers(multiInstanceRootExecution);
-        assigneeUserIds.forEach(user -> {
-            userList.add(String.valueOf(user));
-        });
-        // 设置候选执行人
-        multiInstanceRootExecution.setVariable("approveList", userList);
-        setLoopVariable(multiInstanceRootExecution, NUMBER_OF_INSTANCES, userList.size());
-        setLoopVariable(multiInstanceRootExecution, NUMBER_OF_ACTIVE_INSTANCES, userList.size());
-        return super.createInstances(multiInstanceRootExecution);
     }
 
 }

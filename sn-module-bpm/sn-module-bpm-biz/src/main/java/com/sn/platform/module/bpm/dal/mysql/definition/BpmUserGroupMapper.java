@@ -1,10 +1,10 @@
 package com.sn.platform.module.bpm.dal.mysql.definition;
 
-import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupPageReqVO;
-import com.sn.platform.module.bpm.dal.dataobject.definition.BpmUserGroupDO;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupPageReqVO;
+import com.sn.platform.module.bpm.dal.dataobject.definition.BpmUserGroupDO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 用户组 Mapper
  *
- * @author ""
+ * @author 芋道源码
  */
 @Mapper
 public interface BpmUserGroupMapper extends BaseMapperX<BpmUserGroupDO> {

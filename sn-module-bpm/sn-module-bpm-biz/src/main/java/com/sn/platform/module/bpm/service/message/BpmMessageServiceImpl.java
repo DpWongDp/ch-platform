@@ -7,18 +7,18 @@ import com.sn.platform.module.bpm.service.message.dto.BpmMessageSendWhenProcessI
 import com.sn.platform.module.bpm.service.message.dto.BpmMessageSendWhenProcessInstanceRejectReqDTO;
 import com.sn.platform.module.bpm.service.message.dto.BpmMessageSendWhenTaskCreatedReqDTO;
 import com.sn.platform.module.system.api.sms.SmsSendApi;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
  * BPM 消息 Service 实现类
  *
- * @author ""
+ * @author 芋道源码
  */
 @Service
 @Validated

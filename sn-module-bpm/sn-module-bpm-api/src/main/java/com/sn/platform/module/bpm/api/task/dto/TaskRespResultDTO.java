@@ -4,11 +4,11 @@ import cn.hutool.core.map.MapUtil;
 import com.sn.platform.module.bpm.enums.task.BpmTaskEventTypeEnum;
 import com.sn.platform.module.bpm.enums.task.TaskResultEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Map;
 

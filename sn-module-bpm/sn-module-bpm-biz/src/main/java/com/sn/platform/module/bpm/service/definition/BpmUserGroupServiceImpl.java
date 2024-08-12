@@ -1,32 +1,30 @@
 package com.sn.platform.module.bpm.service.definition;
 
 import cn.hutool.core.collection.CollUtil;
-import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupCreateReqVO;
+import com.sn.platform.framework.common.enums.CommonStatusEnum;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupPageReqVO;
-import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupUpdateReqVO;
-import com.sn.platform.module.bpm.convert.definition.BpmUserGroupConvert;
+import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupSaveReqVO;
 import com.sn.platform.module.bpm.dal.dataobject.definition.BpmUserGroupDO;
 import com.sn.platform.module.bpm.dal.mysql.definition.BpmUserGroupMapper;
-import com.sn.platform.framework.common.enums.CommonStatusEnum;
-import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.util.collection.CollectionUtils;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.bpm.enums.ErrorCodeConstants.*;
+import static com.sn.platform.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.sn.platform.module.bpm.enums.ErrorCodeConstants.USER_GROUP_IS_DISABLE;
+import static com.sn.platform.module.bpm.enums.ErrorCodeConstants.USER_GROUP_NOT_EXISTS;
 
 /**
  * 用户组 Service 实现类
  *
- * @author ""
+ * @author 芋道源码
  */
 @Service
 @Validated
@@ -36,20 +34,18 @@ public class BpmUserGroupServiceImpl implements BpmUserGroupService {
     private BpmUserGroupMapper userGroupMapper;
 
     @Override
-    public Long createUserGroup(BpmUserGroupCreateReqVO createReqVO) {
-        // 插入
-        BpmUserGroupDO userGroup = BpmUserGroupConvert.INSTANCE.convert(createReqVO);
+    public Long createUserGroup(BpmUserGroupSaveReqVO createReqVO) {
+        BpmUserGroupDO userGroup = BeanUtils.toBean(createReqVO, BpmUserGroupDO.class);
         userGroupMapper.insert(userGroup);
-        // 返回
         return userGroup.getId();
     }
 
     @Override
-    public void updateUserGroup(BpmUserGroupUpdateReqVO updateReqVO) {
+    public void updateUserGroup(BpmUserGroupSaveReqVO updateReqVO) {
         // 校验存在
-        this.validateUserGroupExists(updateReqVO.getId());
+        validateUserGroupExists(updateReqVO.getId());
         // 更新
-        BpmUserGroupDO updateObj = BpmUserGroupConvert.INSTANCE.convert(updateReqVO);
+        BpmUserGroupDO updateObj = BeanUtils.toBean(updateReqVO, BpmUserGroupDO.class);
         userGroupMapper.updateById(updateObj);
     }
 
@@ -63,7 +59,7 @@ public class BpmUserGroupServiceImpl implements BpmUserGroupService {
 
     private void validateUserGroupExists(Long id) {
         if (userGroupMapper.selectById(id) == null) {
-            throw ServiceExceptionUtil.exception(USER_GROUP_NOT_EXISTS);
+            throw exception(USER_GROUP_NOT_EXISTS);
         }
     }
 
@@ -89,18 +85,18 @@ public class BpmUserGroupServiceImpl implements BpmUserGroupService {
     }
 
     @Override
-    public void validUserGroups(Set<Long> ids) {
+    public void validUserGroups(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
         // 获得用户组信息
         List<BpmUserGroupDO> userGroups = userGroupMapper.selectBatchIds(ids);
-        Map<Long, BpmUserGroupDO> userGroupMap = CollectionUtils.convertMap(userGroups, BpmUserGroupDO::getId);
+        Map<Long, BpmUserGroupDO> userGroupMap = convertMap(userGroups, BpmUserGroupDO::getId);
         // 校验
         ids.forEach(id -> {
             BpmUserGroupDO userGroup = userGroupMap.get(id);
             if (userGroup == null) {
-                throw ServiceExceptionUtil.exception(USER_GROUP_NOT_EXISTS);
+                throw exception(USER_GROUP_NOT_EXISTS);
             }
             if (!CommonStatusEnum.ENABLE.getStatus().equals(userGroup.getStatus())) {
                 throw exception(USER_GROUP_IS_DISABLE, userGroup.getName());

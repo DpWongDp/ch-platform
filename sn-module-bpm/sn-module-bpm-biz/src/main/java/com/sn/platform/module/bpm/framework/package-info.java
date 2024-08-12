@@ -1,6 +1,6 @@
 /**
  * 属于 bpm 模块的 framework 封装
  *
- * @author ""
+ * @author 芋道源码
  */
 package com.sn.platform.module.bpm.framework;

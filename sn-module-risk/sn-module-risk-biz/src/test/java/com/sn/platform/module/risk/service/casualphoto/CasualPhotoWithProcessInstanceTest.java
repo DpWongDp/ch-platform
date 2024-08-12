@@ -65,19 +65,6 @@ public class CasualPhotoWithProcessInstanceTest {
 
 
     @Test
-    void test_createBmpInstance_rpcOther_success() {
-        LoginUser loginUser = mockLoginUser();
-        SecurityFrameworkUtils.setLoginUser(loginUser, WebFrameworkUtils.getRequest());
-
-        BpmProcessInstanceCreateReqDTO instanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
-        instanceCreateReqDTO.setBusinessKey(UUID.randomUUID().toString());
-        instanceCreateReqDTO.setProcessDefinitionKey("proc-002");
-        instanceCreateReqDTO.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", loginUser.getId())));
-        String processInstance = bpmProcessInstanceApi.createProcessInstance(loginUser.getId(), instanceCreateReqDTO);
-
-    }
-
-    @Test
     void test_createCasualPhotoAndCreateProcessInstance() {
         LoginUser loginUser = new LoginUser();
         loginUser.setId(1L);

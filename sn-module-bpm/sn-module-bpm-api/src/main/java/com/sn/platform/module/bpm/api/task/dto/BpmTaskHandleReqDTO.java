@@ -2,12 +2,12 @@ package com.sn.platform.module.bpm.api.task.dto;
 
 import com.sn.platform.module.bpm.enums.task.BpmTaskEventTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
 /**

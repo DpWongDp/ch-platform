@@ -5,9 +5,8 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.test.core.ut.BaseDbUnitTest;
 import com.sn.platform.framework.test.core.util.AssertUtils;
 import com.sn.platform.framework.test.core.util.RandomUtils;
-import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupCreateReqVO;
+import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupSaveReqVO;
 import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupPageReqVO;
-import com.sn.platform.module.bpm.controller.admin.definition.vo.group.BpmUserGroupUpdateReqVO;
 import com.sn.platform.module.bpm.dal.dataobject.definition.BpmUserGroupDO;
 import com.sn.platform.module.bpm.dal.mysql.definition.BpmUserGroupMapper;
 import org.junit.jupiter.api.Assertions;
@@ -15,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 
 import jakarta.annotation.Resource;
+
 import java.time.LocalDateTime;
 
 import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.buildTime;
@@ -24,7 +24,7 @@ import static com.sn.platform.module.bpm.enums.ErrorCodeConstants.USER_GROUP_NOT
 /**
  * {@link BpmUserGroupServiceImpl} 的单元测试类
  *
- * @author ""
+ * @author 芋道源码
  */
 @Import(BpmUserGroupServiceImpl.class)
 public class BpmUserGroupServiceTest extends BaseDbUnitTest {
@@ -38,7 +38,7 @@ public class BpmUserGroupServiceTest extends BaseDbUnitTest {
     @Test
     public void testCreateUserGroup_success() {
         // 准备参数
-        BpmUserGroupCreateReqVO reqVO = RandomUtils.randomPojo(BpmUserGroupCreateReqVO.class);
+        BpmUserGroupSaveReqVO reqVO = RandomUtils.randomPojo(BpmUserGroupSaveReqVO.class);
 
         // 调用
         Long userGroupId = userGroupService.createUserGroup(reqVO);
@@ -55,7 +55,7 @@ public class BpmUserGroupServiceTest extends BaseDbUnitTest {
         BpmUserGroupDO dbUserGroup = RandomUtils.randomPojo(BpmUserGroupDO.class);
         userGroupMapper.insert(dbUserGroup);// @Sql: 先插入出一条存在的数据
         // 准备参数
-        BpmUserGroupUpdateReqVO reqVO = RandomUtils.randomPojo(BpmUserGroupUpdateReqVO.class, o -> {
+        BpmUserGroupSaveReqVO reqVO = RandomUtils.randomPojo(BpmUserGroupSaveReqVO.class, o -> {
             o.setId(dbUserGroup.getId()); // 设置更新的 ID
         });
 
@@ -69,7 +69,7 @@ public class BpmUserGroupServiceTest extends BaseDbUnitTest {
     @Test
     public void testUpdateUserGroup_notExists() {
         // 准备参数
-        BpmUserGroupUpdateReqVO reqVO = RandomUtils.randomPojo(BpmUserGroupUpdateReqVO.class);
+        BpmUserGroupSaveReqVO reqVO = RandomUtils.randomPojo(BpmUserGroupSaveReqVO.class);
 
         // 调用, 并断言异常
         AssertUtils.assertServiceException(() -> userGroupService.updateUserGroup(reqVO), USER_GROUP_NOT_EXISTS);

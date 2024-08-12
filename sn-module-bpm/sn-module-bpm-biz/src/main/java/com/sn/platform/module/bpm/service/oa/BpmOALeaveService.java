@@ -5,14 +5,13 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.bpm.controller.admin.oa.vo.BpmOALeaveCreateReqVO;
 import com.sn.platform.module.bpm.controller.admin.oa.vo.BpmOALeavePageReqVO;
 import com.sn.platform.module.bpm.dal.dataobject.oa.BpmOALeaveDO;
-
 import jakarta.validation.Valid;
 
 /**
  * 请假申请 Service 接口
  *
  * @author jason
- * @author ""
+ * @author 芋道源码
  */
 public interface BpmOALeaveService {
 
@@ -29,9 +28,9 @@ public interface BpmOALeaveService {
      * 更新请假申请的状态
      *
      * @param id 编号
-     * @param result 结果
+     * @param status 结果
      */
-    void updateLeaveResult(Long id, Integer result);
+    void updateLeaveStatus(Long id, Integer status);
 
     /**
      * 获得请假申请
