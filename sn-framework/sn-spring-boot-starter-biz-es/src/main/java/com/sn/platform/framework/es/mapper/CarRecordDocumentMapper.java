@@ -64,7 +64,7 @@ public interface CarRecordDocumentMapper extends BaseEsMapper<CarRecordDocument>
                 LambdaEsIndexWrapper<CarRecordDocument> indexWrapper = new LambdaEsIndexWrapper<>();
                 indexWrapper.indexName(indexName);
                 indexWrapper.createAlias(getAndFormatIndexNameAlias.get());
-                indexWrapper.settings(2, 0);
+                indexWrapper.settings(3, 0);
                 indexWrapper.mapping(CarRecordDocument::getLogId, FieldType.KEYWORD)
                         .mapping(CarRecordDocument::getCarCategory, FieldType.TEXT)
 //                        .mapping(CarRecordDocument::getId, FieldType.LONG)

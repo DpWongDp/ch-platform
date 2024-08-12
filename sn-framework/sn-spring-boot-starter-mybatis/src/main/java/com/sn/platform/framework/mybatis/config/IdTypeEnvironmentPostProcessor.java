@@ -55,8 +55,8 @@ public class IdTypeEnvironmentPostProcessor implements EnvironmentPostProcessor 
             setIdType(environment, IdType.INPUT);
             return;
         }
-        // 情况二，自增 ID，适合 MySQL 等直接自增的数据库
-        setIdType(environment, IdType.AUTO);
+        // 情况二，使用雪花算法 assign_id
+        setIdType(environment, IdType.ASSIGN_ID);
     }
 
     public IdType getIdType(ConfigurableEnvironment environment) {

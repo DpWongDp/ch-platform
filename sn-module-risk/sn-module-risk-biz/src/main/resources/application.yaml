@@ -120,43 +120,31 @@ sn:
       - /rpc-api/risk/info/risk-level-count # 风险等级统计数
       - /rpc-api/risk/vulnerability-record/** # 隐患汇总
     ignore-tables:
-      - risk_codegen_column
-      - risk_codegen_table
-      - risk_test_demo
-      - risk_config
-      - risk_file_config
-      - risk_file
-      - risk_file_content
-      - risk_job
-      - risk_job_log
-      - risk_job_log
-      - risk_data_source_config
+      - risk_accident_type
+      - risk_assess_task
+      - risk_assess_task_risk
+      - risk_assessment_method_level
+      - risk_assessment_method_score
+      - risk_assessments_report
+      - risk_casual_photo
+      - risk_check_project
+      - risk_check_type
       - risk_form_info
       - risk_form_project_bind
+      - risk_graded_control
       - risk_inspect_plan
       - risk_inspect_plan_bind
       - risk_inspect_plan_job
       - risk_inspect_plan_task
       - risk_inspect_record
+      - risk_inspect_record_project_bind
       - risk_inspect_sign_in
       - risk_reform
       - risk_report
+      - risk_report_risk
       - risk_risk_info
       - risk_vulnerability_handling
-      - risk_vulnerability_object
-      - risk_vulnerability_range
       - risk_vulnerability_record
       - risk_vulnerability_type
-      - risk_check_project
-      - risk_check_type
-      - risk_assessment_method_level
-      - risk_assessment_method_score
-      - risk_casual_photo
-      - risk_assess_task
-      - risk_assess_task_risk
-      - risk_graded_control
-      - risk_accident_type
-      - risk_report_risk
-      - risk_assessments_report
 
 debug: false

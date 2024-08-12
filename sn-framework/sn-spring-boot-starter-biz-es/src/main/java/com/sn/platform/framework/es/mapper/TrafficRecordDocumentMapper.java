@@ -63,12 +63,11 @@ public interface TrafficRecordDocumentMapper extends BaseEsMapper<TrafficRecordD
                 LambdaEsIndexWrapper<TrafficRecordDocument> indexWrapper = new LambdaEsIndexWrapper<>();
                 indexWrapper.indexName(indexName);
                 indexWrapper.createAlias(getAndFormatIndexNameAlias.get());
-                indexWrapper.settings(2, 0);
+                indexWrapper.settings(3, 0);
                 indexWrapper.mapping(TrafficRecordDocument::getLogId, FieldType.KEYWORD)
                         .mapping(TrafficRecordDocument::getDoorName, FieldType.TEXT)
                         .mapping(TrafficRecordDocument::getEventName, FieldType.TEXT)
                         .mapping(TrafficRecordDocument::getCrossPlace, FieldType.TEXT)
-//                        .mapping(TrafficRecordDocument::getId, FieldType.LONG)
                         .mapping(TrafficRecordDocument::getEventDate, FieldType.TEXT)
                         .mapping(TrafficRecordDocument::getEventTime, FieldType.DATE, dateFormat)
                         .mapping(TrafficRecordDocument::getInAndOutType, FieldType.INTEGER)

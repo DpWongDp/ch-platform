@@ -77,9 +77,6 @@ public class ProductDeviceRelationReportService {
     private ProductDeviceRelationService productDeviceRelationService;
     @Resource
     private ElectricMeterMapper electricMeterMapper;
-    @Resource
-    @Lazy
-    private EsUtils esUtils;
     
     @SuppressWarnings("Duplicates")
     public ProductDeviceBannerRespVO getFixedBanner(ProductDeviceReportReqVO reportReqVO) {
@@ -109,12 +106,10 @@ public class ProductDeviceRelationReportService {
         }
         // 设备用能绑定关系列表
         LambdaQueryWrapper<ProductDeviceRelationDO> wrapper = Wrappers.lambdaQuery();
-        productParentMap.forEach( (k, v) -> {
-            wrapper.or(con -> {
-                con.eq(ProductDeviceRelationDO::getProductId, k);
-                con.eq(ProductDeviceRelationDO::getType, v);
-            });
-        });
+        productParentMap.forEach( (k, v) -> wrapper.or(con -> {
+            con.eq(ProductDeviceRelationDO::getProductId, k);
+            con.eq(ProductDeviceRelationDO::getType, v);
+        }));
         List<ProductDeviceRelationDO> productDeviceRelationDOList = productDeviceRelationService
                 .getBaseMapper()
                 .selectList(wrapper);
@@ -136,14 +131,17 @@ public class ProductDeviceRelationReportService {
             return result;
         }
         // 索引名称列表
-        Set<String> indexNames = esUtils.indexNames(
-                productInfoDTOList.stream()
-                        .map(dto -> String.valueOf(dto.getId()))
-                        .collect(Collectors.toSet()),
-                ElectricMeterMapper.getAndFormatIndexNameAlias::get
-        );
+        Set<String> indexNames = productInfoDTOList.stream()
+                .map(dto -> String.valueOf(dto.getId()))
+                .map(ElectricMeterMapper.getAndFormatIndexNameAlias::get)
+                .filter(electricMeterMapper::existsIndex)
+                .collect(Collectors.toSet());
         // 检查 ES 是否存在当前索引
         indexNames = indexNames.stream().filter(electricMeterMapper::existsIndex).collect(Collectors.toSet());
+        if (CollectionUtil.isEmpty(indexNames)) {
+            log.warn("索引名称列表为空: [{}]", JSONUtil.toJsonStr(productDeviceRelationDOList));
+            return result;
+        }
         // aggs key
         final String valueSumKey = "valueSum";
         
@@ -233,12 +231,10 @@ public class ProductDeviceRelationReportService {
         }
         // 设备用能绑定关系列表
         LambdaQueryWrapper<ProductDeviceRelationDO> wrapper = Wrappers.lambdaQuery();
-        productParentMap.forEach( (k, v) -> {
-            wrapper.or(con -> {
-                con.eq(ProductDeviceRelationDO::getProductId, k);
-                con.eq(ProductDeviceRelationDO::getType, v);
-            });
-        });
+        productParentMap.forEach( (k, v) -> wrapper.or(con -> {
+            con.eq(ProductDeviceRelationDO::getProductId, k);
+            con.eq(ProductDeviceRelationDO::getType, v);
+        }));
         List<ProductDeviceRelationDO> productDeviceRelationDOList = productDeviceRelationService
                 .getBaseMapper()
                 .selectList(wrapper);
@@ -463,23 +459,6 @@ public class ProductDeviceRelationReportService {
     private List<DeviceProductInfoDTO> getDeviceProductInfo(Set<Long> deviceIds) {
         CommonResult<List<DeviceProductInfoDTO>> productInfoCommonResult = deviceApi.getProductInfoByDeviceIds(deviceIds);
         return productInfoCommonResult.getData();
-    }
-    
-    /**
-     * 通过产品分类 ID 获取设备 ID 列表
-     *
-     * @param productCategoryList 产品分类 ID
-     * @return 设备 ID 列表
-     */
-    private Set<Long> getDeviceIdList(Set<Long> productCategoryList) {
-        List<ProductDeviceRelationDO> productDeviceRelationDOList = productDeviceRelationService.getBaseMapper()
-                .selectList(
-                        Wrappers.<ProductDeviceRelationDO>lambdaQuery()
-                                .in(ProductDeviceRelationDO::getProductId, productCategoryList)
-                );
-        return productDeviceRelationDOList.stream()
-                .map(ProductDeviceRelationDO::getDeviceId)
-                .collect(Collectors.toSet());
     }
     
     /**

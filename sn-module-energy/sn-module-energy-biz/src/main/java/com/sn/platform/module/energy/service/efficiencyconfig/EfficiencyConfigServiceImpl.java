@@ -1,6 +1,8 @@
 package com.sn.platform.module.energy.service.efficiencyconfig;
 
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.cloud.commons.lang.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -12,6 +14,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
+import com.sn.platform.framework.es.utils.EsUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.product.ProductApi;
@@ -52,10 +55,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAdjusters;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -80,7 +80,7 @@ public class EfficiencyConfigServiceImpl implements EfficiencyConfigService {
     @Resource
     private DivisionConfigMapper divisionConfigMapper;
     @Resource
-    private MeteringMapper meteringMapper;
+    private EsUtils esUtils;
     @Resource
     private CarbonDataConfigurationMapper carbonDataConfigurationMapper;
     @Resource
@@ -506,10 +506,15 @@ public class EfficiencyConfigServiceImpl implements EfficiencyConfigService {
         return list;
     }
     public BigDecimal getEnergyTotal(LocalDateTime startTime,LocalDateTime endTime,String productId,Set<Long> deviceIds){
-        String indexName = ElectricMeterMapper.getAndFormatIndexNameAlias.get(productId);
+        Set<String> productIds = new HashSet<>();
+        productIds.add(productId);
+        Set<String> indexName = esUtils.indexNames(productIds,ElectricMeterMapper.getAndFormatIndexNameAlias::get);
+        if(indexName == null || indexName.size() <= 0){
+            return BigDecimal.ZERO;
+        }
         LambdaEsQueryWrapper<ElectricMeterDocument> allValueQueryWrapper = new LambdaEsQueryWrapper<>();
         //获取设备电表id
-        allValueQueryWrapper.indexName(indexName);
+        allValueQueryWrapper.indexName(indexName.toArray(new String[0]));
         if (deviceIds!=null &&deviceIds.size()>0){
             allValueQueryWrapper.in(ElectricMeterDocument::getDeviceId, deviceIds);
         }

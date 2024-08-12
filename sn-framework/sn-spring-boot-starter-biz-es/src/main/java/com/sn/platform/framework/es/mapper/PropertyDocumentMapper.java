@@ -90,7 +90,7 @@ public interface PropertyDocumentMapper extends BaseEsMapper<PropertyDocument> {
                         .mapping(PropertyDocument::getValue, FieldType.TEXT)
                         .mapping(PropertyDocument::getTimestamp, FieldType.DATE, dateFormat)
                         .mapping(PropertyDocument::getCreateTime, FieldType.DATE, dateFormat);
-                indexWrapper.settings(2, 0);
+                indexWrapper.settings(3, 0);
                 createIndex.apply(indexWrapper);
             }
         }

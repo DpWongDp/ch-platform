@@ -45,7 +45,6 @@ import java.util.List;
 @Slf4j
 @Component
 @SuppressWarnings("unused")
-@ConditionalOnProperty(value = "network.mode", matchIfMissing = true)
 public class InspectPlanJobHandler {
 
     @Resource
