@@ -151,6 +151,11 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
                 trafficRecord.setPersonDept(String.valueOf(dept.getName()));
             }
         }
+        if (trafficRecord.getInAndOutType() != null) {
+            if (trafficRecord.getInAndOutType() != 1) {
+                trafficRecord.setInAndOutType(0);
+            }
+        }
         trafficRecord.setEventName(trafficRecord.getId());
     }
 
@@ -647,7 +652,7 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
             );
         }
         wrapper.size(pageReqVO.getPageSize());
-        wrapper.orderByAsc(TrafficRecordDocument::getLogId);
+//        wrapper.orderByAsc(TrafficRecordDocument::getLogId);
 //        Map scroll = getScroll(indexName, pageReqVO.getScrollId(), boolQueryBuilder, pageReqVO.getPageSize());
 //        ESScrollPageResult result = new ESScrollPageResult();
 //        result.setList(convertListMapToObjects((List<Map<String, Object>>) scroll.get("list")));
@@ -659,7 +664,7 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
         EsPageInfo<TrafficRecordDocument> trafficRecordDocumentEsPageInfo = trafficRecordDocumentMapper.pageQuery(wrapper, pageReqVO.getPageNo(), pageReqVO.getPageSize());
         trafficRecordDOS.setList(trafficRecordDocumentEsPageInfo.getList());
         trafficRecordDOS.setPageSize(pageReqVO.getPageSize());
-        trafficRecordDOS.setTotal(trafficRecordDocumentEsPageInfo.getPages());
+        trafficRecordDOS.setTotal(trafficRecordDocumentEsPageInfo.getTotal());
         trafficRecordDOS.setPages(trafficRecordDocumentEsPageInfo.getPages());
         return trafficRecordDOS;
     }

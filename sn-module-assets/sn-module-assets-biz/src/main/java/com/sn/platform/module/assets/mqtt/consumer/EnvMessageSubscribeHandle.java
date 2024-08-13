@@ -97,7 +97,7 @@ public class EnvMessageSubscribeHandle extends MessageListenerRegistry {
      */
     private void handleBusinessData(String topic, Object message) {
         if (topic.contains(MqttTopicConstant.TOPIC_BIZ_DATA) && receive) {
-            BizDataChangeEvent bizDataChangeEvent = JSON.parseObject(message.toString(), BizDataChangeEvent.class);
+            BizDataChangeEvent bizDataChangeEvent = JSONUtil.toBean(message.toString(), BizDataChangeEvent.class);
             if (bizDataChangeEvent != null) {
                 // 推送
                 EventSecurityMessage eventMessage = EventSecurityMessage.builder()
@@ -120,7 +120,7 @@ public class EnvMessageSubscribeHandle extends MessageListenerRegistry {
      */
     private void handleAlarmData(String topic, Object message) {
         if (topic.contains(MqttTopicConstant.TOPIC_ALARM_DATA) && receive) {
-            AlarmDataEventVO re = JSON.parseObject(message.toString(), AlarmDataEventVO.class);
+            AlarmDataEventVO re = JSONUtil.toBean(message.toString(), AlarmDataEventVO.class);
             if (re != null) {
                 // 事件推送
                 EventSecurityMessage eventMessage = EventSecurityMessage.builder()
