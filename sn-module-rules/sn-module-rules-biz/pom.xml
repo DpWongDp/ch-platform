@@ -204,10 +204,7 @@
         </dependency>
 
         <!-- 字典相关 -->
-        <dependency>
-            <groupId>com.sn.platform</groupId>
-            <artifactId>sn-spring-boot-starter-biz-dict</artifactId>
-        </dependency>
+
 
     </dependencies>
     <build>

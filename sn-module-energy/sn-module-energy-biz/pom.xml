@@ -56,10 +56,7 @@
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-biz-operatelog</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.sn.platform</groupId>
-            <artifactId>sn-spring-boot-starter-biz-dict</artifactId>
-        </dependency>
+
         <dependency>
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-biz-data-permission</artifactId>

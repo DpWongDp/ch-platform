@@ -66,10 +66,7 @@
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-banner</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.sn.platform</groupId>
-            <artifactId>sn-spring-boot-starter-biz-dict</artifactId>
-        </dependency>
+
         <dependency>
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-biz-operatelog</artifactId>

@@ -42,7 +42,6 @@
         <module>sn-spring-boot-starter-file</module>
         <module>sn-spring-boot-starter-banner</module>
         <module>sn-spring-boot-starter-biz-error-code</module>
-        <module>sn-spring-boot-starter-biz-dict</module>
         <module>sn-spring-boot-starter-biz-operatelog</module>
         <module>sn-spring-boot-starter-biz-social</module>
     </modules>
