@@ -99,7 +99,7 @@ public class EnvMessageSubscribeHandle extends MessageListenerRegistry {
      * @param message 消息
      */
     private void handleBusinessData(String topic, Object message) {
-        if (StringUtils.isNotBlank(message.toString()) && topic.contains(MqttTopicConstant.TOPIC_BIZ_DATA) && !receive) {
+        if (StringUtils.isNotBlank(message.toString()) && topic.contains(MqttTopicConstant.TOPIC_BIZ_DATA) && receive) {
             BizDataChangeDataEvent data = JSONUtil.toBean(message.toString(), BizDataChangeDataEvent.class);
             // 推送
             EventSecurityMessage eventMessage = EventSecurityMessage.builder()
