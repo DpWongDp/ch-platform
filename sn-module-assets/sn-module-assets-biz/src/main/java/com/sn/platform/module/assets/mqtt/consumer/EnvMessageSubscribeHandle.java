@@ -3,11 +3,14 @@ package com.sn.platform.module.assets.mqtt.consumer;// package com.sn.platform.m
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson.JSON;
 import com.sn.platform.framework.common.util.json.JsonUtils;
 import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.mq.rocketmq.message.EventSecurityMessage;
 import com.sn.platform.framework.mqtt.subscribe.MessageListenerRegistry;
+import com.sn.platform.module.assets.api.driver.event.AlarmDataEventData;
+import com.sn.platform.module.assets.api.driver.event.BizDataChangeDataEvent;
 import com.sn.platform.module.assets.api.driver.event.BizDataChangeEvent;
 import com.sn.platform.module.assets.api.driver.event.PresentDataEvent;
 import com.sn.platform.module.assets.enums.MqttTopicConstant;
@@ -88,7 +91,7 @@ public class EnvMessageSubscribeHandle extends MessageListenerRegistry {
                             presentDataEvent.getTypeCode()));
         }
     }
-    
+
     /**
      * 处理业务数据
      *
@@ -96,22 +99,20 @@ public class EnvMessageSubscribeHandle extends MessageListenerRegistry {
      * @param message 消息
      */
     private void handleBusinessData(String topic, Object message) {
-        if (topic.contains(MqttTopicConstant.TOPIC_BIZ_DATA) && receive) {
-            BizDataChangeEvent bizDataChangeEvent = JSONUtil.toBean(message.toString(), BizDataChangeEvent.class);
-            if (bizDataChangeEvent != null) {
-                // 推送
-                EventSecurityMessage eventMessage = EventSecurityMessage.builder()
-                        .messageId(String.valueOf(bizDataChangeEvent.getEventId()))
-                        .messageType(MessageTypeEnum.BIZ_MESSAGE)
-                        .payload(JSONUtil.toJsonStr(bizDataChangeEvent))
-                        .typeCode(bizDataChangeEvent.getTypeCode())
-                        .type(bizDataChangeEvent.getType())
-                        .build();
-                eventRegisterEventProducer.send(eventMessage);
-            }
+        if (StringUtils.isNotBlank(message.toString()) && topic.contains(MqttTopicConstant.TOPIC_BIZ_DATA) && !receive) {
+            BizDataChangeDataEvent data = JSONUtil.toBean(message.toString(), BizDataChangeDataEvent.class);
+            // 推送
+            EventSecurityMessage eventMessage = EventSecurityMessage.builder()
+                    .messageId(String.valueOf(data.getEventId()))
+                    .messageType(MessageTypeEnum.BIZ_MESSAGE)
+                    .payload(JSONUtil.toJsonStr(data))
+                    .typeCode(data.getTypeCode())
+                    .type(data.getType())
+                    .build();
+            eventRegisterEventProducer.send(eventMessage);
         }
     }
-    
+
     /**
      * 处理报警数据
      *
@@ -120,18 +121,16 @@ public class EnvMessageSubscribeHandle extends MessageListenerRegistry {
      */
     private void handleAlarmData(String topic, Object message) {
         if (topic.contains(MqttTopicConstant.TOPIC_ALARM_DATA) && receive) {
-            AlarmDataEventVO re = JSONUtil.toBean(message.toString(), AlarmDataEventVO.class);
-            if (re != null) {
-                // 事件推送
-                EventSecurityMessage eventMessage = EventSecurityMessage.builder()
-                        .messageId(String.valueOf(re.getEventId()))
-                        .messageType(MessageTypeEnum.EVENT_MESSAGE)
-                        .payload(JSONUtil.toJsonStr(re))
-                        .type(re.getType())
-                        .typeCode(re.getTypeCode())
-                        .build();
-                eventRegisterEventProducer.send(eventMessage);
-            }
+            AlarmDataEventData data = JSONUtil.toBean(message.toString(), AlarmDataEventData.class);
+            // 事件推送
+            EventSecurityMessage eventMessage = EventSecurityMessage.builder()
+                    .messageId(String.valueOf(data.getEventId()))
+                    .messageType(MessageTypeEnum.EVENT_MESSAGE)
+                    .payload(JSONUtil.toJsonStr(data))
+                    .type(data.getType())
+                    .typeCode(data.getTypeCode())
+                    .build();
+            eventRegisterEventProducer.send(eventMessage);
         }
     }
     

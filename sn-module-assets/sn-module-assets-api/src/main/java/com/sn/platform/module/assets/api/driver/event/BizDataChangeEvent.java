@@ -1,15 +1,12 @@
 package com.sn.platform.module.assets.api.driver.event;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.context.ApplicationEvent;
 
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class BizDataChangeEvent {
+@Getter
+@Setter
+public class BizDataChangeEvent extends ApplicationEvent {
     /**
      * 事件编号
      */
@@ -30,4 +27,12 @@ public class BizDataChangeEvent {
      * 业务数据
      */
     private String data;
+
+    public BizDataChangeEvent(Object source) {
+        super(source);
+    }
+
+    public static BizDataChangeEvent of(Object object) {
+        return new BizDataChangeEvent(object);
+    }
 }

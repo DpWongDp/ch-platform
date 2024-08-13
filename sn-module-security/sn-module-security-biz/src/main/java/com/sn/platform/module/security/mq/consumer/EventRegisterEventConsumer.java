@@ -1,11 +1,16 @@
 package com.sn.platform.module.security.mq.consumer;
 
+import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson.JSON;
 import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.mq.rocketmq.message.EventSecurityMessage;
 import com.sn.platform.module.assets.api.driver.event.AlarmDataEvent;
+import com.sn.platform.module.assets.api.driver.event.AlarmDataEventData;
+import com.sn.platform.module.assets.api.driver.event.BizDataChangeDataEvent;
 import com.sn.platform.module.assets.api.driver.event.BizDataChangeEvent;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
@@ -34,24 +39,33 @@ public class EventRegisterEventConsumer implements Consumer<EventSecurityMessage
 
     public void dealSecurityEvent(EventSecurityMessage event) {
         if (event != null && event.getMessageType().getCode().equals(MessageTypeEnum.EVENT_MESSAGE.getCode())) {
-            AlarmDataEvent createReqVO = JSON.parseObject(event.getPayload(), AlarmDataEvent.class);
-            long startTime = System.currentTimeMillis();
-            // 安全告警数据解析处理
-            eventPublisher.publishEvent(createReqVO);
-            // 结束时间
-            long endTime = System.currentTimeMillis();
-            log.error("Event数据批量处理：{} 执行时长：{} 毫秒", createReqVO.toString(), (endTime - startTime));
+            if (StringUtils.isNotBlank(event.getPayload())) {
+                try {
+                    AlarmDataEventData data = JSONUtil.toBean(event.getPayload(), AlarmDataEventData.class);
+                    AlarmDataEvent createReqVO = AlarmDataEvent.of(data);
+                    BeanUtils.copyProperties(data, createReqVO);
+                    // 安全告警数据解析处理
+                    eventPublisher.publishEvent(createReqVO);
+                }catch (Throwable e){
+                    log.error("EVENT数据批量处理失败", e);
+                }
+            }
         }
     }
 
     public void dealBizEvent(EventSecurityMessage event) {
         if (event != null && event.getMessageType().getCode().equals(MessageTypeEnum.BIZ_MESSAGE.getCode())) {
-            BizDataChangeEvent createReqVO = JSON.parseObject(event.getPayload(), BizDataChangeEvent.class);
-            long startTime = System.currentTimeMillis();
-            eventPublisher.publishEvent(createReqVO);
-            // 结束时间
-            long endTime = System.currentTimeMillis();
-            log.error("BIZ数据批量处理 执行时长：{} 毫秒", (endTime - startTime));
+            if (StringUtils.isNotBlank(event.getPayload())) {
+                try {
+                    BizDataChangeDataEvent data = JSONUtil.toBean(event.getPayload(), BizDataChangeDataEvent.class);
+                    BizDataChangeEvent createReqVO = BizDataChangeEvent.of(data);
+                    BeanUtils.copyProperties(data, createReqVO);
+                    // 业务数据数据解析处理
+                    eventPublisher.publishEvent(createReqVO);
+                }catch (ClassCastException e){
+                    log.error("BIZ数据批量处理失败", e);
+                }
+            }
         }
     }
 

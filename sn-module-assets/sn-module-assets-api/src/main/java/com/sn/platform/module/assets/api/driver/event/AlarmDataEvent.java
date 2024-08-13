@@ -1,22 +1,17 @@
 package com.sn.platform.module.assets.api.driver.event;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.context.ApplicationEvent;
 
 /**
  * 报警事件
  * @Author ZhangHH
  * @Date 2023/2/28
  */
-
-
-@Builder
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class AlarmDataEvent {
+@Getter
+@Setter
+public class AlarmDataEvent  extends ApplicationEvent {
 
     /**
      * 事件编号
@@ -39,4 +34,11 @@ public class AlarmDataEvent {
      */
     private String data;
 
+    public AlarmDataEvent(Object source) {
+        super(source);
+    }
+
+    public static AlarmDataEvent of(Object object) {
+        return new AlarmDataEvent(object);
+    }
 }
