@@ -60,7 +60,7 @@ spring:
 #    password: 123456 # 密码，建议生产环境开启
 
 --- #################### MQ 消息队列相关配置 ####################
-defaultPrefix: sc_    # 根据平台区分当前环境
+defaultPrefix: kxc_    # 根据平台区分当前环境
 moduleName: event_
 defaultConsumerGroup: ${defaultPrefix}${moduleName}consumer_group
 defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
