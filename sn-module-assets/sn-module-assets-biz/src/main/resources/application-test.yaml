@@ -284,7 +284,7 @@ network:
   # WAN or LAN (详细见 NetworkModeConstants)
   mode: LAN
 alarm:
-  receive: true
+  receive: false
 processPlan:
   projectUrl: http://192.10.169.166:9701/api/project/getAllListForExternal
   processUrl: http://192.10.169.166:9701/api/baseTechnology/getAllListForExternal
