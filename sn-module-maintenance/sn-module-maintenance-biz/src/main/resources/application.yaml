@@ -172,10 +172,10 @@ sn:
       - /rpc-api/system/error-code/* # 错误码的自动创建与下载的接口，无法带上租户编号
       - /rpc-api/system/oauth2/token/check # 访问令牌校验时，无需传递租户编号；主要解决上传文件的场景，前端不会传递 tenant-id！
     ignore-tables:
-      - system_tenant
-      - system_tenant_package
-      - system_dict_data
-      - system_dict_type
+      - maintenance_patrol_plan
+      - maintenance_patrol_order
+      - maintenance_template_plan
+      - maintenance_template_order
       - system_error_code
       - system_menu
       - system_sms_channel
