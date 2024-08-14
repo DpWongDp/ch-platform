@@ -409,7 +409,7 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
         if (org.apache.commons.lang.StringUtils.isNotBlank(pageReqVO.getPersonName())) {
             wrapper.like(TrafficRecordDocument::getPersonName, pageReqVO.getPersonName());
         }
-        wrapper.orderByAsc(TrafficRecordDocument::getTimestamp);
+        wrapper.orderByDesc(TrafficRecordDocument::getTimestamp);
         trafficRecordDOS = trafficRecordDocumentMapper.selectList(wrapper);
         return trafficRecordDOS;
     }
@@ -673,7 +673,8 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
 //        result.setTotal(Integer.valueOf(scroll.get("total").toString()));
 //        result.setScrollId(scroll.get("scrollId").toString());
 //        result.setPages(pageReqVO.getPageNo());
-        wrapper.orderByAsc(TrafficRecordDocument::getTimestamp);
+        wrapper.orderByDesc(TrafficRecordDocument::getTimestamp);
+        wrapper.limit(10000);
         EsPageInfo<TrafficRecordDocument> trafficRecordDocumentEsPageInfo = trafficRecordDocumentMapper.pageQuery(wrapper, pageReqVO.getPageNo(), pageReqVO.getPageSize());
         trafficRecordDOS.setList(trafficRecordDocumentEsPageInfo.getList());
         trafficRecordDOS.setPageSize(pageReqVO.getPageSize());
