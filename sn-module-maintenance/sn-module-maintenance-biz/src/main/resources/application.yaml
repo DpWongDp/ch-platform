@@ -172,21 +172,24 @@ sn:
       - /rpc-api/system/error-code/* # 错误码的自动创建与下载的接口，无法带上租户编号
       - /rpc-api/system/oauth2/token/check # 访问令牌校验时，无需传递租户编号；主要解决上传文件的场景，前端不会传递 tenant-id！
     ignore-tables:
-      - maintenance_patrol_plan
       - maintenance_patrol_order
-      - maintenance_template_plan
+      - maintenance_patrol_order_deitems
+      - maintenance_patrol_order_device
+      - maintenance_patrol_plan
+      - maintenance_patrol_plan_device
+      - maintenance_patrol_standard
+      - maintenance_patrol_standard_items
+      - maintenance_repair_evaluation
+      - maintenance_repair_order
+      - maintenance_rota_duty
+      - maintenance_rota_type
+      - maintenance_template
+      - maintenance_template_items
       - maintenance_template_order
-      - system_error_code
-      - system_menu
-      - system_sms_channel
-      - system_sms_template
-      - system_sms_log
-      - system_sensitive_word
-      - system_oauth2_client
-      - system_mail_account
-      - system_mail_template
-      - system_mail_log
-      - system_notify_template
+      - maintenance_template_order_deitems
+      - maintenance_template_order_device
+      - maintenance_template_plan
+      - maintenance_template_plan_device
   sms-code: # 短信验证码相关的配置项
     expire-times: 10m
     send-frequency: 1m
