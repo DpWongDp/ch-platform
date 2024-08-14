@@ -674,12 +674,16 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
 //        result.setScrollId(scroll.get("scrollId").toString());
 //        result.setPages(pageReqVO.getPageNo());
         wrapper.orderByDesc(TrafficRecordDocument::getTimestamp);
-        wrapper.limit(10000);
         EsPageInfo<TrafficRecordDocument> trafficRecordDocumentEsPageInfo = trafficRecordDocumentMapper.pageQuery(wrapper, pageReqVO.getPageNo(), pageReqVO.getPageSize());
         trafficRecordDOS.setList(trafficRecordDocumentEsPageInfo.getList());
         trafficRecordDOS.setPageSize(pageReqVO.getPageSize());
-        trafficRecordDOS.setTotal(trafficRecordDocumentEsPageInfo.getTotal());
-        trafficRecordDOS.setPages(trafficRecordDocumentEsPageInfo.getPages());
+        if (trafficRecordDocumentEsPageInfo.getTotal() > 10000) {
+            trafficRecordDOS.setTotal(10000);
+            trafficRecordDOS.setPages(10000/pageReqVO.getPageSize());
+        }else {
+            trafficRecordDOS.setTotal(trafficRecordDocumentEsPageInfo.getTotal());
+            trafficRecordDOS.setPages(trafficRecordDocumentEsPageInfo.getPages());
+        }
         return trafficRecordDOS;
     }
 
