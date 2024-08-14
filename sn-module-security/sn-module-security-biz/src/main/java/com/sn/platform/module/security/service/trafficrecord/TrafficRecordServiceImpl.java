@@ -122,14 +122,17 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
                 trafficRecord.setDeviceId(String.valueOf(deviceRespDTO.getId()));
             }
         }
-        buildData(trafficRecord);
+        boolean checkName = buildData(trafficRecord);
+        if (checkName) {
+            return "";
+        }
         trafficRecord.setId(IdGenerator.getGeneratorId());
         trafficRecordMapper.insert(trafficRecord);
         // 返回
         return trafficRecord.getId();
     }
 
-    private void buildData(TrafficRecordDO trafficRecord) {
+    private boolean buildData(TrafficRecordDO trafficRecord) {
         if (StringUtils.isNotBlank(trafficRecord.getDoorName())){
             trafficRecord.setCrossPlace(trafficRecord.getDoorName());
         }
@@ -150,6 +153,8 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
                 DeptRespDTO dept = deptApi.getDept(admin.getDeptId()).getCheckedData();
                 trafficRecord.setPersonDept(String.valueOf(dept.getName()));
             }
+        }else {
+            return true;
         }
         if (trafficRecord.getInAndOutType() != null) {
             if (trafficRecord.getInAndOutType() != 1) {
@@ -157,6 +162,7 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
             }
         }
         trafficRecord.setEventName(trafficRecord.getId());
+        return false;
     }
 
     @Override
@@ -478,7 +484,10 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
                     trafficRecord.setDeviceId(String.valueOf(deviceRespDTO.getId()));
                 }
             }
-            buildData(trafficRecord);
+            boolean checkName = buildData(trafficRecord);
+            if (checkName) {
+                continue;
+            }
             trafficRecord.setId(IdGenerator.getGeneratorId());
             insert.add(trafficRecord);
         }
@@ -511,8 +520,12 @@ public class TrafficRecordServiceImpl implements TrafficRecordService {
         String id = IdUtil.simpleUUID();
         BeanUtil.copyProperties(trafficRecordDO, trafficRecordDocument);
         trafficRecordDocument.setLogId(id);
-        trafficRecordDocument.setCreateTime(trafficRecordDO.getEventTime());
-        trafficRecordDocument.setTimestamp(LocalDateTimeUtils.getTimestamp(trafficRecordDO.getEventTime()));
+        trafficRecordDocument.setCreateTime(LocalDateTimeUtils.now());
+        trafficRecordDocument.setTimestamp(LocalDateTimeUtils.getTimestamp(LocalDateTimeUtils.now()));
+        if (trafficRecordDO.getEventTime() != null) {
+            trafficRecordDocument.setTimestamp(LocalDateTimeUtils.getTimestamp(trafficRecordDO.getEventTime()));
+            trafficRecordDocument.setCreateTime(trafficRecordDO.getEventTime());
+        }
 //        // fix 测试数据默认添加
 //        trafficRecordDocument.setPersonDept(RandomStringUtils.randomAlphanumeric(5));
 //        Random random = new Random();
