@@ -94,7 +94,7 @@ xxl:
     executor:
       appName: ${spring.application.name}
       logPath: ${user.home}/logs/xxl-job/${spring.application.name} # 执行器运行日志文件存储磁盘路径
-      ip: 192.168.1.219
+      ip: 192.168.1.216
 #        port: -1
 
 --- #################### 服务保障相关配置 ####################
