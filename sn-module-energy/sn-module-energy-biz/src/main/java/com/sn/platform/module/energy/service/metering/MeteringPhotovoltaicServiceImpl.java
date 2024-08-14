@@ -1062,7 +1062,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 BigDecimal power = powerList.stream().map(a -> new BigDecimal(a.getValue())).reduce(BigDecimal.ZERO, BigDecimal::add);
                 powerBenefit.setAveragePower(power);
                 //逆变器发电量
-                List<ElectricMeterDocument> electList = meteringOverviewByType(productList, startParse, endParse, null);
+                List<ElectricMeterDocument> electList = meteringOverviewByType(productList, startParse, endParse, deviceId);
                 BigDecimal total = electList.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
                 powerBenefit.setPowerGeneration(total);
                 powerBenefit.setDeviceName(device.getDeviceName());
