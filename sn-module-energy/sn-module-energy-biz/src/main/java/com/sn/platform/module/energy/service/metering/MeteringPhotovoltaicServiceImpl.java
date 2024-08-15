@@ -64,6 +64,7 @@ import com.sn.platform.module.energy.enums.metering.EnergyTypeEnum;
 import com.sn.platform.module.energy.service.carbondataconfiguration.CarbonDataConfigurationService;
 import com.sn.platform.module.energy.service.locationdevicerelation.LocationDeviceRelationService;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.elasticsearch.action.search.SearchResponse;
@@ -72,7 +73,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import javax.annotation.Resource;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;

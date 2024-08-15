@@ -17,10 +17,11 @@ import com.sn.platform.module.energy.convert.metering.MeteringOverviewConvert;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.service.metering.MeteringOverviewService;
 import com.sn.platform.module.energy.service.metering.MeteringPhotovoltaicService;
+import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
