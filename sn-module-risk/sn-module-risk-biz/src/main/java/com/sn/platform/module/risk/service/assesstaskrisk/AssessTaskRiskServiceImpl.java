@@ -1,6 +1,7 @@
 package com.sn.platform.module.risk.service.assesstaskrisk;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -10,7 +11,9 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
+import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
+import com.sn.platform.module.bpm.api.task.dto.BpmProcessDefinitionRespDTO;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
@@ -40,6 +43,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.sn.platform.module.bpm.enums.ErrorCodeConstants.PROCESS_INSTANCE_CREATED_FAIL;
 import static com.sn.platform.module.risk.enums.ErrorCodeConstants.ASSESS_TASK_RISK_NOT_EXISTS;
 
@@ -64,6 +68,8 @@ public class AssessTaskRiskServiceImpl implements AssessTaskRiskService {
     private RiskInfoService riskInfoService;
     @Resource
     private ApplicationEventPublisher eventPublisher;
+    @Resource
+    private BpmProcessInstanceApi bpmProcessInstanceApi;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -119,12 +125,17 @@ public class AssessTaskRiskServiceImpl implements AssessTaskRiskService {
         }
 
         //发起 BPM 流程
-        Map<String, Object> variables = new HashMap<>(10);
         //指定下一步处理人
-        variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + createReqVO.getDispatcherId() + "]");
+        HashMap<String, List<Long>> userMap = new HashMap<>(16);
+        BpmProcessDefinitionRespDTO processDefinition = bpmProcessInstanceApi
+                .getProcessDefinition(null, ProcessKeyEnum.RISK_TASK_FLOW.getKey()).getCheckedData();
+        //TODO 判空  这里看看能不能优化
+        //指派业务员
+        userMap.put(processDefinition.getStartUserSelectTasks().get(0).getId(),CollUtil.newArrayList(createReqVO.getDispatcherId()));
         CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(),
                 new BpmProcessInstanceCreateReqDTO().setProcessDefinitionKey(ProcessKeyEnum.RISK_TASK_FLOW.getKey())
-                        .setVariables(variables).setBusinessKey(String.valueOf(assessTaskRiskDO.getId())));
+                        .setBusinessKey(String.valueOf(assessTaskRiskDO.getId()))
+                        .setStartUserSelectAssignees(userMap));
         if(processInstance.isError()){
             throw exception(PROCESS_INSTANCE_CREATED_FAIL);
         }
@@ -244,12 +255,12 @@ public class AssessTaskRiskServiceImpl implements AssessTaskRiskService {
         AssessTaskRiskDO assessTaskRiskDO = assessTaskRiskMapper.selectById(reqVO.getBusinessId());
 
         //防止业务领导审批不通过时需要设置处理人
-        if(AssessRiskObjectStateEnum.LEADER_AUDIT.getCode().equals(assessTaskRiskDO.getState())){
-            Map<String, Object> variables = new HashMap<>(10);
-            //指定下一步处理人
-            variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + assessTaskRiskDO.getDispatcherId() + "]");
-            reqVO.setVariables(variables);
-        }
+//        if(AssessRiskObjectStateEnum.LEADER_AUDIT.getCode().equals(assessTaskRiskDO.getState())){
+//            Map<String, Object> variables = new HashMap<>(10);
+//            //指定下一步处理人
+//            variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + assessTaskRiskDO.getDispatcherId() + "]");
+//            reqVO.setVariables(variables);
+//        }
 
         CommonResult<TaskRespResultDTO> result = bpmTaskApi.approveResult(reqVO);
         result.checkError();

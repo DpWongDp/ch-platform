@@ -5,19 +5,22 @@ import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.number.NumberUtils;
 import com.sn.platform.framework.common.util.object.PageUtils;
+import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
+import com.sn.platform.module.bpm.dal.dataobject.task.BpmTaskExtDO;
+import com.sn.platform.module.bpm.dal.mysql.task.BpmTaskExtMapper;
+import com.sn.platform.module.bpm.enums.task.*;
 import com.sn.platform.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import com.sn.platform.module.bpm.framework.flowable.core.util.FlowableUtils;
 import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
 import com.sn.platform.module.bpm.controller.admin.task.vo.task.*;
 import com.sn.platform.module.bpm.convert.task.BpmTaskConvert;
-import com.sn.platform.module.bpm.enums.task.BpmCommentTypeEnum;
-import com.sn.platform.module.bpm.enums.task.BpmDeleteReasonEnum;
-import com.sn.platform.module.bpm.enums.task.BpmTaskSignTypeEnum;
-import com.sn.platform.module.bpm.enums.task.BpmTaskStatusEnum;
 import com.sn.platform.module.bpm.framework.flowable.core.enums.BpmConstants;
 import com.sn.platform.module.bpm.service.definition.BpmModelService;
 import com.sn.platform.module.bpm.service.message.BpmMessageService;
@@ -52,6 +55,7 @@ import java.util.stream.Stream;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.framework.common.util.collection.CollectionUtils.*;
+import static com.sn.platform.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static com.sn.platform.module.bpm.enums.ErrorCodeConstants.*;
 
 /**
@@ -84,6 +88,9 @@ public class BpmTaskServiceImpl implements BpmTaskService {
 
     @Resource
     private AdminUserApi adminUserApi;
+
+    @Resource
+    private BpmTaskExtMapper taskExtMapper;
 
     @Override
     public PageResult<Task> getTaskTodoPage(Long userId, BpmTaskPageReqVO pageVO) {
@@ -302,7 +309,7 @@ public class BpmTaskServiceImpl implements BpmTaskService {
      */
     private void approveDelegateTask(BpmTaskApproveReqVO reqVO, Task task) {
         // 1. 添加审批意见
-        AdminUserRespDTO currentUser = adminUserApi.getUser(WebFrameworkUtils.getLoginUserId()).getCheckedData();
+        AdminUserRespDTO currentUser = adminUserApi.getUser(getLoginUserId()).getCheckedData();
         AdminUserRespDTO ownerUser = adminUserApi.getUser(NumberUtils.parseLong(task.getOwner())).getCheckedData(); // 发起委托的用户
         Assert.notNull(ownerUser, "委派任务找不到原审批人，需要检查数据");
         taskService.addComment(reqVO.getId(), task.getProcessInstanceId(), BpmCommentTypeEnum.DELEGATE_END.getType(),
@@ -817,6 +824,90 @@ public class BpmTaskServiceImpl implements BpmTaskService {
         }
         List<Task> tasks = taskService.createTaskQuery().taskIds(taskIds).list();
         return convertMap(tasks, Task::getId, Task::getName);
+    }
+
+//    @Override
+//    public Task getTaskApi(String instanceId) {
+//        BpmTaskPageReqVO bpmTaskPageReqVO = new BpmTaskPageReqVO();
+//        TaskQuery taskQuery = taskService.createTaskQuery()
+//                .taskAssignee(String.valueOf(getLoginUserId())) // 分配给自己
+//                .active()
+//                .includeProcessVariables()
+//                .orderByTaskCreateTime().desc(); // 创建时间倒序
+//        if (StrUtil.isNotBlank(instanceId)){
+//            taskQuery.processInstanceId(instanceId);
+//        }
+//        long count = taskQuery.count();
+//        PageParam page = new PageParam();
+//        Task task = taskQuery.singleResult();
+//        return task;
+//    }
+
+
+    @Override
+    public PageResult<Task> getTaskApi(String instanceId) {
+        TaskQuery taskQuery = taskService.createTaskQuery()
+                .taskAssignee(String.valueOf(getLoginUserId())) // 分配给自己
+                .active()
+                .includeProcessVariables()
+                .orderByTaskCreateTime().desc(); // 创建时间倒序
+        if (StrUtil.isNotBlank(instanceId)){
+            taskQuery.processInstanceId(instanceId);
+        }
+        long count = taskQuery.count();
+        if (count == 0) {
+            return PageResult.empty();
+        }
+        PageParam page = new PageParam();
+        List<Task> tasks = taskQuery.listPage(PageUtils.getStart(page), page.getPageSize());
+        return new PageResult<>(tasks, count);
+    }
+
+    /**
+     * 目前只使用了工作流的通过按钮，用互斥网关进行校验判断是否通过(result临时变量)
+     * @param userId 用户编号
+     * @param reqDTO 通过请求
+     * @return TaskRespResult结果
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public TaskRespResultDTO approveResult(Long userId, BpmTaskHandleReqDTO reqDTO) {
+        // 校验任务存在
+        Task task = validateTask(userId, reqDTO.getId());
+        // 校验流程实例存在
+        ProcessInstance instance = processInstanceService.getProcessInstance(task.getProcessInstanceId());
+        if (instance == null) {
+            throw exception(PROCESS_INSTANCE_NOT_EXISTS);
+        }
+        // 添加ASSIGNS参数到流程实例中的全局变量
+        Map<String, Object> processVariables = instance.getProcessVariables();
+//        if(ObjectUtil.isNotEmpty(reqDTO.getVariables().get(TaskVariableEnum.ASSIGNS.getKey()))){
+//            processVariables.put(TaskVariableEnum.ASSIGNS.getKey(), reqDTO.getVariables().get(TaskVariableEnum.ASSIGNS.getKey()));
+//        }
+        // 完成任务，审批通过
+        taskService.complete(task.getId(), processVariables , reqDTO.getVariables());
+        // 更新任务拓展表为通过
+        taskExtMapper.updateByTaskId(
+                new BpmTaskExtDO().setTaskId(task.getId())
+                        .setResult(BpmProcessInstanceResultEnum.APPROVE.getResult())
+                        .setReason(reqDTO.getReason()));
+
+        return TaskRespResultDTO.of(reqDTO.getEventType(),
+                instance.getId(),
+                instance.getProcessDefinitionKey(),
+                getResultMap((Integer) reqDTO.getVariables().get(TaskVariableEnum.RESULT.getKey())),
+                instance.getBusinessKey());
+    }
+
+    private Map<String, Object> getResultMap(Integer result) {
+        return result >= 1 ? TaskRespResultDTO.approveResultMap()
+                : TaskRespResultDTO.rejectResultMap();
+    }
+
+    @Override
+    public void approveTaskApi(Long userId, BpmTaskHandleReqDTO bpmTaskHandleReqDTO) {
+        BpmTaskApproveReqVO reqVO = BpmTaskConvert.INSTANCE.convertVO(bpmTaskHandleReqDTO);
+        approveTask(userId, reqVO);
     }
 
 }
