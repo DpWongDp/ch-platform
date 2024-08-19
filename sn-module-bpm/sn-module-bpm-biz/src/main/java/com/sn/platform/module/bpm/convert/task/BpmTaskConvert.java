@@ -6,7 +6,10 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.collection.CollectionUtils;
 import com.sn.platform.framework.common.util.number.NumberUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.BpmTaskTodoPageItemRespDTO;
 import com.sn.platform.module.bpm.controller.admin.task.vo.instance.BpmProcessInstanceRespVO;
+import com.sn.platform.module.bpm.controller.admin.task.vo.task.BpmTaskApproveReqVO;
 import com.sn.platform.module.bpm.controller.admin.task.vo.task.BpmTaskRespVO;
 import com.sn.platform.module.bpm.dal.dataobject.definition.BpmFormDO;
 import com.sn.platform.module.bpm.framework.flowable.core.util.FlowableUtils;
@@ -171,6 +174,15 @@ public interface BpmTaskConvert {
         childTask.setPriority(parentTask.getPriority());
         childTask.setCreateTime(new Date());
         childTask.setTenantId(parentTask.getTenantId());
+    }
+
+
+    BpmTaskTodoPageItemRespDTO convertToResp(Task task);
+
+    default BpmTaskApproveReqVO convertVO(BpmTaskHandleReqDTO bpmTaskApproveReqVO) {
+        BpmTaskApproveReqVO reqVO = new BpmTaskApproveReqVO();
+        org.springframework.beans.BeanUtils.copyProperties(bpmTaskApproveReqVO,reqVO);
+        return reqVO;
     }
 
 }

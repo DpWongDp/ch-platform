@@ -24,6 +24,13 @@ import static com.sn.platform.framework.common.util.collection.CollectionUtils.c
 public interface BpmProcessInstanceService {
 
     /**
+     * 删除流程实例和历史
+     * @param id 流程实例id
+     * @return 返回结果
+     */
+    Boolean deleteProcessInstance(String id);
+
+    /**
      * 获得流程实例
      *
      * @param id 流程实例的编号
