@@ -78,20 +78,57 @@ defaultConsumerGroup: ${defaultPrefix}${moduleName}consumer_group
 defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 --- #################### MQ 消息队列相关配置 ####################
 
-# rocketmq 配置项，对应 RocketMQProperties 配置类
-rocketmq:
-  name-server: 192.168.1.211:9876 # RocketMQ Namesrv
+spring:
+  cloud:
+    # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
+    stream:
+      bindings:
+        # 生产安全与事件中心消息传递
+        busConsumerProducer-out-0:
+          destination: tp_assets_alarm_data
+        # 子系统实时物模型上报消息生产者(目前供规则模块需要处理)
+        rulesEngineProducer-out-0:
+          destination: tp_assets_realtime_report
+        # 水电表 ES 入库消费者
+        energyMessageProducer-out-0:
+          destination: tp_energy_realtime_report
+        # 安全模块业务数据
+        eventRegisterEventProducer-out-0:
+          destination: tp_security_biz_data
+      # Spring Cloud Stream RocketMQ 配置项
+      rocketmq:
+        # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
+        binder:
+          name-server: 192.168.1.209:9876 # RocketMQ Namesrv 地址
+        default: # 默认 bindings 全局配置
+          producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
+            group: system_producer_group # 生产者分组
+            sync: true # 发送模式，SYNC 同步
+            send-type: SYNC # 发送模式，SYNC 同步
+          consumer:
+            group: system_consumer_group
+    #        bindings:
+    #          springCloudBusInput:
+    #            consumer:
+    #              message-model: BROADCASTING # 重要，解决 Spring Cloud Bus RocketMQ 默认不是 BROADCASTING 广播消费的问题
+    #              group: testSpringCloudBusConsumeGroup
 
-#spring:
-#  # RabbitMQ 配置项，对应 RabbitProperties 配置类
-#  rabbitmq:
-#    host: 192.168.1.211 # RabbitMQ 服务的地址
-#    port: 5672 # RabbitMQ 服务的端口
-#    username: guest # RabbitMQ 服务的账号
-#    password: guest # RabbitMQ 服务的密码
-#  # Kafka 配置项，对应 KafkaProperties 配置类
-#  kafka:
-#    bootstrap-servers: 192.168.1.211:9092 # 指定 Kafka Broker 地址，可以设置多个，以逗号分隔
+    # Spring Cloud Bus 配置项，对应 BusProperties 类
+    bus:
+      enabled: true # 是否开启，默认为 true
+      id: ${spring.application.name}:${server.port} # 编号，Spring Cloud Alibaba 建议使用“应用:端口”的格式
+      #      destination: ${defaultPrefix}springCloudBus # 目标消息队列，默认为 springCloudBus
+      trace:
+        enabled: true
+      destination: springCloudBus
+
+rocketmq:
+  name-server: 192.168.1.209:9876
+  consumer:
+    enable-msg-trace: true
+  producer:
+    enable-msg-trace: true
+
 
 --- #################### 定时任务相关配置 ####################
 xxl:
