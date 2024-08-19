@@ -4,6 +4,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.collection.MapUtils;
 import com.sn.platform.framework.common.util.number.NumberUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceRespDTO;
 import com.sn.platform.module.bpm.controller.admin.definition.vo.process.BpmProcessDefinitionRespVO;
 import com.sn.platform.module.bpm.controller.admin.task.vo.instance.BpmProcessInstanceRespVO;
 import com.sn.platform.module.bpm.dal.dataobject.definition.BpmCategoryDO;
@@ -35,6 +36,8 @@ import java.util.Map;
 public interface BpmProcessInstanceConvert {
 
     BpmProcessInstanceConvert INSTANCE = Mappers.getMapper(BpmProcessInstanceConvert.class);
+
+    BpmProcessInstanceRespDTO convert(ProcessInstance processInstance);
 
     default PageResult<BpmProcessInstanceRespVO> buildProcessInstancePage(PageResult<HistoricProcessInstance> pageResult,
                                                                           Map<String, ProcessDefinition> processDefinitionMap,

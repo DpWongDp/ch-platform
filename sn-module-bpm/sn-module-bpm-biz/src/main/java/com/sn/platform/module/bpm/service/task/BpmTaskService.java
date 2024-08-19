@@ -1,7 +1,10 @@
 package com.sn.platform.module.bpm.service.task;
 
+import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.collection.CollectionUtils;
+import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.controller.admin.task.vo.task.*;
 import jakarta.validation.Valid;
 import org.flowable.bpmn.model.UserTask;
@@ -182,5 +185,28 @@ public interface BpmTaskService {
      * @return 任务 ID 与名字的 Map
      */
     Map<String, String> getTaskNameByTaskIds(Collection<String> taskIds);
+
+    /**
+     * 根据流程实例id 用户id查询Task id
+     * @param instanceId 流程id
+     * @return 任务信息
+     */
+    PageResult<Task> getTaskApi(String instanceId);
+
+    /**
+     * 通过任务并返回结果(提供给外部)
+     * @param userId 用户编号
+     * @param reqDTO 通过请求
+     * @return 结果
+     */
+    TaskRespResultDTO approveResult(Long userId, @Valid BpmTaskHandleReqDTO reqDTO);
+
+    /**
+     * 通过任务
+     *
+     * @param userId 用户编号
+     * @param bpmTaskHandleReqDTO  通过请求
+     */
+    void approveTaskApi(Long userId, @Valid BpmTaskHandleReqDTO bpmTaskHandleReqDTO);
 
 }

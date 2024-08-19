@@ -1,9 +1,12 @@
 package com.sn.platform.module.bpm.controller.admin.task;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.number.NumberUtils;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.bpm.controller.admin.task.vo.instance.BpmProcessInstanceRespVO;
 import com.sn.platform.module.bpm.controller.admin.task.vo.task.*;
 import com.sn.platform.module.bpm.convert.task.BpmTaskConvert;
 import com.sn.platform.module.bpm.dal.dataobject.definition.BpmFormDO;
@@ -19,6 +22,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.runtime.ProcessInstance;
@@ -34,9 +38,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import static com.sn.platform.framework.common.pojo.CommonResult.error;
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 import static com.sn.platform.framework.common.util.collection.CollectionUtils.*;
 import static com.sn.platform.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
+import static com.sn.platform.module.bpm.enums.ErrorCodeConstants.TASK__NOT_NULL;
 
 @Tag(name = "管理后台 - 流程任务实例")
 @RestController
@@ -71,6 +77,30 @@ public class BpmTaskController {
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
                 convertSet(processInstanceMap.values(), instance -> Long.valueOf(instance.getStartUserId())));
         return success(BpmTaskConvert.INSTANCE.buildTodoTaskPage(pageResult, processInstanceMap, userMap));
+    }
+
+    @GetMapping("todo-info")
+    @Operation(summary = "根据流程Id获取任务信息")
+    @PreAuthorize("@ss.hasPermission('bpm:task:query')")
+    public CommonResult<BpmTaskRespVO> getTodoTaskByInstanceId(@Valid @NotNull(message = "流程id不能为空")
+                                                                                   String instanceId){
+        PageResult<Task> pageResult = taskService.getTaskApi(instanceId);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(new BpmTaskRespVO());
+        }
+
+        // 拼接数据
+        Map<String, ProcessInstance> processInstanceMap = processInstanceService.getProcessInstanceMap(
+                convertSet(pageResult.getList(), Task::getProcessInstanceId));
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
+                convertSet(processInstanceMap.values(), instance -> Long.valueOf(instance.getStartUserId())));
+        PageResult<BpmTaskRespVO> result = BpmTaskConvert.INSTANCE.buildTodoTaskPage(pageResult, processInstanceMap, userMap);
+        if (result.getList().size() > 0){
+            return success(result.getList().get(0));
+        }else {
+            return error(TASK__NOT_NULL);
+        }
+
     }
 
     @GetMapping("done-page")

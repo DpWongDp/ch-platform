@@ -141,6 +141,9 @@ spring:
 logging:
   file:
     name: ${user.home}/logs/${spring.application.name}.log # 日志文件名，全路径
+  level:
+    # 配置自己写的 MyBatis Mapper 打印日志
+    com.sn.platform.module.system.dal.mysql: debug
 
 --- #################### 微信公众号、小程序相关配置 ####################
 wx:
