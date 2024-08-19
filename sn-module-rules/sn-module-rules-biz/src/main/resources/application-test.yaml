@@ -120,7 +120,7 @@ spring:
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
         binder:
-          name-server: 192.168.1.211:9876 # RocketMQ Namesrv 地址
+          name-server: 192.168.1.209:9876 # RocketMQ Namesrv 地址
           enable-msg-trace: true
         default: # 默认 bindings 全局配置
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
@@ -154,7 +154,7 @@ xxl:
   job:
       enabled: true # 是否开启调度中心，默认为 true 开启
       admin:
-        addresses: http://192.168.1.211:8089/xxl-job-admin # 调度中心部署跟地址
+        addresses: http://192.168.1.209:28089/xxl-job-admin # 调度中心部署跟地址
       access-token: senergy.123
       executor:
         app-name: ${spring.application.name}
