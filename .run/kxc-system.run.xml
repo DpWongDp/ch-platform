@@ -1,0 +1,21 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="kxc-system" type="docker-deploy" factoryName="dockerfile" server-name="Docker216">
+    <deployment type="dockerfile">
+      <settings>
+        <option name="imageTag" value="kxc-system:240821" />
+        <option name="containerName" value="kxc-system" />
+        <option name="portBindings">
+          <list>
+            <DockerPortBindingImpl>
+              <option name="containerPort" value="48081" />
+              <option name="hostPort" value="48081" />
+            </DockerPortBindingImpl>
+          </list>
+        </option>
+        <option name="commandLineOptions" value="--restart always --privileged=true --memory=2G -e TZ=Asia/Shanghai" />
+        <option name="sourceFilePath" value="sn-module-system/sn-module-system-biz/Dockerfile" />
+      </settings>
+    </deployment>
+    <method v="2" />
+  </configuration>
+</component>
