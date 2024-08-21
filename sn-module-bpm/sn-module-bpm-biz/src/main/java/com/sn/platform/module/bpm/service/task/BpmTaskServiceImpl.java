@@ -826,24 +826,6 @@ public class BpmTaskServiceImpl implements BpmTaskService {
         return convertMap(tasks, Task::getId, Task::getName);
     }
 
-//    @Override
-//    public Task getTaskApi(String instanceId) {
-//        BpmTaskPageReqVO bpmTaskPageReqVO = new BpmTaskPageReqVO();
-//        TaskQuery taskQuery = taskService.createTaskQuery()
-//                .taskAssignee(String.valueOf(getLoginUserId())) // 分配给自己
-//                .active()
-//                .includeProcessVariables()
-//                .orderByTaskCreateTime().desc(); // 创建时间倒序
-//        if (StrUtil.isNotBlank(instanceId)){
-//            taskQuery.processInstanceId(instanceId);
-//        }
-//        long count = taskQuery.count();
-//        PageParam page = new PageParam();
-//        Task task = taskQuery.singleResult();
-//        return task;
-//    }
-
-
     @Override
     public PageResult<Task> getTaskApi(String instanceId) {
         TaskQuery taskQuery = taskService.createTaskQuery()
@@ -881,9 +863,9 @@ public class BpmTaskServiceImpl implements BpmTaskService {
         }
         // 添加ASSIGNS参数到流程实例中的全局变量
         Map<String, Object> processVariables = instance.getProcessVariables();
-//        if(ObjectUtil.isNotEmpty(reqDTO.getVariables().get(TaskVariableEnum.ASSIGNS.getKey()))){
-//            processVariables.put(TaskVariableEnum.ASSIGNS.getKey(), reqDTO.getVariables().get(TaskVariableEnum.ASSIGNS.getKey()));
-//        }
+        if(ObjectUtil.isNotEmpty(reqDTO.getVariables().get(TaskVariableEnum.ASSIGNS.getKey()))){
+            processVariables.put(TaskVariableEnum.ASSIGNS.getKey(), reqDTO.getVariables().get(TaskVariableEnum.ASSIGNS.getKey()));
+        }
         // 完成任务，审批通过
         taskService.complete(task.getId(), processVariables , reqDTO.getVariables());
         // 更新任务拓展表为通过

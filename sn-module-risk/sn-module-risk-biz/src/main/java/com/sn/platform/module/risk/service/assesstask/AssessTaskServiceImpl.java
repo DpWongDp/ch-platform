@@ -80,16 +80,17 @@ public class AssessTaskServiceImpl implements AssessTaskService {
             //批量插入风险清单信息
             assessTaskRiskService.batchCreateByRange(vo, assessTask.getId());
             //发起 BPM 流程
+            Map<String, Object> variables = new HashMap<>(16);
             //指定下一步处理人
-            HashMap<String, List<Long>> userMap = new HashMap<>(16);
+            variables.put(TaskVariableEnum.ASSIGNS.getKey(), "["+ vo.getDispatcherId() +"]");
             BpmProcessDefinitionRespDTO processDefinition = bpmProcessInstanceApi
                     .getProcessDefinition(null, ProcessKeyEnum.RISK_ASSESS_FLOW.getKey()).getCheckedData();
             //拿到第一个事件
-            userMap.put(processDefinition.getStartUserSelectTasks().get(0).getId(),CollUtil.newArrayList(vo.getDispatcherId()));
             CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(),
-                    new BpmProcessInstanceCreateReqDTO().setProcessDefinitionKey(ProcessKeyEnum.RISK_ASSESS_FLOW.getKey())
-                            .setBusinessKey(String.valueOf(assessTask.getId()))
-                            .setStartUserSelectAssignees(userMap));
+                    new BpmProcessInstanceCreateReqDTO()
+                            .setProcessDefinitionKey(ProcessKeyEnum.RISK_ASSESS_FLOW.getKey())
+                            .setVariables(variables)
+                            .setBusinessKey(String.valueOf(assessTask.getId())));
             if(processInstance.isError()){
                 throw exception(PROCESS_INSTANCE_CREATED_FAIL);
             }
