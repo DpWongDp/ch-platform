@@ -125,6 +125,7 @@ public class FileServiceImpl implements FileService {
                 object -> object.setConfigId(fileClient.getId()));
     }
 
+    @Override
     @SneakyThrows
     public FileResultRespVO createFiles(String name, String path, byte[] content) {
         String uuid = IdUtil.simpleUUID();

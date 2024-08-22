@@ -2,7 +2,7 @@
   <configuration default="false" name="kxc-emergency" type="docker-deploy" factoryName="dockerfile" server-name="Docker216">
     <deployment type="dockerfile">
       <settings>
-        <option name="imageTag" value="kxc-emergency:240821" />
+        <option name="imageTag" value="kxc-emergency:240822" />
         <option name="containerName" value="kxc-emergency" />
         <option name="portBindings">
           <list>
