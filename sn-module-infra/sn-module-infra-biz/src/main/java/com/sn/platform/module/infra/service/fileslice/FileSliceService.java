@@ -4,8 +4,8 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.infra.api.file.dto.FileResultRespVO;
 import com.sn.platform.module.infra.controller.admin.fileslice.vo.*;
 import com.sn.platform.module.infra.dal.dataobject.fileslice.FileSliceDO;
+import jakarta.validation.Valid;
 
-import javax.validation.*;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;

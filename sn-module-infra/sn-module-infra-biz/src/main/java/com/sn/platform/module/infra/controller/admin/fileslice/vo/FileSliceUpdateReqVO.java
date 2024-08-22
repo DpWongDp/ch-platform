@@ -1,11 +1,11 @@
 package com.sn.platform.module.infra.controller.admin.fileslice.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
-import javax.validation.constraints.*;
 
 @Schema(description = "管理后台 - 分片文件更新 Request VO")
 @Data

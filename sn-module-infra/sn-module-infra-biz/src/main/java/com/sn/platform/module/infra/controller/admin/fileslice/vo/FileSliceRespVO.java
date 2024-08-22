@@ -1,11 +1,11 @@
 package com.sn.platform.module.infra.controller.admin.fileslice.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.ToString;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.constraints.NotNull;
 
 @Schema(description = "管理后台 - 分片文件 Response VO")
 @Data

@@ -1,9 +1,9 @@
 package com.sn.platform.module.infra.controller.admin.fileslice.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-import javax.validation.constraints.*;
 
 /**
  * 分片文件 Base VO，提供给添加、修改、详细的子 VO 使用
