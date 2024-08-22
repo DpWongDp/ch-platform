@@ -17,8 +17,6 @@ import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
-
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 分片文件")
@@ -27,10 +25,13 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 @Validated
 public class FileSliceController {
 
-    @Resource
-    private FileSliceService fileSliceService;
-    @Resource
-    private FileService fileService;
+    private final FileSliceService fileSliceService;
+    private final FileService fileService;
+
+    public FileSliceController(FileSliceService fileSliceService, FileService fileService){
+        this.fileSliceService = fileSliceService;
+        this.fileService = fileService;
+    }
 
     @PostMapping("/upload-slice")
     @Operation(summary = "上传分片文件")
