@@ -37,6 +37,16 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
     }
 
     @Override
+    public String uploadSlice(byte[] content, String path, String type) throws Exception {
+        throw new IllegalAccessException("DB存储-暂不支持分片上传功能");
+    }
+
+    @Override
+    public String mergeSliceFile(List<String> objects, String path) throws Exception {
+        throw new IllegalAccessException("DB存储-暂不支持分片合并功能");
+    }
+
+    @Override
     public void delete(String path) {
         fileContentMapper.deleteByConfigIdAndPath(getId(), path);
     }
