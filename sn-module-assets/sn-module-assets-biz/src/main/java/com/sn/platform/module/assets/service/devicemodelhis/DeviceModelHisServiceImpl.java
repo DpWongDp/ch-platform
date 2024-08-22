@@ -490,15 +490,13 @@ public class DeviceModelHisServiceImpl implements DeviceModelHisService {
         //拼装index
         String index = PropertyDocumentMapper.getAndFormatIndexNameAlias.get(deviceDO.getProductId());
         // 索引存在检测
-        if (!propertyDocumentMapper.existsIndex(index)) {
-            return resultList;
-        }
+        boolean legalIndex = StrUtil.isNotEmpty(index) && propertyDocumentMapper.existsIndex(index);
         resultList = IntStream.range(0, durationHours)
                 .mapToObj(interval -> {
                     BigDecimal value = BigDecimal.ZERO;
                     LocalDateTime firstTime = startTime.plusHours(interval);
                     LocalDateTime lastTime = firstTime.plusHours(1);
-                    if (StrUtil.isNotEmpty(index)){
+                    if (legalIndex){
                         //索引不为空
                         SearchResponse search = propertyDocumentMapper.search(new LambdaEsQueryWrapper<PropertyDocument>()
                                 .indexName(index)
