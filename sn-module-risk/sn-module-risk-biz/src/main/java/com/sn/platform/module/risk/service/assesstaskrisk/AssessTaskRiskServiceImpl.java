@@ -68,8 +68,6 @@ public class AssessTaskRiskServiceImpl implements AssessTaskRiskService {
     private RiskInfoService riskInfoService;
     @Resource
     private ApplicationEventPublisher eventPublisher;
-    @Resource
-    private BpmProcessInstanceApi bpmProcessInstanceApi;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -125,17 +123,16 @@ public class AssessTaskRiskServiceImpl implements AssessTaskRiskService {
         }
 
         //发起 BPM 流程
+        Map<String, Object> variables = new HashMap<>(10);
         //指定下一步处理人
-        HashMap<String, List<Long>> userMap = new HashMap<>(16);
-        BpmProcessDefinitionRespDTO processDefinition = bpmProcessInstanceApi
-                .getProcessDefinition(null, ProcessKeyEnum.RISK_TASK_FLOW.getKey()).getCheckedData();
+        variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + createReqVO.getDispatcherId() + "]");
         //TODO 判空  这里看看能不能优化
         //指派业务员
-        userMap.put(processDefinition.getStartUserSelectTasks().get(0).getId(),CollUtil.newArrayList(createReqVO.getDispatcherId()));
         CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(),
-                new BpmProcessInstanceCreateReqDTO().setProcessDefinitionKey(ProcessKeyEnum.RISK_TASK_FLOW.getKey())
-                        .setBusinessKey(String.valueOf(assessTaskRiskDO.getId()))
-                        .setStartUserSelectAssignees(userMap));
+                new BpmProcessInstanceCreateReqDTO()
+                        .setProcessDefinitionKey(ProcessKeyEnum.RISK_TASK_FLOW.getKey())
+                        .setVariables(variables)
+                        .setBusinessKey(String.valueOf(assessTaskRiskDO.getId())));
         if(processInstance.isError()){
             throw exception(PROCESS_INSTANCE_CREATED_FAIL);
         }
@@ -255,12 +252,12 @@ public class AssessTaskRiskServiceImpl implements AssessTaskRiskService {
         AssessTaskRiskDO assessTaskRiskDO = assessTaskRiskMapper.selectById(reqVO.getBusinessId());
 
         //防止业务领导审批不通过时需要设置处理人
-//        if(AssessRiskObjectStateEnum.LEADER_AUDIT.getCode().equals(assessTaskRiskDO.getState())){
-//            Map<String, Object> variables = new HashMap<>(10);
-//            //指定下一步处理人
-//            variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + assessTaskRiskDO.getDispatcherId() + "]");
-//            reqVO.setVariables(variables);
-//        }
+        if(AssessRiskObjectStateEnum.LEADER_AUDIT.getCode().equals(assessTaskRiskDO.getState())){
+            Map<String, Object> variables = new HashMap<>(10);
+            //指定下一步处理人
+            variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + assessTaskRiskDO.getDispatcherId() + "]");
+            reqVO.setVariables(variables);
+        }
 
         CommonResult<TaskRespResultDTO> result = bpmTaskApi.approveResult(reqVO);
         result.checkError();

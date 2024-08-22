@@ -107,7 +107,7 @@ spring:
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
         binder:
-          name-server: 192.168.1.211:9876 # RocketMQ Namesrv 地址
+          name-server: 192.168.1.209:9876 # RocketMQ Namesrv 地址
           enable-msg-trace: true
         default: # 默认 bindings 全局配置
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类

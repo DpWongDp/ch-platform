@@ -61,7 +61,7 @@ spring:
 xxl:
   job:
     admin:
-      addresses: http://192.168.1.211:8089/xxl-job-admin # 调度中心部署跟地址
+      addresses: http://192.168.1.209:28089/xxl-job-admin # 调度中心部署跟地址
     accessToken: senergy.123
     executor:
       appName: ${spring.application.name} # 执行器 AppName
