@@ -85,5 +85,5 @@ public interface TemplateOrderDeviceService {
      * @param
      * @return 设备关联的题目列表
      */
-    List<TemplateOrderDeitemsDO> getDevideItems(Integer id);
+    List<TemplateOrderDeitemsDO> getDeviceItems(Long id);
 }
