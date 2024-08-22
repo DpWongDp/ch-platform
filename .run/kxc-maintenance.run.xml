@@ -12,7 +12,7 @@
             </DockerPortBindingImpl>
           </list>
         </option>
-        <option name="commandLineOptions" value="--restart always --privileged=true --memory=2G -e TZ=Asia/Shanghai" />
+        <option name="commandLineOptions" value="--net=host --restart always --privileged=true --memory=2G -e TZ=Asia/Shanghai" />
         <option name="sourceFilePath" value="sn-module-maintenance/sn-module-maintenance-biz/Dockerfile" />
       </settings>
     </deployment>

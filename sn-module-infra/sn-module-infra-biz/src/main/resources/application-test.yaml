@@ -10,10 +10,12 @@ spring:
         group: DEFAULT_GROUP # 使用的 Nacos 配置分组，默认为 DEFAULT_GROUP
         metadata:
           version: 1.0.0 # 服务实例的版本号，可用于灰度发布
-        ip: 192.168.1.216
       config: # 【注册中心】配置项
         namespace: kxc-test # 命名空间。这里使用 dev 开发环境
         group: DEFAULT_GROUP # 使用的 Nacos 配置分组，默认为 DEFAULT_GROUP
+    # IP 匹配规则，支持正则
+    inetutils:
+      preferred-networks: 192.168
   # 数据源配置项
   autoconfigure:
     exclude:
