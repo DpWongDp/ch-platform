@@ -46,5 +46,5 @@ public class LocationDeviceReportDataExcelVO {
      * 费用占比
      */
     @ExcelProperty("费用占比")
-    private BigDecimal costValue;
+    private BigDecimal costRate;
 }
