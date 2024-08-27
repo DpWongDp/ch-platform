@@ -89,7 +89,7 @@ public class FormInfoServiceImpl implements FormInfoService {
         formInfoMapper.updateById(updateObj);
         
         // 删除项目绑定信息
-        bindService.getFromProjectBindList(Collections.singletonList(updateObj.getId()))
+        bindService.getProjectByFormId(Collections.singletonList(updateObj.getId()))
                 .stream().map(FormProjectBindDO::getId)
                 .forEach(bindService::deleteFromProjectBind);
         
@@ -108,7 +108,7 @@ public class FormInfoServiceImpl implements FormInfoService {
         // 校验存在
         validateFormInfoExists(id);
         // 删除项目绑定信息
-        bindService.getFromProjectBindList(Collections.singletonList(id))
+        bindService.getProjectByFormId(Collections.singletonList(id))
                 .stream().map(FormProjectBindDO::getId)
                 .forEach(bindService::deleteFromProjectBind);
         // 删除
