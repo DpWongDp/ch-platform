@@ -90,6 +90,15 @@ public class RotaDutyImportListener extends AnalysisEventListener<RotaDutyImport
                 importDevice.setTypeId(String.valueOf(rotaTypeList.get(0).getId()));
             }
             //检验数据是否存在
+            RotaTypeExportReqVO exportTotalReqVO = new RotaTypeExportReqVO();
+            exportTotalReqVO.setName(dutyImportVO.getTypeId());
+            exportTotalReqVO.setIsEnable((byte) 0);
+            List<RotaTypeDO> rotaTypeTotalList = rotaTypeService.getRotaTypeList(exportTotalReqVO);
+            if (rotaTypeTotalList.size()>0){
+                exceptionStringBuffer.append(dutyImportVO.getDutyUser()).append("该班次未启用,请重新选择班次\n");
+                unImport = false;
+            }
+            //检验数据是否存在
             LambdaQueryWrapper<RotaDutyDO> lqw = Wrappers.lambdaQuery();
             lqw.eq(true,RotaDutyDO::getDutyUser,importDevice.getDutyUser());
             lqw.eq(true,RotaDutyDO::getDutyTime,importDevice.getDutyTime());
