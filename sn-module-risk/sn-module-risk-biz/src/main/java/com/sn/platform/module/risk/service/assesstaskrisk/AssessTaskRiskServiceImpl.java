@@ -1,6 +1,7 @@
 package com.sn.platform.module.risk.service.assesstaskrisk;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -10,7 +11,9 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
+import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
+import com.sn.platform.module.bpm.api.task.dto.BpmProcessDefinitionRespDTO;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
@@ -40,6 +43,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.sn.platform.module.bpm.enums.ErrorCodeConstants.PROCESS_INSTANCE_CREATED_FAIL;
 import static com.sn.platform.module.risk.enums.ErrorCodeConstants.ASSESS_TASK_RISK_NOT_EXISTS;
 
@@ -122,9 +126,13 @@ public class AssessTaskRiskServiceImpl implements AssessTaskRiskService {
         Map<String, Object> variables = new HashMap<>(10);
         //指定下一步处理人
         variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + createReqVO.getDispatcherId() + "]");
+        //TODO 判空  这里看看能不能优化
+        //指派业务员
         CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(),
-                new BpmProcessInstanceCreateReqDTO().setProcessDefinitionKey(ProcessKeyEnum.RISK_TASK_FLOW.getKey())
-                        .setVariables(variables).setBusinessKey(String.valueOf(assessTaskRiskDO.getId())));
+                new BpmProcessInstanceCreateReqDTO()
+                        .setProcessDefinitionKey(ProcessKeyEnum.RISK_TASK_FLOW.getKey())
+                        .setVariables(variables)
+                        .setBusinessKey(String.valueOf(assessTaskRiskDO.getId())));
         if(processInstance.isError()){
             throw exception(PROCESS_INSTANCE_CREATED_FAIL);
         }

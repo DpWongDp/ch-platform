@@ -61,7 +61,7 @@ spring:
 xxl:
   job:
     admin:
-      addresses: http://192.168.1.211:8089/xxl-job-admin # 调度中心部署跟地址
+      addresses: http://192.168.1.209:28089/xxl-job-admin # 调度中心部署跟地址
     accessToken: senergy.123
     executor:
       appName: ${spring.application.name} # 执行器 AppName
@@ -93,6 +93,12 @@ spring:
       client:
         instance:
           service-host-type: IP # 注册实例时，优先使用 IP [IP, HOST_NAME, CANONICAL_HOST_NAME]
+
+# 日志文件配置
+logging:
+  level:
+    # 配置自己写的 MyBatis Mapper 打印日志
+    com.sn.platform.module.bpm.dal.mysql: debug
 
 --- #################### 芋道相关配置 ####################
 

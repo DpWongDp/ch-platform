@@ -53,6 +53,7 @@ public class FileServiceImpl implements FileService {
     @Override
     @SneakyThrows
     public String createFile(String name, String path, byte[] content) {
+        String uuid = IdUtil.simpleUUID();
         // 计算默认的 path 名
         String type = FileTypeUtils.getMineType(content, name);
         if (StrUtil.isEmpty(path)) {
@@ -124,6 +125,7 @@ public class FileServiceImpl implements FileService {
                 object -> object.setConfigId(fileClient.getId()));
     }
 
+    @Override
     @SneakyThrows
     public FileResultRespVO createFiles(String name, String path, byte[] content) {
         String uuid = IdUtil.simpleUUID();

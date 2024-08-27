@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -467,7 +468,7 @@ public class DeviceModelHisServiceImpl implements DeviceModelHisService {
 
     @Override
     public List<DeviceModelHisDeviceRespVO> deviceRunTrend(String deviceCode, String date, String modelType) {
-        List<DeviceModelHisDeviceRespVO> resultList;
+        List<DeviceModelHisDeviceRespVO> resultList = Lists.newArrayList();
         //日期处理
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         LocalDateTime startTime = LocalDateTime.of(LocalDate.parse(date, dateTimeFormatter), LocalTime.MIN);
@@ -488,12 +489,14 @@ public class DeviceModelHisServiceImpl implements DeviceModelHisService {
         }
         //拼装index
         String index = PropertyDocumentMapper.getAndFormatIndexNameAlias.get(deviceDO.getProductId());
+        // 索引存在检测
+        boolean legalIndex = StrUtil.isNotEmpty(index) && propertyDocumentMapper.existsIndex(index);
         resultList = IntStream.range(0, durationHours)
                 .mapToObj(interval -> {
                     BigDecimal value = BigDecimal.ZERO;
                     LocalDateTime firstTime = startTime.plusHours(interval);
                     LocalDateTime lastTime = firstTime.plusHours(1);
-                    if (StrUtil.isNotEmpty(index)){
+                    if (legalIndex){
                         //索引不为空
                         SearchResponse search = propertyDocumentMapper.search(new LambdaEsQueryWrapper<PropertyDocument>()
                                 .indexName(index)

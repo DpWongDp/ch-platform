@@ -6,6 +6,7 @@ import cn.hutool.core.util.URLUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.infra.api.file.dto.FileResultRespVO;
 import com.sn.platform.module.infra.controller.admin.file.vo.file.*;
 import com.sn.platform.module.infra.dal.dataobject.file.FileDO;
 import com.sn.platform.module.infra.service.file.FileService;
@@ -43,6 +44,14 @@ public class FileController {
         MultipartFile file = uploadReqVO.getFile();
         String path = uploadReqVO.getPath();
         return success(fileService.createFile(file.getOriginalFilename(), path, IoUtil.readBytes(file.getInputStream())));
+    }
+
+    @PostMapping("/uploadFile")
+    @Operation(summary = "上传文件(返回全部信息)")
+    public CommonResult<FileResultRespVO> uploadFiles(FileUploadReqVO uploadReqVO) throws Exception {
+        MultipartFile file = uploadReqVO.getFile();
+        String path = uploadReqVO.getPath();
+        return success(fileService.createFiles(file.getOriginalFilename(), path, IoUtil.readBytes(file.getInputStream())));
     }
 
     @GetMapping("/presigned-url")

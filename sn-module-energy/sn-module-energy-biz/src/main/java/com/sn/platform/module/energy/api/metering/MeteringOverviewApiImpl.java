@@ -17,10 +17,11 @@ import com.sn.platform.module.energy.convert.metering.MeteringOverviewConvert;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.service.metering.MeteringOverviewService;
 import com.sn.platform.module.energy.service.metering.MeteringPhotovoltaicService;
+import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.annotation.Resource;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -186,7 +187,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi{
             }
             for (String tp : type) {
                 MeteringOverviewRespVO typeTemp = new MeteringOverviewRespVO();
-                List<ElectricMeterDocument> typeElectData = meteringPhotovoltaicService.meteringOverviewByType(productMap.get(tp), beginThisMonth, endThisMonth);
+                List<ElectricMeterDocument> typeElectData = meteringPhotovoltaicService.meteringOverviewByType(productMap.get(tp), beginThisMonth, endThisMonth, null);
                 //统计总数值
                 BigDecimal reduce = typeElectData.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
                 typeTemp.setName(tp);
@@ -343,7 +344,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi{
             CommonResult<List<ProductSimpleInfoDTO>> allProductListByCode = deviceApi.getProductListByCode(energyOverviewByTypeConstants.getType());
             allProductList = allProductListByCode.getCheckedData();
             //获取所有设备用
-            List<ElectricMeterDocument> typeElectData = meteringPhotovoltaicService.meteringOverviewByType(allProductList, null, null);
+            List<ElectricMeterDocument> typeElectData = meteringPhotovoltaicService.meteringOverviewByType(allProductList, null, null, null);
             if (typeElectData.size() > 0) {
                 //根据设备汇总数据
                 Map<String, List<ElectricMeterDocument>> collect = typeElectData.stream().collect(Collectors.groupingBy(ElectricMeterDocument::getDeviceId, Collectors.toList()));
@@ -363,7 +364,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi{
                 });
                 //排序
                 resulTemp = finalResult.entrySet().stream()
-                        .sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed())
+                        .sorted(Entry.<String, BigDecimal>comparingByValue().reversed())
                         .collect(Collectors.toMap(
                                 Entry::getKey, // 保持键不变
                                 Entry::getValue, // 保持值不变
@@ -411,7 +412,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi{
                 LocalDateTime endParse = LocalDateTime.parse(end, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
                 for (String ty : type) {
                     //汇总光伏板与与发电量
-                    List<ElectricMeterDocument> elect = meteringPhotovoltaicService.meteringOverviewByType(productMap.get(ty), startParse, endParse);
+                    List<ElectricMeterDocument> elect = meteringPhotovoltaicService.meteringOverviewByType(productMap.get(ty), startParse, endParse, null);
                     BigDecimal electTotal = elect.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
                     //汇总充电桩用电量
                     if (ty.equals(EnergyOverviewByElectConstants.PHOTOVOLTAIC_PANELS_METER.getType())) {

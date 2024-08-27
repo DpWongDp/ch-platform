@@ -4,6 +4,7 @@ import cn.hutool.core.io.FileUtil;
 import com.sn.platform.module.infra.framework.file.core.client.AbstractFileClient;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * 本地文件客户端
@@ -31,6 +32,16 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         FileUtil.writeBytes(content, filePath);
         // 拼接返回路径
         return super.formatFileUrl(config.getDomain(), path);
+    }
+
+    @Override
+    public String uploadSlice(byte[] content, String path, String type) throws Exception {
+        throw new IllegalAccessException("本地文件-暂不支持分片上传功能");
+    }
+
+    @Override
+    public String mergeSliceFile(List<String> objects, String path) throws Exception {
+        throw new IllegalAccessException("本地文件-暂不支持分片合并功能");
     }
 
     @Override

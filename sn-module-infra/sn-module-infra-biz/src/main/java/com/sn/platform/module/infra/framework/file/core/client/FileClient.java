@@ -2,6 +2,8 @@ package com.sn.platform.module.infra.framework.file.core.client;
 
 import com.sn.platform.module.infra.framework.file.core.client.s3.FilePresignedUrlRespDTO;
 
+import java.util.List;
+
 /**
  * 文件客户端
  *
@@ -25,6 +27,24 @@ public interface FileClient {
      * @throws Exception 上传文件时，抛出 Exception 异常
      */
     String upload(byte[] content, String path, String type) throws Exception;
+
+    /**
+     * 上传分片文件
+     * @param content 文件流
+     * @param path 相对路径
+     * @param type 文件类型
+     * @return 完整路径，即 HTTP 访问地址
+     * @throws Exception 上传文件时，抛出 Exception 异常
+     */
+    String uploadSlice(byte[] content, String path, String type) throws Exception;
+
+    /**
+     * 合并分片文件
+     * @param objects 待合并分片
+     * @param path 文件路径
+     * @return 完整路径，即 HTTP 访问地址
+     */
+    String mergeSliceFile(List<String> objects, String path) throws Exception;
 
     /**
      * 删除文件

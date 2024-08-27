@@ -125,8 +125,8 @@ public class TemplateOrderController {
     @GetMapping("/get-template-devide-items")
     @Operation(summary = "获得工单关联设备中的项目列表")
     @PreAuthorize("@ss.hasPermission('maintenance:template-order:query')")
-    public CommonResult<List<TemplateOrderDeitemsDO>> getDevideItems(@Valid Integer id) {
-        List<TemplateOrderDeitemsDO> templateItemsDOList = templateOrderDeviceService.getDevideItems(id);
+    public CommonResult<List<TemplateOrderDeitemsDO>> getDeviceItems(@Valid Long id) {
+        List<TemplateOrderDeitemsDO> templateItemsDOList = templateOrderDeviceService.getDeviceItems(id);
         return success(templateItemsDOList);
     }
 }

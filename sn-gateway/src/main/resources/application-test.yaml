@@ -2,7 +2,7 @@
 spring:
   cloud:
     nacos:
-      server-addr: 192.168.1.211:8848 # Nacos 服务器地址
+      server-addr: 192.168.1.216:8848 # Nacos 服务器地址
       username: # Nacos 账号
       password: # Nacos 密码
       discovery: # 【配置中心】配置项
@@ -13,3 +13,6 @@ spring:
       config: # 【注册中心】配置项
         namespace: kxc-test # 命名空间。这里使用 dev 开发环境
         group: DEFAULT_GROUP # 使用的 Nacos 配置分组，默认为 DEFAULT_GROUP
+    # IP 匹配规则，支持正则
+    inetutils:
+      preferred-networks: 192.168

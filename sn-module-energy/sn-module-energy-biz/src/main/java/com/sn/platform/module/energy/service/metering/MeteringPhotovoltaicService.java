@@ -27,7 +27,7 @@ public interface MeteringPhotovoltaicService {
     * @return {@link List< MeteringOverviewYearRespVO>}
     * @author ZHH
     */
-    List<ElectricMeterDocument> meteringOverviewByType(List<ProductSimpleInfoDTO> productList, LocalDateTime beginThisMonth, LocalDateTime endThisMonth);
+    List<ElectricMeterDocument> meteringOverviewByType(List<ProductSimpleInfoDTO> productList, LocalDateTime beginThisMonth, LocalDateTime endThisMonth, String deviceId);
 
 
     /**

@@ -64,6 +64,7 @@ import com.sn.platform.module.energy.enums.metering.EnergyTypeEnum;
 import com.sn.platform.module.energy.service.carbondataconfiguration.CarbonDataConfigurationService;
 import com.sn.platform.module.energy.service.locationdevicerelation.LocationDeviceRelationService;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.elasticsearch.action.search.SearchResponse;
@@ -72,7 +73,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;
@@ -149,7 +150,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
     }
 
     @Override
-    public List<ElectricMeterDocument> meteringOverviewByType(List<ProductSimpleInfoDTO> productList, LocalDateTime beginThisMonth, LocalDateTime endThisMonth) {
+    public List<ElectricMeterDocument> meteringOverviewByType(List<ProductSimpleInfoDTO> productList, LocalDateTime beginThisMonth, LocalDateTime endThisMonth, String deviceId) {
         // 查询
         //水、电、各类气汇总
         List<ElectricMeterDocument> typeElectData = new ArrayList<>();
@@ -171,6 +172,9 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                     String begin = beginThisMonth.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
                     String end = endThisMonth.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
                     wrapper.between(ElectricMeterDocument::getCollectionTime, begin, end);
+                }
+                if (deviceId != null) {
+                    wrapper.eq(ElectricMeterDocument::getDeviceId, deviceId);
                 }
                 wrapper.orderByDesc(ElectricMeterDocument::getTimestamp);
                 List<ElectricMeterDocument> electricMeterDocuments = electricMeterMapper.selectList(wrapper);
@@ -287,20 +291,20 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
         allProductList = allProductListByCode.getCheckedData();
         DateTime begin = DateUtil.beginOfDay(new Date());
         DateTime end = DateUtil.endOfDay(new Date());
-        List<ElectricMeterDocument> todayList = meteringOverviewByType(allProductList , begin.toLocalDateTime(), end.toLocalDateTime());
+        List<ElectricMeterDocument> todayList = meteringOverviewByType(allProductList , begin.toLocalDateTime(), end.toLocalDateTime(), null);
         BigDecimal today = todayList.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
         //本月
         begin = DateUtil.beginOfMonth(new Date());
         end = DateUtil.endOfMonth(new Date());
-        List<ElectricMeterDocument> thisMonthList = meteringOverviewByType( allProductList, begin.toLocalDateTime(), end.toLocalDateTime());
+        List<ElectricMeterDocument> thisMonthList = meteringOverviewByType( allProductList, begin.toLocalDateTime(), end.toLocalDateTime(), null);
         BigDecimal thisMonth = thisMonthList.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
         //本年
         begin = DateUtil.beginOfYear(new Date());
         end = DateUtil.endOfYear(new Date());
-        List<ElectricMeterDocument> thisYearList = meteringOverviewByType(allProductList, begin.toLocalDateTime(), end.toLocalDateTime());
+        List<ElectricMeterDocument> thisYearList = meteringOverviewByType(allProductList, begin.toLocalDateTime(), end.toLocalDateTime(), null);
         BigDecimal thisYear = thisYearList.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
         //累计
-        List<ElectricMeterDocument> totalList = meteringOverviewByType(allProductList, null, null);
+        List<ElectricMeterDocument> totalList = meteringOverviewByType(allProductList, null, null, null);
         BigDecimal total = totalList.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal price = obtainPriceFee();
         result.setToday(today);
@@ -373,7 +377,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 BigDecimal electTotal = BigDecimal.ZERO;
                 for (String ty : type) {
                     //汇总光伏板用电量与发电量
-                    List<ElectricMeterDocument> elect = meteringOverviewByType(productMap.get(ty), startParse, endParse);
+                    List<ElectricMeterDocument> elect = meteringOverviewByType(productMap.get(ty), startParse, endParse, null);
                     electTotal = elect.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
                     total.add(electTotal);
                 }
@@ -434,7 +438,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 LocalDateTime endParse = LocalDateTime.parse(end, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
                 for (String ty : type) {
                     //汇总光伏板用电量与发电量
-                    List<ElectricMeterDocument> elect = meteringOverviewByType(productMap.get(ty), startParse, endParse);
+                    List<ElectricMeterDocument> elect = meteringOverviewByType(productMap.get(ty), startParse, endParse, null);
                     BigDecimal electTotal = elect.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
                     //逆变器功率
                     List<PropertyDocument> powerList = meteringUseSaleOverviewValueByType(null, allProductList, startParse, endParse, ELECT);
@@ -495,7 +499,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 for (String ty : type) {
                     //总发电
                     //汇总光伏板用电量与发电量
-                    List<ElectricMeterDocument> elect = meteringOverviewByType(productMap.get(ty), startParse, endParse);
+                    List<ElectricMeterDocument> elect = meteringOverviewByType(productMap.get(ty), startParse, endParse, null);
                     BigDecimal electTotal = elect.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
                     timePrice = elect.size()>0?elect.get(0).getUnitPrice():BigDecimal.ZERO;
 
@@ -562,7 +566,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                     tyConfig = first.get();
                 }
             }
-            List<ElectricMeterDocument> thisYearElectricMeterDocuments = meteringOverviewByType(productMap.get(ty), firstDayOfYear, lastDayOfYear);
+            List<ElectricMeterDocument> thisYearElectricMeterDocuments = meteringOverviewByType(productMap.get(ty), firstDayOfYear, lastDayOfYear, null);
             BigDecimal reduce = thisYearElectricMeterDocuments.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
             carbonOut = carbonOut.add(reduce.multiply(new BigDecimal(tyConfig.getCarbonDioxide())));
             carbonReOut = carbonReOut.add(reduce.multiply(new BigDecimal(tyConfig.getCarbonCoefficient())));
@@ -744,7 +748,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
             MeteringEquipmentMonitoringRespVO te = new MeteringEquipmentMonitoringRespVO();
             BeanUtil.copyProperties(device, te);
             //逆变器发电量
-            List<ElectricMeterDocument> electList = meteringOverviewByType(productList, null, null);
+            List<ElectricMeterDocument> electList = meteringOverviewByType(productList, null, null, String.valueOf(te.getId()));
             BigDecimal total = electList.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
             te.setTotal(total);
             te.setTotalIncome(price.multiply(total));
@@ -824,7 +828,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
         LocalDateTime begin = LocalDateTime.now().minus(30, ChronoUnit.YEARS);
         LocalDateTime end = LocalDateTime.now();
         //累计
-        List<ElectricMeterDocument> totalList = meteringOverviewByType(allProductList, begin, end);
+        List<ElectricMeterDocument> totalList = meteringOverviewByType(allProductList, begin, end, null);
         total = totalList.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
         //累计等效发电时长
         List<DeviceRespDTO> deviceList = byDeviceCode.getCheckedData();
@@ -934,7 +938,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 List<PropertyDocument> saleElect = meteringUseSaleOverviewByType(false, dateType.getValue(), null,allProductList, startParse, endParse, RAP);
                 for (String ty : type) {
                     //汇总光伏板用电量与发电量
-                    List<ElectricMeterDocument> elect = meteringOverviewByType(productMap.get(ty), startParse, endParse);
+                    List<ElectricMeterDocument> elect = meteringOverviewByType(productMap.get(ty), startParse, endParse, null);
                     BigDecimal electTotal = elect.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
                     timePrice = elect.size()>0?elect.get(0).getUnitPrice():BigDecimal.ZERO;
                     BigDecimal saleElectTotal = saleElect.stream().map(a->new BigDecimal(a.getValue())).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -1059,7 +1063,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 BigDecimal power = powerList.stream().map(a -> new BigDecimal(a.getValue())).reduce(BigDecimal.ZERO, BigDecimal::add);
                 powerBenefit.setAveragePower(power);
                 //逆变器发电量
-                List<ElectricMeterDocument> electList = meteringOverviewByType(productList, startParse, endParse);
+                List<ElectricMeterDocument> electList = meteringOverviewByType(productList, startParse, endParse, deviceId);
                 BigDecimal total = electList.stream().map(ElectricMeterDocument::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
                 powerBenefit.setPowerGeneration(total);
                 powerBenefit.setDeviceName(device.getDeviceName());
@@ -1893,7 +1897,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
 
     @Override
     public EnergyExpendAnalyzeVO countExpendEfficiency() {
-        EnergyExpendAnalyzeVO vo = EnergyExpendAnalyzeVO.of();
+        EnergyExpendAnalyzeVO vo = new EnergyExpendAnalyzeVO();
         // 本年
         DateTime startTime = DateUtil.beginOfYear(new Date());
         DateTime endTime = DateUtil.endOfYear(new Date());
@@ -1908,25 +1912,26 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 .eq(DeviceLevelDO::getParentId, 0L)
                 .eq(DeviceLevelDO::getType, EnergyDeviceTypeEnum.ELECTRICITY.getValue()));
 
-        if(deviceList != null && deviceList.size() > 0){
-            List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
-                    .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
+        List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
+                .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
 
-            Set<String> indexNames = esUtils.indexNames(productList.stream()
-                    .map(dto -> String.valueOf(dto.getId()))
-                    .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
-            // 如果没有索引则全部赋0
-            if(null != indexNames && indexNames.size() > 0){
-                SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
-                        .indexName(indexNames.toArray(new String[0]))
-                        .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
-                                .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
-                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime.toLocalDateTime()),
-                                LocalDateTimeUtils.getTimestamp(endTime))
-                        .sum(ElectricMeterDocument::getValue));
-                vo.setActualEnergy(BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue()));
-            }
+        Set<String> indexNames = esUtils.indexNames(productList.stream()
+                .map(dto -> String.valueOf(dto.getId()))
+                .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
+        // 如果没有索引则全部赋0
+        if(null != indexNames && indexNames.size() > 0){
+            SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
+                    .indexName(indexNames.toArray(new String[0]))
+                    .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
+                            .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
+                    .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime.toLocalDateTime()),
+                            LocalDateTimeUtils.getTimestamp(endTime))
+                    .sum(ElectricMeterDocument::getValue));
+            vo.setActualEnergy(BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue()));
+        }else {
+            vo.setActualEnergy(BigDecimal.ZERO);
         }
+
         vo.setEconomizeEnergy(vo.getActualEnergy().compareTo(BigDecimal.ZERO) <= 0 ? BigDecimal.ZERO
                 : vo.getActualEnergy().divide(vo.getProjectEnergy(), 2, RoundingMode.HALF_UP));
         return vo;

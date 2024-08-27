@@ -114,12 +114,12 @@ public class TemplateOrderDeviceServiceImpl implements TemplateOrderDeviceServic
     public List<TemplateOrderDeviceDO> getTemplateOrderDeviceList(TemplateOrderDeviceExportReqVO exportReqVO) {
         return templateOrderDeviceMapper.selectList(exportReqVO);
     }
-
+    
     @Override
-    public List<TemplateOrderDeitemsDO> getDevideItems(Integer id) {
-        LambdaQueryWrapper<TemplateOrderDeitemsDO> lqw= Wrappers.lambdaQuery();
-        lqw.eq(true,TemplateOrderDeitemsDO::getDeviceInfId,id);
-        lqw.eq(true,TemplateOrderDeitemsDO::getItemsType,3);
+    public List<TemplateOrderDeitemsDO> getDeviceItems(Long id) {
+        LambdaQueryWrapper<TemplateOrderDeitemsDO> lqw = Wrappers.<TemplateOrderDeitemsDO>lambdaQuery()
+                .eq(TemplateOrderDeitemsDO::getDeviceInfId, id)
+                .eq(TemplateOrderDeitemsDO::getItemsType, 3);
         return templateOrderDeitemsMapper.selectList(lqw);
     }
 

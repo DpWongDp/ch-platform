@@ -2,6 +2,8 @@ package com.sn.platform.framework.mybatis.core.handler;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.sn.platform.framework.mybatis.core.dataobject.BaseNotDeletedDO;
+import com.sn.platform.framework.mybatis.core.dataobject.BaseWithoutLogicDelDO;
 import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
 import org.apache.ibatis.reflection.MetaObject;
 
@@ -20,27 +22,14 @@ public class DefaultDBFieldHandler implements MetaObjectHandler {
     @Override
     public void insertFill(MetaObject metaObject) {
         if (Objects.nonNull(metaObject) && metaObject.getOriginalObject() instanceof BaseDO) {
-            BaseDO baseDO = (BaseDO) metaObject.getOriginalObject();
-
-            LocalDateTime current = LocalDateTime.now();
-            // 创建时间为空，则以当前时间为插入时间
-            if (Objects.isNull(baseDO.getCreateTime())) {
-                baseDO.setCreateTime(current);
-            }
-            // 更新时间为空，则以当前时间为更新时间
-            if (Objects.isNull(baseDO.getUpdateTime())) {
-                baseDO.setUpdateTime(current);
-            }
-
-            Long userId = WebFrameworkUtils.getLoginUserId();
-            // 当前登录用户不为空，创建人为空，则当前登录用户为创建人
-            if (Objects.nonNull(userId) && Objects.isNull(baseDO.getCreator())) {
-                baseDO.setCreator(userId.toString());
-            }
-            // 当前登录用户不为空，更新人为空，则当前登录用户为更新人
-            if (Objects.nonNull(userId) && Objects.isNull(baseDO.getUpdater())) {
-                baseDO.setUpdater(userId.toString());
-            }
+            this.fillInBaseDO(metaObject);
+        }
+        if(Objects.nonNull(metaObject) && metaObject.getOriginalObject() instanceof BaseNotDeletedDO){
+            this.fillInBaseNotDeletedDO(metaObject);
+        }
+        // 没有逻辑删除的 BaseDO
+        if(Objects.nonNull(metaObject) && metaObject.getOriginalObject() instanceof BaseWithoutLogicDelDO){
+            this.fillInBaseWithoutLogicDelDOdDO(metaObject);
         }
     }
 
@@ -57,6 +46,86 @@ public class DefaultDBFieldHandler implements MetaObjectHandler {
         Long userId = WebFrameworkUtils.getLoginUserId();
         if (Objects.nonNull(userId) && Objects.isNull(modifier)) {
             setFieldValByName("updater", userId.toString(), metaObject);
+        }
+    }
+
+    private void fillInBaseDO(MetaObject metaObject){
+        BaseDO baseDO = (BaseDO) metaObject.getOriginalObject();
+
+        LocalDateTime current = LocalDateTime.now();
+        // 创建时间为空，则以当前时间为插入时间
+        if (Objects.isNull(baseDO.getCreateTime())) {
+            baseDO.setCreateTime(current);
+        }
+        // 更新时间为空，则以当前时间为更新时间
+        if (Objects.isNull(baseDO.getUpdateTime())) {
+            baseDO.setUpdateTime(current);
+        }
+
+        Long userId = WebFrameworkUtils.getLoginUserId();
+        // 当前登录用户不为空，创建人为空，则当前登录用户为创建人
+        if (Objects.nonNull(userId) && Objects.isNull(baseDO.getCreator())) {
+            baseDO.setCreator(userId.toString());
+        }
+        // 当前登录用户不为空，更新人为空，则当前登录用户为更新人
+        if (Objects.nonNull(userId) && Objects.isNull(baseDO.getUpdater())) {
+            baseDO.setUpdater(userId.toString());
+        }
+    }
+
+    /**
+     * 基础信息填充(当前 BaseDO 没有 @LogicDelete)
+     */
+    private void fillInBaseWithoutLogicDelDOdDO(MetaObject metaObject){
+        BaseWithoutLogicDelDO baseDO = (BaseWithoutLogicDelDO) metaObject.getOriginalObject();
+
+        LocalDateTime current = LocalDateTime.now();
+        // 创建时间为空，则以当前时间为插入时间
+        if (Objects.isNull(baseDO.getCreateTime())) {
+            baseDO.setCreateTime(current);
+        }
+        // 更新时间为空，则以当前时间为更新时间
+        if (Objects.isNull(baseDO.getUpdateTime())) {
+            baseDO.setUpdateTime(current);
+        }
+
+        Long userId = WebFrameworkUtils.getLoginUserId();
+        // 当前登录用户不为空，创建人为空，则当前登录用户为创建人
+        if (Objects.nonNull(userId) && Objects.isNull(baseDO.getCreator())) {
+            baseDO.setCreator(userId.toString());
+        }
+        // 当前登录用户不为空，更新人为空，则当前登录用户为更新人
+        if (Objects.nonNull(userId) && Objects.isNull(baseDO.getUpdater())) {
+            baseDO.setUpdater(userId.toString());
+        }
+
+        // 当前登录用户不为空，更新人为空，则当前登录用户为更新人
+        if (Objects.isNull(baseDO.getDeleted())) {
+            baseDO.setDeleted(Boolean.FALSE);
+        }
+    }
+
+    private void fillInBaseNotDeletedDO(MetaObject metaObject){
+        BaseNotDeletedDO baseDO = (BaseNotDeletedDO) metaObject.getOriginalObject();
+
+        LocalDateTime current = LocalDateTime.now();
+        // 创建时间为空，则以当前时间为插入时间
+        if (Objects.isNull(baseDO.getCreateTime())) {
+            baseDO.setCreateTime(current);
+        }
+        // 更新时间为空，则以当前时间为更新时间
+        if (Objects.isNull(baseDO.getUpdateTime())) {
+            baseDO.setUpdateTime(current);
+        }
+
+        Long userId = WebFrameworkUtils.getLoginUserId();
+        // 当前登录用户不为空，创建人为空，则当前登录用户为创建人
+        if (Objects.nonNull(userId) && Objects.isNull(baseDO.getCreator())) {
+            baseDO.setCreator(userId.toString());
+        }
+        // 当前登录用户不为空，更新人为空，则当前登录用户为更新人
+        if (Objects.nonNull(userId) && Objects.isNull(baseDO.getUpdater())) {
+            baseDO.setUpdater(userId.toString());
         }
     }
 }

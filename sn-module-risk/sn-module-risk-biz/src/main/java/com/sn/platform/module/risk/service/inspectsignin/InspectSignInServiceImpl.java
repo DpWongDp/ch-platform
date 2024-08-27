@@ -15,13 +15,12 @@ import com.sn.platform.module.risk.dal.mysql.inspectsignin.InspectSignInMapper;
 import com.sn.platform.module.risk.enums.inspectrecord.RecordInspectState;
 import com.sn.platform.module.risk.enums.inspectsignin.InspectSignInTypeEnum;
 import com.sn.platform.module.risk.service.inspectrecord.InspectRecordService;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -45,8 +44,7 @@ public class InspectSignInServiceImpl implements InspectSignInService {
     @Resource
     private InspectSignInMapper inspectSignInMapper;
     @Resource
-    @Lazy
-    private InspectRecordService recordService;
+    private InspectRecordService inspectRecordService;
 
     @Override
     public Long createInspectSignIn(InspectSignInCreateReqVO createReqVO) {
@@ -75,7 +73,7 @@ public class InspectSignInServiceImpl implements InspectSignInService {
         InspectSignInDO updateObj = InspectSignInConvert.INSTANCE.convert(updateReqVO);
         
         // 判断归属于的安全检查记录，是否允许对当前签到记录进行操作
-        InspectRecordDO inspectRecordDO = recordService.getInspectRecord(updateObj.getRecordId());
+        InspectRecordDO inspectRecordDO = inspectRecordService.getInspectRecord(updateObj.getRecordId());
         if (inspectRecordDO.getInspectState() == RecordInspectState.CHECKED.byteValue()) {
             log.error("当前数据不能操作 {}: [{}]", INSPECT_SIGN_IN_CANNOT_MODIFY_EXISTS.getMsg(), updateReqVO.getId());
             throw exception(INSPECT_SIGN_IN_CANNOT_MODIFY_EXISTS);
