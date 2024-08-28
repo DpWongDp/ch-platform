@@ -15,10 +15,12 @@ import static com.sn.platform.framework.common.exception.enums.GlobalErrorCodeCo
 @Getter
 @AllArgsConstructor
 public enum InspectPlanPeriodEnum {
+    //2024.08.28修改：按字典进行修改
+
     /**
      * 按照循环
      */
-    WEEK(1, "按周循环"),
+    WEEK(3, "按周循环"),
     /**
      * 按月循环
      */
@@ -26,7 +28,7 @@ public enum InspectPlanPeriodEnum {
     /**
      * 立即执行
      */
-    RIGHT_NOW(3, "立即执行"),
+    RIGHT_NOW(1, "立即执行"),
     ;
 
     private final Integer code;
