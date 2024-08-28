@@ -5,7 +5,7 @@ spring:
     nacos:
       discovery:
         server-addr: 192.168.1.216:8848
-        namespace: sci-WYS # 命名空间。这里使用 dev 开发环境
+        namespace: kxc-test # 命名空间。这里使用 dev 开发环境
         metadata:
           version: 1.0.0 # 服务实例的版本号，可用于灰度发布
     # IP 匹配规则，支持正则
