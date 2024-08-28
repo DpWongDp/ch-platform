@@ -18,17 +18,17 @@ public enum InspectPlanPeriodEnum {
     //2024.08.28修改：按字典进行修改
 
     /**
-     * 按照循环
-     */
-    WEEK(3, "按周循环"),
-    /**
-     * 按月循环
-     */
-    MONTH(2, "按月循环"),
-    /**
      * 立即执行
      */
     RIGHT_NOW(1, "立即执行"),
+    /**
+     * 按照循环
+     */
+    WEEK(2, "按周循环"),
+    /**
+     * 按月循环
+     */
+    MONTH(3, "按月循环"),
     ;
 
     private final Integer code;
