@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -53,12 +54,13 @@ public class LocationDeviceReportController {
     public void exportDeviceModelHisExcel(@Valid LocationDeviceReportReqVO reportReqVO,
                                           HttpServletResponse response) throws IOException {
         LocationDeviceReportRespVO datas = reportService.getDataList(reportReqVO);
-        if (ObjectUtil.isNull(datas) || CollectionUtil.isEmpty(datas.getList())) {
-            return;
+        List<LocationDeviceReportDataExcelVO> exportDataList = new ArrayList<>();
+        if (ObjectUtil.isNotEmpty(datas) && CollectionUtil.isNotEmpty(datas.getList())){
+            //若没有数据，则导出只有表头的excel
+            exportDataList = datas.getList().stream()
+                    .map(d -> BeanUtil.copyProperties(d, LocationDeviceReportDataExcelVO.class))
+                    .collect(Collectors.toList());
         }
-        List<LocationDeviceReportDataExcelVO> exportDataList = datas.getList().stream()
-                .map(d -> BeanUtil.copyProperties(d, LocationDeviceReportDataExcelVO.class))
-                .collect(Collectors.toList());
         // 导出 Excel
         ExcelUtils.write(response, "区域用能数据.xls", "数据", LocationDeviceReportDataExcelVO.class, exportDataList);
     }
