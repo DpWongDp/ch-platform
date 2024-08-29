@@ -114,7 +114,7 @@ public interface PatrolOrderService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    void createMaintenance(PatrolOrderCreateReqVO createReqVO);
+    void createMaintenance(PatrolOrderCreateReqVO createReqVO,String userId);
     /**
      * 转派工单管理
      *
@@ -154,7 +154,7 @@ public interface PatrolOrderService {
     /**
      * 定时任务
      * */
-    public void createPatrolOrderByJob();
+    public void createPatrolOrderByJob(String userId);
 
     /**
      * 通过设备id获取工单

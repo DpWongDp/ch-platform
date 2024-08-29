@@ -498,11 +498,10 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     }
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void createMaintenance(TemplateOrderCreateReqVO createReqVO) {
+    public void createMaintenance(TemplateOrderCreateReqVO createReqVO,String userId) {
         LoginUser loginUser = new LoginUser();
-        loginUser.setId(235L);
+        loginUser.setId(Long.valueOf(userId));
         loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
-        loginUser.setTenantId(1L);
         SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
         //查找一条维保计划
         TemplatePlanDO templatePlanDO = templatePlanMapper.selectById(createReqVO.getPlanId());
@@ -566,8 +565,12 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
             processInstanceCreateReqDTO.setBusinessKey(String.valueOf(id));
             processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
-            Long userId = WebFrameworkUtils.getLoginUserId();
-            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(235L, processInstanceCreateReqDTO);
+            List<Long> list=new ArrayList<>();
+            list.add(1825725787995918337L);
+            Map<String,List<Long>> listMap=new HashMap<>();
+            listMap.put("key1",list);
+            processInstanceCreateReqDTO.setStartUserSelectAssignees(listMap);
+            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(), processInstanceCreateReqDTO);
             if (rpcResult.isError()) {
                 log.error("创建工作流失败: [{}]", rpcResult.getMsg());
                 throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);
@@ -646,7 +649,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     }
 
     @Override
-    public Boolean createTemplateOrderByJob() {
+    public Boolean createTemplateOrderByJob(String userId) {
         LambdaQueryWrapper<TemplatePlanDO> lqw=Wrappers.lambdaQuery();
         lqw.eq(true,TemplatePlanDO::getStatus,1);
         //排除在有限时期的计划
@@ -685,7 +688,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
                     createReqVO.setPlanId(e.getId());
                     m.setHours(m.getHours()+e.getRemindTime());
                     createReqVO.setCompleteStartTime(m);
-                    this.createMaintenance(createReqVO);
+                    this.createMaintenance(createReqVO,userId);
 
                 });
 
