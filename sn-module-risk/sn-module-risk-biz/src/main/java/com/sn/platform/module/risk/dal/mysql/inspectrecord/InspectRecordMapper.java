@@ -64,6 +64,7 @@ public interface InspectRecordMapper extends BaseMapperX<InspectRecordDO> {
                     .eqIfPresent(InspectRecordDO::getLeaderId,reqVO.getLeaderId())
                     .eqIfPresent(InspectRecordDO::getInspectorId,reqVO.getInspectorId());
         }
+        queryWrapper.orderByDesc(InspectRecordDO::getId);
         return selectPage(reqVO,queryWrapper);
     }
 
