@@ -565,11 +565,6 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
             processInstanceCreateReqDTO.setBusinessKey(String.valueOf(id));
             processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
-            List<Long> list=new ArrayList<>();
-            list.add(1825725787995918337L);
-            Map<String,List<Long>> listMap=new HashMap<>();
-            listMap.put("key1",list);
-            processInstanceCreateReqDTO.setStartUserSelectAssignees(listMap);
             CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(), processInstanceCreateReqDTO);
             if (rpcResult.isError()) {
                 log.error("创建工作流失败: [{}]", rpcResult.getMsg());

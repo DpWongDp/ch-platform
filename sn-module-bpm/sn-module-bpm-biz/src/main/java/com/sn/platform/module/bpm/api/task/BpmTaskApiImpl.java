@@ -18,6 +18,7 @@ import com.sn.platform.module.bpm.service.task.BpmTaskService;
 import jakarta.annotation.Resource;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
+import org.springframework.beans.BeanUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -86,9 +87,9 @@ public class BpmTaskApiImpl implements BpmTaskApi{
         if (taskApi.getList().size() > 0){
             Task task = taskApi.getList().get(0);
             ProcessInstance processInstance = processInstanceService.getProcessInstance(task.getProcessInstanceId());
-            return CommonResult.success(new BpmTaskTodoPageItemRespDTO()
-                    .setProcessInstance((BpmTaskTodoPageItemRespDTO.ProcessInstance) processInstance)
-            );
+            BpmTaskTodoPageItemRespDTO bpmTaskTodoPageItemRespDTO=new BpmTaskTodoPageItemRespDTO();
+            BeanUtils.copyProperties(processInstance, bpmTaskTodoPageItemRespDTO);
+            return CommonResult.success(bpmTaskTodoPageItemRespDTO);
         }else{
             return CommonResult.error(TASK__NOT_NULL);
         }

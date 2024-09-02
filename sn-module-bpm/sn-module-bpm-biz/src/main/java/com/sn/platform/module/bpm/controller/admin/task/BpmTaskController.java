@@ -86,7 +86,7 @@ public class BpmTaskController {
                                                                                    String instanceId){
         PageResult<Task> pageResult = taskService.getTaskApi(instanceId);
         if (CollUtil.isEmpty(pageResult.getList())) {
-            return success(new BpmTaskRespVO());
+            return error(TASK__NOT_NULL);
         }
 
         // 拼接数据

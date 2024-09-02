@@ -149,7 +149,7 @@ public interface PatrolOrderService {
      * @param
      * @return 设备关联的题目列表
      */
-    List<PatrolOrderDeitemsDO> getDevideItems(Integer id);
+    List<PatrolOrderDeitemsDO> getDevideItems(Long id);
 
     /**
      * 定时任务
