@@ -47,4 +47,11 @@ public interface RedisKeyConstants {
      */
     String RUN_LOGS_DEVICE_ONLINE_TIME = "run_logs_device:online";
 
+    /**
+     * 缓存设备在线情况
+     * KEY 格式：device_status:device_id:{deviceId} VALUE 设备状态 TIME 过期时间：10min
+     */
+    String DEVICE_STATUS = "device_status:device_id";
+
+
 }
