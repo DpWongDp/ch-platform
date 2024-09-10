@@ -174,10 +174,41 @@
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-mqtt</artifactId>
         </dependency>
+
+        <!-- 消息队列相关 -->
         <dependency>
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-mq</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.rocketmq</groupId>
+                    <artifactId>rocketmq-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.rocketmq</groupId>
+                    <artifactId>rocketmq-acl</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
+
+        <dependency>
+            <groupId>org.apache.rocketmq</groupId>
+            <artifactId>rocketmq-spring-boot-starter</artifactId>
+            <version>2.3.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.rocketmq</groupId>
+            <artifactId>rocketmq-client</artifactId>
+            <version>5.1.4</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.rocketmq</groupId>
+            <artifactId>rocketmq-acl</artifactId>
+            <version>5.1.4</version>
+        </dependency>
+
         <!-- 监控相关 -->
         <dependency>
             <groupId>com.sn.platform</groupId>

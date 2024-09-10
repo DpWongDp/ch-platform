@@ -75,9 +75,6 @@ spring:
         # 子系统实时物模型上报消息生产者(目前供规则模块需要处理)
         rulesEngineProducer-out-0:
           destination: ${defaultPrefix}tp_assets_realtime_report
-        # 水电表 ES 入库消费者
-        energyMessageProducer-out-0:
-          destination: ${defaultPrefix}tp_energy_realtime_report
         # 安全模块业务数据
         eventRegisterEventProducer-out-0:
           destination: ${defaultPrefix}tp_security_biz_data
@@ -104,6 +101,12 @@ spring:
       id: ${spring.application.name}:${server.port} # 编号，Spring Cloud Alibaba 建议使用“应用:端口”的格式
       destination: ${defaultPrefix}springCloudBus # 目标消息队列，默认为 springCloudBus
 
+rocketmq:
+  name-server: ${spring.cloud.stream.rocketmq.binder.name-server} # RocketMQ Namesrv 地址
+  producer:
+    group: ${defaultProducerGroup}
+  consumer:
+    enable-msg-trace: true
 --- #################### 定时任务相关配置 ####################
 
 xxl:

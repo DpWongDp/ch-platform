@@ -53,5 +53,10 @@ public interface RedisKeyConstants {
      */
     String DEVICE_STATUS = "device_status:device_id";
 
+    /**
+     * 用于缓存能源设备上报数据KEY
+     * 只做记录
+     */
+    String ENERGY_DEVICE_TIMED = "energy_device_timed:device_id";
 
 }

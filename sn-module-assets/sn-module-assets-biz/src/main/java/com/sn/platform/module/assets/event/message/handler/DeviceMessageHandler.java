@@ -17,12 +17,15 @@ import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.mq.rocketmq.message.DeviceMessage;
 import com.sn.platform.framework.mq.rocketmq.message.PropertyMessage;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.module.assets.api.device.dto.EnergyTimedMessageVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.PropertyTemplateParamVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.TemplateParamVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
+import com.sn.platform.module.assets.enums.AssetsTopicConstants;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
 import com.sn.platform.module.assets.mq.producer.DeviceMessageProducer;
-import com.sn.platform.module.assets.mq.producer.EnergyMessageProducer;
+import com.sn.platform.module.assets.mq.producer.EnergyTimedMessageProducer;
 import com.sn.platform.module.assets.mq.producer.RulesEngineProducer;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import com.sn.platform.module.assets.service.device.DeviceService;
@@ -68,27 +71,29 @@ public class DeviceMessageHandler {
      */
     @Value("${alarm.isDiTanPlatform:true}")
     private Boolean isDiTanPlatform;
+    @Value("${defaultPrefix}")
+    private String defaultPrefix;
     private final DeviceService deviceService;
     private final RulesEngineProducer engineEventProducer;
-    private final EnergyMessageProducer energyMessageProducer;
     private final DeviceDocumentMapper deviceDocumentMapper;
     private final PropertyDocumentMapper propertyDocumentMapper;
     private final RedisUtil redisUtil;
     private final DeviceMessageProducer deviceMessageProducer;
+    private final EnergyTimedMessageProducer energyTimedMessageProducer;
 
     @SuppressWarnings("ALL")
     public DeviceMessageHandler(DeviceService deviceService, RulesEngineProducer engineEventProducer,
-                                EnergyMessageProducer energyMessageProducer, RedisUtil redisUtil,
+                                RedisUtil redisUtil,
                                 DeviceDocumentMapper deviceDocumentMapper, PropertyDocumentMapper propertyDocumentMapper,
-                                DeviceMessageProducer deviceMessageProducer){
+                                DeviceMessageProducer deviceMessageProducer, EnergyTimedMessageProducer energyTimedMessageProducer){
 
         this.deviceService = deviceService;
         this.engineEventProducer = engineEventProducer;
-        this.energyMessageProducer = energyMessageProducer;
         this.deviceDocumentMapper = deviceDocumentMapper;
         this.propertyDocumentMapper = propertyDocumentMapper;
         this.redisUtil = redisUtil;
         this.deviceMessageProducer = deviceMessageProducer;
+        this.energyTimedMessageProducer = energyTimedMessageProducer;
     }
 
     /**
@@ -208,6 +213,13 @@ public class DeviceMessageHandler {
         List<Map<String, Object>> energyList = event.getPayload().getProperties().stream()
                 .filter(p -> ELECTRICITY_VALUE_MODEL_CODE.equals(p.get(ATTR))).collect(Collectors.toList());
         energyList.forEach(item -> {
+            String redisKey = RedisKeyConstants.ENERGY_DEVICE_TIMED + ":" + device.getId();
+            // 校验Redis数据是否存在，不存在则推送MQ延时队列（暂定1小时）
+            if(!redisUtil.hasKey(redisKey)){
+                energyTimedMessageProducer.sendDelayMessage(defaultPrefix + AssetsTopicConstants.ENERGY_TIMED_MESSAGE_PRODUCER,
+                        JSONUtil.toJsonStr(new EnergyTimedMessageVO(redisKey)), 60 * 60 * 1000L);
+            }
+
             Map<String, Object> energyType = new HashMap<>();
             energyType.put("energyType", energy.getKey());
 
@@ -221,8 +233,8 @@ public class DeviceMessageHandler {
                     // 记录能源类型，用于区分水电表
                     .extendField(energyType)
                     .build();
-            // 推送到 ES 水电气入库逻辑
-            energyMessageProducer.send(propertyMessage);
+            // 有则进行设置
+            redisUtil.set(redisKey, JSONUtil.toJsonStr(propertyMessage));
         });
     }
 
