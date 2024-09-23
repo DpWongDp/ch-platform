@@ -131,7 +131,7 @@ public interface TemplateOrderService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    void createMaintenance(TemplateOrderCreateReqVO createReqVO);
+    void createMaintenance(TemplateOrderCreateReqVO createReqVO,String userId);
     /**
      * 转派工单管理
      *
@@ -140,7 +140,7 @@ public interface TemplateOrderService {
      */
     void distributionMaintenance(Long id,Long userId,String procTaskId);
 
-    Boolean createTemplateOrderByJob();
+    Boolean createTemplateOrderByJob(String userId);
     /**
      *根据设备id获取到工单
      *

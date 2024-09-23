@@ -17,6 +17,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.enums.UserTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
+import com.sn.platform.framework.common.exception.ServiceException;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
@@ -384,13 +385,12 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         }
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(rollbackFor = ServiceException.class)
     @Override
-    public void createMaintenance(PatrolOrderCreateReqVO createReqVO) {
+    public void createMaintenance(PatrolOrderCreateReqVO createReqVO,String userId) {
         LoginUser loginUser = new LoginUser();
-        loginUser.setId(235L);
+        loginUser.setId(Long.valueOf(userId));
         loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
-        loginUser.setTenantId(1L);
         SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
         //查找一条维保计划
         PatrolPlanDO patrolPlanDO = patrolPlanMapper.selectById(createReqVO.getPlanId());
@@ -459,7 +459,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
             processInstanceCreateReqDTO.setBusinessKey(id.toString());
             processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
-            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(235L, processInstanceCreateReqDTO);
+            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(), processInstanceCreateReqDTO);
             if (rpcResult.isError()) {
                 log.error("创建工作流失败: [{}]", rpcResult.getMsg());
                 throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);
@@ -665,13 +665,13 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         }
     }
     @Override
-    public List<PatrolOrderDeitemsDO> getDevideItems(Integer id) {
+    public List<PatrolOrderDeitemsDO> getDevideItems(Long id) {
         LambdaQueryWrapper<PatrolOrderDeitemsDO> lqw= Wrappers.lambdaQuery();
         lqw.eq(true,PatrolOrderDeitemsDO::getDeviceInfId,id);
         return patrolOrderDeitemsMapper.selectList(lqw);
     }
     //定时任务
-    public void createPatrolOrderByJob(){
+    public void createPatrolOrderByJob(String userId){
         LambdaQueryWrapper<PatrolPlanDO> lqw=Wrappers.lambdaQuery();
         lqw.eq(true,PatrolPlanDO::getStatus,1);
         //排除不在有限时期的计划
@@ -712,7 +712,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
                     patrolOrderCreateReqVO.setPlanId(e.getId());
                     m.setHours(m.getHours()+e.getRemindTime());
                     patrolOrderCreateReqVO.setCompleteStartTime(m);
-                    this.createMaintenance(patrolOrderCreateReqVO);
+                    this.createMaintenance(patrolOrderCreateReqVO, userId);
 
                 });
             }

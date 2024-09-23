@@ -32,6 +32,7 @@ public interface InspectPlanMapper extends BaseMapperX<InspectPlanDO> {
                 .likeIfPresent(InspectPlanDO::getLeaderName, reqVO.getLeaderName())
                 .eqIfPresent(InspectPlanDO::getInspectorId, reqVO.getInspectorId())
                 .likeIfPresent(InspectPlanDO::getInspectorName, reqVO.getInspectorName())
+                .eqIfPresent(InspectPlanDO::getPeriodType,reqVO.getPeriodType())
                 .eqIfPresent(InspectPlanDO::getCorn, reqVO.getCorn())
                 .eqIfPresent(InspectPlanDO::getInspectDeptId, reqVO.getInspectDeptId())
                 .likeIfPresent(InspectPlanDO::getInspectDeptName, reqVO.getInspectDeptName())

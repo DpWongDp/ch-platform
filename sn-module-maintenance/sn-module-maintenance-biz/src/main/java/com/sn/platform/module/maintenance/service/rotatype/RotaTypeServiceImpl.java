@@ -64,7 +64,7 @@ public class RotaTypeServiceImpl implements RotaTypeService {
     @Override
     public void updateRotaType(RotaTypeUpdateReqVO updateReqVO) {
         // 校验存在
-        validateRotaTypeExists(updateReqVO.getId());
+        validateUpdateRotaTypeExists(updateReqVO.getId());
         // 更新
         RotaTypeDO updateObj = RotaTypeConvert.INSTANCE.convert(updateReqVO);
         rotaTypeMapper.updateById(updateObj);
@@ -90,6 +90,15 @@ public class RotaTypeServiceImpl implements RotaTypeService {
        if (total>0){
            throw exception(ROTA_DUTY_TYPE_NOT_EXISTS);
        }
+        return result;
+    }
+
+    @SuppressWarnings("ALL")
+    private RotaTypeDO validateUpdateRotaTypeExists(Long id) {
+        RotaTypeDO result = rotaTypeMapper.selectById(id);
+        if (result == null) {
+            throw exception(ROTA_TYPE_NOT_EXISTS);
+        }
         return result;
     }
 

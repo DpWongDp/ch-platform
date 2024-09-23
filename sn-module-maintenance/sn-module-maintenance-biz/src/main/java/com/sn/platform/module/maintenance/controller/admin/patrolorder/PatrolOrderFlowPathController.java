@@ -43,12 +43,12 @@ public class PatrolOrderFlowPathController {
         return success("处理工单成功!");
     }
 
-    @Operation(summary = "巡检工单流-创建工单")
-    @PostMapping("/createMaintenance")
-    public CommonResult<String> createMaintenance(@RequestBody PatrolOrderCreateReqVO createReqVO ) {
-        patrolOrderService.createMaintenance(createReqVO);
-        return success("创建工单成功!");
-    }
+//    @Operation(summary = "巡检工单流-创建工单")
+//    @PostMapping("/createMaintenance")
+//    public CommonResult<String> createMaintenance(@RequestBody PatrolOrderCreateReqVO createReqVO ) {
+//        patrolOrderService.createMaintenance(createReqVO);
+//        return success("创建工单成功!");
+//    }
     @Operation(summary = "巡检工单流-派单-更改状态")
     @GetMapping("/distributionOrder")
     public CommonResult distributionOrder(@RequestParam("orderId") Long orderId,@RequestParam("userId") Long userId,@RequestParam("procTaskId")String procTaskId) {

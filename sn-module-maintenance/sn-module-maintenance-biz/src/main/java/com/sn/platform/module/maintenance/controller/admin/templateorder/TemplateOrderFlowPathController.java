@@ -53,12 +53,12 @@ public class TemplateOrderFlowPathController {
         templateOrderService.handlerMaintenance(handleReqVO);
         return success(true);
     }
-    @Operation(summary = "维保工单流-创建工单")
-    @PostMapping("/createMaintenance")
-    public CommonResult<String> createMaintenance(@RequestBody TemplateOrderCreateReqVO createReqVO ) {
-        templateOrderService.createMaintenance(createReqVO);
-        return success("创建工单成功!");
-    }
+//    @Operation(summary = "维保工单流-创建工单")
+//    @PostMapping("/createMaintenance")
+//    public CommonResult<String> createMaintenance(@RequestBody TemplateOrderCreateReqVO createReqVO ) {
+//        templateOrderService.createMaintenance(createReqVO);
+//        return success("创建工单成功!");
+//    }
     @Operation(summary = "工单流-派单-更改状态")
     @GetMapping("/distributionOrder")
     @Parameter(name = "orderId", description = "工单id", required = true)

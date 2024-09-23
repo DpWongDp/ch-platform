@@ -17,7 +17,7 @@ import java.util.Optional;
 public interface InspectRecordMapper extends BaseMapperX<InspectRecordDO> {
 
     default PageResult<InspectRecordDO> selectPage(InspectRecordPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<InspectRecordDO>()
+        LambdaQueryWrapperX<InspectRecordDO> queryWrapper = new LambdaQueryWrapperX<InspectRecordDO>()
                 .likeIfPresent(InspectRecordDO::getInspectName, reqVO.getInspectName())
                 .eqIfPresent(InspectRecordDO::getProcessInstanceId, reqVO.getProcessInstanceId())
                 .eqIfPresent(InspectRecordDO::getCheckTypeId, reqVO.getCheckTypeId())
@@ -46,18 +46,26 @@ public interface InspectRecordMapper extends BaseMapperX<InspectRecordDO> {
                 .eqIfPresent(InspectRecordDO::getInspectDeptName, reqVO.getInspectDeptName())
                 .eqIfPresent(InspectRecordDO::getId, reqVO.getId())
                 .eqIfPresent(InspectRecordDO::getAcceptorId, reqVO.getAcceptorId())
-                .eqIfPresent(InspectRecordDO::getReviewAcceptorId, reqVO.getReviewAcceptorId())
-                // 发起人/组长/检查人员/创建人
-                .and(Optional.ofNullable(reqVO.getShowAll()).orElse(false), wrapper -> wrapper
-                        .eq(ObjectUtil.isNotEmpty(reqVO.getInitiatorId()), InspectRecordDO::getInitiatorId, reqVO.getInitiatorId())
-                        .or()
-                        .eq(ObjectUtil.isNotEmpty(reqVO.getLeaderId()), InspectRecordDO::getLeaderId, reqVO.getLeaderId())
-                        .or()
-                        .inSql(StrUtil.isNotBlank(reqVO.getInspectorId()), InspectRecordDO::getInspectorId, reqVO.getInspectorId())
-                        .or()
-                        .eq(ObjectUtil.isNotEmpty(reqVO.getCreator()), InspectRecordDO::getCreator, reqVO.getCreator())
-                )
-                .orderByDesc(InspectRecordDO::getId));
+                .eqIfPresent(InspectRecordDO::getReviewAcceptorId, reqVO.getReviewAcceptorId());
+        if (reqVO.getShowAll()){
+            //true:发起人;组长;检查人员只要有一个匹配就行 应用于【我的检查记录】
+            queryWrapper
+                    .eq(ObjectUtil.isNotEmpty(reqVO.getInitiatorId()), InspectRecordDO::getInitiatorId, reqVO.getInitiatorId())
+                    .or()
+                    .eq(ObjectUtil.isNotEmpty(reqVO.getLeaderId()), InspectRecordDO::getLeaderId, reqVO.getLeaderId())
+                    .or()
+                    .inSql(StrUtil.isNotBlank(reqVO.getInspectorId()), InspectRecordDO::getInspectorId, reqVO.getInspectorId())
+                    .or()
+                    .eq(ObjectUtil.isNotEmpty(reqVO.getCreator()), InspectRecordDO::getCreator, reqVO.getCreator());
+        }else{
+            //false：根据传入参数进行校验查询(发起人;组长;检查人员)，允许多匹配  应用于【检查记录查询】及【安全检查记录】
+            queryWrapper
+                    .eqIfPresent(InspectRecordDO::getInitiatorId,reqVO.getInitiatorId())
+                    .eqIfPresent(InspectRecordDO::getLeaderId,reqVO.getLeaderId())
+                    .eqIfPresent(InspectRecordDO::getInspectorId,reqVO.getInspectorId());
+        }
+        queryWrapper.orderByDesc(InspectRecordDO::getId);
+        return selectPage(reqVO,queryWrapper);
     }
 
     default List<InspectRecordDO> selectList(InspectRecordExportReqVO reqVO) {

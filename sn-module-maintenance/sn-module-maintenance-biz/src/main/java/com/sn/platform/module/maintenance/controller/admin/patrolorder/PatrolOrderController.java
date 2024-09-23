@@ -117,7 +117,7 @@ public class PatrolOrderController {
     @GetMapping("/get-patrol-devide-items")
     @Operation(summary = "获得工单关联设备中的项目列表")
     @PreAuthorize("@ss.hasPermission('maintenance:patrol-order:query')")
-    public CommonResult<List<PatrolOrderDeitemsDO>> getDevideItems(@Valid Integer id) {
+    public CommonResult<List<PatrolOrderDeitemsDO>> getDevideItems(@Valid Long id) {
         List<PatrolOrderDeitemsDO> templateItemsDOList = patrolOrderService.getDevideItems(id);
         return success(templateItemsDOList);
     }

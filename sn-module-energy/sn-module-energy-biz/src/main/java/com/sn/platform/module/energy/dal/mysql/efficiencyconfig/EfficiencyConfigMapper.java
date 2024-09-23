@@ -27,7 +27,7 @@ public interface EfficiencyConfigMapper extends BaseMapperX<EfficiencyConfigDO> 
                 .likeIfPresent(EfficiencyConfigDO::getPlanName, reqVO.getPlanName())
                 .eqIfPresent(EfficiencyConfigDO::getType, reqVO.getType())
                 .eqIfPresent(EfficiencyConfigDO::getPlanTotal, reqVO.getPlanTotal())
-                .likeIfPresent(EfficiencyConfigDO::getConfigId, reqVO.getConfigId())
+                .eqIfPresent(EfficiencyConfigDO::getConfigId, reqVO.getConfigId())
                 .eqIfPresent(EfficiencyConfigDO::getConfigTypeId, reqVO.getConfigTypeId())
                 .eqIfPresent(EfficiencyConfigDO::getPlanUnitValue, reqVO.getPlanUnitValue())
                 .eqIfPresent(EfficiencyConfigDO::getCarbonDioxide, reqVO.getCarbonDioxide())
