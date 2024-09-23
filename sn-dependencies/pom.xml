@@ -86,9 +86,10 @@
         <tomcat.annotations.version>6.0.53</tomcat.annotations.version>
         <joda-time.version>2.10.13</joda-time.version>
         <swagger.annotations.version>2.2.22</swagger.annotations.version>
-        <httpclient.version>3.1</httpclient.version>
+        <commons-httpclient.version>3.1</commons-httpclient.version>
         <jackson-module.version>2.13.3</jackson-module.version>
         <jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
+        <httpclient.version>4.5.4</httpclient.version>
     </properties>
 
     <dependencyManagement>
@@ -486,7 +487,7 @@
             <dependency>
                 <groupId>commons-httpclient</groupId>
                 <artifactId>commons-httpclient</artifactId>
-                <version>${httpclient.version}</version>
+                <version>${commons-httpclient.version}</version>
             </dependency>
 
             <dependency>
@@ -706,6 +707,13 @@
                         <artifactId>hutool-core</artifactId>
                     </exclusion>
                 </exclusions>
+            </dependency>
+
+            <!-- http client-->
+            <dependency>
+                <groupId>org.apache.httpcomponents</groupId>
+                <artifactId>httpclient</artifactId>
+                <version>${httpclient.version}</version>
             </dependency>
 
             <!-- 积木报表-->
