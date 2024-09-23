@@ -1,6 +1,7 @@
 package com.sn.platform.framework.jackson.config;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.json.JSONNull;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
@@ -8,9 +9,7 @@ import com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
 import com.sn.platform.framework.common.util.json.JsonUtils;
-import com.sn.platform.framework.common.util.json.databind.NumberSerializer;
-import com.sn.platform.framework.common.util.json.databind.TimestampLocalDateTimeDeserializer;
-import com.sn.platform.framework.common.util.json.databind.TimestampLocalDateTimeSerializer;
+import com.sn.platform.framework.common.util.json.databind.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -23,7 +22,7 @@ import java.util.List;
 @AutoConfiguration
 @Slf4j
 public class SnJacksonAutoConfiguration {
-
+    
     @Bean
     @SuppressWarnings("InstantiationOfUtilityClass")
     public JsonUtils jsonUtils(List<ObjectMapper> objectMappers) {
@@ -39,10 +38,12 @@ public class SnJacksonAutoConfiguration {
                 .addDeserializer(LocalTime.class, LocalTimeDeserializer.INSTANCE)
                 // 新增 LocalDateTime 序列化、反序列化规则，使用 Long 时间戳
                 .addSerializer(LocalDateTime.class, TimestampLocalDateTimeSerializer.INSTANCE)
-                .addDeserializer(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE);
+                .addDeserializer(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE)
+                .addSerializer(JSONNull.class, JSONNullSerializer.INSTANCE)
+                .addDeserializer(JSONNull.class, JSONNullDeserializer.INSTANCE);
         // 1.2 注册到 objectMapper
         objectMappers.forEach(objectMapper -> objectMapper.registerModule(simpleModule));
-
+        
         // 2. 设置 objectMapper 到 JsonUtils
         JsonUtils.init(CollUtil.getFirst(objectMappers));
         log.info("[init][初始化 JsonUtils 成功]");
