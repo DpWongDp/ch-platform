@@ -11,6 +11,7 @@ import com.sn.platform.module.system.api.logger.dto.LoginLogCreateReqDTO;
 import com.sn.platform.module.system.api.sms.SmsCodeApi;
 import com.sn.platform.module.system.api.social.dto.SocialUserBindReqDTO;
 import com.sn.platform.module.system.api.social.dto.SocialUserRespDTO;
+import com.sn.platform.module.system.controller.admin.auth.flyrise.vo.FlyRiseAuthReqVO;
 import com.sn.platform.module.system.controller.admin.auth.vo.*;
 import com.sn.platform.module.system.convert.auth.AuthConvert;
 import com.sn.platform.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
@@ -24,6 +25,7 @@ import com.sn.platform.module.system.service.member.MemberService;
 import com.sn.platform.module.system.service.oauth2.OAuth2TokenService;
 import com.sn.platform.module.system.service.social.SocialUserService;
 import com.sn.platform.module.system.service.user.AdminUserService;
+import com.sn.platform.module.system.util.flyrise.FlyRiseUtils;
 import com.xingyuv.captcha.model.common.ResponseModel;
 import com.xingyuv.captcha.model.vo.CaptchaVO;
 import com.xingyuv.captcha.service.CaptchaService;
@@ -64,6 +66,8 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     private CaptchaService captchaService;
     @Resource
     private SmsCodeApi smsCodeApi;
+    @Resource
+    private FlyRiseUtils flyRiseUtils;
 
     /**
      * 验证码的开关，默认为 true
@@ -107,6 +111,40 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         }
         // 创建 Token 令牌，记录登录日志
         return createTokenAfterLoginSuccess(user.getId(), reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
+    }
+
+    @Override
+    public AuthLoginRespVO flyRiseLogin(FlyRiseAuthReqVO reqVO) {
+        String username;
+        try {
+            // 通过 token 访问接口获取用户信息
+            username = flyRiseUtils.getUsernameByFlyRise(reqVO.getToken());
+        }catch (Exception e) {
+            throw exception(e.getMessage());
+        }
+        // 使用账号，进行登录
+        AdminUserDO user = authenticateByFlyRise(username);
+        // 创建 Token 令牌，记录登录日志
+        return createTokenAfterLoginSuccess(user.getId(), user.getUsername(), LoginLogTypeEnum.LOGIN_FLY_RISE);
+    }
+
+    /**
+     * 通过OA登录无需校验密码
+     */
+    private AdminUserDO authenticateByFlyRise(String username) {
+        final LoginLogTypeEnum logTypeEnum = LoginLogTypeEnum.LOGIN_FLY_RISE;
+        // 校验账号是否存在
+        AdminUserDO user = userService.getUserByUsername(username);
+        if (user == null) {
+            createLoginLog(null, username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
+            throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
+        }
+        // 校验是否禁用
+        if (ObjectUtil.notEqual(user.getStatus(), CommonStatusEnum.ENABLE.getStatus())) {
+            createLoginLog(user.getId(), username, logTypeEnum, LoginResultEnum.USER_DISABLED);
+            throw exception(AUTH_LOGIN_USER_DISABLED);
+        }
+        return user;
     }
 
     @Override
