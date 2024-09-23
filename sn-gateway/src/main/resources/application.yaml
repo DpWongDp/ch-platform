@@ -240,6 +240,13 @@ spring:
             - Path=/admin-api/energy/**
           filters:
             - RewritePath=/admin-api/energy/v3/api-docs, /v3/api-docs
+        ## meeting-server 服务
+        - id: meeting-admin-api # 路由的编号
+          uri: grayLb://meeting-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/meeting/**
+          filters:
+            - RewritePath=/admin-api/meeting/v3/api-docs, /v3/api-docs
       x-forwarded:
         prefix-enabled: false # 避免 Swagger 重复带上额外的 /admin-api/system 前缀
 
@@ -324,6 +331,9 @@ knife4j:
       - name: energy-server
         service-name: energy-server
         url: /admin-api/energy/v3/api-docs
+      - name: meeting-server
+        service-name: meeting-server
+        url: /admin-api/meeting/v3/api-docs
 
 --- #################### 芋道相关配置 ####################
 
