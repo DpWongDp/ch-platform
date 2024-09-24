@@ -1,5 +1,6 @@
 package com.sn.platform.module.system.service.auth;
 
+import com.sn.platform.module.system.controller.admin.auth.flyrise.vo.FlyRiseAuthReqVO;
 import com.sn.platform.module.system.controller.admin.auth.vo.*;
 import com.sn.platform.module.system.dal.dataobject.user.AdminUserDO;
 import jakarta.validation.Valid;
@@ -69,4 +70,10 @@ public interface AdminAuthService {
      */
     AuthLoginRespVO refreshToken(String refreshToken);
 
+    /**
+     * 飞企登录
+     * @param reqVO 登录信息
+     * @return 登录结果
+     */
+    AuthLoginRespVO flyRiseLogin(FlyRiseAuthReqVO reqVO);
 }
