@@ -221,3 +221,8 @@ justauth:
     type: REDIS
     prefix: 'social_auth_state:' # 缓存前缀，目前只对 Redis 缓存生效，默认 JUSTAUTH::STATE::
     timeout: 24h # 超时时长，目前只对 Redis 缓存生效，默认 3 分钟
+
+--- #################### 飞企相关配置 ####################
+auth:
+  fly-rise:
+    base-url: http://39.108.55.230:31080

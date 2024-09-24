@@ -280,10 +280,12 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public DeviceDO getDevice(Long id) {
         DeviceDO deviceDO = deviceMapper.selectById(id);
-        //合并物模型数据
-        String mergeData
-                = changeParam(null, null, null, null, deviceDO);
-        deviceDO.setDeriveMetadata(mergeData);
+        if (deviceDO != null) {
+            //合并物模型数据
+            String mergeData
+                    = changeParam(null, null, null, null, deviceDO);
+            deviceDO.setDeriveMetadata(mergeData);
+        }
         return deviceDO;
     }
 
@@ -1315,7 +1317,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (null == deviceId){
             return deviceMetaVOList;
         }
-        List<String> propertyList = deviceMetaReqVO.getProperty();
+        List<String> propertyCodeList = deviceMetaReqVO.getProperty();
         DeviceDO device = getDevice(deviceId);
         if (ObjectUtil.isEmpty(device) || StrUtil.isEmpty(device.getDeriveMetadata())){
             log.error("非法设备：{}",deviceId);
@@ -1323,10 +1325,39 @@ public class DeviceServiceImpl implements DeviceService {
         }
         // 获取设备物模型配置信息
         TemplateParamVO proMe = JSON.parseObject(JSON.parse(device.getDeriveMetadata()).toString(), TemplateParamVO.class);
+        if(ObjectUtil.isNull(proMe)){
+            throw exception("设备物模型配置不存在，请补充物模型配置信息！设备Id:["+deviceId+"]");
+        }
+        if (CollUtil.isEmpty(propertyCodeList)){
+            //若未指定物模型属性，则初始化所有物模型
+            proMe.getProperty().forEach(
+                    property -> propertyCodeList.add(property.getPropertyCode())
+            );
+        }
         //2、拼index
         String index = PropertyDocumentMapper.getAndFormatIndexNameAlias.get(device.getProductId());
         if (StringUtils.isBlank(index) || !propertyDocumentMapper.existsIndex(index)){
-            log.error("当前设备存储索引不存在，设备id：{},索引：{}",deviceId,index);
+            // 索引不存在返回默认值
+            propertyCodeList.forEach(
+                    propertyCode -> {
+                        try {
+                            PropertyTemplateParamVO propertySingle = proMe.getPropertySingle(propertyCode);
+                            DeviceMetaVO deviceMetaVO = new DeviceMetaVO();
+                            deviceMetaVO.setDeviceId(deviceMetaReqVO.getDeviceId());
+                            deviceMetaVO.setProperty(propertySingle.getPropertyCode());
+                            deviceMetaVO.setValue(propertySingle.getDefaultValue());
+                            deviceMetaVO.setStrValue(String.valueOf(
+                                    proMe.getPropertyValue(propertyCode,propertySingle.getDefaultValue())
+                            ));
+                            deviceMetaVO.setPropertyName(propertySingle.getPropertyName());
+                            deviceMetaVO.setUnit(propertySingle.getUnit());
+                            deviceMetaVOList.add(deviceMetaVO);
+                        } catch (Exception e) {
+                            log.error("查询设备物模型失败！",e);
+                            throw exception("设备物模型信息查询失败!失败日志[{}]", e.getMessage());
+                        }
+                    }
+            );
             return deviceMetaVOList;
         }
         //3、根据deviceCode和property查设备物模型信息，返回最新信息
@@ -1340,7 +1371,7 @@ public class DeviceServiceImpl implements DeviceService {
         LambdaEsQueryWrapper<PropertyDocument> queryWrapper = new LambdaEsQueryWrapper<>();
         queryWrapper.indexName(index);
         queryWrapper.eq(deviceIdKey, deviceId);
-        queryWrapper.in(CollUtil.isNotEmpty(propertyList),propertyKey,propertyList);
+        queryWrapper.in(CollUtil.isNotEmpty(propertyCodeList),propertyKey,propertyCodeList);
         try{
             //构建请求参数对象（包括查询条件、过滤条件、聚合条件、排序等）
             SearchSourceBuilder searchSourceBuilder = propertyDocumentMapper.getSearchSourceBuilder(queryWrapper);
@@ -1368,7 +1399,7 @@ public class DeviceServiceImpl implements DeviceService {
             for(Terms.Bucket bucket : propertiesAggregation.getBuckets()){
                 if(ObjectUtil.isEmpty(bucket)){continue;}
                 DeviceMetaVO deviceMetaVO = new DeviceMetaVO();
-                String propertyValue = bucket.getKeyAsString();
+                String propertyCode = bucket.getKeyAsString();
                 TopHits latestDevices = bucket.getAggregations().get(latestDeviceAggregationName);
                 String value = null;
                 long timestamp = Long.MIN_VALUE;
@@ -1381,11 +1412,16 @@ public class DeviceServiceImpl implements DeviceService {
                     }
                 }
                 deviceMetaVO.setDeviceId(deviceId);
-                deviceMetaVO.setProperty(propertyValue);
+                deviceMetaVO.setProperty(propertyCode);
                 deviceMetaVO.setTimestamp(timestamp);
                 deviceMetaVO.setValue(value);
-                // 设置对应的物模型中文描述
-                deviceMetaVO.setStrValue(String.valueOf(proMe.getPropertyValue(propertyValue, value)));
+                // 设置对应的物模型值的中文描述
+                deviceMetaVO.setStrValue(String.valueOf(proMe.getPropertyValue(propertyCode, value)));
+                // 设置物模型属性中文名
+                PropertyTemplateParamVO propertySingle = proMe.getPropertySingle(propertyCode);
+                deviceMetaVO.setPropertyName(propertySingle.getPropertyName());
+                // 设置物模型单位
+                deviceMetaVO.setUnit(propertySingle.getUnit());
                 deviceMetaVOList.add(deviceMetaVO);
             }
         }catch (Exception e){

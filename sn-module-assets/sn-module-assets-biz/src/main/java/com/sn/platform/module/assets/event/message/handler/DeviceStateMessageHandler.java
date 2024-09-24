@@ -3,11 +3,14 @@ package com.sn.platform.module.assets.event.message.handler;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
+import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
 import com.sn.platform.module.assets.enums.device.DeviceStatusEnum;
 import com.sn.platform.module.assets.event.message.DeviceStateMessageEvent;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
@@ -37,6 +40,9 @@ public class DeviceStateMessageHandler {
     private static final String VALUE = "value";
     private final DeviceMapper deviceMapper;
 
+    @Resource
+    private RedisUtil redisUtil;
+
     public DeviceStateMessageHandler(DeviceMapper deviceMapper) {
         this.deviceMapper = deviceMapper;
     }
@@ -56,6 +62,14 @@ public class DeviceStateMessageHandler {
             log.warn("存在平台未录入的设备数据，设备第三方标识：[{}],消息丢弃：[{}]",payload.getDeviceCode(),
                     JSONUtil.toJsonStr(payload));
             return;
+        }
+        //只要有设备上报，就更新缓存
+        boolean result = redisUtil.set(RedisKeyConstants.DEVICE_STATUS + ":" + deviceDO.getId(),
+                deviceDO.getState(),
+                600
+        );
+        if (!result){
+            log.warn("redis异常，Key新增失败，设备id：[{}]，上报信息为：[{}]",deviceDO.getId(),payload);
         }
         // 离线优先级最高，其次故障，最后在线
         if(!DeviceStatusEnum.ONLINE.getValue().equals(deviceDO.getState())){

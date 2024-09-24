@@ -7,6 +7,8 @@ import com.sn.platform.framework.common.enums.UserTypeEnum;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.security.config.SecurityProperties;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.module.system.controller.admin.auth.flyrise.vo.FlyRiseAuthReqVO;
 import com.sn.platform.module.system.controller.admin.auth.vo.*;
 import com.sn.platform.module.system.convert.auth.AuthConvert;
 import com.sn.platform.module.system.dal.dataobject.permission.MenuDO;
@@ -69,6 +71,13 @@ public class AuthController {
         return success(authService.login(reqVO));
     }
 
+    @PostMapping("/fly-rise/login")
+    @PermitAll
+    @Operation(summary = "飞企 token登录")
+    public CommonResult<AuthLoginRespVO> flyRiseLogin(@RequestBody @Valid FlyRiseAuthReqVO reqVO) {
+        return success(authService.flyRiseLogin(reqVO));
+    }
+
     @PostMapping("/logout")
     @PermitAll
     @Operation(summary = "登出系统")
@@ -91,6 +100,7 @@ public class AuthController {
 
     @GetMapping("/get-permission-info")
     @Operation(summary = "获取登录用户的权限信息")
+    @TenantIgnore
     public CommonResult<AuthPermissionInfoRespVO> getPermissionInfo() {
         // 1.1 获得用户信息
         AdminUserDO user = userService.getUser(getLoginUserId());
