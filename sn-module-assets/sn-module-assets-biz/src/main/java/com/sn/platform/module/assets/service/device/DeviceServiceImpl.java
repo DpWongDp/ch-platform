@@ -1405,4 +1405,14 @@ public class DeviceServiceImpl implements DeviceService {
             }
         }
     }
+    @Override
+    public PageResult<DeviceDO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO) {
+        PageResult<DeviceDO> pageResult=new PageResult<>();
+        IPage<DeviceDO> iPage=new Page<>(reqVO.getPageNo(),reqVO.getPageSize());
+        IPage<DeviceDO> deviceDOIPage=new Page<>();
+        deviceDOIPage = deviceMapper.selectRepairDeviceDataPage(iPage,reqVO.getDeviceName());
+        pageResult.setList(deviceDOIPage.getRecords());
+        pageResult.setTotal(deviceDOIPage.getTotal());
+        return pageResult;
+    }
 }

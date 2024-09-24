@@ -319,4 +319,9 @@ public interface DeviceService {
      * @return
      */
     List<DeviceMetaVO> getDeviceMetaList(DeviceMetaReqVO deviceMetaReqVO);
+
+    /**
+     * 低碳工厂-报修获取设备
+     */
+    PageResult<DeviceDO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO);
 }
