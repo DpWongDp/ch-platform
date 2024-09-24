@@ -131,7 +131,7 @@ public class DeviceDrawingServiceImpl implements DeviceDrawingService {
                 }
                 CommonResult<ProductCategoryRespDTO> category = productCategoryApi.getProductCategoryByDeviceId(e.getDeviceId());
                 //增加产品分类名字
-                if (category.isSuccess()){
+                if (category.getData()!=null){
                     e.setProductTypeName(category.getData().getCategoryName());
                 }
                 //增加人的名字
