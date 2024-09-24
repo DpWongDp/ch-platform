@@ -19,5 +19,5 @@ public class DeviceMetaReqVO {
 
     @Schema(description = "设备物模型key")
     @NotNull(message = "设备物模型key不能为空")
-    private List<String> property;
+    private List<String> propertyCodeList;
 }
