@@ -494,7 +494,7 @@ public class DeviceController {
                     deviceMetaList.forEach(
                             meta -> {
                                 DeviceMetaPropertyVO deviceMeta = new DeviceMetaPropertyVO();
-                                deviceMeta.setPropertyCode(meta.getPropertyCode());
+                                deviceMeta.setPropertyCode(meta.getProperty());
                                 deviceMeta.setValue(meta.getValue());
                                 deviceMeta.setStrValue(meta.getStrValue());
                                 deviceMeta.setTimestamp(meta.getTimestamp());

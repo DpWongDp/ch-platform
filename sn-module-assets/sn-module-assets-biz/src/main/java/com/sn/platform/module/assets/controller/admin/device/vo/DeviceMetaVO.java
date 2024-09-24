@@ -15,7 +15,7 @@ public class DeviceMetaVO {
     private Long deviceId;
 
     @Schema(description = "物模型属性标识符('IA','WP','online‘等)")
-    private String propertyCode;
+    private String property;
 
     @Schema(description = "物模型参数值")
     private String value;

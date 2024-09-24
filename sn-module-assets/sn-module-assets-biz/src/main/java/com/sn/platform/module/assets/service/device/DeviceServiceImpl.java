@@ -1317,7 +1317,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (null == deviceId){
             return deviceMetaVOList;
         }
-        List<String> propertyCodeList = deviceMetaReqVO.getPropertyCodeList();
+        List<String> propertyCodeList = deviceMetaReqVO.getProperty();
         DeviceDO device = getDevice(deviceId);
         if (ObjectUtil.isEmpty(device) || StrUtil.isEmpty(device.getDeriveMetadata())){
             log.error("非法设备：{}",deviceId);
@@ -1344,7 +1344,7 @@ public class DeviceServiceImpl implements DeviceService {
                             PropertyTemplateParamVO propertySingle = proMe.getPropertySingle(propertyCode);
                             DeviceMetaVO deviceMetaVO = new DeviceMetaVO();
                             deviceMetaVO.setDeviceId(deviceMetaReqVO.getDeviceId());
-                            deviceMetaVO.setPropertyCode(propertySingle.getPropertyCode());
+                            deviceMetaVO.setProperty(propertySingle.getPropertyCode());
                             deviceMetaVO.setValue(propertySingle.getDefaultValue());
                             deviceMetaVO.setStrValue(String.valueOf(
                                     proMe.getPropertyValue(propertyCode,propertySingle.getDefaultValue())
@@ -1412,7 +1412,7 @@ public class DeviceServiceImpl implements DeviceService {
                     }
                 }
                 deviceMetaVO.setDeviceId(deviceId);
-                deviceMetaVO.setPropertyCode(propertyCode);
+                deviceMetaVO.setProperty(propertyCode);
                 deviceMetaVO.setTimestamp(timestamp);
                 deviceMetaVO.setValue(value);
                 // 设置对应的物模型值的中文描述
