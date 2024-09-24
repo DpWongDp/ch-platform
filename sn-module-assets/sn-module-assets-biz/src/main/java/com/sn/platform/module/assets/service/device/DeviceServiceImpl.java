@@ -280,10 +280,12 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public DeviceDO getDevice(Long id) {
         DeviceDO deviceDO = deviceMapper.selectById(id);
-        //合并物模型数据
-        String mergeData
-                = changeParam(null, null, null, null, deviceDO);
-        deviceDO.setDeriveMetadata(mergeData);
+        if (deviceDO != null) {
+            //合并物模型数据
+            String mergeData
+                    = changeParam(null, null, null, null, deviceDO);
+            deviceDO.setDeriveMetadata(mergeData);
+        }
         return deviceDO;
     }
 
