@@ -39,7 +39,7 @@ public class RepairOrderDO extends BaseDO {
     /**
      * 报修人员
      */
-    private Integer repairUserId;
+    private Long repairUserId;
     /**
      * 报修时间
      */
@@ -51,7 +51,7 @@ public class RepairOrderDO extends BaseDO {
     /**
      * 报修设备id
      */
-    private Integer repairDeviceId;
+    private Long repairDeviceId;
     /**
      * 故障详情描述
      */

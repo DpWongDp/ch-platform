@@ -384,7 +384,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         RepairOrderDO repairOrderDO=new RepairOrderDO();
         CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(userId);
         if (user.isError()){
-            createReqVO.setRepairUserId(userId.intValue());
+            createReqVO.setRepairUserId(userId.longValue());
             createReqVO.setRepairUserPhone(user.getData().getMobile());
         }
         CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(userId, processInstanceCreateReqDTO);

@@ -47,7 +47,7 @@ public interface ProductCategoryApi {
     
     @PostMapping(PREFIX + "/getProductCategoryByDeviceId")
     @Operation(summary = "获取产品分类")
-    CommonResult<ProductCategoryRespDTO> getProductCategoryByDeviceId(@RequestParam("id") Integer id);
+    CommonResult<ProductCategoryRespDTO> getProductCategoryByDeviceId(@RequestParam("id") Long id);
     
     @PostMapping(PREFIX + "/_query/son")
     @Operation(summary = "获取当前产品分类一级子类")

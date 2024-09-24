@@ -53,6 +53,9 @@ public class PatrolOrderPageReqVO extends PageParam {
     @Schema(description = "工单类型", example = "李四")
     private Integer  orderType;
 
+    @Schema(description = "设备ID", example = "12100")
+    private String deviceId;
+    
     @Schema(description = "0待办 2已办", example = "2")
     private Integer type;
 
