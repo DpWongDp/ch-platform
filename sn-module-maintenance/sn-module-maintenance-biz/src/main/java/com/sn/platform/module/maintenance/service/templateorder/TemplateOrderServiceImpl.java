@@ -565,6 +565,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
             processInstanceCreateReqDTO.setBusinessKey(String.valueOf(id));
             processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
+            Map<String,List<Long>> listMap=new HashMap<>();
             CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(), processInstanceCreateReqDTO);
             if (rpcResult.isError()) {
                 log.error("创建工作流失败: [{}]", rpcResult.getMsg());
@@ -574,7 +575,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             String status=MaintenanceEnums.MAINTENANCE_ORDER_TYPE_1.getValue();
             if (templatePlanDO.getDispatchStatus() > 0) {
                 BpmTaskTodoPageReqDTO dto = new BpmTaskTodoPageReqDTO();
-                dto.setUserId(templatePlanDO.getPlanUserId());
+                dto.setUserId(SecurityFrameworkUtils.getLoginUserId());
                 dto.setProcessInstanceId(InstanceId);
                 CommonResult<BpmTaskTodoPageItemRespDTO> taskApi = bpmTaskApi.getTaskApi(dto);
                 BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
@@ -582,9 +583,10 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
                 reqDTO.setResult(1);
                 reqDTO.setReason("同意");
                 reqDTO.setBusinessId(id);
-                reqDTO.setVariables(
-                        MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", dto.getUserId()))
-                );
+                //指定下一步处理人
+                Map<String, Object> variables = new HashMap<>(10);
+                variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + templatePlanDO.getPlanUserId() + "]");
+                reqDTO.setVariables(variables);
                 // 通过审批操作
                 CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
                 InstanceId = commonResult.getData().getId();

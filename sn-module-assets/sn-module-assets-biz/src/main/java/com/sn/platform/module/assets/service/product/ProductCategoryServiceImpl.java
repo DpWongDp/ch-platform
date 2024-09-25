@@ -246,7 +246,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     }
 
     @Override
-    public ProductCategoryDO getProductCategoryByDeviceId(Integer deviceId) {
+    public ProductCategoryDO getProductCategoryByDeviceId(Long deviceId) {
         return productCategoryMapper.getProductCategoryByDeviceId(deviceId);
     }
     

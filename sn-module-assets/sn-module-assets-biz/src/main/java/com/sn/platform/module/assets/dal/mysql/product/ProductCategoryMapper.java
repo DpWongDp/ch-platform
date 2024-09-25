@@ -64,5 +64,5 @@ public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
     }
     List<ProductCategoryDO> selectAllChildCategoryCodeByParentId(@Param("parentId") Long parentId);
 
-    ProductCategoryDO getProductCategoryByDeviceId(@Param("deviceId")Integer deviceId);
+    ProductCategoryDO getProductCategoryByDeviceId(@Param("deviceId")Long deviceId);
 }

@@ -59,8 +59,35 @@ public class TemplateParamVO {
         }else if(DeviceDataTypeEnum.BOOLEAN.getValue().equals(dataType)){
             JSONObject specs = JSONUtil.parseObj(templateParam.getSpecs());
             return specs.getStr(String.valueOf(value));
+        }else if(DeviceDataTypeEnum.INT.getValue().equals(dataType)){
+            return String.valueOf(value);
         }else {
             throw new Exception("未知或属于未解析数据类型，请联系系统管理员");
         }
     }
+
+    /**
+     * 获取属性详细信息
+     * @param key 待查询标识
+     * @return 属性详细信息对象
+     * @throws Exception
+     */
+    public PropertyTemplateParamVO getPropertySingle(String key) throws Exception{
+        if(StrUtil.isEmpty(key)){
+            throw new Exception("待查询标识key不能为空");
+        }
+        List<PropertyTemplateParamVO> property = this.getProperty();
+        if(null == property || property.size() <= 0){
+            throw new Exception("获取属性值失败！物模型属性配置未定义");
+        }
+        PropertyTemplateParamVO templateParam = property.stream()
+                .filter(item -> item.getPropertyCode().equals(key)).findFirst()
+                .orElse(null);
+        if(null == templateParam){
+            throw new Exception("获取属性值失败！无当前查询标识配置");
+        }
+        return templateParam;
+    }
+
+
 }

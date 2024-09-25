@@ -123,15 +123,15 @@ public class DeviceDrawingServiceImpl implements DeviceDrawingService {
         if (pageResult.getList().size()>0){
             pageResult.getList().stream().forEach(e->{
                 //增加设备名字查询
-                CommonResult<DeviceRespDTO> device = deviceApi.getDevice(Long.valueOf(e.getDeviceId()));
+                CommonResult<DeviceRespDTO> device = deviceApi.getDevice(e.getDeviceId());
                 if (device.isSuccess()){
                     if (ObjectUtil.isNotEmpty(device.getData())){
                         e.setDeviceName(device.getData().getDeviceName());
                     }
                 }
-                CommonResult<ProductCategoryRespDTO> category = productCategoryApi.getProductCategoryByDeviceId(Integer.valueOf(e.getDeviceId()));
+                CommonResult<ProductCategoryRespDTO> category = productCategoryApi.getProductCategoryByDeviceId(e.getDeviceId());
                 //增加产品分类名字
-                if (category.isSuccess()){
+                if (category.getData()!=null){
                     e.setProductTypeName(category.getData().getCategoryName());
                 }
                 //增加人的名字

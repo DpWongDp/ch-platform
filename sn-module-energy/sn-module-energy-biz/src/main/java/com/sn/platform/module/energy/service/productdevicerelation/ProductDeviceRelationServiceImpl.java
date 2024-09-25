@@ -155,7 +155,7 @@ public class ProductDeviceRelationServiceImpl implements ProductDeviceRelationSe
                         Long parentId = productCategoryApi.getProductCategory(respVO.getProductOrDeviceId()).getData().getParentId();
                         respVO.setUpOneLevelName(productCategoryApi.getProductCategory(parentId).getData().getCategoryName());
                     } else {
-                        respVO.setUpOneLevelName(productCategoryApi.getProductCategoryByDeviceId(respDTO.getProductOrDeviceId().intValue()).getData().getCategoryName());
+                        respVO.setUpOneLevelName(productCategoryApi.getProductCategoryByDeviceId(respDTO.getProductOrDeviceId()).getData().getCategoryName());
                     }
                     respVO.setType(respDTO.getType());
                     LambdaQueryWrapper<ProductDeviceRelationDO> lqw = Wrappers.lambdaQuery();
@@ -185,7 +185,7 @@ public class ProductDeviceRelationServiceImpl implements ProductDeviceRelationSe
                         respVO.setProductOrDeviceId(e.getId());
                         respVO.setProductOrDeviceName(e.getDeviceName());
                         respVO.setType(DataTypeConstants.DEVICE_TYPE);
-                        respVO.setUpOneLevelName(productCategoryApi.getProductCategoryByDeviceId(e.getId().intValue()).getData().getCategoryName());
+                        respVO.setUpOneLevelName(productCategoryApi.getProductCategoryByDeviceId(e.getId()).getData().getCategoryName());
                         LambdaQueryWrapper<ProductDeviceRelationDO> lqw = Wrappers.lambdaQuery();
                         lqw.eq(true, ProductDeviceRelationDO::getProductId, e.getId());
                         respVO.setDeviceNum(productDeviceRelationMapper.selectCount(lqw));

@@ -21,7 +21,7 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
 
     default PageResult<RepairOrderDO> selectPage(RepairOrderPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<RepairOrderDO>()
-                .eqIfPresent(RepairOrderDO::getCaseNo, reqVO.getCaseNo())
+                .likeIfPresent(RepairOrderDO::getCaseNo, reqVO.getCaseNo())
                 .eqIfPresent(RepairOrderDO::getRepairType, reqVO.getRepairType())
                 .eqIfPresent(RepairOrderDO::getRepairUserId, reqVO.getRepairUserId())
                 .betweenIfPresent(RepairOrderDO::getRepairTime, reqVO.getRepairTime())
@@ -36,7 +36,7 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
                 .eqIfPresent(RepairOrderDO::getAddress, reqVO.getAddress())
                 .eqIfPresent(RepairOrderDO::getDeviceLocationId, reqVO.getDeviceLocationId())
                 .eqIfPresent(RepairOrderDO::getReworkingReason, reqVO.getReworkingReason())
-                .eqIfPresent(RepairOrderDO::getDeviceId, reqVO.getDeviceId())
+                .eqIfPresent(RepairOrderDO::getRepairDeviceId, reqVO.getDeviceId())
                 .betweenIfPresent(RepairOrderDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(RepairOrderDO::getId));
     }

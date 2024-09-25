@@ -445,4 +445,13 @@
             t.space_name
         order by countNum  desc limit 5
     </select>
+    <select id="selectRepairDeviceDataPage" resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select * from assets_device ad
+        LEFT JOIN assets_product ap on ad.product_id =ap.id
+        <where> 1=1
+            <if test="deviceName!=null and deviceName !=''">
+                and  ad.device_name  like CONCAT('%', #{deviceName}, '%')
+            </if>
+        </where>
+    </select>
 </mapper>

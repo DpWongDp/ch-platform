@@ -20,12 +20,12 @@ public interface DeviceDrawingMapper extends BaseMapperX<DeviceDrawingDO> {
 
     default PageResult<DeviceDrawingDO> selectPage(DeviceDrawingPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<DeviceDrawingDO>()
-                .likeIfPresent(DeviceDrawingDO::getEnergyDrawingName, reqVO.getEnergyDrawingName())
+//                .likeIfPresent(DeviceDrawingDO::getEnergyDrawingName, reqVO.getEnergyDrawingName())
                 .eqIfPresent(DeviceDrawingDO::getDeviceId, reqVO.getDeviceId())
-                .eqIfPresent(DeviceDrawingDO::getFile, reqVO.getFile())
-                .betweenIfPresent(DeviceDrawingDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(DeviceDrawingDO::getProductType, reqVO.getProductType())
-                .eqIfPresent(DeviceDrawingDO::getFileType, reqVO.getFileType())
+//                .eqIfPresent(DeviceDrawingDO::getFile, reqVO.getFile())
+//                .betweenIfPresent(DeviceDrawingDO::getCreateTime, reqVO.getCreateTime())
+//                .eqIfPresent(DeviceDrawingDO::getProductType, reqVO.getProductType())
+//                .eqIfPresent(DeviceDrawingDO::getFileType, reqVO.getFileType())
                 .orderByDesc(DeviceDrawingDO::getId));
     }
 

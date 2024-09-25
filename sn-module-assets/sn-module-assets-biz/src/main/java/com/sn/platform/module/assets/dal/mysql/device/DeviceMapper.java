@@ -129,4 +129,12 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
     List<DeviceDO> selectDeviceListByCategoryCode(@Param("categoryCode")String productCategoryCode);
 
     List<Map<String, Object>> getBIMCount(@Param("categoryCode")String productCategoryCode);
+    /**
+     * 根据产品分类code和分页查询设备
+     * @param page 分页参数
+     * @param reqVO 请求参数
+     * @return {@link IPage<DeviceDO>}
+     * @author ZHH
+     */
+    IPage<DeviceDO> selectRepairDeviceDataPage(IPage<DeviceDO> page,@Param("deviceName")String name);
 }

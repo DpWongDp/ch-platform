@@ -33,7 +33,7 @@ public class DeviceDrawingDO extends BaseDO {
     /**
      * 设备id
      */
-    private Integer deviceId;
+    private Long deviceId;
     /**
      * 附件信息
      */
@@ -41,7 +41,7 @@ public class DeviceDrawingDO extends BaseDO {
     /**
      * 产品分类
      */
-    private Integer productType;
+    private Long productType;
     /**
      * 文件类型(information_file_type)
      */

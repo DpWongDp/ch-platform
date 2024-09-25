@@ -11,6 +11,7 @@ import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.Temp
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderPageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDevicePageReqVO;
+import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.templateorder.TemplateOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.templateorderdevice.TemplateOrderDeviceDO;
 import org.apache.ibatis.annotations.Mapper;
@@ -58,7 +59,12 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
         MPJLambdaWrapper<TemplateOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<TemplateOrderDO>()
                 .selectAll(TemplateOrderDO.class)
                 .leftJoin(TemplateOrderDeviceDO.class, TemplateOrderDeviceDO::getOrderId, TemplateOrderDeviceDO::getId)
-                .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), TemplateOrderDeviceDO::getDeviceId, reqVO.getDeviceId());
+                .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), TemplateOrderDeviceDO::getDeviceId, reqVO.getDeviceId())
+                .like(ObjectUtil.isNotEmpty(reqVO.getOrderCode()), TemplateOrderDO::getOrderCode,reqVO.getOrderCode())
+                .like(ObjectUtil.isNotEmpty(reqVO.getName()),TemplateOrderDO::getName,reqVO.getName())
+                .eq(ObjectUtil.isNotEmpty(reqVO.getUserId()),TemplateOrderDO::getUserId,reqVO.getUserId());
+//                .ge(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[0])
+//                .lt(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
         IPage<TemplateOrderDO> page = this.selectJoinPage(new Page<TemplateOrderDO>(reqVO.getPageNo(), reqVO.getPageSize()), TemplateOrderDO.class, mpjLambdaWrapper);
         return new PageResult<>(page.getRecords(), page.getTotal());
     }

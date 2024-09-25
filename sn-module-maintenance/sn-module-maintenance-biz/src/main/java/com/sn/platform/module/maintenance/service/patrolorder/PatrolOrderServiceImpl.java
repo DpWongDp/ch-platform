@@ -468,7 +468,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             String status = MaintenanceEnums.MAINTENANCE_ORDER_TYPE_1.getValue();
             if (patrolPlanDO.getDispatchStatus() > 0) {
                 BpmTaskTodoPageReqDTO dto = new BpmTaskTodoPageReqDTO();
-                dto.setUserId(Long.valueOf(patrolPlanDO.getPatrolUserId()));
+                dto.setUserId(SecurityFrameworkUtils.getLoginUserId());
                 dto.setProcessInstanceId(rpcResult.getData());
                 CommonResult<BpmTaskTodoPageItemRespDTO> taskApi = bpmTaskApi.getTaskApi(dto);
                 BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
@@ -476,9 +476,10 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
                 reqDTO.setResult(1);
                 reqDTO.setReason("同意");
                 reqDTO.setBusinessId(id);
-                reqDTO.setVariables(
-                        MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", patrolPlanDO.getPatrolUserId()))
-                );
+                Map<String, Object> variables = new HashMap<>(10);
+                //指定下一步处理人
+                variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + patrolPlanDO.getPatrolUserId() + "]");
+                reqDTO.setVariables(variables);
                 // 通过审批操作
                 CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
                 status = MaintenanceEnums.MAINTENANCE_ORDER_TYPE_2.getValue();
