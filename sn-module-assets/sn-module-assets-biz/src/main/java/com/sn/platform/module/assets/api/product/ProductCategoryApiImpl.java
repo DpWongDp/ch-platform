@@ -88,7 +88,7 @@ public class ProductCategoryApiImpl implements ProductCategoryApi {
     }
 
     @Override
-    public CommonResult<ProductCategoryRespDTO> getProductCategoryByDeviceId(Integer id) {
+    public CommonResult<ProductCategoryRespDTO> getProductCategoryByDeviceId(Long id) {
         ProductCategoryDO productCategoryDO= productCategoryService.getProductCategoryByDeviceId(id);
         return success(ProductCategoryConvert.INSTANCE.convertDTO(productCategoryDO));
     }
