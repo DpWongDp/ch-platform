@@ -85,6 +85,14 @@ public interface DeviceService {
     PageResult<DeviceRespVO> getDeviceWithCategoryPage(DevicePageReqVO pageReqVO);
 
     /**
+     * 根据区域获取设备信息列表
+     * 查出当前区域及其子区域下绑定的设备列表
+     * @param pageReqVO 包含区域id
+     * @return 设备信息列表
+     */
+    PageResult<DeviceRespVO> getDeviceListBatch(DevicePageReqVO pageReqVO);
+
+    /**
      * 获得设备信息列表, 用于 Excel 导出
      *
      * @param exportReqVO 查询条件

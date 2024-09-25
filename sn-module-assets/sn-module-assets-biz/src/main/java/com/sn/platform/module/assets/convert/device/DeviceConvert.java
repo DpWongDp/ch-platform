@@ -33,6 +33,8 @@ public interface DeviceConvert {
 
     DeviceRespVO convert(DeviceDO bean);
 
+    DeviceBatchPageReqVO convert(DevicePageReqVO bean);
+
     List<DeviceRespVO> convertList(List<DeviceDO> list);
 
     PageResult<DeviceRespVO> convertPage(PageResult<DeviceDO> page);

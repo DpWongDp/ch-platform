@@ -58,6 +58,7 @@ import com.sn.platform.module.assets.enums.productanalysis.DataConstants;
 import com.sn.platform.module.assets.service.devicemodelhis.DeviceModelHisService;
 import com.sn.platform.module.assets.service.product.ProductCategoryService;
 import com.sn.platform.module.assets.service.product.ProductService;
+import com.sn.platform.module.assets.service.space.SpaceService;
 import com.sn.platform.module.assets.util.qrcode.QRcodeImageFont;
 import com.sn.platform.module.energy.api.metering.MeteringApi;
 import com.sn.platform.module.energy.api.metering.dto.DeviceElectricityReqDTO;
@@ -162,6 +163,9 @@ public class DeviceServiceImpl implements DeviceService {
     private EsUtils esUtils;
     @Resource
     private PropertyDocumentMapper propertyDocumentMapper;
+    @Resource
+    @Lazy
+    private SpaceService spaceService;
 
     private final static DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -302,6 +306,30 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public PageResult<DeviceRespVO> getDeviceWithCategoryPage(DevicePageReqVO pageReqVO) {
         return deviceMapper.selectWithCategoryPageSql(pageReqVO);
+    }
+
+    @Override
+    public PageResult<DeviceRespVO> getDeviceListBatch(DevicePageReqVO pageReqVO) {
+        DeviceBatchPageReqVO reqVO = DeviceConvert.INSTANCE.convert(pageReqVO);
+        if (StrUtil.isNotBlank(pageReqVO.getSpaceId())){
+            //传空间id，说明是区域页签
+            List<String> spaceIdList = new ArrayList<>();
+            spaceIdList.add(pageReqVO.getSpaceId());
+            List<SpaceDO> spaceList = spaceService.getSpaceList(Long.parseLong(pageReqVO.getSpaceId()));
+            if (CollUtil.isNotEmpty(spaceList)){
+                spaceList.forEach(spaceDO -> spaceIdList.add(String.valueOf(spaceDO.getId())));
+            }
+            reqVO.setSpaceIdList(spaceIdList);
+        }
+        if (StrUtil.isNotBlank(pageReqVO.getProductId())){
+            //传产品id，说明是产品页签
+            reqVO.setProductId(pageReqVO.getProductId());
+        }
+        reqVO.setPageNo(pageReqVO.getPageNo());
+        reqVO.setPageSize(pageReqVO.getPageSize());
+        reqVO.setCategoryCode(pageReqVO.getCategoryCode());
+        PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectBatchPage(reqVO);
+        return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
     }
 
     @Override
