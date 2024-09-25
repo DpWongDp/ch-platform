@@ -247,6 +247,13 @@ spring:
             - Path=/admin-api/meeting/**
           filters:
             - RewritePath=/admin-api/meeting/v3/api-docs, /v3/api-docs
+        ## linkage-server 服务
+        - id: linkage-admin-api # 路由的编号
+          uri: grayLb://linkage-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/linkage/**
+          filters:
+            - RewritePath=/admin-api/linkage/v3/api-docs, /v3/api-docs
       x-forwarded:
         prefix-enabled: false # 避免 Swagger 重复带上额外的 /admin-api/system 前缀
 
@@ -334,6 +341,9 @@ knife4j:
       - name: meeting-server
         service-name: meeting-server
         url: /admin-api/meeting/v3/api-docs
+      - name: linkage-server
+        service-name: linkage-server
+        url: /admin-api/linkage/v3/api-docs
 
 --- #################### 芋道相关配置 ####################
 
