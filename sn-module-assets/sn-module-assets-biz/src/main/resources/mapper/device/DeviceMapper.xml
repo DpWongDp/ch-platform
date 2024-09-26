@@ -314,6 +314,12 @@
                 #{item}
             </foreach>
         </if>
+        <if test="reqVO.deviceIdList != null and !reqVO.deviceIdList.isEmpty()">
+            and d.id in
+            <foreach item="item" index="index" collection="reqVO.deviceIdList" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
         order by d.id
     </select>
 
@@ -532,6 +538,12 @@
         <if test="reqVO.spaceIdList != null and !reqVO.spaceIdList.isEmpty()">
             and d.space_id in
             <foreach item="item" index="index" collection="reqVO.spaceIdList" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="reqVO.deviceIdList != null and !reqVO.deviceIdList.isEmpty()">
+            and d.id in
+            <foreach item="item" index="index" collection="reqVO.deviceIdList" open="(" separator="," close=")">
                 #{item}
             </foreach>
         </if>

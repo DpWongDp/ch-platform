@@ -129,6 +129,10 @@ sn:
       - security_traffic_record
       - security_video_bind
       - security_whitelist
+      - security_gtps_route
+      - security_gtps_result
+      - security_gtps_plan
+      - security_gtps_plan_time
 debug: false
 
 alarm:

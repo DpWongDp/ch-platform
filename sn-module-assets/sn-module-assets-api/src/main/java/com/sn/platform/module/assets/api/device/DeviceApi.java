@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -163,4 +164,13 @@ public interface DeviceApi {
     @PostMapping(PREFIX + "/device-info/query")
     @Operation(summary = "通过设备ID集合获取设备信息")
     CommonResult<List<DeviceRespDTO>> getDeviceListByIds(@NotNull(message = "deviceIds 不允许为空") @RequestBody Collection<Long> deviceIds);
+
+    @PostMapping(PREFIX + "/batch/page")
+    @Operation(summary = "查询会议室系统设备列表")
+    CommonResult<PageResult<DeviceRespDTO>> getDeviceListBatch(@RequestBody DevicePageReqDTO pageVO);
+
+    @PostMapping(PREFIX + "/count-device-state")
+    @Operation(summary = "查询会议室系统统计数量")
+    CommonResult<DeviceStatisticsRespDTO> countDeviceState(@RequestBody DevicePageReqDTO pageVO);
+
 }

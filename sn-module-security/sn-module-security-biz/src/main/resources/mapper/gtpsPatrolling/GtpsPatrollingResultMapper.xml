@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.security.dal.mysql.gtpspatrolling.GtpsPatrollingResultMapper">
+    <resultMap id="BaseResultMap" type="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingResultDO">
+        <id column="id" jdbcType="VARCHAR" property="scheduleId" />
+        <result column="route_id" jdbcType="VARCHAR" property="routeId" />
+        <result column="route_name" jdbcType="VARCHAR" property="routeName" />
+        <result column="plan_id" jdbcType="VARCHAR" property="planId" />
+        <result column="plan_name" jdbcType="VARCHAR" property="planName" />
+        <result column="planBeginTime" jdbcType="TIMESTAMP" property="planBeginTime" />
+        <result column="actualBeginTime" jdbcType="TIMESTAMP" property="actualBeginTime" />
+        <result column="plan_duration" jdbcType="INTEGER" property="planDuration" />
+        <result column="actual_duration" jdbcType="INTEGER" property="actualDuration" />
+        <result column="person_name" jdbcType="VARCHAR" property="personName" />
+        <result column="status" jdbcType="INTEGER" property="status" />
+        <result column="route_result" jdbcType="INTEGER" property="routeResult" />
+        <result column="route_points" jdbcType="VARCHAR" property="routePoints" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+    id,
+    route_id,
+    route_name,
+    plan_id,
+    plan_name,
+    plan_begin_timeISO,
+    actual_begin_time,
+    plan_duration,
+    actual_duration,
+    person_name,
+    status,
+    route_result
+    </sql>
+
+    <sql id="findCondition">
+        <where>
+            <if test="routeId != null and routeId != ''">
+                and route_id = #{routeId}
+            </if>
+            <if test="routeName != null and routeName != ''">
+                and route_name = #{routeName}
+            </if>
+            <if test="planId != null and planId != ''">
+                and plan_id = #{planId}
+            </if>
+            <if test="planDuration != null">
+                and plan_duration = #{planDuration}
+            </if>
+            <if test="actualDuration != null">
+                and actual_duration = #{actualDuration}
+            </if>
+            <if test="personName != null and personName != ''">
+                and person_name = #{personName}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="routeResult != null">
+                and route_result = #{routeResult}
+            </if>
+            <if test="planName != null and planName != ''">
+                and plan_name = #{planName}
+            </if>
+            <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+                and plan_begin_time BETWEEN #{startTime} and #{endTime}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from security_gtps_result
+        <include refid="findCondition"/>
+        order by id desc
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM security_gtps_result
+        <include refid="findCondition"/>
+    </select>
+    
+    <select id="findResultList" resultMap="BaseResultMap">
+        SELECT ro.route_points, re.route_name, re.person_name, re.plan_begin_time, re.actual_begin_time, re.plan_duration, re.actual_duration, re.route_result
+            FROM security_gtps_result re
+            LEFT JOIN security_gtps_route ro ON ro.id = re.route_id
+            <where>
+                <if test="routeResult != null and routeResult != ''">
+                    route_result = ${routeResult}
+                </if>
+            </where>
+
+    </select>
+
+    <insert id="insert" parameterType="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingResultDO">
+        insert into security_gtps_result (
+        <include refid="Base_Column_List" />
+        )
+        values (
+        #{scheduleId},
+        #{routeId},
+        #{routeName},
+        #{planId},
+        #{planName},
+        #{planBeginTime},
+        #{actualBeginTime},
+        #{planDuration},
+        #{actualDuration},
+        #{personName},
+        #{status},
+        #{routeResult}
+        )
+    </insert>
+
+    <delete id="deleteByIds" parameterType="java.lang.String">
+        delete from security_gtps_result
+        where id in
+        <foreach item="ids" collection="list" open="(" separator="," close=")">
+            #{ids}
+        </foreach>
+    </delete>
+
+    <update id="update" parameterType="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingResultDO">
+        update security_gtps_result
+        <set>
+            <if test="routeId != null">
+                 route_id = #{routeId},
+            </if>
+            <if test="routeName != null">
+                 route_name = #{routeName},
+            </if>
+            <if test="planId != null">
+                 plan_id = #{planId},
+            </if>
+            <if test="planDuration != null">
+                 plan_duration = #{planDuration},
+            </if>
+            <if test="actualDuration != null">
+                 actual_duration = #{actualDuration},
+            </if>
+            <if test="personName != null">
+                 person_name = #{personName},
+            </if>
+            <if test="status != null">
+                 status = #{status},
+            </if>
+            <if test="routeResult != null">
+                 route_result = #{routeResult},
+            </if>
+            <if test="planBeginTimeISO != null">
+                plan_begin_time = #{planBeginTimeISO},
+            </if>
+            <if test="actualBeginTime != null">
+                actual_begin_time = #{actualBeginTime},
+            </if>
+        </set>
+        where id = #{scheduleId}
+    </update>
+
+    <select id="countResultStatus" resultType="map">
+        SELECT `status`,COUNT(1) as count
+        FROM security_gtps_result
+        where plan_begin_time between #{beginTime} and #{endTime}
+          and not route_result is null
+        GROUP BY `route_result`
+    </select>
+
+    <select id="countResultCountByDay" resultType="java.util.Map">
+        SELECT
+            DATE_FORMAT( plan_begin_time, '%Y-%m-%d' ) days,
+            count(1) count
+        FROM
+            ( SELECT * FROM security_gtps_result
+            WHERE plan_begin_time between #{beginTime} and #{endTime} ORDER BY plan_begin_time asc) as t
+        GROUP BY
+            days
+        ORDER BY days
+    </select>
+
+    <select id="countResultCountByMonth" resultType="java.util.Map">
+        SELECT
+            Day (ero.plan_begin_time) data ,
+            ifnull(COUNT( 1 ),0) total
+        FROM
+            security_gtps_result ero
+        WHERE
+            ero.plan_begin_time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY
+            Day (ero.plan_begin_time)
+    </select>
+    <select id="countResultCountByYear" resultType="java.util.Map">
+        SELECT
+            MONTH (ero.plan_begin_time) data ,
+            ifnull(COUNT( 1 ),0) total
+        FROM
+            security_gtps_result ero
+        WHERE
+            ero.plan_begin_time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY
+            MONTH (ero.plan_begin_time)
+    </select>
+    <select id="countRouteResult" resultType="java.util.Map">
+        SELECT
+        ero.route_name,
+        ero.person_name,
+        COUNT( 1 ) total
+        FROM
+        security_gtps_result ero
+        WHERE
+        ero.route_result != 4
+        <if test="startTime != null and endTime != null">
+            and ero.plan_begin_time BETWEEN #{startTime} AND #{endTime}
+        </if>
+        GROUP BY
+        ero.route_name,
+        ero.person_name
+    </select>
+    <select id="countResultByTime" resultType="com.sn.platform.module.security.controller.admin.gtpspatrolling.vo.MaintenanceDeviceVO">
+        select
+        DATE_FORMAT(#{startTime}, '%Y-%m-%d') as dimension,
+        IFNULL(count(di.id), 0) as `value`
+        from security_gtps_result di
+        <where>
+            di.plan_begin_time between #{startTime} and #{endTime}
+        </where>
+        group by dimension
+    </select>
+
+</mapper>

@@ -1,16 +1,25 @@
 package com.sn.platform.module.meeting.service.meeting;
 
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DevicePageReqDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
+import com.sn.platform.module.meeting.dal.dataobject.meetingdevice.MeetingDeviceDO;
 import com.sn.platform.module.meeting.dal.dataobject.meetingorder.MeetingOrderDO;
+import com.sn.platform.module.meeting.dal.mysql.meetingdevice.MeetingDeviceMapper;
 import com.sn.platform.module.meeting.dal.mysql.meetingorder.MeetingOrderMapper;
+import com.sn.platform.module.meeting.service.meetingdevice.MeetingDeviceService;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
+
 import com.sn.platform.module.meeting.controller.admin.meeting.vo.*;
 import com.sn.platform.module.meeting.dal.dataobject.meeting.MeetingDO;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -38,7 +47,13 @@ public class MeetingServiceImpl implements MeetingService {
     private MeetingOrderMapper meetingOrderMapper;
 
     @Resource
+    private MeetingDeviceMapper deviceMapper;
+
+    @Resource
     private SpaceApi spaceApi;
+
+    @Resource
+    private DeviceApi deviceApi;
 
     @Override
     public Long createMeeting(MeetingSaveReqVO createReqVO) {
@@ -172,6 +187,24 @@ public class MeetingServiceImpl implements MeetingService {
         }
         respVO.setTotal(respVO.getBooked() + respVO.getDuring() + respVO.getIdle());
         return respVO;
+    }
+
+    @Override
+    public PageResult<DeviceRespDTO> getDeviceListBatch(DevicePageReqDTO pageVO) {
+        List<MeetingDeviceDO> meetingDeviceDOS = deviceMapper.selectList();
+        List<String> deviceList = meetingDeviceDOS.stream().map(MeetingDeviceDO::getDeviceId).distinct().toList();
+        pageVO.setDeviceIdList(deviceList);
+        PageResult<DeviceRespDTO> result = deviceApi.getDeviceListBatch(pageVO).getCheckedData();
+        return result;
+    }
+
+    @Override
+    public DeviceStatisticsRespDTO countDeviceState(DevicePageReqDTO pageVO) {
+        List<MeetingDeviceDO> meetingDeviceDOS = deviceMapper.selectList();
+        List<String> deviceList = meetingDeviceDOS.stream().map(MeetingDeviceDO::getDeviceId).distinct().toList();
+        pageVO.setDeviceIdList(deviceList);
+        DeviceStatisticsRespDTO result = deviceApi.countDeviceState(pageVO).getCheckedData();
+        return result;
     }
 
 }

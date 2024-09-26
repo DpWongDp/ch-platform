@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.security.dal.mysql.gtpspatrolling.GtpsPatrollingPlanMapper">
+    <resultMap id="BaseResultMap" type="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingPlanDO">
+        <id column="id" jdbcType="VARCHAR" property="planId" />
+        <result column="plan_name" jdbcType="VARCHAR" property="name" />
+        <result column="beginDate" jdbcType="TIMESTAMP" property="beginDate" />
+        <result column="endDate" jdbcType="TIMESTAMP" property="endDate" />
+        <result column="route_id" jdbcType="VARCHAR" property="routeId" />
+        <result column="route_name" jdbcType="VARCHAR" property="routeName" />
+        <result column="cycle" jdbcType="INTEGER" property="cycle" />
+        <result column="cycle_content" jdbcType="VARCHAR" property="cycleContent" />
+        <result column="isPermanent" jdbcType="VARCHAR" property="isPermanent" />
+        <result column="remark" jdbcType="VARCHAR" property="remark" />
+
+        <collection property="patrolTimeList" ofType="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingPlanTimeDO"
+                    select="findPlanTimeList" column="id"/>
+        <collection property="personInfoList" ofType="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingPersonDO"
+                    select="findPlanPersonList" column="id"/>
+    </resultMap>
+
+    <resultMap id="PlanTimeMap" type="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingPlanTimeDO">
+        <result column="beginTime" jdbcType="TIMESTAMP" property="beginTime" />
+        <result column="endTime" jdbcType="TIMESTAMP" property="endTime" />
+        <result column="nextDay" jdbcType="INTEGER" property="nextDay" />
+    </resultMap>
+
+    <resultMap id="PlanPersonMap" type="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingPersonDO">
+        <result column="id" jdbcType="VARCHAR" property="personId" />
+        <result column="name" jdbcType="VARCHAR" property="personName" />
+    </resultMap>
+
+
+
+    <sql id="Base_Column_List">
+    id,
+    plan_name,
+    beginDate,
+    endDate,
+    route_id,
+    route_name,
+    cycle,
+    cycle_content,
+    isPermanent,
+    remark
+    </sql>
+
+    <sql id="findCondition">
+        <where>
+            <if test="name != null and name != ''">
+                and plan_name = #{name}
+            </if>
+            <if test="routeId != null and routeId != ''">
+                and route_id = #{routeId}
+            </if>
+            <if test="routeName != null and routeName != ''">
+                and route_name = #{routeName}
+            </if>
+            <if test="cycle != null and cycle != ''">
+                and cycle = #{cycle}
+            </if>
+            <if test="isPermanent != null and isPermanent != ''">
+                and isPermanent = #{isPermanent}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findPlanTimeList" parameterType="Map" resultMap="PlanTimeMap">
+        select beginTime, endTime, nextDay from security_gtps_plan_time where id = #{id};
+    </select>
+
+    <select id="findPlanPersonList" parameterType="Map" resultMap="PlanPersonMap">
+        select id, name from security_gtps_person where plan_id = #{id};
+    </select>
+
+    <select id="findList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from security_gtps_plan
+        <include refid="findCondition"/>
+        order by id desc
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM security_gtps_plan
+        <include refid="findCondition"/>
+    </select>
+
+    <insert id="insert" parameterType="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingPlanDO">
+    insert into security_gtps_plan (
+        <include refid="Base_Column_List" />
+      )
+    values (
+      #{planId},
+      #{name},
+      #{beginDate},
+      #{endDate},
+      #{routeId},
+      #{routeName},
+      #{cycle},
+      #{cycleContent},
+      #{isPermanent},
+      #{remark}
+      )
+    </insert>
+
+    <delete id="deleteByIds" parameterType="java.lang.String">
+        delete from security_gtps_plan
+        where id in
+        <foreach item="ids" collection="list" open="(" separator="," close=")">
+            #{ids}
+        </foreach>
+    </delete>
+
+    <update id="update" parameterType="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingPlanDO">
+        update security_gtps_plan
+        <set>
+            <if test="name != null">
+                plan_name = #{name},
+            </if>
+            <if test="beginDate != null">
+                beginDate = #{beginDate},
+            </if>
+            <if test="endDate != null">
+                endDate = #{endDate},
+            </if>
+            <if test="routeId != null">
+                route_id = #{routeId},
+            </if>
+            <if test="routeName != null">
+                route_name = #{routeName},
+            </if>
+            <if test="cycle != null">
+                cycle = #{cycle},
+            </if>
+            <if test="cycleContent != null">
+                cycle_content = #{cycleContent},
+            </if>
+            <if test="isPermanent != null">
+                isPermanent = #{isPermanent},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+        </set>
+        where id = #{planId}
+    </update>
+
+    <insert id="insertPerson">
+        insert into security_gtps_person (
+        id, name, plan_id
+        )
+        values (
+        #{gtpsPatrollingPerson.personId},
+        #{gtpsPatrollingPerson.personName},
+        #{planId}
+        )
+    </insert>
+
+    <insert id="insertPlanTime">
+        insert into security_gtps_plan_time (
+        id, beginTime, endTime, nextDay
+        )
+        values (
+        #{planId},
+        #{gtpsPatrollingPlanTime.beginTime},
+        #{gtpsPatrollingPlanTime.endTime},
+        #{gtpsPatrollingPlanTime.nextDay}
+        )
+    </insert>
+
+</mapper>

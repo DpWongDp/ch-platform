@@ -634,4 +634,20 @@ public class DeviceApiImpl implements DeviceApi {
         List<DeviceDO> deviceList = deviceService.getDeviceList(deviceIds);
         return success(DeviceConvert.INSTANCE.convertDeviceDTO(deviceList));
     }
+
+    @Override
+    public CommonResult<PageResult<DeviceRespDTO>> getDeviceListBatch(DevicePageReqDTO pageVO) {
+        DevicePageReqVO query = new DevicePageReqVO();
+        BeanUtil.copyProperties(pageVO, query);
+        PageResult<DeviceRespVO> deviceList = deviceService.getDeviceListBatch(query);
+        return success(DeviceConvert.INSTANCE.convertDevicePageDTO(deviceList));
+    }
+
+    @Override
+    public CommonResult<DeviceStatisticsRespDTO> countDeviceState(DevicePageReqDTO pageVO) {
+        DevicePageReqVO query = new DevicePageReqVO();
+        BeanUtil.copyProperties(pageVO, query);
+        DeviceStatisticsRespVO deviceStatisticsRespVO = deviceService.countDeviceState(query);
+        return success(DeviceConvert.INSTANCE.convertDeviceStatisticsDTO(deviceStatisticsRespVO));
+    }
 }

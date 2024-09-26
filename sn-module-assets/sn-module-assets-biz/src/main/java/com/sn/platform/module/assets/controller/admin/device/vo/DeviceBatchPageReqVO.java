@@ -113,4 +113,7 @@ public class DeviceBatchPageReqVO extends PageParam {
     @Schema(description = "品类编码")
     private String categoryCode;
 
+    @Schema(description = "设备id集合")
+    private List<String> deviceIdList;
+
 }
