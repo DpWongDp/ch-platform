@@ -521,4 +521,20 @@
             </if>
         </where>
     </select>
+
+    <select id="countDeviceState" resultType="com.sn.platform.module.assets.controller.admin.device.vo.DeviceStatisticsRespVO">
+        select
+            count(1) as total, count(if(d.state = 'online',1,NULL)) as online, count(if(d.state = 'offline',1,NULL)) as offline
+        from assets_device d
+        inner join assets_product pro on pro.id = d.product_id
+        inner join assets_product_category ca on pro.classified_id = ca.id
+        <include refid="findConditionSpaceBatch"></include>
+        <if test="reqVO.spaceIdList != null and !reqVO.spaceIdList.isEmpty()">
+            and d.space_id in
+            <foreach item="item" index="index" collection="reqVO.spaceIdList" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
 </mapper>

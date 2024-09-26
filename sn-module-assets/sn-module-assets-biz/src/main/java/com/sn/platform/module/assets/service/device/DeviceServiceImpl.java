@@ -1479,4 +1479,23 @@ public class DeviceServiceImpl implements DeviceService {
         pageResult.setTotal(deviceDOIPage.getTotal());
         return pageResult;
     }
+
+    @Override
+    public DeviceStatisticsRespVO countDeviceState(DevicePageReqVO pageReqVO) {
+        DeviceBatchPageReqVO reqVO = DeviceConvert.INSTANCE.convert(pageReqVO);
+        if (StrUtil.isNotBlank(pageReqVO.getSpaceId())){
+            //传空间id，说明是区域页签
+            List<String> spaceIdList = new ArrayList<>();
+            spaceIdList.add(pageReqVO.getSpaceId());
+            List<SpaceDO> spaceList = spaceService.getSpaceList(Long.parseLong(pageReqVO.getSpaceId()));
+            if (CollUtil.isNotEmpty(spaceList)){
+                spaceList.forEach(spaceDO -> spaceIdList.add(String.valueOf(spaceDO.getId())));
+            }
+            reqVO.setSpaceIdList(spaceIdList);
+        }
+        reqVO.setPageNo(pageReqVO.getPageNo());
+        reqVO.setPageSize(pageReqVO.getPageSize());
+        reqVO.setCategoryCode(pageReqVO.getCategoryCode());
+        return deviceMapper.countDeviceState(reqVO);
+    }
 }

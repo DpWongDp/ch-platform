@@ -538,4 +538,12 @@ public class DeviceController {
         }
     }
 
+
+    @Operation(summary = "统计设备状态")
+    @GetMapping("/count-device-state")
+    @PreAuthorize("@ss.hasPermission('assets:device:query')")
+    public CommonResult<DeviceStatisticsRespVO> countDeviceState(@Valid DevicePageReqVO pageVO){
+        return success(deviceService.countDeviceState(pageVO));
+    }
+
 }

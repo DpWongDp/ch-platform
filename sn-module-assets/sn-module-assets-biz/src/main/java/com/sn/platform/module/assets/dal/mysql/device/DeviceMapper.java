@@ -154,4 +154,12 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @author ZHH
      */
     IPage<DeviceDO> selectRepairDeviceDataPage(IPage<DeviceDO> page,@Param("deviceName")String name);
+
+    /**
+     * 统计设备各状态数
+     * 目前只统计【设备总数】、【在线数】、【离线数】--2024.09.26
+     * @param reqVO 请求参数
+     * @return
+     */
+    DeviceStatisticsRespVO countDeviceState(@Param("reqVO") DeviceBatchPageReqVO reqVO);
 }
