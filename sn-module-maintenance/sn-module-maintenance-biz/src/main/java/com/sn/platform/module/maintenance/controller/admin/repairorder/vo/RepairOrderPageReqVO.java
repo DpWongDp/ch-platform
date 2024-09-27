@@ -24,7 +24,7 @@ public class RepairOrderPageReqVO extends PageParam {
     private Integer repairType;
 
     @Schema(description = "报修人员", example = "5531")
-    private Integer repairUserId;
+    private Long repairUserId;
 
     @Schema(description = "报修时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
@@ -34,7 +34,7 @@ public class RepairOrderPageReqVO extends PageParam {
     private String repairUserPhone;
 
     @Schema(description = "报修设备id", example = "25834")
-    private Integer repairDeviceId;
+    private Long repairDeviceId;
 
     @Schema(description = "故障详情描述")
     private String repairTitle;

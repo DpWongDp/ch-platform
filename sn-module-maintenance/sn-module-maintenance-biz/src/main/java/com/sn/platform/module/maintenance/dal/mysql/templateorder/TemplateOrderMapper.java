@@ -63,10 +63,28 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
                 .like(ObjectUtil.isNotEmpty(reqVO.getOrderCode()), TemplateOrderDO::getOrderCode,reqVO.getOrderCode())
                 .like(ObjectUtil.isNotEmpty(reqVO.getName()),TemplateOrderDO::getName,reqVO.getName())
                 .eq(ObjectUtil.isNotEmpty(reqVO.getUserId()),TemplateOrderDO::getUserId,reqVO.getUserId());
-//                .ge(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[0])
-//                .lt(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
+        if (reqVO.getCompleteStartTime()!=null&&reqVO.getCompleteStartTime().length>0){
+            mpjLambdaWrapper.ge(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[0]);
+            mpjLambdaWrapper.lt(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
+        }
+
         IPage<TemplateOrderDO> page = this.selectJoinPage(new Page<TemplateOrderDO>(reqVO.getPageNo(), reqVO.getPageSize()), TemplateOrderDO.class, mpjLambdaWrapper);
         return new PageResult<>(page.getRecords(), page.getTotal());
+    }
+
+    default List<TemplateOrderDO> selectLeftList(TemplateOrderDevicePageReqVO reqVO) {
+        MPJLambdaWrapper<TemplateOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<TemplateOrderDO>()
+                .selectAll(TemplateOrderDO.class)
+                .leftJoin(TemplateOrderDeviceDO.class, TemplateOrderDeviceDO::getOrderId, TemplateOrderDeviceDO::getId)
+                .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), TemplateOrderDeviceDO::getDeviceId, reqVO.getDeviceId())
+                .like(ObjectUtil.isNotEmpty(reqVO.getOrderCode()), TemplateOrderDO::getOrderCode,reqVO.getOrderCode())
+                .like(ObjectUtil.isNotEmpty(reqVO.getName()),TemplateOrderDO::getName,reqVO.getName())
+                .eq(ObjectUtil.isNotEmpty(reqVO.getUserId()),TemplateOrderDO::getUserId,reqVO.getUserId());
+        if (reqVO.getCompleteStartTime()!=null&&reqVO.getCompleteStartTime().length>0){
+            mpjLambdaWrapper.ge(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[0]);
+            mpjLambdaWrapper.lt(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
+        }
+        return this.selectJoinList(TemplateOrderDO.class, mpjLambdaWrapper);
     }
     default Long selectDeviceOrderCount(Long deviceId) {
         MPJLambdaWrapper<TemplateOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<TemplateOrderDO>()

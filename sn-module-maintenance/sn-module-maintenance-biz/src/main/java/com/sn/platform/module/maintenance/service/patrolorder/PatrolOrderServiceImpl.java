@@ -59,6 +59,8 @@ import com.sn.platform.module.maintenance.service.patrolorderdevice.PatrolOrderD
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
+import com.sn.platform.module.system.api.user.AdminUserApi;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
@@ -112,6 +114,8 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     private CenterOrderApi centerOrderApi;
     @Resource
     private DeviceApi deviceApi;
+    @Resource
+    private AdminUserApi adminUserApi;
     private DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     @Resource
     private PatrolStandardItemsMapper patrolStandardItemsMapper;
@@ -724,6 +728,26 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     public PageResult<PatrolOrderRespVO> selectLeftPage(PatrolOrderDevicePageReqVO pageReqVO) {
         PageResult<PatrolOrderRespVO> pageResult=PatrolOrderConvert.INSTANCE.convertPage(patrolOrderMapper.selectLeftPage(pageReqVO));
         return pageResult;
+    }
+
+    @Override
+    public List<PatrolOrderDO> selectLeftList(PatrolOrderDevicePageReqVO pageReqVO) {
+        List<PatrolOrderDO> patrolOrderDOS = patrolOrderMapper.selectLeftList(pageReqVO);
+        if (ObjectUtil.isNotEmpty(patrolOrderDOS)&&patrolOrderDOS.size()>0){
+            patrolOrderDOS.stream().forEach(e->{
+                CommonResult<DictDataRespDTO> data = dictDataApi.getDictData("maintenanceOrderStatus", e.getStatus().toString());
+                if (ObjectUtil.isNotEmpty(data.getData())){
+                    e.setStatusName(data.getData().getLabel());
+                }
+                if (e.getUserId()!=null){
+                    CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(e.getUserId());
+                    if (ObjectUtil.isNotEmpty(user.getData())){
+                        e.setUserName(user.getData().getNickname());
+                    }
+                }
+            });
+        }
+        return patrolOrderDOS;
     }
 
     @Override

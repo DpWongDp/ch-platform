@@ -160,6 +160,10 @@ public interface PatrolOrderService {
      * 通过设备id获取工单
      * */
     public PageResult<PatrolOrderRespVO> selectLeftPage(PatrolOrderDevicePageReqVO pageReqVO);
+    /**
+     * 通过设备id获取工单
+     * */
+     List<PatrolOrderDO> selectLeftList(PatrolOrderDevicePageReqVO pageReqVO);
 
     /**
      * 定时任务
