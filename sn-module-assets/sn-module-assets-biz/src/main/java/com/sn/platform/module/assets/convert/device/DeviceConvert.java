@@ -3,6 +3,7 @@ package com.sn.platform.module.assets.convert.device;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.assets.api.device.dto.DeviceProductCategoryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmChildTypeRespVO;
@@ -32,6 +33,8 @@ public interface DeviceConvert {
     DeviceDO convert(DeviceUpdateReqVO bean);
 
     DeviceRespVO convert(DeviceDO bean);
+
+    DeviceBatchPageReqVO convert(DevicePageReqVO bean);
 
     List<DeviceRespVO> convertList(List<DeviceDO> list);
 
@@ -67,4 +70,8 @@ public interface DeviceConvert {
     DeviceRespDTO convertSpaceDeviceDTO(SpaceDO space);
 
     List<EventAlarmChildTypeRespVO> convertChildTypeRespDTO(List<EventAlarmChildTypeRespDTO> list);
+
+    DeviceStatisticsRespDTO convertDeviceStatisticsDTO(DeviceStatisticsRespVO deviceStatisticsRespVO);
+
+    PageResult<DeviceRespDTO> convertDevicePageDTO(PageResult<DeviceRespVO> deviceList);
 }

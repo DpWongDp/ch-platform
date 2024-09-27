@@ -61,6 +61,12 @@ public class TemplateParamVO {
             return specs.getStr(String.valueOf(value));
         }else if(DeviceDataTypeEnum.INT.getValue().equals(dataType)){
             return String.valueOf(value);
+        }else if(DeviceDataTypeEnum.LONG.getValue().equals(dataType)){
+            return String.valueOf(value);
+        }else if(DeviceDataTypeEnum.FLOAT.getValue().equals(dataType)){
+            return String.valueOf(value);
+        }else if (DeviceDataTypeEnum.DOUBLE.getValue().equals(dataType)){
+            return String.valueOf(value);
         }else {
             throw new Exception("未知或属于未解析数据类型，请联系系统管理员");
         }

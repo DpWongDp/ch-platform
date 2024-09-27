@@ -270,3 +270,5 @@ dt:
   isDt: true
 bimAlarmCountUrl: http://192.168.1.219:48080/admin-api/security/alarm-security-show/year-alarm-count
 bimAlarmRecentCountUrl: http://192.168.1.219:48080/admin-api/security/alarm-security-show/recent-year-alarm-count
+gpts:
+  host: 127.0.0.1

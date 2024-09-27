@@ -267,3 +267,5 @@ alarm:
   receive: true
 bimAlarmCountUrl: http://138.168.1.8:48080/admin-api/security/alarm-security-show/year-alarm-count
 bimAlarmRecentCountUrl: http://138.168.1.8:48080/admin-api/security/alarm-security-show/recent-year-alarm-count
+gpts:
+  host: 127.0.0.1
