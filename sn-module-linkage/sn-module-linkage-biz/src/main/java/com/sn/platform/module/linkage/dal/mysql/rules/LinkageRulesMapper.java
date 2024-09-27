@@ -27,6 +27,7 @@ public interface LinkageRulesMapper extends BaseMapperX<LinkageRulesDO> {
                 .eqIfPresent(LinkageRulesDO::getRuleType, reqVO.getRuleType())
                 .eqIfPresent(LinkageRulesDO::getTriggerMatch, reqVO.getTriggerMatch())
                 .betweenIfPresent(LinkageRulesDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(LinkageRulesDO::getCategoryCode, reqVO.getCategoryCode())
                 .orderByDesc(LinkageRulesDO::getId));
     }
 

@@ -146,6 +146,9 @@ public class LinkageRulesServiceImpl implements LinkageRulesService {
         if (linkageRulesRespVO.getRuleType() == 0) {
             linkageRulesActionDOS = linkageRulesActionMapper.selectList(LinkageRulesActionDO::getRefId, id);
         }
+        if (linkageRulesRespVO.getRuleType() == 1) {
+            linkageRulesActionDOS = linkageRulesActionMapper.selectList(LinkageRulesActionDO::getRefId, linkageRulesDO.getSceneActionIds());
+        }
         List<LinkageRulesActionSaveReqVO> actionSaveReqVOS = BeanUtils.toBean(linkageRulesActionDOS, LinkageRulesActionSaveReqVO.class);
         linkageRulesRespVO.setActionList(actionSaveReqVOS);
         // 反解析动作执行为设备信息
@@ -153,7 +156,9 @@ public class LinkageRulesServiceImpl implements LinkageRulesService {
             for (LinkageRulesActionSaveReqVO actionList : actionSaveReqVOS) {
                 DeviceRespDTO temp = deviceApi.getDevice(Long.valueOf(actionList.getDeviceId())).getCheckedData();
                 DeviceRespActionDTO deviceTemp = BeanUtils.toBean(temp, DeviceRespActionDTO.class);
-                deviceTemp.setChoice(Integer.parseInt(actionList.getServiceActionValue()));
+                if (StringUtils.isNotBlank(actionList.getServiceActionValue())) {
+                    deviceTemp.setChoice(Integer.parseInt(actionList.getServiceActionValue()));
+                }
                 deviceRespDTOS.add(deviceTemp);
             }
         }
@@ -181,6 +186,9 @@ public class LinkageRulesServiceImpl implements LinkageRulesService {
             if (linkageRulesRespVO.getRuleType() == 0) {
                 linkageRulesActionDOS = linkageRulesActionMapper.selectList(LinkageRulesActionDO::getRefId, linkageRulesRespVO.getId());
             }
+            if (linkageRulesRespVO.getRuleType() == 1) {
+                linkageRulesActionDOS = linkageRulesActionMapper.selectList(LinkageRulesActionDO::getRefId, linkageRulesRespVO.getSceneActionIds());
+            }
             List<LinkageRulesActionSaveReqVO> temp = BeanUtils.toBean(linkageRulesActionDOS, LinkageRulesActionSaveReqVO.class);
             linkageRulesActionSaveReqVOS.addAll(temp);
             linkageRulesRespVO.setActionList(linkageRulesActionSaveReqVOS);
@@ -189,7 +197,9 @@ public class LinkageRulesServiceImpl implements LinkageRulesService {
                 for (LinkageRulesActionSaveReqVO actionList : linkageRulesActionSaveReqVOS) {
                     DeviceRespDTO deviceRespDTO = deviceApi.getDevice(Long.valueOf(actionList.getDeviceId())).getCheckedData();
                     DeviceRespActionDTO deviceTemp = BeanUtils.toBean(deviceRespDTO, DeviceRespActionDTO.class);
-                    deviceTemp.setChoice(Integer.parseInt(actionList.getServiceActionValue()));
+                    if (StringUtils.isNotBlank(actionList.getServiceActionValue())) {
+                        deviceTemp.setChoice(Integer.parseInt(actionList.getServiceActionValue()));
+                    }
                     deviceRespDTOS.add(deviceTemp);
                 }
             }

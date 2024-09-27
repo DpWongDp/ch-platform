@@ -17,4 +17,6 @@ public interface ErrorCodeConstants {
 
     ErrorCode CRON_EXPRESSION_IS_ILLEGAL = new ErrorCode(1_001_000_004, "Cron表达式不合法");
 
+    ErrorCode SCENE_BIND_IS = new ErrorCode(1_001_000_005, "场景已被绑定，请删除定时配置或者混合场景绑定后再试！");
+
 }
