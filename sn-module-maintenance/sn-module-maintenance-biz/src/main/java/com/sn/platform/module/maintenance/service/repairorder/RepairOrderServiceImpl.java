@@ -213,9 +213,27 @@ public class RepairOrderServiceImpl implements RepairOrderService {
 
     @Override
     public List<RepairOrderDO> getRepairOrderList(RepairOrderExportReqVO exportReqVO) {
-        return repairOrderMapper.selectList(exportReqVO);
+        List<RepairOrderDO> doList = repairOrderMapper.selectList(exportReqVO);
+        if (ObjectUtil.isNotEmpty(doList)&&doList.size()>0){
+            doList.stream().forEach(e->{
+               if (e.getRepairUserId()!=null){
+                   CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(e.getRepairUserId());
+                   if (ObjectUtil.isNotEmpty(user.getData())){
+                       e.setRepairUserName(user.getData().getNickname());
+                   }
+               }
+                CommonResult<DictDataRespDTO> dataStatus = dictDataApi.getDictData("repair_status", e.getOrderStatus().toString());
+                if (ObjectUtil.isNotEmpty(dataStatus.getData())){
+                    e.setOrderStatusName(dataStatus.getData().getLabel());
+                }
+                CommonResult<DictDataRespDTO> data = dictDataApi.getDictData("repair_type", e.getRepairType().toString());
+                if (ObjectUtil.isNotEmpty(data.getData())){
+                    e.setRepairTypeName(data.getData().getLabel());
+                }
+            });
+        }
+        return doList;
     }
-
     @Override
     public List countFinishRate(String type) {
         DateTypeEnum countType = DateTypeEnum.of("DATE", type);

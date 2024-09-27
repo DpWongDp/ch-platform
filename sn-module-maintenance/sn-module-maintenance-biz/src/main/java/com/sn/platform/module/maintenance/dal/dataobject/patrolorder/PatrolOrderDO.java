@@ -1,6 +1,7 @@
 package com.sn.platform.module.maintenance.dal.dataobject.patrolorder;
 
 import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
@@ -57,9 +58,19 @@ public class PatrolOrderDO extends BaseDO {
      */
     private Long userId;
     /**
+     * 当前处理人
+     */
+    @TableField(exist = false)
+    private String userName;
+    /**
      * 状态 系统参数maintenanceOrderStatus
      */
     private Integer status;
+    /**
+     * 状态 系统参数maintenanceOrderStatus 中文名
+     */
+    @TableField(exist = false)
+    private String statusName;
     /**
      * bpm编号
      */

@@ -13,35 +13,23 @@ import java.time.LocalDateTime;
 @Data
 public class PatrolOrderExcelVO {
 
-    @ExcelProperty("主键")
-    private Long id;
-
-    @ExcelProperty("计划id")
-    private Long planId;
 
     @ExcelProperty("工单编号")
     private String orderCode;
 
     @ExcelProperty("名称")
     private String name;
-    @ExcelProperty("bpm编号")
-    private String instanceId;
-    @ExcelProperty("巡检完整开始时间")
+
+    @ExcelProperty("开始执行时间")
     private LocalDateTime completeStartTime;
 
-    @ExcelProperty("巡检完整结束时间")
+    @ExcelProperty("执行结束时间")
     private LocalDateTime completeEndTime;
 
-    @ExcelProperty("检查周期 参见系统参数")
-    private String maintenanceCycle;
+    @ExcelProperty("工单执行人")
+    private String userName;
 
-    @ExcelProperty("当前处理人id")
-    private Long userId;
-
-    @ExcelProperty("状态 系统参数maintenanceOrderStatus")
-    private Integer status;
-
-    @ExcelProperty("创建时间")
-    private LocalDateTime createTime;
+    @ExcelProperty("状态")
+    private String statusName;
 
 }

@@ -71,22 +71,30 @@ public class TemplateOrderDO extends BaseDO {
      * 设备总数
      */
     @TableField(exist = false)
-    private int totalDeviceSize;
+    private Integer totalDeviceSize;
 
     /**
      * 已检验设备数
      */
     @TableField(exist = false)
-    private int checkedDeviceSize;
+    private Integer checkedDeviceSize;
 
     /**
      * 未检验设备数
      */
     @TableField(exist = false)
-    private int ontCheckedDeviceSize;
+    private Integer ontCheckedDeviceSize;
     /**
      * 所关联的设备
      */
     @TableField(exist = false)
     private List<TemplateOrderDeviceDO> templateDeviceList;
+    @TableField(exist = false)
+    private String userName;
+    /**
+     * 状态 系统参数maintenanceOrderStatus 中文名
+     */
+    @TableField(exist = false)
+    private String statusName;
+
 }

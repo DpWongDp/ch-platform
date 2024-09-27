@@ -57,6 +57,8 @@ import com.sn.platform.module.maintenance.service.templateorderdevice.TemplateOr
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
+import com.sn.platform.module.system.api.user.AdminUserApi;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
@@ -110,6 +112,9 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     private DictDataApi dictDataApi;
     @Resource
     private CenterOrderApi centerOrderApi;
+
+    @Resource
+    private AdminUserApi adminUserApi;
 
     @Override
     public Long createTemplateOrder(TemplateOrderCreateReqVO createReqVO) {
@@ -235,7 +240,22 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
 
     @Override
     public List<TemplateOrderDO> getTemplateOrderList(TemplateOrderExportReqVO exportReqVO) {
-        return templateOrderMapper.selectList(exportReqVO);
+        List<TemplateOrderDO> list = templateOrderMapper.selectList(exportReqVO);
+        if (ObjectUtil.isNotEmpty(list)&&list.size()>0){
+            list.stream().forEach(e->{
+                CommonResult<DictDataRespDTO> data = dictDataApi.getDictData("maintenanceOrderStatus", e.getStatus().toString());
+                if (ObjectUtil.isNotEmpty(data.getData())){
+                    e.setStatusName(data.getData().getLabel());
+                }
+                if (e.getUserId()!=null){
+                    CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(e.getUserId());
+                    if (ObjectUtil.isNotEmpty(user.getData())){
+                        e.setUserName(user.getData().getNickname());
+                    }
+                }
+            });
+        }
+        return list;
     }
 
     @Override

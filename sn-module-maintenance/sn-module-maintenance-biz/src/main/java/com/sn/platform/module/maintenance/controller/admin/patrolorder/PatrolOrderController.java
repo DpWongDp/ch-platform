@@ -5,6 +5,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.*;
+import com.sn.platform.module.maintenance.controller.admin.patrolorderdevice.vo.PatrolOrderDevicePageReqVO;
 import com.sn.platform.module.maintenance.convert.patrolorder.PatrolOrderConvert;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorderdeitems.PatrolOrderDeitemsDO;
@@ -107,9 +108,9 @@ public class PatrolOrderController {
     @Operation(summary = "导出巡检工单记录管理 Excel")
     @PreAuthorize("@ss.hasPermission('maintenance:patrol-order:export')")
     @OperateLog(type = EXPORT)
-    public void exportPatrolOrderExcel(@Valid PatrolOrderExportReqVO exportReqVO,
+    public void exportPatrolOrderExcel(@Valid PatrolOrderDevicePageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
-        List<PatrolOrderDO> list = patrolOrderService.getPatrolOrderList(exportReqVO);
+        List<PatrolOrderDO> list = patrolOrderService.selectLeftList(pageReqVO);
         // 导出 Excel
         List<PatrolOrderExcelVO> datas = PatrolOrderConvert.INSTANCE.convertList02(list);
         ExcelUtils.write(response, "巡检工单记录管理.xls", "数据", PatrolOrderExcelVO.class, datas);

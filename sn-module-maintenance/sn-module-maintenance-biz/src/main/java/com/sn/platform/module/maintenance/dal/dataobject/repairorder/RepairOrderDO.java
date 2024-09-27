@@ -1,6 +1,7 @@
 package com.sn.platform.module.maintenance.dal.dataobject.repairorder;
 
 import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
@@ -104,5 +105,19 @@ public class RepairOrderDO extends BaseDO {
      * bpm工单编号
      */
     private String instanceId;
-
+    /**
+     * 报修类型名字
+     */
+    @TableField(exist = false)
+    private String repairTypeName;
+    /**
+     * 报修人员名字
+     */
+    @TableField(exist = false)
+    private String repairUserName;
+    /**
+     * 工单状态
+     */
+    @TableField(exist = false)
+    private String orderStatusName;
 }
