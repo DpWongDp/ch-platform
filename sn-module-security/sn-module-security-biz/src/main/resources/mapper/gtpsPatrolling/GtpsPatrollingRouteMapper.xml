@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.security.dal.mysql.gtpspatrolling.GtpsPatrollingRouteMapper">
+    <resultMap id="BaseResultMap" type="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingRouteDO">
+        <id column="id" jdbcType="VARCHAR" property="routeId" />
+        <result column="route_name" jdbcType="VARCHAR" property="routeName" />
+        <result column="mode_str" jdbcType="VARCHAR" property="modeStr" />
+        <result column="duration" jdbcType="INTEGER" property="duration" />
+        <result column="route_points" jdbcType="VARCHAR" property="routePoints" />
+    </resultMap>
+
+    <sql id="findCondition">
+        <where>
+            <if test="routeName != null and routeName != ''">
+                and route_name = #{routeName}
+            </if>
+            <if test="modeStr != null and modeStr != ''">
+                and mode_str = #{modeStr}
+            </if>
+            <if test="duration != null">
+                and duration = #{duration}
+            </if>
+            <if test="routePoints != null and routePoints != ''">
+                and route_points = #{routePoints}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="Base_Column_List">
+    id,
+    route_name,
+    mode_str,
+    duration,
+    route_points
+    </sql>
+
+    <delete id="deleteByIds" parameterType="java.lang.String">
+    delete from security_gtps_route
+    where id in
+        <foreach item="ids" collection="list" open="(" separator="," close=")">
+            #{ids}
+        </foreach>
+    </delete>
+
+    <insert id="insert" parameterType="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingRouteDO">
+    insert into security_gtps_route (
+      id,
+      route_name,
+      mode_str,
+      duration,
+      route_points
+      )
+    values (
+      #{routeId},
+      #{routeName,jdbcType=VARCHAR},
+      #{modeStr,jdbcType=VARCHAR},
+      #{duration},
+      #{routePoints,jdbcType=VARCHAR}
+      )
+    </insert>
+
+    <update id="update" parameterType="com.sn.platform.module.security.dal.dataobject.gtpspatrolling.GtpsPatrollingRouteDO">
+        update security_gtps_route
+        <set>
+            <if test="routeName != null">
+                route_name = #{routeName,jdbcType=VARCHAR},
+            </if>
+            <if test="modeStr != null">
+                mode_str = #{modeStr,jdbcType=VARCHAR},
+            </if>
+            <if test="duration != null">
+                duration = #{duration,jdbcType=INTEGER},
+            </if>
+            <if test="routePoints != null">
+                route_points = #{routePoints,jdbcType=VARCHAR},
+            </if>
+        </set>
+        where id = #{routeId,jdbcType=VARCHAR}
+    </update>
+
+
+
+    <select id="findList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from security_gtps_route
+        <include refid="findCondition"/>
+        order by id desc
+    </select>
+
+
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM security_gtps_route
+        <include refid="findCondition"/>
+    </select>
+</mapper>

@@ -8,6 +8,7 @@ import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
@@ -101,4 +102,7 @@ public class DevicePageReqVO extends PageParam {
 
     @Schema(description = "使用状态(use:使用中,scrap:报废)")
     private String useState;
+
+    @Schema(description = "设备id集合")
+    private List<String> deviceIdList;
 }

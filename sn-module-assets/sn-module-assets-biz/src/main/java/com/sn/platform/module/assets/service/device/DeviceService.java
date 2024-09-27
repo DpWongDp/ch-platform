@@ -85,6 +85,14 @@ public interface DeviceService {
     PageResult<DeviceRespVO> getDeviceWithCategoryPage(DevicePageReqVO pageReqVO);
 
     /**
+     * 根据区域获取设备信息列表
+     * 查出当前区域及其子区域下绑定的设备列表
+     * @param pageReqVO 包含区域id
+     * @return 设备信息列表
+     */
+    PageResult<DeviceRespVO> getDeviceListBatch(DevicePageReqVO pageReqVO);
+
+    /**
      * 获得设备信息列表, 用于 Excel 导出
      *
      * @param exportReqVO 查询条件
@@ -324,4 +332,12 @@ public interface DeviceService {
      * 低碳工厂-报修获取设备
      */
     PageResult<DeviceDO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO);
+
+    /**
+     * 统计设备各状态总数
+     * 目前只统计【设备总数】、【在线数】、【离线数】-- 2024.09.26
+     * @param pageReqVO 过滤条件（区域或产品）
+     * @return
+     */
+    DeviceStatisticsRespVO countDeviceState(DevicePageReqVO pageReqVO);
 }

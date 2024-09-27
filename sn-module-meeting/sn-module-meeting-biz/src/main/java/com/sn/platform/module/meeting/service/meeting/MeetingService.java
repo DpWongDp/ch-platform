@@ -1,11 +1,15 @@
 package com.sn.platform.module.meeting.service.meeting;
 
-import java.util.*;
-import jakarta.validation.*;
-import com.sn.platform.module.meeting.controller.admin.meeting.vo.*;
-import com.sn.platform.module.meeting.dal.dataobject.meeting.MeetingDO;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
+import com.sn.platform.module.assets.api.device.dto.DevicePageReqDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
+import com.sn.platform.module.meeting.controller.admin.meeting.vo.MeetingOverviewRespVO;
+import com.sn.platform.module.meeting.controller.admin.meeting.vo.MeetingPageReqVO;
+import com.sn.platform.module.meeting.controller.admin.meeting.vo.MeetingRespVO;
+import com.sn.platform.module.meeting.controller.admin.meeting.vo.MeetingSaveReqVO;
+import com.sn.platform.module.meeting.dal.dataobject.meeting.MeetingDO;
+import jakarta.validation.Valid;
 
 /**
  * 会议室信息管理 Service 接口
@@ -53,4 +57,8 @@ public interface MeetingService {
     PageResult<MeetingRespVO> getMeetingPage(MeetingPageReqVO pageReqVO);
 
     MeetingOverviewRespVO getMeetingOverview(MeetingPageReqVO pageReqVO);
+
+    PageResult<DeviceRespDTO> getDeviceListBatch(DevicePageReqDTO pageVO);
+
+    DeviceStatisticsRespDTO countDeviceState(DevicePageReqDTO pageVO);
 }

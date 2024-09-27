@@ -32,7 +32,18 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
         selectWithCategoryPageSql(page, reqVO);
         return new PageResult<>(page.getRecords(), page.getTotal());
     }
-    
+
+    /**
+     * 通过空间id和产品分类编号查询设备信息
+     * @param reqVO
+     * @return
+     */
+    default PageResult<DeviceDO> selectBatchPage(DeviceBatchPageReqVO reqVO){
+        IPage<DeviceDO> page = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+        selectBatchPage(page,reqVO);
+        return new PageResult<>(page.getRecords(),page.getTotal());
+    }
+
     default List<DeviceDO> selectList(DeviceExportReqVO reqVO) {
         return selectListSql(reqVO);
     }
@@ -66,6 +77,14 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @return {@link IPage<DeviceDO>}
      */
     IPage<DeviceRespVO> selectWithCategoryPageSql(IPage<DeviceRespVO> page, @Param("reqVO") DevicePageReqVO reqVO);
+
+    /**
+     * 根据空间id集合和产品分类查询设备信息
+     * @param page 空间id集合 产品分类
+     * @param reqVO 请求参数
+     * @return
+     */
+    IPage<DeviceDO> selectBatchPage(IPage<DeviceDO> page, @Param("reqVO") DeviceBatchPageReqVO reqVO);
     
     /**
      * 查询设备列表
@@ -85,15 +104,14 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
     /**
      * 根据位置id和产品code查询设备
      * @param page 分页参数
-     * @param reqVO 请求参数
+     * @param deviceReqDTO 请求参数
      * @return {@link IPage<DeviceDO>}
      * @author ZHH
      */
     IPage<DeviceDO> selectPageBySpace(IPage<DeviceDO> page, @Param("reqVO") SpaceDevicePageReqDTO deviceReqDTO);
     /**
      * 根据位置id和产品code查询设备
-     * @param page 分页参数
-     * @param reqVO 请求参数
+     * @param deviceReqDTO 请求参数
      * @return {@link IPage<DeviceDO>}
      * @author ZHH
      */
@@ -107,15 +125,14 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
     /**
      * 根据产品分类code和分页查询设备
      * @param page 分页参数
-     * @param reqVO 请求参数
+     * @param pageVO 请求参数
      * @return {@link IPage<DeviceDO>}
      * @author ZHH
      */
     IPage<DeviceDO> selectDevicePageOnCategoryCode(IPage<DeviceDO> page,@Param("reqVO")DevicePageReqVO pageVO);
     /**
      * 根据产品分类code和分页查询设备
-     * @param page 分页参数
-     * @param reqVO 请求参数
+     * @param CategoryCode 请求参数
      * @return {@link IPage<DeviceDO>}
      * @author ZHH
      */
@@ -132,9 +149,17 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
     /**
      * 根据产品分类code和分页查询设备
      * @param page 分页参数
-     * @param reqVO 请求参数
+     * @param name 请求参数
      * @return {@link IPage<DeviceDO>}
      * @author ZHH
      */
     IPage<DeviceDO> selectRepairDeviceDataPage(IPage<DeviceDO> page,@Param("deviceName")String name);
+
+    /**
+     * 统计设备各状态数
+     * 目前只统计【设备总数】、【在线数】、【离线数】--2024.09.26
+     * @param reqVO 请求参数
+     * @return
+     */
+    DeviceStatisticsRespVO countDeviceState(@Param("reqVO") DeviceBatchPageReqVO reqVO);
 }
