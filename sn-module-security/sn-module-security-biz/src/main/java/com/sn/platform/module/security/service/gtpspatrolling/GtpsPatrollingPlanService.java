@@ -48,4 +48,10 @@ public interface GtpsPatrollingPlanService{
 
     void insertPlanTime(GtpsPatrollingPlanTimeDO gtpsPatrollingPlanTime, String planId);
     void insertPerson(GtpsPatrollingPersonDO gtpsPatrollingPerson, String planId);
+    /**
+     * 同步最近90天巡更结果
+     */
+    void saveResult();
+    void savePlan();
+    void saveRoute();
 }

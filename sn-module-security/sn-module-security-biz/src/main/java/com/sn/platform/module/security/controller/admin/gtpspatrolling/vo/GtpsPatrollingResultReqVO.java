@@ -47,14 +47,14 @@ public class GtpsPatrollingResultReqVO extends PageParam {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime planBeginTime;
+    private LocalDateTime[] planBeginTime;
 
     /**
      * 实际开始巡更时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime actualBeginTime;
+    private LocalDateTime[] actualBeginTime;
 
     /**
      * 计划巡更时长

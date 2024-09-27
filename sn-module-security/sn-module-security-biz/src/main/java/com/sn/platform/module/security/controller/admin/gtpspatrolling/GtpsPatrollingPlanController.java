@@ -113,4 +113,11 @@ public class GtpsPatrollingPlanController {
         gtpsPatrollingPlanService.update(patrollingPlan);
         return CommonResult.success("修改成功");
     }
+
+    @GetMapping(value = "/save")
+    @Operation(description = "电子巡更数据同步")
+    public CommonResult saveGtpsPatrolling() {
+        gtpsPatrollingPlanService.saveResult();
+        return CommonResult.success("同步成功");
+    }
 }
