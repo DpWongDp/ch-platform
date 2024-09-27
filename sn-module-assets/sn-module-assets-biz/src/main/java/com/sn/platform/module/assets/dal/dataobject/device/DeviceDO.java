@@ -1,6 +1,7 @@
 package com.sn.platform.module.assets.dal.dataobject.device;
 
 import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseNotDeletedDO;
@@ -57,6 +58,11 @@ public class DeviceDO extends BaseNotDeletedDO {
      * 产品名称
      */
     private String productName;
+    /**
+     * 产品名称
+     */
+    @TableField(exist = false)
+    private String categoryName;
     /**
      * 父级设备ID
      */

@@ -289,7 +289,15 @@ public class DeviceServiceImpl implements DeviceService {
             String mergeData
                     = changeParam(null, null, null, null, deviceDO);
             deviceDO.setDeriveMetadata(mergeData);
+            //获取产品分类名字
+            if (deviceDO.getProductId()!=null){
+                ProductDO productDO = productMapper.selectById(deviceDO.getProductId());
+                if (ObjectUtil.isNotEmpty(productDO)){
+                    deviceDO.setCategoryName(productDO.getClassifiedName());
+                }
+            }
         }
+
         return deviceDO;
     }
 
