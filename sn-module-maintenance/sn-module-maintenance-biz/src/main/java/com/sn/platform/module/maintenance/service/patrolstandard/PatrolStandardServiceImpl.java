@@ -19,6 +19,7 @@ import com.sn.platform.module.maintenance.dal.dataobject.patrolstandarditems.Pat
 import com.sn.platform.module.maintenance.dal.mysql.patrolstandard.PatrolStandardMapper;
 import com.sn.platform.module.maintenance.dal.mysql.patrolstandarditems.PatrolStandardItemsMapper;
 import com.sn.platform.module.system.api.user.AdminUserApi;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -172,7 +173,13 @@ public class PatrolStandardServiceImpl implements PatrolStandardService {
             List<PatrolStandardDO> list=pageResult.getList();
             list.forEach(e->{
                 if (StringUtils.isNotEmpty(e.getUpdater())){
-                    e.setUpdater(adminUserApi.getUser(Long.valueOf(e.getUpdater())).getData().getNickname());
+                    AdminUserRespDTO data = adminUserApi.getUser(Long.valueOf(e.getUpdater())).getData();
+                    if (ObjectUtil.isNotEmpty(data)){
+                        e.setUpdater(data.getNickname());
+                    }else{
+                        e.setUpdater(" ");
+                    }
+
                 }
 
             });
