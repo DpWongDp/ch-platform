@@ -77,7 +77,7 @@ public class DevicePageReqVO extends PageParam {
     @Schema(description = "空间位置")
     private String spaceName;
 
-    @Schema(description = "品类编码")
+    @Schema(description = "可能有多个品类编码(逗号分割)",example = "SMOKE_SENSOR,CAMERA")
     private String categoryCode;
 
     @Schema(description = "设备IP")

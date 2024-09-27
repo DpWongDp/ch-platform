@@ -1,17 +1,19 @@
 package com.sn.platform.module.linkage.service.scene;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.number.IdGenerator;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
-import com.sn.platform.module.linkage.controller.admin.rules.vo.LinkageRulesRespVO;
 import com.sn.platform.module.linkage.controller.admin.rulesaction.vo.LinkageRulesActionSaveReqVO;
 import com.sn.platform.module.linkage.controller.admin.scene.vo.LinkageScenePageReqVO;
 import com.sn.platform.module.linkage.controller.admin.scene.vo.LinkageSceneRespVO;
 import com.sn.platform.module.linkage.controller.admin.scene.vo.LinkageSceneSaveReqVO;
+import com.sn.platform.module.linkage.dal.dataobject.rules.LinkageRulesDO;
 import com.sn.platform.module.linkage.dal.dataobject.rulesaction.LinkageRulesActionDO;
 import com.sn.platform.module.linkage.dal.dataobject.scene.LinkageSceneDO;
+import com.sn.platform.module.linkage.dal.mysql.rules.LinkageRulesMapper;
 import com.sn.platform.module.linkage.dal.mysql.rulesaction.LinkageRulesActionMapper;
 import com.sn.platform.module.linkage.dal.mysql.scene.LinkageSceneMapper;
 import jakarta.annotation.Resource;
@@ -27,6 +29,7 @@ import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.linkage.enums.ErrorCodeConstants.LINKAGE_SCENE_NOT_EXISTS;
+import static com.sn.platform.module.linkage.enums.ErrorCodeConstants.SCENE_BIND_IS;
 
 /**
  * 场景 Service 实现类
@@ -43,6 +46,9 @@ public class LinkageSceneServiceImpl implements LinkageSceneService {
 
     @Resource
     private LinkageRulesActionMapper linkageRulesActionMapper;
+
+    @Resource
+    private LinkageRulesMapper linkageRulesMapper;
 
     @Resource
     private DeviceApi deviceApi;
@@ -89,8 +95,9 @@ public class LinkageSceneServiceImpl implements LinkageSceneService {
 
     @Override
     public void updateLinkageScene(LinkageSceneSaveReqVO updateReqVO) {
+        LinkageSceneDO linkageSceneDO = linkageSceneMapper.selectById(updateReqVO.getId());
         // 校验存在
-        validateLinkageSceneExists(updateReqVO.getId());
+        validateLinkageSceneExists(linkageSceneDO);
         // 更新
         LinkageSceneDO updateObj = BeanUtils.toBean(updateReqVO, LinkageSceneDO.class);
         linkageSceneMapper.updateById(updateObj);
@@ -98,14 +105,20 @@ public class LinkageSceneServiceImpl implements LinkageSceneService {
 
     @Override
     public void deleteLinkageScene(Long id) {
+        LinkageSceneDO linkageSceneDO = linkageSceneMapper.selectById(id);
         // 校验存在
-        validateLinkageSceneExists(id);
+        validateLinkageSceneExists(linkageSceneDO);
+        LinkageRulesDO linkageRulesDO = linkageRulesMapper.selectOne(Wrappers.<LinkageRulesDO>lambdaQuery().like(LinkageRulesDO::getSceneActionIds, id));
+        LinkageSceneDO linkageSceneDO1 = linkageSceneMapper.selectOne(Wrappers.<LinkageSceneDO>lambdaQuery().like(LinkageSceneDO::getSceneIds, id));
+        if (linkageRulesDO != null || linkageSceneDO1 != null) {
+            throw exception(SCENE_BIND_IS);
+        }
         // 删除
         linkageSceneMapper.deleteById(id);
     }
 
-    private void validateLinkageSceneExists(Long id) {
-        if (linkageSceneMapper.selectById(id) == null) {
+    private void validateLinkageSceneExists(LinkageSceneDO data) {
+        if (data == null) {
             throw exception(LINKAGE_SCENE_NOT_EXISTS);
         }
     }
@@ -137,7 +150,25 @@ public class LinkageSceneServiceImpl implements LinkageSceneService {
         linkageSceneRespVO.setSceneList(sceneRespVOS);
         linkageSceneRespVO.setDeviceNum(deviceRespDTOS.size());
         linkageSceneRespVO.setSceneNum(sceneRespVOS.size());
+        if (sceneRespVOS.size() > 0) {
+            obtainMixSceneDetail(sceneRespVOS, id);
+        }
         return linkageSceneRespVO;
+    }
+
+    private void obtainMixSceneDetail(List<LinkageSceneRespVO> sceneRespVOS, Long id) {
+        for (LinkageSceneRespVO sceneRespVO : sceneRespVOS) {
+            List<DeviceRespDTO> deviceRespDTOSTemp = new ArrayList<>();
+            List<LinkageRulesActionDO> temp = linkageRulesActionMapper.selectList(LinkageRulesActionDO::getRefId, id);
+            if (temp.size() > 0) {
+                for (LinkageRulesActionDO actionList : temp) {
+                    DeviceRespDTO deviceRespDTOTemp = deviceApi.getDevice(Long.valueOf(actionList.getDeviceId())).getCheckedData();
+                    deviceRespDTOSTemp.add(deviceRespDTOTemp);
+                }
+            }
+            sceneRespVO.setDevice(deviceRespDTOSTemp);
+            sceneRespVO.setDeviceNum(deviceRespDTOSTemp.size());
+        }
     }
 
     @Override
@@ -169,6 +200,9 @@ public class LinkageSceneServiceImpl implements LinkageSceneService {
             linkageSceneRespVO.setDevice(deviceRespDTOS);
             linkageSceneRespVO.setDeviceNum(deviceRespDTOS.size());
             linkageSceneRespVO.setSceneNum(sceneRespVOS.size());
+            if (sceneRespVOS.size() > 0) {
+                obtainMixSceneDetail(sceneRespVOS, linkageSceneRespVO.getId());
+            }
         }
         return result;
     }
