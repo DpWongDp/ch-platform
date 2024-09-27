@@ -87,9 +87,6 @@
             <if test="reqVO.createTime != null and reqVO.createTime.length > 0">
                 AND d.create_time BETWEEN DATE_FORMAT(#{reqVO.createTime[0]}, '%Y-%m-%d %H:%i:%s') AND DATE_FORMAT(#{reqVO.createTime[1]}, '%Y-%m-%d %H:%i:%s')
             </if>
-            <if test="reqVO.categoryCode != null and reqVO.categoryCode  !=''">
-                and ca.category_code = #{reqVO.categoryCode}
-            </if>
             <if test="reqVO.useState != null and reqVO.useState  !=''">
                 and d.use_state = #{reqVO.useState}
             </if>
@@ -308,6 +305,12 @@
         inner join assets_product pro on pro.id = d.product_id
         inner join assets_product_category ca on pro.classified_id = ca.id
         <include refid="findConditionSpaceBatch"></include>
+        <if test="reqVO.categoryCode != null and reqVO.categoryCode != ''">
+            and ca.category_code in
+            <foreach item="categoryCode" index="index" collection="reqVO.categoryCode.split(',')" open="(" separator="," close=")">
+                #{categoryCode}
+            </foreach>
+        </if>
         <if test="reqVO.spaceIdList != null and !reqVO.spaceIdList.isEmpty()">
             and d.space_id in
             <foreach item="item" index="index" collection="reqVO.spaceIdList" open="(" separator="," close=")">
@@ -535,6 +538,12 @@
         inner join assets_product pro on pro.id = d.product_id
         inner join assets_product_category ca on pro.classified_id = ca.id
         <include refid="findConditionSpaceBatch"></include>
+        <if test="reqVO.categoryCode != null and reqVO.categoryCode != ''">
+            and ca.category_code in
+            <foreach item="categoryCode" index="index" collection="reqVO.categoryCode.split(',')" open="(" separator="," close=")">
+                #{categoryCode}
+            </foreach>
+        </if>
         <if test="reqVO.spaceIdList != null and !reqVO.spaceIdList.isEmpty()">
             and d.space_id in
             <foreach item="item" index="index" collection="reqVO.spaceIdList" open="(" separator="," close=")">
