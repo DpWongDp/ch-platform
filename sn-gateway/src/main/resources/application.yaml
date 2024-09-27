@@ -350,3 +350,8 @@ knife4j:
 sn:
   info:
     version: 1.0.0
+
+  # token mock conf
+  security:
+    mock-enable: true
+    mock-secret: test
