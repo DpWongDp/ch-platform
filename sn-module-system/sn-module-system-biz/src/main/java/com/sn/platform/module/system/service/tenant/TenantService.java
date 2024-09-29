@@ -127,4 +127,10 @@ public interface TenantService {
      */
     void validTenant(Long id);
 
+    /**
+     * 获取所有租户列表
+     * @return 租户信息列表
+     */
+    List<TenantDO> getTenantList();
+
 }

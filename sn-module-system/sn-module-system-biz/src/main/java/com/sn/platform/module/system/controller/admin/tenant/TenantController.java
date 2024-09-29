@@ -108,4 +108,11 @@ public class TenantController {
                 BeanUtils.toBean(list, TenantRespVO.class));
     }
 
+    @GetMapping("/list")
+    @Operation(summary = "获取租户信息集合")
+    public CommonResult<List<TenantSimpleRespVO>> getTenantList(){
+        List<TenantDO> tenantList = tenantService.getTenantList();
+        return success(BeanUtils.toBean(tenantList,TenantSimpleRespVO.class));
+    }
+
 }

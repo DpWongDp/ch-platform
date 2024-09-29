@@ -303,4 +303,9 @@ public class TenantServiceImpl implements TenantService {
         return tenantProperties == null || Boolean.FALSE.equals(tenantProperties.getEnable());
     }
 
+    @Override
+    public List<TenantDO> getTenantList(){
+        return tenantMapper.selectList();
+    }
+
 }
