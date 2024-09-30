@@ -48,6 +48,14 @@ public interface ${table.className}Service {
      */
     ${table.className}DO get${simpleClassName}(${primaryColumn.javaType} id);
 
+    /**
+    * 获得所有${table.classComment}列表
+    *
+    * @param pageReqVO 查询参数
+    * @return 所有${table.classComment}列表
+    */
+    List<${table.className}DO> getAll${simpleClassName}List(${sceneEnum.prefixClass}${table.className}PageReqVO pageReqVO);
+
 ## 特殊：树表专属逻辑（树不需要分页接口）
 #if ( $table.templateType != 2 )
     /**

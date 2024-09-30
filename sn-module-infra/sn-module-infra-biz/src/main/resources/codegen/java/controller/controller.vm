@@ -85,6 +85,16 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
         return success(BeanUtils.toBean(${classNameVar}, ${sceneEnum.prefixClass}${table.className}RespVO.class));
     }
 
+    @GetMapping("/all-list")
+    @Operation(summary = "获得全部${table.classComment}列表")
+#if ($sceneEnum.scene == 1)
+    @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")
+#end
+    public CommonResult<List<${sceneEnum.prefixClass}${table.className}RespVO>> getAll${simpleClassName}List(@Valid ${sceneEnum.prefixClass}${table.className}PageReqVO pageReqVO) {
+    List<${table.className}DO> result = ${classNameVar}Service.getAll${simpleClassName}List(pageReqVO);
+        return success(BeanUtils.toBean(result, ${sceneEnum.prefixClass}${table.className}RespVO.class));
+    }
+
 #if ( $table.templateType != 2 )
     @GetMapping("/page")
     @Operation(summary = "获得${table.classComment}分页")

@@ -66,6 +66,13 @@ public interface ${table.className}Mapper extends BaseMapperX<${table.className}
     }
 #end
 
+    default List<${table.className}DO> selectAllList(${sceneEnum.prefixClass}${table.className}PageReqVO reqVO) {
+        return selectList(new LambdaQueryWrapperX<${table.className}DO>()
+            #listCondition()
+            .orderByDesc(${table.className}DO::getId));## 大多数情况下，id 倒序
+
+    }
+
 ## 特殊：树表专属逻辑
 #if ( $table.templateType == 2 )
 #set ($TreeParentJavaField = $treeParentColumn.javaField.substring(0,1).toUpperCase() + ${treeParentColumn.javaField.substring(1)})##首字母大写
