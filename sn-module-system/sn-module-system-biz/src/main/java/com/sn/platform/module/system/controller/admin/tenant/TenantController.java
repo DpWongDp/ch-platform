@@ -110,6 +110,7 @@ public class TenantController {
 
     @GetMapping("/list")
     @Operation(summary = "获取租户信息集合")
+    @PermitAll
     public CommonResult<List<TenantSimpleRespVO>> getTenantList(){
         List<TenantDO> tenantList = tenantService.getTenantList();
         return success(BeanUtils.toBean(tenantList,TenantSimpleRespVO.class));
