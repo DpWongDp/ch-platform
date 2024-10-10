@@ -5,6 +5,7 @@ import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpStatus;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.system.config.FlyRiseProperties;
+import com.sn.platform.module.system.controller.admin.auth.flyrise.vo.FlyRiseDataRespVO;
 import com.sn.platform.module.system.controller.admin.auth.flyrise.vo.FlyRiseRespVO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -25,9 +26,9 @@ public class FlyRiseUtils {
     /**
      * 通过 飞企Token 登录
      * @param token 飞企 token信息
-     * @return 用户名信息
+     * @return 用户信息
      */
-    public String getUsernameByFlyRise(String token) throws RuntimeException{
+    public FlyRiseDataRespVO getUserInfoByFlyRise(String token) throws RuntimeException{
         // 获取 token
         String currentUserUrl = flyRiseProperties.getBaseUrl() + flyRiseProperties.getGetUserInfo();
         HttpResponse response = HttpRequest.post(currentUserUrl)
@@ -42,6 +43,6 @@ public class FlyRiseUtils {
         if(!respVO.getSuccess()){
             throw new RuntimeException("获取飞企用户信息失败:[" + respVO.getMsg() + "]");
         }
-        return respVO.getData().getUserName();
+        return respVO.getData();
     }
 }

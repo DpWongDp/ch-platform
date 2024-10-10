@@ -11,6 +11,7 @@ import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantRes
 import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantSaveReqVO;
 import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantSimpleRespVO;
 import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
+import com.sn.platform.module.system.job.FrameworkInformationImportJob;
 import com.sn.platform.module.system.service.tenant.TenantService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -35,6 +36,9 @@ public class TenantController {
 
     @Resource
     private TenantService tenantService;
+
+    @Resource
+    private FrameworkInformationImportJob job;
 
     @GetMapping("/get-id-by-name")
     @PermitAll
@@ -114,6 +118,11 @@ public class TenantController {
     public CommonResult<List<TenantSimpleRespVO>> getTenantList(){
         List<TenantDO> tenantList = tenantService.getTenantList();
         return success(BeanUtils.toBean(tenantList,TenantSimpleRespVO.class));
+    }
+
+    @GetMapping("/job")
+    public void getJob(){
+        job.importDeptInfoJob();
     }
 
 }

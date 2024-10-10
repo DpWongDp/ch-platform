@@ -5,6 +5,9 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.dynamic.datasource.annotation.DSTransactional;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.enums.SqlMethod;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.sn.platform.framework.common.enums.CommonStatusEnum;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.collection.CollectionUtils;
@@ -35,12 +38,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
+import java.util.function.Function;
 
+import static com.baomidou.mybatisplus.core.toolkit.Constants.DEFAULT_BATCH_SIZE;
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.system.enums.ErrorCodeConstants.*;
 import static java.util.Collections.singleton;
@@ -308,4 +312,8 @@ public class TenantServiceImpl implements TenantService {
         return tenantMapper.selectList();
     }
 
+    @Override
+    public TenantDO getTenantByThirdId(String thirdId) {
+        return tenantMapper.selectOne(TenantDO::getThirdId, thirdId);
+    }
 }

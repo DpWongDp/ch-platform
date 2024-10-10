@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.common.enums.CommonStatusEnum;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 import com.sn.platform.module.system.dal.dataobject.user.AdminUserDO;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -76,5 +77,14 @@ public class TenantDO extends BaseDO {
      * 账号数量
      */
     private Integer accountCount;
+
+    @Schema(description = "父节点的第三方id")
+    private String parentId;
+
+    @Schema(description = "第三方id（飞企端id）")
+    private String thirdId;
+
+    @Schema(description = "类型【集团:0;运营公司:2;园区:3】")
+    private Integer type;
 
 }

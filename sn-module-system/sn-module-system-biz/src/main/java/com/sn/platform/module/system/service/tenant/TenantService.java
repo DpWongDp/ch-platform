@@ -133,4 +133,9 @@ public interface TenantService {
      */
     List<TenantDO> getTenantList();
 
+    /**
+     * 根据第三方id获取租户
+     * @return
+     */
+    TenantDO getTenantByThirdId(String thirdId);
 }

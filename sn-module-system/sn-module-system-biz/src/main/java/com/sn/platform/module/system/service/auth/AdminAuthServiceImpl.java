@@ -7,14 +7,17 @@ import com.sn.platform.framework.common.enums.UserTypeEnum;
 import com.sn.platform.framework.common.util.monitor.TracerUtils;
 import com.sn.platform.framework.common.util.servlet.ServletUtils;
 import com.sn.platform.framework.common.util.validation.ValidationUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.system.api.logger.dto.LoginLogCreateReqDTO;
 import com.sn.platform.module.system.api.sms.SmsCodeApi;
 import com.sn.platform.module.system.api.social.dto.SocialUserBindReqDTO;
 import com.sn.platform.module.system.api.social.dto.SocialUserRespDTO;
 import com.sn.platform.module.system.controller.admin.auth.flyrise.vo.FlyRiseAuthReqVO;
+import com.sn.platform.module.system.controller.admin.auth.flyrise.vo.FlyRiseDataRespVO;
 import com.sn.platform.module.system.controller.admin.auth.vo.*;
 import com.sn.platform.module.system.convert.auth.AuthConvert;
 import com.sn.platform.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
+import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
 import com.sn.platform.module.system.dal.dataobject.user.AdminUserDO;
 import com.sn.platform.module.system.enums.logger.LoginLogTypeEnum;
 import com.sn.platform.module.system.enums.logger.LoginResultEnum;
@@ -24,6 +27,7 @@ import com.sn.platform.module.system.service.logger.LoginLogService;
 import com.sn.platform.module.system.service.member.MemberService;
 import com.sn.platform.module.system.service.oauth2.OAuth2TokenService;
 import com.sn.platform.module.system.service.social.SocialUserService;
+import com.sn.platform.module.system.service.tenant.TenantService;
 import com.sn.platform.module.system.service.user.AdminUserService;
 import com.sn.platform.module.system.util.flyrise.FlyRiseUtils;
 import com.xingyuv.captcha.model.common.ResponseModel;
@@ -68,6 +72,8 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     private SmsCodeApi smsCodeApi;
     @Resource
     private FlyRiseUtils flyRiseUtils;
+    @Resource
+    private TenantService tenantService;
 
     /**
      * 验证码的开关，默认为 true
@@ -115,15 +121,15 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @Override
     public AuthLoginRespVO flyRiseLogin(FlyRiseAuthReqVO reqVO) {
-        String username;
+        FlyRiseDataRespVO userInfo;
         try {
             // 通过 token 访问接口获取用户信息
-            username = flyRiseUtils.getUsernameByFlyRise(reqVO.getToken());
+            userInfo = flyRiseUtils.getUserInfoByFlyRise(reqVO.getToken());
         }catch (Exception e) {
             throw exception(e.getMessage());
         }
         // 使用账号，进行登录
-        AdminUserDO user = authenticateByFlyRise(username);
+        AdminUserDO user = authenticateByFlyRise(userInfo);
         // 创建 Token 令牌，记录登录日志
         return createTokenAfterLoginSuccess(user.getId(), user.getUsername(), LoginLogTypeEnum.LOGIN_FLY_RISE);
     }
@@ -131,17 +137,26 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     /**
      * 通过OA登录无需校验密码
      */
-    private AdminUserDO authenticateByFlyRise(String username) {
+    private AdminUserDO authenticateByFlyRise(FlyRiseDataRespVO userInfo) {
         final LoginLogTypeEnum logTypeEnum = LoginLogTypeEnum.LOGIN_FLY_RISE;
+        //查询当前用户所在的租户
+        TenantDO tenant = tenantService.getTenantByThirdId(userInfo.getEntEntity().getId());
+        if (ObjectUtil.isNull(tenant)){
+            throw exception(TENANT_NOT_EXISTS);
+        }
+        //设置全局租户
+        TenantContextHolder.setTenantId(tenant.getId());
+        TenantContextHolder.setIgnore(false);
         // 校验账号是否存在
-        AdminUserDO user = userService.getUserByUsername(username);
+        String phoneNumber = userInfo.getPhonenumber();
+        AdminUserDO user = userService.getUserByMobile(phoneNumber);
         if (user == null) {
-            createLoginLog(null, username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
+            createLoginLog(null, userInfo.getNickName(), logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
         // 校验是否禁用
         if (ObjectUtil.notEqual(user.getStatus(), CommonStatusEnum.ENABLE.getStatus())) {
-            createLoginLog(user.getId(), username, logTypeEnum, LoginResultEnum.USER_DISABLED);
+            createLoginLog(user.getId(), userInfo.getNickName(), logTypeEnum, LoginResultEnum.USER_DISABLED);
             throw exception(AUTH_LOGIN_USER_DISABLED);
         }
         return user;

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
  **/
 @Data
 @Component
-@ConfigurationProperties(prefix = "auth.fly-rise")
+@ConfigurationProperties(prefix = "fly-rise.auth")
 public class FlyRiseProperties {
 
     /**

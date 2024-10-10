@@ -6,6 +6,7 @@ import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantPageReqVO;
 import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.poi.ss.formula.functions.T;
 
 import java.util.List;
 
@@ -43,4 +44,5 @@ public interface TenantMapper extends BaseMapperX<TenantDO> {
         return selectList(TenantDO::getPackageId, packageId);
     }
 
+    boolean batchUpdateByName(List<TenantDO> list);
 }
