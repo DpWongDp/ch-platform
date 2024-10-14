@@ -90,6 +90,8 @@
         <jackson-module.version>2.13.3</jackson-module.version>
         <jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
         <httpclient.version>4.5.4</httpclient.version>
+        <jasypt-spring-boot-starter.version>3.0.2</jasypt-spring-boot-starter.version>
+        <spring-security-oauth2.version>2.2.1.RELEASE</spring-security-oauth2.version>
     </properties>
 
     <dependencyManagement>
@@ -794,6 +796,18 @@
                 <groupId>org.springdoc</groupId> <!-- 接口文档 UI：默认 -->
                 <artifactId>springdoc-openapi-ui</artifactId>
                 <version>${springdoc.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.github.ulisesbocchio</groupId>
+                <artifactId>jasypt-spring-boot-starter</artifactId>
+                <version>${jasypt-spring-boot-starter.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework.security.oauth</groupId>
+                <artifactId>spring-security-oauth2</artifactId>
+                <version>${spring-security-oauth2.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
