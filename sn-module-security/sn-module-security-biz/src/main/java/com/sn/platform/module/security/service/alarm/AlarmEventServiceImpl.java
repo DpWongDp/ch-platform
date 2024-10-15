@@ -328,7 +328,7 @@ public class AlarmEventServiceImpl implements AlarmEventService {
             create.setVariables(processVariables);
             create.setBusinessKey(String.valueOf(updateObj.getId()));
             //创建流程实例
-            CommonResult<String> processInstanceId = bmpInstanceBizApi.createProcessInstance(WebFrameworkUtils.getLoginUserId(), create);
+            CommonResult<String> processInstanceId = bmpInstanceBizApi.createProcessInstance(create);
             if (processInstanceId.isError() || StringUtils.isBlank(processInstanceId.getData())) {
                 throw exception("创建流程失败！");
             }

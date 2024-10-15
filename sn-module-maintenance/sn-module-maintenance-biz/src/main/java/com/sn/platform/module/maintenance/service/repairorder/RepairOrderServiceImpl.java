@@ -405,7 +405,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
             createReqVO.setRepairUserId(userId.longValue());
             createReqVO.setRepairUserPhone(user.getData().getMobile());
         }
-        CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(userId, processInstanceCreateReqDTO);
+        CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
         if (rpcResult.isError()) {
             log.error("创建工作流失败: [{}]", rpcResult.getMsg());
             throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);

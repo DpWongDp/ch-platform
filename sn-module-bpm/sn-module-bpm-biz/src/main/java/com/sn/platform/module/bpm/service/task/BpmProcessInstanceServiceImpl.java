@@ -149,24 +149,24 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqVO createReqVO) {
+    public String createProcessInstance(@Valid BpmProcessInstanceCreateReqVO createReqVO) {
         // 获得流程定义
         ProcessDefinition definition = processDefinitionService.getProcessDefinition(createReqVO.getProcessDefinitionId());
         // 发起流程
-        return createProcessInstance0(userId, definition, createReqVO.getVariables(), null,
+        return createProcessInstance0(definition, createReqVO.getVariables(), null,
                 createReqVO.getStartUserSelectAssignees());
     }
 
     @Override
-    public String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqDTO createReqDTO) {
+    public String createProcessInstance(@Valid BpmProcessInstanceCreateReqDTO createReqDTO) {
         // 获得流程定义
          ProcessDefinition definition = processDefinitionService.getActiveProcessDefinition(createReqDTO.getProcessDefinitionKey());
         // 发起流程
-        return createProcessInstance0(userId, definition, createReqDTO.getVariables(), createReqDTO.getBusinessKey(),
+        return createProcessInstance0(definition, createReqDTO.getVariables(), createReqDTO.getBusinessKey(),
                 createReqDTO.getStartUserSelectAssignees());
     }
 
-    private String createProcessInstance0(Long userId, ProcessDefinition definition,
+    private String createProcessInstance0(ProcessDefinition definition,
                                           Map<String, Object> variables, String businessKey,
                                           Map<String, List<Long>> startUserSelectAssignees) {
         // 1.1 校验流程定义

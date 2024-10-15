@@ -463,7 +463,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
             processInstanceCreateReqDTO.setBusinessKey(id.toString());
             processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
-            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(), processInstanceCreateReqDTO);
+            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
             if (rpcResult.isError()) {
                 log.error("创建工作流失败: [{}]", rpcResult.getMsg());
                 throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);

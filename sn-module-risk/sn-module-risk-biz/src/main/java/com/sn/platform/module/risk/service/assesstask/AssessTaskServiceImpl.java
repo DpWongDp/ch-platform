@@ -1,7 +1,6 @@
 package com.sn.platform.module.risk.service.assesstask;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -9,7 +8,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
@@ -30,13 +28,13 @@ import com.sn.platform.module.risk.enums.assesstask.AssessTaskStateEnum;
 import com.sn.platform.module.risk.event.assesstask.AssessTaskEvent;
 import com.sn.platform.module.risk.event.enums.RiskEventTypeEnum;
 import com.sn.platform.module.risk.service.assesstaskrisk.AssessTaskRiskService;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -86,7 +84,7 @@ public class AssessTaskServiceImpl implements AssessTaskService {
             BpmProcessDefinitionRespDTO processDefinition = bpmProcessInstanceApi
                     .getProcessDefinition(null, ProcessKeyEnum.RISK_ASSESS_FLOW.getKey()).getCheckedData();
             //拿到第一个事件
-            CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(),
+            CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(
                     new BpmProcessInstanceCreateReqDTO()
                             .setProcessDefinitionKey(ProcessKeyEnum.RISK_ASSESS_FLOW.getKey())
                             .setVariables(variables)

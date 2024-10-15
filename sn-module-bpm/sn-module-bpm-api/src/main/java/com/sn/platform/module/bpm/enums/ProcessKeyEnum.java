@@ -35,6 +35,8 @@ public enum ProcessKeyEnum {
 
     DEVICE_ALARM_TASK_FLOW("device_alarm_task_flow", "设备告警工单处理流程"),
 
+    // ============访客预约流程================
+    VISITOR_APPOINTMENT_FLOW("visitor_appointment_flow", "访客预约流程"),
 
     ;
     

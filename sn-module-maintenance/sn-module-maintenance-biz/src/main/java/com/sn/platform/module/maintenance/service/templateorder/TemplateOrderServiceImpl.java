@@ -22,7 +22,6 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
-import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
@@ -59,6 +58,7 @@ import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
+import jakarta.annotation.Resource;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
@@ -66,7 +66,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -586,7 +585,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             processInstanceCreateReqDTO.setBusinessKey(String.valueOf(id));
             processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
             Map<String,List<Long>> listMap=new HashMap<>();
-            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(), processInstanceCreateReqDTO);
+            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
             if (rpcResult.isError()) {
                 log.error("创建工作流失败: [{}]", rpcResult.getMsg());
                 throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);

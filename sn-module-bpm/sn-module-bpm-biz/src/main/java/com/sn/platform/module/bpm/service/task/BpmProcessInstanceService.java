@@ -95,20 +95,18 @@ public interface BpmProcessInstanceService {
     /**
      * 创建流程实例（提供给前端）
      *
-     * @param userId      用户编号
      * @param createReqVO 创建信息
      * @return 实例的编号
      */
-    String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqVO createReqVO);
+    String createProcessInstance( @Valid BpmProcessInstanceCreateReqVO createReqVO);
 
     /**
      * 创建流程实例（提供给内部）
      *
-     * @param userId       用户编号
      * @param createReqDTO 创建信息
      * @return 实例的编号
      */
-    String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqDTO createReqDTO);
+    String createProcessInstance(@Valid BpmProcessInstanceCreateReqDTO createReqDTO);
 
     /**
      * 发起人取消流程实例

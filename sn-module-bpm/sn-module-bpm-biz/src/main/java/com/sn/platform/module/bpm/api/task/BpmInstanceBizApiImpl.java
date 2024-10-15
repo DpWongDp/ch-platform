@@ -1,7 +1,6 @@
 package com.sn.platform.module.bpm.api.task;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceRespDTO;
 import com.sn.platform.module.bpm.convert.task.BpmProcessInstanceConvert;
@@ -32,8 +31,8 @@ public class BpmInstanceBizApiImpl implements BpmInstanceBizApi {
     }
 
     @Override
-    public CommonResult<String> createProcessInstance(Long userId, BpmProcessInstanceCreateReqDTO instanceCreateReqDTO) {
-        return success(instanceService.createProcessInstance(userId, instanceCreateReqDTO));
+    public CommonResult<String> createProcessInstance(BpmProcessInstanceCreateReqDTO instanceCreateReqDTO) {
+        return success(instanceService.createProcessInstance(instanceCreateReqDTO));
     }
 
     @Override

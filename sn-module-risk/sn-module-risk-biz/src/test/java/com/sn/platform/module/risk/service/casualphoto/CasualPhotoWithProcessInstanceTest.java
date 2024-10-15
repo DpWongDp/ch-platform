@@ -59,7 +59,7 @@ public class CasualPhotoWithProcessInstanceTest {
         instanceCreateReqDTO.setBusinessKey(UUID.randomUUID().toString());
         instanceCreateReqDTO.setProcessDefinitionKey("proc-002");
         instanceCreateReqDTO.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", loginUser.getId())));
-        CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(loginUser.getId(), instanceCreateReqDTO);
+        CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(instanceCreateReqDTO);
         assertTrue(processInstance.isSuccess());
     }
 

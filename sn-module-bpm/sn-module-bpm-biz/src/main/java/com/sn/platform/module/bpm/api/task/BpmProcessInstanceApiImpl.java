@@ -40,8 +40,8 @@ public class BpmProcessInstanceApiImpl implements BpmProcessInstanceApi {
     private BpmProcessDefinitionService processDefinitionService;
 
     @Override
-    public CommonResult<String> createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqDTO reqDTO) {
-        return success(processInstanceService.createProcessInstance(userId, reqDTO));
+    public CommonResult<String> createProcessInstance(@Valid BpmProcessInstanceCreateReqDTO reqDTO) {
+        return success(processInstanceService.createProcessInstance(reqDTO));
     }
 
     @Override

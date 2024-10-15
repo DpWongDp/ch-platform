@@ -31,8 +31,7 @@ public interface BpmInstanceBizApi {
     // 通过用户创建流程实例
     @PostMapping(PREFIX + "/create")
     @Operation(summary = "创建工作流中的实例", description = "供业务方进行调用")
-    CommonResult<String> createProcessInstance(@Valid @RequestParam("userId") Long userId,
-                                               @Valid @RequestBody BpmProcessInstanceCreateReqDTO instanceCreateReqDTO);
+    CommonResult<String> createProcessInstance(@Valid @RequestBody BpmProcessInstanceCreateReqDTO instanceCreateReqDTO);
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除工作流中的实例和历史", description = "供业务方进行调用")

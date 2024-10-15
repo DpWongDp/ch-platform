@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
@@ -21,13 +20,13 @@ import com.sn.platform.module.risk.enums.report.ReportStateEnum;
 import com.sn.platform.module.risk.event.assesstask.AssessTaskEvent;
 import com.sn.platform.module.risk.event.enums.RiskEventTypeEnum;
 import com.sn.platform.module.risk.service.reportrisk.ReportRiskService;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -67,7 +66,7 @@ public class ReportServiceImpl implements ReportService {
         reportRiskService.bindReportInfo(report.getId(), createReqVO.getAssessTaskList());
 
         //发起 BPM 流程
-        CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(SecurityFrameworkUtils.getLoginUserId(),
+        CommonResult<String> processInstance = bpmInstanceBizApi.createProcessInstance(
                 new BpmProcessInstanceCreateReqDTO().setProcessDefinitionKey(ProcessKeyEnum.RISK_YEAR_REPORT_FLOW.getKey())
                         .setBusinessKey(String.valueOf(report.getId())));
         if(processInstance.isError()){

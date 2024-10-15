@@ -32,7 +32,6 @@ import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -352,7 +351,7 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
                     MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", updateObj.getReformId()))
             );
             
-            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(loginUserId, processInstanceCreateReqDTO);
+            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
             if (rpcResult.isError()) {
                 log.error("随手拍任务ID:[{}] - [{}] 创建工作流失败: [{}]", updateObj.getId(), updateObj.getName(), rpcResult.getMsg());
                 throw exception(CASUAL_PHOTO_PROCESS_CREATE_FAILURE);

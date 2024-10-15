@@ -54,7 +54,7 @@ public class BpmOALeaveServiceImpl implements BpmOALeaveService {
         // 发起 BPM 流程
         Map<String, Object> processInstanceVariables = new HashMap<>();
         processInstanceVariables.put("day", day);
-        String processInstanceId = processInstanceApi.createProcessInstance(userId,
+        String processInstanceId = processInstanceApi.createProcessInstance(
                 new BpmProcessInstanceCreateReqDTO().setProcessDefinitionKey(PROCESS_KEY)
                         .setVariables(processInstanceVariables).setBusinessKey(String.valueOf(leave.getId()))
                         .setStartUserSelectAssignees(createReqVO.getStartUserSelectAssignees())).getCheckedData();

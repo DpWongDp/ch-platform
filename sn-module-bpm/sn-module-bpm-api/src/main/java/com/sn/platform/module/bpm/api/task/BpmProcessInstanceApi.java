@@ -7,17 +7,12 @@ import com.sn.platform.module.bpm.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
-
-import jakarta.validation.Valid;
-
-import java.util.List;
-
-import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @FeignClient(name = ApiConstants.NAME) // TODO 芋艿：fallbackFactory =
 @Tag(name = "RPC 服务 - 流程实例")
@@ -28,8 +23,7 @@ public interface BpmProcessInstanceApi {
     @PostMapping(PREFIX + "/create")
     @Operation(summary = "创建流程实例（提供给内部），返回实例编号")
     @Parameter(name = "userId", description = "用户编号", required = true, example = "1")
-    CommonResult<String> createProcessInstance(@RequestParam("userId") Long userId,
-                                               @Valid @RequestBody BpmProcessInstanceCreateReqDTO reqDTO);
+    CommonResult<String> createProcessInstance(@Valid @RequestBody BpmProcessInstanceCreateReqDTO reqDTO);
 
     @GetMapping("/get")
     @Operation(summary = "获得流程定义")

@@ -2,7 +2,7 @@
   <configuration default="false" name="kxc-gateway" type="docker-deploy" factoryName="dockerfile" server-name="Docker216">
     <deployment type="dockerfile">
       <settings>
-        <option name="imageTag" value="kxc-gateway:240822" />
+        <option name="imageTag" value="kxc-gateway:241015" />
         <option name="containerName" value="kxc-gateway" />
         <option name="portBindings">
           <list>
