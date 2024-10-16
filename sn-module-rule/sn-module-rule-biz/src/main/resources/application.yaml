@@ -130,5 +130,9 @@ sn:
     ignore-urls:
       - /admin-api/rule/file/*/get/** # 获取图片，和租户无关
     ignore-tables:
-
+      - rule_notice_level
+#      - rule_notice_type
+      - rule_rule_info
+#      - rule_rule_term
+#      - rule_trigger
 debug: false
