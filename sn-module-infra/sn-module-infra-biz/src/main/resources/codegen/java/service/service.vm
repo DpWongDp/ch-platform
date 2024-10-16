@@ -10,13 +10,14 @@ import ${basePackage}.module.${subTable.moduleName}.dal.dataobject.${subTable.bu
 #end
 import ${PageResultClassName};
 import ${PageParamClassName};
+import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * ${table.classComment} Service 接口
  *
  * @author ${table.author}
  */
-public interface ${table.className}Service {
+public interface ${table.className}Service extends IService<${table.className}DO> {
 
     /**
      * 创建${table.classComment}
