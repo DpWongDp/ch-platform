@@ -210,7 +210,7 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
             // 处理工作流
             CasualPhotoHandleReqVO approveReqVO = new CasualPhotoHandleReqVO();
             approveReqVO.setResult(TaskResultEnum.APPROVE.getResult());
-            approveReqVO.setBusinessId(casualPhotoDO.getId());
+            approveReqVO.setBusinessId(String.valueOf(casualPhotoDO.getId()));
             approveReqVO.setId(updateReqVO.getProcTaskId());
             // 判断更新后的状态
             if (CasualPhotoStateEnum.ACCEPT_WAIT.getCode() == nextState.getCode()) {
@@ -280,7 +280,7 @@ public class CasualPhotoServiceImpl implements CasualPhotoService {
 //        if (NetworkModeConstants.isNetworkOfLAN(networkMode)) {
             CasualPhotoHandleReqVO approveReqVO = new CasualPhotoHandleReqVO();
             approveReqVO.setResult(TaskResultEnum.REJECT.getResult());
-            approveReqVO.setBusinessId(casualPhotoDO.getId());
+            approveReqVO.setBusinessId(String.valueOf(casualPhotoDO.getId()));
             approveReqVO.setId(updateReqVO.getProcTaskId());
             
             // 判断更新后的状态

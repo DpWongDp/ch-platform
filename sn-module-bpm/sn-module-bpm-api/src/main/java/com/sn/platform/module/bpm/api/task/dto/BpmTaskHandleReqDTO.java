@@ -21,15 +21,19 @@ import java.util.Map;
 @ToString(callSuper = true)
 public class BpmTaskHandleReqDTO {
 
+    @Schema(description = "任务编号")
     @NotEmpty(message = "任务编号不能为空")
     private String id;
 
+    @Schema(description = "审批意见")
     @NotEmpty(message = "审批意见不能为空")
     private String reason;
 
+    @Schema(description = "业务Id")
     @NotNull(message = "业务Id不能为空")
-    private Long businessId;
+    private String businessId;
 
+    @Schema(description = "审批结果,0不通过 1通过")
     private Integer result;
 
     /**

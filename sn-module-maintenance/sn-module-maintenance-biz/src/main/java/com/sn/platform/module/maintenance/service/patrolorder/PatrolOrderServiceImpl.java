@@ -272,7 +272,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         reqDTO.setId(reqVO.getProcTaskId());
         reqDTO.setResult(1);
         reqDTO.setReason(reqVO.getReason());
-        reqDTO.setBusinessId(reqVO.getId());
+        reqDTO.setBusinessId(String.valueOf(reqVO.getId()));
         reqDTO.setVariables(
                 MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", SecurityFrameworkUtils.getLoginUserId()))
         );
@@ -328,7 +328,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         }
         TemplateOrderHandlingReqVo reqDTO=new TemplateOrderHandlingReqVo();
         // 不通过审批操作,测试数据
-        reqDTO.setBusinessId(reqVO.getId());
+        reqDTO.setBusinessId(String.valueOf(reqVO.getId()));
         reqDTO.setId(reqVO.getProcTaskId());
         reqDTO.setResult(0);
         reqDTO.setReason(reqVO.getReason());
@@ -377,7 +377,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         HandlingReqVo.setId(handleReqVO.getProcTaskId());
         HandlingReqVo.setResult(1);
         HandlingReqVo.setReason("同意");
-        HandlingReqVo.setBusinessId(handleReqVO.getId());
+        HandlingReqVo.setBusinessId(String.valueOf(handleReqVO.getId()));
         // 通过审批操作
         CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(HandlingReqVo);
         if (commonResult.isError()) {
@@ -479,7 +479,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
                 reqDTO.setId(taskApi.getData().getId());
                 reqDTO.setResult(1);
                 reqDTO.setReason("同意");
-                reqDTO.setBusinessId(id);
+                reqDTO.setBusinessId(String.valueOf(id));
                 Map<String, Object> variables = new HashMap<>(10);
                 //指定下一步处理人
                 variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + patrolPlanDO.getPatrolUserId() + "]");
@@ -511,7 +511,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         templateOrderHandlingReqVo.setId(procTaskId);
         templateOrderHandlingReqVo.setResult(1);
         templateOrderHandlingReqVo.setReason("同意");
-        templateOrderHandlingReqVo.setBusinessId(id);
+        templateOrderHandlingReqVo.setBusinessId(String.valueOf(id));
         templateOrderHandlingReqVo.setVariables(
                 MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", userId))
         );

@@ -207,7 +207,7 @@ public class AssessTaskServiceImpl implements AssessTaskService {
     @Transactional(rollbackFor = Exception.class)
     public void approveTask(AssessTaskHandleReqVO reqVO) {
         //领导汇总只有业务员全部已审核才能提交
-        if(!assessTaskRiskService.validateAllAudit(reqVO.getBusinessId())){
+        if(!assessTaskRiskService.validateAllAudit(Long.valueOf(reqVO.getBusinessId()))){
             throw exception(ASSESS_TASK_RISK_NOT_ALL_AUDIT);
         }
 
@@ -219,7 +219,7 @@ public class AssessTaskServiceImpl implements AssessTaskService {
         AssessTaskStateEnum assessTaskState = AssessTaskStateEnum.valueOf(assessTaskDO.getState());
         //更新业务状态
         if(ObjectUtil.isEmpty(reqVO.getResult()) || TaskResultEnum.APPROVE.getResult().equals(reqVO.getResult())){
-            AssessTaskDO updateDO = new AssessTaskDO().setId(reqVO.getBusinessId())
+            AssessTaskDO updateDO = new AssessTaskDO().setId(Long.valueOf(reqVO.getBusinessId()))
                     .setState(assessTaskState.getApproveType().getCode());
             // 最终汇总更新实际提交时间
             if(AssessTaskStateEnum.CHECKED.getCode().equals(assessTaskState.getApproveType().getCode())){
@@ -229,7 +229,7 @@ public class AssessTaskServiceImpl implements AssessTaskService {
             //推送到事件中心
             this.publishToEvent(assessTaskDO);
         }else if(TaskResultEnum.REJECT.getResult().equals(reqVO.getResult())){
-            AssessTaskDO updateDO = new AssessTaskDO().setId(reqVO.getBusinessId())
+            AssessTaskDO updateDO = new AssessTaskDO().setId(Long.valueOf(reqVO.getBusinessId()))
                     .setState(assessTaskState.getRejectType().getCode());
             assessTaskMapper.updateById(updateDO);
             //推送到事件中心

@@ -1,11 +1,13 @@
 package com.sn.platform.module.visitor.service.appointment;
 
-import java.util.*;
-import jakarta.validation.*;
-import com.sn.platform.module.visitor.controller.admin.appointment.vo.*;
-import com.sn.platform.module.visitor.dal.dataobject.appointment.AppointmentDO;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
+import com.sn.platform.module.visitor.controller.admin.appointment.vo.AppointmentHandleReqVO;
+import com.sn.platform.module.visitor.controller.admin.appointment.vo.AppointmentPageReqVO;
+import com.sn.platform.module.visitor.controller.admin.appointment.vo.AppointmentSaveReqVO;
+import com.sn.platform.module.visitor.dal.dataobject.appointment.AppointmentDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 访客预约 Service 接口
@@ -28,6 +30,13 @@ public interface AppointmentService {
      * @param updateReqVO 更新信息
      */
     void updateAppointment(@Valid AppointmentSaveReqVO updateReqVO);
+
+    /**
+     * 审批预约记录
+     * @param reqVO 请求入参
+     * @return 审批结果
+     */
+    Boolean approve(AppointmentHandleReqVO reqVO);
 
     /**
      * 删除访客预约

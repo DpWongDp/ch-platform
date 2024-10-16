@@ -261,14 +261,14 @@ public class AssessTaskRiskServiceImpl implements AssessTaskRiskService {
         AssessRiskObjectStateEnum objectState = AssessRiskObjectStateEnum.valueOf(assessTaskRiskDO.getState());
         //更新业务状态
         if(ObjectUtil.isEmpty(reqVO.getResult()) || TaskResultEnum.APPROVE.getResult().equals(reqVO.getResult())){
-            AssessTaskRiskDO updateDO = new AssessTaskRiskDO().setId(reqVO.getBusinessId())
+            AssessTaskRiskDO updateDO = new AssessTaskRiskDO().setId(Long.valueOf(reqVO.getBusinessId()))
                     .setState(objectState.getApproveType().getCode());
             assessTaskRiskMapper.updateById(updateDO);
 
             //推送到事件中心
             this.publishToEvent(updateDO);
         }else if(TaskResultEnum.REJECT.getResult().equals(reqVO.getResult())){
-            AssessTaskRiskDO updateDO = new AssessTaskRiskDO().setId(reqVO.getBusinessId())
+            AssessTaskRiskDO updateDO = new AssessTaskRiskDO().setId(Long.valueOf(reqVO.getBusinessId()))
                     .setState(objectState.getRejectType().getCode());
             assessTaskRiskMapper.updateById(updateDO);
 

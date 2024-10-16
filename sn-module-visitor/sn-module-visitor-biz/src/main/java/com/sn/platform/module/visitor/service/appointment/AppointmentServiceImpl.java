@@ -8,11 +8,14 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
+import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.infra.api.file.FileApi;
 import com.sn.platform.module.infra.api.file.dto.FileCreateReqDTO;
 import com.sn.platform.module.infra.api.file.dto.FileResultRespVO;
+import com.sn.platform.module.visitor.controller.admin.appointment.vo.AppointmentHandleReqVO;
 import com.sn.platform.module.visitor.controller.admin.appointment.vo.AppointmentPageReqVO;
 import com.sn.platform.module.visitor.controller.admin.appointment.vo.AppointmentSaveReqVO;
 import com.sn.platform.module.visitor.dal.dataobject.appointment.AppointmentDO;
@@ -51,12 +54,14 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
     private final BpmInstanceBizApi bpmInstanceBizApi;
     private final FileApi fileApi;
     private final AppointmentFollowService appointmentFollowService;
+    private final BpmTaskApi bpmTaskApi;
 
-    public AppointmentServiceImpl(AppointmentMapper appointmentMapper, BpmInstanceBizApi bpmInstanceBizApi, FileApi fileApi, AppointmentFollowService appointmentFollowService){
+    public AppointmentServiceImpl(AppointmentMapper appointmentMapper, BpmInstanceBizApi bpmInstanceBizApi, FileApi fileApi, AppointmentFollowService appointmentFollowService, BpmTaskApi bpmTaskApi){
         this.appointmentMapper = appointmentMapper;
         this.bpmInstanceBizApi = bpmInstanceBizApi;
         this.fileApi = fileApi;
         this.appointmentFollowService = appointmentFollowService;
+        this.bpmTaskApi = bpmTaskApi;
     }
 
     @Override
@@ -122,6 +127,21 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
             appointmentFollowService.batchCreateAppointmentFollow(updateReqVO.getFollows(), updateObj.getId());
         }
         appointmentMapper.updateById(updateObj);
+    }
+
+    @Override
+    public Boolean approve(AppointmentHandleReqVO reqVO) {
+        // 处理流程
+        TaskRespResultDTO taskResult = bpmTaskApi.approveResult(reqVO).getCheckedData();
+        // 更新业务状态
+        AppointmentDO appointmentDO = appointmentMapper.selectById(reqVO.getBusinessId());
+        AppointmentStateEnum appointmentState = AppointmentStateEnum.valueOf(appointmentDO.getState());
+
+        AppointmentDO updateObj = new AppointmentDO().setId(reqVO.getBusinessId())
+                .setState(taskResult.isSuccess() ? appointmentState.getApproveType().getCode() :
+                        appointmentState.getRejectType().getCode());
+        appointmentMapper.updateById(updateObj);
+        return true;
     }
 
     @Override

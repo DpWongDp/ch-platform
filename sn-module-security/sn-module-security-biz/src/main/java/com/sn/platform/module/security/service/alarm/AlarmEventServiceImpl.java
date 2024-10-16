@@ -336,7 +336,7 @@ public class AlarmEventServiceImpl implements AlarmEventService {
             updateObj.setFlowId(processInstance);
         }
         if(updateReqVO.getIsFalse() != null && updateReqVO.getIsFalse() != 2 && !Objects.equals(updateReqVO.getStatus(), EventStatusEnum.WAITING.getScene())){
-            dto.setBusinessId(Long.valueOf(updateReqVO.getId()));
+            dto.setBusinessId(updateReqVO.getId());
             CommonResult<TaskRespResultDTO> taskRespResultDTOCommonResult = bmpTaskApi.approveResult(dto);
             if (taskRespResultDTOCommonResult.isError()) {
                 throw exception("流程更新失败！"+taskRespResultDTOCommonResult.getMsg());

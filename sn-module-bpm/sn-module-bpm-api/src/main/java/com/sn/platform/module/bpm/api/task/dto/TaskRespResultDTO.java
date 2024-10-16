@@ -1,5 +1,6 @@
 package com.sn.platform.module.bpm.api.task.dto;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.map.MapUtil;
 import com.sn.platform.module.bpm.enums.task.BpmTaskEventTypeEnum;
 import com.sn.platform.module.bpm.enums.task.TaskResultEnum;
@@ -87,5 +88,14 @@ public class TaskRespResultDTO implements Serializable {
      */
     public static Map<String, Object> rejectResultMap() {
         return MapUtil.of(TaskVariableEnum.RESULT.getKey(), TaskResultEnum.REJECT.getResult());
+    }
+
+    /**
+     * 判断流程使用处理完成
+     * @return 结果
+     */
+    public Boolean isSuccess() {
+        return CollectionUtil.isNotEmpty(getResultMap())
+                && TaskResultEnum.APPROVE.getResult() == (int) getResultMap().get(TaskVariableEnum.RESULT.getKey());
     }
 }
