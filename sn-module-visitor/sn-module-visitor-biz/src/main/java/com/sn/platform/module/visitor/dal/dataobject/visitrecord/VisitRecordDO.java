@@ -1,12 +1,13 @@
 package com.sn.platform.module.visitor.dal.dataobject.visitrecord;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import lombok.*;
-import java.util.*;
+
 import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
-import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 
 /**
  * 访客到访记录 DO
@@ -21,7 +22,7 @@ import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class VisitRecordDO extends BaseDO {
+public class VisitRecordDO extends TenantBaseDO {
 
     /**
      * 主键ID
@@ -40,5 +41,10 @@ public class VisitRecordDO extends BaseDO {
      * 通行时间
      */
     private LocalDateTime passTime;
+
+    /**
+     * 通行方式
+     */
+    private Integer type;
 
 }
