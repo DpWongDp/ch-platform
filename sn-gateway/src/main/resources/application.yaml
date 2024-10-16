@@ -150,6 +150,13 @@ spring:
             - Path=/admin-api/visitor/**
           filters:
             - RewritePath=/admin-api/visitor/v3/api-docs, /v3/api-docs
+        ## [新]rule-server 服务
+        - id: rule-admin-api # 路由的编号
+          uri: grayLb://rule-server
+          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
+            - Path=/admin-api/rule/**
+          filters:
+            - RewritePath=/admin-api/rule/v3/api-docs, /v3/api-docs
       x-forwarded:
         prefix-enabled: false # 避免 Swagger 重复带上额外的 /admin-api/system 前缀
 
@@ -210,6 +217,9 @@ knife4j:
       - name: visitor-server
         service-name: visitor-server
         url: /admin-api/visitor/v3/api-docs
+      - name: rule-server
+        service-name: rule-server
+        url: /admin-api/rule/v3/api-docs
 
 --- #################### 芋道相关配置 ####################
 

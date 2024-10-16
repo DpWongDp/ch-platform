@@ -11,4 +11,7 @@ import lombok.ToString;
 @ToString(callSuper = true)
 public class AlarmEventCreateReqVO extends AlarmEventBaseVO {
 
+    public static AlarmEventCreateReqVO of() {
+        return new AlarmEventCreateReqVO();
+    }
 }

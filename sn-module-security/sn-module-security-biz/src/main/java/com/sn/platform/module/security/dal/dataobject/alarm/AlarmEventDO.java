@@ -27,7 +27,7 @@ public class AlarmEventDO extends BaseDO {
     /**
      * id
      */
-    @TableId(type = IdType.INPUT)
+    @TableId(type = IdType.ASSIGN_ID)
     private String id;
     /**
      * 告警事件
@@ -38,7 +38,9 @@ public class AlarmEventDO extends BaseDO {
      */
     private Integer alarmLevel;
     /**
-     * 告警类型（1门禁异常故障告警、2黑名单人员告警、3陌生人告警、4未穿戴安全帽告警、5未穿戴劳保服告警、6人员匹配告警、7玩手机告警、8打电话告警、9在离岗告警、10倒地告警、11人数异常告警、12车辆违停告警、13车辆超速告警、14声光报警、15高温告警、16明火告警、17烟雾告警）
+     * 告警类型（1门禁异常故障告警、2黑名单人员告警、3陌生人告警、4未穿戴安全帽告警、5未穿戴劳保服告警、6人员匹配告警、7玩手机告警、
+     * 8打电话告警、9在离岗告警、10倒地告警、11人数异常告警、12车辆违停告警、13车辆超速告警、14声光报警、15高温告警、16明火告警、17烟雾告警,
+     * 30超规范报警 31故障报警）
      */
     private Integer alarmType;
     /**
@@ -74,9 +76,14 @@ public class AlarmEventDO extends BaseDO {
      */
     private LocalDateTime handleTime;
     /**
-     * 处理结果
+     * 处理结果 <br/>
+     * 自动消警、系统误报、手动消警、手动派单 {@code com.sn.platform.module.security.enums.alarm.AlarmHandleResultEnum} AlarmHandleResultEnum
      */
     private String handleResult;
+    /**
+     * 处理意见
+     */
+    private String handleSuggestion;
     /**
      * 告警地点
      */
@@ -154,6 +161,10 @@ public class AlarmEventDO extends BaseDO {
      */
     private String triggerAttr;
     /**
+     * 触发属性名称
+     */
+    private String triggerName;
+    /**
      * 属性单位
      */
     private String attrUnit;
@@ -181,4 +192,8 @@ public class AlarmEventDO extends BaseDO {
      * 设备产品id
      */
     private String deviceProductId;
+    /**
+     * 设备产品名称
+     */
+    private String deviceProductName;
 }

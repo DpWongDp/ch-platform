@@ -33,7 +33,7 @@ public class LiteflowPropertyAutoConfiguration {
 		liteflowConfig.setWhenMaxWorkers(property.getWhenMaxWorkers());
 		liteflowConfig.setWhenQueueLimit(property.getWhenQueueLimit());
 		liteflowConfig.setWhenThreadPoolIsolate(property.isWhenThreadPoolIsolate());
-		liteflowConfig.setParseOnStart(property.isParseOnStart());
+		// liteflowConfig.setParseOnStart(property.isParseOnStart());
 		liteflowConfig.setEnable(property.isEnable());
 		liteflowConfig.setSupportMultipleType(property.isSupportMultipleType());
 		liteflowConfig.setRetryCount(property.getRetryCount());

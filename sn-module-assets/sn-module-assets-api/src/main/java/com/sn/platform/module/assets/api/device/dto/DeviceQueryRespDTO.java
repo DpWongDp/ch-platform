@@ -11,5 +11,8 @@ public class DeviceQueryRespDTO {
     private String state;
     private String thirdId;
     private String productCodes;
-
+    
+    public static DeviceQueryRespDTO of() {
+        return new DeviceQueryRespDTO();
+    }
 }

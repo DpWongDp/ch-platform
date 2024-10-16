@@ -104,6 +104,18 @@ public class CommonResult<T> implements Serializable {
         checkError();
         return data;
     }
+    
+    /**
+     * 不对异常进行判断。如果有，则忽略异常，返回 null
+     * 如果没有，则返回 {@link #data} 数据
+     */
+    @JsonIgnore // 避免 jackson 序列化
+    public T getUncheckedData() {
+        if (isError()) {
+            return null;
+        }
+        return data;
+    }
 
     public static <T> CommonResult<T> error(ServiceException serviceException) {
         return error(serviceException.getCode(), serviceException.getMessage());

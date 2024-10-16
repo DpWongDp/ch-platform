@@ -24,8 +24,17 @@ public class AlarmEventBaseVO {
     @NotNull(message = "告警等级不能为空")
     private Integer alarmLevel;
 
-    @Schema(description = "告警类型（1门禁异常故障告警、2黑名单人员告警、3陌生人告警、4未穿戴安全帽告警、5未穿戴劳保服告警、6人员匹配告警、7玩手机告警、8打电话告警、9在离岗告警、10倒地告警、11人数异常告警、12车辆违停告警、13车辆超速告警、14声光报警、15高温告警、16明火告警、17烟雾告警）", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotNull(message = "告警类型（1门禁异常故障告警、2黑名单人员告警、3陌生人告警、4未穿戴安全帽告警、5未穿戴劳保服告警、6人员匹配告警、7玩手机告警、8打电话告警、9在离岗告警、10倒地告警、11人数异常告警、12车辆违停告警、13车辆超速告警、14声光报警、15高温告警、16明火告警、17烟雾告警）不能为空")
+    @Schema(description = """
+            告警类型（1门禁异常故障告警、2黑名单人员告警、3陌生人告警、4未穿戴安全帽告警、5未穿戴劳保服告警、6人员匹配告警、7玩手机告警、
+            8打电话告警、9在离岗告警、10倒地告警、11人数异常告警、12车辆违停告警、13车辆超速告警、14声光报警、15高温告警、16明火告警、
+            17烟雾告警）
+            """,
+            requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @NotNull(message = """
+            告警类型（1门禁异常故障告警、2黑名单人员告警、3陌生人告警、4未穿戴安全帽告警、5未穿戴劳保服告警、6人员匹配告警、7玩手机告警、
+            8打电话告警、9在离岗告警、10倒地告警、11人数异常告警、12车辆违停告警、13车辆超速告警、14声光报警、15高温告警、16明火告警、
+            17烟雾告警）不能为空
+            """)
     private Integer alarmType;
 
     @Schema(description = "事件编码", requiredMode = Schema.RequiredMode.REQUIRED)

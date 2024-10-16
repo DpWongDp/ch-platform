@@ -154,7 +154,7 @@ public class DeviceApiImpl implements DeviceApi {
         if (StringUtils.isNotBlank(queryRespDTO.getDeviceName())) {
             deviceExportReqVO.setDeviceName(queryRespDTO.getDeviceName());
         }
-        if (deviceService.getDeviceList(deviceExportReqVO).size() == 0) {
+        if (CollectionUtil.isEmpty(deviceService.getDeviceList(deviceExportReqVO))) {
             return error(500, "检查设备编号"+queryRespDTO.getDeviceCode());
         }
         DeviceDO device = deviceService.getDeviceList(deviceExportReqVO).get(0);

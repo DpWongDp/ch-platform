@@ -1,0 +1,112 @@
+package com.sn.platform.module.rule.solt;
+
+import cn.hutool.json.JSONUtil;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.assets.api.device.dto.ProductSimpleInfoDTO;
+import com.sn.platform.module.rule.controller.admin.noticelevel.vo.NoticeLevelRespVO;
+import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleDeviceVO;
+import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
+import lombok.Data;
+import lombok.ToString;
+
+import java.util.List;
+
+/**
+ * <h1>自定义上下文</h1>
+ * @author laona
+ * @since 2024-10-09
+ */
+@Data
+@ToString
+public class CustomContext {
+    
+    /**
+     * 规则信息 ID
+     */
+    private String id;
+    /**
+     * 规则名称
+     */
+    private String name;
+    /**
+     * 规则类型(所有设备product,节选设备device)
+     */
+    private String type;
+    /**
+     * 告警类型(1超规范报警、2故障报警)
+     */
+    private Integer alarmType;
+    /**
+     * 规则处理频率(只处理n秒内的第一次)
+     */
+    private Long frequency;
+    /**
+     * 产品ID
+     */
+    private Long productId;
+    /**
+     * 设备信息(取决于rule_type)
+     */
+    private String devices;
+    /**
+     * 设备列表
+     */
+    private List<RuleDeviceVO> deviceVOList;
+    /**
+     * 触发条件(同时满足matchAll, 任意任一matchAny)
+     */
+    private String triggerType;
+    /**
+     * 触发属性(json数组)
+     */
+    private String triggers;
+    /**
+     * 属性列表
+     */
+    private List<RuleTriggerVO> triggerVOList;
+    /**
+     * 告警级别ID
+     */
+    private NoticeLevelRespVO noticeLevel;
+    /**
+     * 是否自动消警(1是,0否)
+     */
+    private Boolean autoCancel;
+    /**
+     * 规则描述(200字内)
+     */
+    private String remarks;
+    
+    /**
+     * 设备信息
+     */
+    private DeviceRespDTO deviceRespDTO;
+    
+    /**
+     * 产品信息
+     */
+    private ProductSimpleInfoDTO productSimpleInfoDTO;
+    
+    /**
+     * 符合的规则(用于结果处理)
+     */
+    private RuleTriggerVO matchTriggerVO;
+    
+    /**
+     * 符合的规则列表(用于结果处理)
+     */
+    private List<RuleTriggerVO> matchTriggerVOList;
+    /**
+     * 不符合的规则列表(用于结果处理)
+     */
+    private List<RuleTriggerVO> mismatchTriggerVOList;
+    
+    
+    public List<RuleTriggerVO> covertTriggerVOList() {
+        return JSONUtil.toList(getTriggers(), RuleTriggerVO.class);
+    }
+    
+    public List<RuleDeviceVO> covertDeviceVOList() {
+        return JSONUtil.toList(getDevices(), RuleDeviceVO.class);
+    }
+}
