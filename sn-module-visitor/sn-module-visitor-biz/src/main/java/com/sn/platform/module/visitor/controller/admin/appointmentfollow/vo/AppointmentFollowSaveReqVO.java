@@ -2,16 +2,17 @@ package com.sn.platform.module.visitor.controller.admin.appointmentfollow.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Schema(description = "管理后台 - 预约随访人员新增/修改 Request VO")
 @Data
 public class AppointmentFollowSaveReqVO {
 
-    @Schema(description = "主键ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "4640")
+    @Schema(description = "主键ID", example = "4640")
     private String id;
 
-    @Schema(description = "访客预约ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "31127")
+    @Schema(description = "访客预约ID", example = "31127")
     private String appointmentId;
 
     @Schema(description = "访客姓名", example = "芋艿")
@@ -26,7 +27,7 @@ public class AppointmentFollowSaveReqVO {
     private String imageUrl;
 
     @Schema(description = "证件类型，详见字典(visitor_certificate_type)", example = "1")
-    @NotEmpty(message = "证件类型不能为空")
+    @NotNull(message = "证件类型不能为空")
     private Integer certificateType;
 
     @Schema(description = "证件号码")

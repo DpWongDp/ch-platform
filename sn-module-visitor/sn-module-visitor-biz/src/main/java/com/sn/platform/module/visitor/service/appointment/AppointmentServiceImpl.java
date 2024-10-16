@@ -70,12 +70,13 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
         appointment.setCode(IdGenerateUtil.generateVisitorCode());
         String uuid = IdUtil.simpleUUID();
         BufferedImage qrImage = QRCodeUtils.getBufferedImage(appointment.getCode());
+        InputStream inputStream = null;
         try(
                 ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-                InputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
         ){
             if(ObjectUtil.isNotNull(qrImage)){
                 ImageIO.write(qrImage, "png", outputStream);
+                inputStream = new ByteArrayInputStream(outputStream.toByteArray());
                 FileCreateReqDTO createReqDTO = new FileCreateReqDTO();
                 createReqDTO.setName(uuid + ".png");
                 createReqDTO.setPath(uuid + ".png");
@@ -85,6 +86,8 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
             }
         }catch (Exception e){
             log.error("[createAppointment] 访客预约生产二维码失败：[{}]", e.getMessage());
+        }finally {
+            IOUtils.closeQuietly(inputStream);
         }
         if(CollectionUtil.isNotEmpty(createReqVO.getFollows())){
             appointment.setFollowQuality(createReqVO.getFollows().size());

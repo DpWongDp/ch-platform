@@ -178,6 +178,9 @@ knife4j:
       - name: infra-server
         service-name: infra-server
         url: /admin-api/infra/v3/api-docs
+      - name: bpm-server
+        service-name: bpm-server
+        url: /admin-api/bpm/v3/api-docs
       - name: knowl-server
         service-name: knowl-server
         url: /admin-api/knowl/v3/api-docs

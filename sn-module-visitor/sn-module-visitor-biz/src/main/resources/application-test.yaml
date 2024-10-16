@@ -132,7 +132,7 @@ logging:
 sn:
   env: # 多环境的配置项
     tag: ${HOSTNAME}
-  meeting:
+  security:
     mock-enable: true
     mock-secret: test # Token 模拟机制的 Token 前缀
   xss:

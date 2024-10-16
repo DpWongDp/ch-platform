@@ -19,6 +19,17 @@ public enum AppointmentStateEnum {
     /**
      * 预约流程状态
      */
+    RETURNED(-1, "已驳回"){
+        @Override
+        public AppointmentStateEnum getApproveType() {
+            return WAITING_AUDIT;
+        }
+
+        @Override
+        public AppointmentStateEnum getRejectType() {
+            throw new UnsupportedOperationException("非法操作");
+        }
+    },
     WAITING_START(0, "待提交"){
         @Override
         public AppointmentStateEnum getApproveType() {
@@ -38,10 +49,21 @@ public enum AppointmentStateEnum {
 
         @Override
         public AppointmentStateEnum getRejectType() {
-            return WAITING_START;
+            return RETURNED;
         }
     },
-    SUCCEED(2, "已通过") {
+    APPOINTMENT(2, "已预约") {
+        @Override
+        public AppointmentStateEnum getApproveType() {
+            return SUCCEED;
+        }
+
+        @Override
+        public AppointmentStateEnum getRejectType() {
+            throw new UnsupportedOperationException("非法操作");
+        }
+    },
+    SUCCEED(3, "已到访") {
         @Override
         public AppointmentStateEnum getApproveType() {
             throw new UnsupportedOperationException("非法操作");
