@@ -35,20 +35,17 @@ public class DeviceMessage extends RemoteApplicationEvent implements BaseMessage
      * 业务类型
      */
     private String type;
-//    /**
-//     * 当前消息产生时间戳
-//     */
-//    private Long timestamp;
-public DeviceMessage(Object source, String originService, String destination, String messageId, String thingId,
-                    MessageTypeEnum messageType, String payload, String typeCode, String deviceCode, String type) {
-    super(source, originService, destination);
-    this.messageId = messageId;
-    this.thingId = thingId;
-    this.messageType = messageType;
-    this.payload = payload;
-    this.typeCode = typeCode;
-    this.deviceCode = deviceCode;
-    this.type = type;
-}
-
+    
+    public DeviceMessage(Object source, String originService, String destination, String messageId, String thingId,
+            MessageTypeEnum messageType, String payload, String typeCode, String deviceCode, String type) {
+        super(source, originService, destination);
+        this.messageId = messageId;
+        this.thingId = thingId;
+        this.messageType = messageType;
+        this.payload = payload;
+        this.typeCode = typeCode;
+        this.deviceCode = deviceCode;
+        this.type = type;
+    }
+    
 }

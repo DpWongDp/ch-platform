@@ -58,7 +58,7 @@
 
         <dependency>
             <groupId>com.sn.platform</groupId>
-            <artifactId>sn-module-rules-api</artifactId>
+            <artifactId>sn-module-rule-api</artifactId>
             <version>${revision}</version>
         </dependency>
 

@@ -30,7 +30,7 @@ import com.sn.platform.module.assets.mq.producer.RulesEngineProducer;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import com.sn.platform.module.assets.service.device.DeviceService;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
-import com.sn.platform.module.rules.message.Message;
+import com.sn.platform.module.rule.domain.message.CustomMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.groovy.util.Maps;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,6 +44,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static com.sn.platform.module.rule.enums.MessageTypeEnum.*;
 
 /**
  * 设备消息异步处理类
@@ -258,11 +260,11 @@ public class DeviceMessageHandler {
                         }
                         map.put(modelCode, modelValue);
                     });
-            Message ruleMessage = Message.builder()
+            CustomMessage ruleMessage = CustomMessage.builder()
                     .messageId(IdUtil.fastSimpleUUID())
                     // 这里传递的值是 deviceCode
                     .thingId(deviceCode)
-                    .messageType(com.sn.platform.module.rules.enums.MessageTypeEnum.RULE_MESSAGE)
+                    .messageType(RULE_MESSAGE)
                     .payload(map)
                     .timestamp(System.currentTimeMillis())
                     .build();

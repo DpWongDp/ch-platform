@@ -1,7 +1,7 @@
 package com.sn.platform.module.assets.mq.producer;
 
 import com.sn.platform.framework.mq.rocketmq.core.bus.AbstractBusProducer;
-import com.sn.platform.module.rules.message.Message;
+import com.sn.platform.module.rule.domain.message.CustomMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.stream.function.StreamBridge;
@@ -20,7 +20,7 @@ public class RulesEngineProducer extends AbstractBusProducer {
     
     private final StreamBridge streamBridge;
     
-    public void sendRulesMessage(Message message) {
+    public void sendRulesMessage(CustomMessage message) {
         // FIXME: 固定 topic，因为整个系统唯一。
         streamBridge.send("rulesEngineProducer-out-0", message);
     }
