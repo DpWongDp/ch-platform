@@ -1,32 +1,23 @@
 package com.sn.platform.module.security.service.alarmhandler;
 
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
-
-import jakarta.annotation.Resource;
-
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.test.core.ut.BaseDbUnitTest;
-
-import com.sn.platform.module.security.controller.admin.alarmhandler.vo.*;
+import com.sn.platform.module.security.controller.admin.alarmhandler.vo.AlarmHandlerPageReqVO;
+import com.sn.platform.module.security.controller.admin.alarmhandler.vo.AlarmHandlerSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.alarmhandler.AlarmHandlerDO;
 import com.sn.platform.module.security.dal.mysql.alarmhandler.AlarmHandlerMapper;
-import com.sn.platform.framework.common.pojo.PageResult;
-
 import jakarta.annotation.Resource;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
-import java.util.*;
-import java.time.LocalDateTime;
 
-import static cn.hutool.core.util.RandomUtil.*;
-import static com.sn.platform.module.security.enums.ErrorCodeConstants.*;
-import static com.sn.platform.framework.test.core.util.AssertUtils.*;
-import static com.sn.platform.framework.test.core.util.RandomUtils.*;
-import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.*;
-import static com.sn.platform.framework.common.util.object.ObjectUtils.*;
-import static com.sn.platform.framework.common.util.date.DateUtils.*;
+import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.buildBetweenTime;
+import static com.sn.platform.framework.common.util.object.ObjectUtils.cloneIgnoreId;
+import static com.sn.platform.framework.test.core.util.AssertUtils.assertPojoEquals;
+import static com.sn.platform.framework.test.core.util.AssertUtils.assertServiceException;
+import static com.sn.platform.framework.test.core.util.RandomUtils.randomPojo;
+import static com.sn.platform.module.security.enums.ErrorCodeConstants.ALARM_HANDLER_NOT_EXISTS;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 /**
  * {@link AlarmHandlerServiceImpl} 的单元测试类
@@ -110,7 +101,7 @@ public class AlarmHandlerServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
-    @Disabled  // TODO 请修改 null 为需要的值，然后删除 @Disabled 注解
+    @Disabled
     public void testGetAlarmHandlerPage() {
        // mock 数据
        AlarmHandlerDO dbAlarmHandler = randomPojo(AlarmHandlerDO.class, o -> { // 等会查询到

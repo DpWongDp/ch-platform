@@ -10,6 +10,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -46,7 +47,11 @@ public class TriggerSwitchComponent extends NodeSwitchComponent {
             return true;
         }
         String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId();
-        Long expireSecond = context.getFrequency();
+        // 如果为-1，则不设置频率限制
+        long expireSecond = Optional.ofNullable(context.getFrequency()).orElse(-1L);
+        if (expireSecond <= 0) {
+            return true;
+        }
         if (redisTemplate.hasKey(rateLimiterCmpKey)) {
             ending();
             if (log.isDebugEnabled()) {

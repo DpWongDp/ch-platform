@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class MessageResultProducer<T> {
 
-    final String BINDING_NAME = "";
+    final String BINDING_NAME = "messageResultProducer-out-0";
     @Resource
     private StreamBridge streamBridge;
     

@@ -79,6 +79,7 @@ public class TriggerResultComponent extends NodeComponent {
     private RuleAlarmMessageDTO convert(CustomContext context, List<RuleTriggerVO> triggerVOS, Boolean cancel) {
         RuleAlarmMessageDTO result = RuleAlarmMessageDTO.of();
         DeviceRespDTO deviceRespDTO = context.getDeviceRespDTO();
+        result.setRuleId(context.getId());
         result.setDeviceCode(deviceRespDTO.getDeviceCode());
         result.setDeviceName(deviceRespDTO.getDeviceName());
         result.setDevicePlaceId(deviceRespDTO.getDevicePlaceId());
@@ -88,7 +89,8 @@ public class TriggerResultComponent extends NodeComponent {
         result.setAlarmType(convertAlarmType(context.getAlarmType()));
         result.setAlarmTime(LocalDateTimeUtils.now());
         result.setAlarmRules(context.getName());
-        result.setAlarmDesc(formatDescriptions(context.getDeviceRespDTO(), context.getProductSimpleInfoDTO().getProductName(), triggerVOS));
+        result.setAlarmDesc(formatDescriptions(
+                context.getDeviceRespDTO(), context.getProductSimpleInfoDTO().getProductName(), triggerVOS));
         result.setAutoCancel(cancel);
         return result;
     }
