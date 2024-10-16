@@ -99,6 +99,7 @@ public interface ErrorCodeConstants {
     ErrorCode ALARM_DETAIL_RULES_NOT_EXISTS = new ErrorCode(1_001_014_001, "告警类型接收规则不存在");
 
     ErrorCode  ALARM_DETAIL_RULES_REPEAT = new ErrorCode(1_001_014_002, "告警类型接收规则重复");
-
-
+    
+    // ========== 告警处理人 1_001_015_001 ==========
+    ErrorCode ALARM_HANDLER_NOT_EXISTS = new ErrorCode(1_001_015_001, "告警处理人不存在");
 }

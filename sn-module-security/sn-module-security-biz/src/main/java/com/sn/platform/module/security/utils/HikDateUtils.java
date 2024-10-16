@@ -1,4 +1,4 @@
-package com.sn.platform.module.security.controller.admin.utils;
+package com.sn.platform.module.security.utils;
 
 import org.joda.time.DateTime;
 
@@ -37,7 +37,6 @@ public class HikDateUtils {
         DateTime dateTime = new DateTime(dateStr);
         long timeInMillis = dateTime.toCalendar(Locale.getDefault()).getTimeInMillis();
         Date date = new Date(timeInMillis);
-        LocalDateTime re = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
-        return re;
+        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
     }
 }

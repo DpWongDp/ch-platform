@@ -18,7 +18,7 @@ import com.sn.platform.module.event.api.event.dto.EventCodeHikReqDTO;
 import com.sn.platform.module.event.api.event.dto.EventCodeHikRespDTO;
 import com.sn.platform.module.security.api.security.dto.SecurityAlarmDataEventDTO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventCreateReqVO;
-import com.sn.platform.module.security.controller.admin.utils.HikDateUtils;
+import com.sn.platform.module.security.utils.HikDateUtils;
 import com.sn.platform.module.security.enums.security.HikEventTypeEnum;
 import com.sn.platform.module.security.service.alarm.AlarmEventService;
 import lombok.extern.slf4j.Slf4j;

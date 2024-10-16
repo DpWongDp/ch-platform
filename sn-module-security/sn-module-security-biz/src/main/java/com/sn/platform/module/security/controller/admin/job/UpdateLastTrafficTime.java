@@ -1,7 +1,7 @@
 package com.sn.platform.module.security.controller.admin.job;
 
 import com.sn.platform.framework.redis.utils.RedisUtil;
-import com.sn.platform.module.security.controller.admin.utils.HikDateUtils;
+import com.sn.platform.module.security.utils.HikDateUtils;
 import com.sn.platform.module.security.dal.dataobject.carrecord.CarRecordDO;
 import com.sn.platform.module.security.dal.dataobject.trafficrecord.TrafficRecordDO;
 import com.sn.platform.module.security.service.carrecord.CarRecordService;
