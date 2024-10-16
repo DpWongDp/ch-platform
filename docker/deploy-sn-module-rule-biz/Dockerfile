@@ -2,7 +2,7 @@ FROM eclipse-temurin:17-jre
 
 ## 创建目录，并使用它作为工作目录
 RUN mkdir -p /sn-module-rule-biz
-WORKDIR /sn-module-rules-biz
+WORKDIR /sn-module-rule-biz
 ## 将后端项目的 Jar 文件，复制到镜像中
 COPY ./target/sn-module-rule-biz.jar app.jar
 
