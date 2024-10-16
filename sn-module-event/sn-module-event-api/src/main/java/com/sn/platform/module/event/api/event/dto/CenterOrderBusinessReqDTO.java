@@ -15,11 +15,11 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 @ToString(callSuper = true)
 public class CenterOrderBusinessReqDTO {
 
-    @Schema(description = "事件类型(详见字典event_type)", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "事件类型(详见字典event_type)", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "事件类型(详见字典event_type)不能为空")
     private Integer eventType;
 
-    @Schema(description = "根据实际业务传入", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @Schema(description = "根据实际业务传入", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "处理状态 根据实际业务传入 不能为空")
     private Integer status;
 
@@ -52,6 +52,6 @@ public class CenterOrderBusinessReqDTO {
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime eventTime;
 
-    @Schema(description = "发起人id", requiredMode = Schema.RequiredMode.REQUIRED, example = "4553")
+    @Schema(description = "发起人id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String originId;
 }
