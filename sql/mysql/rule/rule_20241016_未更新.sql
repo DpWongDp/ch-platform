@@ -41,7 +41,7 @@ CREATE TABLE `rule_rule_info`  (
   `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '规则名称',
   `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '规则类型(所有设备product,节选设备device)',
   `alarm_type` int NULL DEFAULT NULL COMMENT '告警类型(1超规范报警、2故障报警)',
-  `frequency` bigint NULL DEFAULT NULL COMMENT '规则处理频率(只处理n秒内的第一次)',
+  `frequency` bigint DEFAULT '-1' COMMENT '规则处理频率(只处理n秒内的第一次)',
   `product_id` bigint NOT NULL COMMENT '产品ID',
   `devices` json NULL COMMENT '设备信息(取决于rule_type)',
   `trigger_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '触发条件(同时满足matchAll, 任意任一matchAny)',

@@ -14,7 +14,6 @@ import com.sn.platform.module.assets.api.device.dto.ProductSimpleInfoDTO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleInfoRespVO;
 import com.sn.platform.module.rule.dal.dataobject.ruleinfo.RuleInfoDO;
 import com.sn.platform.module.rule.domain.message.CustomMessage;
-import com.sn.platform.module.rule.service.noticelevel.NoticeLevelService;
 import com.sn.platform.module.rule.service.ruleinfo.RuleInfoService;
 import com.sn.platform.module.rule.solt.CustomContext;
 import com.yomahub.liteflow.core.FlowExecutor;
@@ -47,7 +46,6 @@ public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
     private final FlowExecutor flowExecutor;
     private final DeviceApi deviceApi;
     private final RuleInfoService ruleInfoService;
-    private final NoticeLevelService noticeLevelService;
     
     @Override
     public void accept(CustomMessage message) {
@@ -103,34 +101,6 @@ public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
                         log.debug("[RealTimeMessageConsumer] 执行 ruleEngineChain 完成, message : [{}]", message);
                     }
                 });
-        
-        // message.filter(CustomMessage::validate)
-        //         .flatMap(msg -> {
-        //             // 设备信息
-        //             DeviceRespDTO deviceInfo = getDevice(msg.getThingId());
-        //             // 产品信息
-        //             ProductSimpleInfoDTO productInfo = getProductInfo(deviceInfo.getProductId());
-        //             Map<String, Object> payloadMap = filterPayload(msg.getPayload(), deviceInfo.getDeriveMetadata(), productInfo.getMetadata());
-        //             if (CollectionUtil.isEmpty(payloadMap)) {
-        //                 // 上报信息 payload 的物模型信息不在设备/产品物模型中
-        //                 log.warn("上报信息 payload: [{}] 的物模型信息不在设备: [{}]/产品: [{}]物模型中", msg.getPayload(), deviceInfo.getId(), productInfo.getId());
-        //                 return Mono.empty();
-        //             }
-        //             return Mono.just(msg);
-        //         })
-        //         .switchIfEmpty(Mono.error(ServiceExceptionUtil.exception("非法消息")))
-        //         .subscribe(res -> {
-        //             // success
-        //         }, err -> {
-        //             // error
-        //             log.warn("");
-        //         }, () -> {
-        //             // complete
-        //         });
-        
-        
-        // DefaultContext context = new DefaultContext();
-        // flowExecutor.execute2Resp("ruleEngineChain", null, context);
     }
     
     /**
@@ -143,13 +113,6 @@ public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
         List<RuleInfoDO> legalRuleInfoList = ruleInfoService.getLegalRuleInfoList(productId, deviceCode);
         return Flux.fromIterable(legalRuleInfoList)
                 .map(info -> BeanUtil.copyProperties(info, RuleInfoRespVO.class))
-                // TODO: 这个转换可以放到针对结果的处理
-                // .flatMap(resp -> {
-                //     Optional.ofNullable(noticeLevelService.getNoticeLevel(resp.getLevelId()))
-                //             .map(entity -> BeanUtil.copyProperties(entity, NoticeLevelRespVO.class))
-                //             .ifPresent(resp::setNoticeLevelRespVO);
-                //     return Mono.just(resp);
-                // })
                 .collectList()
                 .block();
     }

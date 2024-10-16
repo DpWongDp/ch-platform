@@ -92,37 +92,16 @@ spring:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       function:
-        definition: rulesMessageConsumer;rulesAssertsRealtimeReportConsumer;rulesConfigConsumer;rulesConfigEndConsumer;rulesConfigStartConsumer;
+        definition: realTimeMessageConsumer;
       # Binding 配置项，对应 BindingProperties Map
       bindings:
-        rulesMessageConsumer-in-0: # in 消费者
-          destination: ${defaultPrefix}tp_rules_message_send
-          content-type: application/json
-          group: ${defaultPrefix}tp_rules_message_send_group
-        rulesMessageProducer-out-0: # out 生产者
-          destination: ${defaultPrefix}tp_rules_message_send
-        # rules 规则配置延时队列
-        rulesConfigConsumer-in-0:
-          destination: ${defaultPrefix}tp_rules_config_delay
-          content-type: application/json
-          group: ${defaultPrefix}tp_rules_config_delay_group
-        rulesConfigProducer-out-0:
-          destination: ${defaultPrefix}tp_rules_config_delay
         #  assets 模块的实时数据队列
-        rulesAssertsRealtimeReportConsumer-in-0:
+        realTimeMessageConsumer-in-0:
           destination: ${defaultPrefix}tp_assets_realtime_report
           content-type: application/json
           group: ${defaultPrefix}tp_assets_realtime_report_group
-        # 规则配置开始消费者
-        rulesConfigStartConsumer-in-0:
-          destination: ${defaultPrefix}tp_rules_resp_start_time
-          content-type: application/json
-          group: ${defaultPrefix}tp_rules_resp_start_time_group
-        # 规则配置结束消费者
-        rulesConfigEndConsumer-in-0:
-          destination: ${defaultPrefix}tp_rules_resp_end_time
-          content-type: application/json
-          group: ${defaultPrefix}tp_rules_resp_end_time_group
+        messageResultProducer-out-0: # out 生产者
+          destination: ${defaultPrefix}tp_rule_message_result
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类

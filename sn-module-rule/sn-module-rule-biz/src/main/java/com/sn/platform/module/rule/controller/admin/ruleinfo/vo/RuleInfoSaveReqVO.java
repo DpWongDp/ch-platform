@@ -28,7 +28,7 @@ public class RuleInfoSaveReqVO {
     @Schema(description = "告警类型(1超规范报警、2故障报警)")
     private Integer alarmType;
 
-    @Schema(description = "规则处理频率(只处理n秒内的第一次)")
+    @Schema(description = "规则处理频率(只处理n秒内的第一次, 不需要则传-1)")
     private Long frequency;
 
     @Schema(description = "产品ID", requiredMode = Schema.RequiredMode.REQUIRED)
