@@ -1,6 +1,6 @@
 #!/bin/bash
 
-module_name="rules"
+module_name="rule"
 container_name="kxc-$module_name"
 time=$(date "+%Y.%m.%d")
 
@@ -16,7 +16,7 @@ docker run -d --name=$container_name \
   --net=host \
   --restart always \
   --privileged=true \
-  -p 48093:48093 \
+  -p 48099:48099 \
   -v /home/data/kxc-data/"$module_name"/logs:/data/sn-"$module_name"/logs \
   "$container_name":"$time"
 
