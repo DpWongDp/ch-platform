@@ -231,7 +231,7 @@ sn:
 # liteflow 配置信息
 liteflow:
   print-banner: false
-  rule-source: liteflow/*.el.xml
+  rule-source: config/*.el.xml
   # 支持解析不同类型的流程文件
   support-multiple-type: true
   rule-source-ext-data-map:

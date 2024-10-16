@@ -3,7 +3,7 @@
 <flow>
     <chain name="ruleEngineChain">
         THEN (
-            msgCheckCmp, SWITCH(triggerSwitchCmp).TO(matchAll, matchAny), resultSenderCmp
+            msgCheckCmp, SWITCH(triggerSwitchCmp).TO(matchAll, matchAny), triggerResultCmp
         );
     </chain>
 </flow>
