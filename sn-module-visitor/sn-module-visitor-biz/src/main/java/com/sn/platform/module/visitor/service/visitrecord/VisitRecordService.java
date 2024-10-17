@@ -1,11 +1,14 @@
 package com.sn.platform.module.visitor.service.visitrecord;
 
-import java.util.*;
-import jakarta.validation.*;
-import com.sn.platform.module.visitor.controller.admin.visitrecord.vo.*;
-import com.sn.platform.module.visitor.dal.dataobject.visitrecord.VisitRecordDO;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
+import com.sn.platform.module.visitor.controller.admin.visitrecord.vo.VisitRecordDetailVO;
+import com.sn.platform.module.visitor.controller.admin.visitrecord.vo.VisitRecordPageReqVO;
+import com.sn.platform.module.visitor.controller.admin.visitrecord.vo.VisitRecordRespVO;
+import com.sn.platform.module.visitor.controller.admin.visitrecord.vo.VisitRecordSaveReqVO;
+import com.sn.platform.module.visitor.dal.dataobject.visitrecord.VisitRecordDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 访客到访记录 Service 接口
@@ -42,7 +45,7 @@ public interface VisitRecordService {
      * @param id 编号
      * @return 访客到访记录
      */
-    VisitRecordDO getVisitRecord(String id);
+    VisitRecordDetailVO getVisitRecord(String id);
 
     /**
     * 获得所有访客到访记录列表
@@ -58,6 +61,6 @@ public interface VisitRecordService {
      * @param pageReqVO 分页查询
      * @return 访客到访记录分页
      */
-    PageResult<VisitRecordDO> getVisitRecordPage(VisitRecordPageReqVO pageReqVO);
+    PageResult<VisitRecordRespVO> getVisitRecordPage(VisitRecordPageReqVO pageReqVO);
 
 }

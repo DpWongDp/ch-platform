@@ -2,10 +2,15 @@ package com.sn.platform.module.visitor.service.visitrecord;
 
 import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.visitor.controller.admin.visitrecord.vo.VisitRecordDetailVO;
 import com.sn.platform.module.visitor.controller.admin.visitrecord.vo.VisitRecordPageReqVO;
+import com.sn.platform.module.visitor.controller.admin.visitrecord.vo.VisitRecordRespVO;
 import com.sn.platform.module.visitor.controller.admin.visitrecord.vo.VisitRecordSaveReqVO;
 import com.sn.platform.module.visitor.dal.dataobject.appointment.AppointmentDO;
 import com.sn.platform.module.visitor.dal.dataobject.visitrecord.VisitRecordDO;
@@ -19,7 +24,7 @@ import org.springframework.validation.annotation.Validated;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.visitor.enums.ErrorCodeConstants.VISIT_RECORD_NOT_EXISTS;
+import static com.sn.platform.module.visitor.enums.ErrorCodeConstants.*;
 
 /**
  * 访客到访记录 Service 实现类
@@ -42,13 +47,25 @@ public class VisitRecordServiceImpl extends ServiceImpl<VisitRecordMapper, Visit
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String createVisitRecord(VisitRecordSaveReqVO createReqVO) {
+        AppointmentDO appointmentDO = appointmentMapper.selectById(createReqVO.getAppointmentId());
+        if(ObjectUtil.isNull(appointmentDO)){
+            throw exception(APPOINTMENT_NOT_EXISTS);
+        }
+        if(ObjectUtil.isNull(appointmentDO.getState()) || !AppointmentStateEnum.APPOINTMENT.getCode().equals(appointmentDO.getState())){
+            throw exception(APPOINTMENT_NOT_AUDIT);
+
+        }
         // 插入
-        VisitRecordDO visitRecord = BeanUtils.toBean(createReqVO, VisitRecordDO.class);
+        VisitRecordDO visitRecord = visitRecordMapper.selectOne(Wrappers.<VisitRecordDO>lambdaQuery()
+                .eq(VisitRecordDO::getAppointmentId, createReqVO.getAppointmentId()));
+        if(ObjectUtil.isNotNull(visitRecord)){
+            throw exception(VISIT_RECORD_EXISTS);
+        }
+        visitRecord = BeanUtils.toBean(createReqVO, VisitRecordDO.class);
         visitRecord.setId(UUID.randomUUID().toString());
         visitRecordMapper.insert(visitRecord);
 
         // 更新访客预约状态
-        AppointmentDO appointmentDO = appointmentMapper.selectById(visitRecord.getAppointmentId());
         if(ObjectUtil.isNotNull(appointmentDO)){
             appointmentDO.setState(AppointmentStateEnum.SUCCEED.getCode());
             appointmentMapper.updateById(appointmentDO);
@@ -81,13 +98,23 @@ public class VisitRecordServiceImpl extends ServiceImpl<VisitRecordMapper, Visit
     }
 
     @Override
-    public VisitRecordDO getVisitRecord(String id) {
-        return visitRecordMapper.selectById(id);
+    public VisitRecordDetailVO getVisitRecord(String id) {
+        VisitRecordDO visitRecord = visitRecordMapper.selectById(id);
+        AppointmentDO appointment = appointmentMapper.selectById(visitRecord.getAppointmentId());
+        VisitRecordDetailVO result = BeanUtils.toBean(appointment, VisitRecordDetailVO.class);
+        result.setId(visitRecord.getId());
+        result.setAppointmentId(visitRecord.getAppointmentId());
+        result.setPassAddress(visitRecord.getPassAddress());
+        result.setPassTime(visitRecord.getPassTime());
+        result.setType(visitRecord.getType());
+        return result;
     }
 
     @Override
-    public PageResult<VisitRecordDO> getVisitRecordPage(VisitRecordPageReqVO pageReqVO) {
-        return visitRecordMapper.selectPage(pageReqVO);
+    public PageResult<VisitRecordRespVO> getVisitRecordPage(VisitRecordPageReqVO pageReqVO) {
+        Page<VisitRecordRespVO> page = new Page<>(pageReqVO.getPageNo(), pageReqVO.getPageSize());
+        IPage<VisitRecordRespVO> iPage = visitRecordMapper.findByPage(page, pageReqVO);
+        return new PageResult<>(iPage.getRecords(), iPage.getTotal());
     }
 
     @Override

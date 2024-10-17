@@ -9,4 +9,31 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="findByPage" resultType="com.sn.platform.module.visitor.controller.admin.visitrecord.vo.VisitRecordRespVO">
+        SELECT vvr.id,vvr.appointment_id,vvr.pass_address,vvr.pass_time,vvr.type,
+               va.code,va.name,va.phone,va.reason_type
+        FROM visitor_visit_record vvr
+        LEFT JOIN visitor_appointment va ON vvr.appointment_id = va.id
+        <where>
+            <if test="vo.code != null and vo.code != ''">
+                AND va.code LIKE CONCAT('%',#{vo.code},'%')
+            </if>
+            <if test="vo.name != null and vo.name != ''">
+                AND va.name LIKE CONCAT('%',#{vo.name},'%')
+            </if>
+            <if test="vo.phone != null and vo.phone != ''">
+                AND va.phone LIKE CONCAT('%',#{vo.phone},'%')
+            </if>
+            <if test="vo.reasonType != null">
+                AND va.reason_type = #{vo.reasonType}
+            </if>
+            <if test="vo.passAddress != null and vo.passAddress != ''">
+                AND vvr.pass_address LIKE CONCAT('%',#{vo.passAddress},'%')
+            </if>
+            <if test="vo.passTime != null and vo.passTime.length > 0">
+                AND vvr.pass_time BETWEEN DATE_FOMAT(#{vo.passTime[0]}, '%Y-%m-%d %H:%i:%s') AND DATE_FOMAT(#{vo.passTime[1]}, '%Y-%m-%d %H:%i:%s')
+            </if>
+        </where>
+        ORDER BY vvr.create_time DESC
+    </select>
 </mapper>

@@ -17,8 +17,17 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 @ToString(callSuper = true)
 public class VisitRecordPageReqVO extends PageParam {
 
-    @Schema(description = "访客预约ID", example = "2378")
-    private String appointmentId;
+    @Schema(description = "预约编号", example = "2378")
+    private String code;
+
+    @Schema(description = "访客姓名", example = "李四")
+    private String name;
+
+    @Schema(description = "访客电话")
+    private String phone;
+
+    @Schema(description = "来访事由，详见字典(visitor_reason_type)", example = "1")
+    private Integer reasonType;
 
     @Schema(description = "通行地址")
     private String passAddress;
@@ -26,12 +35,5 @@ public class VisitRecordPageReqVO extends PageParam {
     @Schema(description = "通行时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] passTime;
-
-    @Schema(description = "通行方式")
-    private Integer type;
-
-    @Schema(description = "创建时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] createTime;
 
 }
