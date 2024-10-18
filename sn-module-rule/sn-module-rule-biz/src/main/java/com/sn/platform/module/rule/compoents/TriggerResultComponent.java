@@ -86,7 +86,8 @@ public class TriggerResultComponent extends NodeComponent {
         result.setDevicePlace(deviceRespDTO.getDevicePlace());
         result.setDeviceProductId(deviceRespDTO.getProductId());
         result.setDeviceProductName(deviceRespDTO.getProductName());
-        result.setAlarmType(convertAlarmType(context.getAlarmType()));
+        // 2024年10月18日: 按照新的类型进行上报 (1超规范报警、2故障报警)
+        result.setAlarmType(context.getAlarmType());
         result.setAlarmTime(LocalDateTimeUtils.now());
         result.setAlarmRules(context.getName());
         result.setAlarmDesc(formatDescriptions(
@@ -94,26 +95,7 @@ public class TriggerResultComponent extends NodeComponent {
         result.setAutoCancel(cancel);
         return result;
     }
-    
-    /**
-     * 将告警规则类型转换成告警记录的告警类型
-     *
-     * @param type (1超规范报警、2故障报警)
-     * @return {@link com.sn.platform.module.security.dal.dataobject.alarm.AlarmEventDO#alarmType} 30超规范报警 31故障报警
-     */
-    private Integer convertAlarmType(Integer type) {
-        // (1超规范报警、2故障报警)
-        switch (type) {
-            case 1 -> {
-                return 30;
-            }
-            case 2 -> {
-                return 31;
-            }
-        }
-        return -1;
-    }
-    
+
     /**
      * 告警描述：（根据前面填写内容）<br/>
      * [设备位置]【[产品名称][设备编号]】[属性1][触发条件1][参数值范围1][单位1]，[运算符][属性n][触发条件n][参数值范围n][单位n]则触发告警，
