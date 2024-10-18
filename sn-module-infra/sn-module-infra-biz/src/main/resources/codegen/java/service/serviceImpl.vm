@@ -159,10 +159,12 @@ public class ${table.className}ServiceImpl extends ServiceImpl<${table.className
 #end
     }
 
-    private void validate${simpleClassName}Exists(${primaryColumn.javaType} id) {
-        if (${classNameVar}Mapper.selectById(id) == null) {
+    private entity validate${simpleClassName}Exists(${primaryColumn.javaType} id) {
+        var entity = ${classNameVar}Mapper.selectById(id);
+        if (entity == null) {
             throw exception(${simpleClassName_underlineCase.toUpperCase()}_NOT_EXISTS);
         }
+        return entity;
     }
 
 ## 特殊：树表专属逻辑
