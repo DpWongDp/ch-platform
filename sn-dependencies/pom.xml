@@ -92,7 +92,7 @@
         <jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
         <httpclient.version>4.5.4</httpclient.version>
         <jasypt-spring-boot-starter.version>3.0.2</jasypt-spring-boot-starter.version>
-        <spring-security-oauth2.version>2.2.1.RELEASE</spring-security-oauth2.version>
+        <spring-security-oauth2.version>2.5.2.RELEASE</spring-security-oauth2.version>
     </properties>
 
     <dependencyManagement>
