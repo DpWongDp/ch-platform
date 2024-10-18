@@ -11,7 +11,7 @@ import lombok.ToString;
 public class RepairOrderEvaluationReqDO {
 
     @Schema(description = "工单单号")
-    private Long orderId;
+    private String orderId;
     @Schema(description = "bpm任务编号", example = "16995")
     private String procTaskId;
     @Schema(description = "评分信息")

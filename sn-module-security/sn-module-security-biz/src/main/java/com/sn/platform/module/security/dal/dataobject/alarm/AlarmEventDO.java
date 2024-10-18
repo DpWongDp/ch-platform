@@ -196,4 +196,8 @@ public class AlarmEventDO extends BaseDO {
      * 设备产品名称
      */
     private String deviceProductName;
+    /**
+     * 规则ID
+     */
+    private String ruleId;
 }

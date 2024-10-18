@@ -355,7 +355,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     }
 
     @Override
-    public void distributionOrderFlowPath(Long orderId,Long userId,String procTaskId) {
+    public void distributionOrderFlowPath(String orderId,Long userId,String procTaskId) {
         RepairOrderDO repairOrderDO=repairOrderMapper.selectById(orderId);
         //对接工作流
         RepairOrderHandlingReqVo handlingReqVo = new RepairOrderHandlingReqVo();
@@ -439,7 +439,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         handlingReqVo.setId(updateReqVO.getProcTaskId());
         handlingReqVo.setResult(1);
         handlingReqVo.setReason("同意");
-        handlingReqVo.setBusinessId(updateReqVO.getId());
+        handlingReqVo.setBusinessId(String.valueOf(updateReqVO.getId()));
 //        HandlingReqVo.setVariables(
 //                MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", "235"))
 //        );

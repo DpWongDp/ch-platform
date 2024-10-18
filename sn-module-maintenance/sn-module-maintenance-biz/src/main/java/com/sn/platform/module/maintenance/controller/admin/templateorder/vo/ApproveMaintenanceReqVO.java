@@ -11,7 +11,7 @@ import lombok.ToString;
 public class ApproveMaintenanceReqVO {
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "32512")
     @NotNull(message = "主键不能为空")
-    private Long id;
+    private String id;
     @Schema(description = "bpm任务编号", example = "16995")
     private String procTaskId;
     @Schema(description = "原因", example = "16995")

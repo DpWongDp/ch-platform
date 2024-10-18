@@ -156,4 +156,7 @@ public class AlarmEventBaseVO {
 
     @Schema(description = "设备产品id")
     private String deviceProductId;
+    
+    @Schema(description = "规则ID")
+    private String ruleId;
 }

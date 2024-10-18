@@ -43,7 +43,7 @@ public class RepairOrderFlowPathController {
     @Operation(summary = "报修工单流-派单-更改状态")
     @GetMapping("/distributionOrder")
     @Parameter(name = "orderId", description = "工单id", required = true)
-    public CommonResult distributionOrderFlowPath(@RequestParam("orderId") Long orderId,@RequestParam("userId") Long userId,@RequestParam("procTaskId")String procTaskId) {
+    public CommonResult distributionOrderFlowPath(@RequestParam("orderId") String orderId,@RequestParam("userId") Long userId,@RequestParam("procTaskId")String procTaskId) {
         repairOrderService.distributionOrderFlowPath(orderId,userId,procTaskId);
         return CommonResult.success("派单成功!");
     }

@@ -5,16 +5,15 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
-import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.infra.api.file.FileApi;
 import com.sn.platform.module.security.controller.admin.alarm.vo.*;
 import com.sn.platform.module.security.convert.alarm.AlarmEventConvert;
 import com.sn.platform.module.security.dal.dataobject.alarm.AlarmEventDO;
 import com.sn.platform.module.security.service.alarm.AlarmEventService;
-import com.sn.platform.module.system.api.notify.NotifyMessageSendApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +22,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.annotation.Resource;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
@@ -43,10 +41,6 @@ public class AlarmEventController {
 
     @Resource
     private AlarmEventService alarmEventService;
-    @Resource
-    private BpmTaskApi bmpTaskApi;
-    @Resource
-    private NotifyMessageSendApi notifySendApi;
     @Resource
     private FileApi fileApi;
 
@@ -159,62 +153,4 @@ public class AlarmEventController {
         ExcelUtils.write(response, "告警记录.xls", "数据", AlarmDtEventExcelVO.class, datas);
     }
 
-//    @PostMapping("/test1create")
-//    @Operation(summary = "实时监控-创建安全管理告警工单测试 type2误判 1正常, 创建安全管理告警工单测试到处理中 完成status 1,2")
-//    public CommonResult<String> createOrder(Integer type, Integer orderType, Integer status) {
-//        // 准备参数
-//        AlarmEventCreateReqVO reqVO = new AlarmEventCreateReqVO();
-//        reqVO.setAlarmType(RandomUtils.nextInt(1, 17));
-//        reqVO.setOrderType(orderType);
-//        reqVO.setStatus(status);
-//        reqVO.setAlarmLevel(RandomUtils.nextInt(1, 2));
-//        reqVO.setHandlePhoto(String.valueOf(RandomUtils.nextInt(1, 2)));
-//        reqVO.setPhotoUrl(String.valueOf(RandomUtils.nextInt(1, 2)));
-//        reqVO.setDevicePlace(String.valueOf(RandomUtils.nextInt(1, 2)));
-//        reqVO.setDeviceId(String.valueOf(RandomUtils.nextInt(1, 2)));
-//        reqVO.setDevicePlaceId(String.valueOf(RandomUtils.nextInt(1, 2)));
-//        reqVO.setEventCode(IdGenerator.getGeneratorId());
-//        reqVO.setDeviceName(IdGenerator.getGeneratorId());
-//        //误判
-//        reqVO.setIsFalse(type);
-//        reqVO.setIsOrder(1);
-//        reqVO.setDevicePlace(String.valueOf(RandomUtils.nextInt(0, 10)));
-//        // 创建流程
-//        String alarmEventId = alarmEventService.createAlarmEvent(reqVO);
-//        AlarmEventDO alarmEvent = alarmEventService.getAlarmEvent(alarmEventId);
-//        AlarmEventDealReqVO updateReqVO = new AlarmEventDealReqVO();
-//        BeanUtils.copyProperties(alarmEvent, updateReqVO);
-//        // 派单
-//        updateReqVO.setStatus(1);
-//        // 派单
-//        Set<Long> as = new HashSet<>();
-//        as.add(1L);
-//        updateReqVO.setAssignes(as);
-//        updateReqVO.setUserId(1L);
-//        BpmTaskTodoPageReqDTO query = new BpmTaskTodoPageReqDTO();
-//        query.setProcessInstanceId(alarmEvent.getFlowId());
-//        query.setUserId(updateReqVO.getUserId());
-//        CommonResult<BpmTaskTodoPageItemRespDTO> taskApi = bmpTaskApi.getTaskApi(query);
-//        if (taskApi.isSuccess()) {
-//            updateReqVO.setTaskId(taskApi.getData().getId());
-//        } else {
-//            throw new RuntimeException(taskApi.getMsg());
-//        }
-//        if (type == 2 && status == 2) {
-//            updateReqVO.setStatus(2);
-//            alarmEventService.updateAlarmEvent(updateReqVO);
-//        } else {
-//            if (status == 1 || status == 2) {
-//                alarmEventService.updateAlarmEvent(updateReqVO);
-//                updateReqVO.setStatus(1);
-//            }
-//            if (status == 2) {
-//                CommonResult<BpmTaskTodoPageItemRespDTO> taskApi1 = bmpTaskApi.getTaskApi(query);
-//                updateReqVO.setTaskId(taskApi1.getData().getId());
-//                updateReqVO.setStatus(2);
-//                alarmEventService.updateAlarmEvent(updateReqVO);
-//            }
-//        }
-//        return success("1");
-//    }
 }

@@ -3,8 +3,8 @@ package com.sn.platform.module.security.mq.consumer.alarm;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.module.security.api.alarm.dto.RuleAlarmMessageDTO;
-import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventCreateReqVO;
-import com.sn.platform.module.security.service.alarm.AlarmEventService;
+import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmSaveReqVO;
+import com.sn.platform.module.security.service.eventalarm.EventAlarmService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.Message;
@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 @RequiredArgsConstructor
 public class RuleAlarmMessageConsumer implements Consumer<Message<RuleAlarmMessageDTO>> {
     
-    private final AlarmEventService alarmEventService;
+    private final EventAlarmService eventAlarmService;
     
     @Override
     public void accept(Message<RuleAlarmMessageDTO> message) {
@@ -34,14 +34,14 @@ public class RuleAlarmMessageConsumer implements Consumer<Message<RuleAlarmMessa
         if (log.isDebugEnabled()) {
             log.debug("[RuleAlarmMessageConsumer] message ruleAlarmMessageDTO: [{}]", ruleAlarmMessageDTO);
         }
-        AlarmEventCreateReqVO createReqVO = convert(ruleAlarmMessageDTO);
-        String recordId = alarmEventService.createAlarmEvent(createReqVO);
+        EventAlarmSaveReqVO createReqVO = convert(ruleAlarmMessageDTO);
+        String recordId = eventAlarmService.createEventAlarm(createReqVO);
         if (log.isDebugEnabled()) {
             log.debug("[RuleAlarmMessageConsumer] generated alarmEvent recordId: [{}]", recordId);
         }
     }
     
-    private AlarmEventCreateReqVO convert(RuleAlarmMessageDTO source) {
-        return BeanUtil.copyProperties(source, AlarmEventCreateReqVO.class);
+    private EventAlarmSaveReqVO convert(RuleAlarmMessageDTO source) {
+        return BeanUtil.copyProperties(source, EventAlarmSaveReqVO.class);
     }
 }

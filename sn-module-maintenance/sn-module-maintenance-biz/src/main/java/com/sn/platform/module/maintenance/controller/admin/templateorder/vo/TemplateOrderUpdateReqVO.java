@@ -17,7 +17,7 @@ public class TemplateOrderUpdateReqVO extends TemplateOrderBaseVO {
 
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "32512")
     @NotNull(message = "主键不能为空")
-    private Long id;
+    private String id;
     @Schema(description = "设备列表")
     private List<TemplateOrderDeviceDO> deviceDOList;
 

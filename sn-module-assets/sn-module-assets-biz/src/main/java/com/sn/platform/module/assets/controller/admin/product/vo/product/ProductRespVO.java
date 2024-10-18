@@ -22,6 +22,7 @@ public class ProductRespVO extends ProductBaseVO {
     private LocalDateTime createTime;
 
     private String label;
+    
     @Schema(description = "设备列表")
     private List<DeviceDO> deviceDOList;
 }

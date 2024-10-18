@@ -102,7 +102,7 @@ public interface RepairOrderService {
      *派单
      * @param orderId 工单编号
      */
-    void  distributionOrderFlowPath(Long orderId,Long userId,String procTaskId);
+    void  distributionOrderFlowPath(String orderId,Long userId,String procTaskId);
     /**
      *
      *创建工单
