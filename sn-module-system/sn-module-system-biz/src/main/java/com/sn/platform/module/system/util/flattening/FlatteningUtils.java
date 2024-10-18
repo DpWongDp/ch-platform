@@ -4,21 +4,18 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.module.system.dal.dataobject.dept.DeptDO;
 import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
-import com.sn.platform.module.system.dal.mysql.dept.DeptMapper;
 import com.sn.platform.module.system.job.vo.DeptTemplateVO;
 import com.sn.platform.module.system.job.vo.FrameworkInfoTemplateVO;
-import com.sn.platform.module.system.service.dept.DeptService;
-import jakarta.annotation.Resource;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author wangyusi
  * @version 1.0
- * @description: TODO
+ * @description: 数据扁平化工具类
  * @date 2024/10/8
  */
 @Component
@@ -27,19 +24,15 @@ public class FlatteningUtils {
     /**
      * 部门数据扁平化
      * @param infoList 部门树结构数据
-     * @return
+     * @return 部门信息集合
      */
     public List<DeptDO> flatteningDeptInfo(List<DeptTemplateVO> infoList){
         List<DeptDO> deptList = new ArrayList<>();
-        if (CollUtil.isNotEmpty(infoList)){
-            infoList.forEach(
-                    info -> {
-                        List<DeptDO> tempDeptList = new ArrayList<>();
-                        List<DeptDO> incrementDeptList = getDeptList(info, "0", tempDeptList);
-                        deptList.addAll(incrementDeptList);
-                    }
-            );
-        }
+        Optional.ofNullable(infoList)
+                .ifPresent(
+                        infos -> infos.stream().map(info -> getDeptList(info,"0",new ArrayList<>()))
+                                .forEach(deptList::addAll)
+                );
         return deptList;
     }
 
@@ -64,25 +57,24 @@ public class FlatteningUtils {
     }
 
     /**
-     * 租户信息扁平化
+     * 飞企平台租户信息扁平化
      * @param info 租户树结构数据
-     * @return
+     * @return 租户信息集合
      */
     public List<TenantDO> flatteningTenantInfo(FrameworkInfoTemplateVO info){
         List<TenantDO> tenantList = new ArrayList<>();
-        return getTenantList(info,info.getLinkId(), tenantList);
+        return getTenantList(info, tenantList);
     }
 
-    public List<TenantDO> getTenantList(FrameworkInfoTemplateVO info, String parentId, List<TenantDO> tenantList){
+    public List<TenantDO> getTenantList(FrameworkInfoTemplateVO info, List<TenantDO> tenantList){
         TenantDO tenantDO = new TenantDO();
-        BeanUtils.copyProperties(info,tenantDO);
-        tenantDO.setParentId(parentId);
+        tenantDO.setName(info.getName());
         tenantDO.setThirdId(info.getLinkId());
         tenantList.add(tenantDO);
         List<FrameworkInfoTemplateVO> childrenList = info.getChildren();
         if (CollUtil.isNotEmpty(childrenList)){
             for (FrameworkInfoTemplateVO children : childrenList){
-                getTenantList(children, info.getId(), tenantList);
+                getTenantList(children, tenantList);
             }
         }
         return tenantList;

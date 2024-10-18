@@ -124,7 +124,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         FlyRiseDataRespVO userInfo;
         try {
             // 通过 token 访问接口获取用户信息
-            userInfo = flyRiseUtils.getUserInfoByFlyRise(reqVO.getToken());
+            userInfo = flyRiseUtils.getCurrentUserInfoByFlyRise(reqVO.getToken());
         }catch (Exception e) {
             throw exception(e.getMessage());
         }

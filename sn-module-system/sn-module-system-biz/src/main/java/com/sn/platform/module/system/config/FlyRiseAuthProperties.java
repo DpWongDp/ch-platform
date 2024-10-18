@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Data
 @Component
 @ConfigurationProperties(prefix = "fly-rise.auth")
-public class FlyRiseProperties {
+public class FlyRiseAuthProperties {
 
     /**
      * 基础请求路径(最后没有斜杠)

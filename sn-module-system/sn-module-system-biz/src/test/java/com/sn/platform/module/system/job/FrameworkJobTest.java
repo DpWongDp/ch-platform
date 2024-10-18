@@ -1,15 +1,16 @@
 package com.sn.platform.module.system.job;
 
+import com.sn.platform.module.system.service.framework.FrameworkService;
 import com.sn.platform.module.system.util.flyrise.HttpUtils;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+
 
 /**
  * @author wangyusi
  * @version 1.0
- * @description: TODO
+ * @description: 同步组织架构测试类
  * @date 2024/9/29
  */
 @SpringBootTest
@@ -21,31 +22,43 @@ public class FrameworkJobTest {
     @Resource
     private HttpUtils flyRiseHttpUtils;
 
-    @Test
-    void testJobFinal(){
-        job.importFrameworkInfoJob();
-    }
+    @Resource
+    private FrameworkService frameworkService;
 
     @Test
-    void testGroup(){job.importFrameworkInfoJob();}
+    void testGroupJob(){job.importGroupInfoJob();}
 
     @Test
-    void testDept(){
+    void testDeptJob(){
         job.importDeptInfoJob();
     }
 
     @Test
-    void testRole(){
+    void testRoleJob(){
         job.importRoleInfoJob();
     }
 
     @Test
-    void testUser(){job.importUserInfoJob();}
+    void testUserJob(){job.importUserInfoJob();}
 
     @Test
     void testToken(){
         String token = flyRiseHttpUtils.getToken();
+        System.out.println(token);
     }
 
+    @Test
+    void testGroup(){
+        frameworkService.importGroupInfo();
+    }
+
+    @Test
+    void testDept(){frameworkService.importDeptInfo();}
+
+    @Test
+    void testRole(){frameworkService.importRoleInfo();}
+
+    @Test
+    void testUser(){frameworkService.importUserInfo();}
 
 }
