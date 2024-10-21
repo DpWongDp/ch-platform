@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -63,6 +64,7 @@ public class VisitRecordServiceImpl extends ServiceImpl<VisitRecordMapper, Visit
         }
         visitRecord = BeanUtils.toBean(createReqVO, VisitRecordDO.class);
         visitRecord.setId(UUID.randomUUID().toString());
+        visitRecord.setPassTime(LocalDateTime.now());
         visitRecordMapper.insert(visitRecord);
 
         // 更新访客预约状态
