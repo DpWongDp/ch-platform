@@ -20,6 +20,10 @@ public class RuleAlarmMessageDTO implements Serializable {
     @Serial
     private static final long serialVersionUID = -9002799755312904639L;
     /**
+     * 规则ID
+     */
+    private String ruleId;
+    /**
      * 设备编码
      */
     private String deviceCode;
@@ -70,27 +74,6 @@ public class RuleAlarmMessageDTO implements Serializable {
      * 处理结果(节选)
      */
     private String handleResult;
-
-    // /**
-    //  * 触发属性
-    //  */
-    // private String triggerAttr;
-    // /**
-    //  * 触发属性名称
-    //  */
-    // private String triggerName;
-    // /**
-    //  * 属性单位
-    //  */
-    // private String attrUnit;
-    // /**
-    //  * 告警数值
-    //  */
-    // private String alarmValue;
-    // /**
-    //  * 触发条件
-    //  */
-    // private String triggerCon;
     
     public static RuleAlarmMessageDTO of() {
         return new RuleAlarmMessageDTO();

@@ -127,7 +127,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     @Override
     public void updateTemplateOrder(TemplateOrderUpdateReqVO updateReqVO) {
         // 校验存在
-        validateTemplateOrderExists(updateReqVO.getId());
+        validateTemplateOrderExists(Long.valueOf(updateReqVO.getId()));
         // 更新
         TemplateOrderDO updateObj = TemplateOrderConvert.INSTANCE.convert(updateReqVO);
         templateOrderMapper.updateById(updateObj);
@@ -453,7 +453,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
          }
         TemplateOrderHandlingReqVo reqDTO=new TemplateOrderHandlingReqVo();
         // 不通过审批操作,测试数据
-        reqDTO.setBusinessId(Long.valueOf(templateOrderHandlingReqVo.getId()));
+        reqDTO.setBusinessId(templateOrderHandlingReqVo.getId());
         reqDTO.setId(templateOrderHandlingReqVo.getProcTaskId());
         reqDTO.setResult(0);
         reqDTO.setReason(templateOrderHandlingReqVo.getReason());
@@ -601,7 +601,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
                 reqDTO.setId(taskApi.getData().getId());
                 reqDTO.setResult(1);
                 reqDTO.setReason("同意");
-                reqDTO.setBusinessId(id);
+                reqDTO.setBusinessId(String.valueOf(id));
                 //指定下一步处理人
                 Map<String, Object> variables = new HashMap<>(10);
                 variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + templatePlanDO.getPlanUserId() + "]");
@@ -638,7 +638,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         templateOrderHandlingReqVo.setId(procTaskId);
         templateOrderHandlingReqVo.setResult(1);
         templateOrderHandlingReqVo.setReason("同意");
-        templateOrderHandlingReqVo.setBusinessId(id);
+        templateOrderHandlingReqVo.setBusinessId(String.valueOf(id));
         templateOrderHandlingReqVo.setVariables(
                 MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", userId))
         );

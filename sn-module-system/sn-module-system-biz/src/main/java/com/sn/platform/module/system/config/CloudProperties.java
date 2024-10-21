@@ -11,6 +11,7 @@ import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+
 /**
  * 云企库属性
  *
@@ -24,18 +25,15 @@ public class CloudProperties {
      * 全局启用开关
      */
     private boolean enable = false;
-    private String uri = "http://link.flyrise.cn/auth-api/oauth/token";
+    private String uri = "http://192.168.121.215:81/auth-api/oauth/token";
     private String grantType = "client_credentials";
     private String username;
     private String password;
     private String dbUri = "http://link.flyrise.cn/cloud-enterprisedb-api/v2";
-    private int readTimeout = 10000;
+    private int readTimeout = 100000;
     private String clientId = "kxcinterface";
-    private String clientSecret = "kxc123456";
+    private String clientSecret = "U2FsdGVkX19yk4mhZKk261ufeD0g955Niw5NLoYHoAc=";
     private static final String ENC = "ENC(";
-
-//    @Resource(name = "jasyptStringEncryptor")
-//    private StringEncryptor encryptor;
 
     /**使用的业务平台*/
     private String businessPlatform ;
@@ -76,17 +74,9 @@ public class CloudProperties {
         return username;
     }
 
-//    public void setUsername(String username) {
-//        this.username = decrypt(username);
-//    }
-
     public String getPassword() {
         return password;
     }
-
-//    public void setPassword(String password) {
-//        this.password = decrypt(password);
-//    }
 
     public String getDbUri() {
         return dbUri;
@@ -108,33 +98,9 @@ public class CloudProperties {
         return clientId;
     }
 
-//    public void setClientId(String clientId) {
-//        this.clientId = decrypt(clientId);
-//    }
-
     public String getClientSecret() {
         return clientSecret;
     }
-
-//    public void setClientSecret(String clientSecret) {
-//        this.clientSecret = decrypt(clientSecret);
-//    }
-
-    /**
-     * 解密Spring表达式
-     *
-     * @return 解密内容
-     */
-//    private String decrypt(String str) {
-//        if (CharSequenceUtil.isBlank(str)) {
-//            return CharSequenceUtil.EMPTY;
-//        }
-//        if (str.startsWith(ENC)) {
-//            str = str.substring(4, str.length() - 1);
-//            str = encryptor.decrypt(str);
-//        }
-//        return str;
-//    }
 
     public String getBusinessPlatform() {
         return businessPlatform;

@@ -25,4 +25,8 @@ public enum AlarmHandleResultEnum {
     public String getId() {
         return name();
     }
+    
+    public Integer getCode() {
+        return ordinal() + 1;
+    }
 }

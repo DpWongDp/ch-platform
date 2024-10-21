@@ -12,30 +12,9 @@ import lombok.Data;
  */
 @Data
 @Schema(description = "定时任务-集团信息响应vo类")
-public class GroupInfoRespVO {
-
-    @Schema(description = "响应码")
-    private String code;
+public class GroupInfoRespVO extends RespTemplateVO{
 
     @Schema(description = "集团信息")
     private GroupInfoVO data;
-
-    @Schema(description = "时间")
-    private Long time;
-
-    @Schema(description = "信息")
-    private String msg;
-
-    @Schema(description = "附件")
-    private Object annex;
-
-    @Schema(description = "是否成功")
-    private Boolean success;
-
-    @Schema(description = "是否完成")
-    private Boolean ok;
-
-
-
 
 }

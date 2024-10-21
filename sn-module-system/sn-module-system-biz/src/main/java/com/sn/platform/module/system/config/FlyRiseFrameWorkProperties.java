@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Data
 @Component
 @ConfigurationProperties(prefix = "fly-rise.framework")
-public class FrameWorkConfigProperties {
+public class FlyRiseFrameWorkProperties {
 
     @Data
     @Component

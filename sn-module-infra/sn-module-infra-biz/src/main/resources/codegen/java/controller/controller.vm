@@ -85,7 +85,7 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
         return success(BeanUtils.toBean(${classNameVar}, ${sceneEnum.prefixClass}${table.className}RespVO.class));
     }
 
-    @GetMapping("/all-list")
+    @GetMapping("/list/no-paging")
     @Operation(summary = "获得全部${table.classComment}列表")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")

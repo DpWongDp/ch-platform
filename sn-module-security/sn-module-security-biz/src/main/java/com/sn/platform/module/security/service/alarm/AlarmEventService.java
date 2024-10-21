@@ -1,6 +1,6 @@
 package com.sn.platform.module.security.service.alarm;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.security.api.security.dto.EventAlarmBusinessCreateDTO;
 import com.sn.platform.module.security.api.security.dto.EventAlarmChildTypeRespDTO;
@@ -21,7 +21,7 @@ import java.util.Map;
  *
  * @author ZhangHH
  */
-public interface AlarmEventService {
+public interface AlarmEventService extends IService<AlarmEventDO> {
 
     /**
      * 创建安全管理告警
@@ -125,11 +125,6 @@ public interface AlarmEventService {
     List<Map<String, Object>> getAiAlarmCount(LocalDateTime time);
 
     AlarmInfoCountVO getAlarmInfoCount(AlarmEventPageReqVO pageVO);
-    
-    /**
-     * <h2>获取 mapper</h2>
-     */
-    BaseMapper<AlarmEventDO> getBaseMapper();
 
     void sendEventBusinessMessage(EventAlarmBusinessCreateDTO dto);
 
