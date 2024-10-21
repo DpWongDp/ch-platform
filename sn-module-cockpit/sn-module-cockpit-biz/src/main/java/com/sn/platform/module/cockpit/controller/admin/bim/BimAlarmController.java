@@ -49,13 +49,6 @@ public class BimAlarmController {
         return success(bimAlarmService.getEmergencyMiddle());
     }
 
-    @PostMapping("/safety-education")
-    @Operation(summary = "报表-安全教育统计")
-    @PermitAll
-    public CommonResult<JSONObject> getSafetyEducationCount(){
-        return success(bimAlarmService.getSafetyEducationCount());
-    }
-
     @PostMapping("/ai-alarm-top")
     @Operation(summary = "报表-AI告警本周排行地点-左侧")
     @PermitAll

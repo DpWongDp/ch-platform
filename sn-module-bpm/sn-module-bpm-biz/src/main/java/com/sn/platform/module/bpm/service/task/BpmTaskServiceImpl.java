@@ -5,7 +5,6 @@ import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
@@ -13,15 +12,14 @@ import com.sn.platform.framework.common.util.number.NumberUtils;
 import com.sn.platform.framework.common.util.object.PageUtils;
 import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
+import com.sn.platform.module.bpm.controller.admin.task.vo.task.*;
+import com.sn.platform.module.bpm.convert.task.BpmTaskConvert;
 import com.sn.platform.module.bpm.dal.dataobject.task.BpmTaskExtDO;
 import com.sn.platform.module.bpm.dal.mysql.task.BpmTaskExtMapper;
 import com.sn.platform.module.bpm.enums.task.*;
+import com.sn.platform.module.bpm.framework.flowable.core.enums.BpmConstants;
 import com.sn.platform.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import com.sn.platform.module.bpm.framework.flowable.core.util.FlowableUtils;
-import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
-import com.sn.platform.module.bpm.controller.admin.task.vo.task.*;
-import com.sn.platform.module.bpm.convert.task.BpmTaskConvert;
-import com.sn.platform.module.bpm.framework.flowable.core.enums.BpmConstants;
 import com.sn.platform.module.bpm.service.definition.BpmModelService;
 import com.sn.platform.module.bpm.service.message.BpmMessageService;
 import com.sn.platform.module.system.api.user.AdminUserApi;
@@ -866,6 +864,8 @@ public class BpmTaskServiceImpl implements BpmTaskService {
         if(ObjectUtil.isNotEmpty(reqDTO.getVariables().get(TaskVariableEnum.ASSIGNS.getKey()))){
             processVariables.put(TaskVariableEnum.ASSIGNS.getKey(), reqDTO.getVariables().get(TaskVariableEnum.ASSIGNS.getKey()));
         }
+        // 添加审批意见
+        taskService.setVariableLocal(task.getId(), BpmConstants.TASK_VARIABLE_REASON, reqDTO.getReason());
         // 完成任务，审批通过
         taskService.complete(task.getId(), processVariables , reqDTO.getVariables());
         // 更新任务拓展表为通过

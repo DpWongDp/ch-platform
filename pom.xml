@@ -15,8 +15,6 @@
         <module>sn-module-system</module>
         <module>sn-module-infra</module>
         <module>sn-module-bpm</module>
-        <module>sn-module-knowl</module>
-        <module>sn-module-risk</module>
         <module>sn-module-emergency</module>
         <module>sn-module-assets</module>
         <module>sn-module-event</module>

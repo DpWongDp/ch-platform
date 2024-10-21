@@ -9,8 +9,6 @@ import com.sn.platform.module.emergency.api.emergency.EmergencyApi;
 import com.sn.platform.module.emergency.api.emergency.dto.EmergencyInfoRespDTO;
 import com.sn.platform.module.emergency.api.emergency.dto.EmergencyMiddleInfoRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
-import com.sn.platform.module.knowl.api.traininfo.TrainInfoApi;
-import com.sn.platform.module.knowl.api.traininfo.dto.SafetyEducationCountDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.SecurityAiAlarmDataRespDTO;
 import com.sn.platform.module.security.api.security.dto.SecurityAiAlarmRespDTO;
@@ -18,10 +16,10 @@ import com.sn.platform.module.security.api.security.dto.SecurityAlarmCountQueryD
 import com.sn.platform.module.security.api.security.dto.SecurityAlarmCountRespDTO;
 import com.sn.platform.module.security.enums.security.DictTypeEnum;
 import com.sn.platform.module.system.api.dict.DictDataApi;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -37,8 +35,6 @@ public class BimAlarmServiceImpl implements BimAlarmService{
 
     @Resource
     private SecurityApi securityApi;
-    @Resource
-    private TrainInfoApi trainInfoApi;
     @Resource
     private EmergencyApi emergencyApi;
 
@@ -66,37 +62,6 @@ public class BimAlarmServiceImpl implements BimAlarmService{
         CommonResult<EmergencyMiddleInfoRespDTO> emergencyMiddleInfo = emergencyApi.getEmergencyMiddleInfo();
         JSONObject re = JSONUtil.parseObj(emergencyMiddleInfo);
         return re;
-    }
-
-    @Override
-    public JSONObject getSafetyEducationCount() {
-        JSONObject json = new JSONObject();
-        SafetyEducationCountDTO checkedData;
-        try {
-            checkedData = trainInfoApi.getSafetyEducationCount().getCheckedData();
-        }catch (Exception e){
-            checkedData = new SafetyEducationCountDTO();
-            checkedData.setTrainInfoTotal(0L);
-            checkedData.setTrainCompletedTotal(0L);
-            checkedData.setTrainUncompletedTotal(0L);
-            checkedData.setExamineInfoTotal(0L);
-            checkedData.setExamineCompletedTotal(0L);
-            checkedData.setExamineUncompletedTotal(0L);
-        }
-        List<String> yDataLeft = Arrays.asList("本年培训总数", "已完成", "未完成");
-        List<String> yDataRight = Arrays.asList("本年考核总数", "已完成", "未完成");
-        List<Long> leftChartValue = Arrays.asList(checkedData.getTrainInfoTotal(),
-                checkedData.getTrainCompletedTotal(), checkedData.getTrainUncompletedTotal());
-        List<Long> rightChartValue = Arrays.asList(checkedData.getExamineInfoTotal(),
-                checkedData.getExamineCompletedTotal(), checkedData.getExamineUncompletedTotal());
-        JSONObject data = new JSONObject();
-        data.put("leftChartValue", leftChartValue);
-        data.put("rightChartValue", rightChartValue);
-
-        json.put("yDataLeft", yDataLeft);
-        json.put("yDataRight", yDataRight);
-        json.put("data", data);
-        return json;
     }
 
     @Override

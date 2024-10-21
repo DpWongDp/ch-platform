@@ -11,14 +11,10 @@ import com.sn.platform.module.assets.api.device.DeviceOverviewApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceBimStatisticsRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceProductCountRespDTO;
 import com.sn.platform.module.assets.api.device.dto.EventAlarmPointRunCountRespDTO;
-import com.sn.platform.module.emergency.api.emergency.EmergencyApi;
-import com.sn.platform.module.knowl.api.traininfo.TrainInfoApi;
-import com.sn.platform.module.security.api.security.SecurityApi;
-import com.sn.platform.module.system.api.dict.DictDataApi;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,15 +28,7 @@ import java.util.List;
 public class BimDeviceOverViewServiceImpl implements BimDeviceOverViewService{
 
     @Resource
-    private SecurityApi securityApi;
-    @Resource
-    private TrainInfoApi trainInfoApi;
-    @Resource
-    private EmergencyApi emergencyApi;
-    @Resource
     private DeviceOverviewApi deviceOverviewApi;
-    @Resource
-    private DictDataApi dictDataApi;
     @Resource
     private DeviceLowCarbonApi deviceLowCarbonApi;
 

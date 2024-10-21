@@ -1,6 +1,5 @@
 package com.sn.platform.module.bpm.api.task;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
@@ -9,8 +8,6 @@ import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.BpmTaskTodoPageItemRespDTO;
 import com.sn.platform.module.bpm.api.task.dto.BpmTaskTodoPageReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
-//import com.sn.platform.module.bpm.controller.admin.task.vo.task.BpmTaskTodoPageItemRespVO;
-import com.sn.platform.module.bpm.convert.task.BpmTaskConvert;
 import com.sn.platform.module.bpm.enums.task.TaskResultEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
 import com.sn.platform.module.bpm.service.task.BpmProcessInstanceService;
@@ -21,8 +18,6 @@ import org.flowable.task.api.Task;
 import org.springframework.beans.BeanUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 import static com.sn.platform.framework.web.core.util.WebFrameworkUtils.getLoginUserId;

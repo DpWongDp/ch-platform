@@ -28,40 +28,4 @@ public class CockpitRiskController {
     
     @Resource
     private CockpitRiskService cockpitRiskService;
-    
-    @GetMapping("/inspect-task/today")
-    @Operation(summary = "安全看板-安全态势-生产安全事件统计-今日安全检查任务")
-    public CommonResult<InspectRecordTaskRespVO> todayInspectTaskCnt() {
-        return success(cockpitRiskService.countInspectTaskByTime(LocalDateTimeUtils.today()));
-    }
-    
-    @GetMapping("/vulnerability-handling/today")
-    @Operation(summary = "安全看板-安全态势-生产安全事件统计-今日安全检查隐患")
-    public CommonResult<VulnerabilityHandlingRespVO> todayVulnerabilityHandlingCnt() {
-        return success(cockpitRiskService.countVulnerabilityHandlingByTime(LocalDateTimeUtils.today()));
-    }
-    
-    @GetMapping("/inspect-record/question-rate/today")
-    @Operation(summary = "安全看板-安全态势-生产安全事件统计-今日检查问题率")
-    public CommonResult<InspectRecordQuestionRateRespVO> todayInspectQuestionRateCnt() {
-        return success(cockpitRiskService.countInspectQuestionRateByTime(LocalDateTimeUtils.today()));
-    }
-    
-    @GetMapping("/casual-photo/today")
-    @Operation(summary = "安全看板-安全态势-生产安全事件统计-今日安全随手拍")
-    public CommonResult<CasualPhotoRespVO> todayCasualPhotoCnt() {
-        return success(cockpitRiskService.countCasualPhotoByTime(LocalDateTimeUtils.today()));
-    }
-    
-    @GetMapping("/vulnerability-record/reform-out-of-date")
-    @Operation(summary = "安全看板-安全态势-生产安全事件统计-逾期未整改")
-    public CommonResult<VulnerabilityRecordOutOfDateRespVO> todayVulnerabilityReformOutOfDateCnt() {
-        return success(cockpitRiskService.countVulnerabilityReformOutOfDate());
-    }
-    
-    @GetMapping("/vulnerability-record/state/today")
-    @Operation(summary = "安全看板-安全态势-生产安全事件统计-今日工单执行状态")
-    public CommonResult<VulnerabilityRecordRespVO> todayVulnerabilityExecuteStateCnt() {
-        return success(cockpitRiskService.countVulnerabilityExecuteStateByTime(LocalDateTimeUtils.today()));
-    }
 }
