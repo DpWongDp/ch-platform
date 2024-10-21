@@ -123,6 +123,26 @@ public class EventAlarmDO extends BaseDO {
      */
     private String orderName;
     /**
+     * 工单处理人
+     */
+    private String orderHandler;
+    /**
+     * 工单处理人手机号
+     */
+    private String orderHandlerMobile;
+    /**
+     * 工单状态
+     */
+    private Integer orderStatus;
+    /**
+     * 工单附件(json)
+     */
+    private String orderAttach;
+    /**
+     * 工单明说
+     */
+    private String orderRemarks;
+    /**
      * 处理图片URL
      */
     private String handleUrl;

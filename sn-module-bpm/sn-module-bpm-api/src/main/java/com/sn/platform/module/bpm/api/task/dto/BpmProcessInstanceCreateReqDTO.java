@@ -1,15 +1,19 @@
 package com.sn.platform.module.bpm.api.task.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotEmpty;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
 
 @Schema(description = "RPC 服务 - 流程实例的创建 Request DTO")
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class BpmProcessInstanceCreateReqDTO {
 
     @Schema(description = "流程定义的标识", requiredMode = Schema.RequiredMode.REQUIRED, example = "leave")
@@ -33,4 +37,8 @@ public class BpmProcessInstanceCreateReqDTO {
     @Schema(description = "发起人自选审批人 Map")
     private Map<String, List<Long>> startUserSelectAssignees;
 
+    
+    public static BpmProcessInstanceCreateReqDTO of() {
+        return new BpmProcessInstanceCreateReqDTO();
+    }
 }

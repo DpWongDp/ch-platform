@@ -111,7 +111,37 @@ public class EventAlarmRespVO {
     @Schema(description = "工单名称", example = "李四")
     @ExcelProperty("工单名称")
     private String orderName;
-
+    /**
+     * 工单处理人
+     */
+    @Schema(description = "工单处理人")
+    @ExcelProperty("工单处理人")
+    private String orderHandler;
+    /**
+     * 工单处理人手机号
+     */
+    @Schema(description = "工单处理人手机号")
+    @ExcelProperty("工单处理人手机号")
+    private String orderHandlerMobile;
+    /**
+     * 工单状态
+     */
+    @Schema(description = "工单状态")
+    @ExcelProperty("工单状态")
+    private Integer orderStatus;
+    /**
+     * 工单附件(json)
+     */
+    @Schema(description = "工单附件(json)")
+    @ExcelProperty("工单附件(json)")
+    private String orderAttach;
+    /**
+     * 工单说明
+     */
+    @Schema(description = "工单说明")
+    @ExcelProperty("工单说明")
+    private String orderRemarks;
+    
     @Schema(description = "处理图片URL", example = "https://www.iocoder.cn")
     @ExcelProperty("处理图片URL")
     private String handleUrl;

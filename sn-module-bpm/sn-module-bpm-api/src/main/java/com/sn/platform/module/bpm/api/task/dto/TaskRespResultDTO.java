@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Map;
 
@@ -22,7 +23,7 @@ import java.util.Map;
 @Getter
 @Setter
 public class TaskRespResultDTO implements Serializable {
-
+    @Serial
     private static final long serialVersionUID = -7381278193510578528L;
     /**
      * 任务事件类型

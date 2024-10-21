@@ -1,6 +1,8 @@
 package com.sn.platform.module.security.controller.admin.eventalarm;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.apilog.core.annotation.ApiAccessLog;
+import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -10,6 +12,7 @@ import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarm
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmRespVO;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.eventalarm.EventAlarmDO;
+import com.sn.platform.module.security.enums.security.AlarmOrderGenEnum;
 import com.sn.platform.module.security.service.eventalarm.EventAlarmService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -137,5 +140,17 @@ public class EventAlarmController {
                 .map(list -> eventAlarmService.sendAlarmOrder(list, suggest, userId, mobile))
                 .map(CommonResult::success)
                 .block();
+    }
+    
+    @GetMapping("/order/page")
+    @Operation(summary = "获得安全管理告警工单分页")
+    @PreAuthorize("@ss.hasPermission('security:event-alarm-order:query')")
+    public CommonResult<PageResult<EventAlarmRespVO>> getAlarmEventOrderPage(@Valid EventAlarmPageReqVO pageReqVO) {
+        if (ObjectUtil.equal(pageReqVO.getIsOrder(), AlarmOrderGenEnum.NO.getValue())) {
+            throw ServiceExceptionUtil.exception("[isOrder]字段异常");
+        }
+        pageReqVO.setIsOrder(AlarmOrderGenEnum.YES.getValue());
+        PageResult<EventAlarmDO> pageResult = eventAlarmService.getEventAlarmPage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, EventAlarmRespVO.class));
     }
 }

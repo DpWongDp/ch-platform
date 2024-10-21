@@ -1,24 +1,38 @@
 package com.sn.platform.module.security.service.eventalarm;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
+import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
+import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
+import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmPageReqVO;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.eventalarm.EventAlarmDO;
 import com.sn.platform.module.security.dal.mysql.eventalarm.EventAlarmMapper;
 import com.sn.platform.module.security.enums.alarm.AlarmHandleResultEnum;
 import com.sn.platform.module.security.enums.alarm.EventAlarmStatusEnum;
+import com.sn.platform.module.security.enums.security.AlarmOrderGenEnum;
+import com.sn.platform.module.security.enums.security.AlarmOrderStatusEnum;
+import com.sn.platform.module.system.api.user.AdminUserApi;
+import groovy.lang.Tuple3;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.core.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.util.Collection;
 import java.util.List;
@@ -39,6 +53,12 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
 
     @Resource
     private EventAlarmMapper eventAlarmMapper;
+    @Resource
+    private BpmProcessInstanceApi bpmProcessInstanceApi;
+    @Resource
+    private EventAlarmService eventAlarmService;
+    @Resource
+    private AdminUserApi adminUserApi;
 
     @Override
     public String createEventAlarm(EventAlarmSaveReqVO createReqVO) {
@@ -149,20 +169,47 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
                     CollectionUtil.subtract(ids, CollectionUtil.map(eventAlarmDOList, EventAlarmDO::getId, true)));
             throw ServiceExceptionUtil.exception(EVENT_ALARM_NOT_EXISTS);
         }
-        // TODO: 派单，可能需要引入工作流
-        log.error("[sendAlarmOrder] 尚未进行派单流程, TODO: .... ");
-        throw ServiceExceptionUtil.exception("[sendAlarmOrder] 尚未进行派单流程");
-        // boolean updated = update(
-        //         Wrappers.<EventAlarmDO>lambdaUpdate()
-        //                 .in(EventAlarmDO::getId, ids)
-        //                 .eq(EventAlarmDO::getStatus, EventAlarmStatusEnum.unconfirmed.getCode())
-        //                 .set(EventAlarmDO::getStatus, EventAlarmStatusEnum.confirmed.getCode())
-        //                 .set(EventAlarmDO::getHandleResult, AlarmHandleResultEnum.manualDelivery.getCode())
-        //                 .set(EventAlarmDO::getHandleSuggestion, suggest)
-        //                 .set(EventAlarmDO::getHandlerId, userId)
-        //                 .set(EventAlarmDO::getHandlerMobile, mobile)
-        // );
-        // return false;
+        // 派单，可能需要引入工作流
+        return Flux.fromIterable(eventAlarmDOList)
+                .publishOn(Schedulers.boundedElastic())
+                .flatMap(alarm -> {
+                    BpmProcessInstanceCreateReqDTO createReqDTO = BpmProcessInstanceCreateReqDTO.of()
+                                    .setBusinessKey(alarm.getId())
+                                    .setProcessDefinitionKey(ProcessKeyEnum.ALARM_EVENT_TO_ORDER_RECORD.getKey())
+                                    .setVariables(Map.of(TaskVariableEnum.ASSIGNS.getKey(), userId));
+                    // 调用流程实力获取 processInstanceId
+                    return Mono.fromCallable(() -> {
+                        String processInstanceId = bpmProcessInstanceApi.createProcessInstance(createReqDTO).getCheckedData();
+                        // AdminUserRespDTO userRespDTO = adminUserApi.getUser(userId).getCheckedData();
+                        return Tuple3.tuple(createReqDTO.getBusinessKey(), processInstanceId, alarm.getAlarmDesc());
+                    });
+                })
+                .map(tp3 -> getEventAlarmDOLambdaUpdateWrapper(suggest, userId, mobile, tp3))
+                .flatMap(wrapper -> Mono.fromCallable(() -> eventAlarmService.update(wrapper)))
+                .reduce((v1, v2) -> v1 && v2)
+                .onErrorResume(err -> Mono.error(ServiceExceptionUtil.exception("创建工作流失败: {}", err.getLocalizedMessage())))
+                .block();
+    }
+    
+    private static LambdaUpdateWrapper<EventAlarmDO> getEventAlarmDOLambdaUpdateWrapper(
+            String suggest, Long userId, String mobile, Tuple3<String, String, String> tp3) {
+        String alarmEventId = tp3.getV1();
+        String procId = tp3.getV2();
+        String alarmDescription = tp3.getV3();
+        return Wrappers.<EventAlarmDO>lambdaUpdate()
+                .eq(EventAlarmDO::getId, alarmEventId)
+                .eq(EventAlarmDO::getStatus, EventAlarmStatusEnum.unconfirmed.getCode())
+                .set(EventAlarmDO::getStatus, EventAlarmStatusEnum.confirmed.getCode())
+                .set(EventAlarmDO::getHandleResult, AlarmHandleResultEnum.manualDelivery.getCode())
+                .set(EventAlarmDO::getIsOrder, AlarmOrderGenEnum.YES.getValue())
+                .set(EventAlarmDO::getHandleSuggestion, suggest)
+                .set(EventAlarmDO::getHandlerId, userId)
+                .set(EventAlarmDO::getHandlerMobile, mobile)
+                .set(EventAlarmDO::getFlowId, procId)
+                .set(EventAlarmDO::getOrderName,alarmDescription)
+                .set(EventAlarmDO::getOrderStatus, AlarmOrderStatusEnum.PROCESSING.getCode())
+                .set(EventAlarmDO::getOrderCode, "GJGD" + LocalDateTimeUtil.now())
+                ;
     }
     
     @Override

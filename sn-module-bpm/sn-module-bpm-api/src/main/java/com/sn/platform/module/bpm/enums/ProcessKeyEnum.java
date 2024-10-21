@@ -38,6 +38,9 @@ public enum ProcessKeyEnum {
     // ============访客预约流程================
     VISITOR_APPOINTMENT_FLOW("visitor_appointment_flow", "访客预约流程"),
 
+    
+    // ==============生成告警工单==================
+    ALARM_EVENT_TO_ORDER_RECORD("alarm_event_to_order_record", "告警记录转工单"),
     ;
     
     /**
