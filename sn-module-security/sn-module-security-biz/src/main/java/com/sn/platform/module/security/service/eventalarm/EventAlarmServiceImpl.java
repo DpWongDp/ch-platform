@@ -3,12 +3,12 @@ package com.sn.platform.module.security.service.eventalarm;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
@@ -22,7 +22,7 @@ import com.sn.platform.module.security.enums.alarm.AlarmHandleResultEnum;
 import com.sn.platform.module.security.enums.alarm.EventAlarmStatusEnum;
 import com.sn.platform.module.security.enums.security.AlarmOrderGenEnum;
 import com.sn.platform.module.security.enums.security.AlarmOrderStatusEnum;
-import com.sn.platform.module.system.api.user.AdminUserApi;
+import groovy.lang.Lazy;
 import groovy.lang.Tuple3;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +36,7 @@ import reactor.core.scheduler.Schedulers;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.assets.enums.ErrorCodeConstants.EVENT_ALARM_NOT_EXISTS;
@@ -56,19 +57,18 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
     @Resource
     private BpmProcessInstanceApi bpmProcessInstanceApi;
     @Resource
-    private EventAlarmService eventAlarmService;
-    @Resource
-    private AdminUserApi adminUserApi;
+    @Lazy
+    private EventAlarmService self;
 
     @Override
     public String createEventAlarm(EventAlarmSaveReqVO createReqVO) {
         // 插入
         EventAlarmDO eventAlarm = BeanUtils.toBean(createReqVO, EventAlarmDO.class);
-        // // 填充必要字段
-        // eventAlarm.setAlarmTime(Optional.ofNullable(createReqVO.getAlarmTime()).orElse(LocalDateTimeUtils.now()));
-        // eventAlarm.setStatus(EventAlarmStatusEnum.confirmed.getCode());
-        // eventAlarm.setIsOrder(0);
-        // eventAlarm.setIsFalse(1);
+        // 填充必要字段
+        eventAlarm.setAlarmTime(Optional.ofNullable(createReqVO.getAlarmTime()).orElse(LocalDateTimeUtils.now()));
+        eventAlarm.setStatus(EventAlarmStatusEnum.confirmed.getCode());
+        eventAlarm.setIsOrder(0);
+        eventAlarm.setIsFalse(1);
         eventAlarmMapper.insert(eventAlarm);
         // 返回
         return eventAlarm.getId();
@@ -97,10 +97,6 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
             throw exception(EVENT_ALARM_NOT_EXISTS);
         }
         return eventAlarmDO;
-    }
-    
-    private Boolean validateEventAlarm(String id) {
-        return ObjectUtil.isNotNull(eventAlarmMapper.selectById(id));
     }
 
     @Override
@@ -185,7 +181,7 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
                     });
                 })
                 .map(tp3 -> getEventAlarmDOLambdaUpdateWrapper(suggest, userId, mobile, tp3))
-                .flatMap(wrapper -> Mono.fromCallable(() -> eventAlarmService.update(wrapper)))
+                .flatMap(wrapper -> Mono.fromCallable(() -> self.update(wrapper)))
                 .reduce((v1, v2) -> v1 && v2)
                 .onErrorResume(err -> Mono.error(ServiceExceptionUtil.exception("创建工作流失败: {}", err.getLocalizedMessage())))
                 .block();
