@@ -44,7 +44,7 @@ public enum AppointmentStateEnum {
     WAITING_AUDIT(1, "待审核") {
         @Override
         public AppointmentStateEnum getApproveType() {
-            return SUCCEED;
+            return APPOINTMENT;
         }
 
         @Override
