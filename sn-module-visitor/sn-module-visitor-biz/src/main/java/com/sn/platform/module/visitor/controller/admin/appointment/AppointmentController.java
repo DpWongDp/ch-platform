@@ -55,7 +55,7 @@ public class AppointmentController {
     @PutMapping("/approve")
     @Operation(summary = "审批预约记录")
     @PreAuthorize("@ss.hasPermission('visitor:appointment:update')")
-    public CommonResult<Boolean> approve(AppointmentHandleReqVO reqVO){
+    public CommonResult<Boolean> approve(@Valid @RequestBody AppointmentHandleReqVO reqVO){
         appointmentService.approve(reqVO);
         return success(true);
     }
