@@ -25,12 +25,6 @@ import com.sn.platform.module.event.dal.dataobject.centerorder.CenterOrderDO;
 import com.sn.platform.module.event.dal.mysql.centerorder.CenterOrderMapper;
 import com.sn.platform.module.event.enums.event.*;
 import com.sn.platform.module.event.mq.producer.event.EventBusinessProducer;
-import com.sn.platform.module.risk.api.casualphoto.CasualPhotoApi;
-import com.sn.platform.module.risk.api.casualphoto.dto.CasualPhotoRespDTO;
-import com.sn.platform.module.risk.api.inspectrecord.InspectRecordApi;
-import com.sn.platform.module.risk.api.inspectrecord.dto.InspectRecordRespDTO;
-import com.sn.platform.module.risk.api.vulnerabilityhandling.VulnerabilityHandlingApi;
-import com.sn.platform.module.risk.api.vulnerabilityhandling.dto.VulnerabilityHandingRespDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.SecurityAlarmRespDTO;
 import com.sn.platform.module.system.api.dept.DeptApi;
@@ -40,6 +34,7 @@ import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang.StringUtils;
@@ -50,7 +45,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -83,12 +77,6 @@ public class CenterOrderServiceImpl implements CenterOrderService {
     @Value("${alarm.user}")
     private Integer userId;
     
-    @Resource
-    private CasualPhotoApi casualPhotoApi;
-    @Resource
-    private VulnerabilityHandlingApi vulnerabilityHandlingApi;
-    @Resource
-    private InspectRecordApi inspectRecordApi;
     @Resource
     private DictDataApi dictDataApi;
     private static String NO_DEAL = "未处理";
@@ -753,37 +741,10 @@ public class CenterOrderServiceImpl implements CenterOrderService {
             CommonResult<SecurityAlarmRespDTO> alarmEvent = securityApi.getAlarmEvent(Long.valueOf(updateObj.getBusinessKey()));
             return alarmEvent.getCheckedData();
         }
-        // 随手拍
-        if (Objects.equals(updateObj.getEventType(), EventTypeEnum.SAFE_SNAP.getValue())) {
-            CommonResult<CasualPhotoRespDTO> casualPhoto = casualPhotoApi.getCasualPhoto(Long.valueOf(updateObj.getBusinessKey()));
-            return casualPhoto.getCheckedData();
-        }
-        // 安全检查记录
-        if (Objects.equals(updateObj.getEventType(), EventTypeEnum.SAFETY_INSPECTION.getValue())) {
-            CommonResult<InspectRecordRespDTO> inspectRecord = inspectRecordApi.getInspectRecord(Long.valueOf(updateObj.getBusinessKey()));
-            return inspectRecord.getCheckedData();
-        }
-        // 隐患处理
-        if (Objects.equals(updateObj.getEventType(), EventTypeEnum.DEFECT_TREATMENT.getValue())) {
-            CommonResult<VulnerabilityHandingRespDTO> vulnerabilityHanding = vulnerabilityHandlingApi.getVulnerabilityHanding(Long.valueOf(updateObj.getBusinessKey()));
-            return vulnerabilityHanding.getCheckedData();
-        }
-        // TODO: 风险辨识评估
-        if (Objects.equals(updateObj.getEventType(), EventTypeEnum.RISK_ASSESS.getValue())) {
-        
-        }
         // 应急演练
         if (Objects.equals(updateObj.getEventType(), EventTypeEnum.EMERGENCY_DRILL.getValue())) {
             CommonResult<DrillLogsRespDTO> emergency = emergencyApi.getEmergencyById(Long.valueOf(updateObj.getBusinessKey()));
             return emergency.getCheckedData();
-        }
-        // TODO: 安全教育培训
-        if (Objects.equals(updateObj.getEventType(), EventTypeEnum.SAFETY_TRAINING.getValue())) {
-        
-        }
-        // TODO: 安全教育考试
-        if (Objects.equals(updateObj.getEventType(), EventTypeEnum.SAFETY_EXAM.getValue())) {
-        
         }
         return result;
     }

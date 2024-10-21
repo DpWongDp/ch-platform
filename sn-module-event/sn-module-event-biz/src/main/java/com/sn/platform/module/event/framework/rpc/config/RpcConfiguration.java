@@ -5,9 +5,6 @@ import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.emergency.api.emergency.EmergencyApi;
 import com.sn.platform.module.infra.api.file.FileApi;
-import com.sn.platform.module.risk.api.casualphoto.CasualPhotoApi;
-import com.sn.platform.module.risk.api.inspectrecord.InspectRecordApi;
-import com.sn.platform.module.risk.api.vulnerabilityhandling.VulnerabilityHandlingApi;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.system.api.dept.DeptApi;
 import com.sn.platform.module.system.api.dept.PostApi;
@@ -22,8 +19,7 @@ import org.springframework.context.annotation.Configuration;
 @EnableFeignClients(clients = {
         RoleApi.class, BpmProcessInstanceApi.class, PostApi.class, AdminUserApi.class, SmsSendApi.class,
         DictDataApi.class, FileApi.class, BpmTaskApi.class, BpmInstanceBizApi.class, DeptApi.class,
-        SecurityApi.class, CasualPhotoApi.class, EmergencyApi.class, VulnerabilityHandlingApi.class,
-        InspectRecordApi.class
+        SecurityApi.class, EmergencyApi.class
 })
 public class RpcConfiguration {
 }

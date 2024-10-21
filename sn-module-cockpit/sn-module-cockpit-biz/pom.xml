@@ -37,17 +37,7 @@
         </dependency>
         <dependency>
             <groupId>com.sn.platform</groupId>
-            <artifactId>sn-module-risk-api</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sn.platform</groupId>
             <artifactId>sn-module-energy-api</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sn.platform</groupId>
-            <artifactId>sn-module-knowl-api</artifactId>
             <version>${revision}</version>
         </dependency>
 

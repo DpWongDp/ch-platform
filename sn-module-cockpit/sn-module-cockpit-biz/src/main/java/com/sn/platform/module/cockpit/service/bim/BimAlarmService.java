@@ -26,12 +26,6 @@ public interface BimAlarmService {
     JSONObject getEmergencyMiddle();
     SecurityAiAlarmDataRespDTO getAiAlarm();
 
-    /**
-     * 报表-安全教育统计
-     * @return 统计结果
-     */
-    JSONObject getSafetyEducationCount();
-
     MeteringCommonRankResDTO analysisWeekTopPlace();
 
     JSONObject analysisPastYearAlarm();
