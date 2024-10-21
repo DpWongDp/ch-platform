@@ -22,7 +22,6 @@ import com.sn.platform.module.security.enums.alarm.AlarmHandleResultEnum;
 import com.sn.platform.module.security.enums.alarm.EventAlarmStatusEnum;
 import com.sn.platform.module.security.enums.security.AlarmOrderGenEnum;
 import com.sn.platform.module.security.enums.security.AlarmOrderStatusEnum;
-import groovy.lang.Lazy;
 import groovy.lang.Tuple3;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -56,9 +55,6 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
     private EventAlarmMapper eventAlarmMapper;
     @Resource
     private BpmProcessInstanceApi bpmProcessInstanceApi;
-    @Resource
-    @Lazy
-    private EventAlarmService self;
 
     @Override
     public String createEventAlarm(EventAlarmSaveReqVO createReqVO) {
@@ -176,12 +172,11 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
                     // 调用流程实力获取 processInstanceId
                     return Mono.fromCallable(() -> {
                         String processInstanceId = bpmProcessInstanceApi.createProcessInstance(createReqDTO).getCheckedData();
-                        // AdminUserRespDTO userRespDTO = adminUserApi.getUser(userId).getCheckedData();
                         return Tuple3.tuple(createReqDTO.getBusinessKey(), processInstanceId, alarm.getAlarmDesc());
                     });
                 })
                 .map(tp3 -> getEventAlarmDOLambdaUpdateWrapper(suggest, userId, mobile, tp3))
-                .flatMap(wrapper -> Mono.fromCallable(() -> self.update(wrapper)))
+                .flatMap(wrapper -> Mono.fromCallable(() -> update(wrapper)))
                 .reduce((v1, v2) -> v1 && v2)
                 .onErrorResume(err -> Mono.error(ServiceExceptionUtil.exception("创建工作流失败: {}", err.getLocalizedMessage())))
                 .block();
