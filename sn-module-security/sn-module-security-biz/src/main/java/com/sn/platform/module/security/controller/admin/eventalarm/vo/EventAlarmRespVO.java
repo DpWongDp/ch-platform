@@ -142,6 +142,10 @@ public class EventAlarmRespVO {
     @ExcelProperty("工单说明")
     private String orderRemarks;
     
+    @Schema(description = "是否解决(1是，0否)")
+    @ExcelProperty("是否解决(1是，0否)")
+    private Boolean orderIsSolve;
+    
     @Schema(description = "处理图片URL", example = "https://www.iocoder.cn")
     @ExcelProperty("处理图片URL")
     private String handleUrl;

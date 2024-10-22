@@ -3,6 +3,7 @@ package com.sn.platform.module.security.service.eventalarm;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -11,11 +12,15 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
+import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmPageReqVO;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmSaveReqVO;
+import com.sn.platform.module.security.controller.admin.eventalarm.vo.OrderHandleReqVO;
 import com.sn.platform.module.security.dal.dataobject.eventalarm.EventAlarmDO;
 import com.sn.platform.module.security.dal.mysql.eventalarm.EventAlarmMapper;
 import com.sn.platform.module.security.enums.alarm.AlarmHandleResultEnum;
@@ -33,11 +38,13 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.getTimestamp;
 import static com.sn.platform.module.assets.enums.ErrorCodeConstants.EVENT_ALARM_NOT_EXISTS;
 import static com.sn.platform.module.assets.enums.ErrorCodeConstants.EVENT_ALARM_NOT_EXISTS_IN_COLLECTIONS;
 
@@ -55,6 +62,8 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
     private EventAlarmMapper eventAlarmMapper;
     @Resource
     private BpmProcessInstanceApi bpmProcessInstanceApi;
+    @Resource
+    private BpmTaskApi bpmTaskApi;
 
     @Override
     public String createEventAlarm(EventAlarmSaveReqVO createReqVO) {
@@ -182,6 +191,29 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
                 .block();
     }
     
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Boolean submitAlarmEventOrder(OrderHandleReqVO handleReqDTO) {
+        EventAlarmDO eventAlarmDO = validateEventAlarmExists(handleReqDTO.getBusinessId());
+        Assert.notNull(eventAlarmDO, EVENT_ALARM_NOT_EXISTS.getMsg());
+        BpmTaskHandleReqDTO bpmTaskHandleReqDTO = handleReqDTO.getBpmTaskHandleReqDTO();
+        TaskRespResultDTO resultDTO = bpmTaskApi.approveResult(bpmTaskHandleReqDTO).getCheckedData();
+        if (ObjectUtil.isNull(resultDTO) || !resultDTO.isSuccess()) {
+            // 结果为空 or 未成功
+            log.error("[submitAlarmEventOrder] 工单处理失败");
+            throw ServiceExceptionUtil.exception("工单处理失败");
+        }
+        LocalDateTime orderEndTime = LocalDateTimeUtils.now();
+        eventAlarmDO.setOrderEndTime(orderEndTime);
+        // 是否解决(1是，0否)
+        eventAlarmDO.setOrderStatus(1);
+        Optional.ofNullable(handleReqDTO.getOrderAttach()).ifPresent(eventAlarmDO::setOrderAttach);
+        Optional.ofNullable(handleReqDTO.getOrderRemarks()).ifPresent(eventAlarmDO::setOrderRemarks);
+        Optional.ofNullable(eventAlarmDO.getOrderStartTime()).ifPresent(time ->
+                eventAlarmDO.setOrderUsage(getTimestamp(orderEndTime) - getTimestamp(time)));
+        return updateById(eventAlarmDO);
+    }
+    
     private static LambdaUpdateWrapper<EventAlarmDO> getEventAlarmDOLambdaUpdateWrapper(
             String suggest, Long userId, String mobile, Tuple3<String, String, String> tp3) {
         String alarmEventId = tp3.getV1();
@@ -200,7 +232,7 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
                 .set(EventAlarmDO::getOrderName,alarmDescription)
                 .set(EventAlarmDO::getOrderStatus, AlarmOrderStatusEnum.PROCESSING.getCode())
                 .set(EventAlarmDO::getOrderCode, "GJGD" + LocalDateTimeUtil.now())
-                ;
+                .set(EventAlarmDO::getOrderStartTime, LocalDateTimeUtil.now());
     }
     
     @Override

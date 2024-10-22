@@ -11,6 +11,7 @@ import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmPageReqVO;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmRespVO;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmSaveReqVO;
+import com.sn.platform.module.security.controller.admin.eventalarm.vo.OrderHandleReqVO;
 import com.sn.platform.module.security.dal.dataobject.eventalarm.EventAlarmDO;
 import com.sn.platform.module.security.enums.security.AlarmOrderGenEnum;
 import com.sn.platform.module.security.service.eventalarm.EventAlarmService;
@@ -128,14 +129,14 @@ public class EventAlarmController {
     }
     
     @GetMapping("/order/send")
-    @Operation(summary = "批量消警安全管理告警")
+    @Operation(summary = "批量派单安全管理告警")
     @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
     @PreAuthorize("@ss.hasPermission('security:alarm-security:update')")
     public CommonResult<Boolean> sendAlarmOrder(
             @RequestParam("ids") Collection<String> ids,
             @RequestParam(value = "suggest", required = false) String suggest,
             @RequestParam(value = "userId") Long userId,
-            @RequestParam(value = "mobile") String mobile) {
+            @RequestParam(value = "mobile", required = false) String mobile) {
         return Mono.just(ids)
                 .map(list -> eventAlarmService.sendAlarmOrder(list, suggest, userId, mobile))
                 .map(CommonResult::success)
@@ -152,5 +153,13 @@ public class EventAlarmController {
         pageReqVO.setIsOrder(AlarmOrderGenEnum.YES.getValue());
         PageResult<EventAlarmDO> pageResult = eventAlarmService.getEventAlarmPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, EventAlarmRespVO.class));
+    }
+    
+    @GetMapping("/order/submit")
+    @Operation(summary = "提交安全管理告警工单")
+    @PreAuthorize("@ss.hasPermission('security:event-alarm-order:query')")
+    public CommonResult<Boolean> submitAlarmEventOrder(@Valid OrderHandleReqVO handleReqDTO) {
+        Boolean result = eventAlarmService.submitAlarmEventOrder(handleReqDTO);
+        return success(result);
     }
 }

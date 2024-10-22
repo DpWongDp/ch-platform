@@ -38,7 +38,7 @@ public class EventAlarmDO extends BaseDO {
      */
     private Integer alarmLevel;
     /**
-     * 告警类型（）
+     * 告警类型(1安防报警、2能源报警、3故障报警)
      */
     private Integer alarmType;
     /**
@@ -142,6 +142,22 @@ public class EventAlarmDO extends BaseDO {
      * 工单明说
      */
     private String orderRemarks;
+    /**
+     * 工单开始时间
+     */
+    private LocalDateTime orderStartTime;
+    /**
+     * 工单结束时间
+     */
+    private LocalDateTime orderEndTime;
+    /**
+     * 工单耗时
+     */
+    private Long orderUsage;
+    /**
+     * 是否解决(1是，0否)
+     */
+    private Boolean orderIsSolve;
     /**
      * 处理图片URL
      */

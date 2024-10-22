@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmPageReqVO;
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmSaveReqVO;
+import com.sn.platform.module.security.controller.admin.eventalarm.vo.OrderHandleReqVO;
 import com.sn.platform.module.security.dal.dataobject.eventalarm.EventAlarmDO;
 import jakarta.validation.Valid;
 
@@ -88,4 +89,9 @@ public interface EventAlarmService extends IService<EventAlarmDO> {
      * @return 结果(批量成功，批量失败)
      */
     Boolean sendAlarmOrder(Collection<String> ids, String suggest, Long userId, String mobile);
+    
+    /**
+     * 提交工单处理
+     */
+    Boolean submitAlarmEventOrder(@Valid OrderHandleReqVO handleReqDTO);
 }

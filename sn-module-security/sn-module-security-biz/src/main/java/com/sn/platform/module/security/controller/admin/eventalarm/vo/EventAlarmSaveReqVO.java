@@ -22,8 +22,8 @@ public class EventAlarmSaveReqVO {
     @NotNull(message = "告警等级不能为空")
     private Integer alarmLevel;
 
-    @Schema(description = "告警类型（门禁异常故障告警、黑名单人员告警、陌生人告警、未穿戴安全帽告警、未穿戴劳保服告警、人员匹配告警、玩手机告警、打电话告警、在离岗告警、倒地告警、人数异常告警、车辆违停告警、车辆超速告警、声光报警、高温告警、明火告警、烟雾告警）", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotNull(message = "告警类型（门禁异常故障告警、黑名单人员告警、陌生人告警、未穿戴安全帽告警、未穿戴劳保服告警、人员匹配告警、玩手机告警、打电话告警、在离岗告警、倒地告警、人数异常告警、车辆违停告警、车辆超速告警、声光报警、高温告警、明火告警、烟雾告警）不能为空")
+    @Schema(description = "告警类型(1安防报警、2能源报警、3故障报警)")
+    @NotNull(message = "告警类型(1安防报警、2能源报警、3故障报警)")
     private Integer alarmType;
 
     @Schema(description = "事件编码", requiredMode = Schema.RequiredMode.REQUIRED)
