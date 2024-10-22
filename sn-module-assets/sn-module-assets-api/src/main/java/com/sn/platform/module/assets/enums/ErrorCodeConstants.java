@@ -38,6 +38,7 @@ public interface ErrorCodeConstants {
     ErrorCode EVENT_ALARM_NOT_EXISTS = new ErrorCode(1_018_700_000, "告警记录不存在");
     ErrorCode PRODUCT_PLAN_NOT_EXISTS = new ErrorCode(1_018_700_001, "生产计划不存在");
     ErrorCode EVENT_ALARM_NOT_EXISTS_IN_COLLECTIONS = new ErrorCode(1_018_700_002, "存在未知告警记录");
+    ErrorCode EVENT_ALARM_NOT_EXISTS_OR_ERROR_STATUS = new ErrorCode(1_018_700_003, "告警记录不存在或者状态错误");
     
     // ========== 生产设备场景数据 1_018_800_000 ==========
     ErrorCode SCENE_NOT_EXISTS = new ErrorCode(1_018_800_001, "生产设备场景管理不存在");

@@ -45,8 +45,7 @@ import java.util.Optional;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.getTimestamp;
-import static com.sn.platform.module.assets.enums.ErrorCodeConstants.EVENT_ALARM_NOT_EXISTS;
-import static com.sn.platform.module.assets.enums.ErrorCodeConstants.EVENT_ALARM_NOT_EXISTS_IN_COLLECTIONS;
+import static com.sn.platform.module.assets.enums.ErrorCodeConstants.*;
 
 /**
  * 安全管理告警 Service 实现类
@@ -122,9 +121,9 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
                 .eq(EventAlarmDO::getStatus, EventAlarmStatusEnum.unconfirmed.getCode()));
         Assert.notEmpty(eventAlarmDOList, EVENT_ALARM_NOT_EXISTS_IN_COLLECTIONS.getMsg());
         if (CollectionUtil.size(eventAlarmDOList) != CollectionUtil.size(ids)) {
-            log.warn("[markAsMistake] {} :[{}]", EVENT_ALARM_NOT_EXISTS.getMsg(),
-                    CollectionUtil.subtract(ids, CollectionUtil.map(eventAlarmDOList, EventAlarmDO::getId, true)));
-            throw ServiceExceptionUtil.exception(EVENT_ALARM_NOT_EXISTS);
+            log.warn("[markAsMistake] {} :[{}], params[ids]: [{}]", EVENT_ALARM_NOT_EXISTS_OR_ERROR_STATUS.getMsg(),
+                    CollectionUtil.subtract(ids, CollectionUtil.map(eventAlarmDOList, EventAlarmDO::getId, true)), ids);
+            throw ServiceExceptionUtil.exception(EVENT_ALARM_NOT_EXISTS_OR_ERROR_STATUS);
         }
         return update(
                 Wrappers.<EventAlarmDO>lambdaUpdate()
