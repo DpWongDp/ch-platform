@@ -23,4 +23,11 @@ public interface TenantFrameworkService {
      */
     void validTenant(Long id);
 
+    /**
+     * 获取当前租户及其子租户
+     * @param id 租户id
+     * @return 租户编号数组
+     */
+    List<Long> getTenantAndChildrenIds(Long id);
+
 }

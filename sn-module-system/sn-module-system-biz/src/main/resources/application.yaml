@@ -164,6 +164,7 @@ sn:
       - /rpc-api/system/tenant/id-list # 获得租户列表的时候，无需传递租户编号
       - /rpc-api/system/oauth2/token/check # 访问令牌校验时，无需传递租户编号；主要解决上传文件的场景，前端不会传递 tenant-id！
       - /rpc-api/system/user/list #bpm远程调用查询用户时，无需传递租户编号；主要解决远程调用的场景，不会传递 tenant-id！
+      - /rpc-api/system/tenant/tenant-children-id-list # web filter 远程调用查询租户及其子租户信息，无需传递租户编号
     ignore-tables:
       - system_tenant
       - system_tenant_package

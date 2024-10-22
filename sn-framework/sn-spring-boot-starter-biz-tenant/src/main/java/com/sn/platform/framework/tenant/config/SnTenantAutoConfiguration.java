@@ -5,7 +5,9 @@ import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerIntercept
 import com.sn.platform.framework.common.enums.WebFilterOrderEnum;
 import com.sn.platform.framework.mybatis.core.util.MyBatisUtils;
 import com.sn.platform.framework.redis.config.SnCacheProperties;
+import com.sn.platform.framework.tenant.core.aop.MultiTenantAspect;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnoreAspect;
+import com.sn.platform.framework.tenant.core.db.MultiTenantLineInnerInterceptor;
 import com.sn.platform.framework.tenant.core.db.TenantDatabaseInterceptor;
 import com.sn.platform.framework.tenant.core.job.TenantJobAspect;
 import com.sn.platform.framework.tenant.core.mq.rabbitmq.TenantRabbitMQInitializer;
@@ -53,12 +55,21 @@ public class SnTenantAutoConfiguration {
         return new TenantIgnoreAspect();
     }
 
+    @Bean
+    public MultiTenantAspect multiTenantAspect() {
+        return new MultiTenantAspect();
+    }
+
     // ========== DB ==========
 
     @Bean
     public TenantLineInnerInterceptor tenantLineInnerInterceptor(TenantProperties properties,
-                                                                 MybatisPlusInterceptor interceptor) {
-        TenantLineInnerInterceptor inner = new TenantLineInnerInterceptor(new TenantDatabaseInterceptor(properties));
+                                                                 MybatisPlusInterceptor interceptor,
+                                                                 TenantFrameworkService tenantFrameworkService) {
+        TenantLineInnerInterceptor inner = new MultiTenantLineInnerInterceptor(
+                new TenantDatabaseInterceptor(properties),
+                tenantFrameworkService
+        );
         // 添加到 interceptor 中
         // 需要加在首个，主要是为了在分页插件前面。这个是 MyBatis Plus 的规定
         MyBatisUtils.addInterceptor(interceptor, inner, 0);
@@ -68,9 +79,9 @@ public class SnTenantAutoConfiguration {
     // ========== WEB ==========
 
     @Bean
-    public FilterRegistrationBean<TenantContextWebFilter> tenantContextWebFilter() {
+    public FilterRegistrationBean<TenantContextWebFilter> tenantContextWebFilter(TenantFrameworkService tenantFrameworkService) {
         FilterRegistrationBean<TenantContextWebFilter> registrationBean = new FilterRegistrationBean<>();
-        registrationBean.setFilter(new TenantContextWebFilter());
+        registrationBean.setFilter(new TenantContextWebFilter(tenantFrameworkService));
         registrationBean.setOrder(WebFilterOrderEnum.TENANT_CONTEXT_FILTER);
         return registrationBean;
     }

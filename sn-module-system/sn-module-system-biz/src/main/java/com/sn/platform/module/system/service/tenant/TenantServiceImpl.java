@@ -316,4 +316,35 @@ public class TenantServiceImpl implements TenantService {
     public TenantDO getTenantByThirdId(String thirdId) {
         return tenantMapper.selectOne(TenantDO::getThirdId, thirdId);
     }
+
+
+    @Override
+    public List<TenantDO> getTenantListByParentId(String parentId) {
+        return tenantMapper.selectList(TenantDO::getParentId,parentId);
+    }
+
+    @Override
+    public List<TenantDO> getTenantAndChildrenById(Long id) {
+        List<TenantDO> result = new ArrayList<>();
+        List<TenantDO> tenantList = getTenantList();
+        for (TenantDO tenantDO : tenantList){
+            if (tenantDO.getId().equals(id)){
+                result.add(tenantDO);
+                //获取当前租户的子租户
+                List<TenantDO> childList = getTenantListByParentId(String.valueOf(tenantDO.getId()));
+                findTenantAndChildren(childList,result);
+            }
+        }
+        return result;
+    }
+
+    private void findTenantAndChildren(List<TenantDO> tenantList, List<TenantDO> result){
+        result.addAll(tenantList);
+        for (TenantDO tenant : tenantList){
+            List<TenantDO> childList = getTenantListByParentId(String.valueOf(tenant.getId()));
+            if (CollUtil.isNotEmpty(childList)){
+                findTenantAndChildren(childList,result);
+            }
+        }
+    }
 }

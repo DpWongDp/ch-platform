@@ -117,4 +117,10 @@ public class TenantController {
         return success(BeanUtils.toBean(tenantList,TenantSimpleRespVO.class));
     }
 
+    @GetMapping("/tenant-children-id-list")
+    @Operation(summary = "根据id获取当前租户及其子租户id集合")
+    public CommonResult<List<TenantDO>> getTenantAndChildrenList(@RequestParam("id") Long id){
+        return success(tenantService.getTenantAndChildrenById(id));
+    }
+
 }

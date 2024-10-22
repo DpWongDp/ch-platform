@@ -50,6 +50,21 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
 
             });
 
+    /**
+     * 针对 {@link #getTenantAndChildrenIds(Long)} 的缓存
+     */
+    private final LoadingCache<Long, List<Long>> getTenantAndChildIdsCache = buildAsyncReloadingCache(
+            Duration.ofMinutes(1L),
+            new CacheLoader<Long, List<Long>>() {
+
+                @Override
+                public List<Long> load(Long id) {
+                    return tenantApi.getTenantAndChildrenIdList(id).getCheckedData();
+                }
+
+            });
+
+
     @Override
     @SneakyThrows
     public List<Long> getTenantIds() {
@@ -60,6 +75,12 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
     @SneakyThrows
     public void validTenant(Long id) {
         validTenantCache.get(id).checkError();
+    }
+
+    @Override
+    @SneakyThrows
+    public List<Long> getTenantAndChildrenIds(Long id) {
+        return getTenantAndChildIdsCache.get(id);
     }
 
 }

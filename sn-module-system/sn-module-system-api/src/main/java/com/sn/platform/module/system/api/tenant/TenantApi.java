@@ -26,4 +26,8 @@ public interface TenantApi {
     @Parameter(name = "id", description = "租户编号", required = true, example = "1024")
     CommonResult<Boolean> validTenant(@RequestParam("id") Long id);
 
+    @GetMapping(PREFIX + "/tenant-children-id-list")
+    @Operation(summary = "根据id获取本租户及其子租户编号集合")
+    CommonResult<List<Long>> getTenantAndChildrenIdList(@RequestParam("id") Long id);
+
 }
