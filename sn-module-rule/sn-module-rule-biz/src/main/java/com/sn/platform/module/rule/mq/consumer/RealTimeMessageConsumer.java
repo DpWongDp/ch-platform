@@ -18,8 +18,8 @@ import com.sn.platform.module.rule.service.ruleinfo.RuleInfoService;
 import com.sn.platform.module.rule.solt.CustomContext;
 import com.yomahub.liteflow.core.FlowExecutor;
 import com.yomahub.liteflow.flow.LiteflowResponse;
+import jakarta.annotation.Resource;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
@@ -40,12 +40,14 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
  */
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
     
-    private final FlowExecutor flowExecutor;
-    private final DeviceApi deviceApi;
-    private final RuleInfoService ruleInfoService;
+    @Resource
+    private FlowExecutor flowExecutor;
+    @Resource
+    private DeviceApi deviceApi;
+    @Resource
+    private RuleInfoService ruleInfoService;
     
     @Override
     public void accept(CustomMessage message) {

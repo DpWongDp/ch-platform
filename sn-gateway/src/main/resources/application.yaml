@@ -66,13 +66,6 @@ spring:
             - Path=/admin-api/knowl/**
           filters:
             - RewritePath=/admin-api/knowl/v3/api-docs, /v3/api-docs
-        ## risk-server 服务
-        - id: risk-admin-api # 路由的编号
-          uri: grayLb://risk-server
-          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
-            - Path=/admin-api/risk/**
-          filters:
-            - RewritePath=/admin-api/risk/v3/api-docs, /v3/api-docs
         ## emergency-server 服务
         - id: emergency-admin-api # 路由的编号
           uri: grayLb://emergency-server
@@ -108,13 +101,6 @@ spring:
             - Path=/admin-api/cockpit/**,/admin-api/bim/**
           filters:
             - RewritePath=/admin-api/cockpit/v3/api-docs, /v3/api-docs
-#        ## rules-server 服务
-#        - id: rules-admin-api # 路由的编号
-#          uri: grayLb://rules-server
-#          predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
-#            - Path=/admin-api/rules/**
-#          filters:
-#            - RewritePath=/admin-api/rules/v3/api-docs, /v3/api-docs
         ## maintenance-server 服务
         - id: maintenance-admin-api # 路由的编号
           uri: grayLb://maintenance-server
@@ -184,9 +170,6 @@ knife4j:
       - name: knowl-server
         service-name: knowl-server
         url: /admin-api/knowl/v3/api-docs
-      - name: risk-server
-        service-name: risk-server
-        url: /admin-api/risk/v3/api-docs
       - name: assets-server
         service-name: assets-server
         url: /admin-api/assets/v3/api-docs
@@ -202,9 +185,6 @@ knife4j:
       - name: cockpit-server
         service-name: cockpit-server
         url: /admin-api/cockpit/v3/api-docs
-#      - name: rules-server
-#        service-name: rules-server
-#        url: /admin-api/rules/v3/api-docs
       - name: maintenance-server
         service-name: maintenance-server
         url: /admin-api/maintenance/v3/api-docs

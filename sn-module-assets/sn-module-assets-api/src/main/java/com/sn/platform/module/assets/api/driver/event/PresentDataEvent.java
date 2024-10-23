@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.api.driver.event;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import lombok.Data;
 
 import java.util.Objects;
@@ -21,10 +22,12 @@ public class PresentDataEvent extends DataEvent{
     /**
      * 第三方标识（因为大部分是设备code取这个名字）
      */
+    @JSONField(name = "deviceId")
     private String deviceCode;
     /**
      * 数据
      */
+    @JSONField(name = "properties")
     private String data;
 
     public static Builder newBuilder() {

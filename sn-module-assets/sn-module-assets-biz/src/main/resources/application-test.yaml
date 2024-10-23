@@ -85,7 +85,7 @@ spring:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       function:
-        definition: busConsumer
+        definition:
       bindings:
         # 子系统实时物模型上报消息生产者(目前供规则模块需要处理)
         rulesEngineProducer-out-0:
@@ -121,6 +121,7 @@ rocketmq:
   name-server: ${spring.cloud.stream.rocketmq.binder.name-server} # RocketMQ Namesrv 地址
   producer:
     group: ${defaultProducerGroup}
+
 --- #################### 定时任务相关配置 ####################
 xxl:
   job:

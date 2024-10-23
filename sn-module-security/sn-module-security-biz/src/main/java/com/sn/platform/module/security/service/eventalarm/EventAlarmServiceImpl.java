@@ -169,7 +169,7 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
                     CollectionUtil.subtract(ids, CollectionUtil.map(eventAlarmDOList, EventAlarmDO::getId, true)));
             throw ServiceExceptionUtil.exception(EVENT_ALARM_NOT_EXISTS);
         }
-        // 派单，可能需要引入工作流
+        // 派单，引入工作流
         return Flux.fromIterable(eventAlarmDOList)
                 .publishOn(Schedulers.boundedElastic())
                 .flatMap(alarm -> {

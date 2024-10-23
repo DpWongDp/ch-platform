@@ -6,6 +6,8 @@ import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.rule.enums.MessageTypeEnum;
 import lombok.*;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.Map;
 
 /**
@@ -17,8 +19,9 @@ import java.util.Map;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class CustomMessage implements BaseMessage {
-    
+public class CustomMessage implements BaseMessage, Serializable {
+    @Serial
+    private static final long serialVersionUID = -1615070133263173972L;
     private String messageId;
     private String thingId;
     private MessageTypeEnum messageType;

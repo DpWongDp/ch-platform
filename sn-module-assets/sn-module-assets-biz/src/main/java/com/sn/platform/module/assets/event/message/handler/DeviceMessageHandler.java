@@ -3,7 +3,6 @@ package com.sn.platform.module.assets.event.message.handler;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -45,7 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.sn.platform.module.rule.enums.MessageTypeEnum.*;
+import static com.sn.platform.module.rule.enums.MessageTypeEnum.RULE_MESSAGE;
 
 /**
  * 设备消息异步处理类
@@ -68,11 +67,6 @@ public class DeviceMessageHandler {
      * 正向有功功率（FAP），即为当前电表读数
      */
     private static final String ELECTRICITY_VALUE_MODEL_CODE = "WP";
-    /**
-     * 是否为低碳平台(默认为:true)
-     */
-    @Value("${alarm.isDiTanPlatform:true}")
-    private Boolean isDiTanPlatform;
     @Value("${defaultPrefix}")
     private String defaultPrefix;
     private final DeviceService deviceService;
@@ -190,7 +184,7 @@ public class DeviceMessageHandler {
      */
     public Boolean analyzeModelData(Long deviceId, TemplateParamVO metadata, Map<String,Object> prop){
         List<PropertyTemplateParamVO> metaProperty = metadata.getProperty();
-        long count = metaProperty.stream().filter(p -> p.getPropertyCode().equals(prop.get(ATTR))).count();
+        long count = metaProperty.stream().filter(p -> prop.containsKey(p.getPropertyCode())).count();
         if(count <= 0){
             log.warn("设备数据上报的物模型不存在，上报属性数据丢弃！设备ID:[{}],上报属性值:[{}]",deviceId,JSONUtil.toJsonStr(prop));
             return false;
@@ -248,18 +242,11 @@ public class DeviceMessageHandler {
     public void sendRulesMessage(DeviceDataChangeVO payload, String deviceCode){
         // 2024年5月6日 添加对低碳平台的判断，只有低碳平台才需要推送数据到规则引擎
         // 所有数据都需要发送到规则引擎模块 2024年3月22日
-        if (isDiTanPlatform && ObjectUtil.isNotNull(payload) && CollUtil.isNotEmpty(payload.getProperties())) {
+        if (ObjectUtil.isNotNull(payload) && CollUtil.isNotEmpty(payload.getProperties())) {
             // payload : {"attr": "modelCode", "value": "20"}
             Map<String, Object> map = new HashMap<>();
             payload.getProperties()
-                    .forEach(prop -> {
-                        String modelCode = String.valueOf(prop.getOrDefault(ATTR, ""));
-                        String modelValue = String.valueOf(prop.getOrDefault(VALUE, ""));
-                        if (!StrUtil.isAllNotBlank(modelCode, modelValue)) {
-                            return;
-                        }
-                        map.put(modelCode, modelValue);
-                    });
+                    .forEach(map::putAll);
             CustomMessage ruleMessage = CustomMessage.builder()
                     .messageId(IdUtil.fastSimpleUUID())
                     // 这里传递的值是 deviceCode
@@ -357,6 +344,8 @@ public class DeviceMessageHandler {
                         .eq(DeviceDO::getDeviceCode, code)
                         .or()
                         .eq(DeviceDO::getThirdId, code)
+                        .or()
+                        .eq(DeviceDO::getId, code)
                         .last("limit 1"));
     }
 }

@@ -11,21 +11,18 @@ import com.sn.platform.framework.mq.rocketmq.message.EventSecurityMessage;
 import com.sn.platform.framework.mqtt.subscribe.MessageListenerRegistry;
 import com.sn.platform.module.assets.api.driver.event.AlarmDataEventData;
 import com.sn.platform.module.assets.api.driver.event.BizDataChangeDataEvent;
-import com.sn.platform.module.assets.api.driver.event.BizDataChangeEvent;
-import com.sn.platform.module.assets.api.driver.event.PresentDataEvent;
+import com.sn.platform.module.assets.api.driver.event.JetlinksMessage;
 import com.sn.platform.module.assets.enums.MqttTopicConstant;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
-import com.sn.platform.module.assets.event.message.DeviceStateMessageEvent;
 import com.sn.platform.module.assets.mq.producer.EventRegisterEventProducer;
-import com.sn.platform.module.assets.mqtt.vo.AlarmDataEventVO;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.core.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
-
-import jakarta.annotation.Resource;
 
 
 /**
@@ -69,26 +66,30 @@ public class EnvMessageSubscribeHandle extends MessageListenerRegistry {
      */
     private void handleRealTimeData(String topic, Object message) {
         if (topic.contains(MqttTopicConstant.TOPIC_PARAM_CHANGE)) {
-            PresentDataEvent presentDataEvent = JSON.parseObject(message.toString(), PresentDataEvent.class);
-            if (ObjectUtil.isNull(presentDataEvent)) {
-                log.warn("设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(presentDataEvent));
+            // PresentDataEvent presentDataEvent = JSON.parseObject(message.toString(), PresentDataEvent.class);
+            JetlinksMessage jetlinksMessage = JSON.parseObject((String) message, JetlinksMessage.class);
+            if (ObjectUtil.isNull(jetlinksMessage)) {
+                log.warn("设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(jetlinksMessage));
                 return;
             }
-            DeviceDataChangeVO payload = JsonUtils.parseObject(presentDataEvent.getData(), DeviceDataChangeVO.class);
-            if (ObjectUtil.isNull(payload)) {
-                log.warn("设备实时数据上报原始内容解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(payload));
-                return;
-            }
+            // DeviceDataChangeVO payload = JSON.parseObject(jetlinksMessage, DeviceDataChangeVO.class);
+            // if (ObjectUtil.isNull(payload)) {
+            //     log.warn("设备实时数据上报原始内容解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(payload));
+            //     return;
+            // }
             // 通知设备上线
-            publisher.publishEvent(DeviceStateMessageEvent.of(String.valueOf(presentDataEvent.getEventId()),
-                            MessageTypeEnum.REPORT_MESSAGE, payload));
+            // publisher.publishEvent(DeviceStateMessageEvent.of(String.valueOf(presentDataEvent.getEventId()),
+            //                 MessageTypeEnum.REPORT_MESSAGE, payload));
 
             // 通知设备上报数据处理
-            publisher.publishEvent(
-                    DeviceMessageEvent.of(String.valueOf(presentDataEvent.getEventId()),
-                            MessageTypeEnum.REPORT_MESSAGE,
-                            payload,
-                            presentDataEvent.getTypeCode()));
+            DeviceDataChangeVO payload = new DeviceDataChangeVO();
+            payload.setDeviceCode(jetlinksMessage.getDeviceId());
+            payload.setProperties(jetlinksMessage.getProperties().entrySet().stream().map(es -> Map.of(es.getKey(), es.getValue())).toList());
+            DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(jetlinksMessage.getTraceparent(),
+                    MessageTypeEnum.REPORT_MESSAGE,
+                    payload,
+                    null);
+            publisher.publishEvent(deviceMessageEvent);
         }
     }
 
