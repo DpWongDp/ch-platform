@@ -21,7 +21,6 @@
         <module>sn-module-security</module>
         <module>sn-module-maintenance</module>
         <module>sn-module-cockpit</module>
-<!--        <module>sn-module-rules</module>-->
         <module>sn-module-energy</module>
         <module>sn-module-meeting</module>
         <module>sn-module-linkage</module>
@@ -54,6 +53,9 @@
         <tomcat.annotations.version>6.0.53</tomcat.annotations.version>
         <cron-utils.version>9.2.1</cron-utils.version>
         <quartz-scheduler.version>2.3.2</quartz-scheduler.version>
+        <rocketmq.version>5.3.0</rocketmq.version>
+        <!-- 消息队列 -->
+        <rocketmq-spring.version>2.3.0</rocketmq-spring.version>
     </properties>
 
     <dependencyManagement>

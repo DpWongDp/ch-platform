@@ -120,16 +120,16 @@
         <dependency>
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-mq</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.apache.rocketmq</groupId>
-                    <artifactId>rocketmq-client</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.apache.rocketmq</groupId>
-                    <artifactId>rocketmq-acl</artifactId>
-                </exclusion>
-            </exclusions>
+<!--            <exclusions>-->
+<!--                <exclusion>-->
+<!--                    <groupId>org.apache.rocketmq</groupId>-->
+<!--                    <artifactId>rocketmq-client</artifactId>-->
+<!--                </exclusion>-->
+<!--                <exclusion>-->
+<!--                    <groupId>org.apache.rocketmq</groupId>-->
+<!--                    <artifactId>rocketmq-acl</artifactId>-->
+<!--                </exclusion>-->
+<!--            </exclusions>-->
         </dependency>
 
         <dependency>
@@ -144,17 +144,17 @@
         <!--            <version>2.2.2</version>-->
         <!--        </dependency>-->
 
-        <dependency>
-            <groupId>org.apache.rocketmq</groupId>
-            <artifactId>rocketmq-client</artifactId>
-            <version>5.1.4</version>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>org.apache.rocketmq</groupId>-->
+<!--            <artifactId>rocketmq-client</artifactId>-->
+<!--&lt;!&ndash;            <version>5.1.4</version>&ndash;&gt;-->
+<!--        </dependency>-->
 
-        <dependency>
-            <groupId>org.apache.rocketmq</groupId>
-            <artifactId>rocketmq-acl</artifactId>
-            <version>5.1.4</version>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>org.apache.rocketmq</groupId>-->
+<!--            <artifactId>rocketmq-acl</artifactId>-->
+<!--&lt;!&ndash;            <version>5.1.4</version>&ndash;&gt;-->
+<!--        </dependency>-->
 
         <!-- Test 测试相关 -->
         <dependency>
@@ -226,7 +226,12 @@
                 <!-- 根据选择环境进行打包编译 -->
                 <includes>
                     <!-- 能让配置文件中@profiles.active@生效 -->
-                    <include>**/*.*</include>
+                    <include>application.yaml</include>
+                    <include>bootstrap.yaml</include>
+                    <include>application-${profiles.active}.yaml</include>
+                    <include>bootstrap-${profiles.active}.yaml</include>
+                    <include>**/*.xml</include>
+                    <include>**/*.html</include>
                 </includes>
             </resource>
         </resources>

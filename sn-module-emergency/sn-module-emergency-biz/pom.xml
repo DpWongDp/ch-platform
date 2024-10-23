@@ -74,10 +74,6 @@
         </dependency>
         <dependency>
             <groupId>com.sn.platform</groupId>
-            <artifactId>sn-spring-boot-starter-biz-social</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-biz-tenant</artifactId>
         </dependency>
         <dependency>

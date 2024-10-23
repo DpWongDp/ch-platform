@@ -341,12 +341,6 @@
                 <version>${revision}</version>
             </dependency>
 
-            <dependency>
-                <groupId>org.apache.rocketmq</groupId>
-                <artifactId>rocketmq-spring-boot-starter</artifactId>
-                <version>${rocketmq-spring.version}</version>
-            </dependency>
-
             <!-- 服务保障相关 -->
             <dependency>
                 <groupId>com.sn.platform</groupId>
@@ -794,10 +788,21 @@
                 <artifactId>sn-spring-boot-starter-biz-operatelog</artifactId>
                 <version>${revision}</version>
             </dependency>
+
             <dependency>
-                <groupId>com.sn.platform</groupId>
-                <artifactId>sn-spring-boot-starter-biz-social</artifactId>
-                <version>${revision}</version>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-spring-boot-starter</artifactId>
+                <version>${rocketmq-spring.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.apache.rocketmq</groupId>
+                        <artifactId>rocketmq-client</artifactId>
+                    </exclusion>
+                    <exclusion>
+                        <groupId>org.apache.rocketmq</groupId>
+                        <artifactId>rocketmq-acl</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
 
             <dependency>
