@@ -138,4 +138,19 @@ public interface TenantService {
      * @return
      */
     TenantDO getTenantByThirdId(String thirdId);
+
+
+    /**
+     * 根据父节点id获取租户列表
+     * @param parentId 父节点id
+     * @return 租户列表
+     */
+    List<TenantDO> getTenantListByParentId(String parentId);
+
+    /**
+     * 根据租户id获取当前租户及其子租户信息
+     * @param id 租户id
+     * @return 租户信息集合
+     */
+    List<TenantDO> getTenantAndChildrenById(Long id);
 }

@@ -3,6 +3,8 @@ package com.sn.platform.framework.tenant.core.context;
 import com.alibaba.ttl.TransmittableThreadLocal;
 import com.sn.platform.framework.common.enums.DocumentEnum;
 
+import java.util.List;
+
 /**
  * 多租户上下文 Holder
  *
@@ -19,6 +21,16 @@ public class TenantContextHolder {
      * 是否忽略租户
      */
     private static final ThreadLocal<Boolean> IGNORE = new TransmittableThreadLocal<>();
+
+    /**
+     * 是否是多租户的情况(包含其子租户)
+     */
+    private static final ThreadLocal<Boolean> MULTIPLE = new TransmittableThreadLocal<>();
+
+    /**
+     * 多租户情况下的租户id集合
+     */
+    private static final ThreadLocal<List<Long>> TENANT_ID_LIST = new TransmittableThreadLocal<>();
 
     /**
      * 获得租户编号
@@ -43,12 +55,28 @@ public class TenantContextHolder {
         return tenantId;
     }
 
+    /**
+     * 获得租户编号集合
+     * @return 租户编号集合
+     */
+    public static List<Long> getTenantIdList(){
+        return TENANT_ID_LIST.get();
+    }
+
     public static void setTenantId(Long tenantId) {
         TENANT_ID.set(tenantId);
     }
 
     public static void setIgnore(Boolean ignore) {
         IGNORE.set(ignore);
+    }
+
+    public static void setMultiple(Boolean multiple){
+        MULTIPLE.set(multiple);
+    }
+
+    public static void setTenantIdList(List<Long> tenantIdList){
+        TENANT_ID_LIST.set(tenantIdList);
     }
 
     /**
@@ -60,9 +88,19 @@ public class TenantContextHolder {
         return Boolean.TRUE.equals(IGNORE.get());
     }
 
+    /**
+     * 当前是否需要多租户
+     * @return 是否多租户
+     */
+    public static boolean isMultiple(){
+        return Boolean.TRUE.equals(MULTIPLE.get());
+    }
+
     public static void clear() {
         TENANT_ID.remove();
         IGNORE.remove();
+        MULTIPLE.remove();
+        TENANT_ID_LIST.remove();
     }
 
 }
