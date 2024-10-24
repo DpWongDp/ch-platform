@@ -26,7 +26,7 @@ public enum ProcessKeyEnum {
     // ============安全隐患处理流程================
     MAINTENANCE_TASK_FLOW("maintenance_task_flow", "维保保养巡检处理流程"),
 
-    MAINTENANCE_REPAIR_TASK_FLOW("manintenance_repair_task_flow", "设备保修工单处理流程"),
+    MAINTENANCE_REPAIR_TASK_FLOW("maintenance_repair_task_flow", "设备报修工单处理流程"),
 
     DEVICE_ALARM_TASK_FLOW("device_alarm_task_flow", "设备告警工单处理流程"),
 

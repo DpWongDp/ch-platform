@@ -675,7 +675,9 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         lqw.eq(true,PatrolOrderDeitemsDO::getDeviceInfId,id);
         return patrolOrderDeitemsMapper.selectList(lqw);
     }
+
     //定时任务
+    @Override
     public void createPatrolOrderByJob(String userId){
         LambdaQueryWrapper<PatrolPlanDO> lqw=Wrappers.lambdaQuery();
         lqw.eq(true,PatrolPlanDO::getStatus,1);
