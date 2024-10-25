@@ -69,6 +69,8 @@ public class TemplatePlanServiceImpl implements TemplatePlanService {
         templatePlanMapper.insert(templatePlan);
         return templatePlan.getId();
     }
+
+    @Override
     @Transactional(rollbackFor =Exception.class)
     public Long createPlan(TemplatePlanCreateReqVO createReqVO) {
         Long id = this.createTemplatePlan(createReqVO);
