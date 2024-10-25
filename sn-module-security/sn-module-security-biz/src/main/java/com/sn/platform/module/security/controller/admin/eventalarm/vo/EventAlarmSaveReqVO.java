@@ -19,15 +19,15 @@ public class EventAlarmSaveReqVO {
     private LocalDateTime alarmTime;
 
     @Schema(description = "告警等级", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "告警等级不能为空")
+    // @NotNull(message = "告警等级不能为空")
     private Integer alarmLevel;
 
     @Schema(description = "告警类型(1安防报警、2能源报警、3故障报警)")
     @NotNull(message = "告警类型(1安防报警、2能源报警、3故障报警)")
     private Integer alarmType;
 
-    @Schema(description = "事件编码", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "事件编码不能为空")
+    @Schema(description = "事件编码")
+    // @NotEmpty(message = "事件编码不能为空")
     private String eventCode;
 
     @Schema(description = "设备id", example = "31324")
@@ -132,7 +132,7 @@ public class EventAlarmSaveReqVO {
     private String deviceNameEn;
 
     @Schema(description = "处理方式（0人工处理 1仅做记录）", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotNull(message = "处理方式（0人工处理 1仅做记录）不能为空")
+    // @NotNull(message = "处理方式（0人工处理 1仅做记录）不能为空")
     private Integer dealType;
 
     @Schema(description = "设备名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "赵六")

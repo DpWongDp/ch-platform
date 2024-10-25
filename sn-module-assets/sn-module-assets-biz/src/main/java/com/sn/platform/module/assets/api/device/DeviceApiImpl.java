@@ -46,6 +46,7 @@ import com.sn.platform.module.assets.service.product.ProductService;
 import com.sn.platform.module.assets.service.productplan.ProductPlanService;
 import com.sn.platform.module.assets.service.space.SpaceService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -60,6 +61,7 @@ import java.util.stream.Collectors;
 import static com.sn.platform.framework.common.pojo.CommonResult.error;
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
+@Slf4j
 @RestController // 提供 RESTful API 接口，给 Feign 调用
 @Validated
 public class DeviceApiImpl implements DeviceApi {
@@ -158,7 +160,9 @@ public class DeviceApiImpl implements DeviceApi {
             return error(500, "检查设备编号"+queryRespDTO.getDeviceCode());
         }
         DeviceDO device = deviceService.getDeviceList(deviceExportReqVO).get(0);
-        return success(DeviceConvert.INSTANCE.convertDto(device));
+        DeviceRespDTO deviceRespDTO = DeviceConvert.INSTANCE.convertDto(device);
+        log.info("deviceRespDTO: [{}]", JSONUtil.toJsonStr(deviceRespDTO));
+        return success(deviceRespDTO);
     }
 
     @Override

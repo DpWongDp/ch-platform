@@ -2,7 +2,6 @@ package com.sn.platform.module.rule.domain.message;
 
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.rule.enums.MessageTypeEnum;
 import lombok.*;
 
@@ -17,6 +16,7 @@ import java.util.Map;
 @Setter
 @Getter
 @Builder
+@ToString
 @AllArgsConstructor
 @NoArgsConstructor
 public class CustomMessage implements BaseMessage, Serializable {
@@ -35,10 +35,5 @@ public class CustomMessage implements BaseMessage, Serializable {
     
     public MessageTypeEnum getMessageType() {
         return MessageTypeEnum.RULE_MESSAGE;
-    }
-    
-    @Override
-    public String toString() {
-        return JSONUtil.toJsonStr(this);
     }
 }

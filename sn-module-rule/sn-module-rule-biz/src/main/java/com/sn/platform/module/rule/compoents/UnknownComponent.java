@@ -1,8 +1,6 @@
 package com.sn.platform.module.rule.compoents;
 
 import cn.hutool.json.JSONUtil;
-import com.yomahub.liteflow.annotation.FallbackCmp;
-import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,8 +10,8 @@ import lombok.extern.slf4j.Slf4j;
  * @since 2024-10-10
  */
 @Slf4j
-@FallbackCmp
-@LiteflowComponent(value = "fallbackCmp", name = "降级CMP")
+// @FallbackCmp
+// @LiteflowComponent(value = "fallbackCmp", name = "降级CMP")
 public class UnknownComponent extends NodeComponent {
     
     @Override

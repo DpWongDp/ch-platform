@@ -6,7 +6,6 @@ import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
-import com.sn.platform.module.rule.enums.TriggerTypeEnum;
 import com.sn.platform.module.rule.enums.TriggerValueTypeEnum;
 import com.sn.platform.module.rule.solt.CustomContext;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
@@ -98,15 +97,15 @@ public class MatchAnyComponent extends NodeComponent {
 
     }
     
-    @Override
-    public boolean isAccess() {
-        CustomContext context = this.getContextBean(CustomContext.class);
-        boolean isEqual = StrUtil.equals(context.getTriggerType(), TriggerTypeEnum.matchAny.getId());
-        if (!isEqual) {
-            ending();
-        }
-        return isEqual;
-    }
+    // @Override
+    // public boolean isAccess() {
+    //     CustomContext context = this.getContextBean(CustomContext.class);
+    //     boolean isEqual = StrUtil.equals(context.getTriggerType(), TriggerTypeEnum.matchAny.getId());
+    //     if (!isEqual) {
+    //         ending();
+    //     }
+    //     return isEqual;
+    // }
     
     private void ending() {
         this.setIsEnd(true);

@@ -92,7 +92,7 @@ spring:
           destination: ${defaultPrefix}tp_assets_alarm_data
         # 子系统实时物模型上报消息生产者(目前供规则模块需要处理)
         rulesEngineProducer-out-0:
-          destination: ${defaultPrefix}tp_assets_realtime_report
+          destination: ${defaultPrefix}tp_assets_properties_report
         # 安全模块业务数据
         eventRegisterEventProducer-out-0:
           destination: ${defaultPrefix}tp_security_biz_data

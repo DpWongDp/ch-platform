@@ -1,6 +1,8 @@
 package com.sn.platform.module.rule.mq.producer;
 
+import cn.hutool.json.JSONUtil;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Component;
 
@@ -8,6 +10,7 @@ import org.springframework.stereotype.Component;
  * @author laona
  * @since 2024-10-11
  */
+@Slf4j
 @Component
 public class MessageResultProducer<T> {
 
@@ -16,6 +19,8 @@ public class MessageResultProducer<T> {
     private StreamBridge streamBridge;
     
     public Boolean send(T message) {
+        // String payload = JSONUtil.toJsonStr(message);
+        log.info("[MessageResultProducer] 结果转发: [{}]", JSONUtil.toJsonStr(message));
         return streamBridge.send(BINDING_NAME, message);
     }
 }

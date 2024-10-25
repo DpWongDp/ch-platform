@@ -5,10 +5,14 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Data
-public class DeviceRespDTO {
+public class DeviceRespDTO implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 7234614112791950671L;
     private Long id;
     private String deviceName;
     private String deviceCode;

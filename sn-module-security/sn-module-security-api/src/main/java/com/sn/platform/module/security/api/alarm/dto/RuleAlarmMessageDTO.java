@@ -1,5 +1,9 @@
 package com.sn.platform.module.security.api.alarm.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -23,6 +27,10 @@ public class RuleAlarmMessageDTO implements Serializable {
      * 规则ID
      */
     private String ruleId;
+    /**
+     * 设备ID
+     */
+    private Long deviceId;
     /**
      * 设备编码
      */
@@ -54,6 +62,8 @@ public class RuleAlarmMessageDTO implements Serializable {
     /**
      * 告警时间
      */
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
     private LocalDateTime alarmTime;
     /**
      * 告警规则名称(或者ID)
@@ -74,8 +84,13 @@ public class RuleAlarmMessageDTO implements Serializable {
      * 处理结果(节选)
      */
     private String handleResult;
+    /**
+     * 告警等级
+     */
+    private Integer alarmLevel;
     
     public static RuleAlarmMessageDTO of() {
         return new RuleAlarmMessageDTO();
     }
+    
 }

@@ -1,13 +1,14 @@
 package com.sn.platform.module.rule.solt;
 
-import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.ProductSimpleInfoDTO;
 import com.sn.platform.module.rule.controller.admin.noticelevel.vo.NoticeLevelRespVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleDeviceVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
+import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.ToString;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -17,7 +18,8 @@ import java.util.List;
  * @since 2024-10-09
  */
 @Data
-@ToString
+@AllArgsConstructor
+@NoArgsConstructor
 public class CustomContext {
     
     /**
@@ -103,10 +105,10 @@ public class CustomContext {
     
     
     public List<RuleTriggerVO> covertTriggerVOList() {
-        return JSONUtil.toList(getTriggers(), RuleTriggerVO.class);
+        return JSON.parseArray(this.triggers, RuleTriggerVO.class);
     }
     
     public List<RuleDeviceVO> covertDeviceVOList() {
-        return JSONUtil.toList(getDevices(), RuleDeviceVO.class);
+        return JSON.parseArray(this.triggers, RuleDeviceVO.class);
     }
 }

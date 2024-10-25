@@ -1,7 +1,8 @@
 package com.sn.platform.module.rule.controller.admin.ruleinfo.vo;
 
-import lombok.Builder;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -12,7 +13,8 @@ import java.io.Serializable;
  * @since 2024-10-08
  */
 @Data
-@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class RuleDeviceVO implements Serializable {
     @Serial
     private static final long serialVersionUID = -9068032791610509817L;

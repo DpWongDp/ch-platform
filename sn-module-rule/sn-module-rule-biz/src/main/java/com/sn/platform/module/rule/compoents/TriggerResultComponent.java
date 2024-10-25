@@ -1,10 +1,10 @@
 package com.sn.platform.module.rule.compoents;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.rule.controller.admin.noticelevel.vo.NoticeLevelRespVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
 import com.sn.platform.module.rule.enums.TriggerTypeEnum;
 import com.sn.platform.module.rule.mq.producer.MessageResultProducer;
@@ -14,8 +14,11 @@ import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 /**
  * <h1>触发结果CMPz</h1>
@@ -28,7 +31,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TriggerResultComponent extends NodeComponent {
     
+    final String PREFIX = "limiterCmp:ruleInfo";
     private final MessageResultProducer<RuleAlarmMessageDTO> resultProducer;
+    private final RedisTemplate<String, Object> redisTemplate;
     
     @Override
     public void process() throws Exception {
@@ -36,7 +41,8 @@ public class TriggerResultComponent extends NodeComponent {
         List<RuleTriggerVO> matchTriggerVOList = context.getMatchTriggerVOList();
         List<RuleTriggerVO> mismatchTriggerVOList = context.getMismatchTriggerVOList();
         if (log.isDebugEnabled()) {
-            log.info("matchTriggerVOList size: [{}], mismatchTriggerVOList size: [{}]", matchTriggerVOList.size(), mismatchTriggerVOList.size());
+            log.info("matchTriggerVOList size: [{}], mismatchTriggerVOList size: [{}]",
+                    CollectionUtil.size(matchTriggerVOList), CollectionUtil.size(mismatchTriggerVOList));
         }
         // 组装结果，通知到事件中心(告警记录)
         String triggerType = context.getTriggerType();
@@ -74,11 +80,24 @@ public class TriggerResultComponent extends NodeComponent {
             ending();
             return;
         }
+        long expireSecond = Optional.ofNullable(context.getFrequency()).orElse(-1L);
+        if (expireSecond <= 0) {
+            return;
+        }
+        String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId();
+        // 如果为-1，则不设置频率限制
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(rateLimiterCmpKey))) {
+            log.warn("[TriggerSwitchComponent], 限流， key: [{}]，没有进入节点", rateLimiterCmpKey);
+            ending();
+            return;
+        }
+        redisTemplate.opsForValue().set(rateLimiterCmpKey, 1, expireSecond, TimeUnit.SECONDS);
     }
     
     private RuleAlarmMessageDTO convert(CustomContext context, List<RuleTriggerVO> triggerVOS, Boolean cancel) {
         RuleAlarmMessageDTO result = RuleAlarmMessageDTO.of();
         DeviceRespDTO deviceRespDTO = context.getDeviceRespDTO();
+        result.setDeviceId(deviceRespDTO.getId());
         result.setRuleId(context.getId());
         result.setDeviceCode(deviceRespDTO.getDeviceCode());
         result.setDeviceName(deviceRespDTO.getDeviceName());
@@ -90,12 +109,14 @@ public class TriggerResultComponent extends NodeComponent {
         result.setAlarmType(context.getAlarmType());
         result.setAlarmTime(LocalDateTimeUtils.now());
         result.setAlarmRules(context.getName());
+        NoticeLevelRespVO noticeLevel = context.getNoticeLevel();
+        result.setAlarmLevel(Optional.ofNullable(noticeLevel).map(NoticeLevelRespVO::getOrdinal).orElse(0));
         result.setAlarmDesc(formatDescriptions(
                 context.getDeviceRespDTO(), context.getProductSimpleInfoDTO().getProductName(), triggerVOS));
         result.setAutoCancel(cancel);
         return result;
     }
-
+    
     /**
      * 告警描述：（根据前面填写内容）<br/>
      * [设备位置]【[产品名称][设备编号]】[属性1][触发条件1][参数值范围1][单位1]，[运算符][属性n][触发条件n][参数值范围n][单位n]则触发告警，
@@ -128,17 +149,18 @@ public class TriggerResultComponent extends NodeComponent {
     }
     
     
-    @Override
-    public boolean isAccess() {
-        CustomContext context = this.getContextBean(CustomContext.class);
-        // 待处理的告警 + 消警数据不能为空
-        boolean isUntreated = !ObjectUtil.isNotNull(context) && (CollectionUtil.isNotEmpty(context.getMatchTriggerVOList()) || CollectionUtil.isNotEmpty(context.getMismatchTriggerVOList()));
-        if (!isUntreated) {
-            // 不需要处理，则无后续处理逻辑
-            ending();
-        }
-        return isUntreated;
-    }
+    // @Override
+    // public boolean isAccess() {
+    //     CustomContext context = this.getContextBean(CustomContext.class);
+    //     // 待处理的告警 + 消警数据不能为空
+    //     if (CollectionUtil.isNotEmpty(context.getMatchTriggerVOList())
+    //             && CollectionUtil.isNotEmpty(context.getMismatchTriggerVOList())) {
+    //         // 不需要处理，则无后续处理逻辑
+    //         log.debug("[TriggerResultComponent] 不需要处理，则无后续处理逻辑. context: [{}]", context);
+    //         ending();
+    //     }
+    //     return true;
+    // }
     
     void ending() {
         this.setIsEnd(true);

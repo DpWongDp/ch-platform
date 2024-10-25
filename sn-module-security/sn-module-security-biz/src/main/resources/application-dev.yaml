@@ -70,7 +70,7 @@ spring:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       function:
-        definition: busConsumer;bimSendConsumer;eventSendConsumer;eventAlarmSendConsumer;eventRegisterEventConsumer
+        definition: busConsumer;bimSendConsumer;eventSendConsumer;eventAlarmSendConsumer;eventRegisterEventConsumer;ruleAlarmMessageConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
         bimSend-out-0:
@@ -100,7 +100,7 @@ spring:
         ruleAlarmMessageConsumer-in-0:
           destination: ${defaultPrefix}tp_rule_message_result
           content-type: application/json
-          group: ${defaultPrefix}tp_rule_message_result
+          group: ${defaultPrefix}tp_rule_message_result_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
@@ -124,6 +124,14 @@ spring:
       enabled: true # 是否开启，默认为 true
       id: ${spring.application.name}:${server.port} # 编号，Spring Cloud Alibaba 建议使用“应用:端口”的格式
       destination: ${defaultPrefix}springCloudBus # 目标消息队列，默认为 springCloudBusDt
+
+rocketmq:
+  name-server: ${spring.cloud.stream.rocketmq.binder.name-server} # RocketMQ Namesrv 地址
+  producer:
+    group: ${defaultProducerGroup}
+  consumer:
+    enable-msg-trace: true
+    group: ${defaultConsumerGroup}
 
 --- #################### 定时任务相关配置 ####################
 xxl:
