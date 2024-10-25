@@ -70,7 +70,7 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
         EventAlarmDO eventAlarm = BeanUtils.toBean(createReqVO, EventAlarmDO.class);
         // 填充必要字段
         eventAlarm.setAlarmTime(Optional.ofNullable(createReqVO.getAlarmTime()).orElse(LocalDateTimeUtils.now()));
-        eventAlarm.setStatus(EventAlarmStatusEnum.confirmed.getCode());
+        eventAlarm.setStatus(EventAlarmStatusEnum.unconfirmed.getCode());
         eventAlarm.setIsOrder(0);
         eventAlarm.setIsFalse(1);
         eventAlarmMapper.insert(eventAlarm);

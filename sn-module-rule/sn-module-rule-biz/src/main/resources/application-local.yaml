@@ -92,31 +92,36 @@ spring:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       function:
-        definition: realTimeMessageConsumer;
+        definition: realtimeMessageConsumer;busConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
         #  assets 模块的实时数据队列
-        realTimeMessageConsumer-in-0:
-          destination: ${defaultPrefix}tp_assets_realtime_report
+        realtimeMessageConsumer-in-0:
+          destination: ${defaultConsumerGroup}tp_assets_properties_report
           content-type: application/json
-          group: ${defaultPrefix}tp_assets_realtime_report_group
+          group: ${defaultConsumerGroup}tp_assets_properties_report_group
         messageResultProducer-out-0: # out 生产者
           destination: ${defaultPrefix}tp_rule_message_result
+          content-type: application/json
+          group: ${defaultProducerGroup}tp_rule_message_result_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
         binder:
-          name-server: 192.168.1.209:9876 # RocketMQ Namesrv 地址
+          nameServer: 192.168.1.209:9876 # RocketMQ Namesrv 地址
           enable-msg-trace: true
         default: # 默认 bindings 全局配置
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
             group: ${defaultProducerGroup} # 生产者分组
+            sync: true # 发送模式，SYNC 同步
             send-type: SYNC # 发送模式，SYNC 同步
-            maxReconsumeTimes: 20
           consumer:
             group: ${defaultConsumerGroup}
             concurrency: 1
         bindings:
+          realtimeMessageConsumer-in-0:
+            consumer:
+              enable: true
           springCloudBusInput:
             consumer:
               message-model: BROADCASTING # 重要，解决 Spring Cloud Bus RocketMQ 默认不是 BROADCASTING 广播消费的问题
@@ -134,6 +139,7 @@ rocketmq:
     group: ${defaultProducerGroup}
   consumer:
     enable-msg-trace: true
+    group: ${defaultConsumerGroup}
 
 --- #################### 定时任务相关配置 ####################
 xxl:

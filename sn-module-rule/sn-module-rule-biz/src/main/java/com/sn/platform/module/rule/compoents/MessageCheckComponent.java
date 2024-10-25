@@ -1,15 +1,20 @@
 package com.sn.platform.module.rule.compoents;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.json.JSONConfig;
+import cn.hutool.json.JSONUtil;
+import com.esotericsoftware.minlog.Log;
+import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleDeviceVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
 import com.sn.platform.module.rule.solt.CustomContext;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
+import org.springframework.util.ObjectUtils;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * @author laona
@@ -17,6 +22,10 @@ import java.util.Optional;
  */
 @LiteflowComponent(value = "msgCheckCmp", name = "消息检查CMP" )
 public class MessageCheckComponent extends NodeComponent {
+    
+    JSONConfig jsonConfig = new JSONConfig() {{
+        setIgnoreNullValue(true);
+    }};
     
     @Override
     public void process() throws Exception {
@@ -29,7 +38,14 @@ public class MessageCheckComponent extends NodeComponent {
         }
         context.setTriggerVOList(ruleTriggerVOS);
         // 非必填
-        Optional.ofNullable(context.covertDeviceVOList()).ifPresent(context::setDeviceVOList);
+        // Optional.ofNullable(context.covertDeviceVOList())
+        //         .filter(CollectionUtil::isNotEmpty)
+        //         .ifPresent(context::setDeviceVOList);
+        List<RuleDeviceVO> ruleDeviceVOS = context.covertDeviceVOList();
+        if (CollectionUtil.isNotEmpty(ruleDeviceVOS)) {
+            context.setDeviceVOList(ruleDeviceVOS);
+        }
+        Log.debug("[MessageCheckComponent] ruleDeviceVOS: [{}]", JSONUtil.toJsonStr(context, jsonConfig));
     }
     
     private void ending() {
@@ -43,10 +59,10 @@ public class MessageCheckComponent extends NodeComponent {
             return false;
         }
         Map<String, Object> payload = this.getRequestData();
-        if (CollectionUtil.isEmpty(payload)) {
+        if (MapUtil.isEmpty(payload)) {
             return false;
         }
-        return ObjectUtil.isNotNull(context.getProductSimpleInfoDTO())
-                && ObjectUtil.isNotNull(context.getDeviceRespDTO());
+        return !ObjectUtils.isEmpty(context.getProductSimpleInfoDTO())
+                && !ObjectUtils.isEmpty(context.getDeviceRespDTO());
     }
 }

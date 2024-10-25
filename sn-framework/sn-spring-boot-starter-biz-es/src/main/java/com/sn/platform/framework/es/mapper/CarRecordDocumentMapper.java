@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  */
 public interface CarRecordDocumentMapper extends BaseEsMapper<CarRecordDocument> {
 
-    String PREFIX = "car_record_logs_";
+    String PREFIX = "biz_car_record_logs_";
     String REDIS_PREFIX = "es_indies:car_record:";
     String dateFormat = "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd||epoch_millis";
 

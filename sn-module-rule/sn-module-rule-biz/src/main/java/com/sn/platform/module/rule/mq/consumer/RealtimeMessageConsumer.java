@@ -7,6 +7,8 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -21,13 +23,13 @@ import com.yomahub.liteflow.flow.LiteflowResponse;
 import jakarta.annotation.Resource;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
+import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
-import reactor.core.publisher.Flux;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
@@ -40,8 +42,14 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
  */
 @Slf4j
 @Component
-public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
-    
+@RocketMQMessageListener(
+        topic = "kxc_tp_assets_realtime_report",
+        consumerGroup = "kxc_tp_assets_realtime_report_consume_group",
+        maxReconsumeTimes = 1,
+        consumeTimeout = 30L
+)
+public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> {
+
     @Resource
     private FlowExecutor flowExecutor;
     @Resource
@@ -49,8 +57,10 @@ public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
     @Resource
     private RuleInfoService ruleInfoService;
     
+    
     @Override
-    public void accept(CustomMessage message) {
+    public void onMessage(CustomMessage message) {
+        // CustomMessage message = customMessageMessage.getPayload();
         if (log.isDebugEnabled()) {
             log.debug("[RealTimeMessageConsumer] receive message: {}, msgTime: [{}]", message,
                     LocalDateTimeUtil.format(LocalDateTimeUtil.of(message.getTimestamp()), FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
@@ -81,30 +91,46 @@ public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
         }
         
         // 组装 ruleInfoContext
-        Flux.fromIterable(ruleInfoList)
-                .map(info -> {
-                    CustomContext customContext = BeanUtil.copyProperties(info, CustomContext.class);
-                    customContext.setDeviceRespDTO(deviceInfo);
-                    customContext.setProductSimpleInfoDTO(productInfo);
-                    return customContext;
-                })
-                .subscribe(ctx -> {
-                    // success
-                    String traceId = Optional.ofNullable(message.getMessageId())
-                            .filter(StrUtil::isBlankIfStr).orElse(IdUtil.fastSimpleUUID());
-                    LiteflowResponse response = flowExecutor.execute2RespWithRid(
-                            "ruleEngineChain", message.getPayload(), traceId, ctx);
-                }, err -> {
-                    // error
-                    log.warn("[RealTimeMessageConsumer] 执行 ruleEngineChain 失败: [{}]", err.getMessage());
-                }, () -> {
-                    // complete
-                    if (log.isDebugEnabled()) {
-                        log.debug("[RealTimeMessageConsumer] 执行 ruleEngineChain 完成, message : [{}]", message);
-                    }
-                });
+        for (RuleInfoRespVO info : ruleInfoList) {
+            CustomContext customContext = BeanUtil.copyProperties(info, CustomContext.class);
+            customContext.setDeviceRespDTO(deviceInfo);
+            customContext.setProductSimpleInfoDTO(productInfo);
+            
+            // success
+            String traceId = Optional.ofNullable(message.getMessageId())
+                    .filter(StrUtil::isBlankIfStr).orElse(IdUtil.fastSimpleUUID());
+            LiteflowResponse response = flowExecutor.execute2RespWithRid(
+                    "ruleEngineChain", message.getPayload(), traceId, customContext);
+            log.info("LiteflowResponse execute result: [{}]", JSONUtil.toJsonStr(response));
+        }
+
+        // // 组装 ruleInfoContext
+        // Flux.fromIterable(ruleInfoList)
+        //         .map(info -> {
+        //             CustomContext customContext = BeanUtil.copyProperties(info, CustomContext.class);
+        //             customContext.setDeviceRespDTO(deviceInfo);
+        //             customContext.setProductSimpleInfoDTO(productInfo);
+        //             return customContext;
+        //         })
+        //         .doOnError(error -> {
+        //             log.error("Error occurred in Reactor flow: [{}]", error.getLocalizedMessage(), error);
+        //         })
+        //         .subscribe(ctx -> {
+        //             // success
+        //             String traceId = Optional.ofNullable(message.getMessageId())
+        //                     .filter(StrUtil::isBlankIfStr).orElse(IdUtil.fastSimpleUUID());
+        //             LiteflowResponse response = flowExecutor.execute2RespWithRid(
+        //                     "ruleEngineChain", message.getPayload(), traceId, ctx);
+        //             log.info("LiteflowResponse execute result: [{}]", JSONUtil.toJsonStr(response));
+        //         }, err -> {
+        //             // error
+        //             log.error("[RealTimeMessageConsumer] 执行 ruleEngineChain 失败: [{}]", err.getMessage());
+        //         }, () -> {
+        //             // complete
+        //             log.debug("[RealTimeMessageConsumer] 执行 ruleEngineChain 完成, message : [{}]", message);
+        //         });
     }
-    
+
     /**
      * 获取生效的规则
      * @param productId 产品ID
@@ -113,12 +139,18 @@ public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
      */
     private List<RuleInfoRespVO> getRuleInfoList(Long productId, String deviceCode) {
         List<RuleInfoDO> legalRuleInfoList = ruleInfoService.getLegalRuleInfoList(productId, deviceCode);
-        return Flux.fromIterable(legalRuleInfoList)
+        if (CollectionUtil.isEmpty(legalRuleInfoList)) {
+            return List.of();
+        }
+        return legalRuleInfoList.stream()
                 .map(info -> BeanUtil.copyProperties(info, RuleInfoRespVO.class))
-                .collectList()
-                .block();
+                .collect(Collectors.toList());
+        // return Flux.fromIterable(legalRuleInfoList)
+        //         .map(info -> BeanUtil.copyProperties(info, RuleInfoRespVO.class))
+        //         .collectList()
+        //         .block();
     }
-    
+
     /**
      * 筛选上报信息中有效的物模型
      * @param payload 上报信息体
@@ -133,7 +165,7 @@ public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
         if (StrUtil.isBlank(deriveMetadata) && StrUtil.isBlank(productMetadata)) {
             return null;
         }
-        
+
         Map<String, Object> deviceMetadataMap = BeanUtil.toBean(deriveMetadata, Map.class);
         Map<String, Object> productMetadataMap = BeanUtil.toBean(productMetadata, Map.class);
         final Map<String, Object> metadataMap = merge(deviceMetadataMap, productMetadataMap);
@@ -145,26 +177,27 @@ public class RealTimeMessageConsumer implements Consumer<CustomMessage> {
                 .filter(e -> metadataMap.containsKey(e.getKey()))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
-    
+
     public <K, V> Map<K, V> merge(Map<K, V> map1, Map<K, V> map2) {
         map1 = MapUtil.emptyIfNull(map1);
         map2 = MapUtil.emptyIfNull(map2);
         map1.putAll(map2);
         return map1;
     }
-    
+
     /**
      * 通过产品ID获取产品信息
      */
     private ProductSimpleInfoDTO getProductInfo(String productId) {
         return deviceApi.getProductInfo(Long.parseLong(productId)).getCheckedData();
     }
-    
+
     /**
      * 通过设备编号获取设备信息
      */
     private DeviceRespDTO getDevice(@NonNull String deviceCode) {
-        return deviceApi.getByDeviceCode(DeviceQueryRespDTO.of().setDeviceCode(deviceCode)).getCheckedData();
+        CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(DeviceQueryRespDTO.of().setDeviceCode(deviceCode));
+        log.info("getDevice: [{}]", JSONUtil.toJsonStr(byDeviceCode));
+        return byDeviceCode.getCheckedData();
     }
-    
 }

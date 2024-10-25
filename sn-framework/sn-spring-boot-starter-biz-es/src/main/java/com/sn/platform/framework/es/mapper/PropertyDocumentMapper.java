@@ -21,7 +21,7 @@ import java.util.function.Supplier;
  */
 public interface PropertyDocumentMapper extends BaseEsMapper<PropertyDocument> {
     
-    String PREFIX = "properties_";
+    String PREFIX = "biz_properties_";
     String REDIS_PREFIX = "es_indies:properties:";
     String dateFormat = "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd||epoch_millis";
     

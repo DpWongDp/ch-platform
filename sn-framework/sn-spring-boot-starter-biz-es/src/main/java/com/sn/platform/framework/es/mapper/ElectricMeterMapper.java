@@ -22,7 +22,7 @@ import java.util.function.Supplier;
  */
 public interface ElectricMeterMapper extends BaseEsMapper<ElectricMeterDocument> {
     
-    String PREFIX = "electric_logs_";
+    String PREFIX = "biz_electric_logs_";
     String REDIS_PREFIX = "es_indies:electric:";
     
     String dateFormat = "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd||epoch_millis";
