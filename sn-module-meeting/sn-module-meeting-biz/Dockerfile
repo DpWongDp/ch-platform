@@ -11,7 +11,7 @@ COPY ./target/sn-module-meeting-biz.jar app.jar
 ENV TZ=Asia/Shanghai JAVA_OPTS="-Xms512m -Xmx512m"
 
 ## 暴露后端项目的 48080 端口
-EXPOSE 48082
+EXPOSE 48093
 
 ## 启动后端项目
 CMD java ${JAVA_OPTS} -Djava.meeting.egd=file:/dev/./urandom -jar app.jar

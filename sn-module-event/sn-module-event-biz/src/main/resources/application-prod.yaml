@@ -50,20 +50,16 @@ spring:
           password: sci@2024
         slave: # 模拟从库，可根据自己需要修改 （已移除从库配置）
           lazy: true # 开启懒加载，保证启动速度
-          url: jdbc:mysql://192.168.121.176:3306/${spring.datasource.dynamic.datasource.slave.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
+          url: jdbc:mysql://192.168.121.176:3306/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
           username: senergy
           password: sci@2024
 
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
     redis:
-      sentinel:
-        nodes: 192.168.121.162:26379,192.168.121.192:26379,192.168.121.172:26379
-        master: mymaster
-        password: sci@2024
-      timeout: 20s
-      #      host: 138.168.1.5 # 地址
-      #      port: 6379 # 端口
+      host: 192.168.121.162 # 地址
+      port: 6379 # 端口
+      password: sci@2024
       database: 1 # 数据库索引
 
 --- #################### MQ 消息队列相关配置 ####################
