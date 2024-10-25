@@ -19,7 +19,7 @@ import java.util.function.Supplier;
  */
 public interface TrafficRecordDocumentMapper extends BaseEsMapper<TrafficRecordDocument> {
 
-    String PREFIX = "traffic_record_logs_";
+    String PREFIX = "biz_traffic_record_logs_";
     String REDIS_PREFIX = "es_indies:traffic_record:";
     String dateFormat = "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd||epoch_millis";
 

@@ -22,7 +22,7 @@ import java.util.function.Supplier;
  */
 public interface WaterMeterMapper extends BaseEsMapper<ElectricMeterDocument> {
     
-    String PREFIX = "water_logs_";
+    String PREFIX = "biz_water_logs_";
     String REDIS_PREFIX = "es_indies:water:";
     
     String dateFormat = "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd||epoch_millis";

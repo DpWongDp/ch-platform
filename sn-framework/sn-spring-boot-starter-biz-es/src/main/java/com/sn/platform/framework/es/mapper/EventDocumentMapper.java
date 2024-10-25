@@ -21,7 +21,7 @@ import java.util.function.Supplier;
  */
 public interface EventDocumentMapper extends BaseEsMapper<EventDocument> {
     
-    String PREFIX = "event_";
+    String PREFIX = "biz_event_";
     String REDIS_PREFIX = "es_indies:event:";
     String dateFormat = "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd||epoch_millis";
     

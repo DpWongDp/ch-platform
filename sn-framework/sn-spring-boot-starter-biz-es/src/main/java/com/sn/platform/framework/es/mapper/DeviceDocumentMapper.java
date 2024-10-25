@@ -21,7 +21,7 @@ import java.util.function.Supplier;
  */
 public interface DeviceDocumentMapper extends BaseEsMapper<DeviceDocument> {
     
-    String PREFIX = "device_logs_";
+    String PREFIX = "biz_device_logs_";
     String REDIS_PREFIX = "es_indies:device:";
     String dateFormat = "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd||epoch_millis";
     
