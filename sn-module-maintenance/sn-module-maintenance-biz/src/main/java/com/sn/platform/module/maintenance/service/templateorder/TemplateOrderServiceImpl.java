@@ -22,6 +22,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
@@ -515,14 +516,24 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             log.error("维保工单事件: [{}] 审核结果为空: [{}]", JSONObject.toJSON(handleReqVO), JSONObject.toJSON(commonResult));
         }
     }
+
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void createMaintenance(TemplateOrderCreateReqVO createReqVO,String userId) {
-        LoginUser loginUser = new LoginUser();
-        loginUser.setId(Long.valueOf(userId));
-        loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
+    public void createMaintenance(TemplateOrderCreateReqVO createReqVO) {
+        //根据租户id指定当前登录用户，主要用于设定流程发起人
+        AdminUserRespDTO user = adminUserApi.getProcessUser().getCheckedData();
+        if (ObjectUtil.isNull(user)){
+            //没有默认用户
+            log.error("当前租户未创建流程默认发起人，保养流程发起失败！租户id:[{}],保养计划id:[{}]",
+                    TenantContextHolder.getTenantId(),
+                    createReqVO.getPlanId());
+            return;
+        }
+        LoginUser loginUser = new LoginUser()
+                .setId(user.getId())
+                .setUserType(UserTypeEnum.ADMIN.getValue());
         SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
-        //查找一条维保计划
+        //查找一条保养计划
         TemplatePlanDO templatePlanDO = templatePlanMapper.selectById(createReqVO.getPlanId());
         if (ObjectUtil.isNotEmpty(templatePlanDO)) {
             TemplateOrderCreateReqVO templateOrderDO = new TemplateOrderCreateReqVO();
@@ -665,19 +676,15 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     }
 
     @Override
-    public Boolean createTemplateOrderByJob(String userId) {
-        LambdaQueryWrapper<TemplatePlanDO> lqw=Wrappers.lambdaQuery();
-        lqw.eq(true,TemplatePlanDO::getStatus,1);
-        //排除在有限时期的计划
-        lqw.le(true,TemplatePlanDO::getPeriodStartTime,LocalDateTime.now());
-        lqw.ge(true,TemplatePlanDO::getPeriodEndTime,LocalDateTime.now());
-        List<TemplatePlanDO> list=templatePlanMapper.selectList(lqw);
-        //获取本日的开始时间和结束时间
+    public Boolean createTemplateOrderByJob() {
         LocalDateTime now = LocalDateTime.now();
+        List<TemplatePlanDO> list = templatePlanMapper.selectList(now);
+        //获取本日的开始时间和结束时间
         LocalDateTime startTime =LocalDateTime.of(now.toLocalDate(), LocalTime.MIN);
-        long startTimetampMillis = startTime.toEpochSecond(ZoneOffset.UTC) * 1000L; // 转换为毫秒级时间戳
         LocalDateTime endTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
-        long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L; // 转换为毫秒级时间戳
+        // 转换为毫秒级时间戳
+        long startTimestampMillis = startTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
+        long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
         list.forEach(e-> {
             if (log.isDebugEnabled()) {
                 log.info("正在执行job: [{}], planId: [{}], planContent: [{}]", e.getId(), e.getCronString());
@@ -693,19 +700,21 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             calendar.setTime(new Date());
             calendar.add(Calendar.DAY_OF_MONTH, -1);
             List<Date> matchedDates = CronPatternUtil.matchedDates(cronPattern,
-                    startTimetampMillis,
+                    startTimestampMillis,
                     endTimestampMillis,
                     25,
                     true);
             if (CollUtil.isNotEmpty(matchedDates)) {
+                //设置当前租户信息
+                TenantContextHolder.setTenantId(e.getTenantId());
+                TenantContextHolder.setIgnore(false);
                 matchedDates.forEach(m -> {
                     //根据返回的时间列表,增加工单数据
                     TemplateOrderCreateReqVO createReqVO = new TemplateOrderCreateReqVO();
                     createReqVO.setPlanId(e.getId());
                     m.setHours(m.getHours()+e.getRemindTime());
                     createReqVO.setCompleteStartTime(m);
-                    this.createMaintenance(createReqVO,userId);
-
+                    this.createMaintenance(createReqVO);
                 });
 
             }

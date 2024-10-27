@@ -91,4 +91,9 @@ public class PatrolPlanDO extends BaseDO {
      * 工单是否自动派单状态(0为不自动派单,1为自动派单)
      */
     private Integer dispatchStatus;
+
+    /**
+     * 租户id
+     */
+    private Long tenantId;
 }

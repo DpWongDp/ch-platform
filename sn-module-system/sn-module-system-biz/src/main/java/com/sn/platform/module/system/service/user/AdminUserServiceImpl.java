@@ -3,6 +3,7 @@ package com.sn.platform.module.system.service.user;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.IoUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.common.annotations.VisibleForTesting;
@@ -15,6 +16,8 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.collection.CollectionUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.datapermission.core.util.DataPermissionUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import com.sn.platform.module.infra.api.config.ConfigApi;
 import com.sn.platform.module.infra.api.file.FileApi;
 import com.sn.platform.module.system.controller.admin.user.vo.profile.UserProfileUpdatePasswordReqVO;
@@ -32,6 +35,7 @@ import com.sn.platform.module.system.dal.mysql.dept.UserPostMapper;
 import com.sn.platform.module.system.dal.mysql.permission.RoleMapper;
 import com.sn.platform.module.system.dal.mysql.permission.UserRoleMapper;
 import com.sn.platform.module.system.dal.mysql.user.AdminUserMapper;
+import com.sn.platform.module.system.enums.permission.RoleInfoEnum;
 import com.sn.platform.module.system.service.dept.DeptService;
 import com.sn.platform.module.system.service.dept.PostService;
 import com.sn.platform.module.system.service.permission.PermissionService;
@@ -530,5 +534,22 @@ public class AdminUserServiceImpl implements AdminUserService {
         return userMapper.selectByUsername(userName);
     }
 
-
+    @Override
+    public AdminUserDO getProcessUser() {
+        //1.根据租户id获取流程发起人角色id
+        RoleDO role = roleMapper.selectOne(
+                RoleDO::getCode, RoleInfoEnum.PROCESS_INITIATOR.getCode()
+        );
+        if (ObjectUtil.isNull(role)){
+            //如果没有默认角色
+            log.error("当前租户没有设置默认流程发起人，租户id:[{}]", TenantContextHolder.getTenantId());
+            return null;
+        }
+        //2.获取流程默认发起人用户信息
+        UserRoleDO userRole = userRoleMapper.selectOne(UserRoleDO::getRoleId, role.getId());
+        AdminUserDO user = new AdminUserDO()
+                .setId(userRole.getUserId());
+        user.setTenantId(userRole.getTenantId());
+        return user;
+    }
 }

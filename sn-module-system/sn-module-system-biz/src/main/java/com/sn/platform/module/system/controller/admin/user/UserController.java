@@ -13,6 +13,7 @@ import com.sn.platform.module.system.dal.dataobject.dept.DeptDO;
 import com.sn.platform.module.system.dal.dataobject.user.AdminUserDO;
 import com.sn.platform.module.system.enums.common.SexEnum;
 import com.sn.platform.module.system.service.dept.DeptService;
+import com.sn.platform.module.system.service.tenant.TenantService;
 import com.sn.platform.module.system.service.user.AdminUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
