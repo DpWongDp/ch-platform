@@ -3,11 +3,13 @@ package com.sn.platform.module.maintenance.dal.mysql.templateplan;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.maintenance.controller.admin.templateplan.vo.TemplatePlanExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateplan.vo.TemplatePlanPageReqVO;
 import com.sn.platform.module.maintenance.dal.dataobject.templateplan.TemplatePlanDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -50,6 +52,19 @@ public interface TemplatePlanMapper extends BaseMapperX<TemplatePlanDO> {
                 .eqIfPresent(TemplatePlanDO::getRemarks, reqVO.getRemarks())
                 .betweenIfPresent(TemplatePlanDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(TemplatePlanDO::getId));
+    }
+
+    /**
+     * 查询所有租户下的保养计划
+     * @param now 标准时间(大部分情况是当前时间)
+     * @return 所有在有效期内且已启动的保养计划
+     */
+    @TenantIgnore
+    default List<TemplatePlanDO> selectList(LocalDateTime now){
+        return selectList(new LambdaQueryWrapperX<TemplatePlanDO>()
+                .eqIfPresent(TemplatePlanDO::getStatus,1)
+                .leIfPresent(TemplatePlanDO::getPeriodStartTime,now)
+                .geIfPresent(TemplatePlanDO::getPeriodEndTime,now));
     }
 
 }

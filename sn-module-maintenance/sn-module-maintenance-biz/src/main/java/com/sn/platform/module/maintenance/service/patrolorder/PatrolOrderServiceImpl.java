@@ -23,6 +23,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
@@ -119,6 +120,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     private DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     @Resource
     private PatrolStandardItemsMapper patrolStandardItemsMapper;
+
     public PatrolOrderServiceImpl() {
     }
 
@@ -391,12 +393,21 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     @Transactional(rollbackFor = ServiceException.class)
     @Override
-    public void createMaintenance(PatrolOrderCreateReqVO createReqVO,String userId) {
-        LoginUser loginUser = new LoginUser();
-        loginUser.setId(Long.valueOf(userId));
-        loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
+    public void createMaintenance(PatrolOrderCreateReqVO createReqVO) {
+        //根据租户id指定当前登录用户，主要用于设定流程发起人
+        AdminUserRespDTO user = adminUserApi.getProcessUser().getCheckedData();
+        if (ObjectUtil.isNull(user)){
+            //没有默认用户
+            log.error("当前租户未创建流程默认发起人，巡检流程发起失败！租户id:[{}],巡检计划id:[{}]",
+                    TenantContextHolder.getTenantId(),
+                    createReqVO.getPlanId());
+            return;
+        }
+        LoginUser loginUser = new LoginUser()
+                .setId(user.getId())
+                .setUserType(UserTypeEnum.ADMIN.getValue());
         SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
-        //查找一条维保计划
+        //查找一条巡检计划
         PatrolPlanDO patrolPlanDO = patrolPlanMapper.selectById(createReqVO.getPlanId());
         if (ObjectUtil.isNotEmpty(patrolPlanDO)) {
             PatrolOrderCreateReqVO patrolOrderCreateReqVO = new PatrolOrderCreateReqVO();
@@ -437,6 +448,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
                     patrolOrderDeviceDO.setDeviceId(e.getDeviceId());
                     patrolOrderDeviceDO.setStatus(0);
                     patrolOrderDeviceDO.setOrderId(id);
+                    //创建巡检工单
                     Long orderDeviceId=patrolOrderDeviceService.createPatrolOrderDevice(patrolOrderDeviceDO);
                     //创建设备关联的题目
                     //查询所关联的产品。获取产品关联的项目
@@ -460,9 +472,13 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
             }
             //将数据关联到设备
+            //设置租户信息
+            TenantContextHolder.setTenantId(patrolPlanDO.getTenantId());
+            TenantContextHolder.setIgnore(false);
             BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
             processInstanceCreateReqDTO.setBusinessKey(id.toString());
             processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
+            //改成角色的话，这里需要指定
             CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
             if (rpcResult.isError()) {
                 log.error("创建工作流失败: [{}]", rpcResult.getMsg());
@@ -472,6 +488,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             String status = MaintenanceEnums.MAINTENANCE_ORDER_TYPE_1.getValue();
             if (patrolPlanDO.getDispatchStatus() > 0) {
                 BpmTaskTodoPageReqDTO dto = new BpmTaskTodoPageReqDTO();
+                //设置用户是在这里用到了
                 dto.setUserId(SecurityFrameworkUtils.getLoginUserId());
                 dto.setProcessInstanceId(rpcResult.getData());
                 CommonResult<BpmTaskTodoPageItemRespDTO> taskApi = bpmTaskApi.getTaskApi(dto);
@@ -678,24 +695,19 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     //定时任务
     @Override
-    public void createPatrolOrderByJob(String userId){
-        LambdaQueryWrapper<PatrolPlanDO> lqw=Wrappers.lambdaQuery();
-        lqw.eq(true,PatrolPlanDO::getStatus,1);
-        //排除不在有限时期的计划
-       lqw.le(true,PatrolPlanDO::getPeriodStartTime,LocalDateTime.now());
-        lqw.ge(true,PatrolPlanDO::getPeriodEndTime,LocalDateTime.now());
-        List<PatrolPlanDO> list=patrolPlanMapper.selectList(lqw);
-        //获取本日的开始时间和结束时间
+    public void createPatrolOrderByJob(){
+        //查询当前有效且已启动的巡检计划
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime startTime =LocalDateTime.of(now.toLocalDate(), LocalTime.MIN);
-        // 转换为毫秒级时间戳
-        long startTimetampMillis = startTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
+        List<PatrolPlanDO> list = patrolPlanMapper.selectList(now);
+        //获取本日的开始时间和结束时间
+        LocalDateTime startTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MIN);
         LocalDateTime endTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
         // 转换为毫秒级时间戳
+        long startTimestampMillis = startTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
         long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
         list.forEach(e->{
             if (log.isDebugEnabled()) {
-                log.info("正在执行job: [{}], planId: [{}], planContent: [{}]",  e.getId(), e.getCronString());
+                log.info("正在执行job: [{}], planId: [{}], planContent: [{}]", e.getPatrolName(), e.getId(), e.getCronString());
             }
             String corn = e.getCronString();
             if (StrUtil.isBlankIfStr(corn)) {
@@ -708,19 +720,21 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             calendar.setTime(new Date());
             calendar.add(Calendar.DAY_OF_MONTH, -1);
             List<Date> matchedDates = CronPatternUtil.matchedDates(cronPattern,
-                    startTimetampMillis,
+                    startTimestampMillis,
                     endTimestampMillis,
                     25,
                     true);
             if (CollUtil.isNotEmpty(matchedDates)) {
+                //设置当前租户信息
+                TenantContextHolder.setTenantId(e.getTenantId());
+                TenantContextHolder.setIgnore(false);
                 matchedDates.forEach(m->{
                     //根据返回的时间列表,增加工单数据
-                    PatrolOrderCreateReqVO patrolOrderCreateReqVO=new PatrolOrderCreateReqVO();
+                    PatrolOrderCreateReqVO patrolOrderCreateReqVO = new PatrolOrderCreateReqVO();
                     patrolOrderCreateReqVO.setPlanId(e.getId());
                     m.setHours(m.getHours()+e.getRemindTime());
                     patrolOrderCreateReqVO.setCompleteStartTime(m);
-                    this.createMaintenance(patrolOrderCreateReqVO, userId);
-
+                    this.createMaintenance(patrolOrderCreateReqVO);
                 });
             }
         });

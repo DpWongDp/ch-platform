@@ -121,14 +121,14 @@ sn:
       - /rpc-api/assets/device/get-device-List # 获取设备列表
       - /rpc-api/assets/device/get-space # 获取空间信息
     ignore-tables:
-      - assets_device_space_relation
-      - assets_product_category
-      - assets_metering_tool
-      - assets_tool_adjusting
-      - assets_device
-      - assets_product
-      - assets_device_space_relation
-      - assets_product_plan
+#      - assets_device_space_relation
+#      - assets_product_category
+#      - assets_metering_tool
+#      - assets_tool_adjusting
+#      - assets_device
+#      - assets_product
+#      - assets_device_space_relation
+#      - assets_product_plan
 
 debug: false
 

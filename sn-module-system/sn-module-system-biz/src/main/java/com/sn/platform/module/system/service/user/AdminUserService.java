@@ -3,6 +3,7 @@ package com.sn.platform.module.system.service.user;
 import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.collection.CollectionUtils;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.system.controller.admin.user.vo.profile.UserProfileUpdatePasswordReqVO;
 import com.sn.platform.module.system.controller.admin.user.vo.profile.UserProfileUpdateReqVO;
 import com.sn.platform.module.system.controller.admin.user.vo.user.UserImportExcelVO;
@@ -211,4 +212,10 @@ public interface AdminUserService {
 
 
     AdminUserDO getFromName(String userName);
+
+    /**
+     * 根据租户id获取流程默认发起人
+     * @return 用户信息
+     */
+    AdminUserDO getProcessUser();
 }
