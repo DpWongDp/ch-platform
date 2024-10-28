@@ -45,34 +45,22 @@ spring:
       datasource:
         master:
           name: kxc-assets
-          url: jdbc:mysql://138.168.1.5:3306/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
-          #          url: jdbc:mysql://127.0.0.1:3306/${spring.datasource.dynamic.datasource.master.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT # MySQL Connector/J 5.X 连接的示例
-          #          url: jdbc:postgresql://127.0.0.1:5432/${spring.datasource.dynamic.datasource.master.name} # PostgreSQL 连接的示例
-          #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
-          #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=${spring.datasource.dynamic.datasource.master.name} # SQLServer 连接的示例
+          url: jdbc:mysql://192.168.121.174:3306/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
           username: root
-          password: wczg@123
-        #          username: sa
-        #          password: JSm:g(*%lU4ZAkz06cd52KqT3)i1?H7W
-#        slave: # 模拟从库，可根据自己需要修改 （已移除从库配置）
-#          name: kxc-assets
-#          url: jdbc:mysql://138.168.1.5:3306/${spring.datasource.dynamic.datasource.slave.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
-          #          url: jdbc:mysql://127.0.0.1:3306/${spring.datasource.dynamic.datasource.slave.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT # MySQL Connector/J 5.X 连接的示例
-          #          url: jdbc:postgresql://127.0.0.1:5432/${spring.datasource.dynamic.datasource.slave.name} # PostgreSQL 连接的示例
-          #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
-          #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=${spring.datasource.dynamic.datasource.slave.name} # SQLServer 连接的示例
-#          username: root
-#          password: wczg@123
-  #          username: sa
-  #          password: JSm:g(*%lU4ZAkz06cd52KqT3)i1?H7W
+          password: sci@2024
+        slave: # 模拟从库，可根据自己需要修改 （已移除从库配置）
+          lazy: true # 开启懒加载，保证启动速度
+          url: jdbc:mysql://192.168.121.176:3306/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
+          username: senergy
+          password: sci@2024
 
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
     redis:
-      host: 138.168.1.5 # 地址
+      host: 192.168.121.162 # 地址
       port: 6379 # 端口
-      database: 2 # 数据库索引
-#    auth: senergy123 # 密码，建议生产环境开启
+      password: sci@2024
+      database: 1 # 数据库索引
 
 --- #################### MQ 消息队列相关配置 ####################
 defaultPrefix: kxc_    # 根据平台区分当前环境
@@ -100,7 +88,7 @@ spring:
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
         binder:
-          name-server: 138.168.1.5:9876 # RocketMQ Namesrv 地址
+          name-server: 192.168.121.157:9876 # RocketMQ Namesrv 地址
         default: # 默认 bindings 全局配置
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
             group: ${defaultProducerGroup} # 生产者分组
@@ -131,12 +119,12 @@ xxl:
   job:
     enabled: true # 是否开启调度中心，默认为 true 开启
     admin:
-      addresses: http://138.168.1.5:8089/xxl-job-admin # 调度中心部署跟地址
-    accessToken: wczg@123
+      addresses: http://192.168.121.157:8089/xxl-job-admin # 调度中心部署跟地址
+    accessToken: sci@2024
     executor:
       appName: ${spring.application.name} # 执行器 AppName
       logPath: ${user.home}/logs/xxl-job/${spring.application.name} # 执行器运行日志文件存储磁盘路径
-      ip: 138.168.1.5
+      ip: 192.168.121.157
 
 --- #################### 服务保障相关配置 ####################
 
@@ -179,10 +167,10 @@ logging:
 --- #################### easy-es相关配置 ####################
 easy-es:
   #  enable: true
-  address: 138.168.1.5:9200
+  address: 192.168.121.162:9200,192.168.121.192:9200,192.168.121.172:9200
   schema: http
-  #  username: elastic
-  #  password: WG7WVmuNMtM4GwNYkyWH
+  username: elastic
+  password: sci@2024
   keep-alive-millis: 18000
   banner: false # 默认为true 打印banner 若您不期望打印banner,可配置为false
   global-config:
@@ -238,9 +226,9 @@ hk:
 
 driver:
   mqtt:
-    username: senergy
-    password: senergy.123!
-    url: tcp://138.168.1.5:1883
+    username: admin
+    password: sci@2024
+    url: tcp://192.168.121.157:1883
     qos:
       - 0
     topics:
@@ -258,11 +246,11 @@ driver:
       event:
         consumer-enable: true
         producer-enable: true
-        url: tcp://138.168.1.5:1883
+        url: tcp://192.168.121.157:1883
         topics: [ /event/# ]
         qos: [ 0 ]
-        username: senergy
-        password: senergy.123!
+        username: admin
+        password: sci@2024
         timeout: 60
         kep-alive-interval: 60
         async: true

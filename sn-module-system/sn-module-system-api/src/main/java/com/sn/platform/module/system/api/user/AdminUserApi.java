@@ -124,4 +124,13 @@ public interface AdminUserApi extends AutoTransable<AdminUserRespDTO> {
     @Operation(summary = "查询用户昵称相同用户")
     @Parameter(name = "nickName", description = "名字", example = "read,write", required = true)
     CommonResult<AdminUserRespDTO> getFromNickName(@RequestParam("nickName") String nickName);
+
+    /**
+     * 查询流程默认发起人
+     * @return 未登录状态下的流程默认发起人
+     */
+    @GetMapping(PREFIX + "/get-process-user")
+    @Operation(summary = "查询流程默认发起人")
+    CommonResult<AdminUserRespDTO> getProcessUser();
+
 }

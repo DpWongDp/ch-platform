@@ -94,4 +94,8 @@ public class TemplatePlanDO extends BaseDO {
      * 工单是否自动派单状态
      */
     private Integer dispatchStatus;
+    /**
+     * 租户id
+     */
+    private Long tenantId;
 }

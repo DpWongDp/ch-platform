@@ -1,6 +1,7 @@
 version: '3'
 services:
   sn-gateway:
+    restart: always
     build:
       context: ./sn-gateway/
       dockerfile: Dockerfile
@@ -8,21 +9,11 @@ services:
     container_name: sn-gateway
     environment:
       - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
-      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
-      #      - SW_AGENT_NAME=sn-gateway
-      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
-      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
-      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
-      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/kxc-data/sn-gateway/logs:/root/logs/
-    #      - /data/skywalking/skywalking-asn-systemgent:/data/skywalking/skywalking-agent
-    restart: always
-    network_mode: host # 以主机网络环境运行
+      - /data/application/sn-gateway/logs:/root/logs/
+    network_mode: host
   sn-system:
+    restart: always
     build:
       context: ./sn-system/
       dockerfile: Dockerfile
@@ -30,27 +21,17 @@ services:
     container_name: sn-system
     environment:
       - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
-      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
-      #      - SW_AGENT_NAME=sn-gateway
-      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
-      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
-      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
-      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
-    volumes:
-      - /home/data/kxc-data/sn-system/logs:/root/logs/
-    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
     healthcheck:
-      test: [ "CMD","curl","-f","http://localhost:48081" ]
+      test: ["CMD","curl","-f","http://localhost:48081"]
       interval: 30s
       timeout: 10s
       retries: 5
       start_period: 60s
-    restart: always
+    volumes:
+      - /data/application/sn-system/logs:/root/logs/
     network_mode: host
   sn-infra:
+    restart: always
     build:
       context: ./sn-infra/
       dockerfile: Dockerfile
@@ -58,55 +39,14 @@ services:
     container_name: sn-infra
     environment:
       - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
-      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
-      #      - SW_AGENT_NAME=sn-gateway
-      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
-      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
-      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
-      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/kxc-data/sn-infra/logs:/root/logs/
-    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
-    restart: always
+      - /data/application/sn-infra/logs:/root/logs/
     network_mode: host
-    healthcheck:
-      test: [ "CMD","curl","-f","http://localhost:48082" ]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
     depends_on:
       sn-system:
         condition: service_healthy
-  sn-report:
-    build:
-      context: ./sn-report/
-      dockerfile: Dockerfile
-    image: sn-module-report-biz:${IMAGE_VERSION}
-    container_name: sn-report
-    environment:
-      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
-      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
-      #      - SW_AGENT_NAME=sn-gateway
-      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
-      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
-      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
-      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
-    volumes:
-      - /home/data/kxc-data/sn-report/logs:/root/logs/
-    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
-    restart: always
-    network_mode: host
-    depends_on:
-      sn-infra:
-        condition: service_healthy
   sn-bpm:
+    restart: always
     build:
       context: ./sn-bpm/
       dockerfile: Dockerfile
@@ -114,95 +54,138 @@ services:
     container_name: sn-bpm
     environment:
       - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
-      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
-      #      - SW_AGENT_NAME=sn-gateway
-      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
-      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
-      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
-      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/kxc-data/sn-bpm/logs:/root/logs/
-    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
-    restart: always
+      - /data/application/sn-bpm/logs:/root/logs/
     network_mode: host
-    depends_on:
-      sn-infra:
-        condition: service_healthy
-  sn-risk:
-    build:
-      context: ./sn-risk
-      dockerfile: Dockerfile
-    image: sn-module-risk-biz:${IMAGE_VERSION}
-    container_name: sn-risk
-    environment:
-      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
-      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
-      #      - SW_AGENT_NAME=sn-gateway
-      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
-      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
-      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
-      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
-    volumes:
-      - /home/data/kxc-data/sn-risk/logs:/root/logs/
-    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
-    restart: always
-    network_mode: host
-    depends_on:
-      sn-infra:
-        condition: service_healthy
-  sn-knowl:
-    build:
-      context: ./sn-knowl
-      dockerfile: Dockerfile
-    image: sn-module-knowl-biz:${IMAGE_VERSION}
-    container_name: sn-knowl
-    environment:
-      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
-      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
-      #      - SW_AGENT_NAME=sn-gateway
-      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
-      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
-      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
-      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
-    volumes:
-      - /home/data/kxc-data/sn-knowl/logs:/root/logs/
-    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
-    restart: always
-    network_mode: host
-    depends_on:
-      sn-infra:
-        condition: service_healthy
   sn-assets:
+    restart: always
     build:
-      context: ./sn-assets
+      context: ./sn-assets/
       dockerfile: Dockerfile
     image: sn-module-assets-biz:${IMAGE_VERSION}
     container_name: sn-assets
     environment:
       - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
-      #      - JAVA_TOOL_OPTIONS=-javaagent:/data/skywalking/skywalking-agent/skywalking-agent.jar # 配置skywalking
-      #      - SW_AGENT_NAME=sn-gateway
-      #      - SW_AGENT_TRACE_IGNORE_PATH=Redisson/PING,/actuator/**,/admin/**
-      #      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=[YOUR_SKYWALKING_ADDR] # 请替换 your.skywalking.addr 为你的 skywalking 地址
-      - SPRING_PROFILES_ACTIVE=prod # 指定程序运行环境
-      - SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR=${NACOS_HOST}:8848 # 配置中心地址
-      - SPRING_CLOUD_NACOS_CONFIG_NAMESPACE=kxc-prod # 命名空间
-      - SPRING_CLOUD_NACOS_SERVER_ADDR=${NACOS_HOST}:8848  # 注册中心地址
-      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=kxc-prod # 命名空间
     volumes:
-      - /home/data/kxc-data/sn-assets/logs:/root/logs/
-    #      - /data/skywalking/skywalking-agent:/data/skywalking/skywalking-agent
-    restart: always
+      - /data/application/sn-assets/logs:/root/logs/
     network_mode: host
-    depends_on:
-      sn-infra:
-        condition: service_healthy
+  sn-cockpit:
+    restart: always
+    build:
+      context: ./sn-cockpit/
+      dockerfile: Dockerfile
+    image: sn-module-cockpit-biz:${IMAGE_VERSION}
+    container_name: sn-cockpit
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-cockpit/logs:/root/logs/
+    network_mode: host
+  sn-emergency:
+    restart: always
+    build:
+      context: ./sn-emergency/
+      dockerfile: Dockerfile
+    image: sn-module-emergency-biz:${IMAGE_VERSION}
+    container_name: sn-emergency
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-emergency/logs:/root/logs/
+    network_mode: host
+  sn-energy:
+    restart: always
+    build:
+      context: ./sn-energy/
+      dockerfile: Dockerfile
+    image: sn-module-energy-biz:${IMAGE_VERSION}
+    container_name: sn-energy
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-energy/logs:/root/logs/
+    network_mode: host
+  sn-event:
+    restart: always
+    build:
+      context: ./sn-event/
+      dockerfile: Dockerfile
+    image: sn-module-event-biz:${IMAGE_VERSION}
+    container_name: sn-event
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-event/logs:/root/logs/
+    network_mode: host
+  sn-linkage:
+    restart: always
+    build:
+      context: ./sn-linkage/
+      dockerfile: Dockerfile
+    image: sn-module-linkage-biz:${IMAGE_VERSION}
+    container_name: sn-linkage
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-linkage/logs:/root/logs/
+    network_mode: host
+  sn-maintenance:
+    restart: always
+    build:
+      context: ./sn-maintenance/
+      dockerfile: Dockerfile
+    image: sn-module-maintenance-biz:${IMAGE_VERSION}
+    container_name: sn-maintenance
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-maintenance/logs:/root/logs/
+    network_mode: host
+  sn-meeting:
+    restart: always
+    build:
+      context: ./sn-meeting/
+      dockerfile: Dockerfile
+    image: sn-module-meeting-biz:${IMAGE_VERSION}
+    container_name: sn-meeting
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-meeting/logs:/root/logs/
+    network_mode: host
+  sn-rule:
+    restart: always
+    build:
+      context: ./sn-rule/
+      dockerfile: Dockerfile
+    image: sn-module-rule-biz:${IMAGE_VERSION}
+    container_name: sn-rule
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-maintenance/logs:/root/logs/
+    network_mode: host
+  sn-security:
+    restart: always
+    build:
+      context: ./sn-security/
+      dockerfile: Dockerfile
+    image: sn-module-security-biz:${IMAGE_VERSION}
+    container_name: sn-security
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-security/logs:/root/logs/
+    network_mode: host
+  sn-visitor:
+    restart: always
+    build:
+      context: ./sn-visitor/
+      dockerfile: Dockerfile
+    image: sn-module-visitor-biz:${IMAGE_VERSION}
+    container_name: sn-visitor
+    environment:
+      - TZ=Asia/Shanghai # 配置程序默认时区为上海（中国标准时间）
+    volumes:
+      - /data/application/sn-visitor/logs:/root/logs/
+    network_mode: host
