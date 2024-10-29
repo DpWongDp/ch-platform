@@ -62,6 +62,12 @@
             <version>${revision}</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-security-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
         <!-- 业务组件 -->
         <dependency>
             <groupId>com.sn.platform</groupId>
@@ -244,11 +250,6 @@
             <groupId>com.hikvision.ga</groupId>
             <artifactId>artemis-http-client</artifactId>
             <version>${artemis-http-client.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sn.platform</groupId>
-            <artifactId>sn-module-security-api</artifactId>
-            <version>${revision}</version>
         </dependency>
         <!-- 分库分表-Sharding-JDBC 的自动化配置 -->
         <!--<dependency>
