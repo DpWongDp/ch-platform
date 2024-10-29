@@ -1,7 +1,6 @@
 package com.sn.platform.module.assets.service.devicemodelhis;
 
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.mq.rocketmq.message.DeviceMessage;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.*;
 import com.sn.platform.module.assets.dal.dataobject.devicemodelhis.DeviceModelHisDO;
@@ -118,11 +117,4 @@ public interface DeviceModelHisService {
      * 定时查询气象站属性汇总存入数据
      */
     List<LatestWeatherStation> insertWeatherDataJob(boolean insert);
-    /**
-     * 创建设备历史数据关联
-     *
-     * @param createReqVO 创建信息
-     * @return 编号
-     */
-    void createModelHis(@Valid DeviceMessage createReqVO);
 }

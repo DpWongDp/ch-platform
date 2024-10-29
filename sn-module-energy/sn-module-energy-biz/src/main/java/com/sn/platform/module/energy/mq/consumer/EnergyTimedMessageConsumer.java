@@ -1,7 +1,7 @@
 package com.sn.platform.module.energy.mq.consumer;
 
 import cn.hutool.json.JSONUtil;
-import com.sn.platform.framework.mq.rocketmq.message.PropertyMessage;
+import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.api.device.dto.EnergyTimedMessageVO;
 import com.sn.platform.module.energy.mq.producer.EnergyMessageProducer;
@@ -34,7 +34,7 @@ public class EnergyTimedMessageConsumer implements Consumer<EnergyTimedMessageVO
     public void accept(EnergyTimedMessageVO messageVO) {
         String redisKey = messageVO.getRedisKey();
         if(redisUtil.hasKey(redisKey)){
-            PropertyMessage propertyMessage = JSONUtil.toBean(redisUtil.getStr(redisKey), PropertyMessage.class);
+            BaseMessage propertyMessage = JSONUtil.toBean(redisUtil.getStr(redisKey), BaseMessage.class);
             // 推送到 ES 水电气入库逻辑
             energyMessageProducer.send(propertyMessage);
             // 推送后删除Redis缓存

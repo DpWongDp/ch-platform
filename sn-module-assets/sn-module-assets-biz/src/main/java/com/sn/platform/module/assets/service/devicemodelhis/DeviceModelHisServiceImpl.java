@@ -6,7 +6,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
@@ -14,7 +13,6 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.PropertyDocument;
 import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
-import com.sn.platform.framework.mq.rocketmq.message.DeviceMessage;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.assets.api.driver.model.TemplateParamDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.DeviceExportReqVO;
@@ -27,7 +25,6 @@ import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.mysql.devicemodelhis.DeviceModelHisMapper;
 import com.sn.platform.module.assets.dal.mysql.deviceruntime.DeviceRunTimeMapper;
 import com.sn.platform.module.assets.enums.device.DeviceWeatherEnum;
-import com.sn.platform.module.assets.enums.devicerunlogs.DeviceRunLogsEnum;
 import com.sn.platform.module.assets.enums.deviceruntime.DeviceRunTimeTypeEnum;
 import com.sn.platform.module.assets.service.devicerunlogs.DeviceRunLogsService;
 import com.sn.platform.module.security.api.security.SecurityApi;
@@ -629,31 +626,6 @@ public class DeviceModelHisServiceImpl implements DeviceModelHisService {
             Boolean data = securityApi.insertWeatherStation(stationList).getData();
         }
         return stationList;
-    }
-
-    @Override
-    public void createModelHis(DeviceMessage message) {
-
-        if (StringUtils.isNotBlank(message.getDeviceCode())) {
-            DeviceDO deviceDO = deviceMapper.selectOne(Wrappers.<DeviceDO>lambdaQuery().eq(DeviceDO::getDeviceCode, message.getDeviceCode()));
-            // 插入
-            Long fileId = (long) Math.abs(UUID.randomUUID().hashCode());
-            DeviceModelHisDO deviceModelHis = JSON.parseObject(message.getPayload(), DeviceModelHisDO.class);
-            deviceModelHis.setEventId(message.getMessageId());
-            deviceModelHis.setId(fileId);
-            deviceModelHis.setDeviceName(deviceDO.getDeviceName());
-            deviceModelHis.setDeviceCode(deviceDO.getDeviceCode());
-            deviceModelHis.setDriveIdentify(message.getTypeCode());
-
-            // TODO 注释后续删除，不在将历史数据落库Mysql
-//            deviceModelHisMapper.insert(deviceModelHis);
-            //处理设备时长日志
-            String modelKey = DeviceRunLogsEnum.OFFLINE.getModelKey();
-            if (modelKey.equals(deviceModelHis.getAttr())||modelKey.toLowerCase().equals(deviceModelHis.getAttr())){
-                deviceRunLogsService.createDeviceRunLogs(deviceModelHis,deviceDO.getId());
-            }
-        }
-
     }
 
 }

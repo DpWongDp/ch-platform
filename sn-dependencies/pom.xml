@@ -781,11 +781,6 @@
             </dependency>
             <dependency>
                 <groupId>com.sn.platform</groupId>
-                <artifactId>sn-spring-boot-starter-event</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.sn.platform</groupId>
                 <artifactId>sn-spring-boot-starter-biz-operatelog</artifactId>
                 <version>${revision}</version>
             </dependency>

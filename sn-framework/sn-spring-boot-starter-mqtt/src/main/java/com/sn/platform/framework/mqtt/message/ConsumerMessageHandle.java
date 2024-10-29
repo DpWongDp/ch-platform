@@ -1,5 +1,10 @@
 package com.sn.platform.framework.mqtt.message;
 
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.message.BaseMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
@@ -41,7 +46,41 @@ public class ConsumerMessageHandle implements MessageHandler, ApplicationContext
     @Override
     public void handleMessage(Message<?> message) throws MessagingException {
         String topic = String.valueOf(message.getHeaders().get("mqtt_receivedTopic"));
-        consumerMessageMap.get(topic).onMessage(topic, message.getPayload());
+        ConsumerMessage consumerMessage = consumerMessageMap.get(topic);
+        BaseMessage baseMessage = buildMessage(consumerMessage,message);
+        if(ObjectUtil.isNull(baseMessage)){
+            log.warn("[MQTT解析原始数据失败，数据丢弃] topic:[{}],原始数据:[{}]",topic, message.getPayload());
+            return;
+        }
+        consumerMessage.onMessage(topic, baseMessage);
+    }
+
+    /**
+     * 构建统一消息
+     * @param consumerMessage 消费者信息
+     * @param message mqtt统一消息
+     * @return BaseMessage
+     */
+    private BaseMessage buildMessage(ConsumerMessage consumerMessage,Message<?> message){
+        boolean isJson = JSONUtil.isTypeJSONObject(JSONUtil.toJsonStr(message.getPayload()));
+        if(!isJson){
+            // 不是json格式消息，丢弃
+            return null;
+        }
+        BaseMessage baseMessage = JSONUtil.toBean(JSONUtil.toJsonStr(message.getPayload()), BaseMessage.class);
+        if(ObjectUtil.isNull(baseMessage.getPayload())){
+            // 内容为空，丢弃
+            return null;
+        }
+        baseMessage.setMessageId(IdUtil.fastSimpleUUID());
+        baseMessage.setTimestamp(System.currentTimeMillis());
+        if(StrUtil.isNotBlank(baseMessage.getThingId())){
+            // 填充用户信息
+            BaseMessage userInfo = consumerMessage.getUserInfo(baseMessage.getThingId());
+            baseMessage.setUserInfo(userInfo.getUserInfo());
+            baseMessage.setExtension(userInfo.getExtension());
+        }
+        return baseMessage;
     }
 
 }

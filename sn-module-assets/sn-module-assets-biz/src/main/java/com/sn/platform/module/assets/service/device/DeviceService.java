@@ -340,4 +340,11 @@ public interface DeviceService {
      * @return
      */
     DeviceStatisticsRespVO countDeviceState(DevicePageReqVO pageReqVO);
+
+    /**
+     * 根据第三方标识获取设备用户信息
+     * @param thingId 第三方标识
+     * @return 设备用户信息
+     */
+    DeviceUserRespVO getDeviceUser(String thingId);
 }

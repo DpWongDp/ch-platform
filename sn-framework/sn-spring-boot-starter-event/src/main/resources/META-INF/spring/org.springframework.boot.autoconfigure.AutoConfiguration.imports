@@ -1,3 +1,0 @@
-com.sn.platform.framework.event.core.BusEventRegisterConsumer
-com.sn.platform.framework.event.core.deal.impl.EventConcreteSubject
-com.sn.platform.framework.event.core.config.EventPostConstruct

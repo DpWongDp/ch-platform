@@ -202,10 +202,6 @@
 
         <dependency>
             <groupId>com.sn.platform</groupId>
-            <artifactId>sn-spring-boot-starter-event</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-biz-es</artifactId>
         </dependency>
     </dependencies>
