@@ -159,7 +159,7 @@ public class ${table.className}ServiceImpl extends ServiceImpl<${table.className
 #end
     }
 
-    private entity validate${simpleClassName}Exists(${primaryColumn.javaType} id) {
+    private ${table.className}DO validate${simpleClassName}Exists(${primaryColumn.javaType} id) {
         var entity = ${classNameVar}Mapper.selectById(id);
         if (entity == null) {
             throw exception(${simpleClassName_underlineCase.toUpperCase()}_NOT_EXISTS);

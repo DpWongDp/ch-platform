@@ -92,4 +92,17 @@ public interface LocationDeviceRelationService {
      */
     List<LocationDeviceRelationDO> getAllLocationDeviceRelationList(Collection<Long> ids, Integer type);
     
+    /**
+     * 获得所有区域用能配置和设备关联列表
+     *
+     * @return 区域用能配置和设备关联列表
+     */
+    List<LocationDeviceRelationDO> getAllEnergyLocationDeviceRelationList(String id, Integer type);
+    
+    /**
+     * 获得所有区域用能配置和设备关联列表
+     *
+     * @return 区域用能配置和设备关联列表
+     */
+    List<LocationDeviceRelationDO> getAllEnergyLocationDeviceRelationList(Collection<String> ids, Integer type);
 }
