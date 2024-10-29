@@ -80,8 +80,9 @@ public class LocationDeviceRelationController {
     @GetMapping("/get-all")
     @Operation(summary = "获得所有区域用能配置和设备关联")
     @PreAuthorize("@ss.hasPermission('energy:location-device-relation:query')")
-    public CommonResult<List<LocationDeviceRelationRespVO>> getAllLocationDeviceRelation(@RequestParam("id") Long id,@RequestParam("type") Integer type) {
-        List<LocationDeviceRelationDO> list = locationDeviceRelationService.getAllLocationDeviceRelationList(id,type);
+    public CommonResult<List<LocationDeviceRelationRespVO>> getAllLocationDeviceRelation(@RequestParam("id") String id,
+            @RequestParam("type") Integer type) {
+        List<LocationDeviceRelationDO> list = locationDeviceRelationService.getAllEnergyLocationDeviceRelationList(id, type);
         return success(LocationDeviceRelationConvert.INSTANCE.convertList(list));
     }
 

@@ -75,4 +75,7 @@ public interface ErrorCodeConstants {
     ErrorCode METERING_COMPARISON_ILLEGAL_AREA = new ErrorCode(1_020_025_001, "非法区域IDS");
     ErrorCode METERING_DEVICE_ILLEGAL_DEVICE = new ErrorCode(1_020_025_002, "非法设备IDS");
     ErrorCode DEVICE_ID_NOT_EXISTS = new ErrorCode(1_020_025_003, "设备id不存在");
+    
+    // ========== 能源区域维度 1_020_026_000 ==========
+    ErrorCode LOCATION_NOT_EXISTS = new ErrorCode(1_020_026_000, "能源区域维度不存在");
 }
