@@ -165,6 +165,7 @@ sn:
       - /rpc-api/system/oauth2/token/check # 访问令牌校验时，无需传递租户编号；主要解决上传文件的场景，前端不会传递 tenant-id！
       - /rpc-api/system/user/list #bpm远程调用查询用户时，无需传递租户编号；主要解决远程调用的场景，不会传递 tenant-id！
       - /rpc-api/system/tenant/tenant-children-id-list # web filter 远程调用查询租户及其子租户信息，无需传递租户编号
+      - /rpc-api/system/query/no-paging # web filter 远程调用查询租户及其子租户信息，无需传递租户编号
     ignore-tables:
       - system_tenant
       - system_tenant_package
@@ -196,7 +197,3 @@ sn:
     end-code: 9999 # 这里配置 9999 的原因是，测试方便。
 
 debug: false
-# 网络模式
-network:
-  # WAN or LAN (详细见 NetworkModeConstants)
-  mode: LAN

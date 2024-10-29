@@ -1,12 +1,17 @@
 package com.sn.platform.module.system.api.tenant;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
 import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
 import com.sn.platform.module.system.service.tenant.TenantService;
 import jakarta.annotation.Resource;
+import org.dromara.hutool.core.bean.BeanUtil;
+import org.dromara.hutool.core.collection.CollUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,5 +43,22 @@ public class TenantApiImpl implements TenantApi {
                 .collect(Collectors.toList());
         return success(idList);
     }
-
+    
+    @Override
+    public CommonResult<List<TenantRespDTO>> getTenantList() {
+        List<TenantDO> tenantList = tenantService.getTenantList();
+        if (CollUtil.isEmpty(tenantList)) {
+            return success(List.of());
+        }
+        List<TenantRespDTO> resultList = new ArrayList<>();
+        for (TenantDO tenantDO : tenantList) {
+            TenantRespDTO tenantRespDTO = BeanUtil.copyProperties(tenantDO, TenantRespDTO.class);
+            if (ObjectUtil.isNull(tenantRespDTO) || ObjectUtil.isNull(tenantRespDTO.getId())) {
+                continue;
+            }
+            resultList.add(tenantRespDTO);
+        }
+        return success(resultList);
+    }
+    
 }
