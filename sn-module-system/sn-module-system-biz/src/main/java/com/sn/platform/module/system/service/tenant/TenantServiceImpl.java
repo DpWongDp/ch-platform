@@ -5,9 +5,6 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.dynamic.datasource.annotation.DSTransactional;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.enums.SqlMethod;
-import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.sn.platform.framework.common.enums.CommonStatusEnum;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.collection.CollectionUtils;
@@ -19,6 +16,7 @@ import com.sn.platform.framework.tenant.core.util.TenantUtils;
 import com.sn.platform.module.system.controller.admin.permission.vo.role.RoleSaveReqVO;
 import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantPageReqVO;
 import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantSaveReqVO;
+import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantTreeRespVO;
 import com.sn.platform.module.system.convert.tenant.TenantConvert;
 import com.sn.platform.module.system.dal.dataobject.permission.MenuDO;
 import com.sn.platform.module.system.dal.dataobject.permission.RoleDO;
@@ -38,13 +36,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
-import java.util.function.Function;
+import java.util.stream.Collectors;
 
-import static com.baomidou.mybatisplus.core.toolkit.Constants.DEFAULT_BATCH_SIZE;
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.system.enums.ErrorCodeConstants.*;
 import static java.util.Collections.singleton;
@@ -338,6 +334,58 @@ public class TenantServiceImpl implements TenantService {
         return result;
     }
 
+    @Override
+    public TenantTreeRespVO getTenantTreeById(Long rootId) {
+        // 获取所有租户节点数据
+        List<TenantDO> tenantList = tenantMapper.selectList();
+        List<TenantTreeRespVO> allTenants = tenantList.stream().map(
+                tenant -> TenantTreeRespVO.builder()
+                        .tenantId(tenant.getId())
+                        .tenantName(tenant.getName())
+                        .parentId(tenant.getParentId()).build()
+        ).collect(Collectors.toList());
+        // 找到根节点
+        TenantTreeRespVO root = allTenants.stream()
+                .filter(tenant -> tenant.getTenantId().equals(rootId))
+                .findFirst()
+                .orElse(null);
+        if (root == null) {
+            return null;
+        }
+        // 构建树结构
+        root.setChild(buildTenantTree(root, allTenants));
+        return root;
+    }
+
+
+    /**
+     * 构建租户子树
+     * @param parent 父节点
+     * @param allTenants 租户列表
+     * @return
+     */
+    private List<TenantTreeRespVO> buildTenantTree(TenantTreeRespVO parent, List<TenantTreeRespVO> allTenants) {
+        return allTenants.stream()
+                .filter(tenant -> ObjectUtil.isNotEmpty(tenant.getParentId()) && tenant.getParentId().equals(parent.getTenantId().toString()))
+                .map(tenant -> {
+                    TenantTreeRespVO child = TenantTreeRespVO.builder()
+                            .tenantId(tenant.getTenantId())
+                            .tenantName(tenant.getTenantName())
+                            .parentId(tenant.getParentId()).build();
+                    // 递归构建子树
+                    List<TenantTreeRespVO> childNodes = buildTenantTree(tenant, allTenants);
+                    child.setChild(childNodes);
+                    return child;
+                })
+                .collect(Collectors.toList());
+    }
+
+
+    /**
+     * 遍历查询租户及其子租户
+     * @param tenantList 租户列表
+     * @param result 结果集
+     */
     private void findTenantAndChildren(List<TenantDO> tenantList, List<TenantDO> result){
         result.addAll(tenantList);
         for (TenantDO tenant : tenantList){

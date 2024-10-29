@@ -6,10 +6,7 @@ import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
-import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantPageReqVO;
-import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantRespVO;
-import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantSaveReqVO;
-import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantSimpleRespVO;
+import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.*;
 import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
 import com.sn.platform.module.system.service.tenant.TenantService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -121,6 +118,12 @@ public class TenantController {
     @Operation(summary = "根据id获取当前租户及其子租户id集合")
     public CommonResult<List<TenantDO>> getTenantAndChildrenList(@RequestParam("id") Long id){
         return success(tenantService.getTenantAndChildrenById(id));
+    }
+
+    @GetMapping("/tree")
+    @Operation(summary = "根据id获取当前租户树信息")
+    public CommonResult<TenantTreeRespVO> getTenantTree(@RequestParam("id") Long id){
+        return success(tenantService.getTenantTreeById(id));
     }
 
 }
