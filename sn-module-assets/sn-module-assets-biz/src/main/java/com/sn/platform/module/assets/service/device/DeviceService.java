@@ -347,4 +347,13 @@ public interface DeviceService {
      * @return 设备用户信息
      */
     DeviceUserRespVO getDeviceUser(String thingId);
+
+    /**
+     * 获取多租户设备
+     * 需要查出当前租户及其子租户的设备
+     * @param reqVO 主要包含租户id和产品分类code
+     * @return 设备分页结果
+     */
+    PageResult<DeviceRespVO> getDeviceByTenant(DevicePageReqVO reqVO);
+
 }

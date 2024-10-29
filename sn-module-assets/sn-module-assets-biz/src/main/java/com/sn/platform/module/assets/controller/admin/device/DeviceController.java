@@ -1,7 +1,5 @@
 package com.sn.platform.module.assets.controller.admin.device;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.NumberUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
@@ -16,15 +14,12 @@ import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
 import com.sn.platform.module.assets.api.hk.HkBaseApi;
 import com.sn.platform.module.assets.api.hk.vo.CameraV2DTO;
 import com.sn.platform.module.assets.api.hk.vo.DeviceReqVO;
-import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
 import com.sn.platform.module.assets.controller.admin.device.excel.hander.DeviceHandler;
 import com.sn.platform.module.assets.controller.admin.device.excel.listen.DeviceImportListener;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.convert.device.DeviceConvert;
-import com.sn.platform.module.assets.convert.space.SpaceConvert;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
-import com.sn.platform.module.assets.dal.dataobject.space.SpaceDO;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.service.device.DeviceService;
 import com.sn.platform.module.assets.service.product.ProductService;
@@ -538,12 +533,18 @@ public class DeviceController {
         }
     }
 
-
     @Operation(summary = "统计设备状态")
     @GetMapping("/count-device-state")
     @PreAuthorize("@ss.hasPermission('assets:device:query')")
     public CommonResult<DeviceStatisticsRespVO> countDeviceState(@Valid DevicePageReqVO pageVO){
         return success(deviceService.countDeviceState(pageVO));
+    }
+
+    @Operation(summary = "获取多租户设备")
+    @GetMapping("/tenant")
+    @PreAuthorize("@ss.hasPermission('assets:device:query')")
+    public CommonResult<PageResult<DeviceRespVO>> getDeviceByTenantId(@Valid DevicePageReqVO reqVO){
+        return success(deviceService.getDeviceByTenant(reqVO));
     }
 
 }

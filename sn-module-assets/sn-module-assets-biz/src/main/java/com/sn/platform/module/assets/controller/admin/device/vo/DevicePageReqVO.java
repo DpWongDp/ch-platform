@@ -105,4 +105,7 @@ public class DevicePageReqVO extends PageParam {
 
     @Schema(description = "设备id集合")
     private List<String> deviceIdList;
+
+    @Schema(description = "租户id")
+    private Long tenantId;
 }
