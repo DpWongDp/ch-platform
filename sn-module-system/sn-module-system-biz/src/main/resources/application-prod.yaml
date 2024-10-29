@@ -256,4 +256,4 @@ fly-rise:
     # 2.3 用户信息配置
     user:
       # 2.3.1 默认密码
-      default-password: 123456
+      default-password: abc@123
