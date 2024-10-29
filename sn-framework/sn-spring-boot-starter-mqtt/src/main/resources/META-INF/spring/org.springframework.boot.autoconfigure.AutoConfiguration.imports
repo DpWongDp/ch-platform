@@ -1,6 +1,3 @@
-com.sn.platform.framework.mqtt.publish.MqttPublishConfiguration
-com.sn.platform.framework.mqtt.subscribe.MqttSubscribeConfiguration
-com.sn.platform.framework.mqtt.subscribe.MqttInboundMessageHandler
-#com.sn.platform.framework.mqtt.subscribe.MqttAutoConfiguration
-com.sn.platform.framework.mqtt.subscribe.TopicTemplate
-com.sn.platform.framework.mqtt.queue.DefaultCommonQueue
+com.sn.platform.framework.mqtt.config.MqttAutoConfiguration
+com.sn.platform.framework.mqtt.config.MqttConsumerConfiguration
+com.sn.platform.framework.mqtt.config.MqttProducerConfiguration
