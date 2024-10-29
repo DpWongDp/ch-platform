@@ -5,6 +5,7 @@ import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
@@ -12,7 +13,6 @@ import com.sn.platform.framework.es.enums.EnergyTypeEnum;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.framework.es.mapper.GasMeterMapper;
 import com.sn.platform.framework.es.mapper.WaterMeterMapper;
-import com.sn.platform.framework.mq.rocketmq.message.PropertyMessage;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
@@ -20,13 +20,12 @@ import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
-import com.sn.platform.module.energy.mq.producer.EventRegisterEventProducer;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.kernel.EsWrappers;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Timestamp;
@@ -46,7 +45,7 @@ import java.util.function.Supplier;
  */
 @Slf4j
 @Component
-public class EnergyMessageConsumer implements Consumer<PropertyMessage> {
+public class EnergyMessageConsumer implements Consumer<BaseMessage> {
     
     @Resource
     private ElectricMeterMapper electricMeterMapper;
@@ -56,15 +55,13 @@ public class EnergyMessageConsumer implements Consumer<PropertyMessage> {
     private RedisUtil redisUtil;
     @Resource
     private UnitPriceService unitPriceService;
-    @Resource
-    private EventRegisterEventProducer eventRegisterEventProducer;
-    
+
     @Override
-    public void accept(PropertyMessage message) {
+    public void accept(BaseMessage message) {
         log.info("能源消息消费者(EventMessage): [{}]", JSONUtil.toJsonStr(message));
 
         // 能源类型
-        Integer energyType =(Integer) message.getExtendField().getOrDefault("energyType", -1);
+        Integer energyType =(Integer) message.getExtension().getOrDefault("energyType", -1);
         if(EnergyTypeConstants.ELECT.getKey().equals(energyType)){
             this.electToEs(message);
         } else if (EnergyTypeConstants.WATER.getKey().equals(energyType)) {
@@ -81,7 +78,7 @@ public class EnergyMessageConsumer implements Consumer<PropertyMessage> {
      *
      * @param message 原始数据
      */
-    private void gasToEs(PropertyMessage message) {
+    private void gasToEs(BaseMessage message) {
         DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
         respDTO.setDeviceCode(message.getThingId());
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByDeviceCode(respDTO);
@@ -106,7 +103,7 @@ public class EnergyMessageConsumer implements Consumer<PropertyMessage> {
         document.setCreateTime(nowDateTime);
         document.setType(EnergyTypeEnum.gas.getId());
         document.setTotal(Optional.ofNullable(message.getPayload())
-                .map(p -> JSONUtil.toBean(p, HashMap.class))
+                .map(p -> JSONUtil.toBean((String) p, HashMap.class))
                 .map(m -> String.valueOf(m.get("WP")))
                 .map(this::formatBigDecimalWithHalfUp)
                 .orElse(BigDecimal.ZERO));
@@ -168,7 +165,7 @@ public class EnergyMessageConsumer implements Consumer<PropertyMessage> {
      *
      * @param message 原始数据
      */
-    private void waterToEs(PropertyMessage message) {
+    private void waterToEs(BaseMessage message) {
         DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
         respDTO.setDeviceCode(message.getThingId());
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByDeviceCode(respDTO);
@@ -191,7 +188,7 @@ public class EnergyMessageConsumer implements Consumer<PropertyMessage> {
         document.setCreateTime(nowDateTime);
         document.setType(EnergyTypeEnum.water.getId());
         document.setTotal(Optional.ofNullable(message.getPayload())
-                .map(p -> JSONUtil.toBean(p, HashMap.class))
+                .map(p -> JSONUtil.toBean((String) p, HashMap.class))
                 .map(m -> String.valueOf(m.get("WP")))
                 .map(this::formatBigDecimalWithHalfUp)
                 .orElse(BigDecimal.ZERO));
@@ -253,7 +250,7 @@ public class EnergyMessageConsumer implements Consumer<PropertyMessage> {
      *
      * @param message 原始数据
      */
-    private void electToEs(PropertyMessage message) {
+    private void electToEs(BaseMessage message) {
         DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
         respDTO.setDeviceCode(message.getThingId());
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByDeviceCode(respDTO);
@@ -276,7 +273,7 @@ public class EnergyMessageConsumer implements Consumer<PropertyMessage> {
         document.setCreateTime(nowDateTime);
         document.setType(EnergyTypeEnum.electric.getId());
         document.setTotal(Optional.ofNullable(message.getPayload())
-                .map(p -> JSONUtil.toBean(p, HashMap.class))
+                .map(p -> JSONUtil.toBean((String) p, HashMap.class))
                 .map(m -> String.valueOf(m.get("WP")))
                 // 格式化成两位小数，防止精度丢失
                 .map(this::formatBigDecimalWithHalfUp)

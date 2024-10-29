@@ -1,6 +1,6 @@
 package com.sn.platform.module.energy.mq.producer;
 
-import com.sn.platform.framework.mq.rocketmq.message.BaseMessage;
+import com.sn.platform.framework.common.message.BaseMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.stream.function.StreamBridge;

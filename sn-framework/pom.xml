@@ -37,7 +37,6 @@
         <module>sn-spring-boot-starter-desensitize</module>
         <module>sn-spring-boot-starter-liteflow</module>
         <module>sn-spring-boot-starter-mqtt</module>
-        <module>sn-spring-boot-starter-event</module>
         <module>sn-spring-boot-starter-biz-es</module>
         <module>sn-spring-boot-starter-file</module>
         <module>sn-spring-boot-starter-banner</module>

@@ -73,7 +73,7 @@ spring:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       function:
-        definition: busConsumer;bimSendConsumer;eventSendConsumer;eventAlarmSendConsumer;ruleAlarmMessageConsumer
+        definition: bimSendConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
         bimSend-out-0:
@@ -82,28 +82,6 @@ spring:
           destination: ${defaultPrefix}security_bim_send
           content-type: application/json
           group: ${defaultPrefix}security_bim_send_group
-        eventSend-out-0:
-          destination: ${defaultPrefix}security_event_send
-        eventSendConsumer-in-0:
-          destination: ${defaultPrefix}security_event_send
-          content-type: application/json
-          group: ${defaultPrefix}security_event_send_group
-        eventAlarmSend-out-0:
-          destination: ${defaultPrefix}security_event_alarm_send
-        eventAlarmSendConsumer-in-0:
-          destination: ${defaultPrefix}security_event_alarm_send
-          content-type: application/json
-          group: ${defaultPrefix}security_event_alarm_send_group
-        # 安全模块业务数据处理消费者
-        eventRegisterEventConsumer-in-0:
-          destination: ${defaultPrefix}tp_security_biz_data
-          content-type: application/json
-          group: ${defaultPrefix}tp_security_biz_data_group
-        # 告警记录数据
-        ruleAlarmMessageConsumer-in-0:
-          destination: ${defaultPrefix}tp_rule_message_result
-          content-type: application/json
-          group: ${defaultPrefix}tp_rule_message_result_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类

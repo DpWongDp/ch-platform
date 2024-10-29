@@ -6,15 +6,13 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.DeviceDocument;
 import com.sn.platform.framework.es.doc.PropertyDocument;
 import com.sn.platform.framework.es.enums.DeviceLogTypeEnum;
 import com.sn.platform.framework.es.mapper.DeviceDocumentMapper;
 import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
-import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
-import com.sn.platform.framework.mq.rocketmq.message.DeviceMessage;
-import com.sn.platform.framework.mq.rocketmq.message.PropertyMessage;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.api.device.dto.EnergyTimedMessageVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.PropertyTemplateParamVO;
@@ -23,7 +21,6 @@ import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
 import com.sn.platform.module.assets.enums.AssetsTopicConstants;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
-import com.sn.platform.module.assets.mq.producer.DeviceMessageProducer;
 import com.sn.platform.module.assets.mq.producer.EnergyTimedMessageProducer;
 import com.sn.platform.module.assets.mq.producer.RulesEngineProducer;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
@@ -74,21 +71,19 @@ public class DeviceMessageHandler {
     private final DeviceDocumentMapper deviceDocumentMapper;
     private final PropertyDocumentMapper propertyDocumentMapper;
     private final RedisUtil redisUtil;
-    private final DeviceMessageProducer deviceMessageProducer;
     private final EnergyTimedMessageProducer energyTimedMessageProducer;
 
     @SuppressWarnings("ALL")
     public DeviceMessageHandler(DeviceService deviceService, RulesEngineProducer engineEventProducer,
                                 RedisUtil redisUtil,
                                 DeviceDocumentMapper deviceDocumentMapper, PropertyDocumentMapper propertyDocumentMapper,
-                                DeviceMessageProducer deviceMessageProducer, EnergyTimedMessageProducer energyTimedMessageProducer){
+                                EnergyTimedMessageProducer energyTimedMessageProducer){
 
         this.deviceService = deviceService;
         this.engineEventProducer = engineEventProducer;
         this.deviceDocumentMapper = deviceDocumentMapper;
         this.propertyDocumentMapper = propertyDocumentMapper;
         this.redisUtil = redisUtil;
-        this.deviceMessageProducer = deviceMessageProducer;
         this.energyTimedMessageProducer = energyTimedMessageProducer;
     }
 
@@ -159,18 +154,6 @@ public class DeviceMessageHandler {
             if(analyzeModelData(device.getId(), metadata, prop)){
                 // property_* 所有属性信息,保存单独物模型数据到 ES
                 this.saveSingleModelMessageToES(prop, device);
-
-                // =============额外发送mq总线数据提供额外功能支持====================
-                // FIXME 考虑换个地方进行发送？
-                if(ObjectUtil.isNull(energy)){
-                    DeviceMessage message = DeviceMessage.builder()
-                            .messageId(event.getMessageId())
-                            .messageType(MessageTypeEnum.PROPERTY_MESSAGE)
-                            .payload(JSONUtil.toJsonStr(prop))
-                            .deviceCode(device.getDeviceCode())
-                            .build();
-                    deviceMessageProducer.eventSendEvent(message);
-                }
             }
         }
     }
@@ -219,18 +202,15 @@ public class DeviceMessageHandler {
             Map<String, Object> energyType = new HashMap<>();
             energyType.put("energyType", energy.getKey());
 
-            PropertyMessage propertyMessage = PropertyMessage.builder()
-                    // 针对能源数据重新生成新的消息ID
-                    .messageId(IdUtil.fastSimpleUUID())
-                    .messageType(MessageTypeEnum.PROPERTY_MESSAGE)
-                    .payload(JSONUtil.toJsonStr(Maps.of(item.get(ATTR), item.get(VALUE))))
-                    .timestamp(LocalDateTimeUtils.getTimestamp())
-                    .thingId(device.getDeviceCode())
-                    // 记录能源类型，用于区分水电表
-                    .extendField(energyType)
-                    .build();
+            BaseMessage baseMessage = BaseMessage.of();
+            baseMessage.setMessageId(IdUtil.fastSimpleUUID());
+            baseMessage.setPayload(JSONUtil.toJsonStr(Maps.of(item.get(ATTR), item.get(VALUE))));
+            baseMessage.setTimestamp(LocalDateTimeUtils.getTimestamp());
+            baseMessage.setThingId(device.getThirdId());
+            // 记录能源类型，用于区分水电表
+            baseMessage.setExtension(energyType);
             // 有则进行设置
-            redisUtil.set(redisKey, JSONUtil.toJsonStr(propertyMessage));
+            redisUtil.set(redisKey, JSONUtil.toJsonStr(baseMessage));
         });
     }
 

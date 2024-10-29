@@ -3,18 +3,22 @@ package com.sn.platform.module.assets.mqtt.consumer.realtime;// package com.sn.p
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
+import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.mqtt.message.ConsumerMessage;
 import com.sn.platform.module.assets.api.driver.event.JetlinksMessage;
+import com.sn.platform.module.assets.controller.admin.device.vo.DeviceUserRespVO;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
-import jakarta.annotation.Resource;
+import com.sn.platform.module.assets.service.device.DeviceService;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.core.Map;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+
+import java.util.HashMap;
+import java.util.Map;
 
 
 /**
@@ -24,9 +28,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class RealTimePropertiesDataHandle implements ConsumerMessage {
 
-    @Resource
-    @Lazy
-    private ApplicationEventPublisher publisher;
+    private final ApplicationEventPublisher publisher;
+    private final DeviceService deviceService;
+
+    public RealTimePropertiesDataHandle(@Lazy ApplicationEventPublisher publisher, DeviceService deviceService){
+        this.publisher = publisher;
+        this.deviceService = deviceService;
+    }
 
     @Override
     public String subscribeTopic() {
@@ -34,7 +42,7 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
     }
 
     @Override
-    public void onMessage(String topic, Object message) {
+    public void onMessage(String topic, BaseMessage message) {
         // 处理实时属性消息
         this.handleRealTimeData(topic, message);
     }
@@ -45,9 +53,9 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
      * @param topic   标识
      * @param message 消息
      */
-    private void handleRealTimeData(String topic, Object message) {
+    private void handleRealTimeData(String topic, BaseMessage message) {
         // PresentDataEvent presentDataEvent = JSON.parseObject(message.toString(), PresentDataEvent.class);
-        JetlinksMessage jetlinksMessage = JSON.parseObject((String) message, JetlinksMessage.class);
+        JetlinksMessage jetlinksMessage = JSON.parseObject((String) message.getPayload(), JetlinksMessage.class);
         if (ObjectUtil.isNull(jetlinksMessage)) {
             log.warn("设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(jetlinksMessage));
             return;
@@ -72,4 +80,20 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         publisher.publishEvent(deviceMessageEvent);
     }
 
+    @Override
+    public BaseMessage getUserInfo(String thingId) {
+        DeviceUserRespVO deviceUser = deviceService.getDeviceUser(thingId);
+        BaseMessage.UserInfo userInfo = BaseMessage.UserInfo.of();
+        userInfo.setUserId(deviceUser.getUserId());
+        userInfo.setNickname(deviceUser.getNickname());
+        userInfo.setTenantId(deviceUser.getTenantId());
+
+        BaseMessage baseMessage = BaseMessage.of();
+        baseMessage.setUserInfo(userInfo);
+        Map<String, Object> extension = new HashMap<>();
+        extension.put("deviceId", deviceUser.getDeviceId());
+        extension.put("productId", deviceUser.getProductId());
+        baseMessage.setExtension(extension);
+        return baseMessage;
+    }
 }

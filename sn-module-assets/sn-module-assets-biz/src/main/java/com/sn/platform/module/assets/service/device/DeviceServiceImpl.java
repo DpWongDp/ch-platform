@@ -21,11 +21,10 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
 import com.sn.platform.framework.es.doc.PropertyDocument;
 import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
-import com.sn.platform.framework.es.utils.EsUtils;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.framework.redis.utils.RedisUtil;
-import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisStatisticRespVO;
@@ -69,6 +68,9 @@ import com.sn.platform.module.security.api.security.dto.EventAlarmChildTypeRespD
 import com.sn.platform.module.security.api.security.dto.EventAlarmPointCountDTO;
 import com.sn.platform.module.security.api.security.dto.SecurityDeviceAlarmDTO;
 import com.sn.platform.module.security.enums.security.CommonMapEnum;
+import com.sn.platform.module.system.api.user.AdminUserApi;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.io.IOUtils;
@@ -96,7 +98,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -158,14 +159,12 @@ public class DeviceServiceImpl implements DeviceService {
     @Resource
     private DeviceRunTimeMapper deviceRunTimeMapper;
     @Resource
-    private DeviceApi deviceApi;
-    @Resource
-    private EsUtils esUtils;
-    @Resource
     private PropertyDocumentMapper propertyDocumentMapper;
     @Resource
     @Lazy
     private SpaceService spaceService;
+    @Resource
+    private AdminUserApi adminUserApi;
 
     private final static DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -1505,5 +1504,23 @@ public class DeviceServiceImpl implements DeviceService {
         reqVO.setPageSize(pageReqVO.getPageSize());
         reqVO.setCategoryCode(pageReqVO.getCategoryCode());
         return deviceMapper.countDeviceState(reqVO);
+    }
+
+    @Override
+    @TenantIgnore
+    public DeviceUserRespVO getDeviceUser(String thingId) {
+        DeviceDO deviceDO = deviceMapper.selectOne(new LambdaQueryWrapper<DeviceDO>().eq(DeviceDO::getThirdId, thingId));
+        if(ObjectUtil.isNull(deviceDO)){
+            log.warn("[getDeviceUser]当前第三方标识未录入:[{}]", thingId);
+            return null;
+        }
+        AdminUserRespDTO userInfo = adminUserApi.getProcessUser().getCheckedData();
+        DeviceUserRespVO vo = new DeviceUserRespVO();
+        vo.setProductId(deviceDO.getProductId());
+        vo.setDeviceId(String.valueOf(deviceDO.getId()));
+        vo.setUserId(String.valueOf(userInfo.getId()));
+        vo.setNickname(userInfo.getNickname());
+        vo.setTenantId(String.valueOf(deviceDO.getTenantId()));
+        return vo;
     }
 }
