@@ -14,14 +14,9 @@ import lombok.Getter;
 public enum TenantTypeEnum {
 
     /**
-     * 集团类型
+     * 集团及运营公司类型
      */
-    GROUP("集团",0),
-
-    /**
-     * 运营公司类型
-     */
-    COMPANY("运营公司",2),
+    COMPANY("集团及运营公司",2),
 
     /**
      * 园区类型

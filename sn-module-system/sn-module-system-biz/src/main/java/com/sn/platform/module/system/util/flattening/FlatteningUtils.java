@@ -69,6 +69,7 @@ public class FlatteningUtils {
     public List<TenantDO> getTenantList(FrameworkInfoTemplateVO info, List<TenantDO> tenantList){
         TenantDO tenantDO = new TenantDO();
         tenantDO.setName(info.getName());
+        tenantDO.setType(info.getType());
         tenantDO.setThirdId(info.getLinkId());
         tenantList.add(tenantDO);
         List<FrameworkInfoTemplateVO> childrenList = info.getChildren();

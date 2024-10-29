@@ -20,7 +20,7 @@ public class FrameworkInformationImportJob {
     private FrameworkService frameworkService;
 
     /**
-     * 获取集团信息job
+     * 定时更新租户信息
      * 执行的cron : 0 0 * * * ? 每隔1个小时执行一次
      */
     @XxlJob("importGroupInfoJob")

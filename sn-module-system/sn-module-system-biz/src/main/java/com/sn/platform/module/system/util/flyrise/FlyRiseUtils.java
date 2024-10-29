@@ -79,8 +79,13 @@ public class FlyRiseUtils {
                     frameworkUrlProperties.getGroupUrl(),
                     Map.of("code", flyRiseFrameWorkProperties.getCode())
                 );
+        String token = getTokenByFlyRise();
+        if (StrUtil.isEmpty(token)){
+            log.error("【同步组织架构-获取飞企端token失败！】");
+            return null;
+        }
         String response = HttpUtil.createGet(groupUrl)
-                .header(TOKEN_NAME, PREFIX_AUTH.concat(getTokenByFlyRise()))
+                .header(TOKEN_NAME, token)
                 .execute()
                 .body();
         if (!JSONUtil.isTypeJSONObject(response)){
@@ -104,8 +109,13 @@ public class FlyRiseUtils {
     public FrameworkInfoRespVO getTenantInfoByFlyRise(String groupId){
         String tenantUrl = frameworkUrlProperties.getBaseUrl()
                 + StrUtil.format(frameworkUrlProperties.getTenantUrl(),Map.of("entId",groupId));
+        String token = getTokenByFlyRise();
+        if (StrUtil.isEmpty(token)){
+            log.error("【同步组织架构-获取飞企端token失败！】");
+            return null;
+        }
         String response = HttpUtil.createGet(tenantUrl)
-                .header(TOKEN_NAME, PREFIX_AUTH.concat(getTokenByFlyRise()))
+                .header(TOKEN_NAME, token)
                 .execute()
                 .body();
         if (!JSONUtil.isTypeJSONObject(response)){
@@ -130,8 +140,13 @@ public class FlyRiseUtils {
     public DeptInfoRespVO getDeptInfoByFlyRise(String entId){
         String url = frameworkUrlProperties.getBaseUrl()
                 + StrUtil.format(frameworkUrlProperties.getDeptUrl(), MapUtil.of("entId", entId));
+        String token = getTokenByFlyRise();
+        if (StrUtil.isEmpty(token)){
+            log.error("【同步组织架构-获取飞企端token失败！】");
+            return null;
+        }
         String response = HttpUtil.createGet(url)
-                .header(TOKEN_NAME, PREFIX_AUTH.concat(getTokenByFlyRise()))
+                .header(TOKEN_NAME, token)
                 .execute()
                 .body();
         if (!JSONUtil.isTypeJSONObject(response)){
@@ -162,8 +177,13 @@ public class FlyRiseUtils {
         map.put("size",size);
         String url = frameworkUrlProperties.getBaseUrl()
                 + StrUtil.format(frameworkUrlProperties.getRoleUrl(),map);
+        String token = getTokenByFlyRise();
+        if (StrUtil.isEmpty(token)){
+            log.error("【同步组织架构-获取飞企端token失败！】");
+            return null;
+        }
         String response = HttpUtil.createGet(url)
-                .header(TOKEN_NAME, PREFIX_AUTH.concat(getTokenByFlyRise()))
+                .header(TOKEN_NAME, token)
                 .execute()
                 .body();
         if (!JSONUtil.isTypeJSONObject(response)){
@@ -195,8 +215,13 @@ public class FlyRiseUtils {
         map.put("size",size);
         String url = frameworkUrlProperties.getBaseUrl()
                 + StrUtil.format(frameworkUrlProperties.getUserUrl(), map);
+        String token = getTokenByFlyRise();
+        if (StrUtil.isEmpty(token)){
+            log.error("【同步组织架构-获取飞企端token失败！】");
+            return null;
+        }
         String response = HttpUtil.createGet(url)
-                .header(TOKEN_NAME, PREFIX_AUTH.concat(getTokenByFlyRise()))
+                .header(TOKEN_NAME, token)
                 .execute()
                 .body();
         if (!JSONUtil.isTypeJSONObject(response)){
@@ -218,7 +243,6 @@ public class FlyRiseUtils {
      * @return 飞企token
      */
     private String getTokenByFlyRise(){
-//        return "bef807c6-c561-484c-98f8-33dff5be1c50";
         return httpUtils.getToken();
     }
 

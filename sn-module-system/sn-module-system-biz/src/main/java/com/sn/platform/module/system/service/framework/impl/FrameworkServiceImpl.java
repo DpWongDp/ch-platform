@@ -84,10 +84,11 @@ public class FrameworkServiceImpl implements FrameworkService {
             GroupInfoVO groupInfo = groupInfoResp.getData();
             //2、拿到集团租户的第三方id->请求获取租户第三方id
             FrameworkInfoRespVO frameworkInfoResp = flyRiseUtils.getTenantInfoByFlyRise(groupInfo.getId());
-            if (ObjectUtil.isNotEmpty(frameworkInfoResp) && ObjectUtil.isNotEmpty(frameworkInfoResp.getData())){
-                FrameworkInfoTemplateVO data = frameworkInfoResp.getData();
+            if (ObjectUtil.isNotEmpty(frameworkInfoResp) && ObjectUtil.isNotEmpty(frameworkInfoResp.getData())
+                && CollUtil.isNotEmpty(frameworkInfoResp.getData().getChildren())){
+                List<FrameworkInfoTemplateVO> dataList = frameworkInfoResp.getData().getChildren();
                 //3、处理层级关系，拿到飞企平台所有租户信息
-                List<TenantDO> newTenantList = flatteningUtils.flatteningTenantInfo(data);
+                List<TenantDO> newTenantList = flatteningUtils.flatteningTenantInfo(dataList.get(0));
                 //4、查出当前sn平台所有租户信息
                 List<TenantDO> tenantList = tenantService.getTenantList();
                 //5、根据名字进行匹配更新
@@ -120,9 +121,7 @@ public class FrameworkServiceImpl implements FrameworkService {
         //只有集团和运营公司的租户需要更新部门信息
         tenantList.stream()
                 .filter(
-                        //目前飞企的架构设计中，只有运营公司有部门/角色/岗位/用户信息  -- 2024.10.10
-//                        tenant -> TenantTypeEnum.GROUP.getValue().equals(tenant.getType())
-//                                || TenantTypeEnum.COMPANY.getValue().equals(tenant.getType())
+                        //飞企端集团和运营公司的类型都是“2"
                         tenant -> TenantTypeEnum.COMPANY.getValue().equals(tenant.getType())
                 )
                 .collect(Collectors.toList())
@@ -178,9 +177,7 @@ public class FrameworkServiceImpl implements FrameworkService {
         //只有集团和运营公司的租户需要更新角色信息
         tenantList.stream()
                 .filter(
-                        //目前飞企的架构设计中，只有运营公司有部门/角色/岗位/用户信息  -- 2024.10.10
-//                        tenant -> TenantTypeEnum.GROUP.getValue().equals(tenant.getType())
-//                                || TenantTypeEnum.COMPANY.getValue().equals(tenant.getType())
+                        //飞企端集团和运营公司的类型都是“2"
                         tenant -> TenantTypeEnum.COMPANY.getValue().equals(tenant.getType())
                 )
                 .collect(Collectors.toList())
@@ -279,9 +276,7 @@ public class FrameworkServiceImpl implements FrameworkService {
         //只有集团和运营公司的租户需要更新用户信息
         tenantList.stream()
                 .filter(
-                        //目前飞企的架构设计中，只有运营公司有部门/角色/岗位/用户信息  -- 2024.10.10
-//                        tenant -> TenantTypeEnum.GROUP.getValue().equals(tenant.getType())
-//                                || TenantTypeEnum.COMPANY.getValue().equals(tenant.getType())
+                        //飞企端集团和运营公司的类型都是“2"
                         tenant -> TenantTypeEnum.COMPANY.getValue().equals(tenant.getType())
                 )
                 .collect(Collectors.toList())
@@ -323,28 +318,30 @@ public class FrameworkServiceImpl implements FrameworkService {
                                 }
                             }
                             //4、数据处理
-                            List<AdminUserDO> newUserList = totalUserList.stream().map(
-                                    userRecord -> {
-                                        AdminUserDO user = new AdminUserDO()
-                                                //唯一标识是电话号码，所以使用电话号码作为本系统的username
-                                                .setUsername(userRecord.getStaffPhone())
-                                                .setPassword(passwordEncoder.encode(userProperties.getDefaultPassword()))
-                                                .setNickname(userRecord.getStaffName())
-                                                .setEmail(userRecord.getStaffEmail())
-                                                .setMobile(userRecord.getStaffPhone());
-                                        user.setTenantId(tenant.getId());
-                                        if (StrUtil.isNotBlank(userRecord.getStaffDeptId())){
-                                            user.setDeptId((long) Math.abs(userRecord.getStaffDeptId().hashCode()));
-                                        }
-                                        if (StrUtil.isNotBlank(userRecord.getStaffPostId())){
-                                            user.setPostIds(Set.of((long) Math.abs(userRecord.getStaffPostId().hashCode())));
-                                        }
-                                        return user;
-                                    }
-                            ).collect(Collectors.toList());
+                            List<AdminUserDO> newUserList = totalUserList.stream()
+                                    .filter(u -> u.getEntId().equals(tenant.getThirdId()))
+                                    .map(
+                                            userRecord -> {
+                                                AdminUserDO user = new AdminUserDO()
+                                                        //唯一标识是电话号码，所以使用电话号码作为本系统的username
+                                                        .setUsername(userRecord.getStaffPhone())
+                                                        .setPassword(passwordEncoder.encode(userProperties.getDefaultPassword()))
+                                                        .setNickname(userRecord.getStaffName())
+                                                        .setEmail(userRecord.getStaffEmail())
+                                                        .setMobile(userRecord.getStaffPhone());
+                                                user.setTenantId(tenant.getId());
+                                                if (StrUtil.isNotBlank(userRecord.getStaffDeptId())) {
+                                                    user.setDeptId((long) Math.abs(userRecord.getStaffDeptId().hashCode()));
+                                                }
+                                                if (StrUtil.isNotBlank(userRecord.getStaffPostId())) {
+                                                    user.setPostIds(Set.of((long) Math.abs(userRecord.getStaffPostId().hashCode())));
+                                                }
+                                                return user;
+                                            }
+                                    ).collect(Collectors.toList());
                             //5、落库
                             //5.1 全表查一遍
-                            List<AdminUserDO> oldUserList = userMapper.selectList(AdminUserDO::getTenantId, tenant.getId());
+                            List<AdminUserDO> oldUserList = userMapper.selectList();
                             //5.2 根据手机号判断是需要更新还是需要新增
                             List<AdminUserDO> insertUserList = new ArrayList<>();
                             List<AdminUserDO> updateUserList = new ArrayList<>();
@@ -355,6 +352,7 @@ public class FrameworkServiceImpl implements FrameworkService {
                                     //根据电话号码校验
                                     if (StrUtil.equals(oldUser.getMobile(),newUser.getMobile())){
                                         //已存在的用户记录，待更新
+                                        newUser.setId(oldUser.getId());
                                         updateUserList.add(newUser);
                                         flag = true;
                                     }
