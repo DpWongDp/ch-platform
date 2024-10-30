@@ -78,4 +78,10 @@ public interface ErrorCodeConstants {
     
     // ========== 能源区域维度 1_020_026_000 ==========
     ErrorCode LOCATION_NOT_EXISTS = new ErrorCode(1_020_026_000, "能源区域维度不存在");
+    ErrorCode LOCATION_EXITS_CHILDREN = new ErrorCode(1_020_026_001, "存在存在子能源区域维度，无法删除");
+    ErrorCode LOCATION_PARENT_NOT_EXITS = new ErrorCode(1_020_026_002, "父级能源区域维度不存在");
+    ErrorCode LOCATION_PARENT_ERROR = new ErrorCode(1_020_026_003, "不能设置自己为父能源区域维度");
+    ErrorCode LOCATION_PARENT_ID_DUPLICATE = new ErrorCode(1_020_026_004, "已经存在该父id的能源区域维度");
+    ErrorCode LOCATION_PARENT_IS_CHILD = new ErrorCode(1_020_026_005, "不能设置自己的子Location为父Location");
+    ErrorCode LOCATION_NAME_DUPLICATE = new ErrorCode(1_020_026_006, "已经存在该区域名称的能源区域维度");
 }

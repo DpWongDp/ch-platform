@@ -1,16 +1,17 @@
 package com.sn.platform.module.energy.dal.dataobject.location;
 
-import lombok.*;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.sn.platform.module.energy.enums.location.LocationIdEnum;
+import lombok.*;
 
 /**
  * 能源区域维度 DO
  *
- * @author 超级管理员
+ * @author laona
  */
 @TableName("energy_location")
 @KeySequence("energy_location_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -21,6 +22,8 @@ import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LocationDO extends BaseDO {
+
+    public static final String PARENT_ID_ROOT = LocationIdEnum.ROOT.getId();
 
     /**
      * 主键

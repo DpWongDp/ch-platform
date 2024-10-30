@@ -12,11 +12,11 @@ import com.alibaba.excel.annotation.*;
 @ExcelIgnoreUnannotated
 public class LocationRespVO {
 
-    @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "4662")
+    @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("主键")
     private String id;
 
-    @Schema(description = "区域名称", example = "张三")
+    @Schema(description = "区域名称")
     @ExcelProperty("区域名称")
     private String name;
 
@@ -24,7 +24,7 @@ public class LocationRespVO {
     @ExcelProperty("排序号")
     private Long sort;
 
-    @Schema(description = "父id", example = "31429")
+    @Schema(description = "父id")
     @ExcelProperty("父id")
     private String parentId;
 
