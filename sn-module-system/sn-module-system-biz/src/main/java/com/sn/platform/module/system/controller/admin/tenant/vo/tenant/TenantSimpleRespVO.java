@@ -13,4 +13,7 @@ public class TenantSimpleRespVO {
     @Schema(description = "租户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道")
     private String name;
 
+    @Schema(description = "类型【集团及运营公司:2;园区:3】",requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    private Integer type;
+
 }
