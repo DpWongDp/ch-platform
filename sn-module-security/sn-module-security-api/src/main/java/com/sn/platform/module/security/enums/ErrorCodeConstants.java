@@ -102,4 +102,11 @@ public interface ErrorCodeConstants {
     
     // ========== 告警处理人 1_001_015_001 ==========
     ErrorCode ALARM_HANDLER_NOT_EXISTS = new ErrorCode(1_001_015_001, "告警处理人不存在");
+
+    // ========== 告警处理人 1_001_016_001 ==========
+    ErrorCode APPOINTMENT_NOT_EXISTS = new ErrorCode(1_001_016_001, "访客预约不存在");
+    ErrorCode APPOINTMENT_FOLLOW_NOT_EXISTS = new ErrorCode(1_001_016_002, "预约随访人员不存在");
+    ErrorCode VISIT_RECORD_NOT_EXISTS = new ErrorCode(1_001_016_003, "访客到访记录不存在");
+    ErrorCode VISIT_RECORD_EXISTS = new ErrorCode(1_001_016_004, "访客已到访,请勿重复提交");
+    ErrorCode APPOINTMENT_NOT_AUDIT = new ErrorCode(1_001_016_005, "预约未审批或审批失败");
 }
