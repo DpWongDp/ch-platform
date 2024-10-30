@@ -40,7 +40,12 @@ public class MultiTenantLineInnerInterceptor extends TenantLineInnerInterceptor 
 
     /**
      * 构建租户条件表达式
-     *
+     * 优先级:
+     * 1、如果设置了忽略逻辑，直接返回，不做拼接
+     * 2、如果设置了多租户
+     *   2.1 租户list为空，走原有拼接单一租户逻辑
+     *   2.2 租户list不为空，用in拼接租户list
+     * 3、未忽略且不是多租户情况，走原有拼接单一租户逻辑
      * @param table        表对象
      * @param where        当前where条件
      * @param whereSegment 所属Mapper对象全路径（在原租户拦截器功能中，这个参数并不需要参与相关判断）
@@ -56,7 +61,7 @@ public class MultiTenantLineInnerInterceptor extends TenantLineInnerInterceptor 
             //多租户情况(包含子租户)
             List<Long> idList = TenantContextHolder.getTenantIdList();
             if (CollUtil.isEmpty(idList)) {
-                return null;
+                return new EqualsTo(getAliasColumn(table),tenantLineHandler.getTenantId());
             }
             // 创建 IN 表达式
             InExpression inExpression = new InExpression();
