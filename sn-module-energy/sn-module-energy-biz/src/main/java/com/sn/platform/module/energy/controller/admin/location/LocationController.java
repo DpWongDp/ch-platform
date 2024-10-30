@@ -84,8 +84,8 @@ public class LocationController {
     @GetMapping("/tree")
     @Operation(summary = "获得能源区域维度列表(树)")
     @PreAuthorize("@ss.hasPermission('energy:location:query')")
-    public CommonResult<List<LocationTreeReqVO>> getLocationListTree(@Valid LocationTreeReqVO treeReqVO) {
-        return success(locationService.getLocationTree(treeReqVO));
+    public CommonResult<List<LocationRespVO>> getLocationListTree() {
+        return success(locationService.getLocationTree());
     }
 
     @GetMapping("/export-excel")

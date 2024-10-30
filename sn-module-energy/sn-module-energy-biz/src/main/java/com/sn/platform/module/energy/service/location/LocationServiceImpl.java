@@ -1,19 +1,20 @@
 package com.sn.platform.module.energy.service.location;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationListReqVO;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationPageReqVO;
+import com.sn.platform.module.energy.controller.admin.location.vo.LocationRespVO;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationSaveReqVO;
-import com.sn.platform.module.energy.controller.admin.location.vo.LocationTreeReqVO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.mysql.location.LocationMapper;
 import com.sn.platform.module.energy.enums.location.LocationIdEnum;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -29,6 +30,7 @@ import static com.sn.platform.module.energy.enums.ErrorCodeConstants.*;
  *
  * @author laona
  */
+@Slf4j
 @Service
 @Validated
 public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO> implements LocationService {
@@ -149,50 +151,37 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
     }
     
     @Override
-    public List<LocationTreeReqVO> getLocationTree(LocationTreeReqVO treeReqVO) {
-        // 返回结果
-        List<LocationDO> targetLocationList = locationMapper.selectList(
-                new LambdaQueryWrapper<LocationDO>()
-                        .select(LocationDO::getId)
-                        .eq(StrUtil.isNotBlank(treeReqVO.getId()), LocationDO::getId, treeReqVO.getId())
-                        .like(StrUtil.isNotBlank(treeReqVO.getName()), LocationDO::getName, treeReqVO.getName())
-        );
-        if (CollectionUtil.isEmpty(targetLocationList)) {
-            return List.of();
-        }
+    public List<LocationRespVO> getLocationTree() {
         List<LocationDO> locationDOList = locationMapper.selectList();
         if (CollectionUtil.isEmpty(locationDOList)) {
             return List.of();
         }
-        Map<String, LocationTreeReqVO> locationMap = locationDOList
+        Map<String, LocationRespVO> locationMap = locationDOList
                 .stream()
-                .map(loca -> BeanUtils.toBean(loca, LocationTreeReqVO.class))
-                .collect(Collectors.toMap(LocationTreeReqVO::getId, Function.identity()));
+                .map(loca -> BeanUtil.copyProperties(loca, LocationRespVO.class))
+                .collect(Collectors.toMap(LocationRespVO::getId, Function.identity()));
         if (CollectionUtil.isEmpty(locationDOList)) {
             return List.of();
         }
-        Iterator<LocationDO> iterator = locationDOList.iterator();
-        while (iterator.hasNext()) {
-            LocationDO loca = iterator.next();
+        List<LocationRespVO> resultList = new ArrayList<>();
+        for (LocationDO loca : locationDOList) {
             // 根节点
             if (StrUtil.equals(LocationIdEnum.ROOT.getId(), loca.getParentId())) {
+                LocationRespVO locationRespVO = locationMap.get(loca.getId());
+                resultList.add(locationRespVO);
                 continue;
             }
-            // 异常节点
-            LocationTreeReqVO locationTreeReqVO = locationMap.get(loca.getParentId());
-            if (Objects.isNull(locationTreeReqVO)) {
+            LocationRespVO locationRespVO = locationMap.get(loca.getParentId());
+            if (Objects.isNull(locationRespVO)) {
                 continue;
             }
-            if (CollectionUtil.isEmpty(locationTreeReqVO.getChildren())) {
-                locationTreeReqVO.setChildren(new ArrayList<>());
+            if (CollectionUtil.isEmpty(locationRespVO.getChildren())) {
+                locationRespVO.setChildren();
             }
-            locationTreeReqVO.getChildren().add(BeanUtils.toBean(loca, LocationTreeReqVO.class));
-            iterator.remove();
+            locationRespVO.getChildren().add(BeanUtil.copyProperties(loca, LocationRespVO.class));
         }
         // 返回结果
-        return targetLocationList.stream()
-                .map(tar -> locationMap.get(tar.getId()))
-                .toList();
+        return resultList;
     }
     
     @Override

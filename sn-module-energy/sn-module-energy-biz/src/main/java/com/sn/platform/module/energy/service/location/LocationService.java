@@ -2,10 +2,7 @@ package com.sn.platform.module.energy.service.location;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.energy.controller.admin.location.vo.LocationListReqVO;
-import com.sn.platform.module.energy.controller.admin.location.vo.LocationPageReqVO;
-import com.sn.platform.module.energy.controller.admin.location.vo.LocationSaveReqVO;
-import com.sn.platform.module.energy.controller.admin.location.vo.LocationTreeReqVO;
+import com.sn.platform.module.energy.controller.admin.location.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import jakarta.validation.Valid;
 
@@ -78,5 +75,5 @@ public interface LocationService extends IService<LocationDO> {
      * @param treeReqVO 查询条件
      * @return 能源区域维度列表
      */
-    List<LocationTreeReqVO> getLocationTree(@Valid LocationTreeReqVO treeReqVO);
+    List<LocationRespVO> getLocationTree();
 }

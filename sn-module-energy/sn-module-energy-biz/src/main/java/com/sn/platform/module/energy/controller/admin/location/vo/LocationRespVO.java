@@ -6,6 +6,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Schema(description = "管理后台 - 能源区域维度 Response VO")
 @Data
@@ -31,5 +33,11 @@ public class LocationRespVO {
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
-
+    
+    @Schema(description = "二级区域")
+    private List<LocationRespVO> children;
+    
+    public void setChildren() {
+        this.children = new ArrayList<>();
+    }
 }

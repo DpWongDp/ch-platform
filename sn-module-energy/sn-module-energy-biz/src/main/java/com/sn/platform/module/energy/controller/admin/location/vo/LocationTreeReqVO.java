@@ -4,8 +4,6 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.util.List;
-
 /**
  * <h1>能源区域维度列表(树) ReqVO</h1>
  * @author laona
@@ -19,6 +17,4 @@ public class LocationTreeReqVO extends LocationListReqVO {
     @ExcelProperty("主键")
     private String id;
     
-    @Schema(description = "子集")
-    private List<LocationTreeReqVO> children;
 }
