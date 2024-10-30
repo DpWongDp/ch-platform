@@ -324,18 +324,32 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     @MultiTenant
     public PageResult<DeviceRespVO> getDeviceListBatch(DevicePageReqVO pageReqVO) {
+        if (ObjectUtil.isNotEmpty(pageReqVO.getTenantId())){
+            //传租户id，说明是集团/运营公司侧根据租户筛选该租户及其子租户的信息
+            //设置租户信息
+            TenantContextHolder.setTenantId(pageReqVO.getTenantId());
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setMultiple(true);
+            List<Long> tenantIdList = tenantApi.getTenantAndChildrenIdList(TenantContextHolder.getTenantId()).getCheckedData();
+            if (CollUtil.isNotEmpty(tenantIdList)){
+                TenantContextHolder.setTenantIdList(tenantIdList);
+            }
+            //分页查询
+//            PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectPage(pageReqVO);
+//            return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
+        }
         DeviceBatchPageReqVO reqVO = DeviceConvert.INSTANCE.convert(pageReqVO);
-        if (StrUtil.isNotBlank(pageReqVO.getSpaceId())){
+        if (StrUtil.isNotBlank(pageReqVO.getSpaceId())) {
             //传空间id，说明是区域页签
             List<String> spaceIdList = new ArrayList<>();
             spaceIdList.add(pageReqVO.getSpaceId());
             List<SpaceDO> spaceList = spaceService.getSpaceList(Long.parseLong(pageReqVO.getSpaceId()));
-            if (CollUtil.isNotEmpty(spaceList)){
+            if (CollUtil.isNotEmpty(spaceList)) {
                 spaceList.forEach(spaceDO -> spaceIdList.add(String.valueOf(spaceDO.getId())));
             }
             reqVO.setSpaceIdList(spaceIdList);
         }
-        if (StrUtil.isNotBlank(pageReqVO.getProductId())){
+        if (StrUtil.isNotBlank(pageReqVO.getProductId())) {
             //传产品id，说明是产品页签
             reqVO.setProductId(pageReqVO.getProductId());
         }
@@ -1495,7 +1509,18 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
+    @MultiTenant
     public DeviceStatisticsRespVO countDeviceState(DevicePageReqVO pageReqVO) {
+        if (ObjectUtil.isNotEmpty(pageReqVO.getTenantId())){
+            //传空间id，说明是集团/运营公司侧根据租户id筛设备
+            TenantContextHolder.setTenantId(pageReqVO.getTenantId());
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setMultiple(true);
+            List<Long> tenantIdList = tenantApi.getTenantAndChildrenIdList(TenantContextHolder.getTenantId()).getCheckedData();
+            if (CollUtil.isNotEmpty(tenantIdList)){
+                TenantContextHolder.setTenantIdList(tenantIdList);
+            }
+        }
         DeviceBatchPageReqVO reqVO = DeviceConvert.INSTANCE.convert(pageReqVO);
         if (StrUtil.isNotBlank(pageReqVO.getSpaceId())){
             //传空间id，说明是区域页签

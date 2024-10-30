@@ -476,7 +476,6 @@ public class DeviceController {
         }
     }
 
-    //写一个新接口 获取设备实时物模型数据
     @Operation(summary = "根据设备id和物模型参数获取实时物模型数据")
     @PostMapping("/get-real-time-meta")
     public CommonResult<List<DeviceMetaVO>> getRealTimeMetaData(@Valid @RequestBody DeviceMetaReqVO deviceMetaReq){
