@@ -4,7 +4,6 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.exception.ErrorCode;
-import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationPageReqVO;
 import com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo.*;
@@ -16,7 +15,6 @@ import com.sn.platform.module.energy.enums.location.LocationIdEnum;
 import com.sn.platform.module.energy.service.location.LocationService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -27,7 +25,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.framework.common.pojo.CommonResult.success;
 import static com.sn.platform.module.energy.enums.ErrorCodeConstants.LOCATION_DEVICE_RELATION_NOT_EXISTS;
 
 /**
@@ -138,10 +135,9 @@ public class LocationDeviceRelationServiceImpl implements LocationDeviceRelation
         }
         reqDTO.setPageNo(pageReqVO.getPageNo());
         reqDTO.setPageSize(pageReqVO.getPageSize());
-        CommonResult<PageResult<LocationDO>> result = this.getEnergyTreePage(reqDTO);
-        PageResult<LocationDO> page = result.getData();
-        if (CollectionUtil.isNotEmpty(page.getList())) {
-            page.getList().forEach(e -> {
+        List<LocationDO> result = locationService.getAllLocationList(reqDTO);
+        if (CollectionUtil.isNotEmpty(result)) {
+            result.forEach(e -> {
                 LocationRelationRespVO locationDeviceRelationRespVO = new LocationRelationRespVO();
                 locationDeviceRelationRespVO.setSpaceName(e.getName());
                 locationDeviceRelationRespVO.setSpaceId(Long.valueOf(e.getId()));
@@ -151,20 +147,10 @@ public class LocationDeviceRelationServiceImpl implements LocationDeviceRelation
                 locationDeviceRelationRespVO.setDeviceNum(locationDeviceRelationMapper.selectCount(lqw));
                 list.add(locationDeviceRelationRespVO);
             });
-            pageResult.setTotal(page.getTotal());
+            pageResult.setTotal((long) CollectionUtil.size(result));
             pageResult.setList(list);
         }
         return pageResult;
-    }
-    
-    public CommonResult<PageResult<LocationDO>> getEnergyTreePage(LocationPageReqVO locationPageReqVO) {
-        LambdaQueryWrapper<LocationDO> lqw = Wrappers.<LocationDO>lambdaQuery()
-                .eq(LocationDO::getParentId, locationPageReqVO.getParentId());
-        if (StringUtils.isNotBlank(locationPageReqVO.getName())) {
-            lqw.like(LocationDO::getName, locationPageReqVO.getName());
-        }
-        PageResult<LocationDO> pageResult = locationService.getLocationPage(locationPageReqVO);
-        return success(pageResult);
     }
     
     @Override

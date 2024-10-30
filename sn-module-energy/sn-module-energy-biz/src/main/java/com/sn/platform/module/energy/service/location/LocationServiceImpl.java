@@ -1,6 +1,7 @@
 package com.sn.platform.module.energy.service.location;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationListReqVO;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationPageReqVO;
@@ -135,7 +136,12 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
     public List<LocationDO> getLocationList(LocationListReqVO listReqVO) {
         return locationMapper.selectList(listReqVO);
     }
-
+    
+    @Override
+    public PageResult<LocationDO> getLocationPage(LocationPageReqVO pageReqVO) {
+        return locationMapper.selectPage(pageReqVO);
+    }
+    
     @Override
     public List<LocationDO> getAllLocationList(LocationPageReqVO pageReqVO) {
         return locationMapper.selectAllList(pageReqVO);
