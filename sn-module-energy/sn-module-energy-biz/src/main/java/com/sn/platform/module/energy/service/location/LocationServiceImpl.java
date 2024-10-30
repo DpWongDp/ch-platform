@@ -1,9 +1,8 @@
 package com.sn.platform.module.energy.service.location;
 
-import cn.hutool.core.lang.UUID;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.energy.controller.admin.location.vo.LocationListReqVO;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationPageReqVO;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationSaveReqVO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
@@ -13,14 +12,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Objects;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.energy.enums.ErrorCodeConstants.LOCATION_NOT_EXISTS;
+import static com.sn.platform.module.energy.enums.ErrorCodeConstants.*;
 
 /**
  * 能源区域维度 Service 实现类
  *
- * @author 超级管理员
+ * @author laona
  */
 @Service
 @Validated
@@ -31,9 +31,14 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
 
     @Override
     public String createLocation(LocationSaveReqVO createReqVO) {
+        // 校验父id的有效性
+        validateParentLocation(null, createReqVO.getParentId());
+        // 校验区域名称的唯一性
+        validateLocationNameUnique(null, createReqVO.getParentId(), createReqVO.getName());
+
         // 插入
         LocationDO location = BeanUtils.toBean(createReqVO, LocationDO.class);
-        location.setId(UUID.randomUUID().toString());
+        // location.setId(UUID.randomUUID().toString());
         locationMapper.insert(location);
         // 返回
         return location.getId();
@@ -43,6 +48,11 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
     public void updateLocation(LocationSaveReqVO updateReqVO) {
         // 校验存在
         validateLocationExists(updateReqVO.getId());
+        // 校验父id的有效性
+        validateParentLocation(updateReqVO.getId(), updateReqVO.getParentId());
+        // 校验区域名称的唯一性
+        validateLocationNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
+
         // 更新
         LocationDO updateObj = BeanUtils.toBean(updateReqVO, LocationDO.class);
         locationMapper.updateById(updateObj);
@@ -52,6 +62,10 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
     public void deleteLocation(String id) {
         // 校验存在
         validateLocationExists(id);
+        // 校验是否有子能源区域维度
+        if (locationMapper.selectCountByParentId(id) > 0) {
+            throw exception(LOCATION_EXITS_CHILDREN);
+        }
         // 删除
         locationMapper.deleteById(id);
     }
@@ -64,14 +78,62 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
         return entity;
     }
 
+    private void validateParentLocation(String id, String parentId) {
+        if (parentId == null || LocationDO.PARENT_ID_ROOT.equals(parentId)) {
+            return;
+        }
+        // 1. 不能设置自己为父能源区域维度
+        if (Objects.equals(id, parentId)) {
+            throw exception(LOCATION_PARENT_ERROR);
+        }
+        // 2. 父能源区域维度不存在
+        LocationDO parentLocation = locationMapper.selectById(parentId);
+        if (parentLocation == null) {
+            throw exception(LOCATION_PARENT_NOT_EXITS);
+        }
+        // 3. 递归校验父能源区域维度，如果父能源区域维度是自己的子能源区域维度，则报错，避免形成环路
+        if (id == null) { // id 为空，说明新增，不需要考虑环路
+            return;
+        }
+        for (int i = 0; i < Short.MAX_VALUE; i++) {
+            // 3.1 校验环路
+            parentId = parentLocation.getParentId();
+            if (Objects.equals(id, parentId)) {
+                throw exception(LOCATION_PARENT_IS_CHILD);
+            }
+            // 3.2 继续递归下一级父能源区域维度
+            if (parentId == null || LocationDO.PARENT_ID_ROOT.equals(parentId)) {
+                break;
+            }
+            parentLocation = locationMapper.selectById(parentId);
+            if (parentLocation == null) {
+                break;
+            }
+        }
+    }
+
+    private void validateLocationNameUnique(String id, String parentId, String name) {
+        LocationDO location = locationMapper.selectByParentIdAndName(parentId, name);
+        if (location == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的能源区域维度
+        if (id == null) {
+            throw exception(LOCATION_NAME_DUPLICATE);
+        }
+        if (!Objects.equals(location.getId(), id)) {
+            throw exception(LOCATION_NAME_DUPLICATE);
+        }
+    }
+
     @Override
     public LocationDO getLocation(String id) {
         return locationMapper.selectById(id);
     }
 
     @Override
-    public PageResult<LocationDO> getLocationPage(LocationPageReqVO pageReqVO) {
-        return locationMapper.selectPage(pageReqVO);
+    public List<LocationDO> getLocationList(LocationListReqVO listReqVO) {
+        return locationMapper.selectList(listReqVO);
     }
 
     @Override

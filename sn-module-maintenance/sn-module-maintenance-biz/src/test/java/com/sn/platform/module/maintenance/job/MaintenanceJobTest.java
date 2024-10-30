@@ -1,11 +1,15 @@
 package com.sn.platform.module.maintenance.job;
 
-import cn.hutool.core.util.ObjectUtil;
+
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
-import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+
+import static cn.hutool.core.lang.Assert.notNull;
 
 /**
  * @author wangyusi
@@ -13,20 +17,24 @@ import org.springframework.boot.test.context.SpringBootTest;
  * @description: 巡检维保测试类
  * @date 2024/10/25
  */
+@Slf4j
 @SpringBootTest
 public class MaintenanceJobTest {
-
-    @Resource
+    
+    @Autowired
     private AdminUserApi adminUserApi;
-
+    
     /**
      * 测试远程调用，根据租户id获取流程默认处理人
      */
     @Test
-    void testProcessInitiator(){
+    void testProcessInitiator() {
+        Long oldTenantId = TenantContextHolder.getTenantId();
+        TenantContextHolder.setTenantId(1845773991428771841L);
         AdminUserRespDTO user = adminUserApi.getProcessUser().getData();
-        if (ObjectUtil.isNotNull(user)){
-            System.out.println(user.getId());
-        }
+        notNull(user, "user is null");
+        notNull(user.getId(), "user id is null");
+        log.info("[testProcessInitiator] user info: [{}]", user.getId());
+        TenantContextHolder.setTenantId(oldTenantId);
     }
 }

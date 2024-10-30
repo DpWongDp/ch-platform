@@ -9,10 +9,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
+ * 使用 DateUtils
  * @author ZHH
  * @description 工具类
  * @date 2023/11/14 9:20
  */
+@Deprecated
 public class DateStrUtil {
 	/**
 	 * 开始时间key
@@ -40,7 +42,8 @@ public class DateStrUtil {
 	 * @param endTime 结束时间
 	 * @return 统计维度列表
 	 */
-	public static List<Map<String, Object>> generateDimensionByTypeAndDate(Integer dimensionType, String startTime, String endTime, LocalDateTime startTimeTemp, LocalDateTime endTimeTemp, boolean format) {
+	public static List<Map<String, Object>> generateDimensionByTypeAndDate(Integer dimensionType, String startTime,
+            String endTime, LocalDateTime startTimeTemp, LocalDateTime endTimeTemp, boolean format) {
 		List<Map<String, Object>> result = new LinkedList<>();
         Date start;
         Date end;
@@ -193,7 +196,8 @@ public class DateStrUtil {
      * @param endTime 结束时间
      * @return 统计维度列表
      */
-    public static List<Map<String, Object>> generateDimensionByTypeAndDateTemp(Integer dimensionType, String startTime, String endTime, LocalDateTime startTimeTemp, LocalDateTime endTimeTemp) {
+    public static List<Map<String, Object>> generateDimensionByTypeAndDateTemp(Integer dimensionType, String startTime,
+            String endTime, LocalDateTime startTimeTemp, LocalDateTime endTimeTemp) {
         List<Map<String, Object>> result = new LinkedList<>();
         Date start;
         Date end;
@@ -258,7 +262,8 @@ public class DateStrUtil {
      * @param endTime 结束时间
      * @return 统计维度列表
      */
-    public static List<Map<String, Object>> generateDimensionByTypeAndDateType(Integer dimensionType, String startTime, String endTime, LocalDateTime startTimeTemp, LocalDateTime endTimeTemp, boolean format) {
+    public static List<Map<String, Object>> generateDimensionByTypeAndDateType(Integer dimensionType, String startTime,
+            String endTime, LocalDateTime startTimeTemp, LocalDateTime endTimeTemp, boolean format) {
         List<Map<String, Object>> result = new LinkedList<>();
         Date start;
         Date end;

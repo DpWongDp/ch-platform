@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 /**
  * 能源区域维度 Service 接口
  *
- * @author 超级管理员
+ * @author laona
  */
 public interface LocationService extends IService<LocationDO> {
 
@@ -54,11 +54,11 @@ public interface LocationService extends IService<LocationDO> {
     List<LocationDO> getAllLocationList(LocationPageReqVO pageReqVO);
 
     /**
-     * 获得能源区域维度分页
+     * 获得能源区域维度列表
      *
-     * @param pageReqVO 分页查询
-     * @return 能源区域维度分页
+     * @param listReqVO 查询条件
+     * @return 能源区域维度列表
      */
-    PageResult<LocationDO> getLocationPage(LocationPageReqVO pageReqVO);
+    List<LocationDO> getLocationList(LocationListReqVO listReqVO);
 
 }

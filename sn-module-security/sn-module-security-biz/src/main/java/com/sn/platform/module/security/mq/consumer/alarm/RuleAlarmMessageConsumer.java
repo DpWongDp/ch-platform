@@ -30,23 +30,6 @@ public class RuleAlarmMessageConsumer implements RocketMQListener<RuleAlarmMessa
     
     private final EventAlarmService eventAlarmService;
     
-    // @Override
-    // public void accept(Message<RuleAlarmMessageDTO> message) {
-    //     RuleAlarmMessageDTO ruleAlarmMessageDTO = message.getPayload();
-    //     if (ObjectUtil.isNull(ruleAlarmMessageDTO)) {
-    //         log.warn("[RuleAlarmMessageConsumer] 没有消息内容, msgId: [{}]", message.getHeaders());
-    //         return;
-    //     }
-    //     if (log.isDebugEnabled()) {
-    //         log.debug("[RuleAlarmMessageConsumer] message ruleAlarmMessageDTO: [{}]", ruleAlarmMessageDTO);
-    //     }
-    //     EventAlarmSaveReqVO createReqVO = convert(ruleAlarmMessageDTO);
-    //     String recordId = eventAlarmService.createEventAlarm(createReqVO);
-    //     if (log.isDebugEnabled()) {
-    //         log.debug("[RuleAlarmMessageConsumer] generated alarmEvent recordId: [{}]", recordId);
-    //     }
-    // }
-    
     private EventAlarmSaveReqVO convert(RuleAlarmMessageDTO source) {
         EventAlarmSaveReqVO eventAlarmSaveReqVO = BeanUtil.copyProperties(source, EventAlarmSaveReqVO.class);
         eventAlarmSaveReqVO.setStatus(EventAlarmStatusEnum.unconfirmed.getCode());

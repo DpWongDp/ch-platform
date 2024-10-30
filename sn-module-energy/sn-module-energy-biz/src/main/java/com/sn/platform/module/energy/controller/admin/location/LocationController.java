@@ -1,33 +1,30 @@
 package com.sn.platform.module.energy.controller.admin.location;
 
-import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
-
-import jakarta.validation.constraints.*;
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
-import java.io.IOException;
-
-import com.sn.platform.framework.common.pojo.PageParam;
-import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.apilog.core.annotation.ApiAccessLog;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
-import static com.sn.platform.framework.common.pojo.CommonResult.success;
-
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
-
-import com.sn.platform.framework.apilog.core.annotation.ApiAccessLog;
-import static com.sn.platform.framework.apilog.core.enums.OperateTypeEnum.*;
-
-import com.sn.platform.module.energy.controller.admin.location.vo.*;
+import com.sn.platform.module.energy.controller.admin.location.vo.LocationListReqVO;
+import com.sn.platform.module.energy.controller.admin.location.vo.LocationPageReqVO;
+import com.sn.platform.module.energy.controller.admin.location.vo.LocationRespVO;
+import com.sn.platform.module.energy.controller.admin.location.vo.LocationSaveReqVO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.service.location.LocationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
+import java.util.List;
+
+import static com.sn.platform.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
+import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 能源区域维度")
 @RestController
@@ -79,22 +76,21 @@ public class LocationController {
         return success(BeanUtils.toBean(result, LocationRespVO.class));
     }
 
-    @GetMapping("/page")
-    @Operation(summary = "获得能源区域维度分页")
+    @GetMapping("/list")
+    @Operation(summary = "获得能源区域维度列表")
     @PreAuthorize("@ss.hasPermission('energy:location:query')")
-    public CommonResult<PageResult<LocationRespVO>> getLocationPage(@Valid LocationPageReqVO pageReqVO) {
-        PageResult<LocationDO> pageResult = locationService.getLocationPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, LocationRespVO.class));
+    public CommonResult<List<LocationRespVO>> getLocationList(@Valid LocationListReqVO listReqVO) {
+        List<LocationDO> list = locationService.getLocationList(listReqVO);
+        return success(BeanUtils.toBean(list, LocationRespVO.class));
     }
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出能源区域维度 Excel")
     @PreAuthorize("@ss.hasPermission('energy:location:export')")
     @ApiAccessLog(operateType = EXPORT)
-    public void exportLocationExcel(@Valid LocationPageReqVO pageReqVO,
+    public void exportLocationExcel(@Valid LocationListReqVO listReqVO,
               HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<LocationDO> list = locationService.getLocationPage(pageReqVO).getList();
+        List<LocationDO> list = locationService.getLocationList(listReqVO);
         // 导出 Excel
         ExcelUtils.write(response, "能源区域维度.xls", "数据", LocationRespVO.class,
                         BeanUtils.toBean(list, LocationRespVO.class));

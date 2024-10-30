@@ -15,6 +15,7 @@ import java.util.*;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 
+@Deprecated
 public class DateOrderUtils {
 
     //

@@ -170,13 +170,13 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
             throw ServiceExceptionUtil.exception(EVENT_ALARM_NOT_EXISTS);
         }
         // 派单，引入工作流
-        return Flux.fromIterable(eventAlarmDOList)
+        Boolean result = Flux.fromIterable(eventAlarmDOList)
                 .publishOn(Schedulers.boundedElastic())
                 .flatMap(alarm -> {
                     BpmProcessInstanceCreateReqDTO createReqDTO = BpmProcessInstanceCreateReqDTO.of()
-                                    .setBusinessKey(alarm.getId())
-                                    .setProcessDefinitionKey(ProcessKeyEnum.ALARM_EVENT_TO_ORDER_RECORD.getKey())
-                                    .setVariables(Map.of(TaskVariableEnum.ASSIGNS.getKey(), userId));
+                            .setBusinessKey(alarm.getId())
+                            .setProcessDefinitionKey(ProcessKeyEnum.ALARM_EVENT_TO_ORDER_RECORD.getKey())
+                            .setVariables(Map.of(TaskVariableEnum.ASSIGNS.getKey(), userId));
                     // 调用流程实力获取 processInstanceId
                     return Mono.fromCallable(() -> {
                         String processInstanceId = bpmProcessInstanceApi.createProcessInstance(createReqDTO).getCheckedData();
@@ -186,8 +186,9 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
                 .map(tp3 -> getEventAlarmDOLambdaUpdateWrapper(suggest, userId, mobile, tp3))
                 .flatMap(wrapper -> Mono.fromCallable(() -> update(wrapper)))
                 .reduce((v1, v2) -> v1 && v2)
-                .onErrorResume(err -> Mono.error(ServiceExceptionUtil.exception("创建工作流失败: {}", err.getLocalizedMessage())))
+                .onErrorResume(err -> Mono.error(exception("创建工作流失败: {}", err.getLocalizedMessage())))
                 .block();
+        return result;
     }
     
     @Transactional(rollbackFor = Exception.class)
