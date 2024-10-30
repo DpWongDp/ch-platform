@@ -17,6 +17,7 @@ import com.sn.platform.framework.common.enums.DataTypeConstants;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
 import com.sn.platform.framework.es.doc.PropertyDocument;
@@ -24,7 +25,9 @@ import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisStatisticRespVO;
@@ -68,6 +71,7 @@ import com.sn.platform.module.security.api.security.dto.EventAlarmChildTypeRespD
 import com.sn.platform.module.security.api.security.dto.EventAlarmPointCountDTO;
 import com.sn.platform.module.security.api.security.dto.SecurityDeviceAlarmDTO;
 import com.sn.platform.module.security.enums.security.CommonMapEnum;
+import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
@@ -165,6 +169,8 @@ public class DeviceServiceImpl implements DeviceService {
     private SpaceService spaceService;
     @Resource
     private AdminUserApi adminUserApi;
+    @Resource
+    private TenantApi tenantApi;
 
     private final static DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -316,6 +322,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
+    @MultiTenant
     public PageResult<DeviceRespVO> getDeviceListBatch(DevicePageReqVO pageReqVO) {
         DeviceBatchPageReqVO reqVO = DeviceConvert.INSTANCE.convert(pageReqVO);
         if (StrUtil.isNotBlank(pageReqVO.getSpaceId())){
@@ -1522,5 +1529,20 @@ public class DeviceServiceImpl implements DeviceService {
         vo.setNickname(userInfo.getNickname());
         vo.setTenantId(String.valueOf(deviceDO.getTenantId()));
         return vo;
+    }
+
+    @Override
+    public PageResult<DeviceRespVO> getDeviceByTenant(DevicePageReqVO reqVO) {
+        //设置租户信息
+        TenantContextHolder.setTenantId(reqVO.getTenantId());
+        TenantContextHolder.setIgnore(false);
+        TenantContextHolder.setMultiple(true);
+        List<Long> tenantIdList = tenantApi.getTenantAndChildrenIdList(TenantContextHolder.getTenantId()).getCheckedData();
+        if (CollUtil.isNotEmpty(tenantIdList)){
+            TenantContextHolder.setTenantIdList(tenantIdList);
+        }
+        //分页查询
+        PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectPage(reqVO);
+        return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
     }
 }

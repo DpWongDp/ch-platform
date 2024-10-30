@@ -4,6 +4,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantPageReqVO;
 import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantSaveReqVO;
+import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.TenantTreeRespVO;
 import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
 import com.sn.platform.module.system.service.tenant.handler.TenantInfoHandler;
 import com.sn.platform.module.system.service.tenant.handler.TenantMenuHandler;
@@ -153,4 +154,12 @@ public interface TenantService {
      * @return 租户信息集合
      */
     List<TenantDO> getTenantAndChildrenById(Long id);
+
+    /**
+     * 根据租户id获取当前租户树信息
+     * @param id 租户id
+     * @return 租户树信息
+     */
+    TenantTreeRespVO getTenantTreeById(Long id);
+
 }

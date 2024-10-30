@@ -108,16 +108,17 @@ sn:
       - /admin-api/assets/tenant/get-id-by-name # 基于名字获取租户，不许带租户编号
       - /rpc-api/assets/device/getByDeviceCode # 查询
       - /admin-api/assets/device/downloadByFileName # 查询
+      - /admin-api/assets/device/get-list
+      - /admin-api/assets/device/get
+      - /admin-api/assets/space/get-all
+      - /admin-api/assets/space/get
+      - /admin-api/assets/device/tenant # 根据租户查询设备，请求头不需要带租户编号
       - /rpc-api/assets/device/product/plan # 查询生产计划
       - /rpc-api/assets/device/carbon/point-room-alarm-statistics # 对BIM提供运行概览不带租户
       - /rpc-api/assets/device/overview/product-device-job-statistics # 对BIM提供重点设备作业不带租户
       - /rpc-api/assets/device/overview/product-device-space-statistics # 对BIM提供设备区域统计不带租户
       - /rpc-api/assets/device/overview/product-device-count # 对BIM提供不带租户
       - /rpc-api/assets/space/getSpaceById
-      - /admin-api/assets/device/get-list
-      - /admin-api/assets/device/get
-      - /admin-api/assets/space/get-all
-      - /admin-api/assets/space/get
       - /rpc-api/assets/device/get-device-List # 获取设备列表
       - /rpc-api/assets/device/get-space # 获取空间信息
     ignore-tables:
@@ -127,7 +128,7 @@ sn:
 #      - assets_tool_adjusting
 #      - assets_device
 #      - assets_product
-#      - assets_device_space_relation
+      - assets_device_space_relation
 #      - assets_product_plan
 
 debug: false
