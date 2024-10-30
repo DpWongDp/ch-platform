@@ -1,19 +1,25 @@
 package com.sn.platform.module.energy.service.location;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationListReqVO;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationPageReqVO;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationSaveReqVO;
+import com.sn.platform.module.energy.controller.admin.location.vo.LocationTreeReqVO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.mysql.location.LocationMapper;
+import com.sn.platform.module.energy.enums.location.LocationIdEnum;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.energy.enums.ErrorCodeConstants.*;
@@ -26,17 +32,17 @@ import static com.sn.platform.module.energy.enums.ErrorCodeConstants.*;
 @Service
 @Validated
 public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO> implements LocationService {
-
+    
     @Resource
     private LocationMapper locationMapper;
-
+    
     @Override
     public String createLocation(LocationSaveReqVO createReqVO) {
         // 校验父id的有效性
         validateParentLocation(null, createReqVO.getParentId());
         // 校验区域名称的唯一性
         validateLocationNameUnique(null, createReqVO.getParentId(), createReqVO.getName());
-
+        
         // 插入
         LocationDO location = BeanUtils.toBean(createReqVO, LocationDO.class);
         // location.setId(UUID.randomUUID().toString());
@@ -44,7 +50,7 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
         // 返回
         return location.getId();
     }
-
+    
     @Override
     public void updateLocation(LocationSaveReqVO updateReqVO) {
         // 校验存在
@@ -53,12 +59,12 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
         validateParentLocation(updateReqVO.getId(), updateReqVO.getParentId());
         // 校验区域名称的唯一性
         validateLocationNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
-
+        
         // 更新
         LocationDO updateObj = BeanUtils.toBean(updateReqVO, LocationDO.class);
         locationMapper.updateById(updateObj);
     }
-
+    
     @Override
     public void deleteLocation(String id) {
         // 校验存在
@@ -70,7 +76,7 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
         // 删除
         locationMapper.deleteById(id);
     }
-
+    
     private LocationDO validateLocationExists(String id) {
         var entity = locationMapper.selectById(id);
         if (entity == null) {
@@ -78,7 +84,7 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
         }
         return entity;
     }
-
+    
     private void validateParentLocation(String id, String parentId) {
         if (parentId == null || LocationDO.PARENT_ID_ROOT.equals(parentId)) {
             return;
@@ -112,7 +118,7 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
             }
         }
     }
-
+    
     private void validateLocationNameUnique(String id, String parentId, String name) {
         LocationDO location = locationMapper.selectByParentIdAndName(parentId, name);
         if (location == null) {
@@ -126,12 +132,12 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
             throw exception(LOCATION_NAME_DUPLICATE);
         }
     }
-
+    
     @Override
     public LocationDO getLocation(String id) {
         return locationMapper.selectById(id);
     }
-
+    
     @Override
     public List<LocationDO> getLocationList(LocationListReqVO listReqVO) {
         return locationMapper.selectList(listReqVO);
@@ -143,8 +149,55 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
     }
     
     @Override
+    public List<LocationTreeReqVO> getLocationTree(LocationTreeReqVO treeReqVO) {
+        // 返回结果
+        List<LocationDO> targetLocationList = locationMapper.selectList(
+                new LambdaQueryWrapper<LocationDO>()
+                        .select(LocationDO::getId)
+                        .eq(StrUtil.isNotBlank(treeReqVO.getId()), LocationDO::getId, treeReqVO.getId())
+                        .like(StrUtil.isNotBlank(treeReqVO.getName()), LocationDO::getName, treeReqVO.getName())
+        );
+        if (CollectionUtil.isEmpty(targetLocationList)) {
+            return List.of();
+        }
+        List<LocationDO> locationDOList = locationMapper.selectList();
+        if (CollectionUtil.isEmpty(locationDOList)) {
+            return List.of();
+        }
+        Map<String, LocationTreeReqVO> locationMap = locationDOList
+                .stream()
+                .map(loca -> BeanUtils.toBean(loca, LocationTreeReqVO.class))
+                .collect(Collectors.toMap(LocationTreeReqVO::getId, Function.identity()));
+        if (CollectionUtil.isEmpty(locationDOList)) {
+            return List.of();
+        }
+        Iterator<LocationDO> iterator = locationDOList.iterator();
+        while (iterator.hasNext()) {
+            LocationDO loca = iterator.next();
+            // 根节点
+            if (StrUtil.equals(LocationIdEnum.ROOT.getId(), loca.getParentId())) {
+                continue;
+            }
+            // 异常节点
+            LocationTreeReqVO locationTreeReqVO = locationMap.get(loca.getParentId());
+            if (Objects.isNull(locationTreeReqVO)) {
+                continue;
+            }
+            if (CollectionUtil.isEmpty(locationTreeReqVO.getChildren())) {
+                locationTreeReqVO.setChildren(Collections.emptyList());
+            }
+            locationTreeReqVO.getChildren().add(BeanUtils.toBean(loca, LocationTreeReqVO.class));
+            iterator.remove();
+        }
+        // 返回结果
+        return targetLocationList.stream()
+                .map(tar -> locationMap.get(tar.getId()))
+                .toList();
+    }
+    
+    @Override
     public List<LocationDO> getAllLocationList(LocationPageReqVO pageReqVO) {
         return locationMapper.selectAllList(pageReqVO);
     }
-
+    
 }

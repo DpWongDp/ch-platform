@@ -4,10 +4,7 @@ import com.sn.platform.framework.apilog.core.annotation.ApiAccessLog;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
-import com.sn.platform.module.energy.controller.admin.location.vo.LocationListReqVO;
-import com.sn.platform.module.energy.controller.admin.location.vo.LocationPageReqVO;
-import com.sn.platform.module.energy.controller.admin.location.vo.LocationRespVO;
-import com.sn.platform.module.energy.controller.admin.location.vo.LocationSaveReqVO;
+import com.sn.platform.module.energy.controller.admin.location.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.service.location.LocationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -83,13 +80,19 @@ public class LocationController {
         List<LocationDO> list = locationService.getLocationList(listReqVO);
         return success(BeanUtils.toBean(list, LocationRespVO.class));
     }
+    
+    @GetMapping("/tree")
+    @Operation(summary = "获得能源区域维度列表(树)")
+    @PreAuthorize("@ss.hasPermission('energy:location:query')")
+    public CommonResult<List<LocationTreeReqVO>> getLocationListTree(@Valid LocationTreeReqVO treeReqVO) {
+        return success(locationService.getLocationTree(treeReqVO));
+    }
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出能源区域维度 Excel")
     @PreAuthorize("@ss.hasPermission('energy:location:export')")
     @ApiAccessLog(operateType = EXPORT)
-    public void exportLocationExcel(@Valid LocationListReqVO listReqVO,
-              HttpServletResponse response) throws IOException {
+    public void exportLocationExcel(@Valid LocationListReqVO listReqVO, HttpServletResponse response) throws IOException {
         List<LocationDO> list = locationService.getLocationList(listReqVO);
         // 导出 Excel
         ExcelUtils.write(response, "能源区域维度.xls", "数据", LocationRespVO.class,
