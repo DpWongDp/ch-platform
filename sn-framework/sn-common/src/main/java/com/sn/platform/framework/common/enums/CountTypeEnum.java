@@ -5,9 +5,13 @@ import org.springframework.util.ObjectUtils;
 
 /**
  * <h1>分析统计类型</h1>
+ *
+ * 推荐使用 DateIntervalEnum
+ * @see com.sn.platform.framework.common.enums.DateIntervalEnum
  * @author laona
  * @since 2023/5/6
  */
+@Deprecated(since = "2024年10月30日")     // 可以使用
 @Getter
 public enum CountTypeEnum {
 

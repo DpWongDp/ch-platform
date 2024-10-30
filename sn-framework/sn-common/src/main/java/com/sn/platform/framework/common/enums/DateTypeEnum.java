@@ -1,5 +1,9 @@
 package com.sn.platform.framework.common.enums;
 
+/**
+ * 禁止使用
+ */
+@Deprecated
 public enum DateTypeEnum {
     YEAR("year","年","DATE"),
     MONTH("month","月","DATE"),
@@ -7,9 +11,9 @@ public enum DateTypeEnum {
 
     DAY("day","天","DATE"),
     HOUR("hour","时","DATE");
-    private String describe;
-    private String value;
-    private String attr;
+    private final String describe;
+    private final String value;
+    private final String attr;
 
     public String getDescribe() {
         return describe;
