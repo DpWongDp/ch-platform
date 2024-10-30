@@ -184,7 +184,7 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
                 continue;
             }
             if (CollectionUtil.isEmpty(locationTreeReqVO.getChildren())) {
-                locationTreeReqVO.setChildren(Collections.emptyList());
+                locationTreeReqVO.setChildren(new ArrayList<>());
             }
             locationTreeReqVO.getChildren().add(BeanUtils.toBean(loca, LocationTreeReqVO.class));
             iterator.remove();
