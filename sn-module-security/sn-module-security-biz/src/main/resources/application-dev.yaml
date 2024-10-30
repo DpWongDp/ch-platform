@@ -70,7 +70,7 @@ spring:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       function:
-        definition: bimSendConsumer
+        definition: eventSendConsumer;eventAlarmSendConsumer;eventRegisterEventConsumer;ruleAlarmMessageConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
         bimSend-out-0:
@@ -79,11 +79,16 @@ spring:
           destination: ${defaultPrefix}security_bim_send
           content-type: application/json
           group: ${defaultPrefix}security_bim_send_group
+        # 告警记录数据
+        ruleAlarmMessageConsumer-in-0:
+          destination: ${defaultPrefix}tp_rule_message_result
+          content-type: application/json
+          group: ${defaultPrefix}tp_rule_message_result_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
         binder:
-          name-server: 138.168.1.5:9876 # RocketMQ Namesrv 地址
+          name-server: 192.168.1.209:9876 # RocketMQ Namesrv 地址
           enable-msg-trace: true
         default: # 默认 bindings 全局配置
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
