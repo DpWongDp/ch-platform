@@ -116,7 +116,6 @@ sn:
       - /rpc-api/security/security/alarm/count   # 获取告警数量
     ignore-tables:
       - security_event_alarm
-      - security_blacklist
       - security_default_video_bind
       - security_deploy_device_relation
       - security_face_group
@@ -128,11 +127,11 @@ sn:
       - security_personnel_whitelist
       - security_traffic_record
       - security_video_bind
-      - security_whitelist
       - security_gtps_route
       - security_gtps_result
       - security_gtps_plan
       - security_gtps_plan_time
+      - security_visitor_appointment_follow
 debug: false
 
 alarm:
