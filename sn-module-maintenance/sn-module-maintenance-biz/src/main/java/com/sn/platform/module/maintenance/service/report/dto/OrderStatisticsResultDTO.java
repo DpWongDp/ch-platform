@@ -1,4 +1,4 @@
-package com.sn.platform.module.maintenance.service.templatereport.dto;
+package com.sn.platform.module.maintenance.service.report.dto;
 
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -10,15 +10,15 @@ import lombok.NoArgsConstructor;
 /**
  * @author wangyusi
  * @version 1.0
- * @description: 保养工单统计结果 DTO类
+ * @description: 工单统计结果 DTO类
  * @date 2024/10/31
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "保养工单统计结果 DTO类")
-public class TemplateOrderStatisticsResultDTO {
+@Schema(description = "工单统计结果 DTO类")
+public class OrderStatisticsResultDTO {
 
     @Schema(description = "租户编号")
     private Long tenantId;

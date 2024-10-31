@@ -1,4 +1,4 @@
-package com.sn.platform.module.maintenance.service.templatereport.dto;
+package com.sn.platform.module.maintenance.service.report.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -12,15 +12,15 @@ import java.util.List;
 /**
  * @author wangyusi
  * @version 1.0
- * @description: 保养工单统计查询DTO类
+ * @description: 工单统计查询DTO类
  * @date 2024/10/31
  */
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = "保养工单统计查询DTO类")
-public class TemplateOrderStatisticsQueryDTO {
+@Schema(description = "工单统计查询DTO类")
+public class OrderStatisticsQueryDTO {
 
     @Schema(description = "统计开始时间")
     private LocalDateTime startTime;

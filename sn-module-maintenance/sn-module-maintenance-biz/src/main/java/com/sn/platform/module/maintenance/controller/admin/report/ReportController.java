@@ -1,10 +1,10 @@
-package com.sn.platform.module.maintenance.controller.admin.templatereport;
+package com.sn.platform.module.maintenance.controller.admin.report;
 
 import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.module.maintenance.controller.admin.templatereport.vo.TemplateOrderStatisticsRespVO;
-import com.sn.platform.module.maintenance.service.templatereport.dto.TemplateOrderStatisticsResultDTO;
-import com.sn.platform.module.maintenance.service.templatereport.TemplateReportService;
+import com.sn.platform.module.maintenance.controller.admin.report.vo.OrderStatisticsRespVO;
+import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO;
+import com.sn.platform.module.maintenance.service.report.ReportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -23,36 +23,36 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 /**
  * @author wangyusi
  * @version 1.0
- * @description: 保养工单报表Controller类
+ * @description: 工单报表Controller类
  * @date 2024/10/31
  */
-@Tag(name = "驾驶舱-保养工单报表")
+@Tag(name = "驾驶舱-工单报表")
 @RestController
-@RequestMapping("maintenance/template-report")
+@RequestMapping("maintenance/report")
 @Validated
-public class TemplateReportController {
+public class ReportController {
 
     @Resource
-    private TemplateReportService reportService;
+    private ReportService reportService;
 
     @GetMapping("/count")
     @Operation(summary = "根据状态获取各租户保养工单总数")
-    public CommonResult<TemplateOrderStatisticsRespVO> countTotalByStatus(
+    public CommonResult<OrderStatisticsRespVO> countTemplateTotalByStatus(
             @RequestParam("startTime")  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
             @RequestParam("endTime")  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime){
         //响应准备
-        TemplateOrderStatisticsRespVO result = TemplateOrderStatisticsRespVO.builder()
+        OrderStatisticsRespVO result = OrderStatisticsRespVO.builder()
                 .statistics(List.of())
                 .processedTotal(0)
                 .pendingTotal(0)
                 .sumTotal(0).build();
-        List<TemplateOrderStatisticsResultDTO> statusTotal = reportService.getStatusTotal(startTime, endTime);
+        List<OrderStatisticsResultDTO> statusTotal = reportService.getStatusTotal(startTime, endTime);
         if (CollUtil.isEmpty(statusTotal)){
             return success(result);
         }
-        int processedTotal = statusTotal.stream().mapToInt(TemplateOrderStatisticsResultDTO::getProcessed).sum();
-        int pendingTotal = statusTotal.stream().mapToInt(TemplateOrderStatisticsResultDTO::getPending).sum();
-        int sumTotal = statusTotal.stream().mapToInt(TemplateOrderStatisticsResultDTO::getSummation).sum();
+        int processedTotal = statusTotal.stream().mapToInt(OrderStatisticsResultDTO::getProcessed).sum();
+        int pendingTotal = statusTotal.stream().mapToInt(OrderStatisticsResultDTO::getPending).sum();
+        int sumTotal = statusTotal.stream().mapToInt(OrderStatisticsResultDTO::getSummation).sum();
         result.setStatistics(statusTotal);
         result.setProcessedTotal(processedTotal);
         result.setPendingTotal(pendingTotal);
