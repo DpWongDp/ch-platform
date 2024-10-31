@@ -18,11 +18,6 @@ public enum ProcessKeyEnum {
     // ============安全管理流程================
     AI_ALARM_PROCESSING("security_manager", "AI告警处理"),
 
-    // ============安全风险分级管理流程================
-    RISK_ASSESS_FLOW("risk_assess_flow", "安全风险评估流程"),
-    RISK_TASK_FLOW("risk_task_flow", "安全风险任务流程"),
-    RISK_YEAR_REPORT_FLOW("risk_year_report_flow", "安全风险年度报告流程"),
-
     // ============安全隐患处理流程================
     MAINTENANCE_TASK_FLOW("maintenance_task_flow", "维保保养巡检处理流程"),
 

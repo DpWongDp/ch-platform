@@ -1,0 +1,105 @@
+package com.sn.platform.module.security.service.alarmrecord;
+
+import cn.hutool.core.lang.UUID;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderSaveReqVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordSaveReqVO;
+import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
+import com.sn.platform.module.security.dal.mysql.alarmrecord.AlarmRecordMapper;
+import com.sn.platform.module.security.enums.alarmrecord.AlarmHandleResultEnum;
+import com.sn.platform.module.security.enums.alarmrecord.AlarmRecordStatusEnum;
+import com.sn.platform.module.security.service.alarmorder.AlarmOrderService;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
+
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.module.security.enums.ErrorCodeConstants.ALARM_RECORD_NOT_EXISTS;
+
+/**
+ * 告警记录 Service 实现类
+ *
+ * @author 京广超管
+ */
+@Service
+@Validated
+public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, AlarmRecordDO> implements AlarmRecordService {
+
+    private final AlarmRecordMapper alarmRecordMapper;
+    private final AlarmOrderService alarmOrderService;
+
+    public AlarmRecordServiceImpl(AlarmRecordMapper alarmRecordMapper, AlarmOrderService alarmOrderService){
+
+        this.alarmRecordMapper = alarmRecordMapper;
+        this.alarmOrderService = alarmOrderService;
+    }
+
+    @Override
+    public String createAlarmRecord(AlarmRecordSaveReqVO createReqVO) {
+        // 插入
+        AlarmRecordDO alarmRecord = BeanUtils.toBean(createReqVO, AlarmRecordDO.class);
+        alarmRecord.setId(UUID.randomUUID().toString());
+        alarmRecord.setStatus(AlarmRecordStatusEnum.UNAFFIRM.ordinal());
+        alarmRecordMapper.insert(alarmRecord);
+        // 返回
+        return alarmRecord.getId();
+    }
+
+    @Override
+    public void updateAlarmRecord(AlarmRecordSaveReqVO updateReqVO) {
+        // 校验存在
+        validateAlarmRecordExists(updateReqVO.getId());
+        // 更新
+        AlarmRecordDO updateObj = BeanUtils.toBean(updateReqVO, AlarmRecordDO.class);
+        updateObj.setStatus(AlarmRecordStatusEnum.AFFIRM.ordinal());
+        alarmRecordMapper.updateById(updateObj);
+
+        if(AlarmHandleResultEnum.ARTIFICIAL_ORDER.ordinal() == updateObj.getStatus()){
+            // 手动派单则发起告警工单流程
+            AlarmOrderSaveReqVO orderSaveReqVO = new AlarmOrderSaveReqVO();
+            orderSaveReqVO.setAlarmRecordId(updateObj.getId());
+            orderSaveReqVO.setName(updateObj.getAlarmName());
+            orderSaveReqVO.setContent(updateObj.getAlarmDesc());
+            orderSaveReqVO.setHandlerId(updateObj.getHandlerId());
+            orderSaveReqVO.setHandlerName(updateObj.getHandlerName());
+            orderSaveReqVO.setHandlerMobile(updateReqVO.getHandlerMobile());
+            alarmOrderService.createAlarmOrder(orderSaveReqVO);
+        }
+    }
+
+    @Override
+    public void deleteAlarmRecord(String id) {
+        // 校验存在
+        validateAlarmRecordExists(id);
+        // 删除
+        alarmRecordMapper.deleteById(id);
+    }
+
+    private AlarmRecordDO validateAlarmRecordExists(String id) {
+        var entity = alarmRecordMapper.selectById(id);
+        if (entity == null) {
+            throw exception(ALARM_RECORD_NOT_EXISTS);
+        }
+        return entity;
+    }
+
+    @Override
+    public AlarmRecordDO getAlarmRecord(String id) {
+        return alarmRecordMapper.selectById(id);
+    }
+
+    @Override
+    public PageResult<AlarmRecordDO> getAlarmRecordPage(AlarmRecordPageReqVO pageReqVO) {
+        return alarmRecordMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public List<AlarmRecordDO> getAllAlarmRecordList(AlarmRecordPageReqVO pageReqVO) {
+        return alarmRecordMapper.selectAllList(pageReqVO);
+    }
+
+}

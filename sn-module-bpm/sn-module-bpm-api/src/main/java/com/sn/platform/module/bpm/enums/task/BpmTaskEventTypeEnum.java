@@ -19,7 +19,6 @@ public enum BpmTaskEventTypeEnum {
     RISK_VULNERABILITY_HANDING_TASK(6, "安全隐患处理任务"),
     MAINTENANCE_REPAIR_TASK(7, "报修工单处理任务"),
     MAINTENANCE_TASK(8, "维保工单处理任务"),
-    VISITOR_APPOINTMENT_FLOW(8, "访客预约流程"),
     ;
 
 

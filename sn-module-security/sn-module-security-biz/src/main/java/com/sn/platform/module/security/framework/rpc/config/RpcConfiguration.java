@@ -20,6 +20,8 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-@EnableFeignClients(clients = {RoleApi.class, BpmProcessInstanceApi.class, PostApi.class, AdminUserApi.class, SmsSendApi.class, DictDataApi.class, FileApi.class, BpmInstanceBizApi.class , BpmTaskApi.class, ApiAccessLogApi.class, NotifyMessageSendApi.class, SecurityApi.class, CenterOrderApi.class, DeptApi.class, DeviceApi.class, MeteringApi.class})
+@EnableFeignClients(clients = {RoleApi.class, BpmProcessInstanceApi.class, PostApi.class, AdminUserApi.class,
+        SmsSendApi.class, DictDataApi.class, FileApi.class, BpmInstanceBizApi.class , BpmTaskApi.class,
+        ApiAccessLogApi.class, NotifyMessageSendApi.class, SecurityApi.class, CenterOrderApi.class, DeptApi.class, DeviceApi.class, MeteringApi.class})
 public class RpcConfiguration {
 }
