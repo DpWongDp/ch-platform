@@ -65,8 +65,7 @@ public class AlarmRecordController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('security:alarm-record:query')")
     public CommonResult<AlarmRecordRespVO> getAlarmRecord(@RequestParam("id") String id) {
-        AlarmRecordDO alarmRecord = alarmRecordService.getAlarmRecord(id);
-        return success(BeanUtils.toBean(alarmRecord, AlarmRecordRespVO.class));
+        return success(alarmRecordService.getAlarmRecord(id));
     }
 
     @GetMapping("/list/no-paging")

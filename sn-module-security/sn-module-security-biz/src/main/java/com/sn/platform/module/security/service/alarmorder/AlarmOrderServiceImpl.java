@@ -1,6 +1,7 @@
 package com.sn.platform.module.security.service.alarmorder;
 
 import cn.hutool.core.lang.UUID;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -11,12 +12,17 @@ import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
+import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderHandleReqVO;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderPageReqVO;
+import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderRespVO;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.alarmorder.AlarmOrderDO;
 import com.sn.platform.module.security.dal.mysql.alarmorder.AlarmOrderMapper;
 import com.sn.platform.module.security.enums.alarmorder.SecurityAlarmOrderStateEnum;
+import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
+import com.sn.platform.module.security.utils.IdGenerateUtil;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -39,11 +45,14 @@ public class AlarmOrderServiceImpl extends ServiceImpl<AlarmOrderMapper, AlarmOr
     private final AlarmOrderMapper alarmOrderMapper;
     private final BpmInstanceBizApi bpmInstanceBizApi;
     private final BpmTaskApi bpmTaskApi;
+    private final AlarmRecordService alarmRecordService;
 
-    public AlarmOrderServiceImpl(AlarmOrderMapper alarmOrderMapper, BpmInstanceBizApi bpmInstanceBizApi, BpmTaskApi bpmTaskApi) {
+    public AlarmOrderServiceImpl(AlarmOrderMapper alarmOrderMapper, BpmInstanceBizApi bpmInstanceBizApi,
+                                 BpmTaskApi bpmTaskApi,@Lazy AlarmRecordService alarmRecordService) {
         this.alarmOrderMapper = alarmOrderMapper;
         this.bpmInstanceBizApi = bpmInstanceBizApi;
         this.bpmTaskApi = bpmTaskApi;
+        this.alarmRecordService = alarmRecordService;
     }
 
     @Override
@@ -58,15 +67,18 @@ public class AlarmOrderServiceImpl extends ServiceImpl<AlarmOrderMapper, AlarmOr
         // 插入
         AlarmOrderDO alarmOrder = BeanUtils.toBean(createReqVO, AlarmOrderDO.class);
         alarmOrder.setId(UUID.randomUUID().toString());
+        alarmOrder.setCode(IdGenerateUtil.generateAlarmCode());
         alarmOrderMapper.insert(alarmOrder);
 
         // 生成工作流
         String instanceId = bpmInstanceBizApi.createProcessInstance(
                 new BpmProcessInstanceCreateReqDTO()
+                        .setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]",
+                                alarmOrder.getHandlerId())))
                         .setProcessDefinitionKey(ProcessKeyEnum.ALARM_EVENT_TO_ORDER_RECORD.getKey())
                         .setBusinessKey(alarmOrder.getId())
         ).getCheckedData();
-        alarmOrder.setAlarmRecordId(instanceId);
+        alarmOrder.setInstanceId(instanceId);
         alarmOrder.setState(SecurityAlarmOrderStateEnum.WAITING_AUDIT.getCode());
         alarmOrderMapper.updateById(alarmOrder);
         // 返回
@@ -117,8 +129,11 @@ public class AlarmOrderServiceImpl extends ServiceImpl<AlarmOrderMapper, AlarmOr
     }
 
     @Override
-    public AlarmOrderDO getAlarmOrder(String id) {
-        return alarmOrderMapper.selectById(id);
+    public AlarmOrderRespVO getAlarmOrder(String id) {
+        AlarmOrderDO alarmOrder = alarmOrderMapper.selectById(id);
+        AlarmOrderRespVO respVO = BeanUtils.toBean(alarmOrder, AlarmOrderRespVO.class);
+        respVO.setAlarmRecordRespVO(alarmRecordService.getAlarmRecord(alarmOrder.getAlarmRecordId()));
+        return respVO;
     }
 
     @Override

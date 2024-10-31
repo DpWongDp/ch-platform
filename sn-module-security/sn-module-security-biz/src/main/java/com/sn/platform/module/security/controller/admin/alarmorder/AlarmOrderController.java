@@ -74,8 +74,7 @@ public class AlarmOrderController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('security:alarm-order:query')")
     public CommonResult<AlarmOrderRespVO> getAlarmOrder(@RequestParam("id") String id) {
-        AlarmOrderDO alarmOrder = alarmOrderService.getAlarmOrder(id);
-        return success(BeanUtils.toBean(alarmOrder, AlarmOrderRespVO.class));
+        return success(alarmOrderService.getAlarmOrder(id));
     }
 
     @GetMapping("/list/no-paging")

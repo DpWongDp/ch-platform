@@ -22,6 +22,7 @@ public class IdGenerateUtil {
     
     final String VISITOR_KEY = "IdGenerator:visitor:counter";
     final static String VISITOR_CODE_PREFIX = "FKYY";
+    final static String ALARM_CODE_PREFIX = "GJGD";
     // 日期格式化 yyyyMMddHHmmss
     private static final Function<LocalDateTime, String> getCurrentDateTime = ldt -> ldt.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
     
@@ -36,6 +37,16 @@ public class IdGenerateUtil {
         int mills = LocalDateTime.now().getNano() / 1000_000;
         String nowStr = getCurrentDateTime.apply(LocalDateTime.now());
         return VISITOR_CODE_PREFIX + nowStr + mills;
+    }
+
+    /**
+     * 生成告警工单 code
+     * @return GJGD
+     */
+    public static String generateAlarmCode() {
+        int mills = LocalDateTime.now().getNano() / 1000_000;
+        String nowStr = getCurrentDateTime.apply(LocalDateTime.now());
+        return ALARM_CODE_PREFIX + nowStr + mills;
     }
     
     /**
