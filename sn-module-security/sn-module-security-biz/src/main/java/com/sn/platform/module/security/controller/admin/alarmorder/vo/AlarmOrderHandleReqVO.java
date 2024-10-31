@@ -19,4 +19,7 @@ public class AlarmOrderHandleReqVO extends BpmTaskHandleReqDTO {
     @Schema(description = "附件url", example = "https://www.iocoder.cn")
     private String fileUrl;
 
+    @Schema(description = "是否解决，0 未解决 1已解决")
+    private Integer solve;
+
 }

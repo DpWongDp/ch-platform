@@ -1,10 +1,13 @@
 package com.sn.platform.module.security.controller.admin.alarmorder.vo;
 
-import lombok.*;
-import java.util.*;
-import io.swagger.v3.oas.annotations.media.Schema;
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.sn.platform.framework.common.pojo.PageParam;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDateTime;
 
 import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
@@ -44,6 +47,9 @@ public class AlarmOrderPageReqVO extends PageParam {
 
     @Schema(description = "工单状态，详见字典(security_alarm_order_state)")
     private Integer state;
+
+    @Schema(description = "是否解决，0 未解决 1已解决")
+    private Integer solve;
 
     @Schema(description = "备注")
     private String remarks;
