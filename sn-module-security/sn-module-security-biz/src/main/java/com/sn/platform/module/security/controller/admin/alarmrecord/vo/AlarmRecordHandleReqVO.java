@@ -15,4 +15,7 @@ public class AlarmRecordHandleReqVO {
     @Schema(description = "处理结果,详见字典(alarm_handle_result)")
     private Integer handleResult;
 
+    @Schema(description = "处理意见")
+    private String handleSuggestion;
+
 }
