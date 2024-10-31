@@ -228,29 +228,47 @@ public class LocalDateTimeUtils {
         DateIntervalEnum intervalEnum = DateIntervalEnum.valueOf(interval);
         Assert.notNull(intervalEnum, "interval({}} 找不到对应的枚举", interval);
         // 1.2 将时间对齐
-        startTime = LocalDateTimeUtil.beginOfDay(startTime);
-        endTime = LocalDateTimeUtil.endOfDay(endTime);
+        startTime = LocalDateTimeUtil.beginOfDay(startTime).truncatedTo(ChronoUnit.SECONDS);
+        endTime = LocalDateTimeUtil.endOfDay(endTime).truncatedTo(ChronoUnit.SECONDS);
 
         // 2. 循环，生成时间范围
         List<LocalDateTime[]> timeRanges = new ArrayList<>();
         switch (intervalEnum) {
+            case HOUR:
+                while (startTime.isBefore(endTime)) {
+                    timeRanges.add(new LocalDateTime[]{
+                            startTime.truncatedTo(ChronoUnit.SECONDS),
+                            startTime.plusHours(1).minusNanos(1).truncatedTo(ChronoUnit.SECONDS)
+                    });
+                    startTime = startTime.plusHours(1);
+                }
+                break;
             case DAY:
                 while (startTime.isBefore(endTime)) {
-                    timeRanges.add(new LocalDateTime[]{startTime, startTime.plusDays(1).minusNanos(1)});
+                    timeRanges.add(new LocalDateTime[]{
+                            startTime.truncatedTo(ChronoUnit.SECONDS),
+                            startTime.plusDays(1).minusNanos(1).truncatedTo(ChronoUnit.SECONDS)
+                    });
                     startTime = startTime.plusDays(1);
                 }
                 break;
             case WEEK:
                 while (startTime.isBefore(endTime)) {
                     LocalDateTime endOfWeek = startTime.with(DayOfWeek.SUNDAY).plusDays(1).minusNanos(1);
-                    timeRanges.add(new LocalDateTime[]{startTime, endOfWeek});
+                    timeRanges.add(new LocalDateTime[]{
+                            startTime.truncatedTo(ChronoUnit.SECONDS),
+                            endOfWeek.truncatedTo(ChronoUnit.SECONDS)
+                    });
                     startTime = endOfWeek.plusNanos(1);
                 }
                 break;
             case MONTH:
                 while (startTime.isBefore(endTime)) {
                     LocalDateTime endOfMonth = startTime.with(TemporalAdjusters.lastDayOfMonth()).plusDays(1).minusNanos(1);
-                    timeRanges.add(new LocalDateTime[]{startTime, endOfMonth});
+                    timeRanges.add(new LocalDateTime[]{
+                            startTime.truncatedTo(ChronoUnit.SECONDS),
+                            endOfMonth.truncatedTo(ChronoUnit.SECONDS)
+                    });
                     startTime = endOfMonth.plusNanos(1);
                 }
                 break;
@@ -260,7 +278,10 @@ public class LocalDateTimeUtils {
                     LocalDateTime quarterEnd = quarterOfYear == 4
                             ? startTime.with(TemporalAdjusters.lastDayOfYear()).plusDays(1).minusNanos(1)
                             : startTime.withMonth(quarterOfYear * 3 + 1).withDayOfMonth(1).minusNanos(1);
-                    timeRanges.add(new LocalDateTime[]{startTime, quarterEnd});
+                    timeRanges.add(new LocalDateTime[]{
+                            startTime.truncatedTo(ChronoUnit.SECONDS),
+                            quarterEnd.truncatedTo(ChronoUnit.SECONDS)
+                    });
                     startTime = quarterEnd.plusNanos(1);
                 }
                 break;

@@ -16,6 +16,7 @@ import java.util.Arrays;
 @AllArgsConstructor
 public enum DateIntervalEnum implements IntArrayValuable {
 
+    HOUR(0, "时"),
     DAY(1, "天"),
     WEEK(2, "周"),
     MONTH(3, "月"),
