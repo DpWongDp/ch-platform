@@ -1,12 +1,14 @@
 package com.sn.platform.module.security.service.alarmrecord;
 
-import java.util.*;
-import jakarta.validation.*;
-import com.sn.platform.module.security.controller.admin.alarmrecord.vo.*;
-import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordRespVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordSaveReqVO;
+import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 告警记录 Service 接口
@@ -43,7 +45,7 @@ public interface AlarmRecordService extends IService<AlarmRecordDO> {
      * @param id 编号
      * @return 告警记录
      */
-    AlarmRecordDO getAlarmRecord(String id);
+    AlarmRecordRespVO getAlarmRecord(String id);
 
     /**
     * 获得所有告警记录列表

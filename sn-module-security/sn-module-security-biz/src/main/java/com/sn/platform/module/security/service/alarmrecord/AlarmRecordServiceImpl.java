@@ -6,6 +6,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderSaveReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordRespVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
 import com.sn.platform.module.security.dal.mysql.alarmrecord.AlarmRecordMapper;
@@ -15,6 +16,7 @@ import com.sn.platform.module.security.service.alarmorder.AlarmOrderService;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -52,20 +54,21 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
     @Override
     public void updateAlarmRecord(AlarmRecordSaveReqVO updateReqVO) {
         // 校验存在
-        validateAlarmRecordExists(updateReqVO.getId());
+        AlarmRecordDO alarmRecordDO = validateAlarmRecordExists(updateReqVO.getId());
         // 更新
         AlarmRecordDO updateObj = BeanUtils.toBean(updateReqVO, AlarmRecordDO.class);
+        updateObj.setHandleTime(LocalDateTime.now());
         updateObj.setStatus(AlarmRecordStatusEnum.AFFIRM.ordinal());
         alarmRecordMapper.updateById(updateObj);
 
-        if(AlarmHandleResultEnum.ARTIFICIAL_ORDER.ordinal() == updateObj.getStatus()){
+        if(AlarmHandleResultEnum.ARTIFICIAL_ORDER.ordinal() == updateObj.getHandleResult()){
             // 手动派单则发起告警工单流程
             AlarmOrderSaveReqVO orderSaveReqVO = new AlarmOrderSaveReqVO();
-            orderSaveReqVO.setAlarmRecordId(updateObj.getId());
-            orderSaveReqVO.setName(updateObj.getAlarmName());
-            orderSaveReqVO.setContent(updateObj.getAlarmDesc());
-            orderSaveReqVO.setHandlerId(updateObj.getHandlerId());
-            orderSaveReqVO.setHandlerName(updateObj.getHandlerName());
+            orderSaveReqVO.setAlarmRecordId(alarmRecordDO.getId());
+            orderSaveReqVO.setName(alarmRecordDO.getAlarmName());
+            orderSaveReqVO.setContent(alarmRecordDO.getAlarmDesc());
+            orderSaveReqVO.setHandlerId(updateReqVO.getHandlerId());
+            orderSaveReqVO.setHandlerName(updateReqVO.getHandlerName());
             orderSaveReqVO.setHandlerMobile(updateReqVO.getHandlerMobile());
             alarmOrderService.createAlarmOrder(orderSaveReqVO);
         }
@@ -88,8 +91,9 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
     }
 
     @Override
-    public AlarmRecordDO getAlarmRecord(String id) {
-        return alarmRecordMapper.selectById(id);
+    public AlarmRecordRespVO getAlarmRecord(String id) {
+        AlarmRecordDO alarmRecord = alarmRecordMapper.selectById(id);
+        return BeanUtils.toBean(alarmRecord, AlarmRecordRespVO.class);
     }
 
     @Override

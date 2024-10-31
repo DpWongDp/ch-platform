@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderHandleReqVO;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderPageReqVO;
+import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderRespVO;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.alarmorder.AlarmOrderDO;
 import jakarta.validation.Valid;
@@ -52,7 +53,7 @@ public interface AlarmOrderService extends IService<AlarmOrderDO> {
      * @param id 编号
      * @return 告警工单
      */
-    AlarmOrderDO getAlarmOrder(String id);
+    AlarmOrderRespVO getAlarmOrder(String id);
 
     /**
     * 获得所有告警工单列表
