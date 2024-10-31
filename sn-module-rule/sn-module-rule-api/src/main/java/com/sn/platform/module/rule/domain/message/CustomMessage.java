@@ -27,6 +27,7 @@ public class CustomMessage implements BaseMessage, Serializable {
     private MessageTypeEnum messageType;
     private Map<String, Object> payload;
     private Long timestamp;
+    private Long tenantId;
     
     @Override
     public Boolean validate() {

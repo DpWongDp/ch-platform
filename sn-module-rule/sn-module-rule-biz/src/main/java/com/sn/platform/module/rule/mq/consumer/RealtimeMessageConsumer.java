@@ -9,6 +9,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -43,8 +44,8 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 @Slf4j
 @Component
 @RocketMQMessageListener(
-        topic = "kxc_tp_assets_realtime_report",
-        consumerGroup = "kxc_tp_assets_realtime_report_consume_group",
+        topic = "kxc_tp_assets_properties_report",
+        consumerGroup = "kxc_tp_assets_realtime_report_consume_group222",
         maxReconsumeTimes = 1,
         consumeTimeout = 30L
 )
@@ -69,6 +70,8 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
             log.warn("[RealTimeMessageConsumer] 非法上报信息 message: [{}]", message);
             return;
         }
+        // mock tenant id
+        TenantContextHolder.setTenantId(message.getTenantId());
         // 设备信息
         String deviceCode = message.getThingId();
         DeviceRespDTO deviceInfo = getDevice(deviceCode);
@@ -189,6 +192,7 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
      * 通过产品ID获取产品信息
      */
     private ProductSimpleInfoDTO getProductInfo(String productId) {
+        TenantContextHolder.setIgnore(true);
         return deviceApi.getProductInfo(Long.parseLong(productId)).getCheckedData();
     }
 
@@ -196,6 +200,7 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
      * 通过设备编号获取设备信息
      */
     private DeviceRespDTO getDevice(@NonNull String deviceCode) {
+        TenantContextHolder.setIgnore(true);
         CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(DeviceQueryRespDTO.of().setDeviceCode(deviceCode));
         log.info("getDevice: [{}]", JSONUtil.toJsonStr(byDeviceCode));
         return byDeviceCode.getCheckedData();

@@ -3,6 +3,7 @@ package com.sn.platform.module.rule.compoents;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.rule.controller.admin.noticelevel.vo.NoticeLevelRespVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
@@ -114,6 +115,8 @@ public class TriggerResultComponent extends NodeComponent {
         result.setAlarmDesc(formatDescriptions(
                 context.getDeviceRespDTO(), context.getProductSimpleInfoDTO().getProductName(), triggerVOS));
         result.setAutoCancel(cancel);
+        // 设置当前租户 id
+        result.setTenantId(TenantContextHolder.getTenantId());
         return result;
     }
     
