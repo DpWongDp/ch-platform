@@ -7,10 +7,13 @@ import java.util.List;
 
 @Data
 public class LocationDeviceCreateReqVO {
+    
     @Schema(description = "区域ID", example = "28712")
-    private Long locationId;
+    private String locationId;
+    
     @Schema(description = "设备类型(1水表,2电表)", example = "1")
-    private int type;
+    private Integer type;
+    
     @Schema(description = "设备列表")
     List<LocationDeviceRelationCreateReqVO> list;
 }

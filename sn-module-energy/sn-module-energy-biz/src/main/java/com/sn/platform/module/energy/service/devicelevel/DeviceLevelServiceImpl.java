@@ -157,7 +157,7 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         spaceDevicePageReqDTO.setProductCodes(pageVO.getProductCodes());
         List<DeviceRespDTO> deviceTreeList = deviceApi.getDeviceTreeList(spaceDevicePageReqDTO).getData();
         List<DeviceRespDTO> removeList=new ArrayList<>();
-        deviceTreeList.stream().forEach(e->{
+        deviceTreeList.forEach(e->{
             LambdaQueryWrapper<DeviceLevelDO> lqw=Wrappers.lambdaQuery();
             lqw.eq(true,DeviceLevelDO::getDeviceCode,e.getDeviceCode());
             Long aLong = deviceLevelMapper.selectCount(lqw);

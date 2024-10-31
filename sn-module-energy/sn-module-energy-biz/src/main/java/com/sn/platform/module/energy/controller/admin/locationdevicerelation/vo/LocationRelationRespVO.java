@@ -10,9 +10,11 @@ import lombok.ToString;
 public class LocationRelationRespVO {
 
     @Schema(description = "区域id")
-    private Long spaceId;
+    private String spaceId;
+    
     @Schema(description = "区域名字")
     private String spaceName;
+    
     @Schema(description = "关联的设备总数")
     private Long deviceNum;
 }

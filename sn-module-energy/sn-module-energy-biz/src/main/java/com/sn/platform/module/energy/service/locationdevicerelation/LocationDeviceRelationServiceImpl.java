@@ -140,7 +140,7 @@ public class LocationDeviceRelationServiceImpl implements LocationDeviceRelation
             result.forEach(e -> {
                 LocationRelationRespVO locationDeviceRelationRespVO = new LocationRelationRespVO();
                 locationDeviceRelationRespVO.setSpaceName(e.getName());
-                locationDeviceRelationRespVO.setSpaceId(Long.valueOf(e.getId()));
+                locationDeviceRelationRespVO.setSpaceId(e.getId());
                 LambdaQueryWrapper<LocationDeviceRelationDO> lqw = Wrappers.<LocationDeviceRelationDO>lambdaQuery()
                         .eq(LocationDeviceRelationDO::getLocationId, e.getId())
                         .eq(LocationDeviceRelationDO::getType, pageReqVO.getType());

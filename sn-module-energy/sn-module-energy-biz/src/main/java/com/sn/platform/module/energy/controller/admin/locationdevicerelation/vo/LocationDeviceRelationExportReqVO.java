@@ -13,7 +13,7 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 public class LocationDeviceRelationExportReqVO {
 
     @Schema(description = "区域ID", example = "28712")
-    private Long locationId;
+    private String locationId;
 
     @Schema(description = "设备ID", example = "21833")
     private Long deviceId;

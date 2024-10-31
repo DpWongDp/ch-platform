@@ -19,7 +19,6 @@ import com.sn.platform.framework.es.mapper.GasMeterMapper;
 import com.sn.platform.framework.es.mapper.WaterMeterMapper;
 import com.sn.platform.framework.es.utils.EsUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
-import com.sn.platform.module.assets.api.device.dto.DeviceProductInfoDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.product.ProductApi;
 import com.sn.platform.module.assets.api.product.dto.ProductRespDTO;
@@ -27,7 +26,6 @@ import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo.LocationDeviceRelationExportReqVO;
 import com.sn.platform.module.energy.controller.admin.metering.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.carbondataconfiguration.CarbonDataConfigurationDO;
-import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
 import com.sn.platform.module.energy.dal.dataobject.standard.StandardDO;
 import com.sn.platform.module.energy.dal.mysql.carbondataconfiguration.CarbonDataConfigurationMapper;
 import com.sn.platform.module.energy.dal.mysql.locationdevicerelation.LocationDeviceRelationMapper;
@@ -35,6 +33,7 @@ import com.sn.platform.module.energy.dal.mysql.metering.MeteringMapper;
 import com.sn.platform.module.energy.dal.mysql.standard.StandardMapper;
 import com.sn.platform.module.energy.enums.DataTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.dromara.easyes.core.toolkit.FieldUtils;
@@ -52,7 +51,6 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -915,83 +913,84 @@ public class MeteringOverviewServiceImpl implements MeteringOverviewService {
     @Override
     public List<MeteringLocationRespVO> getLocationEnergyConsumption(MeteringLocationReqVO reqVO) {
         List<MeteringLocationRespVO> resultList = new ArrayList<>();
-        for (Long locationId : reqVO.getLocationIdList()){
-            //初始化信息
-            //获得区域名称
-            DeviceRespDTO deviceRespDTO = deviceApi.getSpace(locationId).getCheckedData();
-            if (ObjectUtil.isEmpty(deviceRespDTO)){
-                //获取不到区域名称，当前区域不处理
-                continue;
-            }
-            MeteringLocationRespVO respVO = MeteringLocationRespVO.builder()
-                    .name(deviceRespDTO.getSpaceName())
-                    .locationId(locationId)
-                    .value(BigDecimal.ZERO).build();
-            //获取设备信息
-            List<LocationDeviceRelationDO> deviceList = locationDeviceRelationMapper
-                    .selectList(new LocationDeviceRelationExportReqVO()
-                            .setLocationId(locationId)
-                            .setType(reqVO.getType())
-                    );
-            //获取产品信息
-            if (CollUtil.isEmpty(deviceList)){
-                resultList.add(respVO);
-                continue;
-            }
-            List<Long> deviceIdList = deviceList.stream()
-                    .map(LocationDeviceRelationDO::getDeviceId)
-                    .collect(Collectors.toList());
-            List<DeviceProductInfoDTO> productInfoList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getCheckedData();
-            //拼接索引
-            if (CollUtil.isEmpty(productInfoList)){
-                resultList.add(respVO);
-                continue;
-            }
-            //需要根据类型拼接
-            Set<String> indexNameList;
-            if(EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())){
-                // 电
-                indexNameList = esUtils.indexNames(productInfoList.stream()
-                        .map(dto -> String.valueOf(dto.getId()))
-                        .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
-            } else if (EnergyTypeConstants.WATER.getKey().equals(reqVO.getType())) {
-                // 水
-                indexNameList = esUtils.indexNames(productInfoList.stream()
-                        .map(dto -> String.valueOf(dto.getId()))
-                        .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
-            } else {
-                // 气
-                indexNameList = esUtils.indexNames(productInfoList.stream()
-                        .map(dto -> String.valueOf(dto.getId()))
-                        .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
-            }
-            //构建查询条件： 类型、设备信息、采集时间  聚合value
-            //执行查询
-            if (CollUtil.isNotEmpty(indexNameList)){
-                try{
-                    LambdaEsQueryWrapper<ElectricMeterDocument> esQueryWrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
-                            .indexName(indexNameList.toArray(new String[0]))
-                            .in(ElectricMeterDocument::getDeviceId, deviceIdList)
-                            .sum(ElectricMeterDocument::getValue);
-                    if (ObjectUtil.isNotEmpty(reqVO.getStartTime()) && ObjectUtil.isNotEmpty(reqVO.getEndTime())) {
-                        esQueryWrapper.between(
-                                ElectricMeterDocument::getCollectionTime,
-                                LocalDateTimeUtils.getTimestamp(reqVO.getStartTime()),
-                                LocalDateTimeUtils.getTimestamp(reqVO.getEndTime()));
-                    }
-                    SearchResponse response = electricMeterMapper.search(esQueryWrapper);
-                    if (ObjectUtil.isNotEmpty(response)){
-                        //包装结果 MeteringEnergyRankingRespVO(区域名称[spaceName] 总能耗)
-                        respVO.setValue(BigDecimal.valueOf(((ParsedSum)response.getAggregations().get("valueSum")).getValue()));
-                    }
-                }catch (Exception e){
-                    //查询失败
-                    log.error("区域总能耗查询失败，当前区域id为：{}，异常信息为：{}",locationId,e.getMessage());
-                    throw exception("区域总能耗查询失败！");
-                }
-            }
-            resultList.add(respVO);
-        }
+        // FIXME: 2024年10月31日 更换主键ID为 string，逻辑尚未修改
+        // for (Long locationId : reqVO.getLocationIdList()){
+        //     //初始化信息
+        //     //获得区域名称
+        //     DeviceRespDTO deviceRespDTO = deviceApi.getSpace(locationId).getCheckedData();
+        //     if (ObjectUtil.isEmpty(deviceRespDTO)){
+        //         //获取不到区域名称，当前区域不处理
+        //         continue;
+        //     }
+        //     MeteringLocationRespVO respVO = MeteringLocationRespVO.builder()
+        //             .name(deviceRespDTO.getSpaceName())
+        //             .locationId(locationId)
+        //             .value(BigDecimal.ZERO).build();
+        //     //获取设备信息
+        //     List<LocationDeviceRelationDO> deviceList = locationDeviceRelationMapper
+        //             .selectList(new LocationDeviceRelationExportReqVO()
+        //                     .setLocationId(locationId)
+        //                     .setType(reqVO.getType())
+        //             );
+        //     //获取产品信息
+        //     if (CollUtil.isEmpty(deviceList)){
+        //         resultList.add(respVO);
+        //         continue;
+        //     }
+        //     List<Long> deviceIdList = deviceList.stream()
+        //             .map(LocationDeviceRelationDO::getDeviceId)
+        //             .collect(Collectors.toList());
+        //     List<DeviceProductInfoDTO> productInfoList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getCheckedData();
+        //     //拼接索引
+        //     if (CollUtil.isEmpty(productInfoList)){
+        //         resultList.add(respVO);
+        //         continue;
+        //     }
+        //     //需要根据类型拼接
+        //     Set<String> indexNameList;
+        //     if(EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())){
+        //         // 电
+        //         indexNameList = esUtils.indexNames(productInfoList.stream()
+        //                 .map(dto -> String.valueOf(dto.getId()))
+        //                 .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
+        //     } else if (EnergyTypeConstants.WATER.getKey().equals(reqVO.getType())) {
+        //         // 水
+        //         indexNameList = esUtils.indexNames(productInfoList.stream()
+        //                 .map(dto -> String.valueOf(dto.getId()))
+        //                 .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
+        //     } else {
+        //         // 气
+        //         indexNameList = esUtils.indexNames(productInfoList.stream()
+        //                 .map(dto -> String.valueOf(dto.getId()))
+        //                 .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
+        //     }
+        //     //构建查询条件： 类型、设备信息、采集时间  聚合value
+        //     //执行查询
+        //     if (CollUtil.isNotEmpty(indexNameList)){
+        //         try{
+        //             LambdaEsQueryWrapper<ElectricMeterDocument> esQueryWrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
+        //                     .indexName(indexNameList.toArray(new String[0]))
+        //                     .in(ElectricMeterDocument::getDeviceId, deviceIdList)
+        //                     .sum(ElectricMeterDocument::getValue);
+        //             if (ObjectUtil.isNotEmpty(reqVO.getStartTime()) && ObjectUtil.isNotEmpty(reqVO.getEndTime())) {
+        //                 esQueryWrapper.between(
+        //                         ElectricMeterDocument::getCollectionTime,
+        //                         LocalDateTimeUtils.getTimestamp(reqVO.getStartTime()),
+        //                         LocalDateTimeUtils.getTimestamp(reqVO.getEndTime()));
+        //             }
+        //             SearchResponse response = electricMeterMapper.search(esQueryWrapper);
+        //             if (ObjectUtil.isNotEmpty(response)){
+        //                 //包装结果 MeteringEnergyRankingRespVO(区域名称[spaceName] 总能耗)
+        //                 respVO.setValue(BigDecimal.valueOf(((ParsedSum)response.getAggregations().get("valueSum")).getValue()));
+        //             }
+        //         }catch (Exception e){
+        //             //查询失败
+        //             log.error("区域总能耗查询失败，当前区域id为：{}，异常信息为：{}",locationId,e.getMessage());
+        //             throw exception("区域总能耗查询失败！");
+        //         }
+        //     }
+        //     resultList.add(respVO);
+        // }
         return resultList;
     }
 }

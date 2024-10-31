@@ -17,7 +17,7 @@ public class LocationDeviceRelationExcelVO {
     private Long id;
 
     @ExcelProperty("区域ID")
-    private Long locationId;
+    private String locationId;
 
     @ExcelProperty("设备ID")
     private Long deviceId;

@@ -11,12 +11,12 @@ import lombok.Data;
 public class LocationDeviceRelationBaseVO {
 
     @Schema(description = "区域ID", example = "28712")
-    private Long locationId;
+    private String locationId;
 
     @Schema(description = "设备ID", example = "21833")
     private Long deviceId;
 
     @Schema(description = "设备类型(1水表,2电表)", example = "1")
-    private int type;
+    private Integer type;
 
 }

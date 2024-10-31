@@ -29,7 +29,7 @@ public class LocationDeviceRelationDO extends BaseDO {
     /**
      * 区域ID
      */
-    private Long locationId;
+    private String locationId;
     /**
      * 设备ID
      */
