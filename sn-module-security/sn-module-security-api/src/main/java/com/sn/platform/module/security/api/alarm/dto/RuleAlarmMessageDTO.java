@@ -88,6 +88,10 @@ public class RuleAlarmMessageDTO implements Serializable {
      * 告警等级
      */
     private Integer alarmLevel;
+    /**
+     * 租户ID
+     */
+    private Long tenantId;
     
     public static RuleAlarmMessageDTO of() {
         return new RuleAlarmMessageDTO();
