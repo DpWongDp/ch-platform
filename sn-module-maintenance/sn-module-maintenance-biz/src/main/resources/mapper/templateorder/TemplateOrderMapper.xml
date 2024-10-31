@@ -18,6 +18,7 @@
         </if>
         group by status
     </select>
+
     <select id="countOrderStatus" resultType="com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateAnalysisRespVO">
         SELECT `status` as name,
         count(*)  AS value
@@ -28,4 +29,25 @@
         </if>
         group by status
     </select>
+
+    <select id="countStatusTotal" resultType="com.sn.platform.module.maintenance.service.templatereport.dto.TemplateOrderStatisticsResultDTO">
+        SELECT
+            tenant_id,
+            IFNULL(SUM(IF(status = #{reqVO.status} , 1, 0)),0) AS processed,
+            IFNULL(SUM(IF(IFNULL(status, '') != #{reqVO.status}, 1, 0)),0) AS pending,
+            COUNT(*) AS summation
+        FROM maintenance_template_order
+        WHERE 1=1
+            <if test="reqVO.tenantIdList != null">
+                AND tenant_id IN
+                <foreach item="id" index="index" collection="reqVO.tenantIdList" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="reqVO.startTime != null and reqVO.endTime != null">
+                AND complete_start_time BETWEEN #{reqVO.startTime} AND #{reqVO.endTime}
+            </if>
+            GROUP BY tenant_id
+    </select>
+
 </mapper>
