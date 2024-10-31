@@ -2,6 +2,8 @@ package com.sn.platform.module.assets.job;
 
 import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.framework.tenant.core.job.TenantJob;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
@@ -30,6 +32,7 @@ public class DeviceStatusJob {
     private RedisUtil redisUtil;
 
     @XxlJob("updateDeviceStatusJob")
+    @TenantIgnore
     public void updateDeviceStatusJob(){
         //全表获取在线的设备信息
         List<DeviceDO> deviceDOList = deviceMapper.selectList(DeviceDO::getState, DeviceStatusEnum.ONLINE.getValue());
