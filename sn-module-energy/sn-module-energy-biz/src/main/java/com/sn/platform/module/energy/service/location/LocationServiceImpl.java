@@ -1,6 +1,5 @@
 package com.sn.platform.module.energy.service.location;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -19,8 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.energy.enums.ErrorCodeConstants.*;
@@ -156,31 +153,26 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
         if (CollectionUtil.isEmpty(locationDOList)) {
             return List.of();
         }
-        Map<String, LocationRespVO> locationMap = locationDOList
-                .stream()
-                .map(loca -> BeanUtil.copyProperties(loca, LocationRespVO.class))
-                .collect(Collectors.toMap(LocationRespVO::getId, Function.identity()));
+        List<LocationRespVO> locationRespList = locationDOList.stream()
+                .map(loca -> BeanUtils.toBean(loca, LocationRespVO.class, LocationRespVO::setChildren))
+                .toList();
+        Map<String, LocationRespVO> locationMap = new HashMap<>();
+        locationRespList.forEach(resp -> locationMap.put(resp.getId(), resp));
         if (CollectionUtil.isEmpty(locationDOList)) {
             return List.of();
         }
         List<LocationRespVO> resultList = new ArrayList<>();
-        for (LocationDO loca : locationDOList) {
-            // 根节点
-            if (StrUtil.equals(LocationIdEnum.ROOT.getId(), loca.getParentId())) {
-                LocationRespVO locationRespVO = locationMap.get(loca.getId());
-                resultList.add(locationRespVO);
+        for (LocationRespVO respVO : locationRespList) {
+            if (StrUtil.equals(LocationIdEnum.ROOT.getId(), respVO.getParentId())) {
+                resultList.add(respVO);
                 continue;
             }
-            LocationRespVO locationRespVO = locationMap.get(loca.getParentId());
-            if (Objects.isNull(locationRespVO)) {
+            LocationRespVO vo = locationMap.get(respVO.getParentId());
+            if (Objects.isNull(vo)) {
                 continue;
             }
-            if (CollectionUtil.isEmpty(locationRespVO.getChildren())) {
-                locationRespVO.setChildren();
-            }
-            locationRespVO.getChildren().add(BeanUtil.copyProperties(loca, LocationRespVO.class));
+            vo.getChildren().add(respVO);
         }
-        // 返回结果
         return resultList;
     }
     
