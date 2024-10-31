@@ -323,8 +323,8 @@ public class FrameworkServiceImpl implements FrameworkService {
                                     .map(
                                             userRecord -> {
                                                 AdminUserDO user = new AdminUserDO()
-                                                        //唯一标识是电话号码，所以使用电话号码作为本系统的username
-                                                        .setUsername(userRecord.getStaffPhone())
+                                                        //唯一标识是usName
+                                                        .setUsername(userRecord.getUsName())
                                                         .setPassword(passwordEncoder.encode(userProperties.getDefaultPassword()))
                                                         .setNickname(userRecord.getStaffName())
                                                         .setEmail(userRecord.getStaffEmail())
@@ -349,8 +349,8 @@ public class FrameworkServiceImpl implements FrameworkService {
                                 //是否是需要更新的记录
                                 boolean flag = false;
                                 for (AdminUserDO oldUser : oldUserList){
-                                    //根据电话号码校验
-                                    if (StrUtil.equals(oldUser.getMobile(),newUser.getMobile())){
+                                    //根据用户名校验
+                                    if (StrUtil.equals(oldUser.getUsername(),newUser.getUsername())){
                                         //已存在的用户记录，待更新
                                         newUser.setId(oldUser.getId());
                                         updateUserList.add(newUser);
