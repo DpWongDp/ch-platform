@@ -4,6 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
 import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
+import com.sn.platform.module.system.enums.tenant.TenantTypeEnum;
 import com.sn.platform.module.system.service.tenant.TenantService;
 import jakarta.annotation.Resource;
 import org.dromara.hutool.core.bean.BeanUtil;
@@ -60,5 +61,21 @@ public class TenantApiImpl implements TenantApi {
         }
         return success(resultList);
     }
-    
+
+    @Override
+    public CommonResult<List<TenantRespDTO>> getParkList(Long id) {
+        List<TenantDO> tenantDOList = tenantService.getTenantAndChildrenById(id);
+        List<TenantRespDTO> resultList = tenantDOList.stream()
+                .filter(tenant -> TenantTypeEnum.PARK.getValue().equals(tenant.getType()))
+                .map(
+                        tenant -> new TenantRespDTO(
+                                tenant.getId(),
+                                tenant.getName(),
+                                tenant.getStatus(),
+                                tenant.getType()
+                        )
+                ).collect(Collectors.toList());
+        return success(resultList);
+    }
+
 }

@@ -34,4 +34,8 @@ public interface TenantApi {
     @GetMapping(PREFIX + "/query/no-paging")
     @Operation(summary = "获得所有租户编号")
     CommonResult<List<TenantRespDTO>> getTenantList();
+
+    @GetMapping(PREFIX + "/park-list")
+    @Operation(summary = "根据集团id获取所有园区信息集合")
+    CommonResult<List<TenantRespDTO>> getParkList(@RequestParam("id") Long id);
 }
