@@ -11,7 +11,8 @@ import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.Temp
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderPageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDevicePageReqVO;
-import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
+import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsQueryDTO;
+import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO;
 import com.sn.platform.module.maintenance.dal.dataobject.templateorder.TemplateOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.templateorderdevice.TemplateOrderDeviceDO;
 import org.apache.ibatis.annotations.Mapper;
@@ -103,4 +104,11 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
      * 根据时间统计工单数量(不同状态)
      * */
     List<TemplateAnalysisRespVO> countOrderStatus(@Param("startTime") LocalDateTime startTime, @Param("endTime")LocalDateTime endTime);
+
+    /**
+     * 统计每个园区的工单已处理数、未处理数、总数
+     * @param reqVO 请求对象(开始时间、结束时间、状态、租户id集合)
+     * @return 统计结果
+     */
+    List<OrderStatisticsResultDTO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryDTO reqVO);
 }
