@@ -14,6 +14,7 @@ import com.sn.platform.framework.es.enums.DeviceLogTypeEnum;
 import com.sn.platform.framework.es.mapper.DeviceDocumentMapper;
 import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.EnergyTimedMessageVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.PropertyTemplateParamVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.TemplateParamVO;
@@ -31,7 +32,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.groovy.util.Maps;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -88,10 +88,10 @@ public class DeviceMessageHandler {
     }
 
     /**
-     * 设备消息事件处理
+     * 设备消息事件处理 <br>
+     * NOTICE: <h2>当前事件处理禁止使用异步</h2>
      * @param event 事件entity
      */
-    @Async("taskExecutor")
     @EventListener
     public void deviceMessageHandler(DeviceMessageEvent event){
         DeviceDataChangeVO payload = event.getPayload();
@@ -234,6 +234,7 @@ public class DeviceMessageHandler {
                     .messageType(RULE_MESSAGE)
                     .payload(map)
                     .timestamp(System.currentTimeMillis())
+                    .tenantId(TenantContextHolder.getTenantId())
                     .build();
             engineEventProducer.sendRulesMessage(ruleMessage);
         }

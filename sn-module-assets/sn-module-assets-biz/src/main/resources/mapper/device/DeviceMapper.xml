@@ -335,7 +335,7 @@
         inner join assets_product_category ca on pro.classified_id = ca.id
         <include refid="findListCondition"/>
         <if test="reqVO.productCodes != null and reqVO.productCodes !=''" >
-            and    pro.product_code in
+            and pro.product_code in
             <foreach item="item" index="index" collection="reqVO.productCodes.split(',')"  open="(" separator="," close=")">
                 #{item}
             </foreach>

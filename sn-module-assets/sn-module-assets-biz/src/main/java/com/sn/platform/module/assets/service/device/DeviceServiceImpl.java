@@ -17,7 +17,6 @@ import com.sn.platform.framework.common.enums.DataTypeConstants;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
 import com.sn.platform.framework.es.doc.PropertyDocument;
@@ -1501,7 +1500,7 @@ public class DeviceServiceImpl implements DeviceService {
     public PageResult<DeviceDO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO) {
         PageResult<DeviceDO> pageResult=new PageResult<>();
         IPage<DeviceDO> iPage=new Page<>(reqVO.getPageNo(),reqVO.getPageSize());
-        IPage<DeviceDO> deviceDOIPage=new Page<>();
+        IPage<DeviceDO> deviceDOIPage;
         deviceDOIPage = deviceMapper.selectRepairDeviceDataPage(iPage,reqVO.getDeviceName());
         pageResult.setList(deviceDOIPage.getRecords());
         pageResult.setTotal(deviceDOIPage.getTotal());
@@ -1541,11 +1540,12 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     @TenantIgnore
     public DeviceUserRespVO getDeviceUser(String thingId) {
-        DeviceDO deviceDO = deviceMapper.selectOne(new LambdaQueryWrapper<DeviceDO>().eq(DeviceDO::getThirdId, thingId));
+        DeviceDO deviceDO = deviceMapper.selectOne(new LambdaQueryWrapper<DeviceDO>().eq(DeviceDO::getDeviceCode, thingId));
         if(ObjectUtil.isNull(deviceDO)){
             log.warn("[getDeviceUser]当前第三方标识未录入:[{}]", thingId);
             return null;
         }
+        TenantContextHolder.setTenantId(deviceDO.getTenantId());
         AdminUserRespDTO userInfo = adminUserApi.getProcessUser().getCheckedData();
         DeviceUserRespVO vo = new DeviceUserRespVO();
         vo.setProductId(deviceDO.getProductId());

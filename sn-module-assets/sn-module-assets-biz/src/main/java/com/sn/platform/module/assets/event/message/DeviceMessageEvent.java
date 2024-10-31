@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.context.ApplicationEvent;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -16,7 +17,7 @@ import java.io.Serializable;
 @Setter
 @Getter
 public class DeviceMessageEvent extends ApplicationEvent implements Serializable {
-
+    @Serial
     private static final long serialVersionUID = -3026819725198148410L;
 
     public DeviceMessageEvent() {
