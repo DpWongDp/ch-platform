@@ -57,6 +57,10 @@ public class AlarmOrderRespVO {
     @ExcelProperty("工单状态，详见字典(security_alarm_order_state)")
     private Integer state;
 
+    @Schema(description = "是否解决，0 未解决 1已解决")
+    @ExcelProperty("是否解决，0 未解决 1已解决")
+    private Integer solve;
+
     @Schema(description = "备注")
     @ExcelProperty("备注")
     private String remarks;

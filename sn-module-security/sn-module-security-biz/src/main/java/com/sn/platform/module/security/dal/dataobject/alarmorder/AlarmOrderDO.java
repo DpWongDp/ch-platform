@@ -1,11 +1,11 @@
 package com.sn.platform.module.security.dal.dataobject.alarmorder;
 
-import lombok.*;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import lombok.*;
 
 /**
  * 告警工单 DO
@@ -67,6 +67,10 @@ public class AlarmOrderDO extends BaseDO {
      * 工单状态，详见字典(security_alarm_order_state)
      */
     private Integer state;
+    /**
+     * 是否解决，0 未解决 1已解决
+     */
+    private Integer solve;
     /**
      * 备注
      */

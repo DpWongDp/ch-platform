@@ -107,6 +107,7 @@ public class AlarmOrderServiceImpl extends ServiceImpl<AlarmOrderMapper, AlarmOr
         updateOrderDO.setState(taskResult.isSuccess() ? state.getApproveType().getCode() :
                 state.getRejectType().getCode());
         updateOrderDO.setFileUrl(reqVO.getFileUrl());
+        updateOrderDO.setSolve(reqVO.getSolve());
         updateOrderDO.setRemarks(reqVO.getReason());
         alarmOrderMapper.updateById(updateOrderDO);
         return true;
