@@ -6,6 +6,7 @@ import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordHandleReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordRespVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordSaveReqVO;
@@ -48,6 +49,14 @@ public class AlarmRecordController {
     @PreAuthorize("@ss.hasPermission('security:alarm-record:update')")
     public CommonResult<Boolean> updateAlarmRecord(@Valid @RequestBody AlarmRecordSaveReqVO updateReqVO) {
         alarmRecordService.updateAlarmRecord(updateReqVO);
+        return success(true);
+    }
+
+    @PutMapping("/batch-handle")
+    @Operation(summary = "批量处理告警记录")
+    @PreAuthorize("@ss.hasPermission('security:alarm-record:update')")
+    public CommonResult<Boolean> batchHandle(@Valid @RequestBody AlarmRecordHandleReqVO handleReqVO){
+        alarmRecordService.batchHandle(handleReqVO);
         return success(true);
     }
 

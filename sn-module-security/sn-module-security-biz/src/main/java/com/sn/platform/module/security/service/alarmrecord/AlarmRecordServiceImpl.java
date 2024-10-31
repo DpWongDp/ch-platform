@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderSaveReqVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordHandleReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordRespVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordSaveReqVO;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -72,6 +74,23 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
             orderSaveReqVO.setHandlerMobile(updateReqVO.getHandlerMobile());
             alarmOrderService.createAlarmOrder(orderSaveReqVO);
         }
+    }
+
+    @Override
+    public void batchHandle(AlarmRecordHandleReqVO handleReqVO) {
+        if(AlarmHandleResultEnum.ARTIFICIAL_ORDER.ordinal() == handleReqVO.getHandleResult()){
+            throw exception("仅支持手动发起派单，请勿批量发起派单");
+        }
+        List<AlarmRecordDO> list = new ArrayList<>();
+        handleReqVO.getIds().forEach(id -> {
+            AlarmRecordDO alarmRecordDO = new AlarmRecordDO();
+            alarmRecordDO.setId(id);
+            alarmRecordDO.setStatus(AlarmRecordStatusEnum.AFFIRM.ordinal());
+            alarmRecordDO.setHandleResult(handleReqVO.getHandleResult());
+            alarmRecordDO.setHandleTime(LocalDateTime.now());
+            list.add(alarmRecordDO);
+        });
+        alarmRecordMapper.updateBatch(list);
     }
 
     @Override
