@@ -2,6 +2,7 @@ package com.sn.platform.module.security.service.alarmrecord;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordHandleReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordRespVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordSaveReqVO;
@@ -31,6 +32,12 @@ public interface AlarmRecordService extends IService<AlarmRecordDO> {
      * @param updateReqVO 更新信息
      */
     void updateAlarmRecord(@Valid AlarmRecordSaveReqVO updateReqVO);
+
+    /**
+     * 批量处理告警记录
+     * @param handleReqVO 更新信息
+     */
+    void batchHandle(@Valid AlarmRecordHandleReqVO handleReqVO);
 
     /**
      * 删除告警记录
