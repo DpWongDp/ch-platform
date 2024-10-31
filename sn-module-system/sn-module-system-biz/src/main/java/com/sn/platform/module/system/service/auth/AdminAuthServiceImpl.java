@@ -148,11 +148,8 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         TenantContextHolder.setTenantId(tenant.getId());
         TenantContextHolder.setIgnore(false);
         // 校验账号是否存在
-        if(ObjectUtil.isNull(userInfo.getStaffEntity())){
-            throw exception("请求第三方员工信息为空");
-        }
-        String phoneNumber = userInfo.getStaffEntity().getStaffPhone();
-        AdminUserDO user = userService.getUserByMobile(phoneNumber);
+        String userName = userInfo.getUserName();
+        AdminUserDO user = userService.getUserByUsername(userName);
         if (user == null) {
             createLoginLog(null, userInfo.getNickName(), logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
