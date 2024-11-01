@@ -2,12 +2,14 @@ package com.sn.platform.module.maintenance.controller.admin.report;
 
 import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.maintenance.controller.admin.report.vo.OrderStatisticsReqVO;
 import com.sn.platform.module.maintenance.controller.admin.report.vo.OrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO;
 import com.sn.platform.module.maintenance.service.report.ReportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,16 +39,14 @@ public class ReportController {
 
     @GetMapping("/count")
     @Operation(summary = "根据状态获取各租户保养工单总数")
-    public CommonResult<OrderStatisticsRespVO> countTemplateTotalByStatus(
-            @RequestParam("startTime")  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
-            @RequestParam("endTime")  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime){
+    public CommonResult<OrderStatisticsRespVO> countTotalByStatus(@Valid OrderStatisticsReqVO reqVO){
         //响应准备
         OrderStatisticsRespVO result = OrderStatisticsRespVO.builder()
                 .statistics(List.of())
                 .processedTotal(0)
                 .pendingTotal(0)
                 .sumTotal(0).build();
-        List<OrderStatisticsResultDTO> statusTotal = reportService.getStatusTotal(startTime, endTime);
+        List<OrderStatisticsResultDTO> statusTotal = reportService.getStatusTotal(reqVO);
         if (CollUtil.isEmpty(statusTotal)){
             return success(result);
         }
