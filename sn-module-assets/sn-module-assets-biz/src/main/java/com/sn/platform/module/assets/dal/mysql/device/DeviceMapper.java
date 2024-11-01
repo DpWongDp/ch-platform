@@ -7,6 +7,7 @@ import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -162,4 +163,11 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @return
      */
     DeviceStatisticsRespVO countDeviceState(@Param("reqVO") DeviceBatchPageReqVO reqVO);
+
+    /**
+     * 根据产品code统计设备在现数和总数
+     * @return 统计结果(按产品分类分组)
+     */
+    List<DeviceStatisticsResultDTO> countStatusTotal();
+
 }
