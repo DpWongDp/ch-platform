@@ -1,0 +1,22 @@
+package com.sn.platform.module.assets.service.device;
+
+import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
+
+import java.util.List;
+
+/**
+ * @author wangyusi
+ * @version 1.0
+ * @description: 设备报表统计 Service 接口
+ * @date 2024/11/1
+ */
+public interface DeviceReportService {
+
+    /**
+     * 根据租户id和产品分类聚合统计设备在线数和总数
+     * @param tenantId 租户id
+     * @return 聚合统计结果
+     */
+    List<DeviceStatisticsResultDTO> getStatusTotal(Long tenantId);
+
+}

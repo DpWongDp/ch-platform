@@ -3,6 +3,10 @@ package com.sn.platform.module.maintenance.service.report.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.maintenance.controller.admin.report.vo.OrderStatisticsReqVO;
+import com.sn.platform.module.maintenance.dal.mysql.patrolorder.PatrolOrderMapper;
+import com.sn.platform.module.maintenance.dal.mysql.repairorder.RepairOrderMapper;
+import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
 import com.sn.platform.module.maintenance.service.report.ReportService;
 import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsQueryDTO;
 import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO;
@@ -15,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,10 +42,16 @@ public class ReportServiceImpl implements ReportService {
     private TenantApi tenantApi;
 
     @Resource
-    private TemplateOrderMapper orderMapper;
+    private TemplateOrderMapper templateOrderMapper;
+
+    @Resource
+    private PatrolOrderMapper patrolOrderMapper;
+
+    @Resource
+    private RepairOrderMapper repairOrderMapper;
 
     @Override
-    public List<OrderStatisticsResultDTO> getStatusTotal(LocalDateTime startTime, LocalDateTime endTime) {
+    public List<OrderStatisticsResultDTO> getStatusTotal(OrderStatisticsReqVO reqVO) {
         //1、查询园区租户列表
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception(TENANT_NOT_EXISTS);
@@ -57,12 +67,26 @@ public class ReportServiceImpl implements ReportService {
         //3、忽略租户
         TenantContextHolder.setIgnore(true);
         //4、执行查询
-        OrderStatisticsQueryDTO reqVO = OrderStatisticsQueryDTO.builder()
-                .startTime(startTime)
-                .endTime(endTime)
+        OrderStatisticsQueryDTO queryVO = OrderStatisticsQueryDTO.builder()
+                .startTime(reqVO.getStartTime())
+                .endTime(reqVO.getEndTime())
                 .status(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue())
                 .tenantIdList(tenantIdList).build();
-        List<OrderStatisticsResultDTO> statisticsList = orderMapper.countStatusTotal(reqVO);
+        //TODO：根据类型处理查询
+        List<OrderStatisticsResultDTO> statisticsList = null;
+        if (MaintenanceTypeEnum.TEMPLATE.getCode().equals(reqVO.getType())){
+            //保养
+            queryVO.setStatus(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue());
+            statisticsList = templateOrderMapper.countStatusTotal(queryVO);
+        }else if(MaintenanceTypeEnum.PATROL.getCode().equals(reqVO.getType())){
+            //巡检
+            queryVO.setStatus(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue());
+            statisticsList = patrolOrderMapper.countStatusTotal(queryVO);
+        }else if (MaintenanceTypeEnum.REPAIR.getCode().equals(reqVO.getType())){
+            //报修
+            queryVO.setStatus(MaintenanceEnums.REPAIR_ORDER_TYPE_3.getValue());
+            statisticsList = repairOrderMapper.countStatusTotal(queryVO);
+        }
         //5、结果处理
         //5.1 默认返回(数据均为0)
         List<OrderStatisticsResultDTO> templateList = tenantList.stream().map(

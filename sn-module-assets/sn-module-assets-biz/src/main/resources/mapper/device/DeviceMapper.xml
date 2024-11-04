@@ -558,4 +558,15 @@
         </if>
     </select>
 
+    <select id="countStatusTotal" resultType="com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO">
+        SELECT ca.category_code AS categoryCode,
+               ca.category_name AS categoryName,
+               IFNULL(SUM(IF(d.state = 'online',1,0)),0) AS online,
+               COUNT(*) AS total
+        FROM assets_device d
+        INNER JOIN assets_product pro on pro.id = d.product_id
+        INNER JOIN assets_product_category ca on pro.classified_id = ca.id
+        GROUP BY ca.category_code
+    </select>
+
 </mapper>

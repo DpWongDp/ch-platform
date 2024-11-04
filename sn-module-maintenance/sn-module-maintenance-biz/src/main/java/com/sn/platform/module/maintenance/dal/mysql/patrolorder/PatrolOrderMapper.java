@@ -13,6 +13,8 @@ import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.Patrol
 import com.sn.platform.module.maintenance.controller.admin.patrolorderdevice.vo.PatrolOrderDevicePageReqVO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorderdevice.PatrolOrderDeviceDO;
+import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsQueryDTO;
+import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -97,4 +99,11 @@ public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
      * 根据时间统计工单数量(不同状态)
      * */
     List<PatrolAnalysisOrderRespVO> countOrderStatus(@Param("startTime") LocalDateTime startTime, @Param("endTime")LocalDateTime endTime);
+
+    /**
+     * 统计每个园区的工单已处理数、未处理数、总数
+     * @param reqVO 请求对象(开始时间、结束时间、状态、租户id集合)
+     * @return 统计结果
+     */
+    List<OrderStatisticsResultDTO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryDTO reqVO);
 }

@@ -1,13 +1,17 @@
 package com.sn.platform.module.system.controller.admin.tenant;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.apilog.core.annotation.ApiAccessLog;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
 import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.*;
 import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
+import com.sn.platform.module.system.enums.tenant.TenantTypeEnum;
 import com.sn.platform.module.system.service.tenant.TenantService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -21,9 +25,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
+import static com.sn.platform.module.system.enums.ErrorCodeConstants.TENANT_NOT_EXISTS;
 
 @Tag(name = "管理后台 - 租户")
 @RestController
@@ -124,6 +131,21 @@ public class TenantController {
     @Operation(summary = "根据id获取当前租户树信息")
     public CommonResult<TenantTreeRespVO> getTenantTree(@RequestParam("id") Long id){
         return success(tenantService.getTenantTreeById(id));
+    }
+
+    @GetMapping( "/park-list")
+    @Operation(summary = "根据集团id获取所有园区信息集合")
+    public CommonResult<List<TenantSimpleRespVO>> getParkList(){
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (ObjectUtil.isNull(tenantId)){
+            throw exception(TENANT_NOT_EXISTS);
+        }
+        List<TenantDO> tenantDOList = tenantService.getTenantAndChildrenById(tenantId);
+        List<TenantSimpleRespVO> resultList = tenantDOList.stream()
+                .filter(tenant -> TenantTypeEnum.PARK.getValue().equals(tenant.getType()))
+                .map(tenantDO -> BeanUtils.toBean(tenantDO,TenantSimpleRespVO.class))
+                .collect(Collectors.toList());
+        return success(resultList);
     }
 
 }
