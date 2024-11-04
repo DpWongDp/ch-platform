@@ -17,6 +17,7 @@ import java.util.Locale;
  * @author laona
  * @since 2024-05-21
  */
+@Deprecated
 @Getter
 @AllArgsConstructor
 public enum DateIntervalEnum {
