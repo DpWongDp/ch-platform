@@ -50,11 +50,11 @@ public class RuleAlarmMessageDTO implements Serializable {
     /**
      * 设备位置ID
      */
-    private String devicePlaceId;
+    private String deviceSpaceId;
     /**
      * 设备位置名称
      */
-    private String devicePlace;
+    private String deviceSpace;
     /**
      * 告警类型
      */
@@ -68,7 +68,7 @@ public class RuleAlarmMessageDTO implements Serializable {
     /**
      * 告警规则名称(或者ID)
      */
-    private String alarmRules;
+    private String alarmName;
     /**
      * 告警描述 <br/>
      * RuleTriggerVO#name[RuleTriggerVO#code] 当前值: this.getRequestData.payload

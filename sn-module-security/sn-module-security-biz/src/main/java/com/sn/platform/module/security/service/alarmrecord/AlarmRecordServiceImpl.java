@@ -1,6 +1,5 @@
 package com.sn.platform.module.security.service.alarmrecord;
 
-import cn.hutool.core.lang.UUID;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
@@ -46,7 +45,6 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
     public String createAlarmRecord(AlarmRecordSaveReqVO createReqVO) {
         // 插入
         AlarmRecordDO alarmRecord = BeanUtils.toBean(createReqVO, AlarmRecordDO.class);
-        alarmRecord.setId(UUID.randomUUID().toString());
         alarmRecord.setStatus(AlarmRecordStatusEnum.UNAFFIRM.ordinal());
         alarmRecordMapper.insert(alarmRecord);
         // 返回

@@ -207,6 +207,7 @@ spring:
 # 日志文件配置
 logging:
   level:
+    root: debug
     # 配置自己写的 MyBatis Mapper 打印日志
     com.sn.platform.module.security.dal.mysql: debug
     com.sn.platform.module.security.dal.mysql.file.FileConfigMapper: INFO # 配置 FileConfigMapper 的日志级别为 info

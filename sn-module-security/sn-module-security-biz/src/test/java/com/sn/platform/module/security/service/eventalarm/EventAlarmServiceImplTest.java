@@ -208,7 +208,7 @@ public class EventAlarmServiceImplTest {
        eventAlarmMapper.insert(cloneIgnoreId(dbEventAlarm, o -> o.setOrderName(null)));
        // 测试 handleUrl 不匹配
        eventAlarmMapper.insert(cloneIgnoreId(dbEventAlarm, o -> o.setHandleUrl(null)));
-       // 测试 devicePlace 不匹配
+       // 测试 deviceSpace 不匹配
        eventAlarmMapper.insert(cloneIgnoreId(dbEventAlarm, o -> o.setDevicePlace(null)));
        // 测试 videoBackUrl 不匹配
        eventAlarmMapper.insert(cloneIgnoreId(dbEventAlarm, o -> o.setVideoBackUrl(null)));
@@ -218,9 +218,9 @@ public class EventAlarmServiceImplTest {
        eventAlarmMapper.insert(cloneIgnoreId(dbEventAlarm, o -> o.setDealType(null)));
        // 测试 deviceName 不匹配
        eventAlarmMapper.insert(cloneIgnoreId(dbEventAlarm, o -> o.setDeviceName(null)));
-       // 测试 devicePlaceId 不匹配
+       // 测试 deviceSpaceId 不匹配
        eventAlarmMapper.insert(cloneIgnoreId(dbEventAlarm, o -> o.setDevicePlaceId(null)));
-       // 测试 alarmRules 不匹配
+       // 测试 alarmName 不匹配
        eventAlarmMapper.insert(cloneIgnoreId(dbEventAlarm, o -> o.setAlarmRules(null)));
        // 测试 relatedProcesses 不匹配
        eventAlarmMapper.insert(cloneIgnoreId(dbEventAlarm, o -> o.setRelatedProcesses(null)));

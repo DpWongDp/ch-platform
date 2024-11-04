@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @RocketMQMessageListener(
         topic = "kxc_tp_rule_message_result",
-        consumerGroup = "kxc_tp_rule_message_result_group22",
+        consumerGroup = "kxc_tp_rule_message_result_group",
         maxReconsumeTimes = 1,
         consumeTimeout = 30L
 )
@@ -36,15 +36,21 @@ public class RuleAlarmMessageConsumer implements RocketMQListener<RuleAlarmMessa
             log.warn("[RuleAlarmMessageConsumer] 没有消息内容, msgId: [{}]", message);
             return;
         }
-        if (log.isDebugEnabled()) {
-            log.debug("[RuleAlarmMessageConsumer] message ruleAlarmMessageDTO: [{}]", message);
-        }
+        log.debug("[RuleAlarmMessageConsumer] message ruleAlarmMessageDTO: [{}]", message);
         // mock tenant id
         TenantContextHolder.setTenantId(message.getTenantId());
-        AlarmRecordSaveReqVO recordSaveReqVO = BeanUtil.copyProperties(message, AlarmRecordSaveReqVO.class);
+        AlarmRecordSaveReqVO recordSaveReqVO = convert(message);
         String recordId = alarmRecordService.createAlarmRecord(recordSaveReqVO);
-        if (log.isDebugEnabled()) {
-            log.debug("[RuleAlarmMessageConsumer] generated AlarmRecordSaveReqVO recordId: [{}]", recordId);
-        }
+        log.debug("[RuleAlarmMessageConsumer] generated AlarmRecordSaveReqVO recordId: [{}]", recordId);
+    }
+    
+    private AlarmRecordSaveReqVO convert(RuleAlarmMessageDTO source) {
+        AlarmRecordSaveReqVO recordSaveReqVO = BeanUtil.copyProperties(source, AlarmRecordSaveReqVO.class);
+        // recordSaveReqVO.setAlarmName(source.getAlarmName());
+        // recordSaveReqVO.setDeviceSpace(source.getDeviceSpace());
+        // recordSaveReqVO.setDeviceSpaceId(source.getDeviceSpaceId());
+        recordSaveReqVO.setAlarmRule(source.getAlarmName());
+        // recordSaveReqVO.setRuleId(source.getRuleId());
+        return recordSaveReqVO;
     }
 }
