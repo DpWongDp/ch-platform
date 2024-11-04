@@ -3,7 +3,6 @@ package com.sn.platform.module.rule.solt;
 import com.alibaba.fastjson.JSON;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.ProductSimpleInfoDTO;
-import com.sn.platform.module.rule.controller.admin.noticelevel.vo.NoticeLevelRespVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleDeviceVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
 import lombok.AllArgsConstructor;
@@ -69,7 +68,7 @@ public class CustomContext {
     /**
      * 告警级别ID
      */
-    private NoticeLevelRespVO noticeLevel;
+    private String noticeLevelId;
     /**
      * 是否自动消警(1是,0否)
      */

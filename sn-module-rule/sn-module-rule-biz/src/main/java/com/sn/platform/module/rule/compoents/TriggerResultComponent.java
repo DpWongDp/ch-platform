@@ -5,10 +5,10 @@ import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
-import com.sn.platform.module.rule.controller.admin.noticelevel.vo.NoticeLevelRespVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
 import com.sn.platform.module.rule.enums.TriggerTypeEnum;
 import com.sn.platform.module.rule.mq.producer.MessageResultProducer;
+import com.sn.platform.module.rule.service.noticelevel.NoticeLevelService;
 import com.sn.platform.module.rule.solt.CustomContext;
 import com.sn.platform.module.security.api.alarm.dto.RuleAlarmMessageDTO;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
@@ -35,6 +35,7 @@ public class TriggerResultComponent extends NodeComponent {
     final String PREFIX = "limiterCmp:ruleInfo";
     private final MessageResultProducer<RuleAlarmMessageDTO> resultProducer;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final NoticeLevelService noticeLevelService;
     
     @Override
     public void process() throws Exception {
@@ -102,16 +103,18 @@ public class TriggerResultComponent extends NodeComponent {
         result.setRuleId(context.getId());
         result.setDeviceCode(deviceRespDTO.getDeviceCode());
         result.setDeviceName(deviceRespDTO.getDeviceName());
-        result.setDevicePlaceId(deviceRespDTO.getDevicePlaceId());
-        result.setDevicePlace(deviceRespDTO.getDevicePlace());
+        result.setDeviceSpaceId(deviceRespDTO.getDevicePlaceId());
+        result.setDeviceSpace(deviceRespDTO.getDevicePlace());
         result.setDeviceProductId(deviceRespDTO.getProductId());
         result.setDeviceProductName(deviceRespDTO.getProductName());
         // 2024年10月18日: 按照新的类型进行上报 (1超规范报警、2故障报警)
         result.setAlarmType(context.getAlarmType());
         result.setAlarmTime(LocalDateTimeUtils.now());
-        result.setAlarmRules(context.getName());
-        NoticeLevelRespVO noticeLevel = context.getNoticeLevel();
-        result.setAlarmLevel(Optional.ofNullable(noticeLevel).map(NoticeLevelRespVO::getOrdinal).orElse(0));
+        result.setAlarmName(context.getName());
+        // 有正常的级别则按照正常的级别进行，如果没有，则设置为 -1，对应到告警记录就是未知级别
+        Optional.ofNullable(context.getNoticeLevelId())
+                .map(noticeLevelService::getNoticeLevel)
+                .ifPresentOrElse(res -> result.setAlarmLevel(res.getOrdinal()), () -> result.setAlarmLevel(-1));
         result.setAlarmDesc(formatDescriptions(
                 context.getDeviceRespDTO(), context.getProductSimpleInfoDTO().getProductName(), triggerVOS));
         result.setAutoCancel(cancel);

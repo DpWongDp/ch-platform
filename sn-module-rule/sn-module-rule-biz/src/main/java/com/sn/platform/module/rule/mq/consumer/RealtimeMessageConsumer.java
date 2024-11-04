@@ -45,12 +45,12 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 @Component
 @RocketMQMessageListener(
         topic = "kxc_tp_assets_properties_report",
-        consumerGroup = "kxc_tp_assets_realtime_report_consume_group222",
+        consumerGroup = "kxc_tp_assets_realtime_report_consume_group",
         maxReconsumeTimes = 1,
         consumeTimeout = 30L
 )
 public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> {
-
+    
     @Resource
     private FlowExecutor flowExecutor;
     @Resource
@@ -61,11 +61,9 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
     
     @Override
     public void onMessage(CustomMessage message) {
-        // CustomMessage message = customMessageMessage.getPayload();
-        if (log.isDebugEnabled()) {
-            log.debug("[RealTimeMessageConsumer] receive message: {}, msgTime: [{}]", message,
-                    LocalDateTimeUtil.format(LocalDateTimeUtil.of(message.getTimestamp()), FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
-        }
+        log.debug("[RealTimeMessageConsumer] receive message: {}, msgTime: [{}]", message,
+                LocalDateTimeUtil.format(LocalDateTimeUtil.of(message.getTimestamp()),
+                        FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
         if (!message.validate()) {
             log.warn("[RealTimeMessageConsumer] 非法上报信息 message: [{}]", message);
             return;
@@ -98,6 +96,7 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
             CustomContext customContext = BeanUtil.copyProperties(info, CustomContext.class);
             customContext.setDeviceRespDTO(deviceInfo);
             customContext.setProductSimpleInfoDTO(productInfo);
+            customContext.setNoticeLevelId(info.getLevelId());
             
             // success
             String traceId = Optional.ofNullable(message.getMessageId())
@@ -106,37 +105,12 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
                     "ruleEngineChain", message.getPayload(), traceId, customContext);
             log.info("LiteflowResponse execute result: [{}]", JSONUtil.toJsonStr(response));
         }
-
-        // // 组装 ruleInfoContext
-        // Flux.fromIterable(ruleInfoList)
-        //         .map(info -> {
-        //             CustomContext customContext = BeanUtil.copyProperties(info, CustomContext.class);
-        //             customContext.setDeviceRespDTO(deviceInfo);
-        //             customContext.setProductSimpleInfoDTO(productInfo);
-        //             return customContext;
-        //         })
-        //         .doOnError(error -> {
-        //             log.error("Error occurred in Reactor flow: [{}]", error.getLocalizedMessage(), error);
-        //         })
-        //         .subscribe(ctx -> {
-        //             // success
-        //             String traceId = Optional.ofNullable(message.getMessageId())
-        //                     .filter(StrUtil::isBlankIfStr).orElse(IdUtil.fastSimpleUUID());
-        //             LiteflowResponse response = flowExecutor.execute2RespWithRid(
-        //                     "ruleEngineChain", message.getPayload(), traceId, ctx);
-        //             log.info("LiteflowResponse execute result: [{}]", JSONUtil.toJsonStr(response));
-        //         }, err -> {
-        //             // error
-        //             log.error("[RealTimeMessageConsumer] 执行 ruleEngineChain 失败: [{}]", err.getMessage());
-        //         }, () -> {
-        //             // complete
-        //             log.debug("[RealTimeMessageConsumer] 执行 ruleEngineChain 完成, message : [{}]", message);
-        //         });
     }
-
+    
     /**
      * 获取生效的规则
-     * @param productId 产品ID
+     *
+     * @param productId  产品ID
      * @param deviceCode 设备编号
      * @return 生效的规则列表
      */
@@ -148,16 +122,13 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
         return legalRuleInfoList.stream()
                 .map(info -> BeanUtil.copyProperties(info, RuleInfoRespVO.class))
                 .collect(Collectors.toList());
-        // return Flux.fromIterable(legalRuleInfoList)
-        //         .map(info -> BeanUtil.copyProperties(info, RuleInfoRespVO.class))
-        //         .collectList()
-        //         .block();
     }
-
+    
     /**
      * 筛选上报信息中有效的物模型
-     * @param payload 上报信息体
-     * @param deriveMetadata 设备物模型
+     *
+     * @param payload         上报信息体
+     * @param deriveMetadata  设备物模型
      * @param productMetadata 产品物模型
      * @return 有效的上报信息，如果有则返回 map，没有有效数据则返回 size == 0 或者为 map == null，
      */
@@ -168,7 +139,7 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
         if (StrUtil.isBlank(deriveMetadata) && StrUtil.isBlank(productMetadata)) {
             return null;
         }
-
+        
         Map<String, Object> deviceMetadataMap = BeanUtil.toBean(deriveMetadata, Map.class);
         Map<String, Object> productMetadataMap = BeanUtil.toBean(productMetadata, Map.class);
         final Map<String, Object> metadataMap = merge(deviceMetadataMap, productMetadataMap);
@@ -180,14 +151,14 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
                 .filter(e -> metadataMap.containsKey(e.getKey()))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
-
+    
     public <K, V> Map<K, V> merge(Map<K, V> map1, Map<K, V> map2) {
         map1 = MapUtil.emptyIfNull(map1);
         map2 = MapUtil.emptyIfNull(map2);
         map1.putAll(map2);
         return map1;
     }
-
+    
     /**
      * 通过产品ID获取产品信息
      */
@@ -195,7 +166,7 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
         TenantContextHolder.setIgnore(true);
         return deviceApi.getProductInfo(Long.parseLong(productId)).getCheckedData();
     }
-
+    
     /**
      * 通过设备编号获取设备信息
      */
