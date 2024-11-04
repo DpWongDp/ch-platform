@@ -1,18 +1,18 @@
-package com.sn.platform.module.security.controller.admin.job;
+package com.sn.platform.module.security.job;
 
 import com.sn.platform.framework.redis.utils.RedisUtil;
-import com.sn.platform.module.security.utils.HikDateUtils;
 import com.sn.platform.module.security.dal.dataobject.carrecord.CarRecordDO;
 import com.sn.platform.module.security.dal.dataobject.trafficrecord.TrafficRecordDO;
 import com.sn.platform.module.security.service.carrecord.CarRecordService;
 import com.sn.platform.module.security.service.trafficrecord.TrafficRecordService;
+import com.sn.platform.module.security.utils.HikDateUtils;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -26,9 +26,10 @@ public class UpdateLastTrafficTime {
     private CarRecordService carRecordService;
     @Resource
     private RedisUtil redisUtil;
-//     添加定时任务
+    
+    //     添加定时任务
     @XxlJob("updateLastTrafficTime")
-    public void updateLastTrafficTime(){
+    public void updateLastTrafficTime() {
         try {
             String param = XxlJobHelper.getJobParam();
             String isoDate = null;
@@ -40,13 +41,13 @@ public class UpdateLastTrafficTime {
                 isoCarDate = HikDateUtils.timeToISO(dateToString);
             } else {
                 TrafficRecordDO data = trafficRecordService.getTheLatestData();
-                if (Objects.nonNull(data)){
+                if (Objects.nonNull(data)) {
                     LocalDateTime eventTime = data.getEventTime();
                     String dateToString = eventTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
                     isoDate = HikDateUtils.timeToISO(dateToString);
                 }
                 CarRecordDO carData = carRecordService.getTheLatestData();
-                if (Objects.nonNull(carData)){
+                if (Objects.nonNull(carData)) {
                     LocalDateTime eventTime = carData.getCrossTime();
                     String dateToString = eventTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
                     isoCarDate = HikDateUtils.timeToISO(dateToString);
@@ -54,9 +55,8 @@ public class UpdateLastTrafficTime {
             }
             redisUtil.set("LastTrafficRecordTime", isoDate, 43200);
             redisUtil.set("LastCarTrafficRecordTime", isoCarDate, 43200);
-        }catch (Exception e){
-            e.printStackTrace();
-            log.error("更新最后通行记录时间失败！！");
+        } catch (Exception e) {
+            log.error("更新最后通行记录时间失败：[{}]", e.getLocalizedMessage(), e);
         }
     }
 }
