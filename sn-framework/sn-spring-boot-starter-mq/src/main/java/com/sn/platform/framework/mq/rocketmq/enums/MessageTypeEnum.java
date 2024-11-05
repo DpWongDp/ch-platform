@@ -29,6 +29,10 @@ public enum MessageTypeEnum {
      */
     GAS_MESSAGE(3, "gas_message"),
     /**
+     * 业务数据消息
+     */
+    BUSINESS_MESSAGE(4, "business_message"),
+    /**
      * 未知消息
      */
     UNKNOWN_MESSAGE(-1, "unknown"),
