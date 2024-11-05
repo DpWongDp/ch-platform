@@ -3,6 +3,7 @@ package com.sn.platform.module.assets.event.message.handler;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -13,6 +14,7 @@ import com.sn.platform.framework.es.doc.PropertyDocument;
 import com.sn.platform.framework.es.enums.DeviceLogTypeEnum;
 import com.sn.platform.framework.es.mapper.DeviceDocumentMapper;
 import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
+import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.EnergyTimedMessageVO;
@@ -26,7 +28,6 @@ import com.sn.platform.module.assets.mq.producer.EnergyTimedMessageProducer;
 import com.sn.platform.module.assets.mq.producer.RulesEngineProducer;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import com.sn.platform.module.assets.service.device.DeviceService;
-import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.rule.domain.message.CustomMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.groovy.util.Maps;
@@ -39,7 +40,6 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static com.sn.platform.module.rule.enums.MessageTypeEnum.RULE_MESSAGE;
 
@@ -147,7 +147,6 @@ public class DeviceMessageHandler {
             log.warn("设备物模型配置信息不存在，数据丢弃！设备ID:[{}]",device.getId());
             return;
         }
-        EnergyTypeConstants energy = EnergyTypeConstants.of(event.getTypeCode());
         List<Map<String,Object>> properties = event.getPayload().getProperties();
         for(Map<String,Object> prop: properties){
             // 解析物模型数据，1.上报类型不一致的数据丢弃 2.上报不存在的属性丢弃
@@ -182,15 +181,15 @@ public class DeviceMessageHandler {
      * @param device 设备信息
      */
     public void handlerEnergyData(DeviceMessageEvent event, DeviceDO device){
-        EnergyTypeConstants energy = EnergyTypeConstants.of(event.getTypeCode());
+        String reportType = MessageTypeEnum.getEnergyName(event.getMessageType());
         // 校验是否为能源设备数据
-        if(ObjectUtil.isNull(energy)){
+        if(StrUtil.isBlank(reportType)){
             // 不是能源数据，不做处理
             return;
         }
         // 正向有功功率(FAP) 即为当前水电气表读数
         List<Map<String, Object>> energyList = event.getPayload().getProperties().stream()
-                .filter(p -> ELECTRICITY_VALUE_MODEL_CODE.equals(p.get(ATTR))).collect(Collectors.toList());
+                .filter(p -> ELECTRICITY_VALUE_MODEL_CODE.equals(p.get(ATTR))).toList();
         energyList.forEach(item -> {
             String redisKey = RedisKeyConstants.ENERGY_DEVICE_TIMED + ":" + device.getId();
             // 校验Redis数据是否存在，不存在则推送MQ延时队列（暂定1小时）
@@ -199,16 +198,13 @@ public class DeviceMessageHandler {
                         JSONUtil.toJsonStr(new EnergyTimedMessageVO(redisKey)), 60 * 60 * 1000L);
             }
 
-            Map<String, Object> energyType = new HashMap<>();
-            energyType.put("energyType", energy.getKey());
-
             BaseMessage baseMessage = BaseMessage.of();
             baseMessage.setMessageId(IdUtil.fastSimpleUUID());
+            // 记录能源类型，用于区分水电表
+            baseMessage.setMessageType(reportType);
             baseMessage.setPayload(JSONUtil.toJsonStr(Maps.of(item.get(ATTR), item.get(VALUE))));
             baseMessage.setTimestamp(LocalDateTimeUtils.getTimestamp());
             baseMessage.setThingId(device.getThirdId());
-            // 记录能源类型，用于区分水电表
-            baseMessage.setExtension(energyType);
             // 有则进行设置
             redisUtil.set(redisKey, JSONUtil.toJsonStr(baseMessage));
         });

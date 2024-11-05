@@ -13,21 +13,21 @@ import java.util.Objects;
 public enum MessageTypeEnum {
 
     /**
-     * 上报消息
-     */
-    REPORT_MESSAGE(0, "report"),
-    /**
      * 属性上报消息
      */
-    PROPERTY_MESSAGE(1, "property"),
+    PROPERTIES_MESSAGE(0, "properties_message"),
     /**
-     * 事件上报消息
+     * 电表设备消息
      */
-    EVENT_MESSAGE(2, "event"),
+    ELECTRICITY_MESSAGE(1, "electricity_message"),
     /**
-     * 业务数据
+     * 水表设备消息
      */
-    BIZ_MESSAGE(3, "biz"),
+    WATER_MESSAGE( 2, "water_message"),
+    /**
+     * 气表设备消息
+     */
+    GAS_MESSAGE(3, "gas_message"),
     /**
      * 未知消息
      */
@@ -55,5 +55,18 @@ public enum MessageTypeEnum {
             }
         }
         return UNKNOWN_MESSAGE;
+    }
+
+    /**
+     * 获取如果是能源则获取名称
+     * @param name 名称
+     * @return 能源枚举名称
+     */
+    public static String getEnergyName(String name) {
+        if(MessageTypeEnum.ELECTRICITY_MESSAGE.getName().equals(name) || MessageTypeEnum.WATER_MESSAGE.getName().equals(name)
+        || MessageTypeEnum.GAS_MESSAGE.getName().equals(name)) {
+            return name;
+        }
+        return null;
     }
 }

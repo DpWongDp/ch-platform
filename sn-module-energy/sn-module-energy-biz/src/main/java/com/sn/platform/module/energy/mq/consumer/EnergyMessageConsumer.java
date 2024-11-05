@@ -13,12 +13,12 @@ import com.sn.platform.framework.es.enums.EnergyTypeEnum;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.framework.es.mapper.GasMeterMapper;
 import com.sn.platform.framework.es.mapper.WaterMeterMapper;
+import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
-import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import jakarta.annotation.Resource;
@@ -61,12 +61,12 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
         log.info("能源消息消费者(EventMessage): [{}]", JSONUtil.toJsonStr(message));
 
         // 能源类型
-        Integer energyType =(Integer) message.getExtension().getOrDefault("energyType", -1);
-        if(EnergyTypeConstants.ELECT.getKey().equals(energyType)){
+        String energyType = message.getMessageType();
+        if(MessageTypeEnum.ELECTRICITY_MESSAGE.getName().equals(energyType)){
             this.electToEs(message);
-        } else if (EnergyTypeConstants.WATER.getKey().equals(energyType)) {
+        } else if (MessageTypeEnum.WATER_MESSAGE.getName().equals(energyType)) {
             this.waterToEs(message);
-        } else if (EnergyTypeConstants.GAS.getKey().equals(energyType)) {
+        } else if (MessageTypeEnum.GAS_MESSAGE.getName().equals(energyType)) {
             this.gasToEs(message);
         } else {
             log.warn("能源数据落库未知类型,原始信息：[{}]", JSONUtil.toJsonStr(message));
