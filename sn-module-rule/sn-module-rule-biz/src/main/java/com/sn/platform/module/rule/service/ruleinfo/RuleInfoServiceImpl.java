@@ -2,6 +2,7 @@ package com.sn.platform.module.rule.service.ruleinfo;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleInfoPageReqVO;
@@ -26,7 +27,7 @@ import static com.sn.platform.module.rule.enums.ErrorCodeConstants.INFO_NOT_EXIS
  */
 @Service
 @Validated
-public class RuleInfoServiceImpl implements RuleInfoService {
+public class RuleInfoServiceImpl extends ServiceImpl<RuleInfoMapper, RuleInfoDO> implements RuleInfoService {
 
     @Resource
     private RuleInfoMapper infoMapper;

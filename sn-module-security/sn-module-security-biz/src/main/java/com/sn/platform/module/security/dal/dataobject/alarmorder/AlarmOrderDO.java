@@ -75,5 +75,8 @@ public class AlarmOrderDO extends BaseDO {
      * 备注
      */
     private String remarks;
-
+    /**
+     * 耗时(ms)
+     */
+    private Long costTime;
 }

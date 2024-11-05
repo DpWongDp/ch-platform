@@ -1,5 +1,6 @@
 package com.sn.platform.module.rule.service.ruleinfo;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleInfoPageReqVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleInfoSaveReqVO;
@@ -13,7 +14,7 @@ import java.util.List;
  *
  * @author laona
  */
-public interface RuleInfoService {
+public interface RuleInfoService extends IService<RuleInfoDO> {
 
     /**
      * 创建规则
