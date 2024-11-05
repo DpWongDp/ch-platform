@@ -8,7 +8,7 @@ COPY ./target/sn-module-rule-biz.jar app.jar
 
 ## 设置 TZ 时区
 ## 设置 JAVA_OPTS 环境变量，可通过 docker run -e "JAVA_OPTS=" 进行覆盖
-ENV TZ=Asia/Shanghai JAVA_OPTS="-Xms1024m -Xmx1024m"
+ENV TZ=Asia/Shanghai JAVA_OPTS="-Xms2G -Xmx2G"
 
 ## 暴露后端项目的 48099 端口
 EXPOSE 48099
