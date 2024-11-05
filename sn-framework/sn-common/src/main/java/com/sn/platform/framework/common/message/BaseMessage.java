@@ -25,6 +25,11 @@ public class BaseMessage implements Serializable {
     private String messageId;
 
     /**
+     * 消息类型
+     */
+    private String messageType;
+
+    /**
      * 第三标识
      */
     private String thingId;

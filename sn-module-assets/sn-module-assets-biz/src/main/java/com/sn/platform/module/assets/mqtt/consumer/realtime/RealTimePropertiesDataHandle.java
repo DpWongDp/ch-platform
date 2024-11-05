@@ -4,7 +4,6 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
-import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.mqtt.message.ConsumerMessage;
 import com.sn.platform.module.assets.api.driver.event.JetlinksMessage;
 import com.sn.platform.module.assets.controller.admin.device.vo.DeviceUserRespVO;
@@ -74,9 +73,8 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         payload.setDeviceCode(jetlinksMessage.getDeviceId());
         payload.setProperties(jetlinksMessage.getProperties().entrySet().stream().map(es -> Map.of(es.getKey(), es.getValue())).toList());
         DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(jetlinksMessage.getTraceparent(),
-                MessageTypeEnum.REPORT_MESSAGE,
-                payload,
-                null);
+                message.getMessageType(),
+                payload);
         publisher.publishEvent(deviceMessageEvent);
     }
     
