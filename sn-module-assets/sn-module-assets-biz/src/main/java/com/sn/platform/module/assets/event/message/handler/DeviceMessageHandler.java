@@ -195,7 +195,7 @@ public class DeviceMessageHandler {
             // 校验Redis数据是否存在，不存在则推送MQ延时队列（暂定1小时）
             if(!redisUtil.hasKey(redisKey)){
                 energyTimedMessageProducer.sendDelayMessage(defaultPrefix + AssetsTopicConstants.ENERGY_TIMED_MESSAGE_PRODUCER,
-                        JSONUtil.toJsonStr(new EnergyTimedMessageVO(redisKey)), 60 * 60 * 1000L);
+                        JSONUtil.toJsonStr(new EnergyTimedMessageVO(redisKey)), 5 * 60 * 1000L);
             }
 
             BaseMessage baseMessage = BaseMessage.of();
