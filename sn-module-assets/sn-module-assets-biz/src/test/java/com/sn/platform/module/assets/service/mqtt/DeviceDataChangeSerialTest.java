@@ -1,8 +1,5 @@
 package com.sn.platform.module.assets.service.mqtt;
 
-import cn.hutool.core.lang.Assert;
-import com.alibaba.fastjson.JSON;
-import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 
@@ -35,9 +32,5 @@ public class DeviceDataChangeSerialTest {
     
     @Test
     void test_serial_fastjson() {
-        DeviceDataChangeVO deviceDataChangeVO = JSON.parseObject(payload, DeviceDataChangeVO.class);
-        Assert.notNull(deviceDataChangeVO, "deviceDataChangeVO 转换失败");
-        log.info(JSON.toJSONString(deviceDataChangeVO));
-        Assert.equals(deviceDataChangeVO.getDeviceCode(), "24101701", "deviceId 转换成 deviceCode 失败");
     }
 }

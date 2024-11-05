@@ -16,9 +16,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * 设备在线状态事件处理类
@@ -57,9 +55,9 @@ public class DeviceStateMessageHandler {
         DeviceDataChangeVO payload = event.getPayload();
         // FIXME: 这里需要每次都对设备进行一个查询，可以考虑将设备信息缓存到Redis
         // 根据第三方标识去查到平台对应的设备数据
-        DeviceDO deviceDO = getDeviceByUnclearCode(payload.getDeviceCode());
+        DeviceDO deviceDO = getDeviceByUnclearCode(payload.getThingId());
         if (ObjectUtil.isNull(deviceDO)) {
-            log.warn("存在平台未录入的设备数据，设备第三方标识：[{}],消息丢弃：[{}]",payload.getDeviceCode(),
+            log.warn("存在平台未录入的设备数据，设备第三方标识：[{}],消息丢弃：[{}]",payload.getThingId(),
                     JSONUtil.toJsonStr(payload));
             return;
         }
@@ -76,26 +74,11 @@ public class DeviceStateMessageHandler {
             deviceDO.setState(DeviceStatusEnum.ONLINE.getValue());
             deviceMapper.updateById(deviceDO);
         }
-        List<Map<String, Object>> properties = payload.getProperties();
-        if(null != properties && properties.size() > 0){
-            // 检查上报属性中是否存在故障和离线上报，有则更改状态
-            if(!DeviceStatusEnum.FAULT.getValue().equals(deviceDO.getState())){
-                List<Map<String, Object>> prop = properties.stream()
-                        .filter(p -> p.get(ATTR).equals(DeviceStatusEnum.ONLINE.getValue())
-                                && p.get(VALUE).equals(String.valueOf(DeviceStatusEnum.FAULT.getKey())))
-                        .collect(Collectors.toList());
-                if(prop.size() > 0){
-                    deviceDO.setState(DeviceStatusEnum.FAULT.getValue());
-                    deviceMapper.updateById(deviceDO);
-                }
-            }
-
+        Map<String, Object> properties = payload.getProperties();
+        for(Map.Entry<String, Object> entry : properties.entrySet()){
+            // 检查上报属性中是否存在离线上报，有则更改状态
             if(!DeviceStatusEnum.OFFLINE.getValue().equals(deviceDO.getState())){
-                List<Map<String, Object>> prop = properties.stream()
-                        .filter(p -> p.get(ATTR).equals(DeviceStatusEnum.ONLINE.getValue())
-                                && p.get(VALUE).equals(String.valueOf(DeviceStatusEnum.OFFLINE.getKey())))
-                        .collect(Collectors.toList());
-                if(prop.size() > 0){
+                if(DeviceStatusEnum.OFFLINE.getKey().equals(entry.getKey()) && DeviceStatusEnum.ONLINE.getValue().equals(entry.getValue())){
                     deviceDO.setState(DeviceStatusEnum.OFFLINE.getValue());
                     deviceMapper.updateById(deviceDO);
                 }
