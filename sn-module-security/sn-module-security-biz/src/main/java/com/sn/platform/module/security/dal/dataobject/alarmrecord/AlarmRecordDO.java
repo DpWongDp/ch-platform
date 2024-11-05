@@ -1,13 +1,14 @@
 package com.sn.platform.module.security.dal.dataobject.alarmrecord;
 
-import lombok.*;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.sn.platform.module.security.enums.alarm.EventAlarmStatusEnum;
+import lombok.*;
+
+import java.time.LocalDateTime;
 
 /**
  * 告警记录 DO
@@ -35,6 +36,7 @@ public class AlarmRecordDO extends BaseDO {
     private String alarmName;
     /**
      * 告警等级,详见字典(alarm_rules_level)
+     * -1非法占位符(无含义)，1紧急，2重要，3一般，4通知
      */
     private Integer alarmLevel;
     /**
@@ -43,6 +45,7 @@ public class AlarmRecordDO extends BaseDO {
     private LocalDateTime alarmTime;
     /**
      * 告警类型,详见字典(alarm_type_rule)
+     * 1安防报警，2能源报警，3故障报警
      */
     private Integer alarmType;
     /**
@@ -78,7 +81,8 @@ public class AlarmRecordDO extends BaseDO {
      */
     private String deviceSpace;
     /**
-     * 处理状态,详见字典(alarm_record_status)
+     * 处理状态,详见字典(alarm_record_status) <br>
+     * @see EventAlarmStatusEnum 告警记录状态枚举类 ：0未确认，1已确认
      */
     private Integer status;
     /**
@@ -95,6 +99,7 @@ public class AlarmRecordDO extends BaseDO {
     private String handlerName;
     /**
      * 处理结果,详见字典(alarm_handle_result)
+     * 0系统误报，1自动消警，2手动消警，3手动派单
      */
     private Integer handleResult;
     /**

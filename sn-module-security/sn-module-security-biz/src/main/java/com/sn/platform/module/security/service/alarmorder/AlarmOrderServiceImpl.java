@@ -6,6 +6,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Optional;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.security.enums.ErrorCodeConstants.ALARM_ORDER_EXISTS;
@@ -109,6 +111,14 @@ public class AlarmOrderServiceImpl extends ServiceImpl<AlarmOrderMapper, AlarmOr
         updateOrderDO.setFileUrl(reqVO.getFileUrl());
         updateOrderDO.setSolve(reqVO.getSolve());
         updateOrderDO.setRemarks(reqVO.getReason());
+        if (ObjectUtil.equal(SecurityAlarmOrderStateEnum.SUCCEED.getCode(), updateOrderDO.getState())) {
+            // 计算耗时
+            Optional.ofNullable(alarmOrderDO.getCreateTime())
+                    .map(LocalDateTimeUtils::getTimestamp)
+                    .ifPresent(started -> updateOrderDO.setCostTime(
+                            LocalDateTimeUtils.getTimestamp(LocalDateTimeUtils.now()) - started
+                    ));
+        }
         alarmOrderMapper.updateById(updateOrderDO);
         return true;
     }

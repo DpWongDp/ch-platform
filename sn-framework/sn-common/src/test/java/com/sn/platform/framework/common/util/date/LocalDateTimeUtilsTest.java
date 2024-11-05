@@ -22,6 +22,13 @@ public class LocalDateTimeUtilsTest {
     }
     
     @Test
+    void test_utilTest() {
+        LocalDateTime today = LocalDateTimeUtils.getToday();
+        log.info("today:{}", today);
+    }
+    
+    
+    @Test
     void test_getDateRangeList() {
         LocalDateTime endTime = LocalDateTime.of(2024, 10, 31, 23, 59, 59, 999_999_999);
         // hours
@@ -37,5 +44,10 @@ public class LocalDateTimeUtilsTest {
         days.forEach(h -> log.info("days: [{} - {}]", h[0], h[1]));
         Assert.notEmpty(days, "days 时间为空!");
         Assert.equals(31, days.size(), "days 时间为空!");
+        
+        // month
+        LocalDateTime startTime3 = endTime.minusYears(1).plusNanos(1);
+        List<LocalDateTime[]> months = LocalDateTimeUtils.getDateRangeList(startTime3, endTime, DateIntervalEnum.MONTH.getInterval());
+        months.forEach(y -> log.info("months: [{} - {}]", y[0], y[1]));
     }
 }

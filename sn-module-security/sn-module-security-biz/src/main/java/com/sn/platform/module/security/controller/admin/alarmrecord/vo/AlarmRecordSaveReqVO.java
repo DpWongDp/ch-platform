@@ -77,5 +77,9 @@ public class AlarmRecordSaveReqVO {
 
     @Schema(description = "设备规则引擎告警类型", example = "2")
     private String ruleType;
-
+    /**
+     * 耗时(ms)
+     */
+    @Schema(description = "耗时(ms)")
+    private Long costTime;
 }
