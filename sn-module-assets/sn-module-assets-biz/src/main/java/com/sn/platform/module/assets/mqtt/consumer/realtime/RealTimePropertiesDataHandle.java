@@ -5,7 +5,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.mqtt.message.ConsumerMessage;
-import com.sn.platform.module.assets.api.driver.event.JetlinksMessage;
 import com.sn.platform.module.assets.controller.admin.device.vo.DeviceUserRespVO;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
@@ -62,17 +61,11 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
             log.warn("[RealTimePropertiesDataHandle] 设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(message));
             return;
         }
-        JetlinksMessage jetlinksMessage = new JetlinksMessage();
-        jetlinksMessage.setDeviceId(message.getThingId());
-        jetlinksMessage.setProperties(BeanUtil.toBean(message.getPayload(), Map.class));
-        jetlinksMessage.setTimestamp(message.getTimestamp());
-        jetlinksMessage.setTraceparent(message.getMessageId());
-        
         // 通知设备上报数据处理
         DeviceDataChangeVO payload = new DeviceDataChangeVO();
-        payload.setDeviceCode(jetlinksMessage.getDeviceId());
-        payload.setProperties(jetlinksMessage.getProperties().entrySet().stream().map(es -> Map.of(es.getKey(), es.getValue())).toList());
-        DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(jetlinksMessage.getTraceparent(),
+        payload.setThingId(message.getThingId());
+        payload.setProperties(BeanUtil.toBean(message.getPayload(), Map.class));
+        DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(message.getMessageId(),
                 message.getMessageType(),
                 payload);
         publisher.publishEvent(deviceMessageEvent);

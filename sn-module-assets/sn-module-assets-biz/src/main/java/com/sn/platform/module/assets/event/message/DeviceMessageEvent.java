@@ -39,7 +39,7 @@ public class DeviceMessageEvent extends ApplicationEvent implements Serializable
     private DeviceDataChangeVO payload;
 
 
-    public static DeviceMessageEvent of(String messageId, String messageType, DeviceDataChangeVO payload){
+    public static DeviceMessageEvent of(String messageId, String messageType, DeviceDataChangeVO payload) {
         DeviceMessageEvent event = new DeviceMessageEvent();
         event.setMessageId(messageId);
         event.setMessageType(messageType);

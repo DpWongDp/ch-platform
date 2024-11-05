@@ -37,7 +37,6 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -97,9 +96,9 @@ public class DeviceMessageHandler {
         DeviceDataChangeVO payload = event.getPayload();
         // FIXME: 这里需要每次都对设备进行一个查询，可以考虑将设备信息缓存到Redis
         // 根据第三方标识去查到平台对应的设备数据
-        DeviceDO deviceDO = getDeviceByUnclearCode(payload.getDeviceCode());
+        DeviceDO deviceDO = getDeviceByUnclearCode(payload.getThingId());
         if (ObjectUtil.isNull(deviceDO)) {
-            log.warn("存在平台未录入的设备上报数据，设备第三方标识：[{}],消息丢弃：[{}]",payload.getDeviceCode(),
+            log.warn("存在平台未录入的设备上报数据，设备第三方标识：[{}],消息丢弃：[{}]",payload.getThingId(),
                     JSONUtil.toJsonStr(payload));
             return;
         }
@@ -147,13 +146,11 @@ public class DeviceMessageHandler {
             log.warn("设备物模型配置信息不存在，数据丢弃！设备ID:[{}]",device.getId());
             return;
         }
-        List<Map<String,Object>> properties = event.getPayload().getProperties();
-        for(Map<String,Object> prop: properties){
-            // 解析物模型数据，1.上报类型不一致的数据丢弃 2.上报不存在的属性丢弃
-            if(analyzeModelData(device.getId(), metadata, prop)){
-                // property_* 所有属性信息,保存单独物模型数据到 ES
-                this.saveSingleModelMessageToES(prop, device);
-            }
+        Map<String,Object> properties = event.getPayload().getProperties();
+        // 解析物模型数据，1.上报类型不一致的数据丢弃 2.上报不存在的属性丢弃
+        if(analyzeModelData(device.getId(), metadata, properties)){
+            // property_* 所有属性信息,保存单独物模型数据到 ES
+            this.saveSingleModelMessageToES(properties, device);
         }
     }
 
@@ -188,9 +185,11 @@ public class DeviceMessageHandler {
             return;
         }
         // 正向有功功率(FAP) 即为当前水电气表读数
-        List<Map<String, Object>> energyList = event.getPayload().getProperties().stream()
-                .filter(p -> ELECTRICITY_VALUE_MODEL_CODE.equals(p.get(ATTR))).toList();
-        energyList.forEach(item -> {
+        Map<String, Object> properties = event.getPayload().getProperties();
+        for(Map.Entry<String,Object> entry : properties.entrySet()){
+            if(!ELECTRICITY_VALUE_MODEL_CODE.equals(entry.getKey())){
+                continue;
+            }
             String redisKey = RedisKeyConstants.ENERGY_DEVICE_TIMED + ":" + device.getId();
             // 校验Redis数据是否存在，不存在则推送MQ延时队列（暂定1小时）
             if(!redisUtil.hasKey(redisKey)){
@@ -202,12 +201,12 @@ public class DeviceMessageHandler {
             baseMessage.setMessageId(IdUtil.fastSimpleUUID());
             // 记录能源类型，用于区分水电表
             baseMessage.setMessageType(reportType);
-            baseMessage.setPayload(JSONUtil.toJsonStr(Maps.of(item.get(ATTR), item.get(VALUE))));
+            baseMessage.setPayload(JSONUtil.toJsonStr(Maps.of(entry.getKey(), entry.getValue())));
             baseMessage.setTimestamp(LocalDateTimeUtils.getTimestamp());
             baseMessage.setThingId(device.getThirdId());
             // 有则进行设置
             redisUtil.set(redisKey, JSONUtil.toJsonStr(baseMessage));
-        });
+        }
     }
 
     /**
@@ -220,9 +219,7 @@ public class DeviceMessageHandler {
         // 所有数据都需要发送到规则引擎模块 2024年3月22日
         if (ObjectUtil.isNotNull(payload) && CollUtil.isNotEmpty(payload.getProperties())) {
             // payload : {"attr": "modelCode", "value": "20"}
-            Map<String, Object> map = new HashMap<>();
-            payload.getProperties()
-                    .forEach(map::putAll);
+            Map<String, Object> map = payload.getProperties();
             CustomMessage ruleMessage = CustomMessage.builder()
                     .messageId(IdUtil.fastSimpleUUID())
                     // 这里传递的值是 deviceCode
@@ -242,37 +239,39 @@ public class DeviceMessageHandler {
      * 索引: properties_{产品ID}_{yyyy_MM}
      */
     private void saveSingleModelMessageToES(Map<String, Object> prop, DeviceDO deviceDO) {
-        String modelCode = String.valueOf(prop.getOrDefault(ATTR, ""));
-        String modelValue = String.valueOf(prop.getOrDefault(VALUE, ""));
-        // 当前时间，统一时间
-        LocalDateTime nowDateTime = LocalDateTimeUtils.now();
+        for(Map.Entry<String, Object> entry : prop.entrySet()){
+            String modelCode = entry.getKey();
+            String modelValue = String.valueOf(entry.getValue());
+            // 当前时间，统一时间
+            LocalDateTime nowDateTime = LocalDateTimeUtils.now();
 
-        String id = IdUtil.fastSimpleUUID();
-        PropertyDocument propertyDocument = new PropertyDocument();
-        propertyDocument.setLogId(id);
-        propertyDocument.setDeviceId(String.valueOf(deviceDO.getId()));
-        propertyDocument.setProperty(modelCode);
-        if(prop.get(VALUE) instanceof Number){
-            propertyDocument.setNumberValue(new BigDecimal(modelValue));
+            String id = IdUtil.fastSimpleUUID();
+            PropertyDocument propertyDocument = new PropertyDocument();
+            propertyDocument.setLogId(id);
+            propertyDocument.setDeviceId(String.valueOf(deviceDO.getId()));
+            propertyDocument.setProperty(modelCode);
+            if(entry.getValue() instanceof Number){
+                propertyDocument.setNumberValue(new BigDecimal(modelValue));
+            }
+            propertyDocument.setValue(modelValue);
+            propertyDocument.setCreateTime(nowDateTime);
+            propertyDocument.setTimestamp(LocalDateTimeUtils.getTimestamp(nowDateTime));
+
+            // 保存到 ES(properties_{产品ID}_{yyyy_MM})
+            String indexName = PropertyDocumentMapper.getAndFormatIndexNameSupplier2.get(deviceDO.getProductId(), nowDateTime);
+
+            // 保证索引存在，并缓存索引信息，10分钟过期
+            PropertyDocumentMapper.checkAndCreateIndex(
+                    () -> indexName,
+                    deviceDO::getProductId,
+                    redisUtil::hasKey,
+                    deviceDocumentMapper::existsIndex,
+                    redisUtil::set,
+                    propertyDocumentMapper::createIndex
+            );
+            // 保存到 ES
+            propertyDocumentMapper.insert(propertyDocument, indexName);
         }
-        propertyDocument.setValue(modelValue);
-        propertyDocument.setCreateTime(nowDateTime);
-        propertyDocument.setTimestamp(LocalDateTimeUtils.getTimestamp(nowDateTime));
-
-        // 保存到 ES(properties_{产品ID}_{yyyy_MM})
-        String indexName = PropertyDocumentMapper.getAndFormatIndexNameSupplier2.get(deviceDO.getProductId(), nowDateTime);
-
-        // 保证索引存在，并缓存索引信息，10分钟过期
-        PropertyDocumentMapper.checkAndCreateIndex(
-                () -> indexName,
-                deviceDO::getProductId,
-                redisUtil::hasKey,
-                deviceDocumentMapper::existsIndex,
-                redisUtil::set,
-                propertyDocumentMapper::createIndex
-        );
-        // 保存到 ES
-        propertyDocumentMapper.insert(propertyDocument, indexName);
     }
 
     /**

@@ -1,10 +1,8 @@
 package com.sn.platform.module.assets.mqtt.vo;
 
-import com.alibaba.fastjson.annotation.JSONField;
 import lombok.Data;
 
 import java.io.Serializable;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -16,20 +14,19 @@ public class DeviceDataChangeVO implements Serializable {
     /**
      * 第三方唯一标识
      */
-    @JSONField(name = "deviceId")
-    private String deviceCode;
+    private String thingId;
     /**
      * 属性
      */
-    private List<Map<String,Object>> properties;
+    private Map<String,Object> properties;
 
     /**
      * 事件
      */
-    private List<Map<String,Object>> event;
+    private Map<String,Object> event;
 
     /**
      * 服务
      */
-    private List<Map<String,Object>> service;
+    private Map<String,Object> service;
 }
