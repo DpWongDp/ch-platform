@@ -220,7 +220,11 @@ public class LocalDateTimeUtils {
     public static LocalDateTime getYear() {
         return LocalDateTime.now().with(TemporalAdjusters.firstDayOfYear()).with(LocalTime.MIN);
     }
-
+    
+    public static List<LocalDateTime[]> getDateRangeList(LocalDateTime startTime, LocalDateTime endTime, DateIntervalEnum interval) {
+        return getDateRangeList(startTime, endTime, interval.getInterval());
+    }
+    
     public static List<LocalDateTime[]> getDateRangeList(LocalDateTime startTime,
                                                          LocalDateTime endTime,
                                                          Integer interval) {

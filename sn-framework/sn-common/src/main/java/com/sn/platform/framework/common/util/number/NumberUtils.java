@@ -1,9 +1,11 @@
 package com.sn.platform.framework.common.util.number;
 
 import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * 数字的工具类，补全 {@link NumberUtil} 的功能
@@ -60,5 +62,44 @@ public class NumberUtils {
         }
         return NumberUtil.mul(values);
     }
-
+    
+    /**
+     * <h1>计算环比</h1><br>
+     * 环比增长率 =（本期数－上期数）/ 上期数 ×100%
+     *
+     * @param current  本期数
+     * @param previous 上期数
+     * @return 没有本期数则为 -100；没有上期数则为 100；如果都有则按照公式计算(结果为百分数，移除'%')
+     */
+    public static BigDecimal getRingRate(BigDecimal current, BigDecimal previous) {
+        if (ObjectUtil.isNull(current) || ObjectUtil.equals(BigDecimal.ZERO, current)) {
+            return BigDecimal.valueOf(-100);
+        }
+        if (ObjectUtil.isNull(previous) || ObjectUtil.equals(BigDecimal.ZERO, previous)) {
+            return BigDecimal.valueOf(100);
+        }
+        return current.subtract(previous)
+                .divide(previous, 2, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100));
+    }
+    
+    /**
+     * <h1>计算同比</h1><br>
+     * 同比增长率＝（本期数－同期数）/ 同期数×100%
+     *
+     * @param current      本期数
+     * @param homochronous 同期数
+     * @return 没有本期数则为 -100；没有同期数则为 100；如果都有则按照公式计算(结果为百分数，移除'%')
+     */
+    public static BigDecimal getSameRate(BigDecimal current, BigDecimal homochronous) {
+        if (ObjectUtil.isNull(current) || ObjectUtil.equals(BigDecimal.ZERO, current)) {
+            return BigDecimal.valueOf(-100);
+        }
+        if (ObjectUtil.isNull(homochronous) || ObjectUtil.equals(BigDecimal.ZERO, homochronous)) {
+            return BigDecimal.valueOf(100);
+        }
+        return current.subtract(homochronous)
+                .divide(homochronous, 2, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100));
+    }
 }
