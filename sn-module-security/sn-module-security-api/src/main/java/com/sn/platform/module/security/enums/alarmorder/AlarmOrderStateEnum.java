@@ -15,41 +15,41 @@ import java.util.stream.Collectors;
  */
 @Getter
 @AllArgsConstructor
-public enum SecurityAlarmOrderStateEnum {
+public enum AlarmOrderStateEnum {
 
     /**
      * 工单流程状态
      */
-    WAITING_START(0, "待提交"){
+    UNCOMMIT(0, "待提交"){
         @Override
-        public SecurityAlarmOrderStateEnum getApproveType() {
-            return WAITING_AUDIT;
+        public AlarmOrderStateEnum getApproveType() {
+            return HANDLING;
         }
 
         @Override
-        public SecurityAlarmOrderStateEnum getRejectType() {
+        public AlarmOrderStateEnum getRejectType() {
             throw new UnsupportedOperationException("非法操作");
         }
     },
-    WAITING_AUDIT(1, "处理中") {
+    HANDLING(1, "处理中") {
         @Override
-        public SecurityAlarmOrderStateEnum getApproveType() {
-            return SUCCEED;
+        public AlarmOrderStateEnum getApproveType() {
+            return HANDLED;
         }
 
         @Override
-        public SecurityAlarmOrderStateEnum getRejectType() {
+        public AlarmOrderStateEnum getRejectType() {
             throw new UnsupportedOperationException("非法操作");
         }
     },
-    SUCCEED(2, "已处理") {
+    HANDLED(2, "已处理") {
         @Override
-        public SecurityAlarmOrderStateEnum getApproveType() {
+        public AlarmOrderStateEnum getApproveType() {
             throw new UnsupportedOperationException("非法操作");
         }
 
         @Override
-        public SecurityAlarmOrderStateEnum getRejectType() {
+        public AlarmOrderStateEnum getRejectType() {
             throw new UnsupportedOperationException("非法操作");
         }
     },
@@ -64,24 +64,24 @@ public enum SecurityAlarmOrderStateEnum {
      */
     private final String type;
 
-    private static final Map<Integer, SecurityAlarmOrderStateEnum> CODE_CACHE;
+    private static final Map<Integer, AlarmOrderStateEnum> CODE_CACHE;
 
     static {
-        CODE_CACHE = Arrays.stream(SecurityAlarmOrderStateEnum.values())
-                .collect(Collectors.toMap(SecurityAlarmOrderStateEnum::getCode, Function.identity()));
+        CODE_CACHE = Arrays.stream(AlarmOrderStateEnum.values())
+                .collect(Collectors.toMap(AlarmOrderStateEnum::getCode, Function.identity()));
     }
 
-    public static SecurityAlarmOrderStateEnum valueOf(Integer code) {
+    public static AlarmOrderStateEnum valueOf(Integer code) {
         return CODE_CACHE.get(code);
     }
 
     /**
      * 批准后的类型
      */
-    abstract public SecurityAlarmOrderStateEnum getApproveType();
+    abstract public AlarmOrderStateEnum getApproveType();
 
     /**
      * 拒绝后的类型
      */
-    abstract public SecurityAlarmOrderStateEnum getRejectType();
+    abstract public AlarmOrderStateEnum getRejectType();
 }

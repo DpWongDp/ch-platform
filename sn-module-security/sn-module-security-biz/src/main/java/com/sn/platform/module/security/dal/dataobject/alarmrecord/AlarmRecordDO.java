@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
-import com.sn.platform.module.security.enums.alarm.EventAlarmStatusEnum;
+import com.sn.platform.module.security.enums.alarmrecord.AlarmRecordStatusEnum;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -82,7 +82,7 @@ public class AlarmRecordDO extends BaseDO {
     private String deviceSpace;
     /**
      * 处理状态,详见字典(alarm_record_status) <br>
-     * @see EventAlarmStatusEnum 告警记录状态枚举类 ：0未确认，1已确认
+     * @see AlarmRecordStatusEnum 告警记录状态枚举类 ：0未确认，1已确认
      */
     private Integer status;
     /**

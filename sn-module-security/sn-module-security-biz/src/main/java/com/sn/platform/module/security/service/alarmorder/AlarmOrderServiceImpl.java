@@ -20,7 +20,7 @@ import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrder
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.alarmorder.AlarmOrderDO;
 import com.sn.platform.module.security.dal.mysql.alarmorder.AlarmOrderMapper;
-import com.sn.platform.module.security.enums.alarmorder.SecurityAlarmOrderStateEnum;
+import com.sn.platform.module.security.enums.alarmorder.AlarmOrderStateEnum;
 import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
 import com.sn.platform.module.security.utils.IdGenerateUtil;
 import org.springframework.context.annotation.Lazy;
@@ -81,7 +81,7 @@ public class AlarmOrderServiceImpl extends ServiceImpl<AlarmOrderMapper, AlarmOr
                         .setBusinessKey(alarmOrder.getId())
         ).getCheckedData();
         alarmOrder.setInstanceId(instanceId);
-        alarmOrder.setState(SecurityAlarmOrderStateEnum.WAITING_AUDIT.getCode());
+        alarmOrder.setState(AlarmOrderStateEnum.HANDLING.getCode());
         alarmOrderMapper.updateById(alarmOrder);
         // 返回
         return alarmOrder.getId();
@@ -102,7 +102,7 @@ public class AlarmOrderServiceImpl extends ServiceImpl<AlarmOrderMapper, AlarmOr
         TaskRespResultDTO taskResult = bpmTaskApi.approveResult(reqVO).getCheckedData();
         // 更新业务信息
         AlarmOrderDO alarmOrderDO = alarmOrderMapper.selectById(reqVO.getBusinessId());
-        SecurityAlarmOrderStateEnum state = SecurityAlarmOrderStateEnum.valueOf(alarmOrderDO.getState());
+        AlarmOrderStateEnum state = AlarmOrderStateEnum.valueOf(alarmOrderDO.getState());
 
         AlarmOrderDO updateOrderDO = new AlarmOrderDO();
         updateOrderDO.setId(reqVO.getBusinessId());
@@ -111,7 +111,7 @@ public class AlarmOrderServiceImpl extends ServiceImpl<AlarmOrderMapper, AlarmOr
         updateOrderDO.setFileUrl(reqVO.getFileUrl());
         updateOrderDO.setSolve(reqVO.getSolve());
         updateOrderDO.setRemarks(reqVO.getReason());
-        if (ObjectUtil.equal(SecurityAlarmOrderStateEnum.SUCCEED.getCode(), updateOrderDO.getState())) {
+        if (ObjectUtil.equal(AlarmOrderStateEnum.HANDLED.getCode(), updateOrderDO.getState())) {
             // 计算耗时
             Optional.ofNullable(alarmOrderDO.getCreateTime())
                     .map(LocalDateTimeUtils::getTimestamp)

@@ -1,7 +1,7 @@
 package com.sn.platform.module.security.controller.admin.alarmrecord.report;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.io.Serial;
@@ -21,11 +21,11 @@ public class ReportAlarmReqVO implements Serializable {
     private static final long serialVersionUID = 7736043593588771947L;
     
     @Schema(description = "开始时间")
-    @NotEmpty(message = "开始时间不能为空")
+    @NotNull(message = "开始时间不能为空")
     private LocalDateTime startTime;
     
     @Schema(description = "结束时间")
-    @NotEmpty(message = "结束时间不能为空")
+    @NotNull(message = "结束时间不能为空")
     private LocalDateTime endTime;
     /**
      * 类型(根据业务自行定义)

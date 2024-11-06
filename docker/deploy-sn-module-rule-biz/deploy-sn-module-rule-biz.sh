@@ -14,6 +14,7 @@ sudo docker build -t $container_name:"$time" .
 echo "run container..."
 docker run -d --name=$container_name \
   --net=host \
+  --cpus 1.5  \     # 防止 CPU 爆炸
   --restart always \
   --privileged=true \
   -p 48099:48099 \

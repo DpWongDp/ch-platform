@@ -112,4 +112,45 @@ public class AlarmRecordReportController {
         return success(alarmReportService.alarmOrderCostTime(reqVO));
     }
     
+    @GetMapping("/cockpit/park/record/statistic")
+    @Operation(summary = "驾驶舱-安防(园区)-事件统计-告警事件")
+    @PermitAll
+    public CommonResult<CockpitAlarmRecordParkVO> statisticsAlarmRecordCockpitOnTodayByPark() {
+        return success(alarmReportService.statisticsAlarmRecordCockpitOnTodayByPark());
+    }
+    
+    @GetMapping("/cockpit/park/order/statistic")
+    @Operation(summary = "驾驶舱-安防(园区)-事件统计-告警工单")
+    @PermitAll
+    public CommonResult<CockpitAlarmOrderParkVO> statisticsAlarmOrderCockpitOnTodayByPark() {
+        return success(alarmReportService.statisticsAlarmOrderCockpitOnTodayByPark());
+    }
+    
+    @PostMapping("/cockpit/park/record/alarm-level/analysis")
+    @Operation(summary = "驾驶舱-安防(园区)-事件分析-告警等级")
+    @PermitAll
+    public CommonResult<List<KeyValue<String, BigDecimal>>> analysisAlarmOrderCockpitByAlarmLevelByPark(
+            @Validated @RequestBody ReportAlarmReqVO reqVO
+    ) {
+        return success(alarmReportService.analysisAlarmOrderCockpitByAlarmLevelByPark(reqVO));
+    }
+    
+    @PostMapping("/cockpit/park/record/alarm-type/analysis")
+    @Operation(summary = "驾驶舱-安防(园区)-事件分析-告警类型")
+    @PermitAll
+    public CommonResult<List<KeyValue<String, BigDecimal>>> analysisAlarmOrderCockpitByAlarmTypeByPark(
+            @Validated @RequestBody ReportAlarmReqVO reqVO
+    ) {
+        return success(alarmReportService.analysisAlarmOrderCockpitByAlarmTypeByPark(reqVO));
+    }
+    
+    @PostMapping("/cockpit/park/order/finish-situation")
+    @Operation(summary = "驾驶舱-安防(园区)-事件分析-工单完结情况")
+    @PermitAll
+    public CommonResult<CockpitAlarmOrderFinishSituationVO> analysisAlarmOrderCockpitByFinishSituationByPark(
+            @Validated @RequestBody ReportAlarmReqVO reqVO
+    ) {
+        return success(alarmReportService.analysisAlarmOrderCockpitByFinishSituationByPark(reqVO));
+    }
+    
 }

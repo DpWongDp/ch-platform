@@ -6,7 +6,7 @@ import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarm
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarmSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.eventalarm.EventAlarmDO;
 import com.sn.platform.module.security.dal.mysql.eventalarm.EventAlarmMapper;
-import com.sn.platform.module.security.enums.alarm.EventAlarmStatusEnum;
+import com.sn.platform.module.security.enums.alarmrecord.AlarmRecordStatusEnum;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -45,7 +45,7 @@ public class EventAlarmServiceImplTest {
         createReqVO.setIsOrder(0);
         // 填充必要字段
         createReqVO.setAlarmTime(Optional.ofNullable(createReqVO.getAlarmTime()).orElse(LocalDateTimeUtils.now()));
-        createReqVO.setStatus(EventAlarmStatusEnum.confirmed.getCode());
+        createReqVO.setStatus(AlarmRecordStatusEnum.confirmed.getCode());
         createReqVO.setIsOrder(0);
         createReqVO.setIsFalse(1);
         // 调用

@@ -45,7 +45,7 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
     public String createAlarmRecord(AlarmRecordSaveReqVO createReqVO) {
         // 插入
         AlarmRecordDO alarmRecord = BeanUtils.toBean(createReqVO, AlarmRecordDO.class);
-        alarmRecord.setStatus(AlarmRecordStatusEnum.UNAFFIRM.ordinal());
+        alarmRecord.setStatus(AlarmRecordStatusEnum.unconfirmed.ordinal());
         alarmRecordMapper.insert(alarmRecord);
         // 返回
         return alarmRecord.getId();
@@ -58,10 +58,10 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
         // 更新
         AlarmRecordDO updateObj = BeanUtils.toBean(updateReqVO, AlarmRecordDO.class);
         updateObj.setHandleTime(LocalDateTime.now());
-        updateObj.setStatus(AlarmRecordStatusEnum.AFFIRM.ordinal());
+        updateObj.setStatus(AlarmRecordStatusEnum.confirmed.ordinal());
         alarmRecordMapper.updateById(updateObj);
 
-        if(AlarmHandleResultEnum.ARTIFICIAL_ORDER.ordinal() == updateObj.getHandleResult()){
+        if(AlarmHandleResultEnum.manualDelivery.ordinal() == updateObj.getHandleResult()){
             // 手动派单则发起告警工单流程
             AlarmOrderSaveReqVO orderSaveReqVO = new AlarmOrderSaveReqVO();
             orderSaveReqVO.setAlarmRecordId(alarmRecordDO.getId());
@@ -76,14 +76,14 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
 
     @Override
     public void batchHandle(AlarmRecordHandleReqVO handleReqVO) {
-        if(AlarmHandleResultEnum.ARTIFICIAL_ORDER.ordinal() == handleReqVO.getHandleResult()){
+        if(AlarmHandleResultEnum.manualDelivery.ordinal() == handleReqVO.getHandleResult()){
             throw exception("仅支持手动发起派单，请勿批量发起派单");
         }
         List<AlarmRecordDO> list = new ArrayList<>();
         handleReqVO.getIds().forEach(id -> {
             AlarmRecordDO alarmRecordDO = new AlarmRecordDO();
             alarmRecordDO.setId(id);
-            alarmRecordDO.setStatus(AlarmRecordStatusEnum.AFFIRM.ordinal());
+            alarmRecordDO.setStatus(AlarmRecordStatusEnum.confirmed.ordinal());
             alarmRecordDO.setHandleResult(handleReqVO.getHandleResult());
             alarmRecordDO.setHandleSuggestion(handleReqVO.getHandleSuggestion());
             alarmRecordDO.setHandleTime(LocalDateTime.now());

@@ -23,8 +23,8 @@ import com.sn.platform.module.security.controller.admin.eventalarm.vo.EventAlarm
 import com.sn.platform.module.security.controller.admin.eventalarm.vo.OrderHandleReqVO;
 import com.sn.platform.module.security.dal.dataobject.eventalarm.EventAlarmDO;
 import com.sn.platform.module.security.dal.mysql.eventalarm.EventAlarmMapper;
-import com.sn.platform.module.security.enums.alarm.AlarmHandleResultEnum;
-import com.sn.platform.module.security.enums.alarm.EventAlarmStatusEnum;
+import com.sn.platform.module.security.enums.alarmrecord.AlarmHandleResultEnum;
+import com.sn.platform.module.security.enums.alarmrecord.AlarmRecordStatusEnum;
 import com.sn.platform.module.security.enums.security.AlarmOrderGenEnum;
 import com.sn.platform.module.security.enums.security.AlarmOrderStatusEnum;
 import groovy.lang.Tuple3;
@@ -70,7 +70,7 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
         EventAlarmDO eventAlarm = BeanUtils.toBean(createReqVO, EventAlarmDO.class);
         // 填充必要字段
         eventAlarm.setAlarmTime(Optional.ofNullable(createReqVO.getAlarmTime()).orElse(LocalDateTimeUtils.now()));
-        eventAlarm.setStatus(EventAlarmStatusEnum.unconfirmed.getCode());
+        eventAlarm.setStatus(AlarmRecordStatusEnum.unconfirmed.getCode());
         eventAlarm.setIsOrder(0);
         eventAlarm.setIsFalse(1);
         eventAlarmMapper.insert(eventAlarm);
@@ -118,7 +118,7 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
     public Boolean markAsMistake(Collection<String> ids, String suggest) {
         Assert.notEmpty(ids, EVENT_ALARM_NOT_EXISTS.getMsg());
         List<EventAlarmDO> eventAlarmDOList = list(Wrappers.<EventAlarmDO>lambdaUpdate().in(EventAlarmDO::getId, ids)
-                .eq(EventAlarmDO::getStatus, EventAlarmStatusEnum.unconfirmed.getCode()));
+                .eq(EventAlarmDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode()));
         Assert.notEmpty(eventAlarmDOList, EVENT_ALARM_NOT_EXISTS_IN_COLLECTIONS.getMsg());
         if (CollectionUtil.size(eventAlarmDOList) != CollectionUtil.size(ids)) {
             log.warn("[markAsMistake] {} :[{}], params[ids]: [{}]", EVENT_ALARM_NOT_EXISTS_OR_ERROR_STATUS.getMsg(),
@@ -128,8 +128,8 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
         return update(
                 Wrappers.<EventAlarmDO>lambdaUpdate()
                         .in(EventAlarmDO::getId, ids)
-                        .eq(EventAlarmDO::getStatus, EventAlarmStatusEnum.unconfirmed.getCode())
-                        .set(EventAlarmDO::getStatus, EventAlarmStatusEnum.confirmed.getCode())
+                        .eq(EventAlarmDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode())
+                        .set(EventAlarmDO::getStatus, AlarmRecordStatusEnum.confirmed.getCode())
                         .set(EventAlarmDO::getHandleResult, AlarmHandleResultEnum.systemMistake.getCode())
                         .set(EventAlarmDO::getHandleSuggestion, suggest)
         );
@@ -140,7 +140,7 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
     public Boolean cancelAlarmRecord(Collection<String> ids, String suggest) {
         Assert.notEmpty(ids, EVENT_ALARM_NOT_EXISTS.getMsg());
         List<EventAlarmDO> eventAlarmDOList = list(Wrappers.<EventAlarmDO>lambdaUpdate().in(EventAlarmDO::getId, ids)
-                .eq(EventAlarmDO::getStatus, EventAlarmStatusEnum.unconfirmed.getCode()));
+                .eq(EventAlarmDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode()));
         Assert.notEmpty(eventAlarmDOList, EVENT_ALARM_NOT_EXISTS_IN_COLLECTIONS.getMsg());
         if (CollectionUtil.size(eventAlarmDOList) != CollectionUtil.size(ids)) {
             log.warn("[cancelAlarmRecord] {} :[{}]", EVENT_ALARM_NOT_EXISTS.getMsg(),
@@ -150,8 +150,8 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
         return update(
                 Wrappers.<EventAlarmDO>lambdaUpdate()
                         .in(EventAlarmDO::getId, ids)
-                        .eq(EventAlarmDO::getStatus, EventAlarmStatusEnum.unconfirmed.getCode())
-                        .set(EventAlarmDO::getStatus, EventAlarmStatusEnum.confirmed.getCode())
+                        .eq(EventAlarmDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode())
+                        .set(EventAlarmDO::getStatus, AlarmRecordStatusEnum.confirmed.getCode())
                         .set(EventAlarmDO::getHandleResult, AlarmHandleResultEnum.manualCancel.getCode())
                         .set(EventAlarmDO::getHandleSuggestion, suggest)
         );
@@ -162,7 +162,7 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
     public Boolean sendAlarmOrder(Collection<String> ids, String suggest, Long userId, String mobile) {
         Assert.notEmpty(ids, EVENT_ALARM_NOT_EXISTS.getMsg());
         List<EventAlarmDO> eventAlarmDOList = list(Wrappers.<EventAlarmDO>lambdaUpdate().in(EventAlarmDO::getId, ids)
-                .eq(EventAlarmDO::getStatus, EventAlarmStatusEnum.unconfirmed.getCode()));
+                .eq(EventAlarmDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode()));
         Assert.notEmpty(eventAlarmDOList, EVENT_ALARM_NOT_EXISTS_IN_COLLECTIONS.getMsg());
         if (CollectionUtil.size(eventAlarmDOList) != CollectionUtil.size(ids)) {
             log.warn("[sendAlarmOrder] {} :[{}]", EVENT_ALARM_NOT_EXISTS.getMsg(),
@@ -170,7 +170,7 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
             throw ServiceExceptionUtil.exception(EVENT_ALARM_NOT_EXISTS);
         }
         // 派单，引入工作流
-        Boolean result = Flux.fromIterable(eventAlarmDOList)
+        return Flux.fromIterable(eventAlarmDOList)
                 .publishOn(Schedulers.boundedElastic())
                 .flatMap(alarm -> {
                     BpmProcessInstanceCreateReqDTO createReqDTO = BpmProcessInstanceCreateReqDTO.of()
@@ -188,7 +188,6 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
                 .reduce((v1, v2) -> v1 && v2)
                 .onErrorResume(err -> Mono.error(exception("创建工作流失败: {}", err.getLocalizedMessage())))
                 .block();
-        return result;
     }
     
     @Transactional(rollbackFor = Exception.class)
@@ -221,8 +220,8 @@ public class EventAlarmServiceImpl extends ServiceImpl<EventAlarmMapper, EventAl
         String alarmDescription = tp3.getV3();
         return Wrappers.<EventAlarmDO>lambdaUpdate()
                 .eq(EventAlarmDO::getId, alarmEventId)
-                .eq(EventAlarmDO::getStatus, EventAlarmStatusEnum.unconfirmed.getCode())
-                .set(EventAlarmDO::getStatus, EventAlarmStatusEnum.confirmed.getCode())
+                .eq(EventAlarmDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode())
+                .set(EventAlarmDO::getStatus, AlarmRecordStatusEnum.confirmed.getCode())
                 .set(EventAlarmDO::getHandleResult, AlarmHandleResultEnum.manualDelivery.getCode())
                 .set(EventAlarmDO::getIsOrder, AlarmOrderGenEnum.YES.getValue())
                 .set(EventAlarmDO::getHandleSuggestion, suggest)
