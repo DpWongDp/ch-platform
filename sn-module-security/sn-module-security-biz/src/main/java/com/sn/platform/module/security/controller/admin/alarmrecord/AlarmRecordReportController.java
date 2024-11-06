@@ -153,4 +153,60 @@ public class AlarmRecordReportController {
         return success(alarmReportService.analysisAlarmOrderCockpitByFinishSituationByPark(reqVO));
     }
     
+    @GetMapping("/cockpit/group/record/statistic")
+    @Operation(summary = "驾驶舱-安防(集团)-安防事件-告警事件")
+    @PermitAll
+    public CommonResult<CockpitRecordTodayVO> statisticsAlarmRecordCockpitOnTodayByGroup() {
+        return success(alarmReportService.statisticsAlarmRecordCockpitOnTodayByGroup());
+    }
+    
+    @GetMapping("/cockpit/group/order/statistic")
+    @Operation(summary = "驾驶舱-安防(集团)-安防事件-告警工单")
+    @PermitAll
+    public CommonResult<CockpitOrderTodayVO> statisticsAlarmOrderCockpitOnTodayByGroup() {
+        return success(alarmReportService.statisticsAlarmOrderCockpitOnTodayByGroup());
+    }
+    
+    @PostMapping("/cockpit/group/record/alarm-level/statistic")
+    @Operation(summary = "驾驶舱-安防(集团)-事件分析-告警事件统计", description = """
+            返回值: [{"京广园区": [{"通知": 100, "一般": 200}]}]
+            """)
+    @PermitAll
+    public CommonResult<List<KeyValue<String, List<KeyValue<String, BigDecimal>>>>> analysisAlarmOrderCockpitByAlarmLevelByGroup(
+            @Validated @RequestBody ReportAlarmReqVO reqVO
+    ) {
+        return success(alarmReportService.analysisAlarmOrderCockpitByAlarmLevelByGroup(reqVO));
+    }
+    
+    @PostMapping("/cockpit/group/record/alarm-type/statistic")
+    @Operation(summary = "驾驶舱-安防(集团)-事件分析-告警类型分布", description = """
+            返回值: [{"周界入侵": 100, "属性告警": 200}]
+            """)
+    @PermitAll
+    public CommonResult<List<KeyValue<String, BigDecimal>>> analysisAlarmOrderCockpitByAlarmTypeByGroup(
+            @Validated @RequestBody ReportAlarmReqVO reqVO
+    ) {
+        return success(alarmReportService.analysisAlarmOrderCockpitByAlarmTypeByGroup(reqVO));
+    }
+    
+    @PostMapping("/cockpit/group/order/statistic-tenant")
+    @Operation(summary = "驾驶舱-安防(集团)-告警工单分析-告警工单统计", description = """
+            返回值: [{"京广园区": 100, "摩登大道": 200}]
+            """)
+    @PermitAll
+    public CommonResult<List<KeyValue<String, BigDecimal>>> statisticAlarmOrderCockpitByTenantsByGroup(
+            @Validated @RequestBody ReportAlarmReqVO reqVO
+    ) {
+        return success(alarmReportService.statisticAlarmOrderCockpitByTenantsByGroup(reqVO));
+    }
+    
+    
+    @PostMapping("/cockpit/group/order/finish-situation")
+    @Operation(summary = "驾驶舱-安防(集团)-告警工单分析-告警工单数")
+    @PermitAll
+    public CommonResult<CockpitAlarmOrderFinishSituationGroupVO> analysisAlarmOrderCockpitByFinishSituationByGroup(
+            @Validated @RequestBody ReportAlarmReqVO reqVO
+    ) {
+        return success(alarmReportService.analysisAlarmOrderCockpitByFinishSituationByGroup(reqVO));
+    }
 }

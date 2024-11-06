@@ -30,4 +30,17 @@ public class CockpitOrderTodayVO implements Serializable {
     
     @Schema(description = "今日工单总数")
     private BigDecimal todayTotal;
+    
+    public static CockpitOrderTodayVO of() {
+        return new CockpitOrderTodayVO();
+    }
+    
+    public static CockpitOrderTodayVO ofWithDefaultValue() {
+        CockpitOrderTodayVO resultVO = CockpitOrderTodayVO.of();
+        resultVO.setTotalUnconfirmed(BigDecimal.ZERO);
+        resultVO.setTodayConfirmed(BigDecimal.ZERO);
+        resultVO.setTotalUnconfirmed(BigDecimal.ZERO);
+        resultVO.setTodayTotal(BigDecimal.ZERO);
+        return resultVO;
+    }
 }

@@ -1,5 +1,6 @@
 package com.sn.platform.module.security.service.alarmrecord.report;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -7,6 +8,8 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.tenant.core.aop.MultiTenant;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.security.controller.admin.alarmrecord.report.*;
 import com.sn.platform.module.security.dal.dataobject.alarmorder.AlarmOrderDO;
 import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
@@ -14,6 +17,8 @@ import com.sn.platform.module.security.enums.alarmorder.AlarmOrderStateEnum;
 import com.sn.platform.module.security.enums.alarmrecord.AlarmRecordStatusEnum;
 import com.sn.platform.module.security.service.alarmorder.AlarmOrderService;
 import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
+import com.sn.platform.module.system.api.tenant.TenantApi;
+import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.toolkit.FieldUtils;
@@ -24,6 +29,7 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -31,6 +37,7 @@ import static cn.hutool.core.date.LocalDateTimeUtil.formatNormal;
 import static com.sn.platform.framework.common.enums.DateIntervalEnum.HOUR;
 import static com.sn.platform.framework.common.enums.DateIntervalEnum.valueOf;
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.getDimensionNameOf;
 import static com.sn.platform.framework.common.util.number.NumberUtils.getRingRate;
 
 /**
@@ -46,6 +53,7 @@ public class AlarmReportServiceImpl {
     
     private final AlarmRecordService alarmRecordService;
     private final AlarmOrderService alarmOrderService;
+    private final TenantApi tenantApi;
     
     /**
      * 今日告警总数
@@ -240,12 +248,12 @@ public class AlarmReportServiceImpl {
         List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(
                 reqVO.getStartTime(), reqVO.getEndTime(), interval);
         return dateRangeList.stream()
-                .map(months -> new KeyValue<String, BigDecimal>(
-                        months[0].getMonth() + interval.getName(),
+                .map(dateTimes -> new KeyValue<String, BigDecimal>(
+                        getDimensionNameOf(dateTimes[0], interval),
                         BigDecimal.valueOf(
                                 alarmRecordService.count(
                                         Wrappers.<AlarmRecordDO>lambdaQuery()
-                                                .between(AlarmRecordDO::getCreateTime, months[0], months[1])
+                                                .between(AlarmRecordDO::getCreateTime, dateTimes[0], dateTimes[1])
                                 )
                         )
                 ))
@@ -325,12 +333,12 @@ public class AlarmReportServiceImpl {
         List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(
                 reqVO.getStartTime(), reqVO.getEndTime(), interval);
         return dateRangeList.stream()
-                .map(months -> new KeyValue<String, BigDecimal>(
-                        months[0].getMonth() + interval.getName(),
+                .map(dateTimes -> new KeyValue<String, BigDecimal>(
+                        getDimensionNameOf(dateTimes[0], interval),
                         BigDecimal.valueOf(
                                 alarmOrderService.count(
                                         Wrappers.<AlarmOrderDO>lambdaQuery()
-                                                .between(AlarmOrderDO::getCreateTime, months[0], months[1])
+                                                .between(AlarmOrderDO::getCreateTime, dateTimes[0], dateTimes[1])
                                 )
                         )
                 ))
@@ -343,7 +351,7 @@ public class AlarmReportServiceImpl {
     public List<KeyValue<String, BigDecimal>> alarmOrderCostTime(ReportAlarmReqVO reqVO) {
         return alarmOrderService.listMaps(
                         Wrappers.<AlarmOrderDO>query()
-                                .select("handle_result", "count(*) as value", """
+                                .select("count(*) as value", """
                                             CASE
                                                 WHEN cost_time >= 0 and cost_time <= 30*60*1000 THEN '0.5小时内'
                                                 WHEN cost_time > 30*60*1000 and cost_time <= 2*60*60*1000 THEN '0.5-2小时'
@@ -531,6 +539,9 @@ public class AlarmReportServiceImpl {
                         BigDecimal.valueOf((long) map.getOrDefault("value", 0)))
                 )
                 .toList();
+        // 列表
+        resultVO.setDatas(dataList);
+        
         // 总订单数
         resultVO.setTotalOrder(
                 BigDecimal.valueOf(alarmOrderService.count(Wrappers.<AlarmOrderDO>lambdaQuery()
@@ -554,6 +565,190 @@ public class AlarmReportServiceImpl {
                         .map(ct -> ct.divide(resultVO.getTotalOrder(), 2, RoundingMode.HALF_UP))
                         .orElse(BigDecimal.ZERO)
         );
+        return resultVO;
+    }
+    
+    /**
+     * 驾驶舱-安防(集团)-事件统计-告警事件
+     * <br>
+     * 数据源同园区测，集团需要兼容多个租户信息
+     */
+    @MultiTenant
+    public CockpitRecordTodayVO statisticsAlarmRecordCockpitOnTodayByGroup() {
+        CockpitRecordTodayVO resultVO = CockpitRecordTodayVO.ofWithDefaultValue();
+        
+        LocalDateTime[] times = LocalDateTimeUtils.today();
+        // 累计处理中记录总数
+        long totalUnconfirmed = alarmRecordService.count(Wrappers.<AlarmRecordDO>lambdaQuery()
+                .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode()));
+        resultVO.setTotalUnconfirmed(BigDecimal.valueOf(totalUnconfirmed));
+        
+        // 今天未确认记录总数
+        long todayUnconfirmed = alarmRecordService.count(
+                Wrappers.<AlarmRecordDO>lambdaQuery()
+                        .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode())
+                        .between(AlarmRecordDO::getCreateTime, times[0], times[1])
+        );
+        resultVO.setTodayUnconfirmed(BigDecimal.valueOf(todayUnconfirmed));
+        
+        // 今天已确认记录总数
+        long todayConfirmed = alarmRecordService.count(
+                Wrappers.<AlarmRecordDO>lambdaQuery()
+                        .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.confirmed.getCode())
+                        .between(AlarmRecordDO::getCreateTime, times[0], times[1])
+        );
+        resultVO.setTodayConfirmed(BigDecimal.valueOf(todayConfirmed));
+        
+        // 今日工单总数
+        resultVO.setTodayTotal(BigDecimal.valueOf(totalUnconfirmed + todayConfirmed));
+        
+        return resultVO;
+    }
+    
+    /**
+     * 驾驶舱-安防(集团)-事件统计-告警工单
+     * <br>
+     * 数据源同园区测，集团需要兼容多个租户信息
+     */
+    @MultiTenant
+    public CockpitOrderTodayVO statisticsAlarmOrderCockpitOnTodayByGroup() {
+        CockpitOrderTodayVO resultVO = CockpitOrderTodayVO.ofWithDefaultValue();
+        
+        LocalDateTime[] times = LocalDateTimeUtils.today();
+        // 累计处理中工单总数
+        long totalUnconfirmed = alarmOrderService.count(Wrappers.<AlarmOrderDO>lambdaQuery()
+                .eq(AlarmOrderDO::getState, AlarmOrderStateEnum.HANDLING.getCode()));
+        resultVO.setTotalUnconfirmed(BigDecimal.valueOf(totalUnconfirmed));
+        
+        // 今天处理中工单总数
+        long todayUnconfirmed = alarmOrderService.count(
+                Wrappers.<AlarmOrderDO>lambdaQuery()
+                        .eq(AlarmOrderDO::getState, AlarmOrderStateEnum.HANDLING.getCode())
+                        .between(AlarmOrderDO::getCreateTime, times[0], times[1])
+        );
+        resultVO.setTodayUnconfirmed(BigDecimal.valueOf(todayUnconfirmed));
+        
+        // 今天已处理工单总数
+        long todayConfirmed = alarmOrderService.count(
+                Wrappers.<AlarmOrderDO>lambdaQuery()
+                        .eq(AlarmOrderDO::getState, AlarmOrderStateEnum.HANDLED.getCode())
+                        .between(AlarmOrderDO::getCreateTime, times[0], times[1])
+        );
+        resultVO.setTodayConfirmed(BigDecimal.valueOf(todayConfirmed));
+        
+        // 今日工单总数
+        resultVO.setTodayTotal(BigDecimal.valueOf(totalUnconfirmed + todayConfirmed));
+        
+        return resultVO;
+    }
+    
+    /**
+     * 驾驶舱-安防(园区)-事件分析-告警事件统计
+     *
+     * @return [{"京广园区": [{"通知": 100, "一般": "200"}]}]
+     */
+    @MultiTenant
+    public List<KeyValue<String, List<KeyValue<String, BigDecimal>>>> analysisAlarmOrderCockpitByAlarmLevelByGroup(
+            ReportAlarmReqVO reqVO
+    ) {
+        List<TenantRespDTO> tenantRespDTOList = tenantApi.getTenantList().getCheckedData();
+        return tenantRespDTOList
+                .stream()
+                .filter(Objects::nonNull)
+                .map(tenant -> {
+                    Long oldTenantId = TenantContextHolder.getTenantId();
+                    List<KeyValue<String, BigDecimal>> resultByAlarmLevel = countAlarmRecordByAlarmLevel(reqVO);
+                    KeyValue<String, List<KeyValue<String, BigDecimal>>> result
+                            = new KeyValue<>(tenant.getName(), resultByAlarmLevel);
+                    TenantContextHolder.setTenantId(oldTenantId);
+                    return result;
+                })
+                .toList();
+    }
+    
+    /**
+     * 驾驶舱-安防(园区)-事件分析-告警事件统计
+     *
+     * @return [{"周界入侵": 100, "属性告警": 200}
+     */
+    @MultiTenant
+    public List<KeyValue<String, BigDecimal>> analysisAlarmOrderCockpitByAlarmTypeByGroup(ReportAlarmReqVO reqVO) {
+        return analysisAlarmOrderCockpitByAlarmTypeByPark(reqVO);
+    }
+    
+    /**
+     * 驾驶舱-安防(园区)-告警工单分析-告警工单统计
+     *
+     * @return [{"京广园区": 100, "摩登大道": 200}]
+     */
+    @MultiTenant
+    public List<KeyValue<String, BigDecimal>> statisticAlarmOrderCockpitByTenantsByGroup(ReportAlarmReqVO reqVO) {
+        List<TenantRespDTO> tenantRespDTOList = tenantApi.getTenantList().getCheckedData();
+        return tenantRespDTOList
+                .stream()
+                .filter(Objects::nonNull)
+                .map(tenant -> {
+                    Long oldTenantId = TenantContextHolder.getTenantId();
+                    long total = alarmOrderService.count(
+                            Wrappers.<AlarmOrderDO>lambdaQuery()
+                                    .between(AlarmOrderDO::getCreateTime, reqVO.getStartTime(), reqVO.getEndTime())
+                    );
+                    KeyValue<String, BigDecimal> result = new KeyValue<>(tenant.getName(), BigDecimal.valueOf(total));
+                    TenantContextHolder.setTenantId(oldTenantId);
+                    return result;
+                })
+                .toList();
+    }
+    
+    /**
+     * 驾驶舱-安防(集团)-告警工单分析-告警工单数
+     */
+    @MultiTenant
+    public CockpitAlarmOrderFinishSituationGroupVO analysisAlarmOrderCockpitByFinishSituationByGroup(
+            ReportAlarmReqVO reqVO
+    ) {
+        CockpitAlarmOrderFinishSituationGroupVO resultVO = CockpitAlarmOrderFinishSituationGroupVO.ofWithDefaultValue();
+        // 工单耗时
+        List<KeyValue<String, BigDecimal>> dataList = alarmOrderService.listMaps(
+                        Wrappers.<AlarmOrderDO>query()
+                                .select("handle_result", "count(*) as value", """
+                                            CASE
+                                                WHEN cost_time >= 0 and cost_time <= 8*60*60*1000 THEN '0-8h'
+                                                WHEN cost_time > 8*60*60*1000 and cost_time <= 24*60*60*1000 THEN '8-24h'
+                                                WHEN cost_time > 24*60*60*1000 and cost_time <= 48*60*60*1000 THEN '24-48小时'
+                                                WHEN cost_time > 48*60*60*1000 THEN '48h以上'
+                                                ELSE '未知状态'
+                                            END AS _key
+                                        """)
+                                .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
+                                .groupBy("_key")
+                )
+                .stream()
+                .map(map -> new KeyValue<>(
+                        (String) map.get("_key"),
+                        BigDecimal.valueOf((long) map.get("value"))
+                ))
+                .toList();
+        resultVO.setDatas(dataList);
+        
+        // 工单数
+        long total = alarmOrderService.count(Wrappers.<AlarmOrderDO>lambdaQuery()
+                .between(AlarmOrderDO::getCreateTime, reqVO.getStartTime(), reqVO.getEndTime()));
+        resultVO.setTotalOrder(BigDecimal.valueOf(total));
+        
+        // 平均耗时
+        resultVO.setAvgCostTime(
+                Optional.of(dataList)
+                        .filter(list -> CollectionUtil.isNotEmpty(list)
+                                && ObjectUtil.notEqual(resultVO.getTotalOrder(), BigDecimal.ZERO))
+                        .map(list -> list.stream()
+                                .map(KeyValue::getValue)
+                                .reduce(BigDecimal::add)
+                                .map(res -> res.divide(resultVO.getTotalOrder(), 2, RoundingMode.HALF_UP))
+                                .orElse(BigDecimal.ZERO))
+                        .orElse(BigDecimal.ZERO)
+        );
+        
         return resultVO;
     }
 }
