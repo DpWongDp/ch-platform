@@ -539,5 +539,35 @@ public class LocalDateTimeUtils {
     public static Long getTimestamp(Date date) {
         return date.getTime();
     }
-
+    
+    
+    /**
+     * 将日期格式化成显示格式
+     *
+     * @param datetime 日期
+     * @param interval {@link DateIntervalEnum} DateIntervalEnum
+     * @return 0时，1日，3月，2024年
+     */
+    public static String getDimensionNameOf(LocalDateTime datetime, DateIntervalEnum interval) {
+        switch (interval) {
+            case HOUR -> {
+                return datetime.getHour() + interval.getName();
+            }
+            case DAY -> {
+                return datetime.getDayOfMonth() + "日";
+            }
+            case WEEK -> {
+                return datetime.getDayOfWeek().name() + interval.getName();
+            }
+            case MONTH -> {
+                return datetime.getMonthValue() + interval.getName();
+            }
+            case YEAR -> {
+                return datetime.getYear() + interval.getName();
+            }
+            default -> {
+                return datetime.toString();
+            }
+        }
+    }
 }
