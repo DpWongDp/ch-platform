@@ -2,6 +2,8 @@ package com.sn.platform.module.rule.controller.admin.ruleinfo.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.sn.platform.module.rule.controller.admin.noticelevel.vo.NoticeLevelRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -35,6 +37,7 @@ public class RuleInfoRespVO {
 
     @Schema(description = "产品ID", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("产品ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long productId;
 
     @Schema(description = "设备信息(取决于rule_type)")
