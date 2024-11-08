@@ -15,6 +15,7 @@
  */
 package com.sn.platform.framework.common.util.date;
 
+import cn.hutool.core.date.LocalDateTimeUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
 import org.joda.time.format.ISODateTimeFormat;
@@ -26,8 +27,11 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 /**
  * The type date utils.
@@ -444,6 +448,37 @@ public class DateIosUtils extends org.apache.commons.lang3.time.DateUtils {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /**
+     * 根据起止时间间隔1小时生成时间集合
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 时间集合
+     */
+    public static List<LocalDateTime> generateHourlyTimes(LocalDateTime startTime, LocalDateTime endTime){
+        List<LocalDateTime> timeList = new ArrayList<>();
+        LocalDateTime current = startTime.truncatedTo(ChronoUnit.HOURS);
+        while (!current.isAfter(endTime)){
+            timeList.add(current);
+            current = current.plus(1,ChronoUnit.HOURS);
+        }
+        return timeList;
+    }
+
+    /**
+     * 根据起止时间间隔1个月生成时间集合
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 时间集合
+     */
+    public static List<LocalDateTime> generateMonthlyTimes(LocalDateTime startTime, LocalDateTime endTime){
+        List<LocalDateTime> timeList = new ArrayList<>();
+        while (!startTime.isAfter(endTime)){
+            timeList.add(startTime);
+            startTime = startTime.plus(1,ChronoUnit.MONTHS);
+        }
+        return timeList;
     }
 
 
