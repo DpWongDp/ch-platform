@@ -14,6 +14,7 @@ import com.google.common.collect.Maps;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.*;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
@@ -683,4 +684,15 @@ public class DeviceApiImpl implements DeviceApi {
                 .ifPresent(deviceRespDTO::setSpaceName);
         return success(deviceRespDTO);
     }
+
+    @Override
+    @MultiTenant
+    public CommonResult<List<DeviceRespDTO>> getMultiDeviceList(String categoryCode) {
+        //执行查询
+        DeviceExportReqVO reqVO = new DeviceExportReqVO();
+        reqVO.setCategoryCode(categoryCode);
+        List<DeviceDO> deviceList = deviceService.getDeviceList(reqVO);
+        return success(DeviceConvert.INSTANCE.convertDeviceDTO(deviceList));
+    }
+
 }

@@ -177,4 +177,8 @@ public interface DeviceApi {
     @Operation(summary = "根据设备第三方id获取设备信息(包括空间信息)-忽略租户")
     CommonResult<DeviceRespDTO> getByThirdId(@RequestBody DeviceQueryRespDTO queryRespDTO);
 
+    @PostMapping(PREFIX + "/get/multi")
+    @Operation(summary = "获取当前租户及其子租户的所有设备信息")
+    CommonResult<List<DeviceRespDTO>> getMultiDeviceList(@RequestBody String categoryCode);
+
 }

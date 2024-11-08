@@ -323,6 +323,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     @MultiTenant
     public PageResult<DeviceRespVO> getDeviceListBatch(DevicePageReqVO pageReqVO) {
+        //TODO: 没有传入产品code的时候为什么会查出这个设备 1854042494623571970
         if (ObjectUtil.isNotEmpty(pageReqVO.getTenantId())){
             //传租户id，说明是集团/运营公司侧根据租户筛选该租户及其子租户的信息
             //设置租户信息
@@ -1557,7 +1558,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public PageResult<DeviceRespVO> getDeviceByTenant(DevicePageReqVO reqVO) {
+    public PageResult<DeviceRespVO> getDeviceByTenantPage(DevicePageReqVO reqVO) {
         //设置租户信息
         TenantContextHolder.setTenantId(reqVO.getTenantId());
         TenantContextHolder.setIgnore(false);

@@ -354,6 +354,6 @@ public interface DeviceService {
      * @param reqVO 主要包含租户id和产品分类code
      * @return 设备分页结果
      */
-    PageResult<DeviceRespVO> getDeviceByTenant(DevicePageReqVO reqVO);
+    PageResult<DeviceRespVO> getDeviceByTenantPage(DevicePageReqVO reqVO);
 
 }
