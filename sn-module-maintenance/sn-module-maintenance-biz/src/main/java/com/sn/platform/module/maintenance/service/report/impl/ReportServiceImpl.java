@@ -72,7 +72,7 @@ public class ReportServiceImpl implements ReportService {
                 .endTime(reqVO.getEndTime())
                 .status(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue())
                 .tenantIdList(tenantIdList).build();
-        //TODO：根据类型处理查询
+        //根据类型处理查询
         List<OrderStatisticsResultDTO> statisticsList = null;
         if (MaintenanceTypeEnum.TEMPLATE.getCode().equals(reqVO.getType())){
             //保养
