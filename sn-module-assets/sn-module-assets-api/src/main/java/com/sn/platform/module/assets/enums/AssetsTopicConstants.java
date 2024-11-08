@@ -7,8 +7,15 @@ package com.sn.platform.module.assets.enums;
  * @since 2024/9/9
  */
 public interface AssetsTopicConstants {
+
     /**
      * 发送能源延时消息生产者Topic
      */
     String ENERGY_TIMED_MESSAGE_PRODUCER = "tp_energy_timed_message_report";
+
+    /**
+     * 发送人员通行消息生产者Topic
+     */
+    String PERSONNEL_MESSAGE_PRODUCER = "tp_personnel_message_report";
+
 }
