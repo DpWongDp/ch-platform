@@ -173,4 +173,8 @@ public interface DeviceApi {
     @Operation(summary = "查询会议室系统统计数量")
     CommonResult<DeviceStatisticsRespDTO> countDeviceState(@RequestBody DevicePageReqDTO pageVO);
 
+    @PostMapping(PREFIX + "/get/thirdId")
+    @Operation(summary = "根据设备第三方id获取设备信息(包括空间信息)-忽略租户")
+    CommonResult<DeviceRespDTO> getByThirdId(@RequestBody DeviceQueryRespDTO queryRespDTO);
+
 }
