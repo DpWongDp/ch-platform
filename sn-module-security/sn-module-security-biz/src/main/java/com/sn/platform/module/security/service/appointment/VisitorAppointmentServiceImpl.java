@@ -1,9 +1,11 @@
 package com.sn.platform.module.security.service.appointment;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
@@ -18,6 +20,7 @@ import com.sn.platform.module.infra.api.file.dto.FileResultRespVO;
 import com.sn.platform.module.security.controller.admin.appointment.vo.AppointmentSaveReqVO;
 import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorAppointmentHandleReqVO;
 import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorAppointmentPageReqVO;
+import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorConditionRespVO;
 import com.sn.platform.module.security.dal.dataobject.appointment.VisitorAppointmentDO;
 import com.sn.platform.module.security.dal.mysql.appointment.VisitorAppointmentMapper;
 import com.sn.platform.module.security.enums.appointment.VisitorAppointmentStateEnum;
@@ -35,6 +38,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.Date;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -56,7 +60,9 @@ public class VisitorAppointmentServiceImpl extends ServiceImpl<VisitorAppointmen
     private final VisitorAppointmentFollowService visitorAppointmentFollowService;
     private final BpmTaskApi bpmTaskApi;
 
-    public VisitorAppointmentServiceImpl(VisitorAppointmentMapper visitorAppointmentMapper, BpmInstanceBizApi bpmInstanceBizApi, FileApi fileApi, VisitorAppointmentFollowService visitorAppointmentFollowService, BpmTaskApi bpmTaskApi){
+    public VisitorAppointmentServiceImpl(VisitorAppointmentMapper visitorAppointmentMapper, BpmInstanceBizApi bpmInstanceBizApi,
+                                         FileApi fileApi, VisitorAppointmentFollowService visitorAppointmentFollowService,
+                                         BpmTaskApi bpmTaskApi){
         this.visitorAppointmentMapper = visitorAppointmentMapper;
         this.bpmInstanceBizApi = bpmInstanceBizApi;
         this.fileApi = fileApi;
@@ -171,6 +177,23 @@ public class VisitorAppointmentServiceImpl extends ServiceImpl<VisitorAppointmen
     @Override
     public List<VisitorAppointmentDO> getAllAppointmentList(VisitorAppointmentPageReqVO pageReqVO) {
         return visitorAppointmentMapper.selectAllList(pageReqVO);
+    }
+
+    @Override
+    public VisitorConditionRespVO getVisitorCondition() {
+        //今日
+        Date now = new Date();
+        VisitorConditionRespVO vo = VisitorConditionRespVO.of();
+        vo.setTodaySubscribeTotal(Math.toIntExact(visitorAppointmentMapper.selectCount(Wrappers.<VisitorAppointmentDO>lambdaQuery()
+                .between(VisitorAppointmentDO::getPassivityTime, DateUtil.beginOfDay(now), DateUtil.endOfDay(now))
+                .eq(VisitorAppointmentDO::getState, VisitorAppointmentStateEnum.APPOINTMENT.getCode()))));
+
+        vo.setVisitTotal(Math.toIntExact(visitorAppointmentMapper.selectCount(Wrappers.<VisitorAppointmentDO>lambdaQuery()
+                .eq(VisitorAppointmentDO::getState, VisitorAppointmentStateEnum.SUCCEED.getCode()))));
+
+        vo.setNoVisitTotal(Math.toIntExact(visitorAppointmentMapper.selectCount(Wrappers.<VisitorAppointmentDO>lambdaQuery()
+                .eq(VisitorAppointmentDO::getState, VisitorAppointmentStateEnum.APPOINTMENT.getCode()))));
+        return vo;
     }
 
 }

@@ -1,9 +1,7 @@
 package com.sn.platform.module.security.service.appointment;
 
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.security.controller.admin.appointment.vo.AppointmentSaveReqVO;
-import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorAppointmentHandleReqVO;
-import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorAppointmentPageReqVO;
+import com.sn.platform.module.security.controller.admin.appointment.vo.*;
 import com.sn.platform.module.security.dal.dataobject.appointment.VisitorAppointmentDO;
 import jakarta.validation.Valid;
 
@@ -68,5 +66,11 @@ public interface VisitorAppointmentService {
      * @return 访客预约分页
      */
     PageResult<VisitorAppointmentDO> getAppointmentPage(VisitorAppointmentPageReqVO pageReqVO);
+
+    /**
+     * 预约情况统计
+     * @return 统计结果
+     */
+    VisitorConditionRespVO getVisitorCondition();
 
 }

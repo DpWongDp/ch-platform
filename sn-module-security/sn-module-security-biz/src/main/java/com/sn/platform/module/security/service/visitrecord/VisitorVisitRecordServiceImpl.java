@@ -1,5 +1,7 @@
 package com.sn.platform.module.security.service.visitrecord;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -8,6 +10,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.security.controller.admin.appointment.vo.VisitRecordRespVO;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitRecordDetailVOVisitor;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitRecordPageReqVO;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitRecordRespVO;
@@ -22,7 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.security.enums.ErrorCodeConstants.*;
@@ -124,4 +130,33 @@ public class VisitorVisitRecordServiceImpl extends ServiceImpl<VisitorVisitRecor
         return visitorVisitRecordMapper.selectAllList(pageReqVO);
     }
 
+    @Override
+    public List<VisitRecordRespVO> getTodayVisitRecord() {
+        List<VisitRecordRespVO> list = new ArrayList<>();
+        //今日
+        Date now = new Date();
+        List<VisitorVisitRecordDO> visitRecords = visitorVisitRecordMapper.selectList(Wrappers.<VisitorVisitRecordDO>lambdaQuery()
+                .between(VisitorVisitRecordDO::getPassTime, DateUtil.beginOfDay(now), DateUtil.endOfDay(now)));
+        if(CollectionUtil.isEmpty(visitRecords)){
+            // 记录为空则直接返回
+            return list;
+        }
+        List<VisitorAppointmentDO> visitorAppointments = visitorAppointmentMapper.selectList(Wrappers.<VisitorAppointmentDO>lambdaQuery()
+                .in(VisitorAppointmentDO::getId, visitRecords.stream().map(VisitorVisitRecordDO::getAppointmentId)
+                                .collect(Collectors.toSet())));
+        visitRecords.forEach(visitRecord -> {
+            VisitorAppointmentDO visitorAppointment = visitorAppointments.stream()
+                    .filter(i -> i.getId().equals(visitRecord.getAppointmentId())).findFirst()
+                    .orElse(null);
+            if(ObjectUtil.isNotNull(visitorAppointment)){
+                VisitRecordRespVO visitRecordRespVO = VisitRecordRespVO.of();
+                visitRecordRespVO.setName(visitorAppointment.getName());
+                visitRecordRespVO.setAddress(visitorAppointment.getAddress());
+                visitRecordRespVO.setPassivityName(visitorAppointment.getPassivityName());
+                visitRecordRespVO.setPassTime(visitRecord.getPassTime());
+                list.add(visitRecordRespVO);
+            }
+        });
+        return list;
+    }
 }

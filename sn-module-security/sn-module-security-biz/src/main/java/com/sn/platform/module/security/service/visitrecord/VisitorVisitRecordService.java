@@ -1,6 +1,7 @@
 package com.sn.platform.module.security.service.visitrecord;
 
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.security.controller.admin.appointment.vo.VisitRecordRespVO;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitRecordDetailVOVisitor;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitRecordPageReqVO;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitRecordRespVO;
@@ -63,4 +64,9 @@ public interface VisitorVisitRecordService {
      */
     PageResult<VisitorVisitRecordRespVO> getVisitRecordPage(VisitorVisitRecordPageReqVO pageReqVO);
 
+    /**
+     * 今日到访列表
+     * @return 列表结果
+     */
+    List<VisitRecordRespVO> getTodayVisitRecord();
 }
