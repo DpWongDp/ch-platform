@@ -1,7 +1,7 @@
 package com.sn.platform.module.security.service.cockpit;
 
 import com.sn.platform.module.security.controller.admin.cockpit.vo.BaseCountVO;
-import com.sn.platform.module.security.controller.admin.cockpit.vo.TendencyCountVO;
+import com.sn.platform.module.security.controller.admin.cockpit.vo.VisitorAppointmentTendencyCountVO;
 
 /**
  * @author LLD
@@ -14,5 +14,5 @@ public interface SecurityCockpitService {
      * @param vo 查询参数
      * @return 统计结果
      */
-    TendencyCountVO getVisitorAppointmentCount(BaseCountVO vo);
+    VisitorAppointmentTendencyCountVO getVisitorAppointmentCount(BaseCountVO vo);
 }

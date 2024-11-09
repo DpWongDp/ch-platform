@@ -3,7 +3,6 @@ package com.sn.platform.module.security.controller.admin.cockpit.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -12,11 +11,14 @@ import java.util.List;
  * @date 2024/10/31
  */
 @Data
-public class TendencyCountVO {
+public class VisitorAppointmentTendencyCountVO {
 
-    @Schema(description = "数值Y轴")
-    private List<BigDecimal> valueY;
+    @Schema(description = "到访数值Y轴")
+    private List<Integer> visitValueY;
 
     @Schema(description = "时间X轴")
     private List<String> timeX;
+
+    @Schema(description = "预约数值Y轴")
+    private List<Integer> subscribeValueY;
 }
