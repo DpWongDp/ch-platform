@@ -45,8 +45,8 @@ public interface WaterMeterMapper extends BaseEsMapper<ElectricMeterDocument> {
      * 格式化并返回索引名称
      * water_logs_{productId}_{yyyy_MM}
      */
-    Supplier2<String, Long, LocalDateTime> getAndFormatIndexNameSupplier1 = (Long productId, LocalDateTime datetime) ->
-            PREFIX.concat(String.valueOf(productId)).concat(StrUtil.UNDERLINE).concat(datetime.format(DateTimeFormatter.ofPattern("yyyy_MM")));
+    Supplier2<String, String, LocalDateTime> getAndFormatIndexNameSupplier1 = (String productId, LocalDateTime datetime) ->
+            PREFIX.concat(productId).concat(StrUtil.UNDERLINE).concat(datetime.format(DateTimeFormatter.ofPattern("yyyy_MM")));
     
     /**
      * 格式化并返回索引名称

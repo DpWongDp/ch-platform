@@ -3,6 +3,7 @@ package com.sn.platform.module.energy.service.metering;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -45,6 +46,7 @@ import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
 import com.sn.platform.module.energy.dal.dataobject.metering.MeteringDO;
 import com.sn.platform.module.energy.dal.dataobject.productdevicerelation.ProductDeviceRelationDO;
+import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
 import com.sn.platform.module.energy.dal.mysql.carbondataconfiguration.CarbonDataConfigurationMapper;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
 import com.sn.platform.module.energy.dal.mysql.locationdevicerelation.LocationDeviceRelationMapper;
@@ -52,10 +54,13 @@ import com.sn.platform.module.energy.dal.mysql.metering.MeteringMapper;
 import com.sn.platform.module.energy.enums.DataTypeConstants;
 import com.sn.platform.module.energy.enums.DictTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
+import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
 import com.sn.platform.module.energy.service.productdevicerelation.ProductDeviceRelationService;
+import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
@@ -65,6 +70,7 @@ import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.dromara.easyes.common.constants.BaseEsConstants;
 import org.dromara.easyes.core.biz.EsPageInfo;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
+import org.dromara.easyes.core.kernel.EsWrappers;
 import org.dromara.easyes.core.toolkit.FieldUtils;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.search.SearchHits;
@@ -80,9 +86,11 @@ import org.elasticsearch.search.sort.FieldSortBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.annotation.Resource;
+import java.io.BufferedInputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.*;
@@ -121,6 +129,10 @@ public class MeteringServiceImpl implements MeteringService {
     @Resource
     private ElectricMeterMapper electricMeterMapper;
     @Resource
+    private GasMeterMapper gasMeterMapper;
+    @Resource
+    private WaterMeterMapper waterMeterMapper;
+    @Resource
     private ProductDeviceRelationService productDeviceRelationService;
     @Resource
     private RedisUtil redisUtil;
@@ -128,9 +140,10 @@ public class MeteringServiceImpl implements MeteringService {
     private EsUtils esUtils;
     @Resource
     private CarbonDataConfigurationMapper carbonDataConfigurationMapper;
+    @Resource
+    private UnitPriceService unitPriceService;
 
     private DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
 
     @Override
     public Long createMetering(MeteringCreateReqVO createReqVO) {
@@ -1541,6 +1554,257 @@ public class MeteringServiceImpl implements MeteringService {
             log.error("[meteringHistoryExportExcel] 导出 excel 失败：[{}]",e.getLocalizedMessage(),e);
             throw exception("导出历史抄表数据失败！");
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void meteringHistoryImport(MultipartFile file) throws Exception {
+        // 检验文件
+        if (ObjectUtil.isNull(file)) {
+            throw exception("【历史抄表】导入的文件不存在！");
+        }
+        // 读取Excel文件
+        List<MeterDeviceHistoryImportExcelVO> excelDataList = EasyExcel.read(
+                        new BufferedInputStream(file.getInputStream()))
+                .head(MeterDeviceHistoryImportExcelVO.class)
+                .sheet()
+                .doReadSync();
+
+        if (CollUtil.isEmpty(excelDataList)) {
+            throw exception("【历史抄表】导入的文件内容为空！");
+        }
+        List<ElectricMeterDocument> documents = processDeviceData(excelDataList);
+
+        // 把处理好的数据批量保存到ES
+        if (!documents.isEmpty()) {
+            saveToEs(documents);
+        }
+    }
+
+    /**
+     * 处理单个设备的数据
+     */
+    private List<ElectricMeterDocument> processDeviceData(List<MeterDeviceHistoryImportExcelVO> dataList) {
+        List<ElectricMeterDocument> documents = new ArrayList<>();
+        dataList.forEach(data -> {
+            // 查询设备信息
+            DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
+            respDTO.setDeviceCode(data.getDeviceCode());
+            DeviceRespDTO device = Optional.ofNullable(deviceApi.getByDeviceCode(respDTO))
+                    .map(CommonResult::getCheckedData)
+                    .orElseThrow(() -> exception("设备不存在：" + data.getDeviceCode()));
+
+            // 查询水电气表对应最新的单价并转换为BigDecimal
+            UnitPriceDO unitPrice = unitPriceService.getEffectUnitPrice(
+                    LocalDateTime.now(),
+                    EnergyUnitPriceTypeEnum.fromType(data.getType()).getType()
+            );
+            BigDecimal price = Optional.ofNullable(unitPrice)
+                    .map(UnitPriceDO::getUnitPrice)
+                    .filter(StrUtil::isNotBlank)
+                    .map(BigDecimal::new)
+                    .orElse(BigDecimal.ZERO);
+
+            //这里电水气表转换通用
+            ElectricMeterDocument document = MeteringConvert.INSTANCE.convertExcelToDocument(data);
+
+            // 设置基础信息
+            document.setLogId(IdUtil.fastSimpleUUID())
+                    .setDeviceId(String.valueOf(device.getId()))
+                    .setCreateTime(LocalDateTime.now())
+                    .setTimestamp(LocalDateTimeUtils.getTimestamp())
+                    .setUnitPrice(price)
+                    .setType(data.getType());
+
+
+            // 第一条数据，查询ES中是否有历史数据
+            BigDecimal lastTotal = getLastRecord(data.getDeviceCode(), data.getType(), data.getCollectionTime());
+            if (lastTotal != null) {
+                document.setLastTotal(lastTotal)
+                        .setLastCollectionTime(data.getCollectionTime().minusMinutes(1));
+                BigDecimal value = document.getTotal().subtract(lastTotal);
+                document.setValue(value)
+                        .setCost(value.multiply(price).setScale(4, RoundingMode.HALF_UP));
+            } else {
+                // 没有历史数据，用量就是当前读数
+                document.setValue(document.getTotal())
+                        .setCost(document.getTotal().multiply(price).setScale(4, RoundingMode.HALF_UP));
+            }
+
+            documents.add(document);
+        });
+        return documents;
+    }
+
+    /**
+     * 查询比目前抄表记录早的ES记录 拿到上次抄表记录 获取某一时间的使用量
+     */
+    private BigDecimal getLastRecord(String deviceCode, String type, LocalDateTime beforeTime) {
+        EnergyTypeConstants energyTypeConstants = EnergyTypeConstants.ofKey(Integer.parseInt(type));
+        // 先获取设备信息
+        DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
+        respDTO.setDeviceCode(deviceCode);
+        DeviceRespDTO device = Optional.ofNullable(deviceApi.getByDeviceCode(respDTO))
+                .map(CommonResult::getCheckedData)
+                .orElseThrow(() -> exception("设备不存在：" + deviceCode));
+
+        // 获取上个月的时间
+        LocalDateTime lastMonthTime = beforeTime.minusMonths(1);
+
+        String indexName = Optional.ofNullable(energyTypeConstants)
+                .map(energyType -> switch (energyType) {
+                    case ELECT -> ElectricMeterMapper.getAndFormatIndexNameSupplier1.get(
+                            device.getProductId(), lastMonthTime
+                    );
+                    case WATER -> WaterMeterMapper.getAndFormatIndexNameSupplier1.get(
+                            device.getProductId(), lastMonthTime
+                    );
+                    case GAS -> GasMeterMapper.getAndFormatIndexNameSupplier1.get(
+                            device.getProductId(), lastMonthTime
+                    );
+                })
+                .orElseThrow(() -> exception("暂不支持该能源类型"));
+
+        LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = EsWrappers.lambdaQuery(ElectricMeterDocument.class)
+                .indexName(indexName)
+                .eq(ElectricMeterDocument::getDeviceCode, String.valueOf(device.getDeviceCode()))
+                .orderByDesc(ElectricMeterDocument::getTimestamp)
+                .limit(1);
+
+        // 根据类型选择对应的Mapper进行查询
+        List<ElectricMeterDocument> records = switch (energyTypeConstants) {
+            case ELECT -> electricMeterMapper.selectList(queryWrapper);
+            case WATER -> waterMeterMapper.selectList(queryWrapper);
+            case GAS -> gasMeterMapper.selectList(queryWrapper);
+        };
+
+        if (!CollUtil.isEmpty(records)) {
+            return records.get(0).getTotal();
+        }
+        return null;
+    }
+
+    /**
+     * 批量保存数据到ES
+     */
+    private void saveToEs(List<ElectricMeterDocument> documents) {
+        if (CollUtil.isEmpty(documents)) {
+            return;
+        }
+
+        // 先查询所有设备的信息，避免重复查询 不存在的能源设备数据不给录入 避免数据不一致
+        Map<String, DeviceRespDTO> deviceMap = documents.stream()
+                .map(ElectricMeterDocument::getDeviceCode)
+                .distinct()
+                .map(deviceCode -> {
+                    DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
+                    respDTO.setDeviceCode(deviceCode);
+                    try {
+                        return Optional.ofNullable(deviceApi.getByDeviceCode(respDTO))
+                                .map(CommonResult::getCheckedData)
+                                .map(device -> new AbstractMap.SimpleEntry<>(deviceCode, device))
+                                .orElse(null);
+                    } catch (Exception e) {
+                        log.info("【历史抄表】导入数据保存至ES时查询到该设备不存在,已跳过:{}",deviceCode,e);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue
+                ));
+        // 按设备类型和时间分组
+        Map<String, Map<String, List<ElectricMeterDocument>>> typeAndDeviceGroup = documents.stream()
+                .collect(Collectors.groupingBy(
+                        ElectricMeterDocument::getType,
+                        Collectors.groupingBy(doc -> {
+                            DeviceRespDTO device = deviceMap.get(doc.getDeviceCode());
+                            return String.format("%s_%s",
+                                    device.getProductId(),
+                                    doc.getCollectionTime().format(DateTimeFormatter.ofPattern("yyyyMM")));
+                        })
+                ));
+
+        // 分别保存到不同的索引
+        typeAndDeviceGroup.forEach((type, deviceGroups) -> {
+            deviceGroups.forEach((key, docs) -> {
+                // 确保按时间顺序处理
+                List<ElectricMeterDocument> sortedDocs = docs.stream()
+                        .sorted(Comparator.comparing(ElectricMeterDocument::getCollectionTime))
+                        .toList();
+
+                try {
+                    DeviceRespDTO device = deviceMap.get(sortedDocs.get(0).getDeviceCode());
+                    String indexName = getIndexName(type, device, sortedDocs.get(0).getCollectionTime());
+
+                    // 根据类型选择对应的索引创建方法
+                    switch (Objects.requireNonNull(EnergyTypeConstants.ofKey(Integer.valueOf(type)))) {
+                        case ELECT -> ElectricMeterMapper.checkAndCreateIndex(
+                                () -> indexName,
+                                () -> String.valueOf(device.getProductId()),
+                                redisUtil::hasKey,
+                                electricMeterMapper::existsIndex,
+                                redisUtil::set,
+                                electricMeterMapper::createIndex
+                        );
+                        case WATER -> WaterMeterMapper.checkAndCreateIndex(
+                                () -> indexName,
+                                () -> String.valueOf(device.getProductId()),
+                                redisUtil::hasKey,
+                                waterMeterMapper::existsIndex,
+                                redisUtil::set,
+                                waterMeterMapper::createIndex
+                        );
+                        case GAS -> GasMeterMapper.checkAndCreateIndex(
+                                () -> indexName,
+                                () -> String.valueOf(device.getProductId()),
+                                redisUtil::hasKey,
+                                gasMeterMapper::existsIndex,
+                                redisUtil::set,
+                                gasMeterMapper::createIndex
+                        );
+                    }
+
+                    // 根据类型选择对应的Mapper进行批量插入
+                    switch (Objects.requireNonNull(EnergyTypeConstants.ofKey(Integer.valueOf(type)))) {
+                        case ELECT -> electricMeterMapper.insertBatch(sortedDocs, indexName);
+                        case WATER -> waterMeterMapper.insertBatch(sortedDocs, indexName);
+                        case GAS -> gasMeterMapper.insertBatch(sortedDocs, indexName);
+                    }
+
+                    log.info("成功导入{}条{}类型数据到索引{}", sortedDocs.size(), type, indexName);
+                } catch (Exception e) {
+                    log.error("保存{}类型数据失败", type, e);
+                    throw new RuntimeException("保存数据失败", e);
+                }
+            });
+        });
+    }
+
+    /**
+     * 获取索引名称
+     */
+    private String getIndexName(String type, DeviceRespDTO device, LocalDateTime collectionTime) {
+            return Optional.ofNullable(EnergyTypeConstants.ofKey(Integer.parseInt(type)))
+                    .map(energyType -> switch (energyType) {
+                        case ELECT -> ElectricMeterMapper.getAndFormatIndexNameSupplier2.get(
+                                String.valueOf(device.getProductId()),
+                                collectionTime
+                        );
+                        case WATER -> WaterMeterMapper.getAndFormatIndexNameSupplier2.get(
+                                String.valueOf(device.getProductId()),
+                                collectionTime
+                        );
+                        case GAS -> GasMeterMapper.getAndFormatIndexNameSupplier2.get(
+                                String.valueOf(device.getProductId()),
+                                collectionTime
+                        );
+                    })
+                    .orElseGet(() -> {
+                        log.warn("不支持的能源类型: {}", type);
+                        return null;
+                    });
     }
 
     @Override
