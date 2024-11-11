@@ -95,10 +95,12 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             throw exception("[分页查询人员通行记录]-ES异常！索引失效,[{}]", indexName);
         }
         //非空字段校验
-        EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo = null;
+        EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo;
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
         wrapper.indexName(indexName);
         wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
+        Optional.ofNullable(reqVO.getId())
+                .ifPresent(id -> wrapper.eq(PersonnelAccessRecordDocument::getLogId,id));
         Optional.ofNullable(reqVO.getPersonnelName())
                 .ifPresent(name -> wrapper.like(PersonnelAccessRecordDocument::getPersonnelName,name));
         Optional.ofNullable(reqVO.getPersonnelType())
@@ -130,7 +132,11 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         List<PersonnelAccessRecordDocument> list = personnelAccessEsPageInfo.getList();
         //结果对象包装
         List<PersonnelAccessRespVO> result = list.stream()
-                .map(document -> BeanUtil.toBean(document, PersonnelAccessRespVO.class))
+                .map(document -> {
+                    PersonnelAccessRespVO respVO = BeanUtil.toBean(document, PersonnelAccessRespVO.class);
+                    respVO.setId(document.getLogId());
+                    return respVO;
+                })
                 .collect(Collectors.toList());
         pageResult.setList(result);
         pageResult.setTotal((long)result.size());

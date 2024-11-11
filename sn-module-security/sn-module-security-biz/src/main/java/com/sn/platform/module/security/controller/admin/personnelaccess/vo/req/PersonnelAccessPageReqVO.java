@@ -16,6 +16,9 @@ import java.time.LocalDateTime;
 @Schema(description = "人员通行记录分页查询请求对象")
 public class PersonnelAccessPageReqVO extends PageParam {
 
+    @Schema(description = "id")
+    private String id;
+
     @Schema(description = "人员姓名")
     private String personnelName;
 

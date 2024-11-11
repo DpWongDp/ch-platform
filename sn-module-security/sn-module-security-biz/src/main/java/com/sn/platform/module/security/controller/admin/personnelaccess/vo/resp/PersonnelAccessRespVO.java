@@ -16,6 +16,9 @@ import lombok.Data;
 @Schema(description = "人员通行记录响应类")
 public class PersonnelAccessRespVO {
 
+    @Schema(description = "id")
+    private String id;
+
     @Schema(description = "人员姓名")
     private String personnelName;
 

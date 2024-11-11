@@ -1,19 +1,15 @@
-package com.sn.platform.module.assets.mqtt.consumer.business;
+package com.sn.platform.module.assets.mqtt.consumer.business.personnel;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
-import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.mqtt.message.ConsumerMessage;
 import com.sn.platform.module.assets.api.device.dto.PersonnelAccessMessageDTO;
 import com.sn.platform.module.assets.enums.AssetsTopicConstants;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.mq.producer.PersonnelMessageProducer;
-import io.swagger.v3.core.util.Json;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
