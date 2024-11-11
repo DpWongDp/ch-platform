@@ -1,6 +1,5 @@
 package com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp;
 
-import cn.hutool.core.date.DateTime;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;
@@ -40,8 +39,8 @@ public class PersonnelAccessRespVO {
     @Schema(description = "产品类型(用于判断是否是进出园记录)")
     private Integer productType;
 
-    @Schema(description = "通行时间")
-    private DateTime accessTime;
+    @Schema(description = "通行时间(时间戳)")
+    private Long accessTime;
 
     @Schema(description = "通行位置")
     private String accessLocation;
