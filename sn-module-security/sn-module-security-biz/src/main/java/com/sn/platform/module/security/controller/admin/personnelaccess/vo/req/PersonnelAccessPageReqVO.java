@@ -2,6 +2,7 @@ package com.sn.platform.module.security.controller.admin.personnelaccess.vo.req;
 
 import com.sn.platform.framework.common.pojo.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -15,6 +16,10 @@ import java.time.LocalDateTime;
 @Data
 @Schema(description = "人员通行记录分页查询请求对象")
 public class PersonnelAccessPageReqVO extends PageParam {
+
+    @Schema(description = "产品分类code")
+    @NotNull(message = "产品分类编码不能为空")
+    private String categoryCode;
 
     @Schema(description = "id")
     private String id;
@@ -46,6 +51,4 @@ public class PersonnelAccessPageReqVO extends PageParam {
     @Schema(description = "通行类型(0:出;1:进)")
     private Integer accessType;
 
-    @Schema(description = "产品分类code")
-    private String categoryCode;
 }
