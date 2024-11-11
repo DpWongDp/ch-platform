@@ -89,6 +89,9 @@ public class PersonnelMessageConsumer implements RocketMQListener<PersonnelAcces
         document.setTimestamp(message.getTimestamp());
         document.setDeviceId(String.valueOf(deviceRespDTO.getId()));
         document.setCreateTime(now);
+        if (ObjectUtil.isNull(document.getDeviceName())){
+            document.setDeviceName(deviceRespDTO.getDeviceName());
+        }
         //5、确保index存在
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameSupplier1.get(now);
         PersonnelAccessRecordMapper.checkAndCreateIndex(

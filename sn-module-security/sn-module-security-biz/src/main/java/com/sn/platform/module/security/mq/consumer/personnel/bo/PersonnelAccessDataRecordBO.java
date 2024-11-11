@@ -45,6 +45,7 @@ public class PersonnelAccessDataRecordBO {
 
     /**
      * 所属产品类型 -- 待确定是否可以用来区分不同产品(人行道闸、门禁等)
+     * 目前暂定 0:进出园产品;1:普通门禁产品
      */
     private Integer productType;
 

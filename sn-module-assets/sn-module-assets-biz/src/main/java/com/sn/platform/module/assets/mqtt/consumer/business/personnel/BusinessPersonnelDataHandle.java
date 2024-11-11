@@ -43,28 +43,26 @@ public class BusinessPersonnelDataHandle implements ConsumerMessage {
 
     /**
      * 处理人员通行数据
-     * 消息体：
-     * <code>
-     *     {
-     *     "messageId": "2b6c205f935842b3b989164f199ef32e",
-     *     "messageType": "business_message",
-     *     "payload": {
-     *         "id": 1,
-     *         "personnelId": "123",
-     *         "personnelName": "测试人员1",
-     *         "personnelType": 0,
-     *         "organizationId": "132",
-     *         "organizationName": "测试部门1",
-     *         "deviceTypeCode": "door",
-     *         "thirdId": "123456",
-     *         "accessTime": 1730897453245,
-     *         "pictureUrl": "url",
-     *         "accessType": 0
-     *     },
-     *     "timestamp": 1730897458976
+     *  消息体
+     *  <code>
+     *      {
+     *   "messageId": "2b6c205f935842b3b989164f199ef32e",
+     *   "messageType": "business_message",
+     *   "payload": {
+     *     "id": 1, // 编号
+     *     "personnelName": "陈明", //人员姓名
+     *     "personnelType": 0,  //人员类型(0:园区普通人员;1:外部访客)
+     *     "organizationName": "研发部门",//所属部门名称
+     *     "productType": 0, //产品类型(0:进出园产品;1:普通门禁产品)
+     *     "thirdId": "123456", //设备第三方id
+     *     "deviceName": "测试出入口道闸001", //设备名称
+     *     "accessTime": 1730897453245, //通行时间(时间戳)
+     *     "pictureUrl": "url", //抓拍照片路径
+     *     "accessType": 0 //通行类型(0:出;1:进)
+     *   },
+     *   "timestamp": 1730897458976
      * }
-     * </code>
-     *
+     *  </code>
      * @param message 信息
      */
     private void handlePersonnelData(BaseMessage message){
