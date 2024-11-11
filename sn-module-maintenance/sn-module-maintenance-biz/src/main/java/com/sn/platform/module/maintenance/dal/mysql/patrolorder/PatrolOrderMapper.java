@@ -1,5 +1,6 @@
 package com.sn.platform.module.maintenance.dal.mysql.patrolorder;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -11,15 +12,19 @@ import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.Patrol
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolOrderPageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorderdevice.vo.PatrolOrderDevicePageReqVO;
+import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorderdevice.PatrolOrderDeviceDO;
-import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsQueryDTO;
-import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO;
+import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
+import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
+import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsQueryDTO;
+import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 巡检工单记录管理 Mapper
@@ -94,6 +99,39 @@ public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
                 .eq(ObjectUtil.isNotEmpty(deviceId), PatrolOrderDeviceDO::getDeviceId, deviceId);
         return selectJoinCount(mpjLambdaWrapper);
     }
+
+    /**
+     * 获取在某段时间内生成的巡检工单的总数/已完成数/未完成数
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 巡检工单统计数据
+     */
+    default ParkOrderStatisticsRespVO countOrderTotal(LocalDateTime startTime, LocalDateTime endTime){
+        ParkOrderStatisticsRespVO patrol = ParkOrderStatisticsRespVO.of(MaintenanceTypeEnum.PATROL.getCode());
+        List<PatrolOrderDO> patrolOrderList = selectList(new LambdaQueryWrapperX<PatrolOrderDO>()
+                .betweenIfPresent(PatrolOrderDO::getCompleteStartTime, startTime, endTime));
+        if (CollUtil.isEmpty(patrolOrderList)){
+            //没有有效的巡检工单
+            return patrol;
+        }
+        patrol.setSumTotal(patrolOrderList.size());
+        List<PatrolOrderDO> processed = patrolOrderList.stream().filter(
+                        order -> MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue().equals(String.valueOf(order.getStatus()))
+                )
+                .collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(processed)){
+            patrol.setProcessedTotal(processed.size());
+        }
+        List<PatrolOrderDO> pending = patrolOrderList.stream().filter(
+                        order -> !MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue().equals(String.valueOf(order.getStatus()))
+                )
+                .collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(pending)){
+            patrol.setPendingTotal(pending.size());
+        }
+        return patrol;
+    }
+
     /**
      *
      * 根据时间统计工单数量(不同状态)

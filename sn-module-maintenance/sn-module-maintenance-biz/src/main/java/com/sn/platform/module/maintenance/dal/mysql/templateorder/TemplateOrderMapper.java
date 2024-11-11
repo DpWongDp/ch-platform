@@ -1,5 +1,6 @@
 package com.sn.platform.module.maintenance.dal.mysql.templateorder;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -7,19 +8,23 @@ import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateAnalysisRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderPageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDevicePageReqVO;
-import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsQueryDTO;
-import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO;
 import com.sn.platform.module.maintenance.dal.dataobject.templateorder.TemplateOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.templateorderdevice.TemplateOrderDeviceDO;
+import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
+import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
+import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsQueryDTO;
+import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 工单记录管理 Mapper
@@ -94,6 +99,40 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
                 .eq(ObjectUtil.isNotEmpty(deviceId), TemplateOrderDeviceDO::getDeviceId, deviceId);
         return selectJoinCount(mpjLambdaWrapper);
     }
+
+    /**
+     * 获取在某段时间内生成的保养工单的总数/已完成数/未完成数
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 保养工单统计数据
+     */
+    default ParkOrderStatisticsRespVO countOrderTotal(LocalDateTime startTime, LocalDateTime endTime){
+        ParkOrderStatisticsRespVO template = ParkOrderStatisticsRespVO.of(MaintenanceTypeEnum.TEMPLATE.getCode());
+        List<TemplateOrderDO> templateOrderList = selectList(new LambdaQueryWrapperX<TemplateOrderDO>()
+                .betweenIfPresent(TemplateOrderDO::getCompleteStartTime, startTime, endTime));
+        if (CollUtil.isEmpty(templateOrderList)){
+            //没有有效的保养工单
+            return template;
+        }
+        template.setSumTotal(templateOrderList.size());
+        List<TemplateOrderDO> processed = templateOrderList.stream().filter(
+                    order -> MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue().equals(String.valueOf(order.getStatus()))
+                )
+                .collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(processed)){
+            template.setProcessedTotal(processed.size());
+        }
+        List<TemplateOrderDO> pending = templateOrderList.stream().filter(
+                        order -> !MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue().equals(String.valueOf(order.getStatus()))
+                )
+                .collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(pending)){
+            template.setPendingTotal(pending.size());
+        }
+        return template;
+    }
+
+
     /**
      *
      * 统计完成数
