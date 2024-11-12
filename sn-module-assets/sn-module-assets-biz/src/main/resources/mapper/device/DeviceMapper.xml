@@ -95,7 +95,7 @@
 
     <sql id="findCondition">
         <where>
-            1=1
+            d.deleted = 0
             <if test="reqVO.deviceName != null and reqVO.deviceName  !=''">
                 and d.device_name LIKE CONCAT('%',#{reqVO.deviceName,jdbcType=VARCHAR},'%')
             </if>
