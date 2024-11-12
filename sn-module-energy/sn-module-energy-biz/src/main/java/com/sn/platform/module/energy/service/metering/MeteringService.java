@@ -237,5 +237,5 @@ public interface MeteringService {
      * @param historyReqVO 水电气表历史读数 VO
      * @return 历史记录
      */
-    PageResult<MeteringHistoryRespVO> getEnergyMeteringHistory(@Valid MeteringHistoryReqVO historyReqVO);
+    PageResult<MeteringHistoryRespVO> getEnergyMeteringHistoryPage(@Valid MeteringHistoryReqVO historyReqVO);
 }

@@ -1656,13 +1656,13 @@ public class MeteringServiceImpl implements MeteringService {
 
         String indexName = Optional.ofNullable(energyTypeConstants)
                 .map(energyType -> switch (energyType) {
-                    case ELECT -> ElectricMeterMapper.getAndFormatIndexNameSupplier1.get(
+                    case ELECT -> ElectricMeterMapper.getAndFormatIndexNameSupplier2.get(
                             device.getProductId(), lastMonthTime
                     );
-                    case WATER -> WaterMeterMapper.getAndFormatIndexNameSupplier1.get(
+                    case WATER -> WaterMeterMapper.getAndFormatIndexNameSupplier2.get(
                             device.getProductId(), lastMonthTime
                     );
-                    case GAS -> GasMeterMapper.getAndFormatIndexNameSupplier1.get(
+                    case GAS -> GasMeterMapper.getAndFormatIndexNameSupplier2.get(
                             device.getProductId(), lastMonthTime
                     );
                 })
@@ -1955,7 +1955,7 @@ public class MeteringServiceImpl implements MeteringService {
     }
     
     @Override
-    public PageResult<MeteringHistoryRespVO> getEnergyMeteringHistory(MeteringHistoryReqVO reqVO) {
+    public PageResult<MeteringHistoryRespVO> getEnergyMeteringHistoryPage(MeteringHistoryReqVO reqVO) {
         if (StrUtil.isBlank(reqVO.getDeviceCode())) {
             throw ServiceExceptionUtil.exception("deviceCode 不能为空");
         }
