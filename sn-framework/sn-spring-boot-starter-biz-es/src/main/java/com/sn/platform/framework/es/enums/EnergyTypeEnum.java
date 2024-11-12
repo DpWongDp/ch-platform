@@ -1,11 +1,15 @@
 package com.sn.platform.framework.es.enums;
 
+import cn.hutool.core.util.ObjectUtil;
 import lombok.AllArgsConstructor;
 
 import java.util.Arrays;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * <h1>能源类型枚举</h1>
+ *
  * @author laona
  * @since 2024-05-16
  */
@@ -23,13 +27,29 @@ public enum EnergyTypeEnum {
     /**
      * 气
      */
-    gas("气")
-    ;
+    gas("气"),
+    /**
+     * 其它
+     */
+    other("其它");
     
     /**
      * 类型名称
      */
     private final String type;
+    
+    /**
+     * 根据类型字符串获取对应枚举
+     *
+     * @param type 类型字符串
+     * @return 对应枚举
+     */
+    public static EnergyTypeEnum ofType(String type) {
+        return Arrays.stream(EnergyTypeEnum.values())
+                .filter(v -> Objects.equals(v.getId(), type))
+                .findFirst()
+                .orElse(EnergyTypeEnum.other);
+    }
     
     /**
      * 获取类型名称
@@ -49,16 +69,17 @@ public enum EnergyTypeEnum {
     }
     
     /**
-     * 根据类型字符串获取对应枚举
-     *
-     * @param type 类型字符串
-     * @return 对应枚举
+     * 数值类型， ordinal + 1
      */
-    public static EnergyTypeEnum ofType(String type) {
-        return Arrays.stream(EnergyTypeEnum.values())
-                .filter(v -> v.getType().equals(type))
-                .findFirst()
-                .orElse(EnergyTypeEnum.electric);
+    public Integer getCode() {
+        return ordinal() + 1;
+    }
+    
+    /**
+     * 当前能源设备只有 水电气 三种
+     */
+    public Boolean isEnergyMeter() {
+        return Stream.of(electric, water, gas).anyMatch(dm -> ObjectUtil.equal(this, dm));
     }
     
 }

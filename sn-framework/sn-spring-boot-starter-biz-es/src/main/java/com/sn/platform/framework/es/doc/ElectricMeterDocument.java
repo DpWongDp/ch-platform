@@ -1,5 +1,6 @@
 package com.sn.platform.framework.es.doc;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.dromara.easyes.annotation.IndexField;
@@ -80,4 +81,32 @@ public class ElectricMeterDocument implements IDocument {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
     
+    /**
+     * 尖电
+     */
+    @Schema(description = "尖电")
+    private BigDecimal sharpTotal;
+    
+    /**
+     * 峰电
+     */
+    @Schema(description = "峰电")
+    private BigDecimal peakTotal;
+    
+    /**
+     * 平电
+     */
+    @Schema(description = "平电")
+    private BigDecimal flatTotal;
+    
+    /**
+     * 谷电
+     */
+    @Schema(description = "谷电")
+    private BigDecimal valleyTotal;
+    
+    /**
+     * 拓展字段(json串)
+     */
+    private String extended;
 }
