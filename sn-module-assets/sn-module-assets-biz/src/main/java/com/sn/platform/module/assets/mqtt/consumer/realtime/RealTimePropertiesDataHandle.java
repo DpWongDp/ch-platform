@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
+import com.sn.platform.framework.es.enums.EnergyTypeEnum;
 import com.sn.platform.framework.mqtt.message.ConsumerMessage;
 import com.sn.platform.module.assets.controller.admin.device.vo.DeviceUserRespVO;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 
 /**
@@ -65,9 +67,9 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         DeviceDataChangeVO payload = new DeviceDataChangeVO();
         payload.setThingId(message.getThingId());
         payload.setProperties(BeanUtil.toBean(message.getPayload(), Map.class));
-        DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(message.getMessageId(),
-                message.getMessageType(),
-                payload);
+        EnergyTypeEnum meterType = EnergyTypeEnum.ofType(Optional.of(payload.getProperties())
+                .map(map -> (String) map.get("energyType")).orElse(null));
+        DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(message.getMessageId(), meterType, payload, message.getMessageType());
         publisher.publishEvent(deviceMessageEvent);
     }
     

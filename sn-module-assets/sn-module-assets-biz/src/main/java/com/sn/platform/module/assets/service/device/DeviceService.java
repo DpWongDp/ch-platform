@@ -7,6 +7,7 @@ import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmPointRunCountRespVO;
+import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
@@ -355,5 +356,11 @@ public interface DeviceService {
      * @return 设备分页结果
      */
     PageResult<DeviceRespVO> getDeviceByTenant(DevicePageReqVO reqVO);
-
+    
+    /**
+     * 查询产品分类信息
+     * @param deviceId 设备ID
+     * @return {@link ProductCategoryRespVO} 产品分类信息
+     */
+    ProductCategoryRespVO getProductCategory(Long deviceId);
 }

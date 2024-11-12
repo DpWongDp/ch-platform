@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.service.device;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUtil;
@@ -33,6 +34,7 @@ import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceMo
 import com.sn.platform.module.assets.controller.admin.deviceruntime.vo.RunningStateCacheVO;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmPointRunCountRespVO;
+import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceExportReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
@@ -113,6 +115,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -1570,4 +1573,25 @@ public class DeviceServiceImpl implements DeviceService {
         PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectPage(reqVO);
         return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
     }
+    
+    @Override
+    public ProductCategoryRespVO getProductCategory(Long deviceId) {
+        if (ObjectUtil.isNotEmpty(deviceId)) {
+            return null;
+        }
+        // 过期时间 3分钟
+        final Long expiredTime = 3 * 60 * 1000L;
+        String redisKey = "productCategory:" + deviceId;
+        ProductCategoryDO productCategoryDO = BeanUtil.toBean(redisUtil.get(redisKey), ProductCategoryDO.class);
+        if (ObjectUtil.isNull(productCategoryDO)) {
+            productCategoryDO = productCategoryMapper.getProductCategoryByDeviceId(deviceId);
+            if (ObjectUtil.isNotNull(productCategoryDO)) {
+                redisUtil.setCacheObject(redisKey, JSONUtil.toJsonStr(productCategoryDO), expiredTime, TimeUnit.MILLISECONDS);
+            } else {
+                return null;
+            }
+        }
+        return BeanUtil.copyProperties(productCategoryDO, ProductCategoryRespVO.class);
+    }
+
 }

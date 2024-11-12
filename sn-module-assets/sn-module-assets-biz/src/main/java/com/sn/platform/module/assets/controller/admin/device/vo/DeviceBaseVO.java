@@ -93,4 +93,17 @@ public class DeviceBaseVO {
 
     @Schema(description = "使用状态(use:使用中,scrap:报废)")
     private String useState;
+    
+    @Schema(description = "拓展字段(json)", example = """
+            如三相表：
+            {
+                "meterType": "unit/public",
+                "meterCategory": "电表: [common/sharp_peaks_flat_valley], 水表(暂无): [cold/hot]",
+                "meterProperty": "common/intellect",
+                "meterRange": "【具体数值，两位小数】",
+                "meterMultiplyingPower": "【倍率数值，整数】",
+                "meterAttritionRate": "【损耗率数值，百分数,1位小数】"
+            }
+            """)
+    private String extended;
 }

@@ -131,4 +131,8 @@ public class DeviceDO extends TenantBaseDO {
      * 使用状态(use:使用中,scrap:报废)
      */
     private String useState;
+    /**
+     * 拓展字段(json)
+     */
+    private String extended;
 }

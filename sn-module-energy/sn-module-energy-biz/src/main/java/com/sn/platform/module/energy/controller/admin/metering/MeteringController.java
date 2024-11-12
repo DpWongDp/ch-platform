@@ -113,11 +113,19 @@ public class MeteringController {
         List<MeteringExcelVO> datas = MeteringConvert.INSTANCE.convertList02(list);
         ExcelUtils.write(response, "电表,水表,气表用能.xls", "数据", MeteringExcelVO.class, datas);
     }
+    
     @PutMapping("/update-batch")
     @Operation(summary = "更新电表,水表,气表用能")
     @PreAuthorize("@ss.hasPermission('energy:metering:update')")
     public CommonResult<Boolean> updateMetering(@Valid @RequestBody List<MeteringUpdateReqVO> updateReqVO) {
         meteringService.updateBatchMetering(updateReqVO);
         return success(true);
+    }
+    
+    @GetMapping("/history/list")
+    @Operation(summary = "获取电表,水表,气表历史记录", description = "最多不超过1w条")
+    public CommonResult<PageResult<MeteringHistoryRespVO>> getEnergyMeteringHistory(
+            @Valid @RequestBody MeteringHistoryReqVO historyReqVO) {
+        return success(meteringService.getEnergyMeteringHistory(historyReqVO));
     }
 }

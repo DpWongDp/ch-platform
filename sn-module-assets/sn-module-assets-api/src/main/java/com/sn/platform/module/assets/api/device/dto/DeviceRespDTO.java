@@ -54,4 +54,8 @@ public class DeviceRespDTO implements Serializable {
      * 状态(notActive:禁用,online:在线,offline:离线,fault:故障)
      */
     private String state;
+    /**
+     * 拓展字段
+     */
+    private String extended;
 }

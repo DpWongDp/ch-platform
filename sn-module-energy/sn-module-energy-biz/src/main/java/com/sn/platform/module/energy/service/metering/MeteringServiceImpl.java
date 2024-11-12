@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.service.metering;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUtil;
@@ -18,11 +19,13 @@ import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
+import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
+import com.sn.platform.framework.es.enums.EnergyTypeEnum;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.framework.es.mapper.GasMeterMapper;
 import com.sn.platform.framework.es.mapper.WaterMeterMapper;
@@ -56,6 +59,7 @@ import com.sn.platform.module.energy.service.productdevicerelation.ProductDevice
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
@@ -65,6 +69,7 @@ import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.dromara.easyes.common.constants.BaseEsConstants;
 import org.dromara.easyes.core.biz.EsPageInfo;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
+import org.dromara.easyes.core.kernel.EsWrappers;
 import org.dromara.easyes.core.toolkit.FieldUtils;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.search.SearchHits;
@@ -82,7 +87,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.*;
@@ -120,6 +124,10 @@ public class MeteringServiceImpl implements MeteringService {
     private ProductCategoryApi productCategoryApi;
     @Resource
     private ElectricMeterMapper electricMeterMapper;
+    @Resource
+    private WaterMeterMapper waterMeterMapper;
+    @Resource
+    private GasMeterMapper gasMeterMapper;
     @Resource
     private ProductDeviceRelationService productDeviceRelationService;
     @Resource
@@ -1686,7 +1694,88 @@ public class MeteringServiceImpl implements MeteringService {
         entity.setLastTotal(lastRecordTotal);
         entity.setLastCollectionTime(lastRecord.getCollectionTime());
     }
-
+    
+    @Override
+    public PageResult<MeteringHistoryRespVO> getEnergyMeteringHistory(MeteringHistoryReqVO reqVO) {
+        if (StrUtil.isBlank(reqVO.getDeviceCode())) {
+            throw ServiceExceptionUtil.exception("deviceCode 不能为空");
+        }
+        EnergyTypeEnum meterTypeEnum = EnergyTypeEnum.ofType(reqVO.getEnergyType());
+        if (ObjectUtil.isNull(meterTypeEnum)) {
+            throw ServiceExceptionUtil.exception("energyType 不能为空");
+        }
+        DeviceRespDTO deviceRespDTO = deviceApi.getByDeviceCode(
+                DeviceQueryRespDTO.of().setDeviceCode(reqVO.getDeviceCode())).getCheckedData();
+        if (ObjectUtil.isNull(deviceRespDTO) || StrUtil.isBlank(deviceRespDTO.getProductId())) {
+            log.error("[getEnergyMeteringHistory] 当前设备不存在");
+            throw ServiceExceptionUtil.exception("当前设备不存在");
+        }
+        String indexName;
+        LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = EsWrappers.lambdaQuery(ElectricMeterDocument.class)
+                .eq(ElectricMeterDocument::getDeviceCode, deviceRespDTO.getDeviceCode())
+                .between(ElectricMeterDocument::getCollectionTime,reqVO.getStartTime(), reqVO.getEndTime())
+                .orderByAsc(ElectricMeterDocument::getCollectionTime);
+        switch (meterTypeEnum) {
+            case electric -> {
+                // 电
+                indexName = ElectricMeterMapper.getAndFormatIndexNameAlias.get(deviceRespDTO.getProductId());
+                // 检查索引是否存在
+                Boolean isExists = electricMeterMapper.existsIndex(indexName);
+                if (!isExists) {
+                    return PageResult.empty();
+                }
+                queryWrapper.indexName(indexName)
+                        .eq(ElectricMeterDocument::getType, EnergyTypeEnum.electric.getCode());
+                EsPageInfo<ElectricMeterDocument> electricMeterDocumentEsPageInfo
+                        = electricMeterMapper.pageQuery(queryWrapper, reqVO.getPageNum(), reqVO.getPageSize());
+                List<MeteringHistoryRespVO> resultData = electricMeterDocumentEsPageInfo.getList()
+                        .stream()
+                        .map(doc -> BeanUtil.copyProperties(doc, MeteringHistoryRespVO.class))
+                        .toList();
+                return new PageResult<>(resultData, electricMeterDocumentEsPageInfo.getTotal());
+            }
+            case water -> {
+                // 水
+                indexName = WaterMeterMapper.getAndFormatIndexNameAlias.get(deviceRespDTO.getProductId());
+                // 检查索引是否存在
+                Boolean isExists = waterMeterMapper.existsIndex(indexName);
+                if (!isExists) {
+                    return PageResult.empty();
+                }
+                queryWrapper.indexName(indexName)
+                        .eq(ElectricMeterDocument::getType, EnergyTypeEnum.water.getCode());
+                EsPageInfo<ElectricMeterDocument> electricMeterDocumentEsPageInfo
+                        = waterMeterMapper.pageQuery(queryWrapper, reqVO.getPageNum(), reqVO.getPageSize());
+                List<MeteringHistoryRespVO> resultData = electricMeterDocumentEsPageInfo.getList()
+                        .stream()
+                        .map(doc -> BeanUtil.copyProperties(doc, MeteringHistoryRespVO.class))
+                        .toList();
+                return new PageResult<>(resultData, electricMeterDocumentEsPageInfo.getTotal());
+            }
+            case gas -> {
+                //  气
+                indexName = GasMeterMapper.getAndFormatIndexNameAlias.get(deviceRespDTO.getProductId());
+                // 检查索引是否存在
+                Boolean isExists = gasMeterMapper.existsIndex(indexName);
+                if (!isExists) {
+                    return PageResult.empty();
+                }
+                queryWrapper.indexName(indexName)
+                        .eq(ElectricMeterDocument::getType, EnergyTypeEnum.gas.getCode());
+                EsPageInfo<ElectricMeterDocument> electricMeterDocumentEsPageInfo
+                        = gasMeterMapper.pageQuery(queryWrapper, reqVO.getPageNum(), reqVO.getPageSize());
+                List<MeteringHistoryRespVO> resultData = electricMeterDocumentEsPageInfo.getList()
+                        .stream()
+                        .map(doc -> BeanUtil.copyProperties(doc, MeteringHistoryRespVO.class))
+                        .toList();
+                return new PageResult<>(resultData, electricMeterDocumentEsPageInfo.getTotal());
+            }
+            default -> {
+                throw exception("未知 energyType");
+            }
+        }
+    }
+    
     public List<SpaceRespDTO> flattenLists(List<SpaceRespDTO> treeList) {
         List<SpaceRespDTO> flatList = new ArrayList<>();
         for (SpaceRespDTO node : treeList) {

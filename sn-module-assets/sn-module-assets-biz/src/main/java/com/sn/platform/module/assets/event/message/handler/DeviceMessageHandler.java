@@ -1,6 +1,7 @@
 package com.sn.platform.module.assets.event.message.handler;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -12,14 +13,15 @@ import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.DeviceDocument;
 import com.sn.platform.framework.es.doc.PropertyDocument;
 import com.sn.platform.framework.es.enums.DeviceLogTypeEnum;
+import com.sn.platform.framework.es.enums.EnergyTypeEnum;
 import com.sn.platform.framework.es.mapper.DeviceDocumentMapper;
 import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
-import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.EnergyTimedMessageVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.PropertyTemplateParamVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.TemplateParamVO;
+import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
 import com.sn.platform.module.assets.enums.AssetsTopicConstants;
@@ -52,17 +54,13 @@ import static com.sn.platform.module.rule.enums.MessageTypeEnum.RULE_MESSAGE;
 public class DeviceMessageHandler {
 
     /**
-     * message 中 properties 中属性的 key (获得值为物模型编号)
+     * 当前电表读数,详细见物模型
      */
-    private static final String ATTR = "attr";
+    private static final String ELECTRICITY_VALUE_MODEL_CODE = "EPA";
     /**
-     * message 中 properties 中属性值的 key (获得值为物模型属性值，即上报值)
+     * 能源设备产品分类 code
      */
-    private static final String VALUE = "value";
-    /**
-     * 正向有功功率（FAP），即为当前电表读数
-     */
-    private static final String ELECTRICITY_VALUE_MODEL_CODE = "WP";
+    private static final String ENERGY_PRODUCT_CATEGORY_CODE = "ENERGY_SYSTEM";
     @Value("${defaultPrefix}")
     private String defaultPrefix;
     private final DeviceService deviceService;
@@ -88,7 +86,7 @@ public class DeviceMessageHandler {
 
     /**
      * 设备消息事件处理 <br>
-     * NOTICE: <h2>当前事件处理禁止使用异步</h2>
+     * NOTICE: <h1>当前事件处理禁止使用异步</h1>
      * @param event 事件entity
      */
     @EventListener
@@ -102,18 +100,18 @@ public class DeviceMessageHandler {
                     JSONUtil.toJsonStr(payload));
             return;
         }
+        // 2024年11月11日：业务平台不保存物模型数据上报日志
         // 保存所有设备上报原始数据到ES
-        this.saveMessageToES(deviceDO, JSONUtil.toJsonStr(payload));
+        // this.saveMessageToES(deviceDO, JSONUtil.toJsonStr(payload));
 
         // 处理属性上报数据
         this.handlerPropertyMessage(deviceDO, event);
 
-        // TODO 处理事件上报数据
-
-        // TODO 处理服务上报数据
-
         // 发送所有规则引擎模块相关的消息
         this.sendRulesMessage(payload, deviceDO.getDeviceCode());
+        
+        // TODO 处理事件上报数据
+        // TODO 处理服务上报数据
     }
 
     /**
@@ -123,15 +121,16 @@ public class DeviceMessageHandler {
      */
     public void handlerPropertyMessage(DeviceDO device, DeviceMessageEvent event){
         DeviceDataChangeVO payload = event.getPayload();
-        if(null == payload.getProperties() || payload.getProperties().size() <= 0){
+        if(CollectionUtil.isEmpty(payload.getProperties())){
             // 没有设备属性数据上报不处理
             log.debug("收到没有设备属性数据的消息，属性方法不做处理！原始数据:[{}]",JSONUtil.toJsonStr(event));
             return;
         }
-        // ================所有设备数据落库ES===========================
-        this.handlerPropertiesData(event, device);
+        // 2024年11月11日：业务平台不保存物模型数据上报日志
+        // ================设备数据-单个物模型落库ES===========================
+        // this.handlerPropertiesData(event, device);
 
-        // ================额外处理能源数据落库ES===========================
+        // ================能源数据处理落库ES===========================
         this.handlerEnergyData(event, device);
     }
 
@@ -140,15 +139,15 @@ public class DeviceMessageHandler {
      * @param event 原始数据
      * @param device 设备信息
      */
-    public void handlerPropertiesData(DeviceMessageEvent event, DeviceDO device){
+    public void handlerPropertiesData(DeviceMessageEvent event, DeviceDO device) {
         TemplateParamVO metadata = JSON.parseObject(device.getDeriveMetadata(), TemplateParamVO.class);
-        if(ObjectUtil.isNull(metadata) || ObjectUtil.isNull(metadata.getProperty())){
-            log.warn("设备物模型配置信息不存在，数据丢弃！设备ID:[{}]",device.getId());
+        if (ObjectUtil.isNull(metadata) || ObjectUtil.isNull(metadata.getProperty())) {
+            log.warn("设备物模型配置信息不存在，数据丢弃！设备ID:[{}]", device.getId());
             return;
         }
-        Map<String,Object> properties = event.getPayload().getProperties();
+        Map<String, Object> properties = event.getPayload().getProperties();
         // 解析物模型数据，1.上报类型不一致的数据丢弃 2.上报不存在的属性丢弃
-        if(analyzeModelData(device.getId(), metadata, properties)){
+        if (analyzeModelData(device.getId(), metadata, properties)) {
             // property_* 所有属性信息,保存单独物模型数据到 ES
             this.saveSingleModelMessageToES(properties, device);
         }
@@ -161,15 +160,15 @@ public class DeviceMessageHandler {
      * @param prop 待解析属性
      * @return 解析结果 true 通过 false 不通过
      */
-    public Boolean analyzeModelData(Long deviceId, TemplateParamVO metadata, Map<String,Object> prop){
+    public Boolean analyzeModelData(Long deviceId, TemplateParamVO metadata, Map<String, Object> prop) {
         List<PropertyTemplateParamVO> metaProperty = metadata.getProperty();
-        long count = metaProperty.stream().filter(p -> prop.containsKey(p.getPropertyCode())).count();
-        if(count <= 0){
-            log.warn("设备数据上报的物模型不存在，上报属性数据丢弃！设备ID:[{}],上报属性值:[{}]",deviceId,JSONUtil.toJsonStr(prop));
-            return false;
+        boolean anyMatch = metaProperty.stream().anyMatch(p -> prop.containsKey(p.getPropertyCode()));
+        if (anyMatch) {
+            // TODO 是否需要对数据类型单独解析？
+            return true;
         }
-        // TODO 是否需要对数据类型单独解析？
-        return true;
+        log.warn("设备数据上报的物模型不存在，上报属性数据丢弃！设备ID:[{}],上报属性值:[{}]", deviceId, JSONUtil.toJsonStr(prop));
+        return false;
     }
 
     /**
@@ -177,30 +176,44 @@ public class DeviceMessageHandler {
      * @param event 原始数据
      * @param device 设备信息
      */
-    public void handlerEnergyData(DeviceMessageEvent event, DeviceDO device){
-        String reportType = MessageTypeEnum.getEnergyName(event.getMessageType());
+    public void handlerEnergyData(DeviceMessageEvent event, DeviceDO device) {
+        // 产品分类信息
+        ProductCategoryRespVO productCategory = deviceService.getProductCategory(device.getId());
         // 校验是否为能源设备数据
-        if(StrUtil.isBlank(reportType)){
+        if (ObjectUtil.isNull(productCategory) || StrUtil.isBlank(productCategory.getCategoryCode())
+                || !StrUtil.equals(productCategory.getCategoryCode(), ENERGY_PRODUCT_CATEGORY_CODE)) {
+            log.debug("[handlerEnergyData] 当前设备 ID = [{}], productCategoryCode: [{}], 不是能源设备，不进行能源设备数据入库处理!",
+                    device.getId(), productCategory.getCategoryCode());
             // 不是能源数据，不做处理
             return;
         }
         // 正向有功功率(FAP) 即为当前水电气表读数
         Map<String, Object> properties = event.getPayload().getProperties();
-        for(Map.Entry<String,Object> entry : properties.entrySet()){
-            if(!ELECTRICITY_VALUE_MODEL_CODE.equals(entry.getKey())){
+        // 查看仪表类型
+        EnergyTypeEnum meterType = event.getMeterType();
+        if (ObjectUtil.isNull(meterType) || !meterType.isEnergyMeter()) {
+            log.debug("[handlerEnergyData] 当前设备 ID = [{}], productCategoryCode: [{}], energyType: [{}], 不是能源设备，不进行能源设备数据入库处理!",
+                    device.getId(), productCategory.getCategoryCode(), meterType);
+            return;
+        }
+        // 移除仪表类型
+        properties.remove("energyType");
+        for (Map.Entry<String, Object> entry : properties.entrySet()) {
+            // 判断是否具有能源仪表读数物模型标识
+            if (!ELECTRICITY_VALUE_MODEL_CODE.equals(entry.getKey())) {
                 continue;
             }
             String redisKey = RedisKeyConstants.ENERGY_DEVICE_TIMED + ":" + device.getId();
             // 校验Redis数据是否存在，不存在则推送MQ延时队列（暂定1小时）
-            if(!redisUtil.hasKey(redisKey)){
+            if (!redisUtil.hasKey(redisKey)) {
                 energyTimedMessageProducer.sendDelayMessage(defaultPrefix + AssetsTopicConstants.ENERGY_TIMED_MESSAGE_PRODUCER,
-                        JSONUtil.toJsonStr(new EnergyTimedMessageVO(redisKey)), 5 * 60 * 1000L);
+                        JSONUtil.toJsonStr(new EnergyTimedMessageVO(redisKey)), 10 * 1000L);
             }
-
+            
             BaseMessage baseMessage = BaseMessage.of();
             baseMessage.setMessageId(IdUtil.fastSimpleUUID());
             // 记录能源类型，用于区分水电表
-            baseMessage.setMessageType(reportType);
+            baseMessage.setMeterType(meterType.getId());
             baseMessage.setPayload(JSONUtil.toJsonStr(Maps.of(entry.getKey(), entry.getValue())));
             baseMessage.setTimestamp(LocalDateTimeUtils.getTimestamp());
             baseMessage.setThingId(device.getThirdId());
@@ -215,7 +228,6 @@ public class DeviceMessageHandler {
      * @param deviceCode 设备code
      */
     public void sendRulesMessage(DeviceDataChangeVO payload, String deviceCode){
-        // 2024年5月6日 添加对低碳平台的判断，只有低碳平台才需要推送数据到规则引擎
         // 所有数据都需要发送到规则引擎模块 2024年3月22日
         if (ObjectUtil.isNotNull(payload) && CollUtil.isNotEmpty(payload.getProperties())) {
             // payload : {"attr": "modelCode", "value": "20"}
@@ -250,8 +262,8 @@ public class DeviceMessageHandler {
             propertyDocument.setLogId(id);
             propertyDocument.setDeviceId(String.valueOf(deviceDO.getId()));
             propertyDocument.setProperty(modelCode);
-            if(entry.getValue() instanceof Number){
-                propertyDocument.setNumberValue(new BigDecimal(modelValue));
+            if(entry.getValue() instanceof Number val){
+                propertyDocument.setNumberValue(new BigDecimal(String.valueOf(val)));
             }
             propertyDocument.setValue(modelValue);
             propertyDocument.setCreateTime(nowDateTime);
@@ -262,7 +274,7 @@ public class DeviceMessageHandler {
 
             // 保证索引存在，并缓存索引信息，10分钟过期
             PropertyDocumentMapper.checkAndCreateIndex(
-                    () -> indexName,
+                    indexName::toString,
                     deviceDO::getProductId,
                     redisUtil::hasKey,
                     deviceDocumentMapper::existsIndex,
@@ -286,7 +298,7 @@ public class DeviceMessageHandler {
         String indexName = DeviceDocumentMapper.getAndFormatIndexNameSupplier2.get(device.getProductId(), nowDateTime);
         // 检查并创建索引
         DeviceDocumentMapper.checkAndCreateIndex(
-                () -> indexName,
+                indexName::toString,
                 device::getProductId,
                 redisUtil::hasKey,
                 deviceDocumentMapper::existsIndex,

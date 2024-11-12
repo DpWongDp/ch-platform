@@ -23,7 +23,7 @@ import java.util.List;
  */
 @Mapper
 public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
-
+    
     default PageResult<ProductCategoryDO> selectPage(ProductCategoryPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<ProductCategoryDO>()
                 .eqIfPresent(ProductCategoryDO::getCategoryCode, reqVO.getCategoryCode())
@@ -33,7 +33,7 @@ public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
                 .betweenIfPresent(ProductCategoryDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(ProductCategoryDO::getId));
     }
-
+    
     default List<ProductCategoryDO> selectList(ProductCategoryExportReqVO reqVO) {
         return selectList(new LambdaQueryWrapperX<ProductCategoryDO>()
                 .eqIfPresent(ProductCategoryDO::getCategoryCode, reqVO.getCategoryCode())
@@ -43,26 +43,33 @@ public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
                 .betweenIfPresent(ProductCategoryDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(ProductCategoryDO::getId));
     }
-
+    
     default List<ProductCategoryDO> selectList(ProductCategoryListReqVO reqVO) {
         return selectList(new LambdaQueryWrapperX<ProductCategoryDO>()
                 .likeIfPresent(ProductCategoryDO::getCategoryName, reqVO.getName())
                 .eqIfPresent(ProductCategoryDO::getStatus, reqVO.getStatus()));
     }
-
+    
     default List<ProductCategoryDO> selectListByParentId(Collection<Long> parentIds) {
         return selectList(ProductCategoryDO::getParentId, parentIds);
     }
-
-    default ProductCategoryDO selectByCategoryCode(String categoryCode){
-        return selectOne(ProductCategoryDO::getCategoryCode,categoryCode);
+    
+    default ProductCategoryDO selectByCategoryCode(String categoryCode) {
+        return selectOne(ProductCategoryDO::getCategoryCode, categoryCode);
     }
-
+    
     default List<ProductCategoryTreeDO> selectTreeListByParentId(Collection<Long> parentIds) {
         return ProductCategoryConvert.INSTANCE.convertList05(selectList(new LambdaQueryWrapperX<ProductCategoryDO>().inIfPresent(ProductCategoryDO::getParentId, parentIds)
                 .eqIfPresent(ProductCategoryDO::getStatus, ProductStatusEnum.ON.getStatus())));
     }
+    
     List<ProductCategoryDO> selectAllChildCategoryCodeByParentId(@Param("parentId") Long parentId);
-
-    ProductCategoryDO getProductCategoryByDeviceId(@Param("deviceId")Long deviceId);
+    
+    /**
+     * 通过设备ID获取产品分类
+     *
+     * @param deviceId 设备ID
+     * @return {@link ProductCategoryDO} 产品分类信息
+     */
+    ProductCategoryDO getProductCategoryByDeviceId(@Param("deviceId") Long deviceId);
 }

@@ -225,4 +225,11 @@ public interface MeteringService {
      * @param entity
      */
     void checkWaterMeteringData(MeteringDO entity);
+    
+    /**
+     * 获取水电气表的历史记录
+     * @param historyReqVO 水电气表历史读数 VO
+     * @return 历史记录
+     */
+    PageResult<MeteringHistoryRespVO> getEnergyMeteringHistory(@Valid MeteringHistoryReqVO historyReqVO);
 }
