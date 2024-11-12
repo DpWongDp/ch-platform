@@ -1668,6 +1668,34 @@ public class MeteringServiceImpl implements MeteringService {
                 })
                 .orElseThrow(() -> exception("暂不支持该能源类型"));
 
+        //确保上月的ES indexName有创建 如果没有则创建
+        switch (energyTypeConstants) {
+            case ELECT -> ElectricMeterMapper.checkAndCreateIndex(
+                    () -> indexName,
+                    () -> String.valueOf(device.getProductId()),
+                    redisUtil::hasKey,
+                    electricMeterMapper::existsIndex,
+                    redisUtil::set,
+                    electricMeterMapper::createIndex
+            );
+            case WATER -> WaterMeterMapper.checkAndCreateIndex(
+                    () -> indexName,
+                    () -> String.valueOf(device.getProductId()),
+                    redisUtil::hasKey,
+                    electricMeterMapper::existsIndex,
+                    redisUtil::set,
+                    electricMeterMapper::createIndex
+            );
+            case GAS -> GasMeterMapper.checkAndCreateIndex(
+                    () -> indexName,
+                    () -> String.valueOf(device.getProductId()),
+                    redisUtil::hasKey,
+                    electricMeterMapper::existsIndex,
+                    redisUtil::set,
+                    electricMeterMapper::createIndex
+            );
+        }
+
         LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = EsWrappers.lambdaQuery(ElectricMeterDocument.class)
                 .indexName(indexName)
                 .eq(ElectricMeterDocument::getDeviceCode, String.valueOf(device.getDeviceCode()))
