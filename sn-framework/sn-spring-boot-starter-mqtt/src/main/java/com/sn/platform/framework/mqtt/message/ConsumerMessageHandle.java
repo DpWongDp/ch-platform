@@ -12,69 +12,79 @@ import org.springframework.context.ApplicationContextAware;
 import org.springframework.integration.mqtt.inbound.MqttPahoMessageDrivenChannelAdapter;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageHandler;
+import org.springframework.messaging.MessageHeaders;
 import org.springframework.messaging.MessagingException;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 消费者消息处理类
+ *
  * @author LLD
  * @date 2024/10/28
  */
 @Slf4j
 public class ConsumerMessageHandle implements MessageHandler, ApplicationContextAware {
-
-    Map<String, ConsumerMessage> consumerMessageMap = new HashMap<String, ConsumerMessage>();
+    
     private final MqttPahoMessageDrivenChannelAdapter adapter;
-
-    public ConsumerMessageHandle(MqttPahoMessageDrivenChannelAdapter adapter){
+    private final Map<String, ConsumerMessage> consumerMessageMap = new HashMap<>();
+    
+    public ConsumerMessageHandle(MqttPahoMessageDrivenChannelAdapter adapter) {
         this.adapter = adapter;
     }
-
+    
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         // 初始化扫描订阅的topic
         Map<String, ConsumerMessage> consumerBeans = applicationContext.getBeansOfType(ConsumerMessage.class);
-        for(Map.Entry<String, ConsumerMessage> entry : consumerBeans.entrySet()){
+        for (Map.Entry<String, ConsumerMessage> entry : consumerBeans.entrySet()) {
             ConsumerMessage message = entry.getValue();
             adapter.addTopic(message.subscribeTopic(), 0);
             consumerMessageMap.put(message.subscribeTopic(), message);
         }
     }
-
+    
     @Override
     public void handleMessage(Message<?> message) throws MessagingException {
         String topic = String.valueOf(message.getHeaders().get("mqtt_receivedTopic"));
         ConsumerMessage consumerMessage = consumerMessageMap.get(topic);
-        BaseMessage baseMessage = buildMessage(consumerMessage,message);
-        if(ObjectUtil.isNull(baseMessage)){
-            log.warn("[MQTT解析原始数据失败，数据丢弃] topic:[{}],原始数据:[{}]",topic, message.getPayload());
+        BaseMessage baseMessage = buildMessage(consumerMessage, message);
+        if (ObjectUtil.isNull(baseMessage)) {
+            log.warn("[handleMessage] MQTT解析原始数据失败，数据丢弃，topic:[{}],原始数据:[{}]", topic, message.getPayload());
             return;
         }
         consumerMessage.onMessage(topic, baseMessage);
     }
-
+    
     /**
      * 构建统一消息
+     *
      * @param consumerMessage 消费者信息
-     * @param message mqtt统一消息
+     * @param message         mqtt统一消息
      * @return BaseMessage
      */
-    private BaseMessage buildMessage(ConsumerMessage consumerMessage,Message<?> message){
-        boolean isJson = JSONUtil.isTypeJSONObject(JSONUtil.toJsonStr(message.getPayload()));
-        if(!isJson){
+    private BaseMessage buildMessage(ConsumerMessage consumerMessage, Message<?> message) {
+        boolean isJson = JSONUtil.isTypeJSON(JSONUtil.toJsonStr(message.getPayload()));
+        if (!isJson) {
             // 不是json格式消息，丢弃
             return null;
         }
         BaseMessage baseMessage = JSONUtil.toBean(JSONUtil.toJsonStr(message.getPayload()), BaseMessage.class);
-        if(ObjectUtil.isNull(baseMessage.getPayload())){
+        if (ObjectUtil.isNull(baseMessage) || ObjectUtil.isNull(baseMessage.getPayload())) {
             // 内容为空，丢弃
             return null;
         }
+        Optional.of(message.getHeaders())
+                .map(MessageHeaders::getId)
+                .ifPresentOrElse(
+                        uuid -> baseMessage.setMessageId(uuid.toString()),
+                        () -> baseMessage.setMessageId(IdUtil.fastSimpleUUID())
+                );
         baseMessage.setMessageId(IdUtil.fastSimpleUUID());
         baseMessage.setTimestamp(System.currentTimeMillis());
-        if(StrUtil.isNotBlank(baseMessage.getThingId())){
+        if (StrUtil.isNotBlank(baseMessage.getThingId())) {
             // 填充用户信息
             BaseMessage userInfo = consumerMessage.getUserInfo(baseMessage.getThingId());
             baseMessage.setUserInfo(userInfo.getUserInfo());
@@ -82,5 +92,5 @@ public class ConsumerMessageHandle implements MessageHandler, ApplicationContext
         }
         return baseMessage;
     }
-
+    
 }
