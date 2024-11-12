@@ -28,6 +28,11 @@ public class BaseMessage implements Serializable {
      * 消息类型
      */
     private String messageType;
+    
+    /**
+     * 仪表类型(目前专用于能源仪表)
+     */
+    private String meterType;
 
     /**
      * 第三标识

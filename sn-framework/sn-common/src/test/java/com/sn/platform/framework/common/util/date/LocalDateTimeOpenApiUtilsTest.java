@@ -15,7 +15,7 @@ import java.util.List;
  * @since 2024-10-31
  */
 @Slf4j
-public class LocalDateTimeUtilsTest {
+public class LocalDateTimeOpenApiUtilsTest {
     
     @Test
     void test_contextLoad() {
@@ -40,7 +40,7 @@ public class LocalDateTimeUtilsTest {
         
         // days
         LocalDateTime startTime2 = endTime.minusMonths(1).plusNanos(1);
-        List<LocalDateTime[]> days = LocalDateTimeUtils.getDateRangeList(startTime2, endTime, DateIntervalEnum.DAY.getInterval());
+        List<LocalDateTime[]> days = LocalDateTimeUtils.getDateRangeList(startTime2, endTime, DateIntervalEnum.DAY);
         days.forEach(h -> log.info("days: [{} - {}]", h[0], h[1]));
         Assert.notEmpty(days, "days 时间为空!");
         Assert.equals(31, days.size(), "days 时间为空!");
