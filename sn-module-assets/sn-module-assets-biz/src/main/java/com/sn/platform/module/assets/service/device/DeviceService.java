@@ -8,6 +8,7 @@ import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmPointRunCountRespVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
+import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
@@ -355,7 +356,7 @@ public interface DeviceService {
      * @param reqVO 主要包含租户id和产品分类code
      * @return 设备分页结果
      */
-    PageResult<DeviceRespVO> getDeviceByTenant(DevicePageReqVO reqVO);
+    PageResult<DeviceRespVO> getDeviceByTenantPage(DevicePageReqVO reqVO);
     
     /**
      * 查询产品分类信息

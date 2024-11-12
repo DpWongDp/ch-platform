@@ -1,17 +1,23 @@
 package com.sn.platform.module.maintenance.dal.mysql.repairorder;
 
+import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderPageReqVO;
+import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
-import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsQueryDTO;
-import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO;
+import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
+import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
+import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsQueryDTO;
+import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 保修工单管理 Mapper
@@ -64,6 +70,40 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
                 .betweenIfPresent(RepairOrderDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(RepairOrderDO::getId));
     }
+
+    /**
+     * 获取在某段时间内生成的报修工单的总数/已完成数/未完成数
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 报修工单统计数据
+     */
+    default ParkOrderStatisticsRespVO countOrderTotal(LocalDateTime startTime, LocalDateTime endTime){
+        ParkOrderStatisticsRespVO repair = ParkOrderStatisticsRespVO.of(MaintenanceTypeEnum.REPAIR.getCode());
+        List<RepairOrderDO> repairOrderList = selectList(new LambdaQueryWrapperX<RepairOrderDO>()
+                .betweenIfPresent(RepairOrderDO::getRepairTime, startTime, endTime));
+        if (CollUtil.isEmpty(repairOrderList)){
+            //没有有效的巡检工单
+            return repair;
+        }
+        repair.setSumTotal(repairOrderList.size());
+        List<RepairOrderDO> processed = repairOrderList.stream().filter(
+                        order -> MaintenanceEnums.REPAIR_ORDER_TYPE_3.getValue().equals(String.valueOf(order.getOrderStatus()))
+                )
+                .collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(processed)){
+            repair.setProcessedTotal(processed.size());
+        }
+        List<RepairOrderDO> pending = repairOrderList.stream().filter(
+                        order -> !MaintenanceEnums.REPAIR_ORDER_TYPE_3.getValue().equals(String.valueOf(order.getOrderStatus()))
+                )
+                .collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(pending)){
+            repair.setPendingTotal(pending.size());
+        }
+        return repair;
+    }
+
+
     int countDeviceByTime(@Param("startTime") String startTime, @Param("endTime") String endTime,@Param("type") String type);
 
     /**

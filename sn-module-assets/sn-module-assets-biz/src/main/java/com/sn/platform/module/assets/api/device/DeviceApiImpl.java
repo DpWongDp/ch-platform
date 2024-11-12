@@ -1,15 +1,21 @@
 package com.sn.platform.module.assets.api.device;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Maps;
+import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.tenant.core.aop.MultiTenant;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.*;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
@@ -58,6 +64,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.framework.common.pojo.CommonResult.error;
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
@@ -654,4 +661,38 @@ public class DeviceApiImpl implements DeviceApi {
         DeviceStatisticsRespVO deviceStatisticsRespVO = deviceService.countDeviceState(query);
         return success(DeviceConvert.INSTANCE.convertDeviceStatisticsDTO(deviceStatisticsRespVO));
     }
+
+    @Override
+    public CommonResult<DeviceRespDTO> getByThirdId(DeviceQueryRespDTO queryRespDTO) {
+        //忽略租户
+        TenantContextHolder.setIgnore(true);
+        DeviceExportReqVO reqVO = new DeviceExportReqVO();
+        Optional.ofNullable(queryRespDTO.getDeviceCode()).ifPresent(reqVO::setDeviceCode);
+        Optional.ofNullable(queryRespDTO.getDeviceName()).ifPresent(reqVO::setDeviceName);
+        List<DeviceDO> deviceList = deviceService.getDeviceList(reqVO);
+        if (CollUtil.isEmpty(deviceList)){
+            throw exception("设备第三方编号:[{}],不存在",queryRespDTO.getDeviceCode());
+        }
+        DeviceDO device = deviceList.get(0);
+        DeviceRespDTO deviceRespDTO = DeviceConvert.INSTANCE.convertDto(device);
+        //查空间信息
+        Optional.ofNullable(device.getSpaceId())
+                .flatMap(spaceId ->
+                        Optional.ofNullable(spaceService.getSpace(NumberUtil.parseLong(spaceId)))
+                )
+                .map(SpaceDO::getSpaceName)
+                .ifPresent(deviceRespDTO::setSpaceName);
+        return success(deviceRespDTO);
+    }
+
+    @Override
+    @MultiTenant
+    public CommonResult<List<DeviceRespDTO>> getMultiDeviceList(String categoryCode) {
+        //执行查询
+        DeviceExportReqVO reqVO = new DeviceExportReqVO();
+        reqVO.setCategoryCode(categoryCode);
+        List<DeviceDO> deviceList = deviceService.getDeviceList(reqVO);
+        return success(DeviceConvert.INSTANCE.convertDeviceDTO(deviceList));
+    }
+
 }

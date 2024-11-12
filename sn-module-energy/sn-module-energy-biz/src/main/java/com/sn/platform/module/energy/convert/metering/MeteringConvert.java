@@ -1,12 +1,15 @@
 package com.sn.platform.module.energy.convert.metering;
 
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.module.energy.api.metering.dto.MeteringDeviceRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringReqDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringStatisticsRespDTO;
+import com.sn.platform.module.energy.controller.admin.devicelevel.vo.MeterDeviceHistoryImportExcelVO;
 import com.sn.platform.module.energy.controller.admin.metering.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.metering.MeteringDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -53,4 +56,22 @@ public interface MeteringConvert {
     List<MeteringDeviceRespDTO> convertListDTO(List<MeteringDeviceRespVO> result);
 
     List<MeteringStatisticsRespDTO> convertListStaticDTO(List<MeteringStatisticsRespVO> result);
+
+    /**
+     * Excel数据转换为ES文档对象
+     */
+    @Mapping(source = "deviceCode", target = "deviceCode")
+    @Mapping(source = "type", target = "type")
+    @Mapping(source = "meterReading", target = "total")
+    @Mapping(source = "collectionTime", target = "collectionTime")
+    @Mapping(target = "logId", ignore = true)
+    @Mapping(target = "deviceId", ignore = true)
+    @Mapping(target = "lastTotal", ignore = true)
+    @Mapping(target = "lastCollectionTime", ignore = true)
+    @Mapping(target = "unitPrice", ignore = true)
+    @Mapping(target = "value", ignore = true)
+    @Mapping(target = "cost", ignore = true)
+    @Mapping(target = "timestamp", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    ElectricMeterDocument convertExcelToDocument(MeterDeviceHistoryImportExcelVO bean);
 }

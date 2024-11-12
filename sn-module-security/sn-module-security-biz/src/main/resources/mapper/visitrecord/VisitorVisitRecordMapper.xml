@@ -31,7 +31,7 @@
                 AND vvr.pass_address LIKE CONCAT('%',#{vo.passAddress},'%')
             </if>
             <if test="vo.passTime != null and vo.passTime.length > 0">
-                AND vvr.pass_time BETWEEN DATE_FOMAT(#{vo.passTime[0]}, '%Y-%m-%d %H:%i:%s') AND DATE_FOMAT(#{vo.passTime[1]}, '%Y-%m-%d %H:%i:%s')
+                AND vvr.pass_time BETWEEN DATE_FORMAT(#{vo.passTime[0]}, '%Y-%m-%d %H:%i:%s') AND DATE_FORMAT(#{vo.passTime[1]}, '%Y-%m-%d %H:%i:%s')
             </if>
         </where>
         ORDER BY vvr.create_time DESC

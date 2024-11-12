@@ -18,6 +18,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.io.IOException;
 
 import static com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR;
@@ -71,6 +73,13 @@ public class MeteringReportController {
         } catch (Exception e) {
             log.error("历史抄表-导出功能异常", e);
         }
+    }
+
+    @PostMapping("/metering-device-importExcel")
+    @Operation(summary = "历史抄表-导入功能")
+    public CommonResult<Boolean> meteringHistoryImport(@RequestPart("file") MultipartFile file) throws Exception{
+        meteringService.meteringHistoryImport(file);
+        return CommonResult.success(true);
     }
     
     @PostMapping("/metering-device-region")

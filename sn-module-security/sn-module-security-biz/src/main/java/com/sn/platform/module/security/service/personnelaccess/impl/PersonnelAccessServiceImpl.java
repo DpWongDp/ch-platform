@@ -1,0 +1,296 @@
+package com.sn.platform.module.security.service.personnelaccess.impl;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
+import com.sn.platform.framework.es.mapper.PersonnelAccessRecordMapper;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessPageReqVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessCountRespVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessRespVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTrendRespVO;
+import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessProductTypeEnum;
+import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessTypeEnum;
+import com.sn.platform.module.security.service.personnelaccess.BO.PersonnelAccessHistogramReqBO;
+import com.sn.platform.module.security.service.personnelaccess.PersonnelAccessService;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.dromara.easyes.core.biz.EsPageInfo;
+import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
+import org.dromara.easyes.core.toolkit.FieldUtils;
+import org.elasticsearch.action.search.SearchResponse;
+import org.elasticsearch.search.aggregations.Aggregation;
+import org.elasticsearch.search.aggregations.AggregationBuilders;
+import org.elasticsearch.search.aggregations.bucket.histogram.Histogram;
+import org.elasticsearch.search.aggregations.bucket.histogram.LongBounds;
+import org.elasticsearch.search.aggregations.bucket.histogram.ParsedDateHistogram;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
+import org.springframework.stereotype.Service;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.module.system.enums.ErrorCodeConstants.TENANT_NOT_EXISTS;
+
+/**
+ * @author wangyusi
+ * @version 1.0
+ * @description: 人员通行Service 实现类
+ * @date 2024/11/7
+ */
+@Service
+@Slf4j
+public class PersonnelAccessServiceImpl implements PersonnelAccessService {
+
+    @Resource
+    private DeviceApi deviceApi;
+
+    @Resource
+    private PersonnelAccessRecordMapper personnelAccessRecordMapper;
+
+    @Override
+    public PageResult<PersonnelAccessRespVO> getRecordPage(PersonnelAccessPageReqVO reqVO) {
+        //在es里面查人员通行记录
+        PageResult<PersonnelAccessRespVO> pageResult = new PageResult<>();
+        List<PersonnelAccessRespVO> personnelAccessRespList = new ArrayList<>();
+        //校验空
+        if (ObjectUtil.isNull(reqVO) || ObjectUtil.isNull(reqVO.getCategoryCode())){
+            log.error("[分页查询人员通行记录]-非法入参，不处理！");
+            pageResult.setList(personnelAccessRespList);
+            pageResult.setTotal((long)personnelAccessRespList.size());
+            return pageResult;
+        }
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception(TENANT_NOT_EXISTS);
+        }
+        //根据当前租户查设备-暂定查出所有设备，不通过产品分类筛选
+        CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(reqVO.getCategoryCode());
+        if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
+            log.error("[分页查询人员通行记录]-当前租户无有效设备，不处理！");
+            pageResult.setList(personnelAccessRespList);
+            pageResult.setTotal((long)personnelAccessRespList.size());
+            return pageResult;
+        }
+        List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
+        List<Long> deviceIdList = deviceList.stream()
+                .map(DeviceRespDTO::getId)
+                .collect(Collectors.toList());
+        //获取索引（使用alias）
+        String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
+        Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
+        if (!exist) {
+            throw exception("[分页查询人员通行记录]-ES异常！索引失效,[{}]", indexName);
+        }
+        //非空字段校验
+        EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo;
+        LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
+        wrapper.indexName(indexName);
+        wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
+        Optional.ofNullable(reqVO.getId())
+                .ifPresent(id -> wrapper.eq(PersonnelAccessRecordDocument::getLogId,id));
+        Optional.ofNullable(reqVO.getPersonnelName())
+                .ifPresent(name -> wrapper.like(PersonnelAccessRecordDocument::getPersonnelName,name));
+        Optional.ofNullable(reqVO.getPersonnelType())
+                .ifPresent(personnelType -> wrapper.eq(PersonnelAccessRecordDocument::getPersonnelType,personnelType));
+        Optional.ofNullable(reqVO.getOrganizationName())
+                .ifPresent(organization -> wrapper.like(PersonnelAccessRecordDocument::getOrganizationName,organization));
+        Optional.ofNullable(reqVO.getDeviceName())
+                .ifPresent(deviceName -> wrapper.like(PersonnelAccessRecordDocument::getDeviceName,deviceName));
+        Optional.ofNullable(reqVO.getStartTime())
+                .flatMap(startTime ->
+                        Optional.ofNullable(reqVO.getEndTime())
+                                .map(endTime -> {
+                                    wrapper.between(
+                                            PersonnelAccessRecordDocument::getAccessTime,
+                                            LocalDateTimeUtils.getTimestamp(startTime),
+                                            LocalDateTimeUtils.getTimestamp(endTime));
+                                    return null;
+                                })
+                );
+        Optional.ofNullable(reqVO.getAccessLocation())
+                .ifPresent(location -> wrapper.like(PersonnelAccessRecordDocument::getAccessLocation,location));
+        Optional.ofNullable(reqVO.getAccessType())
+                .ifPresent(accessType -> wrapper.eq(PersonnelAccessRecordDocument::getAccessType,accessType));
+        //分页查询 pageQuery
+        personnelAccessEsPageInfo = personnelAccessRecordMapper.pageQuery(wrapper, reqVO.getPageNo(), reqVO.getPageSize());
+        if (ObjectUtil.isNull(personnelAccessEsPageInfo) || ObjectUtil.isNull(personnelAccessEsPageInfo.getList())){
+            log.error("[分页查询人员通行记录]-es查询结果为空！");
+        }
+        List<PersonnelAccessRecordDocument> list = personnelAccessEsPageInfo.getList();
+        //结果对象包装
+        List<PersonnelAccessRespVO> result = list.stream()
+                .map(document -> {
+                    PersonnelAccessRespVO respVO = BeanUtil.toBean(document, PersonnelAccessRespVO.class);
+                    respVO.setId(document.getLogId());
+                    return respVO;
+                })
+                .collect(Collectors.toList());
+        pageResult.setList(result);
+        pageResult.setTotal((long)result.size());
+        return pageResult;
+    }
+
+    @Override
+    public PersonnelAccessCountRespVO countTodayTotal(String categoryCode) {
+        //处理起止时间(当天)
+        LocalDateTime endTime = LocalDateTime.now();
+        LocalDateTime startTime = LocalDateTimeUtil.beginOfDay(endTime);
+        //统计今天内的全部记录
+        List<PersonnelAccessRespVO> list = getListByTime(startTime, endTime,categoryCode);
+        //根据进出园type进行过滤
+        //出园
+        List<PersonnelAccessRespVO> exitList = list.stream()
+                .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
+                        PersonnelAccessTypeEnum.EXIT.getCode().equals(record.getAccessType()))
+                .collect(Collectors.toList());
+        //进园
+        List<PersonnelAccessRespVO> enterList = list.stream()
+                .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
+                        PersonnelAccessTypeEnum.ENTER.getCode().equals(record.getAccessType()))
+                .collect(Collectors.toList());
+        //总进出园
+        List<PersonnelAccessRespVO> totalList = list.stream()
+                .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()))
+                .collect(Collectors.toList());
+        return PersonnelAccessCountRespVO.builder()
+                .exit(exitList.size())
+                .enter(enterList.size())
+                .total(totalList.size()).build();
+    }
+
+    /**
+     * 根据起止时间统计人员通行记录集合
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 人员通行记录集合
+     */
+    private List<PersonnelAccessRespVO> getListByTime(LocalDateTime startTime,LocalDateTime endTime,String categoryCode){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception(TENANT_NOT_EXISTS);
+        }
+        //根据当前租户查设备-暂定查出所有设备，不通过产品分类筛选
+        CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(categoryCode);
+        if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
+            log.error("[根据起止时间统计人员通行记录集合]-当前租户无有效设备，不处理！");
+        }
+        List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
+        List<Long> deviceIdList = deviceList.stream()
+                .map(DeviceRespDTO::getId)
+                .collect(Collectors.toList());
+        //获取索引（使用alias）
+        String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
+        Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
+        if (!exist) {
+            throw exception("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+        }
+        LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
+        wrapper.indexName(indexName);
+        wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
+        Optional.ofNullable(startTime)
+                .flatMap(start ->
+                        Optional.ofNullable(endTime)
+                                .map(end -> {
+                                    wrapper.between(
+                                            PersonnelAccessRecordDocument::getAccessTime,
+                                            LocalDateTimeUtils.getTimestamp(start),
+                                            LocalDateTimeUtils.getTimestamp(end));
+                                    return null;
+                                })
+                );
+        List<PersonnelAccessRecordDocument> recordList = personnelAccessRecordMapper.selectList(wrapper);
+        if (CollUtil.isEmpty(recordList)){
+            log.error("[分页查询人员通行记录]-es查询结果为空！");
+        }
+        return recordList.stream()
+                .map(document -> BeanUtil.toBean(document, PersonnelAccessRespVO.class))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PersonnelAccessTrendRespVO> getHistogramDataList(PersonnelAccessHistogramReqBO reqBO) {
+        if (ObjectUtil.isNull(reqBO) || ObjectUtil.isNull(reqBO.getInterval()) || ObjectUtil.isNull(reqBO.getStartTime())
+                || ObjectUtil.isNull(reqBO.getEndTime()) || ObjectUtil.isNull(reqBO.getCategoryCode())){
+            log.error("[获取日期直方图数据集合]-非法入参，不处理！");
+            return new ArrayList<>();
+        }
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception(TENANT_NOT_EXISTS);
+        }
+        //根据当前租户查设备-暂定查出所有设备，不通过产品分类筛选
+        CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(reqBO.getCategoryCode());
+        if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
+            log.error("[根据起止时间统计人员通行记录集合]-当前租户无有效设备，不处理！");
+        }
+        List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
+        List<Long> deviceIdList = deviceList.stream()
+                .map(DeviceRespDTO::getId)
+                .collect(Collectors.toList());
+        //获取索引（使用alias）
+        String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
+        Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
+        if (!exist) {
+            throw exception("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+        }
+        LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
+        wrapper.indexName(indexName);
+        wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
+        wrapper.between(
+                PersonnelAccessRecordDocument::getAccessTime,
+                LocalDateTimeUtils.getTimestamp(reqBO.getStartTime()),
+                LocalDateTimeUtils.getTimestamp(reqBO.getEndTime())
+        );
+        wrapper.eq(PersonnelAccessRecordDocument::getAccessType,reqBO.getAccessType());
+        wrapper.eq(PersonnelAccessRecordDocument::getProductType,reqBO.getProductType());
+        SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(wrapper);
+        searchSourceBuilder.aggregation(
+                AggregationBuilders.dateHistogram("dateHistogramAggregation")
+                        .field(StrUtil.toUnderlineCase(FieldUtils.val(PersonnelAccessRecordDocument::getAccessTime)))
+                        .calendarInterval(reqBO.getInterval())
+                        .minDocCount(0)
+                        .timeZone(ZoneId.of("Asia/Shanghai"))
+                        .extendedBounds(
+                                new LongBounds(
+                                        LocalDateTimeUtils.getTimestamp(reqBO.getStartTime()),
+                                        LocalDateTimeUtils.getTimestamp(reqBO.getEndTime())
+                                )
+                        )
+        );
+        wrapper.setSearchSourceBuilder(searchSourceBuilder);
+        //执行查询
+        List<PersonnelAccessTrendRespVO> resultList = new ArrayList<>();
+        try{
+            SearchResponse response = personnelAccessRecordMapper.search(wrapper);
+            Map<String, Aggregation> aggregationMap = response.getAggregations().asMap();
+            ParsedDateHistogram dateHistogramAggregation = (ParsedDateHistogram) aggregationMap.get("dateHistogramAggregation");
+            if (ObjectUtil.isEmpty(dateHistogramAggregation)){
+                return new ArrayList<>();
+            }
+            for (Histogram.Bucket bucket : dateHistogramAggregation.getBuckets()){
+                String time = bucket.getKeyAsString();
+                PersonnelAccessTrendRespVO respVO = PersonnelAccessTrendRespVO.builder()
+                        .time(time)
+                        .total((int) bucket.getDocCount()).build();
+                resultList.add(respVO);
+            }
+        }catch (Exception e){
+            log.error("[根据起止时间统计人员通行记录集合]-总能耗日期直方图信息获取失败，异常信息为：{}",e.getMessage());
+            throw exception("总能耗获取失败");
+        }
+        return resultList;
+    }
+}
+
+

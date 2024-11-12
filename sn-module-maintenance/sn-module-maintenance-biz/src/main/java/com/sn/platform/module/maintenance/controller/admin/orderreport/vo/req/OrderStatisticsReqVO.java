@@ -1,4 +1,4 @@
-package com.sn.platform.module.maintenance.controller.admin.report.vo;
+package com.sn.platform.module.maintenance.controller.admin.orderreport.vo.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

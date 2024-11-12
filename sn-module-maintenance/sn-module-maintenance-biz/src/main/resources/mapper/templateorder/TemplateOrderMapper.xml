@@ -30,7 +30,7 @@
         group by status
     </select>
 
-    <select id="countStatusTotal" resultType="com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO">
+    <select id="countStatusTotal" resultType="com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO">
         SELECT
             tenant_id,
             IFNULL(SUM(IF(status = #{reqVO.status} , 1, 0)),0) AS processed,

@@ -1,5 +1,7 @@
 package com.sn.platform.module.assets.service.device;
 
+import cn.hutool.core.util.ObjectUtil;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
@@ -21,10 +23,16 @@ public class DeviceReportServiceImpl implements DeviceReportService{
     private DeviceMapper deviceMapper;
 
     @Override
+    @TenantIgnore
     public List<DeviceStatisticsResultDTO> getStatusTotal(Long tenantId) {
-        //设置当前租户
-        TenantContextHolder.setTenantId(tenantId);
-        TenantContextHolder.setIgnore(false);
+        if(ObjectUtil.isNull(tenantId)){
+            //如果入参为null,默认查全部
+            TenantContextHolder.setIgnore(true);
+        }else {
+            //有入参则只查当前租户
+            TenantContextHolder.setTenantId(tenantId);
+            TenantContextHolder.setIgnore(false);
+        }
         return deviceMapper.countStatusTotal();
     }
 }

@@ -6,16 +6,13 @@ import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
-import com.sn.platform.module.security.controller.admin.appointment.vo.AppointmentSaveReqVO;
-import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorAppointmentHandleReqVO;
-import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorAppointmentPageReqVO;
-import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorAppointmentRespVO;
+import com.sn.platform.module.security.controller.admin.appointment.vo.*;
 import com.sn.platform.module.security.dal.dataobject.appointment.VisitorAppointmentDO;
 import com.sn.platform.module.security.service.appointment.VisitorAppointmentService;
+import com.sn.platform.module.security.service.visitrecord.VisitorVisitRecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,8 +31,14 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 @Validated
 public class VisitorAppointmentController {
 
-    @Resource
-    private VisitorAppointmentService visitorAppointmentService;
+    private final VisitorAppointmentService visitorAppointmentService;
+    private final VisitorVisitRecordService visitorVisitRecordService;
+
+    public VisitorAppointmentController(VisitorAppointmentService visitorAppointmentService, VisitorVisitRecordService visitorVisitRecordService){
+
+        this.visitorAppointmentService = visitorAppointmentService;
+        this.visitorVisitRecordService = visitorVisitRecordService;
+    }
 
     @PostMapping("/create")
     @Operation(summary = "创建访客预约")
@@ -107,4 +110,17 @@ public class VisitorAppointmentController {
                         BeanUtils.toBean(list, VisitorAppointmentRespVO.class));
     }
 
+    @GetMapping("/count/visitor-condition")
+    @Operation(summary = "统计-预约情况")
+    @PreAuthorize("@ss.hasPermission('visitor:appointment:query')")
+    public CommonResult<VisitorConditionRespVO> getVisitorCondition(){
+        return success(visitorAppointmentService.getVisitorCondition());
+    }
+
+    @GetMapping("/count/visit-record")
+    @Operation(summary = "统计-今日到访列表")
+    @PreAuthorize("@ss.hasPermission('visitor:appointment:query')")
+    public CommonResult<List<VisitRecordRespVO>> getTodayVisitRecord(){
+        return success(visitorVisitRecordService.getTodayVisitRecord());
+    }
 }

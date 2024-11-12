@@ -1,0 +1,108 @@
+package com.sn.platform.module.security.mq.consumer.personnel;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
+import com.sn.platform.framework.es.mapper.PersonnelAccessRecordMapper;
+import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.assets.api.device.dto.PersonnelAccessMessageDTO;
+import com.sn.platform.module.security.mq.consumer.personnel.bo.PersonnelAccessDataRecordBO;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
+import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Optional;
+
+/**
+ * @author wangyusi
+ * @version 1.0
+ * @description: 人员通行记录消费者
+ * @date 2024/11/7
+ */
+@Slf4j
+@Component
+@RocketMQMessageListener(
+        topic = "kxc_tp_personnel_message_report",
+        consumerGroup = "kxc_tp_personnel_message_report_group",
+        maxReconsumeTimes = 1,
+        consumeTimeout = 30L
+)
+public class PersonnelMessageConsumer implements RocketMQListener<PersonnelAccessMessageDTO> {
+
+    @Resource
+    private DeviceApi deviceApi;
+
+    @Resource
+    private RedisUtil redisUtil;
+
+    @Resource
+    private PersonnelAccessRecordMapper personnelAccessRecordMapper;
+
+    @Override
+    public void onMessage(PersonnelAccessMessageDTO message) {
+        if (ObjectUtil.isNull(message) || ObjectUtil.isNull(message.getContent())){
+            log.error("[人员通行记录消费者]-消息丢失！");
+        }
+        log.info("[人员通行记录消费者]-收到人员通行记录消息->开始处理,消息体为:[{}]", JSONUtil.toJsonStr(message));
+        //处理落库
+        saveToEs(message);
+        log.info("[人员通行记录消费者]-收到人员通行记录消息->处理结束,消息体为:[{}]",JSONUtil.toJsonStr(message));
+    }
+
+    /**
+     * 人员通行数据落库es
+     * @param message 人员通行记录消息体
+     */
+    private void saveToEs(PersonnelAccessMessageDTO message){
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Shanghai"));
+        //1、获取人员通行记录标准上报对象
+        PersonnelAccessDataRecordBO record = JSONUtil.toBean(message.getContent(), PersonnelAccessDataRecordBO.class);
+        //2、判断设备是否存在
+        DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
+        respDTO.setDeviceCode(record.getThirdId());
+        //忽略租户，查所有设备
+        CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByThirdId(respDTO);
+        DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
+                .map(CommonResult::getCheckedData)
+                .orElse(null);
+        if (ObjectUtil.isNull(deviceRespDTO)) {
+            log.warn("[人员通行记录落库es]-当前设备(deviceCode:{})不存在，舍弃！", record.getThirdId());
+            return;
+        }
+        //3、判断设备安装位置
+        if (ObjectUtil.isNull(record.getAccessLocation())){
+            Optional.ofNullable(deviceRespDTO.getSpaceName()).ifPresent(record::setAccessLocation);
+        }
+        //4、组装document对象
+        PersonnelAccessRecordDocument document = BeanUtil.copyProperties(record, PersonnelAccessRecordDocument.class);
+        document.setLogId(IdUtil.fastSimpleUUID());
+        document.setTimestamp(message.getTimestamp());
+        document.setDeviceId(String.valueOf(deviceRespDTO.getId()));
+        document.setCreateTime(now);
+        if (ObjectUtil.isNull(document.getDeviceName())){
+            document.setDeviceName(deviceRespDTO.getDeviceName());
+        }
+        //5、确保index存在
+        String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameSupplier1.get(now);
+        PersonnelAccessRecordMapper.checkAndCreateIndex(
+                () -> indexName,
+                redisUtil::hasKey,
+                personnelAccessRecordMapper::existsIndex,
+                redisUtil::set,
+                personnelAccessRecordMapper::createIndex
+        );
+        //6、插入
+        Integer insert = personnelAccessRecordMapper.insert(document, indexName);
+        log.info("[人员通行记录落库es]-成功插入[{}]:[{}]条数据",indexName,insert);
+    }
+}

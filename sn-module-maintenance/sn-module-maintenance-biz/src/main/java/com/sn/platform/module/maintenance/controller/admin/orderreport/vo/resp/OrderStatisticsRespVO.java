@@ -1,6 +1,6 @@
-package com.sn.platform.module.maintenance.controller.admin.report.vo;
+package com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp;
 
-import com.sn.platform.module.maintenance.service.report.dto.OrderStatisticsResultDTO;
+import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

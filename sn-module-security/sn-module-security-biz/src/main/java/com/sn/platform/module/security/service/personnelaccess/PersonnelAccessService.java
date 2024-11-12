@@ -1,0 +1,43 @@
+package com.sn.platform.module.security.service.personnelaccess;
+
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessPageReqVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessCountRespVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessRespVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTrendRespVO;
+import com.sn.platform.module.security.service.personnelaccess.BO.PersonnelAccessHistogramReqBO;
+import java.util.List;
+
+/**
+ * @author wangyusi
+ * @version 1.0
+ * @description: 人员通行Service接口
+ * @date 2024/11/7
+ */
+public interface PersonnelAccessService {
+
+    /**
+     * 分页获取人员通行记录
+     * @param reqVO 分页请求对象
+     * @return 分页响应对象
+     */
+    PageResult<PersonnelAccessRespVO> getRecordPage(PersonnelAccessPageReqVO reqVO);
+
+    /**
+     * 今日人流量统计
+     * @param categoryCode 产品分类code
+     * @return 统计数据(包括进园人数、出园人数和总数)
+     */
+    PersonnelAccessCountRespVO countTodayTotal(String categoryCode);
+
+    /**
+     * 获取日期直方图数据集合
+     * @param reqBO 请求对象(包括:时间间隔类型、开始时间、结束时间、产品分类code、通行类型、产品类型)
+     * @return 日期直方图数据集合
+     */
+    List<PersonnelAccessTrendRespVO> getHistogramDataList(PersonnelAccessHistogramReqBO reqBO);
+
+
+
+
+}

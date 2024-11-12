@@ -1,4 +1,4 @@
-package com.sn.platform.module.maintenance.service.report.dto;
+package com.sn.platform.module.maintenance.service.orderreport.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

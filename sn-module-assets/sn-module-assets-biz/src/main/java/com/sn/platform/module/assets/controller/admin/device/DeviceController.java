@@ -543,7 +543,7 @@ public class DeviceController {
     @GetMapping("/tenant")
     @PreAuthorize("@ss.hasPermission('assets:device:query')")
     public CommonResult<PageResult<DeviceRespVO>> getDeviceByTenantId(@Valid DevicePageReqVO reqVO){
-        return success(deviceService.getDeviceByTenant(reqVO));
+        return success(deviceService.getDeviceByTenantPage(reqVO));
     }
 
 }

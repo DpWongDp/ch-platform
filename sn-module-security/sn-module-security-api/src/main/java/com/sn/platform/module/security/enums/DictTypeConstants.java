@@ -40,4 +40,11 @@ public interface DictTypeConstants {
 
     String PLAT_CONFIRM="plat_confirm";//一体化平台确认
 
+    //人员通行记录-人员类型字典
+    String PERSONNEL_ACCESS_PERSONNEL_TYPE = "across_person_type";
+
+    //人员通行记录-进出类型字典
+    String PERSONNEL_ACCESS_ACCESS_TYPE = "enter_type";
+
+
 }
