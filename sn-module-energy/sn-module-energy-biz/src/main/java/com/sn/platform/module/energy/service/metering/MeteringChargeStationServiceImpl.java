@@ -126,7 +126,7 @@ public class MeteringChargeStationServiceImpl implements MeteringChargeStationSe
         List<ProductSimpleInfoDTO> productList = deviceApi.getProductListByCode(CDZ_JCXX).getCheckedData();
         TemplateParamDTO deviceMe = new TemplateParamDTO();
         JSONObject veJson = new JSONObject();
-        if (productList.size() > 0 && StringUtils.isNotBlank(productList.get(0).getMetadata())) {
+        if (CollectionUtils.isNotEmpty(productList) && StringUtils.isNotBlank(productList.get(0).getMetadata())) {
             deviceMe = JSON.parseObject(JSON.parse(productList.get(0).getMetadata()).toString(), TemplateParamDTO.class);
             veJson = JSONUtil.parseObj(deviceMe.getProperty().get(0).getDefaultValue());
         }
@@ -137,9 +137,9 @@ public class MeteringChargeStationServiceImpl implements MeteringChargeStationSe
         CommonResult<List<DeviceRespDTO>>  sc = deviceApi.getDeviceList(queryRespDTO);
         queryRespDTO.setProductCodes(EnergyOverviewByChargeTrendConstants.VEHICLES.getType());
         CommonResult<List<DeviceRespDTO>>  ve = deviceApi.getDeviceList(queryRespDTO);
-        result.setType(String.valueOf(veJson.get("type")));
-        result.setPower(Integer.valueOf(veJson.get("power").toString()));
-        result.setTime(String.valueOf(veJson.get("time")));
+        result.setType(veJson.getStr("type"));
+        result.setPower(veJson.getInt("power"));
+        result.setTime(veJson.getStr("time"));
         result.setChargeTotal(total.getCheckedData().size());
         result.setElectTotal(ve.getCheckedData().size());
         result.setVehicleTotal(sc.getCheckedData().size());

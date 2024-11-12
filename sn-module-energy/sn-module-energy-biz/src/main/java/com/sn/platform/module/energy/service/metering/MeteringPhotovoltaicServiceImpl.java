@@ -257,16 +257,16 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
         List<ProductSimpleInfoDTO> productList = deviceApi.getProductListByCode(GF_JCXX).getCheckedData();
         JSONObject data = new JSONObject();
         TemplateParamDTO deviceMe = new TemplateParamDTO();
-        if (productList.size() > 0 && StringUtils.isNotBlank(productList.get(0).getMetadata())) {
+        if (CollectionUtils.isNotEmpty(productList) && StringUtils.isNotBlank(productList.get(0).getMetadata())) {
             deviceMe = JSON.parseObject(JSON.parse(productList.get(0).getMetadata()).toString(), TemplateParamDTO.class);
             data = JSONUtil.parseObj(deviceMe.getProperty().get(0).getDefaultValue());
         }
         MeteringBaseInformationVO result = new MeteringBaseInformationVO();
-        result.setType(String.valueOf(data.get("type")));
-        result.setArea(String.valueOf(data.get("area")));
-        result.setGridTime(String.valueOf(data.get("gridTime")));
-        result.setInstalledCapacity(new BigDecimal(data.get("installedCapacity").toString()));
-        result.setPanels(Integer.valueOf(data.get("panels").toString()));
+        result.setType(data.getStr("type"));
+        result.setArea(data.getStr("area"));
+        result.setGridTime(data.getStr("gridTime"));
+        result.setInstalledCapacity(data.getBigDecimal("installedCapacity"));
+        result.setPanels(data.getInt("panels"));
         DeviceQueryRespDTO queryRespDTO = new DeviceQueryRespDTO();
         queryRespDTO.setProductCodes(INVERTER);
         CommonResult<List<DeviceRespDTO>> byDeviceCode = deviceApi.getDeviceList(queryRespDTO);
