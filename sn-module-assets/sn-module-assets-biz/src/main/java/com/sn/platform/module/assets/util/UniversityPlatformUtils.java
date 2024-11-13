@@ -10,7 +10,6 @@ import jakarta.annotation.Resource;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.client.HttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
@@ -34,7 +33,6 @@ import static com.sn.platform.framework.common.exception.util.ServiceExceptionUt
 @Component
 public class UniversityPlatformUtils {
     
-    private final static HttpClient httpClient = HttpClientBuilder.create().build();
     @Resource
     private PlatformProperties properties;
     
@@ -49,7 +47,7 @@ public class UniversityPlatformUtils {
         }
         String url = properties.getBaseUrl() + "/device/instance/" + deviceCode + "/properties/latest";
         
-        try (HttpRequest request = new SimpleHttpRequest(url, httpClient)) {
+        try (HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build())) {
             Map<String, String> headers = headers(new HashMap<>(), properties.getClientId(), properties.getSecureKey());
             request.headers(headers);
             log.debug("[getProperties] Headers: [{}]", JSON.toJSONString(headers));
@@ -86,7 +84,7 @@ public class UniversityPlatformUtils {
     public String getToken() {
         String url = properties.getBaseUrl() + "/token";
         
-        try (HttpRequest request = new SimpleHttpRequest(url, httpClient)) {
+        try (HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build())) {
             String body = "{\"expires\": 7200}";
             Map<String, String> headers = headers(body, properties.getClientId(), properties.getSecureKey());
             request.headers(headers);
