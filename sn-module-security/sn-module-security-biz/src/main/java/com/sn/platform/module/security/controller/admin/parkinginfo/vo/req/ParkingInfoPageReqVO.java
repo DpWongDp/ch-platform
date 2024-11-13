@@ -1,4 +1,4 @@
-package com.sn.platform.module.security.controller.admin.parkinginfo.vo;
+package com.sn.platform.module.security.controller.admin.parkinginfo.vo.req;
 
 import com.sn.platform.framework.common.pojo.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;

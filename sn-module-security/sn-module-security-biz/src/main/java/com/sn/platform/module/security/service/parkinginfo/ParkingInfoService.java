@@ -2,8 +2,9 @@ package com.sn.platform.module.security.service.parkinginfo;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoPageReqVO;
-import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingSpaceRespVO;
 import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
 import jakarta.validation.Valid;
 
@@ -68,5 +69,11 @@ public interface ParkingInfoService extends IService<ParkingInfoDO> {
      * @return 停车场信息
      */
     ParkingInfoDO getParkingInfoByThirdId(String thirdId);
+
+    /**
+     * 获取所有停车场内车位信息
+     * @return 车位统计信息
+     */
+    ParkingSpaceRespVO getParkingSpace();
 
 }

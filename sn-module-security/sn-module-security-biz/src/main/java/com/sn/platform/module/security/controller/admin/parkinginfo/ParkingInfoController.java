@@ -6,9 +6,10 @@ import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
-import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoPageReqVO;
-import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoRespVO;
-import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingInfoRespVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingSpaceRespVO;
 import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
 import com.sn.platform.module.security.service.parkinginfo.ParkingInfoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -96,6 +97,13 @@ public class ParkingInfoController {
         // 导出 Excel
         ExcelUtils.write(response, "停车场信息.xls", "数据", ParkingInfoRespVO.class,
                         BeanUtils.toBean(list, ParkingInfoRespVO.class));
+    }
+
+    @GetMapping("/count/space")
+    @Operation(summary = "统计停车场车位信息")
+    @PreAuthorize("@ss.hasPermission('security:parking-info:query')")
+    public CommonResult<ParkingSpaceRespVO> getParkingSpace(){
+        return success(parkingInfoService.getParkingSpace());
     }
 
 }

@@ -2,8 +2,8 @@ package com.sn.platform.module.security.service.parkinginfo;
 
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.test.core.ut.BaseDbUnitTest;
-import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoPageReqVO;
-import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
 import com.sn.platform.module.security.dal.mysql.parkinginfo.ParkingInfoMapper;
 import com.sn.platform.module.security.service.parkinginfo.impl.ParkingInfoServiceImpl;

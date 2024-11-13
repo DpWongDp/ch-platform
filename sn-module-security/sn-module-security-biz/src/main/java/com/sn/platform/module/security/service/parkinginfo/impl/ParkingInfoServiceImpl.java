@@ -1,10 +1,12 @@
 package com.sn.platform.module.security.service.parkinginfo.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
-import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoPageReqVO;
-import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingSpaceRespVO;
 import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
 import com.sn.platform.module.security.dal.mysql.parkinginfo.ParkingInfoMapper;
 import com.sn.platform.module.security.service.parkinginfo.ParkingInfoService;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Optional;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.security.enums.ErrorCodeConstants.PARKING_INFO_NOT_EXISTS;
@@ -82,4 +85,21 @@ public class ParkingInfoServiceImpl extends ServiceImpl<ParkingInfoMapper, Parki
     public ParkingInfoDO getParkingInfoByThirdId(String thirdId) {
         return parkingInfoMapper.selectOne(ParkingInfoDO::getThirdId,thirdId);
     }
+
+    @Override
+    public ParkingSpaceRespVO getParkingSpace() {
+        ParkingSpaceRespVO respVO = ParkingSpaceRespVO.of();
+        List<ParkingInfoDO> parkingInfoList = parkingInfoMapper.selectList();
+        if (CollUtil.isEmpty(parkingInfoList)) {
+            return respVO;
+        }
+        int total = parkingInfoList.stream().mapToInt(info -> Optional.ofNullable(info.getTotalSpace()).orElse(0)).sum();
+        int remain = parkingInfoList.stream().mapToInt(info -> Optional.ofNullable(info.getRemainSpace()).orElse(0)).sum();
+        int used = total - remain;
+        respVO.setTotal(total);
+        respVO.setRemain(remain);
+        respVO.setUsed(used);
+        return respVO;
+    }
+
 }
