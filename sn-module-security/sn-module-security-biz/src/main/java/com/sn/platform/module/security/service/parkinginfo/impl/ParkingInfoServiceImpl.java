@@ -1,0 +1,85 @@
+package com.sn.platform.module.security.service.parkinginfo.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
+import com.sn.platform.module.security.dal.mysql.parkinginfo.ParkingInfoMapper;
+import com.sn.platform.module.security.service.parkinginfo.ParkingInfoService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
+
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.module.security.enums.ErrorCodeConstants.PARKING_INFO_NOT_EXISTS;
+
+/**
+ * 停车场信息 Service 实现类
+ *
+ * @author 超级管理员
+ */
+@Service
+@Validated
+public class ParkingInfoServiceImpl extends ServiceImpl<ParkingInfoMapper, ParkingInfoDO> implements ParkingInfoService {
+
+    @Resource
+    private ParkingInfoMapper parkingInfoMapper;
+
+    @Override
+    public String createParkingInfo(ParkingInfoSaveReqVO createReqVO) {
+        // 插入
+        ParkingInfoDO parkingInfo = BeanUtils.toBean(createReqVO, ParkingInfoDO.class);
+        parkingInfoMapper.insert(parkingInfo);
+        // 返回
+        return parkingInfo.getId();
+    }
+
+    @Override
+    public void updateParkingInfo(ParkingInfoSaveReqVO updateReqVO) {
+        // 校验存在
+        validateParkingInfoExists(updateReqVO.getId());
+        // 更新
+        ParkingInfoDO updateObj = BeanUtils.toBean(updateReqVO, ParkingInfoDO.class);
+        parkingInfoMapper.updateById(updateObj);
+    }
+
+    @Override
+    public void deleteParkingInfo(String id) {
+        // 校验存在
+        validateParkingInfoExists(id);
+        // 删除
+        parkingInfoMapper.deleteById(id);
+    }
+
+    private ParkingInfoDO validateParkingInfoExists(String id) {
+        var entity = parkingInfoMapper.selectById(id);
+        if (entity == null) {
+            throw exception(PARKING_INFO_NOT_EXISTS);
+        }
+        return entity;
+    }
+
+    @Override
+    public ParkingInfoDO getParkingInfo(String id) {
+        return parkingInfoMapper.selectById(id);
+    }
+
+    @Override
+    public PageResult<ParkingInfoDO> getParkingInfoPage(ParkingInfoPageReqVO pageReqVO) {
+        return parkingInfoMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public List<ParkingInfoDO> getAllParkingInfoList(ParkingInfoPageReqVO pageReqVO) {
+        return parkingInfoMapper.selectAllList(pageReqVO);
+    }
+
+    @Override
+    public ParkingInfoDO getParkingInfoByThirdId(String thirdId) {
+        return parkingInfoMapper.selectOne(ParkingInfoDO::getThirdId,thirdId);
+    }
+}
