@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -180,5 +179,14 @@ public interface DeviceApi {
     @PostMapping(PREFIX + "/get/multi")
     @Operation(summary = "获取当前租户及其子租户的所有设备信息")
     CommonResult<List<DeviceRespDTO>> getMultiDeviceList(@RequestBody String categoryCode);
-
+    
+    /**
+     * 获取最新物模型属性(从统一管理平台获取)
+     * @param deviceCode 设备编号
+     * @return List<Map<String, Object>>
+     */
+    @GetMapping(PREFIX + "/properties/latest/get")
+    @Operation(summary = "获取最新物模型属性")
+    @Parameter(name = "deviceCode", description = "设备编号", required = true)
+    CommonResult<List<Map<String, Object>>> getLatestPropertiesOnJetlinks(@RequestParam("deviceCode") String deviceCode);
 }

@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
  * @since 1.0
  */
 public class OpenApiUtils {
+    
     public static Map<String,String> queryStringToMap(String queryString, String charset){
         try {
             Map<String,String> map = new HashMap<>();

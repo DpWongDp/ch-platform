@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * {@link CollectionUtils} 的单元测试
  */
-public class CollectionOpenApiUtilsTest {
+public class CollectionUtilsTest {
 
     @Data
     @AllArgsConstructor
