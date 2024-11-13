@@ -85,14 +85,6 @@ public class CockpitReportOperator {
         };
     }
 
-//    public String getEnergyUnit(Integer energyType) {
-//        return switch (EnergyTypeConstants.ofKey(energyType)) {
-//            case ELECT -> "kWh";
-//            case WATER, GAS -> "m³";
-//            default -> "";
-//        };
-//    }
-
     /**
      * 指定的起始日期区间(Long timeStamp)内计算对应能源类型下的价格 去ES筛符合时间的数据 最好转成timeStamp 否则有暂时解决不了的问题
      *
@@ -137,7 +129,7 @@ public class CockpitReportOperator {
 
 
     /**
-     * 计算指定时间区间内对应能源类型的用能量
+     * 计算指定时间区间内对应能源类型的用量
      *
      * @param indexName  ES索引名称
      * @param startTime  开始时间
@@ -151,9 +143,6 @@ public class CockpitReportOperator {
             LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
             queryWrapper.indexName(indexName);
             queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
-//
-//            queryWrapper.ge(ElectricMeterDocument::getCollectionTime, startTime);
-//            queryWrapper.le(ElectricMeterDocument::getCollectionTime, endTime);
 
             List<ElectricMeterDocument> documents;
             switch (EnergyTypeConstants.ofKey(energyType)) {
