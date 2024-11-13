@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
-import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
@@ -30,8 +30,8 @@ import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperato
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.DISPLAY_SCALE;
 
 
-//TODO 后面记得把精度 //运算时保留较多位数（4位）以保证计算精度
-//                        //最终显示时使用较少位数（2位）以保证显示美观
+//TODO 后面记得把精度 //运算时保留较多位数（4位）以保证计算精度 最终显示时使用较少位数（2位）以保证显示美观
+
 /**
  * <h1>能效驾驶舱-集团侧报表</h1>
  * 不需要接口层
@@ -48,8 +48,6 @@ public class GroupCockpitReportServiceImpl {
     private final UnitPriceService unitPriceService;
     private final DeviceLevelMapper deviceLevelMapper;
     private final CockpitReportOperator cockpitReportOperator;
-
-
 
 
     /**
@@ -221,7 +219,6 @@ public class GroupCockpitReportServiceImpl {
      * @param reqVO 请求参数
      * @return 园区用能成本统计数据
      */
-    @TenantIgnore
     public List<EnergyCostStatisticsRespVO> getEnergyCostStatistics(EnergyGroupCountReqVO reqVO) {
         // 1. 获取时间范围列表
         List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
@@ -277,7 +274,8 @@ public class GroupCockpitReportServiceImpl {
             // 添加结果
             result.add(new EnergyCostStatisticsRespVO()
                     .setParkName(tenant.getName())
-                    .setParkEnergyCost(totalCost));
+                    .setParkEnergyCost(totalCost)
+                    .setTenantId(tenant.getId()));
         }
         return result;
     }
@@ -288,7 +286,6 @@ public class GroupCockpitReportServiceImpl {
      * @param reqVO 请求参数
      * @return 成本对比数据
      */
-    @TenantIgnore
     public List<EnergyCostCompareRespVO> getEnergyCostAnalysis(EnergyGroupCountReqVO reqVO) {
         // 1. 获取时间范围列表
         List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
@@ -329,12 +326,16 @@ public class GroupCockpitReportServiceImpl {
         List<EnergyCostCompareRespVO> result = new ArrayList<>();
         for (LocalDateTime[] timeRange : timeRanges) {
             // 当期成本
-            BigDecimal currentCost = cockpitReportOperator.calculatePeriodCost(indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),LocalDateTimeUtils.getTimestamp(timeRange[1]), price, reqVO.getEnergyType());
+            BigDecimal currentCost = cockpitReportOperator.calculatePeriodCost(
+                    indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                    LocalDateTimeUtils.getTimestamp(timeRange[1]), price, reqVO.getEnergyType());
 
             // 去年同期成本
             LocalDateTime lastYearStart = timeRange[0].minusYears(1);
             LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
-            BigDecimal lastYearCost = cockpitReportOperator.calculatePeriodCost(indexName,LocalDateTimeUtils.getTimestamp(lastYearStart), LocalDateTimeUtils.getTimestamp(lastYearEnd), price, reqVO.getEnergyType());
+            BigDecimal lastYearCost = cockpitReportOperator.calculatePeriodCost(
+                    indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
+                    LocalDateTimeUtils.getTimestamp(lastYearEnd), price, reqVO.getEnergyType());
 
             // 添加结果
             result.add(new EnergyCostCompareRespVO()

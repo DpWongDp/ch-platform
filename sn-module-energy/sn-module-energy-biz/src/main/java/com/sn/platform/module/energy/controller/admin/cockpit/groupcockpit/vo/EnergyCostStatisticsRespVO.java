@@ -22,4 +22,6 @@ public class EnergyCostStatisticsRespVO implements Serializable {
     @Schema(description = "园区用能成本")
     private BigDecimal parkEnergyCost;
 
+    @Schema(description = "租户ID")
+    private Long tenantId;
 }
