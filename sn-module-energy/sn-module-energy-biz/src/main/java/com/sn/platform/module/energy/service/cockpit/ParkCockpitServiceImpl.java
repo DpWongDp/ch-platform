@@ -3,6 +3,7 @@ package com.sn.platform.module.energy.service.cockpit;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.BuildingEnergyUsageVO;
@@ -71,8 +72,8 @@ public class ParkCockpitServiceImpl {
             }
 
             // 2.3 计算园区用能量并累加总量
-            BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(indexName, reqVO.getStartTime(),
-                    reqVO.getEndTime(), reqVO.getEnergyType());
+            BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(indexName, LocalDateTimeUtils.getTimestamp(reqVO.getStartTime()),
+                    LocalDateTimeUtils.getTimestamp(reqVO.getEndTime()), reqVO.getEnergyType());
 
             result.add(new BuildingEnergyUsageVO()
                     .setBuildingName(tenant.getName())

@@ -24,6 +24,4 @@ public class EnergyCostCompareRespVO implements Serializable {
     @Schema(description = "本期成本")
     private BigDecimal currentCost;
 
-    @Schema(description = "单位")
-    private String unit;
 }
