@@ -55,6 +55,7 @@ public interface ErrorCodeConstants {
     ErrorCode ALARM_ORDER_EXISTS = new ErrorCode(1_001_017_002, "告警工单已存在");
 
     // ========== 停车场 1_001_018_001 ==========
-    ErrorCode PARKING_INFO_NOT_EXISTS = new ErrorCode(1_001_018_001, "告警记录不存在");
+    ErrorCode PARKING_INFO_NOT_EXISTS = new ErrorCode(1_001_018_001, "停车场信息不存在");
+    ErrorCode PARKING_RECORD_NOT_EXISTS = new ErrorCode(1_001_018_002, "过车记录不存在");
 
 }

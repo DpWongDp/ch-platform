@@ -4,7 +4,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
-import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
@@ -95,6 +94,10 @@ public class GroupCockpitReportServiceImpl {
      * @return 园区用能占比数据
      */
     public List<EnergyUsageProportionVO> getEnergyUsageProportion(EnergyGroupCountReqVO reqVO) {
+        // 1. 获取时间范围列表
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
+                reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
+
         // 1.获取当前租户Id下的子园区或厂房列表
         List<TenantRespDTO> tenants = tenantApi.getParkList(
                 TenantContextHolder.getTenantId()).getCheckedData();
@@ -123,32 +126,39 @@ public class GroupCockpitReportServiceImpl {
             }
 
             // 计算园区用能量
-            BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(
-                    indexName, LocalDateTimeUtils.getTimestamp(reqVO.getStartTime()),
-                    LocalDateTimeUtils.getTimestamp(reqVO.getEndTime()), reqVO.getEnergyType());
+            BigDecimal usage = BigDecimal.ZERO;
+            for (LocalDateTime[] timeRange : timeRanges) {
+                usage = usage.add(cockpitReportOperator.calculatePeriodUsage(
+                        indexName,
+                        LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                        LocalDateTimeUtils.getTimestamp(timeRange[1]),
+                        reqVO.getEnergyType()));
 
-            result.add(new EnergyUsageProportionVO()
-                    .setParkName(tenant.getName())
-                    .setUsage(usage));
+                result.add(new EnergyUsageProportionVO()
+                        .setParkName(tenant.getName())
+                        .setUsage(usage));
 
-            totalUsage = totalUsage.add(usage);
-        }
-
-        // 3. 计算占比
-        if (totalUsage.compareTo(BigDecimal.ZERO) > 0) {
-            for (EnergyUsageProportionVO vo : result) {
-                BigDecimal proportion = vo.getUsage()
-                        //运算时保留较多位数（4位）以保证计算精度
-                        //最终显示时使用较少位数（2位）以保证显示美观
-                        .divide(totalUsage, CALCULATION_SCALE, RoundingMode.HALF_UP)
-                        .multiply(new BigDecimal("100"))
-                        .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP);
-                vo.setProportion(proportion);
+                totalUsage = totalUsage.add(usage);
             }
-        }
 
+            // 3. 计算占比
+            if (totalUsage.compareTo(BigDecimal.ZERO) > 0) {
+                for (EnergyUsageProportionVO vo : result) {
+                    BigDecimal proportion = vo.getUsage()
+                            //运算时保留较多位数（4位）以保证计算精度
+                            //最终显示时使用较少位数（2位）以保证显示美观
+                            .divide(totalUsage, CALCULATION_SCALE, RoundingMode.HALF_UP)
+                            .multiply(new BigDecimal("100"))
+                            .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP);
+                    vo.setProportion(proportion);
+                }
+            }
+
+
+        }
         return result;
     }
+
 
     /**
      * 能耗分析-用水用电能耗分析
