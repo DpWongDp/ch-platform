@@ -64,9 +64,9 @@ public class ${table.className}ServiceImpl extends ServiceImpl<${table.className
 #end
         // 插入
         ${table.className}DO ${classNameVar} = BeanUtils.toBean(createReqVO, ${table.className}DO.class);
-#if( $primaryColumn.javaType == "String")
-        ${classNameVar}.setId(UUID.randomUUID().toString());
-#end
+###if( $primaryColumn.javaType == "String")
+##        ${classNameVar}.setId(UUID.randomUUID().toString());
+###end
         ${classNameVar}Mapper.insert(${classNameVar});
 ## 特殊：主子表专属逻辑（非 ERP 模式）
 #if ( $subTables && $subTables.size() > 0 && $table.templateType != 11 )
