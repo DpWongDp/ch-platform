@@ -15,7 +15,7 @@ import java.util.List;
  * @since 2024-10-31
  */
 @Slf4j
-public class LocalDateTimeOpenApiUtilsTest {
+public class LocalDateTimeUtilsTest {
     
     @Test
     void test_contextLoad() {

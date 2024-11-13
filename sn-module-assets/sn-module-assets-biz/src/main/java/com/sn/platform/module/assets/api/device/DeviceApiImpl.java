@@ -5,13 +5,11 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.NumberUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Maps;
-import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
@@ -51,14 +49,15 @@ import com.sn.platform.module.assets.service.devicerunlogs.DeviceRunLogsService;
 import com.sn.platform.module.assets.service.product.ProductService;
 import com.sn.platform.module.assets.service.productplan.ProductPlanService;
 import com.sn.platform.module.assets.service.space.SpaceService;
+import com.sn.platform.module.assets.util.UniversityPlatformUtils;
 import com.sn.platform.module.system.api.dict.DictDataApi;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -110,6 +109,9 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Resource
     private ProcessDetailTypeMapper processDetailTypeMapper;
+    
+    @Resource
+    private UniversityPlatformUtils universityPlatformUtils;
 
     private final static String OCCUPATION_OF_PARKING_SPACES = "occupation_of_parking_spaces";
 
@@ -694,5 +696,10 @@ public class DeviceApiImpl implements DeviceApi {
         List<DeviceDO> deviceList = deviceService.getDeviceList(reqVO);
         return success(DeviceConvert.INSTANCE.convertDeviceDTO(deviceList));
     }
-
+    
+    @Override
+    public CommonResult<List<Map<String, Object>>> getLatestPropertiesOnJetlinks(String deviceCode) {
+        return success(universityPlatformUtils.getProperties(deviceCode));
+    }
+    
 }
