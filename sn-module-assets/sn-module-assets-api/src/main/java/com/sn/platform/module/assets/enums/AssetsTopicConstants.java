@@ -18,4 +18,9 @@ public interface AssetsTopicConstants {
      */
     String PERSONNEL_MESSAGE_PRODUCER = "tp_personnel_message_report";
 
+    /**
+     * 发送停车场消息生产者Topic
+     */
+    String PARKING_MESSAGE_PRODUCER = "tp_parking_message_report";
+
 }

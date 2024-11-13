@@ -125,8 +125,9 @@ public class GroupCockpitReportServiceImpl {
             }
 
             // 计算园区用能量
-            BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(indexName, reqVO.getStartTime(),
-                    reqVO.getEndTime(), reqVO.getEnergyType());
+            BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(
+                    indexName, LocalDateTimeUtils.getTimestamp(reqVO.getStartTime()),
+                    LocalDateTimeUtils.getTimestamp(reqVO.getEndTime()), reqVO.getEnergyType());
 
             result.add(new EnergyUsageProportionVO()
                     .setParkName(tenant.getName())
@@ -193,13 +194,15 @@ public class GroupCockpitReportServiceImpl {
             for (LocalDateTime[] timeRange : timeRanges) {
                 // 本期用能量
                 currentUsage = currentUsage.add(cockpitReportOperator.calculatePeriodUsage(
-                        indexName, timeRange[0], timeRange[1], reqVO.getEnergyType()));
+                        indexName, LocalDateTimeUtils.getTimestamp(
+                                timeRange[0]), LocalDateTimeUtils.getTimestamp(timeRange[1]), reqVO.getEnergyType()));
 
                 // 上年同期用能量
                 LocalDateTime lastYearStart = timeRange[0].minusYears(1);
                 LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
                 previousUsage = previousUsage.add(cockpitReportOperator.calculatePeriodUsage(
-                        indexName, lastYearStart, lastYearEnd, reqVO.getEnergyType()));
+                        indexName, LocalDateTimeUtils.getTimestamp(
+                                lastYearStart), LocalDateTimeUtils.getTimestamp(lastYearEnd), reqVO.getEnergyType()));
             }
 
             // 添加结果
@@ -264,7 +267,9 @@ public class GroupCockpitReportServiceImpl {
             // 5. 计算该园区在时间范围内的总成本
             BigDecimal totalCost = BigDecimal.ZERO;
             for (LocalDateTime[] timeRange : timeRanges) {
-                BigDecimal periodCost = cockpitReportOperator.calculatePeriodCost(indexName, timeRange[0], timeRange[1], price,
+                BigDecimal periodCost = cockpitReportOperator.calculatePeriodCost(
+                        indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                        LocalDateTimeUtils.getTimestamp(timeRange[1]), price,
                         reqVO.getEnergyType());
                 totalCost = totalCost.add(periodCost);
             }
@@ -324,12 +329,12 @@ public class GroupCockpitReportServiceImpl {
         List<EnergyCostCompareRespVO> result = new ArrayList<>();
         for (LocalDateTime[] timeRange : timeRanges) {
             // 当期成本
-            BigDecimal currentCost = cockpitReportOperator.calculatePeriodCost(indexName, timeRange[0], timeRange[1], price, reqVO.getEnergyType());
+            BigDecimal currentCost = cockpitReportOperator.calculatePeriodCost(indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),LocalDateTimeUtils.getTimestamp(timeRange[1]), price, reqVO.getEnergyType());
 
             // 去年同期成本
             LocalDateTime lastYearStart = timeRange[0].minusYears(1);
             LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
-            BigDecimal lastYearCost = cockpitReportOperator.calculatePeriodCost(indexName, lastYearStart, lastYearEnd, price, reqVO.getEnergyType());
+            BigDecimal lastYearCost = cockpitReportOperator.calculatePeriodCost(indexName,LocalDateTimeUtils.getTimestamp(lastYearStart), LocalDateTimeUtils.getTimestamp(lastYearEnd), price, reqVO.getEnergyType());
 
             // 添加结果
             result.add(new EnergyCostCompareRespVO()

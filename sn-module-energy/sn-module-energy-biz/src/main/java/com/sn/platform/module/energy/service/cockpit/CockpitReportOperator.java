@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -95,7 +94,7 @@ public class CockpitReportOperator {
 //    }
 
     /**
-     * 指定的起始日期区间内计算对应能源类型下的价格
+     * 指定的起始日期区间(Long timeStamp)内计算对应能源类型下的价格 去ES筛符合时间的数据 最好转成timeStamp 否则有暂时解决不了的问题
      *
      * @param indexName
      * @param startTime
@@ -103,13 +102,12 @@ public class CockpitReportOperator {
      * @param price
      * @return
      */
-    public BigDecimal calculatePeriodCost(String indexName, LocalDateTime startTime,
-                                          LocalDateTime endTime, BigDecimal price, Integer energyType) {
+    public BigDecimal calculatePeriodCost(String indexName, Long startTime,
+                                          Long endTime, BigDecimal price, Integer energyType) {
         try {
             LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
             queryWrapper.indexName(indexName);
-            queryWrapper.ge(ElectricMeterDocument::getCreateTime, startTime);
-            queryWrapper.le(ElectricMeterDocument::getCreateTime, endTime);
+            queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
 
             List<ElectricMeterDocument> documents;
             switch (EnergyTypeConstants.ofKey(energyType)) {
@@ -137,6 +135,7 @@ public class CockpitReportOperator {
         }
     }
 
+
     /**
      * 计算指定时间区间内对应能源类型的用能量
      *
@@ -146,12 +145,15 @@ public class CockpitReportOperator {
      * @param energyType 能源类型
      * @return 时间区间内的用能总量
      */
-    public BigDecimal calculatePeriodUsage(String indexName, LocalDateTime startTime,
-                                           LocalDateTime endTime, Integer energyType) {
+    public BigDecimal calculatePeriodUsage(String indexName, Long startTime,
+                                           Long endTime, Integer energyType) {
         try {
             LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
             queryWrapper.indexName(indexName);
             queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
+//
+//            queryWrapper.ge(ElectricMeterDocument::getCollectionTime, startTime);
+//            queryWrapper.le(ElectricMeterDocument::getCollectionTime, endTime);
 
             List<ElectricMeterDocument> documents;
             switch (EnergyTypeConstants.ofKey(energyType)) {
