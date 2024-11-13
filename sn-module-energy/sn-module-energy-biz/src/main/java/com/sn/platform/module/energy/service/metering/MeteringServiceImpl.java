@@ -1615,17 +1615,19 @@ public class MeteringServiceImpl implements MeteringService {
             document.setLogId(IdUtil.fastSimpleUUID())
                     .setDeviceId(String.valueOf(device.getId()))
                     .setCreateTime(LocalDateTime.now())
-                    .setTimestamp(LocalDateTimeUtils.getTimestamp())
+                    //抄表时间的时间戳
+                    .setTimestamp(LocalDateTimeUtils.getTimestamp(data.getCollectionTime()))
                     .setUnitPrice(price)
                     .setType(data.getType());
 
 
             // 第一条数据，查询ES中是否有历史数据
-            BigDecimal lastTotal = getLastRecord(data.getDeviceCode(), data.getType(), data.getCollectionTime());
-            if (lastTotal != null) {
-                document.setLastTotal(lastTotal)
-                        .setLastCollectionTime(data.getCollectionTime().minusMinutes(1));
-                BigDecimal value = document.getTotal().subtract(lastTotal);
+            ElectricMeterDocument lastRecord = getLastRecord(data.getDeviceCode(), data.getType(), data.getCollectionTime());
+            if (lastRecord != null) {
+                document.setLastTotal(lastRecord.getTotal())
+                        // 设置上次的抄表时间
+                        .setLastCollectionTime(lastRecord.getCollectionTime());
+                BigDecimal value = document.getTotal().subtract(lastRecord.getTotal());
                 document.setValue(value)
                         .setCost(value.multiply(price).setScale(4, RoundingMode.HALF_UP));
             } else {
@@ -1640,9 +1642,9 @@ public class MeteringServiceImpl implements MeteringService {
     }
 
     /**
-     * 查询比目前抄表记录早的ES记录 拿到上次抄表记录 获取某一时间的使用量
+     * 查询比目前抄表记录早的ES记录 拿到上次抄表记录
      */
-    private BigDecimal getLastRecord(String deviceCode, String type, LocalDateTime beforeTime) {
+    private ElectricMeterDocument getLastRecord(String deviceCode, String type, LocalDateTime beforeTime) {
         EnergyTypeConstants energyTypeConstants = EnergyTypeConstants.ofKey(Integer.parseInt(type));
         // 先获取设备信息
         DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
@@ -1710,7 +1712,7 @@ public class MeteringServiceImpl implements MeteringService {
         };
 
         if (!CollUtil.isEmpty(records)) {
-            return records.get(0).getTotal();
+            return records.get(0);  // 返回完整的记录对象
         }
         return null;
     }
