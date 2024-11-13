@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 @Schema(description = "能耗分析-楼宇用能占比返回值对象")
 public class BuildingEnergyUsageVO implements Serializable {
     @Serial
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = -2330919389996271231L;
 
     @Schema(description = "楼宇名称")
     private String buildingName;
@@ -23,7 +23,4 @@ public class BuildingEnergyUsageVO implements Serializable {
 
     @Schema(description = "占比")
     private BigDecimal proportion;
-
-    @Schema(description = "单位")
-    private String unit;
 }

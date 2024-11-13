@@ -6,6 +6,7 @@ import com.fhs.core.trans.constant.TransType;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -26,12 +27,14 @@ public class EnergyGroupCountReqVO implements Serializable {
 
     //@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") 是前端->后端
     //@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") 是后端->前端
-    @Schema(description = "开始时间 需要传毫秒时间戳")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    @Schema(description = "开始时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai", shape = JsonFormat.Shape.STRING)
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime startTime;
 
-    @Schema(description = "结束时间 需要传毫秒时间戳")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    @Schema(description = "结束时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai", shape = JsonFormat.Shape.STRING)
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
 
     @Schema(description = "日期格式 - 参见 com.sn.platform.framework.common.enums.DateIntervalEnum 时间间隔的枚举")
