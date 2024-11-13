@@ -2,10 +2,9 @@ package com.sn.platform.module.energy.controller.admin.cockpit.vo;
 
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
+import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * @author laona
