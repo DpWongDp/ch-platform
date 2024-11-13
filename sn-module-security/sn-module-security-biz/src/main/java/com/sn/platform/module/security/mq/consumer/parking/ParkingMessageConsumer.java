@@ -6,7 +6,7 @@ import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoSaveReqVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.ParkingRecordSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
 import com.sn.platform.module.security.enums.parking.ParkingMessageTypeEnum;
 import com.sn.platform.module.security.mq.consumer.parking.bo.ParkingInfoBO;

@@ -1,32 +1,27 @@
 package com.sn.platform.module.security.service.parkingrecord;
 
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordSaveReqVO;
+import com.sn.platform.module.security.service.parkingrecord.impl.ParkingRecordServiceImpl;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
 
 import jakarta.annotation.Resource;
 
 import com.sn.platform.framework.test.core.ut.BaseDbUnitTest;
 
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.*;
 import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import com.sn.platform.module.security.dal.mysql.parkingrecord.ParkingRecordMapper;
 import com.sn.platform.framework.common.pojo.PageResult;
 
-import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Import;
-import java.util.*;
-import java.time.LocalDateTime;
 
-import static cn.hutool.core.util.RandomUtil.*;
 import static com.sn.platform.module.security.enums.ErrorCodeConstants.*;
 import static com.sn.platform.framework.test.core.util.AssertUtils.*;
 import static com.sn.platform.framework.test.core.util.RandomUtils.*;
 import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.*;
 import static com.sn.platform.framework.common.util.object.ObjectUtils.*;
-import static com.sn.platform.framework.common.util.date.DateUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 /**
  * {@link ParkingRecordServiceImpl} 的单元测试类

@@ -1,12 +1,15 @@
 package com.sn.platform.module.security.service.parkingrecord;
 
-import java.util.*;
-import jakarta.validation.*;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.*;
-import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordStandardPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordStandardPageRespVO;
+import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 停车场过车记录 Service 接口
@@ -60,5 +63,12 @@ public interface ParkingRecordService extends IService<ParkingRecordDO> {
      * @return 停车场过车记录分页
      */
     PageResult<ParkingRecordDO> getParkingRecordPage(ParkingRecordPageReqVO pageReqVO);
+
+    /**
+     * 获得停车场标准过车记录分页
+     * @param pageReqVO 分页查询信息
+     * @return 停车场标准过车记录分页
+     */
+    PageResult<ParkingRecordStandardPageRespVO> getParkingRecordStandardPage(ParkingRecordStandardPageReqVO pageReqVO);
 
 }
