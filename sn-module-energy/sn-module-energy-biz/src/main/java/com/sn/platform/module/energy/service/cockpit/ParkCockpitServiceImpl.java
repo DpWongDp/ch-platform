@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
-import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.BuildingEnergyUsageVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
@@ -23,7 +23,6 @@ import java.util.List;
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.CALCULATION_SCALE;
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.DISPLAY_SCALE;
 
-//TODO 搬过来而已 还要 园区侧还需要细看
 
 @Slf4j
 @Service
@@ -41,14 +40,13 @@ public class ParkCockpitServiceImpl {
      * @param reqVO 请求参数
      * @return 楼宇用能占比数据
      */
-    @TenantIgnore
     public List<BuildingEnergyUsageVO> getBuildingEnergyUsage(EnergyGroupCountReqVO reqVO) {
-        // 1. 获取所有园区租户
-        List<TenantRespDTO> tenants = tenantApi.getTenantList().getCheckedData().stream()
-                .filter(type -> type.getType() == 3)
-                .toList();
 
-        // 2. 遍历园区计算用能量
+        // 1.获取当前租户Id下的子园区或厂房列表
+        List<TenantRespDTO> tenants = tenantApi.getParkList(
+                TenantContextHolder.getTenantId()).getCheckedData();
+
+        // 2. 遍历园区计算用量
         List<BuildingEnergyUsageVO> result = new ArrayList<>();
         BigDecimal totalUsage = BigDecimal.ZERO;
 
