@@ -10,13 +10,13 @@ import java.math.BigDecimal;
 
 @Data
 @Accessors(chain = true)
-@Schema(description = "能耗分析-楼宇用能占比返回值对象")
+@Schema(description = "园区侧-能效驾驶舱-用水用电概况返回值对象")
 public class BuildingEnergyUsageVO implements Serializable {
     @Serial
     private static final long serialVersionUID = -2330919389996271231L;
 
-    @Schema(description = "楼宇名称")
-    private String buildingName;
+    @Schema(description = "名称")
+    private String name;
 
     @Schema(description = "用能量")
     private BigDecimal usage;

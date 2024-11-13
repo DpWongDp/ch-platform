@@ -4,14 +4,10 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.*;
 import com.sn.platform.module.energy.service.cockpit.GroupCockpitReportServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -46,39 +42,28 @@ public class GroupCockpitReportController {
 //    }
 
 
-    @PostMapping("/analysis/energy-usage-proportion")
+    @GetMapping("/analysis/energy-usage-proportion")
     @Operation(summary = "能耗分析-园区用能占比")
-    @Parameter(name = "reqVO", description = "查询参数", required = true)
-    public CommonResult<List<EnergyUsageProportionVO>> getEnergyUsageProportion(
-            @RequestBody EnergyGroupCountReqVO reqVO) {
+    public CommonResult<List<EnergyUsageProportionVO>> getEnergyUsageProportion(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(groupReportService.getEnergyUsageProportion(reqVO));
     }
 
-    // 用能分析
-    @PostMapping("/analysis/energy-usage-analysis")
+    @GetMapping("/analysis/energy-usage-analysis")
     @Operation(summary = "能耗分析-用能分析")
-    @Parameter(name = "reqVO", description = "查询参数", required = true)
-    public CommonResult<List<EnergyUsageAnalysisVO>> getEnergyUsageAnalysis(
-            @RequestBody EnergyGroupCountReqVO reqVO) {
+    public CommonResult<List<EnergyUsageAnalysisVO>> getEnergyUsageAnalysis(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(groupReportService.getEnergyUsageAnalysis(reqVO));
     }
 
 
-    // 用能成本统计
-    @PostMapping("/analysis/energy-cost-statistics")
+    @GetMapping("/analysis/energy-cost-statistics")
     @Operation(summary = "能耗分析-用能成本统计")
-    @Parameter(name = "reqVO", description = "查询参数", required = true)
-    public CommonResult<List<EnergyCostStatisticsRespVO>> getEnergyCostAnalysis(
-            @RequestBody EnergyGroupCountReqVO reqVO) {
+    public CommonResult<List<EnergyCostStatisticsRespVO>> getEnergyCostAnalysis(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(groupReportService.getEnergyCostStatistics(reqVO));
     }
 
-    // 用能成本对比
-    @PostMapping("/analysis/energy-cost-compare")
+    @GetMapping("/analysis/energy-cost-compare")
     @Operation(summary = "能耗分析-用能成本对比")
-    @Parameter(name = "reqVO", description = "查询参数", required = true)
-    public CommonResult<List<EnergyCostCompareRespVO>> getEnergyCostCompare(
-            @RequestBody @Validated EnergyGroupCountReqVO reqVO) {
+    public CommonResult<List<EnergyCostCompareRespVO>> getEnergyCostCompare(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(groupReportService.getEnergyCostAnalysis(reqVO));
     }
 

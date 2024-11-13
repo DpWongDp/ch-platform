@@ -2,9 +2,10 @@ package com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit;
 
 
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.BuildingEnergyUsageVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
-import com.sn.platform.module.energy.service.cockpit.ParkCockpitServiceImpl;
+import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.BuildingEnergyUsageVO;
+import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyTrendAnalysisRespVO;
+import com.sn.platform.module.energy.service.cockpit.ParkCockpitReportServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,7 +20,6 @@ import java.util.List;
 
 /**
  * <h1>能效驾驶舱-园区侧报表</h1>
- *
  **/
 
 @Tag(name = "能效驾驶舱-园区侧报表")
@@ -28,14 +28,23 @@ import java.util.List;
 @RestController
 public class ParkCockpitReportController {
     @Resource
-    private ParkCockpitServiceImpl parkCockpitService;
+    private ParkCockpitReportServiceImpl parkCockpitService;
 
-    @PostMapping("/analysis/building-energy-usage")
-    @Operation(summary = "能耗分析-楼宇用能占比")
+    @PostMapping("/energy-overview")
+    @Operation(summary = "用水用电概况")
     @Parameter(name = "reqVO", description = "查询参数", required = true)
     public CommonResult<List<BuildingEnergyUsageVO>> getBuildingEnergyUsage(
             @RequestBody EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(parkCockpitService.getBuildingEnergyUsage(reqVO));
+    }
+
+
+    @PostMapping("/energy-trend")
+    @Operation(summary = "用水用电趋势")
+    @Parameter(name = "reqVO", description = "查询参数", required = true)
+    public CommonResult<List<EnergyTrendAnalysisRespVO>> getEnergyTrendAnalysis(
+            @RequestBody EnergyGroupCountReqVO reqVO) {
+        return CommonResult.success(parkCockpitService.getEnergyTrendAnalysis(reqVO));
     }
 
 }
