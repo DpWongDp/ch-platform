@@ -1,0 +1,64 @@
+package com.sn.platform.module.security.service.parkingrecord;
+
+import java.util.*;
+import jakarta.validation.*;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.*;
+import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.pojo.PageParam;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+/**
+ * 停车场过车记录 Service 接口
+ *
+ * @author 超级管理员
+ */
+public interface ParkingRecordService extends IService<ParkingRecordDO> {
+
+    /**
+     * 创建停车场过车记录
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    String createParkingRecord(@Valid ParkingRecordSaveReqVO createReqVO);
+
+    /**
+     * 更新停车场过车记录
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateParkingRecord(@Valid ParkingRecordSaveReqVO updateReqVO);
+
+    /**
+     * 删除停车场过车记录
+     *
+     * @param id 编号
+     */
+    void deleteParkingRecord(String id);
+
+    /**
+     * 获得停车场过车记录
+     *
+     * @param id 编号
+     * @return 停车场过车记录
+     */
+    ParkingRecordDO getParkingRecord(String id);
+
+    /**
+    * 获得所有停车场过车记录列表
+    *
+    * @param pageReqVO 查询参数
+    * @return 所有停车场过车记录列表
+    */
+    List<ParkingRecordDO> getAllParkingRecordList(ParkingRecordPageReqVO pageReqVO);
+
+    /**
+     * 获得停车场过车记录分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 停车场过车记录分页
+     */
+    PageResult<ParkingRecordDO> getParkingRecordPage(ParkingRecordPageReqVO pageReqVO);
+
+}

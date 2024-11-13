@@ -1,0 +1,52 @@
+package com.sn.platform.module.security.dal.mysql.parkingrecord;
+
+import java.util.*;
+
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
+import org.apache.ibatis.annotations.Mapper;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.*;
+
+/**
+ * 停车场过车记录 Mapper
+ *
+ * @author 超级管理员
+ */
+@Mapper
+public interface ParkingRecordMapper extends BaseMapperX<ParkingRecordDO> {
+
+    default PageResult<ParkingRecordDO> selectPage(ParkingRecordPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<ParkingRecordDO>()
+                .likeIfPresent(ParkingRecordDO::getParkName, reqVO.getParkName())
+                .eqIfPresent(ParkingRecordDO::getParkCode, reqVO.getParkCode())
+                .eqIfPresent(ParkingRecordDO::getCarNumber, reqVO.getCarNumber())
+                .eqIfPresent(ParkingRecordDO::getCarType, reqVO.getCarType())
+                .betweenIfPresent(ParkingRecordDO::getInTime, reqVO.getInTime())
+                .eqIfPresent(ParkingRecordDO::getInCarPhoto, reqVO.getInCarPhoto())
+                .eqIfPresent(ParkingRecordDO::getInAccessLocation, reqVO.getInAccessLocation())
+                .betweenIfPresent(ParkingRecordDO::getOutTime, reqVO.getOutTime())
+                .eqIfPresent(ParkingRecordDO::getOutCarPhoto, reqVO.getOutCarPhoto())
+                .eqIfPresent(ParkingRecordDO::getOutAccessLocation, reqVO.getOutAccessLocation())
+                .betweenIfPresent(ParkingRecordDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(ParkingRecordDO::getId));
+    }
+
+    default List<ParkingRecordDO> selectAllList(ParkingRecordPageReqVO reqVO) {
+        return selectList(new LambdaQueryWrapperX<ParkingRecordDO>()
+                .likeIfPresent(ParkingRecordDO::getParkName, reqVO.getParkName())
+                .eqIfPresent(ParkingRecordDO::getParkCode, reqVO.getParkCode())
+                .eqIfPresent(ParkingRecordDO::getCarNumber, reqVO.getCarNumber())
+                .eqIfPresent(ParkingRecordDO::getCarType, reqVO.getCarType())
+                .betweenIfPresent(ParkingRecordDO::getInTime, reqVO.getInTime())
+                .eqIfPresent(ParkingRecordDO::getInCarPhoto, reqVO.getInCarPhoto())
+                .eqIfPresent(ParkingRecordDO::getInAccessLocation, reqVO.getInAccessLocation())
+                .betweenIfPresent(ParkingRecordDO::getOutTime, reqVO.getOutTime())
+                .eqIfPresent(ParkingRecordDO::getOutCarPhoto, reqVO.getOutCarPhoto())
+                .eqIfPresent(ParkingRecordDO::getOutAccessLocation, reqVO.getOutAccessLocation())
+                .betweenIfPresent(ParkingRecordDO::getCreateTime, reqVO.getCreateTime())
+            .orderByDesc(ParkingRecordDO::getId));
+    }
+
+}

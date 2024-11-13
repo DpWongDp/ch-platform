@@ -6,11 +6,14 @@ import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.security.controller.admin.parkinginfo.vo.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.ParkingRecordSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
 import com.sn.platform.module.security.enums.parking.ParkingMessageTypeEnum;
 import com.sn.platform.module.security.mq.consumer.parking.bo.ParkingInfoBO;
 import com.sn.platform.module.security.mq.consumer.parking.bo.ParkingMessageBO;
+import com.sn.platform.module.security.mq.consumer.parking.bo.RecordInfoBO;
 import com.sn.platform.module.security.service.parkinginfo.ParkingInfoService;
+import com.sn.platform.module.security.service.parkingrecord.ParkingRecordService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;
@@ -36,8 +39,11 @@ public class ParkingMessageConsumer implements RocketMQListener<BaseMessage> {
 
     private final ParkingInfoService parkingInfoService;
 
-    public ParkingMessageConsumer(ParkingInfoService parkingInfoService) {
+    private final ParkingRecordService parkingRecordService;
+
+    public ParkingMessageConsumer(ParkingInfoService parkingInfoService, ParkingRecordService parkingRecordService) {
         this.parkingInfoService = parkingInfoService;
+        this.parkingRecordService = parkingRecordService;
     }
 
     @Override
@@ -101,7 +107,18 @@ public class ParkingMessageConsumer implements RocketMQListener<BaseMessage> {
      * @param data 上报信息
      */
     private void saveRecordInfo(ParkingMessageBO data){
-
+        String dataJson = data.getData().toString();
+        RecordInfoBO recordInfoBO = JSONUtil.toBean(dataJson, RecordInfoBO.class);
+        if (ObjectUtil.isNotNull(recordInfoBO)){
+            //设置租户
+            TenantContextHolder.setTenantId(recordInfoBO.getTenantId());
+            TenantContextHolder.setIgnore(false);
+            //所有记录都新增
+            ParkingRecordSaveReqVO reqVO = BeanUtil.copyProperties(recordInfoBO, ParkingRecordSaveReqVO.class);
+            if (ObjectUtil.isNotNull(reqVO)){
+                parkingRecordService.createParkingRecord(reqVO);
+            }
+        }
     }
 
 
