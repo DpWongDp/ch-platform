@@ -251,3 +251,13 @@ processPlan:
   projectUrl: http://192.10.169.166:9701/api/project/getAllListForExternal
   processUrl: http://192.10.169.166:9701/api/baseTechnology/getAllListForExternal
   projectDetailUrl: http://192.10.169.166:9701/api/constructionPlanDetail/getPageListForExternal
+
+
+# 统一管理平台配置
+university:
+  platform:
+    # api 链接
+    baseUrl: 'http://192.168.1.245:9091/api'
+    # auth
+    clientId: KKkENfbXAMQYpQfJ
+    secureKey: tPdJTd2jyEB7nTNfTH7YcShp3SHpXhtc
