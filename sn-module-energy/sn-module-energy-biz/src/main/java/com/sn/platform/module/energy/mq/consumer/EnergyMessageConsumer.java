@@ -13,7 +13,6 @@ import com.sn.platform.framework.es.enums.EnergyTypeEnum;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.framework.es.mapper.GasMeterMapper;
 import com.sn.platform.framework.es.mapper.WaterMeterMapper;
-import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
@@ -61,12 +60,12 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
         log.info("能源消息消费者(EventMessage): [{}]", JSONUtil.toJsonStr(message));
 
         // 能源类型
-        String energyType = message.getMessageType();
-        if(MessageTypeEnum.ELECTRICITY_MESSAGE.getName().equals(energyType)){
+        String energyType = message.getMeterType();
+        if(EnergyTypeEnum.electric.getId().equals(energyType)){
             this.electToEs(message);
-        } else if (MessageTypeEnum.WATER_MESSAGE.getName().equals(energyType)) {
+        } else if (EnergyTypeEnum.water.getId().equals(energyType)) {
             this.waterToEs(message);
-        } else if (MessageTypeEnum.GAS_MESSAGE.getName().equals(energyType)) {
+        } else if (EnergyTypeEnum.gas.getId().equals(energyType)) {
             this.gasToEs(message);
         } else {
             log.warn("能源数据落库未知类型,原始信息：[{}]", JSONUtil.toJsonStr(message));

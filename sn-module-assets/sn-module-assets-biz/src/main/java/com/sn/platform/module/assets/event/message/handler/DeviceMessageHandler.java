@@ -60,7 +60,7 @@ public class DeviceMessageHandler {
     /**
      * 能源设备产品分类 code
      */
-    private static final String ENERGY_PRODUCT_CATEGORY_CODE = "ENERGY_SYSTEM";
+    private static final String ENERGY_PRODUCT_CATEGORY_CODE = "energySystem";
     @Value("${defaultPrefix}")
     private String defaultPrefix;
     private final DeviceService deviceService;
