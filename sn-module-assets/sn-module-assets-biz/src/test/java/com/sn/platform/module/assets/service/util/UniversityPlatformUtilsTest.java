@@ -70,7 +70,7 @@ public class UniversityPlatformUtilsTest {
             Response response = request.post();
             log.info("response: [{}]", JSON.parse(response.asBytes()));
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("response: [{}]", e.getMessage(), e);
         }
     }
     
@@ -82,5 +82,61 @@ public class UniversityPlatformUtilsTest {
         Assert.notEmpty(resultList, "获取最新物模型失败");
         Assert.notNull(resultList.get(0), "物模型为空");
         Assert.isTrue(deviceCode.equals(String.valueOf(resultList.get(0).get("deviceId"))), "当前设备不存在");
+    }
+    
+    
+    @Test
+    void test_callFunction() {
+        String functionId = "getPreviewURL";
+        String deviceCode = "34020000001320000012";
+        String clientId = "KKkENfbXAMQYpQfJ";
+        String secureKey = "tPdJTd2jyEB7nTNfTH7YcShp3SHpXhtc";
+        // /device/instance/{deviceId}/function/{functionId}
+        String url = "http://192.168.1.245:9091/api" + "/device/instance/" + deviceCode + "/function/" + functionId;
+        
+        log.info("[test_callFunction] test_callFunction: [{}]", url);
+        HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build());
+        String body = """
+                {
+                  "streamType": "1",
+                  "protocol": "rtsp"
+                }
+                """;
+        // OpenApiUtils.createHeadersOfJsonString(param, clientId, secureKey);
+        Map<String, String> headers = OpenApiUtils.createHeadersOfJsonString(body, clientId, secureKey);
+        request.headers(headers);
+        log.info("[test_callFunction] headers: [{}]",headers);
+        request.requestBody(body);
+        
+        try {
+            Response response = request.post();
+            log.info("[test_callFunction]: [{}]", JSON.parse(response.asBytes()));
+        } catch (IOException e) {
+           log.error("发生异常: [{}]", e.getLocalizedMessage(), e);
+        }
+    }
+    
+    @Test
+    void test_callFunction_onUtils() {
+        String functionId = "getPreviewURL";
+        String deviceCode = "34020000001320000012";
+        // String clientId = "KKkENfbXAMQYpQfJ";
+        // String secureKey = "tPdJTd2jyEB7nTNfTH7YcShp3SHpXhtc";
+        Map map = utils.invokedFunction(
+                functionId, deviceCode, Map.of("streamType", "1", "protocol", "rtsp"), Map.class);
+        log.info("[test_callFunction_onUtils] 结果: [{}]", JSONUtil.toJsonStr(map));
+        Assert.notEmpty(map, "结果为空");
+    }
+    
+    @Test
+    void test_callFunction_onUtils2() {
+        String functionId = "getPreviewURL";
+        String deviceCode = "34020000001320000012";
+        // String clientId = "KKkENfbXAMQYpQfJ";
+        // String secureKey = "tPdJTd2jyEB7nTNfTH7YcShp3SHpXhtc";
+        Map map = utils.invokedFunction(
+                functionId, deviceCode, JSON.toJSONString(Map.of("streamType", "1", "protocol", "rtsp")), Map.class);
+        log.info("[test_callFunction_onUtils] 结果: [{}]", JSONUtil.toJsonStr(map));
+        Assert.notEmpty(map, "结果为空");
     }
 }

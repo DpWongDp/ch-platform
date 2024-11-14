@@ -14,6 +14,7 @@ import org.apache.http.impl.client.HttpClientBuilder;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.HashMap;
@@ -37,7 +38,51 @@ public class UniversityPlatformUtils {
     private PlatformProperties properties;
     
     /**
-     * 设备反控
+     * 函数调用
+     *
+     * @param functionId 函数id
+     * @param deviceCode 设备编号
+     * @param body       参数(json字符串)
+     * @param returnType 返回结果类型
+     * @param <R>        java.lang.Class
+     * @return 返回
+     */
+    public <R> R invokedFunction(String functionId, String deviceCode, String body, Class<R> returnType) {
+        String url = "http://192.168.1.245:9091/api" + "/device/instance/" + deviceCode + "/function/" + functionId;
+        
+        log.debug("[test_callFunction] test_callFunction: [{}]", url);
+        HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build());
+        Map<String, String> headers = headers(body, properties.getClientId(), properties.getSecureKey());
+        request.headers(headers);
+        log.debug("[test_callFunction] headers: [{}]", headers);
+        request.requestBody(body);
+        
+        try {
+            Response response = request.post();
+            return JSON.parseObject(response.asBytes(), returnType);
+        } catch (IOException e) {
+            log.error("发生异常: [{}]", e.getLocalizedMessage(), e);
+            throw exception(e.getLocalizedMessage(), e);
+        }
+    }
+    
+    /**
+     * 函数调用
+     *
+     * @param functionId 函数id
+     * @param deviceCode 设备编号
+     * @param params     参数(map)
+     * @param returnType 返回结果类型
+     * @param <R>        java.lang.Class
+     * @return 返回
+     */
+    public <R> R invokedFunction(String functionId, String deviceCode, Map<String, Object> params, Class<R> returnType) {
+        return invokedFunction(functionId, deviceCode, JSON.toJSONString(params), returnType);
+    }
+    
+    /**
+     * 设备属性下发
+     *
      * @param deviceCode 设备编码
      * @return 物模型属性 [{"key":"val"}]
      */
@@ -63,17 +108,18 @@ public class UniversityPlatformUtils {
             if (200 == responseVO.getStatus()) {
                 return responseVO.getResult();
             } else {
-                log.error("[controlSomeone] 设备反控失败, 响应结果: [{}]", JSON.toJSONString(responseVO));
+                log.error("[controlSomeone] 设备属性下发, 响应结果: [{}]", JSON.toJSONString(responseVO));
                 throw exception(responseVO.getMessage());
             }
         } catch (Exception e) {
-            log.error("[controlSomeone] 设备反控失败, 发生异常: [{}]", JSON.toJSONString(properties), e);
+            log.error("[controlSomeone] 设备属性下发, 发生异常: [{}]", JSON.toJSONString(properties), e);
         }
-        throw exception("设备反控失败!");
+        throw exception("设备属性下发!");
     }
     
     /**
      * 获取最新物模型属性
+     *
      * @param deviceCode 设备编码
      * @return 物模型属性 [{"key":"val"}]
      */

@@ -182,8 +182,7 @@ public class DeviceMessageHandler {
         // 校验是否为能源设备数据
         if (ObjectUtil.isNull(productCategory) || StrUtil.isBlank(productCategory.getCategoryCode())
                 || !StrUtil.equals(productCategory.getCategoryCode(), ENERGY_PRODUCT_CATEGORY_CODE)) {
-            log.debug("[handlerEnergyData] 当前设备 ID = [{}], productCategoryCode: [{}], 不是能源设备，不进行能源设备数据入库处理!",
-                    device.getId(), productCategory.getCategoryCode());
+            log.debug("[handlerEnergyData] 当前设备 ID = [{}], 不是能源设备，不进行能源设备数据入库处理!", device.getId());
             // 不是能源数据，不做处理
             return;
         }
