@@ -3,6 +3,7 @@ package com.sn.platform.module.energy.service.cockpit;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
@@ -152,7 +153,7 @@ public class ParkCockpitReportServiceImpl {
         List<EnergyTrendAnalysisRespVO> result = new ArrayList<>();
         for (LocalDateTime[] timeRange : timeRanges) {
             EnergyTrendAnalysisRespVO trendVO = new EnergyTrendAnalysisRespVO()
-                    .setTime(LocalDateTimeUtils.getDimensionNameOf(timeRange[0], reqVO.getInterval()));
+                    .setTime(LocalDateTimeUtils.getDimensionNameOf(timeRange[0], DateIntervalEnum.valueOf(reqVO.getInterval())));
 
             // 5.1 如果需要统计用量
             if (reqVO.getUsageType() != null) {

@@ -1,8 +1,5 @@
 package com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo;
 
-import com.fhs.core.trans.anno.Trans;
-import com.fhs.core.trans.constant.TransType;
-import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -35,8 +32,8 @@ public class EnergyGroupCountReqVO implements Serializable {
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime endTime;
 
-    @Trans(type = TransType.ENUM, ref = "interval")
-    private DateIntervalEnum interval;
+    @Schema(description = "时间间隔(0:时;1:天;2:周;3:月;4:季度;5:年)")
+    private Integer interval;
 
     @Schema(description = "能源类型 - 1:电 2:水 3:气")
     private Integer energyType;
