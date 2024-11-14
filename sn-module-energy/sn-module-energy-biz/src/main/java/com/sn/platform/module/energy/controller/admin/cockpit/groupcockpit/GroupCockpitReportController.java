@@ -42,26 +42,26 @@ public class GroupCockpitReportController {
 //    }
 
 
-    @GetMapping("/analysis/energy-usage-proportion")
-    @Operation(summary = "能耗分析-园区用能占比")
+    @GetMapping("/energy-usage-proportion")
+    @Operation(summary = "能耗统计-园区用能占比")
     public CommonResult<List<EnergyUsageProportionVO>> getEnergyUsageProportion(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(groupReportService.getEnergyUsageProportion(reqVO));
     }
 
-    @GetMapping("/analysis/energy-usage-analysis")
+    @GetMapping("/energy-usage-analysis")
     @Operation(summary = "能耗分析-用能分析")
     public CommonResult<List<EnergyUsageAnalysisVO>> getEnergyUsageAnalysis(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(groupReportService.getEnergyUsageAnalysis(reqVO));
     }
 
 
-    @GetMapping("/analysis/energy-cost-statistics")
+    @GetMapping("/energy-cost-statistics")
     @Operation(summary = "能耗分析-用能成本统计")
     public CommonResult<List<EnergyCostStatisticsRespVO>> getEnergyCostAnalysis(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(groupReportService.getEnergyCostStatistics(reqVO));
     }
 
-    @GetMapping("/analysis/energy-cost-compare")
+    @GetMapping("/energy-cost-compare")
     @Operation(summary = "能耗分析-用能成本对比")
     public CommonResult<List<EnergyCostCompareRespVO>> getEnergyCostCompare(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(groupReportService.getEnergyCostAnalysis(reqVO));

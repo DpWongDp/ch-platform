@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 
 @Data
 @Accessors(chain = true)
-@Schema(description = "能耗分析-园区用能占比返回值对象")
+@Schema(description = "能耗统计-园区用能占比返回值对象")
 public class EnergyUsageProportionVO implements Serializable {
     @Serial
     private static final long serialVersionUID = 5498479853818668555L;
