@@ -50,7 +50,7 @@ public class ParkingMessageConsumer implements RocketMQListener<BaseMessage> {
     public void onMessage(BaseMessage message) {
         //所有停车场类型的数据都到这里
         //判断类型，分别落库
-        String payload = message.getPayload().toString();
+        String payload = JSONUtil.toJsonStr(message.getPayload());
         ParkingMessageBO data = JSONUtil.toBean(payload, ParkingMessageBO.class);
         if(ParkingMessageTypeEnum.PARKING_INFO.getName().equals(data.getType())){
             //停车场基础信息落库
@@ -67,7 +67,7 @@ public class ParkingMessageConsumer implements RocketMQListener<BaseMessage> {
      * @param data 上报信息
      */
     private void saveParkingInfo(ParkingMessageBO data){
-        String dataJson = data.getData().toString();
+        String dataJson = JSONUtil.toJsonStr(data.getData());
         ParkingInfoBO parkingInfo = JSONUtil.toBean(dataJson, ParkingInfoBO.class);
         if (ObjectUtil.isNotNull(parkingInfo)){
             //设置租户
@@ -107,7 +107,7 @@ public class ParkingMessageConsumer implements RocketMQListener<BaseMessage> {
      * @param data 上报信息
      */
     private void saveRecordInfo(ParkingMessageBO data){
-        String dataJson = data.getData().toString();
+        String dataJson = JSONUtil.toJsonStr(data.getData());
         RecordInfoBO recordInfoBO = JSONUtil.toBean(dataJson, RecordInfoBO.class);
         if (ObjectUtil.isNotNull(recordInfoBO)){
             //设置租户
