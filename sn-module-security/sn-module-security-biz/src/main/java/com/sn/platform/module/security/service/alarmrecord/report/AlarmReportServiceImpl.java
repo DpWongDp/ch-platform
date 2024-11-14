@@ -210,7 +210,7 @@ public class AlarmReportServiceImpl {
     public List<KeyValue<String, BigDecimal>> countAlarmRecordByAlarmLevel(ReportAlarmReqVO reqVO) {
         List<Map<String, Object>> mapList = alarmRecordService.listMaps(
                 Wrappers.<AlarmRecordDO>query()
-                        .select("alarm_level as _key", "count(*) as value")
+                        .select("alarm_level as _key", "count(*) as _value")
                         .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
                         .groupBy("alarm_level")
         );
@@ -219,7 +219,7 @@ public class AlarmReportServiceImpl {
                     String alarmLevel = getAlarmLevelDescription((Integer) m.get("alarm_level"));
                     return new KeyValue<>(
                             alarmLevel,
-                            Optional.ofNullable((long) m.get("value")).map(BigDecimal::valueOf).orElse(BigDecimal.ZERO)
+                            Optional.ofNullable((long) m.get("_value")).map(BigDecimal::valueOf).orElse(BigDecimal.ZERO)
                     );
                 })
                 .toList();
@@ -274,19 +274,19 @@ public class AlarmReportServiceImpl {
                 .last("limit 5");
         if (1 == reqVO.getType()) {
             // 1设备：根据产品名称（产品管理）倒序统计告警事件数TOP5
-            queryWrapper.select("device_product_id", "device_product_name as _key", "count(*) as value")
+            queryWrapper.select("device_product_id", "device_product_name as _key", "count(*) as _value")
                     .groupBy("device_product_id", "_key")
-                    .orderByDesc("value");
+                    .orderByDesc("_value");
         } else if (2 == reqVO.getType()) {
             // 2区域：根据设备安装位置（安装位置-按楼层）倒序统计告警事件数TOP5
-            queryWrapper.select("device_space_id", "device_space as _key", "count(*) as value")
+            queryWrapper.select("device_space_id", "device_space as _key", "count(*) as _value")
                     .groupBy("device_space_id", "_key")
-                    .orderByDesc("value");
+                    .orderByDesc("_value");
         } else if (3 == reqVO.getType()) {
             // 3规则：根据触发告警规则（告警名称）倒序统计告警事件数TOP5
-            queryWrapper.select("rule_id", "alarm_rule as _key", "count(*) as value")
+            queryWrapper.select("rule_id", "alarm_rule as _key", "count(*) as _value")
                     .groupBy("rule_id", "_key")
-                    .orderByDesc("value");
+                    .orderByDesc("_value");
         } else {
             throw exception("非法参数类型");
         }
@@ -294,7 +294,7 @@ public class AlarmReportServiceImpl {
                 .stream()
                 .map(map -> new KeyValue<>(
                         (String) map.get("_key"),
-                        BigDecimal.valueOf((long) map.get("value"))
+                        BigDecimal.valueOf((long) map.get("_value"))
                 ))
                 .toList();
     }
@@ -305,7 +305,7 @@ public class AlarmReportServiceImpl {
     public List<KeyValue<String, BigDecimal>> alarmRecordHandleResult(ReportAlarmReqVO reqVO) {
         return alarmRecordService.listMaps(
                         Wrappers.<AlarmRecordDO>query()
-                                .select("handle_result", "count(*) as value", """
+                                .select("handle_result", "count(*) as _value", """
                                             CASE
                                                 WHEN handle_result = 0 THEN '系统误报'
                                                 WHEN handle_result = 1 THEN '自动消警'
@@ -320,7 +320,7 @@ public class AlarmReportServiceImpl {
                 .stream()
                 .map(map -> new KeyValue<>(
                         (String) map.get("_key"),
-                        BigDecimal.valueOf((long) map.get("value"))
+                        BigDecimal.valueOf((long) map.get("_value"))
                 ))
                 .toList();
     }
@@ -351,7 +351,7 @@ public class AlarmReportServiceImpl {
     public List<KeyValue<String, BigDecimal>> alarmOrderCostTime(ReportAlarmReqVO reqVO) {
         return alarmOrderService.listMaps(
                         Wrappers.<AlarmOrderDO>query()
-                                .select("count(*) as value", """
+                                .select("count(*) as _value", """
                                             CASE
                                                 WHEN cost_time >= 0 and cost_time <= 30*60*1000 THEN '0.5小时内'
                                                 WHEN cost_time > 30*60*1000 and cost_time <= 2*60*60*1000 THEN '0.5-2小时'
@@ -368,7 +368,7 @@ public class AlarmReportServiceImpl {
                 .stream()
                 .map(map -> new KeyValue<>(
                         (String) map.get("_key"),
-                        BigDecimal.valueOf((long) map.get("value"))
+                        BigDecimal.valueOf((long) map.get("_value"))
                 ))
                 .toList();
     }
@@ -441,7 +441,7 @@ public class AlarmReportServiceImpl {
     public List<KeyValue<String, BigDecimal>> analysisAlarmOrderCockpitByAlarmLevelByPark(ReportAlarmReqVO reqVO) {
         return alarmRecordService.listMaps(
                         Wrappers.<AlarmRecordDO>query()
-                                .select("alarm_level as _key", "count(*) as value")
+                                .select("alarm_level as _key", "count(*) as _value")
                                 .between(StrUtil.toUnderlineCase(FieldUtils.val(AlarmRecordDO::getCreateTime)),
                                         reqVO.getStartTime(), reqVO.getEndTime())
                                 .groupBy("_key")
@@ -449,7 +449,7 @@ public class AlarmReportServiceImpl {
                 .stream()
                 .map(map -> new KeyValue<>(
                         convertAlarmRecordLevel((Integer) map.get("_key")),
-                        BigDecimal.valueOf((long) map.getOrDefault("value", 0)))
+                        BigDecimal.valueOf((long) map.getOrDefault("_value", 0)))
                 )
                 .collect(Collectors.toList());
     }
@@ -485,7 +485,7 @@ public class AlarmReportServiceImpl {
     public List<KeyValue<String, BigDecimal>> analysisAlarmOrderCockpitByAlarmTypeByPark(ReportAlarmReqVO reqVO) {
         return alarmRecordService.listMaps(
                         Wrappers.<AlarmRecordDO>query()
-                                .select("alarm_type as _key", "count(*) as value")
+                                .select("alarm_type as _key", "count(*) as _value")
                                 .between(StrUtil.toUnderlineCase(FieldUtils.val(AlarmRecordDO::getCreateTime)),
                                         reqVO.getStartTime(), reqVO.getEndTime())
                                 .groupBy("_key")
@@ -493,7 +493,7 @@ public class AlarmReportServiceImpl {
                 .stream()
                 .map(map -> new KeyValue<>(
                         convertAlarmRecordType((Integer) map.get("_key")),
-                        BigDecimal.valueOf((long) map.getOrDefault("value", 0)))
+                        BigDecimal.valueOf((long) map.getOrDefault("_value", 0)))
                 )
                 .collect(Collectors.toList());
     }
@@ -528,7 +528,7 @@ public class AlarmReportServiceImpl {
         CockpitAlarmOrderFinishSituationVO resultVO = CockpitAlarmOrderFinishSituationVO.ofWithDefaultValue();
         List<KeyValue<String, BigDecimal>> dataList = alarmOrderService.listMaps(
                         Wrappers.<AlarmOrderDO>query()
-                                .select("alarm_type as _key", "count(*) as value")
+                                .select("alarm_type as _key", "count(*) as _value")
                                 .between(StrUtil.toUnderlineCase(FieldUtils.val(AlarmRecordDO::getCreateTime)),
                                         reqVO.getStartTime(), reqVO.getEndTime())
                                 .groupBy("_key")
@@ -536,7 +536,7 @@ public class AlarmReportServiceImpl {
                 .stream()
                 .map(map -> new KeyValue<>(
                         convertAlarmRecordType((Integer) map.get("_key")),
-                        BigDecimal.valueOf((long) map.getOrDefault("value", 0)))
+                        BigDecimal.valueOf((long) map.getOrDefault("_value", 0)))
                 )
                 .toList();
         // 列表
@@ -550,12 +550,12 @@ public class AlarmReportServiceImpl {
         // 总耗时
         BigDecimal totalCostTime = alarmOrderService.listMaps(
                         Wrappers.<AlarmOrderDO>query()
-                                .select("sum(cost_time) as value")
+                                .select("sum(cost_time) as _value")
                                 .between(StrUtil.toUnderlineCase(FieldUtils.val(AlarmRecordDO::getCreateTime)),
                                         reqVO.getStartTime(), reqVO.getEndTime())
                                 .eq(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getState)), AlarmOrderStateEnum.HANDLED.getCode())
                 ).stream()
-                .map(map -> BigDecimal.valueOf((long) map.getOrDefault("value", 0)))
+                .map(map -> BigDecimal.valueOf((long) map.getOrDefault("_value", 0)))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         // 平均耗时
         resultVO.setAvgCostTime(
@@ -711,7 +711,7 @@ public class AlarmReportServiceImpl {
         // 工单耗时
         List<KeyValue<String, BigDecimal>> dataList = alarmOrderService.listMaps(
                         Wrappers.<AlarmOrderDO>query()
-                                .select("handle_result", "count(*) as value", """
+                                .select("count(*) as _value", """
                                             CASE
                                                 WHEN cost_time >= 0 and cost_time <= 8*60*60*1000 THEN '0-8h'
                                                 WHEN cost_time > 8*60*60*1000 and cost_time <= 24*60*60*1000 THEN '8-24h'
@@ -726,7 +726,7 @@ public class AlarmReportServiceImpl {
                 .stream()
                 .map(map -> new KeyValue<>(
                         (String) map.get("_key"),
-                        BigDecimal.valueOf((long) map.get("value"))
+                        BigDecimal.valueOf((long) map.get("_value"))
                 ))
                 .toList();
         resultVO.setDatas(dataList);

@@ -125,7 +125,7 @@ public class MeteringController {
     @GetMapping("/history/page")
     @Operation(summary = "获取电表,水表,气表历史记录", description = "最多不超过1w条")
     public CommonResult<PageResult<MeteringHistoryRespVO>> getEnergyMeteringHistoryPage(
-            @Valid @RequestBody MeteringHistoryReqVO historyReqVO) {
+            @Valid MeteringHistoryReqVO historyReqVO) {
         return success(meteringService.getEnergyMeteringHistoryPage(historyReqVO));
     }
 }

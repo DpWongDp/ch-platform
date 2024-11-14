@@ -16,7 +16,7 @@ class EnergyGroupCountReqVOTest {
     @Test
     void setInterval() {
         EnergyGroupCountReqVO reqVO = new EnergyGroupCountReqVO();
-        reqVO.setInterval(DateIntervalEnum.DAY);
+        reqVO.setInterval(DateIntervalEnum.DAY.getInterval());
         log.info("reqVO: [{}]", JSONUtil.toJsonStr(reqVO));
     }
 }
