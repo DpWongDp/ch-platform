@@ -174,10 +174,10 @@ wx: # 参见 https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-sta
 --- #################### easy-es相关配置 ####################
 easy-es:
   #  enable: true
-  address: 192.168.1.209:9200
+  address: 192.168.121.162:9200,192.168.121.192:9200,192.168.121.172:9200
   schema: http
-  #  username: elastic
-  #  password: WG7WVmuNMtM4GwNYkyWH
+  username: elastic
+  password: sci@2024
   keep-alive-millis: 18000
   banner: false # 默认为true 打印banner 若您不期望打印banner,可配置为false
   global-config:

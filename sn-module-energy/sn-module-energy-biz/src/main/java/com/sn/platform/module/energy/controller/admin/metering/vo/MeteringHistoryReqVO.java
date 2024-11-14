@@ -25,13 +25,13 @@ public class MeteringHistoryReqVO implements Serializable {
     @Serial
     private static final long serialVersionUID = 6166802484196749818L;
     
+    @NotNull(message = "startTime不能为空")
     @Schema(description = "开始时间")
-    @NotNull
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime startTime;
     
+    @NotNull(message = "endTime不能为空")
     @Schema(description = "结束时间")
-    @NotNull
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime endTime;
     
@@ -39,8 +39,8 @@ public class MeteringHistoryReqVO implements Serializable {
     @Schema(description = "设备编码")
     private String deviceCode;
     
-    @NotNull
-    @Schema(description = "当前页码", exampleClasses = EnergyTypeEnum.class, example = "电electric，水water，气gas")
+    @NotNull(message = "energyType不能为空")
+    @Schema(description = "能源类型", exampleClasses = EnergyTypeEnum.class, examples = {"electric", "water", "gas"})
     private String energyType;
     
     @NotNull
