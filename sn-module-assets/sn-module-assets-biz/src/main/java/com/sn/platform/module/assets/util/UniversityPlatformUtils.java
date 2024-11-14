@@ -37,6 +37,42 @@ public class UniversityPlatformUtils {
     private PlatformProperties properties;
     
     /**
+     * 设备反控
+     * @param deviceCode 设备编码
+     * @return 物模型属性 [{"key":"val"}]
+     */
+    public List<Map<String, Object>> controlSomeone(@NotNull String deviceCode, Map<String, Object> params) {
+        if (StringUtils.isBlank(deviceCode)) {
+            throw exception("deviceCode不能为空");
+        }
+        String url = properties.getBaseUrl() + "/device/instance/" + deviceCode + "/properties";
+        
+        try (HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build())) {
+            Map<String, String> headers = headers(new HashMap<>(), properties.getClientId(), properties.getSecureKey());
+            request.headers(headers);
+            log.debug("[controlSomeone] Headers: [{}], params: [{}]", JSON.toJSONString(headers), JSON.toJSONString(params));
+            request.requestBody(JSON.toJSONString(params));
+            
+            Response response = request.post();
+            // {"result":[{"formatValue":"http://192.168.1.245:8180/rtp/34020000001320000013_34020000001320000013.live.flv",
+            // "propertyName":"hls视频流","createTime":1731463875971,"property":"hls_url","id":"KJMjSg2D2JaNzSFIVwolwGLleuJvMvXs",
+            // "type":"string","deviceId":"34020000001320000013",
+            // "value":"http://192.168.1.245:8180/rtp/34020000001320000013_34020000001320000013.live.flv","timestamp":1731463875963}],
+            // "message":"success","status":200,"timestamp":1731480405900}
+            PlatformResponseVO<List<Map<String, Object>>> responseVO = JSON.parseObject(response.asBytes(), PlatformResponseVO.class);
+            if (200 == responseVO.getStatus()) {
+                return responseVO.getResult();
+            } else {
+                log.error("[controlSomeone] 设备反控失败, 响应结果: [{}]", JSON.toJSONString(responseVO));
+                throw exception(responseVO.getMessage());
+            }
+        } catch (Exception e) {
+            log.error("[controlSomeone] 设备反控失败, 发生异常: [{}]", JSON.toJSONString(properties), e);
+        }
+        throw exception("设备反控失败!");
+    }
+    
+    /**
      * 获取最新物模型属性
      * @param deviceCode 设备编码
      * @return 物模型属性 [{"key":"val"}]

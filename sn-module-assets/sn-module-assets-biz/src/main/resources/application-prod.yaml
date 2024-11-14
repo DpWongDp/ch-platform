@@ -232,14 +232,7 @@ hk:
   hostIp: 138.168.1.6:443
   artemisPath: /artemis
 
-# 网络模式
-network:
-  # WAN or LAN (详细见 NetworkModeConstants)
-  mode: LAN
-
 # 告警
-alarm:
-  isDiTanPlatform: false
 processPlan:
   projectUrl: http://138.168.1.20:9701/api/project/getAllListForExternal
   processUrl: http://138.168.1.20:9701/api/baseTechnology/getAllListForExternal
@@ -249,7 +242,7 @@ processPlan:
 university:
   platform:
     # api 链接
-    baseUrl: 'http://192.168.1.245:9091/api'
+    baseUrl: 'http://192.168.121.248/api'
     # auth
-    clientId: KKkENfbXAMQYpQfJ
-    secureKey: tPdJTd2jyEB7nTNfTH7YcShp3SHpXhtc
+    clientId: 2ts5cT4EEkhQr8c7
+    secureKey: 7x6fheDkA32PR6MwxWHt6dwAS8SE4yCr

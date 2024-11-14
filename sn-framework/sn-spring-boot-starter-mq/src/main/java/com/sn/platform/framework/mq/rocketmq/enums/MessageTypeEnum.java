@@ -17,17 +17,13 @@ public enum MessageTypeEnum {
      */
     PROPERTIES_MESSAGE(0, "properties_message"),
     /**
-     * 电表设备消息
+     * 事件消息消息
      */
-    ELECTRICITY_MESSAGE(1, "electricity_message"),
+    EVENT_MESSAGE(1, "event_message"),
     /**
-     * 水表设备消息
+     * 服务消息消息
      */
-    WATER_MESSAGE( 2, "water_message"),
-    /**
-     * 气表设备消息
-     */
-    GAS_MESSAGE(3, "gas_message"),
+    FUNCTION_MESSAGE( 2, "function_message"),
     /**
      * 业务数据消息
      */
@@ -61,16 +57,4 @@ public enum MessageTypeEnum {
         return UNKNOWN_MESSAGE;
     }
 
-    /**
-     * 获取如果是能源则获取名称
-     * @param name 名称
-     * @return 能源枚举名称
-     */
-    public static String getEnergyName(String name) {
-        if(MessageTypeEnum.ELECTRICITY_MESSAGE.getName().equals(name) || MessageTypeEnum.WATER_MESSAGE.getName().equals(name)
-        || MessageTypeEnum.GAS_MESSAGE.getName().equals(name)) {
-            return name;
-        }
-        return null;
-    }
 }
