@@ -2,7 +2,8 @@ package com.sn.platform.module.security.service.parkingrecord.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
@@ -21,6 +22,7 @@ import org.springframework.validation.annotation.Validated;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.security.enums.ErrorCodeConstants.PARKING_RECORD_NOT_EXISTS;
@@ -88,11 +90,14 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
 
     @Override
     public PageResult<ParkingRecordStandardPageRespVO> getParkingRecordStandardPage(ParkingRecordStandardPageReqVO pageReqVO) {
-        IPage<ParkingRecordDO> parkingRecordPage = parkingRecordMapper.selectStandardPage(pageReqVO);
-        PageResult<ParkingRecordStandardPageRespVO> finalPageResult = new PageResult<>();
-        finalPageResult.setTotal(parkingRecordPage.getTotal());
-        List<ParkingRecordDO> recordList = parkingRecordPage.getRecords();
-        LocalDateTime now = LocalDateTime.now();
+        ParkingRecordPageReqVO queryReqVO = new ParkingRecordPageReqVO();
+        Optional.ofNullable(pageReqVO.getParkName()).ifPresent(queryReqVO::setParkName);
+        Optional.ofNullable(pageReqVO.getParkCode()).ifPresent(queryReqVO::setParkCode);
+        Optional.ofNullable(pageReqVO.getCarNumber()).ifPresent(queryReqVO::setCarNumber);
+        Optional.ofNullable(pageReqVO.getCarType()).ifPresent(queryReqVO::setCarType);
+        Optional.ofNullable(pageReqVO.getAccessType()).ifPresent(queryReqVO::setAccessType);
+        List<ParkingRecordDO> recordList = parkingRecordMapper.selectAllList(queryReqVO);
+        PageResult<ParkingRecordStandardPageRespVO> finalPageResult = PageResult.empty();
         if (CollUtil.isNotEmpty(recordList)){
             List<ParkingRecordStandardPageRespVO> standardList = recordList.stream().map(
                     record -> {
@@ -102,7 +107,6 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
                             standard.setAccessTime(record.getInTime());
                             standard.setAccessLocation(record.getInAccessLocation());
                             standard.setCarPhoto(record.getInCarPhoto());
-                            standard.setDuration(generateDuration(record.getInTime(), now));
                             return standard;
                         }
                         if (ParkingRecordAccessTypeEnum.EXIT.getCode().equals(record.getAccessType())) {
@@ -110,17 +114,46 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
                             standard.setAccessTime(record.getOutTime());
                             standard.setAccessLocation(record.getOutAccessLocation());
                             standard.setCarPhoto(record.getOutCarPhoto());
-                            standard.setDuration(generateDuration(record.getInTime(), record.getOutTime()));
                             return standard;
                         }
                         return standard;
                     }
             ).toList();
-            finalPageResult.setList(standardList);
+            //过滤通行时间
+            if (ArrayUtil.isNotEmpty(pageReqVO.getAccessTime())){
+                standardList = standardList.stream()
+                        .filter(
+                                standard -> standard.getAccessTime().isAfter(ArrayUtil.get(pageReqVO.getAccessTime(), 0))
+                                        && standard.getAccessTime().isBefore(ArrayUtil.get(pageReqVO.getAccessTime(), 1))
+                        )
+                        .toList();
+            }
+            //过滤通行位置
+            if (ObjectUtil.isNotNull(pageReqVO.getAccessLocation())){
+                standardList = standardList.stream()
+                        .filter(standard -> standard.getAccessLocation().contains(pageReqVO.getAccessLocation()))
+                        .toList();
+            }
+            //列表处理
+            int size = standardList.size();
+            Integer pageNo = pageReqVO.getPageNo();
+            Integer pageSize = pageReqVO.getPageSize();
+            int from = (pageNo - 1) * pageSize;
+            int to = Math.min(pageNo * pageSize, size);
+            //获取子list [from,to)
+            List<ParkingRecordStandardPageRespVO> subList = standardList.subList(from, to);
+            finalPageResult.setTotal((long) size);
+            finalPageResult.setList(subList);
         }
         return finalPageResult;
     }
 
+    /**
+     * 生成日期间隔
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return
+     */
     private String generateDuration(LocalDateTime startTime, LocalDateTime endTime){
         Duration parkingDuration = Duration.between(startTime, endTime);
         long hours = parkingDuration.toHours();
