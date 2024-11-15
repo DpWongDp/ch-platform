@@ -8,7 +8,6 @@ import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmPointRunCountRespVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
-import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
@@ -345,10 +344,10 @@ public interface DeviceService {
 
     /**
      * 根据第三方标识获取设备用户信息
-     * @param thingId 第三方标识
+     * @param deviceCode 设备编码
      * @return 设备用户信息
      */
-    DeviceUserRespVO getDeviceUser(String thingId);
+    DeviceUserRespVO getDeviceUser(String deviceCode);
 
     /**
      * 获取多租户设备
