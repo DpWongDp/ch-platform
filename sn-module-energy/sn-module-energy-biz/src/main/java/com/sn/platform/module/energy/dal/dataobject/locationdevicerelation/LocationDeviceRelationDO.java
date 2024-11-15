@@ -3,7 +3,7 @@ package com.sn.platform.module.energy.dal.dataobject.locationdevicerelation;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import lombok.*;
 
 /**
@@ -19,7 +19,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class LocationDeviceRelationDO extends BaseDO {
+public class LocationDeviceRelationDO extends TenantBaseDO {
 
     /**
      * 主键
