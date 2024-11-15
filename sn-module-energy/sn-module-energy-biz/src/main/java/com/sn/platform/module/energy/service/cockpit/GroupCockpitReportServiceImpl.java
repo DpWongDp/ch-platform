@@ -121,7 +121,7 @@ public class GroupCockpitReportServiceImpl {
             }
 
             // 获取索引名称
-            String indexName = cockpitReportOperator.getIndexName(devices, reqVO.getEnergyType());
+            String indexName = cockpitReportOperator.getIndexNameByDeviceLevel(devices, reqVO.getEnergyType());
             if (StrUtil.isBlank(indexName)) {
                 continue;
             }
@@ -192,7 +192,7 @@ public class GroupCockpitReportServiceImpl {
             }
 
             // 获取索引名称
-            String indexName = cockpitReportOperator.getIndexName(devices, reqVO.getEnergyType());
+            String indexName = cockpitReportOperator.getIndexNameByDeviceLevel(devices, reqVO.getEnergyType());
             if (StrUtil.isBlank(indexName)) {
                 continue;
             }
@@ -267,7 +267,7 @@ public class GroupCockpitReportServiceImpl {
             }
 
             // 获取索引名称
-            String indexName = cockpitReportOperator.getIndexName(devices, reqVO.getEnergyType());
+            String indexName = cockpitReportOperator.getIndexNameByDeviceLevel(devices, reqVO.getEnergyType());
             if (StrUtil.isBlank(indexName)) {
                 continue;
             }
@@ -328,7 +328,7 @@ public class GroupCockpitReportServiceImpl {
         }
 
         // 4. 获取索引名称
-        String indexName = cockpitReportOperator.getIndexName(devices, reqVO.getEnergyType());
+        String indexName = cockpitReportOperator.getIndexNameByDeviceLevel(devices, reqVO.getEnergyType());
         if (StrUtil.isBlank(indexName)) {
             return Collections.emptyList();
         }

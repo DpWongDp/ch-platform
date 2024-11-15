@@ -3,8 +3,8 @@ package com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
-import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.BuildingEnergyUsageVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyTrendAnalysisRespVO;
+import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyUsageOverViewVO;
 import com.sn.platform.module.energy.service.cockpit.ParkCockpitReportServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,7 +30,7 @@ public class ParkCockpitReportController {
 
     @GetMapping("/energy-overview")
     @Operation(summary = "用水用电概况")
-    public CommonResult<List<BuildingEnergyUsageVO>> getBuildingEnergyUsage(EnergyGroupCountReqVO reqVO) {
+    public CommonResult<List<EnergyUsageOverViewVO>> getBuildingEnergyUsage(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(parkCockpitService.getBuildingEnergyUsage(reqVO));
     }
 

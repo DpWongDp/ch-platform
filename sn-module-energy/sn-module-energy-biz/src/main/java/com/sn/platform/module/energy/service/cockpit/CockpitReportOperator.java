@@ -8,6 +8,7 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
+import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,7 +47,7 @@ public class CockpitReportOperator {
      * @return
      */
 
-    public String getIndexName(List<DeviceLevelDO> devices, Integer energyType) {
+    public String getIndexNameByDeviceLevel(List<DeviceLevelDO> devices, Integer energyType) {
         return switch (EnergyTypeConstants.ofKey(energyType)) {
             case ELECT -> devices.stream()
                     .map(device -> String.valueOf(device.getDeviceCode()))
@@ -73,6 +74,48 @@ public class CockpitReportOperator {
                     .map(devCode -> deviceApi.getByDeviceCode(DeviceQueryRespDTO.of()
                             .setDeviceCode(devCode)
                     ).getCheckedData())
+                    .map(DeviceRespDTO::getProductId)
+                    .map(GasMeterMapper.getAndFormatIndexNameAlias::get)
+                    .filter(gasMeterMapper::existsIndex)
+                    .findFirst()
+                    .orElse(null);
+            default -> {
+                log.warn("不支持的能源类型: {}", energyType);
+                yield null;
+            }
+        };
+    }
+
+
+    /**
+     * 获取ES 产品的所有索引名
+     *
+     * @param devices
+     * @param energyType
+     * @return
+     */
+
+    public String getIndexNameByLocationDevice(List<LocationDeviceRelationDO> devices, Integer energyType) {
+        return switch (EnergyTypeConstants.ofKey(energyType)) {
+            case ELECT -> devices.stream()
+                    .map(LocationDeviceRelationDO::getDeviceId)
+                    .map(deviceId -> deviceApi.getDevice(deviceId).getCheckedData())
+                    .map(DeviceRespDTO::getProductId)
+                    .map(ElectricMeterMapper.getAndFormatIndexNameAlias::get)
+                    .filter(electricMeterMapper::existsIndex)
+                    .findFirst()
+                    .orElse(null);
+            case WATER -> devices.stream()
+                    .map(LocationDeviceRelationDO::getDeviceId)
+                    .map(deviceId -> deviceApi.getDevice(deviceId).getCheckedData())
+                    .map(DeviceRespDTO::getProductId)
+                    .map(WaterMeterMapper.getAndFormatIndexNameAlias::get)
+                    .filter(waterMeterMapper::existsIndex)
+                    .findFirst()
+                    .orElse(null);
+            case GAS -> devices.stream()
+                    .map(LocationDeviceRelationDO::getDeviceId)
+                    .map(deviceId -> deviceApi.getDevice(deviceId).getCheckedData())
                     .map(DeviceRespDTO::getProductId)
                     .map(GasMeterMapper.getAndFormatIndexNameAlias::get)
                     .filter(gasMeterMapper::existsIndex)
