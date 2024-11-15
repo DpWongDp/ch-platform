@@ -364,4 +364,11 @@ public interface DeviceService {
      * @return {@link ProductCategoryRespVO} 产品分类信息
      */
     ProductCategoryRespVO getProductCategory(Long deviceId);
+
+    /**
+     * 根据设备编码获取视频流
+     * @param deviceCode 设备编码
+     * @return List 设备物模型属性
+     */
+    String getVideoUrlByDeviceCode(String deviceCode);
 }

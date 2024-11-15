@@ -48,7 +48,7 @@ public class UniversityPlatformUtils {
      * @return 返回
      */
     public <R> R invokedFunction(String functionId, String deviceCode, String body, Class<R> returnType) {
-        String url = "http://192.168.1.245:9091/api" + "/device/instance/" + deviceCode + "/function/" + functionId;
+        String url = properties.getBaseUrl() + "/device/instance/" + deviceCode + "/function/" + functionId;
         
         log.debug("[test_callFunction] test_callFunction: [{}]", url);
         HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build());
