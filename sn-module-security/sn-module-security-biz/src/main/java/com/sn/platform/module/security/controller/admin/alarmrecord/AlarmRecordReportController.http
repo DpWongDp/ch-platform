@@ -1,0 +1,11 @@
+@localEnv = http://192.168.1.86:48089/admin-api
+
+### 驾驶舱-安防(集团)-告警工单分析-告警工单数
+
+POST {{localEnv}}/security/alarm-report/cockpit/group/order/finish-situation
+Content-Type: application/x-www-form-urlencoded
+Authorization: Bearer test1845773991428771841
+Tenant-Id: 1845773991428771841
+
+
+startTime=2024-10-15%2000:00:00&endTime=2024-11-15%2000:00:00&interval=2

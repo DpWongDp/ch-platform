@@ -1,6 +1,5 @@
 package com.sn.platform.module.security.service.alarmrecord.report;
 
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -212,11 +211,11 @@ public class AlarmReportServiceImpl {
                 Wrappers.<AlarmRecordDO>query()
                         .select("alarm_level as _key", "count(*) as _value")
                         .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
-                        .groupBy("alarm_level")
+                        .groupBy("_key")
         );
         return mapList.stream()
                 .map(m -> {
-                    String alarmLevel = getAlarmLevelDescription((Integer) m.get("alarm_level"));
+                    String alarmLevel = getAlarmLevelDescription((Integer) m.get("_key"));
                     return new KeyValue<>(
                             alarmLevel,
                             Optional.ofNullable((long) m.get("_value")).map(BigDecimal::valueOf).orElse(BigDecimal.ZERO)
@@ -738,20 +737,20 @@ public class AlarmReportServiceImpl {
         long total = alarmOrderService.count(Wrappers.<AlarmOrderDO>lambdaQuery()
                 .between(AlarmOrderDO::getCreateTime, reqVO.getStartTime(), reqVO.getEndTime()));
         resultVO.setTotalOrder(BigDecimal.valueOf(total));
-        
+        Map<String, Object> costTimeMap = alarmOrderService.getMap(
+                Wrappers.<AlarmOrderDO>query()
+                        .select("ifnull(sum(ifnull(cost_time, 0)), 0) as _value")
+                        .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
+                        .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
+        );
         // 平均耗时
         resultVO.setAvgCostTime(
-                Optional.of(dataList)
-                        .filter(list -> CollectionUtil.isNotEmpty(list)
-                                && ObjectUtil.notEqual(resultVO.getTotalOrder(), BigDecimal.ZERO))
-                        .map(list -> list.stream()
-                                .map(KeyValue::getValue)
-                                .reduce(BigDecimal::add)
-                                .map(res -> res.divide(resultVO.getTotalOrder(), 2, RoundingMode.HALF_UP))
-                                .orElse(BigDecimal.ZERO))
+                Optional.of((long) costTimeMap.getOrDefault("_value", 0L))
+                        .filter(ct -> ObjectUtil.notEqual(resultVO.getTotalOrder(), BigDecimal.ZERO))
+                        .map(BigDecimal::valueOf)
+                        .map(res -> res.divide(resultVO.getTotalOrder(), 2, RoundingMode.HALF_UP))
                         .orElse(BigDecimal.ZERO)
         );
-        
         return resultVO;
     }
 }
