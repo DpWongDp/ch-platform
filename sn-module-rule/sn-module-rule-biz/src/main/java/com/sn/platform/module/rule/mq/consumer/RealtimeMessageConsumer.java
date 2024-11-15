@@ -123,7 +123,7 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
     private List<RuleInfoRespVO> getRuleInfoList(Long productId, String deviceCode) {
         String redisKey = CACHE_PREFIX + "RULE_INFO:" + deviceCode;
         if (redisUtil.hasKey(redisKey)) {
-            List<RuleInfoRespVO> resultList = JSONUtil.toBean(redisUtil.getStr(redisKey), List.class);
+            List<RuleInfoRespVO> resultList = JSONUtil.toList(redisUtil.getStr(redisKey), RuleInfoRespVO.class);
             if (CollectionUtil.isNotEmpty(resultList)) {
                 return resultList;
             }

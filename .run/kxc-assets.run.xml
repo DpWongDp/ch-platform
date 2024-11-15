@@ -2,7 +2,7 @@
   <configuration default="false" name="kxc-assets" type="docker-deploy" factoryName="dockerfile" server-name="Docker216">
     <deployment type="dockerfile">
       <settings>
-        <option name="imageTag" value="kxc-assets:241105" />
+        <option name="imageTag" value="kxc-assets:241115" />
         <option name="containerName" value="kxc-assets" />
         <option name="portBindings">
           <list>
