@@ -57,22 +57,19 @@ public class AlarmRecordReportController {
     
     @PostMapping("/record/level")
     @Operation(summary = "告警级别")
-    public CommonResult<List<KeyValue<String, BigDecimal>>> countAlarmRecordByAlarmLevel(
-            @Validated @RequestBody ReportAlarmReqVO reqVO) {
+    public CommonResult<List<KeyValue<String, BigDecimal>>> countAlarmRecordByAlarmLevel(@Validated ReportAlarmReqVO reqVO) {
         return success(alarmReportService.countAlarmRecordByAlarmLevel(reqVO));
     }
     
     @PostMapping("/record/trend")
     @Operation(summary = "告警趋势")
-    public CommonResult<List<KeyValue<String, BigDecimal>>> trendAlarmRecordByMonth(
-            @Validated @RequestBody ReportAlarmReqVO reqVO) {
+    public CommonResult<List<KeyValue<String, BigDecimal>>> trendAlarmRecordByMonth(@Validated ReportAlarmReqVO reqVO) {
         return success(alarmReportService.trendAlarmRecordByMonth(reqVO));
     }
     
     @PostMapping("/record/trend/5")
     @Operation(summary = "告警排行TOP5", description = "类型[type]参数：1设备，2位置,3规则")
-    public CommonResult<List<KeyValue<String, BigDecimal>>> alarmRecordTop5(
-            @Validated @RequestBody ReportAlarmReqVO reqVO) {
+    public CommonResult<List<KeyValue<String, BigDecimal>>> alarmRecordTop5(@Validated ReportAlarmReqVO reqVO) {
         return success(alarmReportService.alarmRecordTop5(reqVO));
     }
     
@@ -86,48 +83,40 @@ public class AlarmRecordReportController {
     
     @PostMapping("/order/trend")
     @Operation(summary = "告警工单趋势")
-    @PermitAll
-    public CommonResult<List<KeyValue<String, BigDecimal>>> alarmOrderTrend(
-            @Validated @RequestBody ReportAlarmReqVO reqVO) {
+    public CommonResult<List<KeyValue<String, BigDecimal>>> alarmOrderTrend(@Validated ReportAlarmReqVO reqVO) {
         return success(alarmReportService.alarmOrderTrend(reqVO));
     }
     
     @PostMapping("/order/cost-time")
     @Operation(summary = "告警工单耗时")
-    @PermitAll
-    public CommonResult<List<KeyValue<String, BigDecimal>>> alarmOrderCostTime(
-            @Validated @RequestBody ReportAlarmReqVO reqVO) {
+    public CommonResult<List<KeyValue<String, BigDecimal>>> alarmOrderCostTime(@Validated ReportAlarmReqVO reqVO) {
         return success(alarmReportService.alarmOrderCostTime(reqVO));
     }
     
     @GetMapping("/cockpit/park/record/statistic")
     @Operation(summary = "驾驶舱-安防(园区)-事件统计-告警事件")
-    @PermitAll
     public CommonResult<CockpitAlarmRecordParkVO> statisticsAlarmRecordCockpitOnTodayByPark() {
         return success(alarmReportService.statisticsAlarmRecordCockpitOnTodayByPark());
     }
     
     @GetMapping("/cockpit/park/order/statistic")
     @Operation(summary = "驾驶舱-安防(园区)-事件统计-告警工单")
-    @PermitAll
     public CommonResult<CockpitAlarmOrderParkVO> statisticsAlarmOrderCockpitOnTodayByPark() {
         return success(alarmReportService.statisticsAlarmOrderCockpitOnTodayByPark());
     }
     
     @PostMapping("/cockpit/park/record/alarm-level/analysis")
     @Operation(summary = "驾驶舱-安防(园区)-事件分析-告警等级")
-    @PermitAll
     public CommonResult<List<KeyValue<String, BigDecimal>>> analysisAlarmOrderCockpitByAlarmLevelByPark(
-            @Validated @RequestBody ReportAlarmReqVO reqVO
+            @Validated ReportAlarmReqVO reqVO
     ) {
         return success(alarmReportService.analysisAlarmOrderCockpitByAlarmLevelByPark(reqVO));
     }
     
     @PostMapping("/cockpit/park/record/alarm-type/analysis")
     @Operation(summary = "驾驶舱-安防(园区)-事件分析-告警类型")
-    @PermitAll
     public CommonResult<List<KeyValue<String, BigDecimal>>> analysisAlarmOrderCockpitByAlarmTypeByPark(
-            @Validated @RequestBody ReportAlarmReqVO reqVO
+            @Validated ReportAlarmReqVO reqVO
     ) {
         return success(alarmReportService.analysisAlarmOrderCockpitByAlarmTypeByPark(reqVO));
     }
@@ -135,7 +124,7 @@ public class AlarmRecordReportController {
     @PostMapping("/cockpit/park/order/finish-situation")
     @Operation(summary = "驾驶舱-安防(园区)-事件分析-工单完结情况")
     public CommonResult<CockpitAlarmOrderFinishSituationVO> analysisAlarmOrderCockpitByFinishSituationByPark(
-            @Validated @RequestBody ReportAlarmReqVO reqVO
+            @Validated ReportAlarmReqVO reqVO
     ) {
         return success(alarmReportService.analysisAlarmOrderCockpitByFinishSituationByPark(reqVO));
     }
@@ -157,7 +146,7 @@ public class AlarmRecordReportController {
             返回值: [{"京广园区": [{"通知": 100, "一般": 200}]}]
             """)
     public CommonResult<List<KeyValue<String, List<KeyValue<String, BigDecimal>>>>> analysisAlarmOrderCockpitByAlarmLevelByGroup(
-            @Validated @RequestBody ReportAlarmReqVO reqVO
+            @Validated ReportAlarmReqVO reqVO
     ) {
         return success(alarmReportService.analysisAlarmOrderCockpitByAlarmLevelByGroup(reqVO));
     }
@@ -167,7 +156,7 @@ public class AlarmRecordReportController {
             返回值: [{"周界入侵": 100, "属性告警": 200}]
             """)
     public CommonResult<List<KeyValue<String, BigDecimal>>> analysisAlarmOrderCockpitByAlarmTypeByGroup(
-            @Validated @RequestBody ReportAlarmReqVO reqVO
+            @Validated ReportAlarmReqVO reqVO
     ) {
         return success(alarmReportService.analysisAlarmOrderCockpitByAlarmTypeByGroup(reqVO));
     }
@@ -177,7 +166,7 @@ public class AlarmRecordReportController {
             返回值: [{"京广园区": 100, "摩登大道": 200}]
             """)
     public CommonResult<List<KeyValue<String, BigDecimal>>> statisticAlarmOrderCockpitByTenantsByGroup(
-            @Validated @RequestBody ReportAlarmReqVO reqVO
+            @Validated ReportAlarmReqVO reqVO
     ) {
         return success(alarmReportService.statisticAlarmOrderCockpitByTenantsByGroup(reqVO));
     }
@@ -186,7 +175,7 @@ public class AlarmRecordReportController {
     @PostMapping("/cockpit/group/order/finish-situation")
     @Operation(summary = "驾驶舱-安防(集团)-告警工单分析-告警工单数")
     public CommonResult<CockpitAlarmOrderFinishSituationGroupVO> analysisAlarmOrderCockpitByFinishSituationByGroup(
-            @Validated @RequestBody ReportAlarmReqVO reqVO
+            @Validated ReportAlarmReqVO reqVO
     ) {
         return success(alarmReportService.analysisAlarmOrderCockpitByFinishSituationByGroup(reqVO));
     }

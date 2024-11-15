@@ -362,6 +362,7 @@ public class AlarmReportServiceImpl {
                                                 ELSE '未知状态'
                                             END AS _key
                                         """)
+                                .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
                                 .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
                                 .groupBy("_key")
                 )
@@ -553,6 +554,7 @@ public class AlarmReportServiceImpl {
                                 .select("sum(cost_time) as _value")
                                 .between(StrUtil.toUnderlineCase(FieldUtils.val(AlarmRecordDO::getCreateTime)),
                                         reqVO.getStartTime(), reqVO.getEndTime())
+                                .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
                                 .eq(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getState)), AlarmOrderStateEnum.HANDLED.getCode())
                 ).stream()
                 .map(map -> BigDecimal.valueOf((long) map.getOrDefault("_value", 0)))
@@ -720,6 +722,7 @@ public class AlarmReportServiceImpl {
                                                 ELSE '未知状态'
                                             END AS _key
                                         """)
+                                .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
                                 .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
                                 .groupBy("_key")
                 )

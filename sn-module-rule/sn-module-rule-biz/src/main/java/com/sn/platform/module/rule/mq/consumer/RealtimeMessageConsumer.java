@@ -9,6 +9,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
@@ -50,6 +51,10 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
         consumeTimeout = 30L
 )
 public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> {
+    /**
+     * 缓存 key
+     */
+    private final String CACHE_PREFIX = "RULE_CACHE:REALTIME_MESSAGE:";
     
     @Resource
     private FlowExecutor flowExecutor;
@@ -57,7 +62,8 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
     private DeviceApi deviceApi;
     @Resource
     private RuleInfoService ruleInfoService;
-    
+    @Resource
+    private RedisUtil redisUtil;
     
     @Override
     public void onMessage(CustomMessage message) {
@@ -115,13 +121,22 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
      * @return 生效的规则列表
      */
     private List<RuleInfoRespVO> getRuleInfoList(Long productId, String deviceCode) {
+        String redisKey = CACHE_PREFIX + "RULE_INFO:" + deviceCode;
+        if (redisUtil.hasKey(redisKey)) {
+            List<RuleInfoRespVO> resultList = JSONUtil.toList(redisUtil.getStr(redisKey), RuleInfoRespVO.class);
+            if (CollectionUtil.isNotEmpty(resultList)) {
+                return resultList;
+            }
+        }
         List<RuleInfoDO> legalRuleInfoList = ruleInfoService.getLegalRuleInfoList(productId, deviceCode);
         if (CollectionUtil.isEmpty(legalRuleInfoList)) {
             return List.of();
         }
-        return legalRuleInfoList.stream()
+        List<RuleInfoRespVO> data = legalRuleInfoList.stream()
                 .map(info -> BeanUtil.copyProperties(info, RuleInfoRespVO.class))
                 .collect(Collectors.toList());
+        redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
+        return data;
     }
     
     /**
@@ -163,17 +178,35 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
      * 通过产品ID获取产品信息
      */
     private ProductSimpleInfoDTO getProductInfo(String productId) {
+        String redisKey = CACHE_PREFIX + "PRODUCT:" + productId;
+        if (redisUtil.hasKey(redisKey)) {
+            ProductSimpleInfoDTO result = JSONUtil.toBean(redisUtil.getStr(redisKey), ProductSimpleInfoDTO.class);
+            if (ObjectUtil.isNotNull(result)) {
+                return result;
+            }
+        }
         TenantContextHolder.setIgnore(true);
-        return deviceApi.getProductInfo(Long.parseLong(productId)).getCheckedData();
+        ProductSimpleInfoDTO data = deviceApi.getProductInfo(Long.parseLong(productId)).getCheckedData();
+        redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
+        return data;
     }
     
     /**
      * 通过设备编号获取设备信息
      */
     private DeviceRespDTO getDevice(@NonNull String deviceCode) {
+        String redisKey = CACHE_PREFIX + "DEVICE:" + deviceCode;
+        if (redisUtil.hasKey(redisKey)) {
+            DeviceRespDTO result = JSONUtil.toBean(redisUtil.getStr(redisKey), DeviceRespDTO.class);
+            if (ObjectUtil.isNotNull(result)) {
+                return result;
+            }
+        }
         TenantContextHolder.setIgnore(true);
         CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(DeviceQueryRespDTO.of().setDeviceCode(deviceCode));
         log.info("getDevice: [{}]", JSONUtil.toJsonStr(byDeviceCode));
-        return byDeviceCode.getCheckedData();
+        DeviceRespDTO data = byDeviceCode.getCheckedData();
+        redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
+        return data;
     }
 }
