@@ -8,6 +8,8 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.TypeReference;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -62,6 +64,7 @@ import com.sn.platform.module.assets.service.devicemodelhis.DeviceModelHisServic
 import com.sn.platform.module.assets.service.product.ProductCategoryService;
 import com.sn.platform.module.assets.service.product.ProductService;
 import com.sn.platform.module.assets.service.space.SpaceService;
+import com.sn.platform.module.assets.util.UniversityPlatformUtils;
 import com.sn.platform.module.assets.util.qrcode.QRcodeImageFont;
 import com.sn.platform.module.energy.api.metering.MeteringApi;
 import com.sn.platform.module.energy.api.metering.dto.DeviceElectricityReqDTO;
@@ -173,6 +176,8 @@ public class DeviceServiceImpl implements DeviceService {
     private AdminUserApi adminUserApi;
     @Resource
     private TenantApi tenantApi;
+    @Resource
+    private UniversityPlatformUtils universityPlatformUtils;
 
     private final static DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -1544,7 +1549,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     @TenantIgnore
     public DeviceUserRespVO getDeviceUser(String thingId) {
-        DeviceDO deviceDO = deviceMapper.selectOne(new LambdaQueryWrapper<DeviceDO>().eq(DeviceDO::getDeviceCode, thingId));
+        DeviceDO deviceDO = deviceMapper.selectOne(new LambdaQueryWrapper<DeviceDO>().eq(DeviceDO::getThirdId, thingId));
         if(ObjectUtil.isNull(deviceDO)){
             log.warn("[getDeviceUser]当前第三方标识未录入:[{}]", thingId);
             return null;
@@ -1595,4 +1600,50 @@ public class DeviceServiceImpl implements DeviceService {
         return BeanUtil.copyProperties(productCategoryDO, ProductCategoryRespVO.class);
     }
 
+    @Override
+    public String getVideoUrlByDeviceCode(String deviceCode) {
+        // 1. 调用外部接口获取数据
+        Map<String, Object> resultMap = universityPlatformUtils.invokedFunction(
+                "getPreviewURL", deviceCode, Map.of("streamType", "1", "protocol", "flv"), Map.class);
+
+        // 2. 如果返回的结果为空，记录日志并返回 null
+        if (ObjectUtil.isNull(resultMap)) {
+            log.warn("当前通道获取不到视频流: [{}]", deviceCode);
+            return null;
+        }
+
+        // 3. 解析 JSON 数据
+        JSONObject jsonObject = new JSONObject(resultMap);
+        JSONArray resultJsonArray = jsonObject.getJSONArray("result");
+
+        // 4. 校验 resultJsonArray 是否为空或不存在，避免后续代码出错
+        if (ObjectUtil.isNull(resultJsonArray) || resultJsonArray.isEmpty()) {
+            log.warn("result 为空或没有数据: [{}]", deviceCode);
+            return null;
+        }
+
+        // 5. 获取第一个元素，并确认类型
+        Object firstElement = resultJsonArray.get(0);
+        // 判断 firstElement 是否是 String 类型，如果是 String 类型，则需要将其转为 JSONObject
+        if (firstElement instanceof String jsonString) {
+            try {
+                JSONObject json = JSONObject.parseObject(jsonString);
+                JSONObject payload = json.getJSONObject("payload");
+                // 6. 提取 videoUrl，若为空则返回 null
+                String videoUrl = payload != null ? payload.getString("videoUrl") : null;
+                if (StringUtils.isBlank(videoUrl)) {
+                    log.warn("当前通道获取不到视频流: [{}]", deviceCode);
+                    return null;
+                }
+                // 7. 返回视频 URL
+                return videoUrl;
+            } catch (Exception e) {
+                log.error("解析视频流数据失败: [{}]", e.getMessage());
+                return null;
+            }
+        } else {
+            log.warn("result 数组的第一个元素不是 String 类型，无法解析: [{}]", deviceCode);
+            return null;
+        }
+    }
 }

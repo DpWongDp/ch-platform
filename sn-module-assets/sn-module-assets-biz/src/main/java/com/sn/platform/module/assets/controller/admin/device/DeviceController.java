@@ -546,4 +546,10 @@ public class DeviceController {
         return success(deviceService.getDeviceByTenantPage(reqVO));
     }
 
+    @Operation(summary = "根据通道ID获取通道视频流")
+    @GetMapping("/get-video-preview-url")
+    public CommonResult<String> getVideoUrl(@RequestParam("deviceCode") String deviceCode){
+        return success(deviceService.getVideoUrlByDeviceCode(deviceCode));
+    }
+
 }

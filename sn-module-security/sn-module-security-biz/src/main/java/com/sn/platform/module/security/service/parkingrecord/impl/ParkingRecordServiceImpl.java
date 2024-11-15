@@ -16,11 +16,13 @@ import com.sn.platform.module.security.dal.mysql.parkingrecord.ParkingRecordMapp
 import com.sn.platform.module.security.enums.parking.ParkingRecordAccessTypeEnum;
 import com.sn.platform.module.security.service.parkingrecord.ParkingRecordService;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -120,30 +122,38 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
                     }
             ).toList();
             //过滤通行时间
-            if (ArrayUtil.isNotEmpty(pageReqVO.getAccessTime())){
+            if (ArrayUtil.isNotEmpty(pageReqVO.getAccessTime()) && CollUtil.isNotEmpty(standardList)){
                 standardList = standardList.stream()
                         .filter(
-                                standard -> standard.getAccessTime().isAfter(ArrayUtil.get(pageReqVO.getAccessTime(), 0))
+                                standard -> ObjectUtil.isNotNull(standard.getAccessTime())
+                                        && standard.getAccessTime().isAfter(ArrayUtil.get(pageReqVO.getAccessTime(), 0))
                                         && standard.getAccessTime().isBefore(ArrayUtil.get(pageReqVO.getAccessTime(), 1))
                         )
                         .toList();
             }
             //过滤通行位置
-            if (ObjectUtil.isNotNull(pageReqVO.getAccessLocation())){
+            if (StringUtils.isNotEmpty(pageReqVO.getAccessLocation()) && CollUtil.isNotEmpty(standardList)){
                 standardList = standardList.stream()
-                        .filter(standard -> standard.getAccessLocation().contains(pageReqVO.getAccessLocation()))
+                        .filter(standard -> StringUtils.isNotEmpty(standard.getAccessLocation())
+                                        && standard.getAccessLocation().contains(pageReqVO.getAccessLocation()))
                         .toList();
             }
-            //列表处理
-            int size = standardList.size();
-            Integer pageNo = pageReqVO.getPageNo();
-            Integer pageSize = pageReqVO.getPageSize();
-            int from = (pageNo - 1) * pageSize;
-            int to = Math.min(pageNo * pageSize, size);
-            //获取子list [from,to)
-            List<ParkingRecordStandardPageRespVO> subList = standardList.subList(from, to);
-            finalPageResult.setTotal((long) size);
-            finalPageResult.setList(subList);
+            if (CollUtil.isNotEmpty(standardList)){
+                //排序
+                standardList = standardList.stream()
+                        .sorted(Comparator.comparing(ParkingRecordStandardPageRespVO::getAccessTime,
+                                Comparator.nullsLast(Comparator.reverseOrder())))
+                        .toList();
+                //获取当前页 [from,to)
+                int size = standardList.size();
+                Integer pageNo = pageReqVO.getPageNo();
+                Integer pageSize = pageReqVO.getPageSize();
+                int from = (pageNo - 1) * pageSize;
+                int to = Math.min(pageNo * pageSize, size);
+                List<ParkingRecordStandardPageRespVO> subList = standardList.subList(from, to);
+                finalPageResult.setTotal((long) size);
+                finalPageResult.setList(subList);
+            }
         }
         return finalPageResult;
     }
