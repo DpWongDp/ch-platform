@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.service.cockpit;
 
+import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.framework.es.mapper.GasMeterMapper;
@@ -7,8 +8,6 @@ import com.sn.platform.framework.es.mapper.WaterMeterMapper;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
-import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
-import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -40,109 +39,81 @@ public class CockpitReportOperator {
     static final int DISPLAY_SCALE = 2;
 
     /**
-     * 获取ES 产品的所有索引名
+     * 获取ES产品的索引名
      *
-     * @param devices
-     * @param energyType
-     * @return
+     * @param deviceCode 设备编码
+     * @param energyType 能源类型
+     * @return ES索引名
      */
+    public String getEsIndexName(String deviceCode, Integer energyType) {
+        if (StrUtil.isBlank(deviceCode)) {
+            log.warn("设备编码为空");
+            return null;
+        }
 
-    public String getIndexNameByDeviceLevel(List<DeviceLevelDO> devices, Integer energyType) {
-        return switch (EnergyTypeConstants.ofKey(energyType)) {
-            case ELECT -> devices.stream()
-                    .map(device -> String.valueOf(device.getDeviceCode()))
-                    .map(devCode -> deviceApi.getByDeviceCode(DeviceQueryRespDTO.of()
-                            .setDeviceCode(devCode)
-                    ).getCheckedData())
-                    .map(DeviceRespDTO::getProductId)
-                    .map(ElectricMeterMapper.getAndFormatIndexNameAlias::get)
-                    .filter(electricMeterMapper::existsIndex)
-                    .findFirst()
-                    .orElse(null);
-            case WATER -> devices.stream()
-                    .map(device -> String.valueOf(device.getDeviceCode()))
-                    .map(devCode -> deviceApi.getByDeviceCode(DeviceQueryRespDTO.of()
-                            .setDeviceCode(devCode)
-                    ).getCheckedData())
-                    .map(DeviceRespDTO::getProductId)
-                    .map(WaterMeterMapper.getAndFormatIndexNameAlias::get)
-                    .filter(waterMeterMapper::existsIndex)
-                    .findFirst()
-                    .orElse(null);
-            case GAS -> devices.stream()
-                    .map(device -> String.valueOf(device.getDeviceCode()))
-                    .map(devCode -> deviceApi.getByDeviceCode(DeviceQueryRespDTO.of()
-                            .setDeviceCode(devCode)
-                    ).getCheckedData())
-                    .map(DeviceRespDTO::getProductId)
-                    .map(GasMeterMapper.getAndFormatIndexNameAlias::get)
-                    .filter(gasMeterMapper::existsIndex)
-                    .findFirst()
-                    .orElse(null);
-            default -> {
-                log.warn("不支持的能源类型: {}", energyType);
-                yield null;
+        try {
+            // 获取设备信息
+            DeviceRespDTO device = deviceApi.getByDeviceCode(DeviceQueryRespDTO.of()
+                            .setDeviceCode(deviceCode))
+                    .getCheckedData();
+
+            if (Objects.isNull(device) || StrUtil.isBlank(device.getProductId())) {
+                log.warn("未找到设备信息或产品ID为空, deviceCode: {}", deviceCode);
+                return null;
             }
-        };
-    }
 
+            log.info("类型转换{}", EnergyTypeConstants.ofKey(energyType));
+            // 根据设备类型直接获取对应索引名
+            String indexName = switch (EnergyTypeConstants.ofKey(energyType)) {
+                case ELECT -> {
+                    String index = ElectricMeterMapper.getAndFormatIndexNameAlias.get(device.getProductId());
+                    yield electricMeterMapper.existsIndex(index) ? index : null;
+                }
+                case WATER -> {
+                    String index = WaterMeterMapper.getAndFormatIndexNameAlias.get(device.getProductId());
+                    yield waterMeterMapper.existsIndex(index) ? index : null;
+                }
+                case GAS -> {
+                    String index = GasMeterMapper.getAndFormatIndexNameAlias.get(device.getProductId());
+                    yield gasMeterMapper.existsIndex(index) ? index : null;
+                }
+                default -> {
+                    log.warn("不支持的设备类型: {}, deviceCode: {}", device.getDeviceType(), deviceCode);
+                    yield null;
+                }
+            };
 
-    /**
-     * 获取ES 产品的所有索引名
-     *
-     * @param devices
-     * @param energyType
-     * @return
-     */
-
-    public String getIndexNameByLocationDevice(List<LocationDeviceRelationDO> devices, Integer energyType) {
-        return switch (EnergyTypeConstants.ofKey(energyType)) {
-            case ELECT -> devices.stream()
-                    .map(LocationDeviceRelationDO::getDeviceId)
-                    .map(deviceId -> deviceApi.getDevice(deviceId).getCheckedData())
-                    .map(DeviceRespDTO::getProductId)
-                    .map(ElectricMeterMapper.getAndFormatIndexNameAlias::get)
-                    .filter(electricMeterMapper::existsIndex)
-                    .findFirst()
-                    .orElse(null);
-            case WATER -> devices.stream()
-                    .map(LocationDeviceRelationDO::getDeviceId)
-                    .map(deviceId -> deviceApi.getDevice(deviceId).getCheckedData())
-                    .map(DeviceRespDTO::getProductId)
-                    .map(WaterMeterMapper.getAndFormatIndexNameAlias::get)
-                    .filter(waterMeterMapper::existsIndex)
-                    .findFirst()
-                    .orElse(null);
-            case GAS -> devices.stream()
-                    .map(LocationDeviceRelationDO::getDeviceId)
-                    .map(deviceId -> deviceApi.getDevice(deviceId).getCheckedData())
-                    .map(DeviceRespDTO::getProductId)
-                    .map(GasMeterMapper.getAndFormatIndexNameAlias::get)
-                    .filter(gasMeterMapper::existsIndex)
-                    .findFirst()
-                    .orElse(null);
-            default -> {
-                log.warn("不支持的能源类型: {}", energyType);
-                yield null;
+            if (StrUtil.isBlank(indexName)) {
+                log.warn("未找到有效的索引名称, deviceCode: {}, deviceType: {}",
+                        deviceCode, device.getDeviceType());
             }
-        };
+            return indexName;
+
+        } catch (Exception e) {
+            log.error("获取索引名称失败, deviceCode: {}", deviceCode, e);
+            return null;
+        }
     }
 
     /**
      * 指定的起始日期区间(Long timeStamp)内计算对应能源类型下的价格 去ES筛符合时间的数据 最好转成timeStamp 否则有暂时解决不了的问题
+     * 导入抄表数据时 虽然价格已经算好进去了 但随着时间的推移 价格会变，导致计算出来的费用也变，所以这里需要把价格也传过来
      *
      * @param indexName
      * @param startTime
+     * @param deviceCodes 设备编号列表
      * @param endTime
      * @param price
      * @return
      */
-    public BigDecimal calculatePeriodCost(String indexName, Long startTime,
+    public BigDecimal calculatePeriodCost(List<String> deviceCodes, String indexName, Long startTime,
                                           Long endTime, BigDecimal price, Integer energyType) {
         try {
             LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
             queryWrapper.indexName(indexName);
             queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
+            queryWrapper.in(ElectricMeterDocument::getDeviceCode, deviceCodes);
+
 
             List<ElectricMeterDocument> documents;
             switch (EnergyTypeConstants.ofKey(energyType)) {
@@ -174,18 +145,20 @@ public class CockpitReportOperator {
     /**
      * 计算指定时间区间内对应能源类型的用量
      *
-     * @param indexName  ES索引名称
-     * @param startTime  开始时间
-     * @param endTime    结束时间
-     * @param energyType 能源类型
+     * @param indexName   ES索引名称
+     * @param deviceCodes 设备编号列表
+     * @param startTime   开始时间
+     * @param endTime     结束时间
+     * @param energyType  能源类型
      * @return 时间区间内的用能总量
      */
-    public BigDecimal calculatePeriodUsage(String indexName, Long startTime,
+    public BigDecimal calculatePeriodUsage(List<String> deviceCodes, String indexName, Long startTime,
                                            Long endTime, Integer energyType) {
         try {
             LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
             queryWrapper.indexName(indexName);
             queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
+            queryWrapper.in(ElectricMeterDocument::getDeviceCode, deviceCodes);
 
             List<ElectricMeterDocument> documents;
             switch (EnergyTypeConstants.ofKey(energyType)) {

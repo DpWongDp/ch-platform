@@ -5,6 +5,8 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyTrendAnalysisRespVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyUsageOverViewVO;
@@ -26,10 +28,8 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.CALCULATION_SCALE;
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.DISPLAY_SCALE;
@@ -50,6 +50,7 @@ public class ParkCockpitReportServiceImpl {
     private final UnitPriceService unitPriceService;
     private final LocationMapper locationMapper;
     private final LocationDeviceRelationMapper locationDeviceRelationMapper;
+    private final DeviceApi deviceApi;
 
 
     /**
@@ -58,7 +59,7 @@ public class ParkCockpitReportServiceImpl {
      * @param reqVO 请求参数
      * @return 用水用电概况
      */
-    public List<EnergyUsageOverViewVO> getBuildingEnergyUsage(EnergyGroupCountReqVO reqVO) {
+    public List<EnergyUsageOverViewVO> getEnergyUsageOverView(EnergyGroupCountReqVO reqVO) {
 
         //1. 根据当前租户Id 获取到园区下的父级区域List
         List<LocationDO> parentLocations = locationMapper.selectList(
@@ -86,14 +87,33 @@ public class ParkCockpitReportServiceImpl {
                 continue;
             }
 
+            List<Long> deviceIds = devices.stream()
+                    .map(LocationDeviceRelationDO::getDeviceId)
+                    .collect(Collectors.toList());
+
+            if (CollUtil.isEmpty(deviceIds)) {
+                log.warn("没有找到需要查询的设备ID");
+                return Collections.emptyList();
+            }
+
+            List<DeviceRespDTO> deviceRespList = deviceApi.getDeviceListByIds(deviceIds).getCheckedData();
+
+            // 转换为设备编码
+            List<String> deviceCodes = CollUtil.isEmpty(deviceRespList) ? Collections.emptyList() :
+                    deviceRespList.stream()
+                            .map(DeviceRespDTO::getDeviceCode)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
+            String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+
             // 2.2 获取索引名称
-            String indexName = cockpitReportOperator.getIndexNameByLocationDevice(devices, reqVO.getEnergyType());
+            String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
             if (StrUtil.isBlank(indexName)) {
                 continue;
             }
 
             // 2.3 计算园区用能量并累加总量
-            BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(indexName, LocalDateTimeUtils.getTimestamp(reqVO.getStartTime()),
+            BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(reqVO.getStartTime()),
                     LocalDateTimeUtils.getTimestamp(reqVO.getEndTime()), reqVO.getEnergyType());
 
             result.add(new EnergyUsageOverViewVO()
@@ -153,8 +173,12 @@ public class ParkCockpitReportServiceImpl {
             return Collections.emptyList();
         }
 
+        List<String> deviceCodes = devices.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toList());
+
+        String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+
         // 4. 获取索引名称
-        String indexName = cockpitReportOperator.getIndexNameByDeviceLevel(devices, reqVO.getEnergyType());
+        String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
         if (StrUtil.isBlank(indexName)) {
             return Collections.emptyList();
         }
@@ -174,7 +198,7 @@ public class ParkCockpitReportServiceImpl {
                 if (isCalculateUsage) {
                     // 计算当期用量（使用高精度）
                     BigDecimal currentUsage = cockpitReportOperator.calculatePeriodUsage(
-                                    indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                                    deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
                                     LocalDateTimeUtils.getTimestamp(timeRange[1]), reqVO.getEnergyType())
                             .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
@@ -183,7 +207,7 @@ public class ParkCockpitReportServiceImpl {
                     LocalDateTime lastYearStart = timeRange[0].minusYears(1);
                     LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
                     BigDecimal previousUsage = cockpitReportOperator.calculatePeriodUsage(
-                                    indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
+                                    deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
                                     LocalDateTimeUtils.getTimestamp(lastYearEnd), reqVO.getEnergyType())
                             .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
@@ -196,7 +220,7 @@ public class ParkCockpitReportServiceImpl {
                 // 5.2 如果需要统计费用
                 // 计算当期成本（使用高精度）
                 BigDecimal currentCost = cockpitReportOperator.calculatePeriodCost(
-                                indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                                deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
                                 LocalDateTimeUtils.getTimestamp(timeRange[1]), price, reqVO.getEnergyType())
                         .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
@@ -204,7 +228,7 @@ public class ParkCockpitReportServiceImpl {
                 LocalDateTime lastYearStart = timeRange[0].minusYears(1);
                 LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
                 BigDecimal previousCost = cockpitReportOperator.calculatePeriodCost(
-                                indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
+                                deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
                                 LocalDateTimeUtils.getTimestamp(lastYearEnd), price, reqVO.getEnergyType())
                         .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
