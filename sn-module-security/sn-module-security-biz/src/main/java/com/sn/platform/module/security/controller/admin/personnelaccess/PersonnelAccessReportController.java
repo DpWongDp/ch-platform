@@ -3,7 +3,9 @@ package com.sn.platform.module.security.controller.admin.personnelaccess;
 import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.DateIosUtils;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessTenantCountReqVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessCountRespVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTenantCountRespVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTrendRespVO;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessProductTypeEnum;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessTypeEnum;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -49,7 +52,7 @@ public class PersonnelAccessReportController {
 
     @GetMapping("/trend/day")
     @Operation(summary = "统计24小时人流量变化趋势")
-    public CommonResult<List<PersonnelAccessTrendRespVO>> countDayTrend(String categoryCode){
+    public CommonResult<List<PersonnelAccessTrendRespVO>> countDayTrend(@RequestParam("categoryCode")String categoryCode){
         //时间处理
         LocalDateTime endTime = LocalDateTime.now();
         LocalDateTime temporary = endTime.minusHours(23);
@@ -105,7 +108,7 @@ public class PersonnelAccessReportController {
 
     @GetMapping("/trend/year")
     @Operation(summary = "近一年入园人数统计")
-    public CommonResult<List<PersonnelAccessTrendRespVO>> countYearTrend(String categoryCode){
+    public CommonResult<List<PersonnelAccessTrendRespVO>> countYearTrend(@RequestParam("categoryCode")String categoryCode){
         //时间处理
         LocalDateTime endTime = LocalDateTime.now();
         LocalDateTime temporary = endTime.minusMonths(11);
@@ -138,6 +141,13 @@ public class PersonnelAccessReportController {
             });
         }
         return success(resultList);
+    }
+
+    @GetMapping("/cockpit/group/count")
+    @Operation(summary = "驾驶舱-安防(集团)-人员通行出入园统计")
+    public CommonResult<List<PersonnelAccessTenantCountRespVO>> countTotalByTenant(PersonnelAccessTenantCountReqVO reqVO){
+        //每个租户都需要查一次,然后再整理数据
+        return success(personnelAccessService.countTotalByTenant(reqVO));
     }
 
 
