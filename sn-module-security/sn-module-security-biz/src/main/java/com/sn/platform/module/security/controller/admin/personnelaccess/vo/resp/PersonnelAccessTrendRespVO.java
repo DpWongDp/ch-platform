@@ -30,4 +30,13 @@ public class PersonnelAccessTrendRespVO {
     @Schema(description = "人员通行记录总数")
     private Integer total;
 
+    public static PersonnelAccessTrendRespVO of(String time){
+        return PersonnelAccessTrendRespVO.builder()
+                .time(time)
+                .enter(0)
+                .exit(0)
+                .parkTotal(0)
+                .total(0).build();
+    }
+
 }
