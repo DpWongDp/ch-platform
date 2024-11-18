@@ -150,5 +150,11 @@ public class PersonnelAccessReportController {
         return success(personnelAccessService.countTotalByTenant(reqVO));
     }
 
+    @GetMapping("/cockpit/park/count")
+    @Operation(summary = "驾驶舱-安防(园区)-人员通行出入园统计")
+    public CommonResult<PersonnelAccessTenantCountRespVO> countTotalPark(PersonnelAccessTenantCountReqVO reqVO){
+        return success(personnelAccessService.countTotalPark(reqVO));
+    }
+
 
 }

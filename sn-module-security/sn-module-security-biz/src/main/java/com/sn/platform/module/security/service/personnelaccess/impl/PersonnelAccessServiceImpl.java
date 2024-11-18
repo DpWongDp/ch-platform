@@ -304,24 +304,27 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
 
     @Override
     public List<PersonnelAccessTenantCountRespVO> countTotalByTenant(PersonnelAccessTenantCountReqVO reqVO) {
+        List<PersonnelAccessTenantCountRespVO> respList = new ArrayList<>();
         //数据预判断
         if (reqVO.getStartTime().isAfter(reqVO.getEndTime())){
             log.error("日期入参错误！不处理！开始时间为：[{}],结束时间:[{}]",reqVO.getStartTime(),reqVO.getEndTime());
+            return respList;
         }
         //1、根据集团租户查询园区租户信息
         Long tenantId = TenantContextHolder.getTenantId();
         if (ObjectUtil.isNull(tenantId)){
             log.error("当前集团租户不存在！不处理！");
+            return respList;
         }
         List<TenantRespDTO> parkList = tenantApi.getParkList(tenantId).getCheckedData();
         //2、遍历租户list查询->处理查询结果
         if (CollUtil.isEmpty(parkList)){
             log.error("当前集团下不存在有效园区！不处理！tenantId:[{}]",tenantId);
+            return respList;
         }
         LocalDateTime startTime = reqVO.getStartTime();
         LocalDateTime endTime = reqVO.getEndTime();
         String categoryCode = reqVO.getCategoryCode();
-        List<PersonnelAccessTenantCountRespVO> respList = new ArrayList<>();
         parkList.forEach(
                 park -> {
                     //查询
@@ -353,6 +356,38 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 }
         );
         return respList;
+    }
+
+    @Override
+    public PersonnelAccessTenantCountRespVO countTotalPark(PersonnelAccessTenantCountReqVO reqVO) {
+        //数据预判断
+        if (reqVO.getStartTime().isAfter(reqVO.getEndTime())){
+            log.error("日期入参错误！不处理！开始时间为：[{}],结束时间:[{}]",reqVO.getStartTime(),reqVO.getEndTime());
+            return null;
+        }
+        Long tenantId = TenantContextHolder.getTenantId();
+        PersonnelAccessTenantCountRespVO respVO = PersonnelAccessTenantCountRespVO.of(tenantId, null);
+        List<PersonnelAccessRespVO> list = getListByTime(reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getCategoryCode());
+        if (CollUtil.isNotEmpty(list)){
+            //出园
+            List<PersonnelAccessRespVO> exitList = list.stream()
+                    .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
+                            PersonnelAccessTypeEnum.EXIT.getCode().equals(record.getAccessType()))
+                    .toList();
+            //进园
+            List<PersonnelAccessRespVO> enterList = list.stream()
+                    .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
+                            PersonnelAccessTypeEnum.ENTER.getCode().equals(record.getAccessType()))
+                    .toList();
+            //总进出园
+            List<PersonnelAccessRespVO> totalList = list.stream()
+                    .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()))
+                    .toList();
+            respVO.setExit(exitList.size());
+            respVO.setEnter(enterList.size());
+            respVO.setTotal(totalList.size());
+        }
+        return respVO;
     }
 }
 

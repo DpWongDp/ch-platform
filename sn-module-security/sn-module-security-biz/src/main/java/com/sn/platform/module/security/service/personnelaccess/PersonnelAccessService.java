@@ -47,6 +47,11 @@ public interface PersonnelAccessService {
      */
     List<PersonnelAccessTenantCountRespVO> countTotalByTenant(PersonnelAccessTenantCountReqVO reqVO);
 
-
+    /**
+     * 获取当前租户的进出园数量
+     * @param reqVO 时间范围
+     * @return 统计结果
+     */
+    PersonnelAccessTenantCountRespVO countTotalPark(PersonnelAccessTenantCountReqVO reqVO);
 
 }
