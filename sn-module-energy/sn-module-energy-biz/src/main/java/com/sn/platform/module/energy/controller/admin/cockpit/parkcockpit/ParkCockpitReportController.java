@@ -31,7 +31,7 @@ public class ParkCockpitReportController {
     @GetMapping("/energy-overview")
     @Operation(summary = "用水用电概况")
     public CommonResult<List<EnergyUsageOverViewVO>> getBuildingEnergyUsage(EnergyGroupCountReqVO reqVO) {
-        return CommonResult.success(parkCockpitService.getBuildingEnergyUsage(reqVO));
+        return CommonResult.success(parkCockpitService.getEnergyUsageOverView(reqVO));
     }
 
 
@@ -40,5 +40,6 @@ public class ParkCockpitReportController {
     public CommonResult<List<EnergyTrendAnalysisRespVO>> getEnergyTrendAnalysis(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(parkCockpitService.getEnergyTrendAnalysis(reqVO));
     }
+
 
 }
