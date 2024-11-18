@@ -12,12 +12,12 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 /**
  * @author wangyusi
  * @version 1.0
- * @description: 按租户统计进出园数量响应类
+ * @description: 获取人员通行趋势Request VO
  * @date 2024/11/18
  */
 @Data
-@Schema(description = "按租户统计进出园数量响应类")
-public class PersonnelAccessTenantCountReqVO {
+@Schema(description = "获取人员通行趋势请求对象类")
+public class PersonnelAccessStatisticsReqVO {
 
     @Schema(description = "开始时间")
     @NotNull(message = "开始时间不能为空")
@@ -30,7 +30,9 @@ public class PersonnelAccessTenantCountReqVO {
     private LocalDateTime endTime;
 
     @Schema(description = "产品分类编码")
-    @NotNull(message = "产品分类编码不能为空")
     private String categoryCode;
+
+    @Schema(description = "时间间隔(0:时;1:天;2:周;3:月;4:季度;5:年)")
+    private Integer interval;
 
 }

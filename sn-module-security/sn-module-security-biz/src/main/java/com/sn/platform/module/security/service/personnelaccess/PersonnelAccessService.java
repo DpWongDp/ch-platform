@@ -1,8 +1,9 @@
 package com.sn.platform.module.security.service.personnelaccess;
 
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessCountReqVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessPageReqVO;
-import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessTenantCountReqVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessStatisticsReqVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessCountRespVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessRespVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTenantCountRespVO;
@@ -45,13 +46,20 @@ public interface PersonnelAccessService {
      * @param reqVO 时间范围
      * @return 统计结果
      */
-    List<PersonnelAccessTenantCountRespVO> countTotalByTenant(PersonnelAccessTenantCountReqVO reqVO);
+    List<PersonnelAccessTenantCountRespVO> countTotalByTenant(PersonnelAccessCountReqVO reqVO);
 
     /**
      * 获取当前租户的进出园数量
      * @param reqVO 时间范围
      * @return 统计结果
      */
-    PersonnelAccessTenantCountRespVO countTotalPark(PersonnelAccessTenantCountReqVO reqVO);
+    PersonnelAccessTenantCountRespVO countTotalPark(PersonnelAccessCountReqVO reqVO);
+
+    /**
+     * 获取当前租户的进出园数据趋势
+     * @param reqVO 时间范围、统计维度
+     * @return 趋势统计结果
+     */
+    List<PersonnelAccessTrendRespVO> statisticsTrendPark(PersonnelAccessStatisticsReqVO reqVO);
 
 }

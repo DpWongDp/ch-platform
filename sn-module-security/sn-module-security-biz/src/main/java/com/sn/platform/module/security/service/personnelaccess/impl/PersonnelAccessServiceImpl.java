@@ -5,16 +5,20 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
 import com.sn.platform.framework.es.mapper.PersonnelAccessRecordMapper;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessCountReqVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessPageReqVO;
-import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessTenantCountReqVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessStatisticsReqVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessCountRespVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessRespVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTenantCountRespVO;
@@ -33,17 +37,17 @@ import org.dromara.easyes.core.toolkit.FieldUtils;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.search.aggregations.Aggregation;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
+import org.elasticsearch.search.aggregations.bucket.histogram.DateHistogramInterval;
 import org.elasticsearch.search.aggregations.bucket.histogram.Histogram;
 import org.elasticsearch.search.aggregations.bucket.histogram.LongBounds;
 import org.elasticsearch.search.aggregations.bucket.histogram.ParsedDateHistogram;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -67,6 +71,18 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
 
     @Resource
     private TenantApi tenantApi;
+
+
+    private static final Map<DateIntervalEnum, DateHistogramInterval> INTERVAL_TO_HISTOGRAM_MAP = new HashMap<>();
+    static {
+        // 初始化Map
+        INTERVAL_TO_HISTOGRAM_MAP.put(DateIntervalEnum.HOUR, DateHistogramInterval.HOUR);
+        INTERVAL_TO_HISTOGRAM_MAP.put(DateIntervalEnum.DAY, DateHistogramInterval.DAY);
+        INTERVAL_TO_HISTOGRAM_MAP.put(DateIntervalEnum.WEEK, DateHistogramInterval.WEEK);
+        INTERVAL_TO_HISTOGRAM_MAP.put(DateIntervalEnum.MONTH, DateHistogramInterval.MONTH);
+        INTERVAL_TO_HISTOGRAM_MAP.put(DateIntervalEnum.QUARTER, DateHistogramInterval.WEEK);
+        INTERVAL_TO_HISTOGRAM_MAP.put(DateIntervalEnum.YEAR, DateHistogramInterval.YEAR);
+    }
 
     @Override
     public PageResult<PersonnelAccessRespVO> getRecordPage(PersonnelAccessPageReqVO reqVO) {
@@ -303,7 +319,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
     }
 
     @Override
-    public List<PersonnelAccessTenantCountRespVO> countTotalByTenant(PersonnelAccessTenantCountReqVO reqVO) {
+    public List<PersonnelAccessTenantCountRespVO> countTotalByTenant(PersonnelAccessCountReqVO reqVO) {
         List<PersonnelAccessTenantCountRespVO> respList = new ArrayList<>();
         //数据预判断
         if (reqVO.getStartTime().isAfter(reqVO.getEndTime())){
@@ -359,7 +375,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
     }
 
     @Override
-    public PersonnelAccessTenantCountRespVO countTotalPark(PersonnelAccessTenantCountReqVO reqVO) {
+    public PersonnelAccessTenantCountRespVO countTotalPark(PersonnelAccessCountReqVO reqVO) {
         //数据预判断
         if (reqVO.getStartTime().isAfter(reqVO.getEndTime())){
             log.error("日期入参错误！不处理！开始时间为：[{}],结束时间:[{}]",reqVO.getStartTime(),reqVO.getEndTime());
@@ -389,6 +405,82 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         }
         return respVO;
     }
+
+    @Override
+    public List<PersonnelAccessTrendRespVO> statisticsTrendPark(PersonnelAccessStatisticsReqVO reqVO) {
+        List<PersonnelAccessTrendRespVO> respList = new ArrayList<>();
+        //数据预判断
+        if (reqVO.getStartTime().isAfter(reqVO.getEndTime())){
+            log.error("日期入参错误！不处理！开始时间为：[{}],结束时间:[{}]",reqVO.getStartTime(),reqVO.getEndTime());
+            return respList;
+        }
+        DateIntervalEnum interval = DateIntervalEnum.valueOf(reqVO.getInterval());
+        //获取日期聚合分桶规则
+        DateHistogramInterval dateHistogramInterval = INTERVAL_TO_HISTOGRAM_MAP.getOrDefault(interval, null);
+        if (ObjectUtil.isNull(dateHistogramInterval)){
+            log.error("统计维度异常！不处理！源数据:[{}]", JSONUtil.toJsonStr(reqVO));
+            return respList;
+        }
+        LocalDateTime startTime = reqVO.getStartTime();
+        LocalDateTime endTime = reqVO.getEndTime();
+        String categoryCode = reqVO.getCategoryCode();
+        List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(
+                reqVO.getStartTime(),
+                reqVO.getEndTime(),
+                interval
+        );
+        //响应数据准备
+        respList = dateRangeList.stream()
+                .map(dateTimes -> PersonnelAccessTrendRespVO.of(
+                        dateTimes[0].format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND))))
+                .toList();
+        //查询进园数
+        PersonnelAccessHistogramReqBO enterParkReqBO = PersonnelAccessHistogramReqBO.builder()
+                .interval(dateHistogramInterval)
+                .startTime(startTime)
+                .endTime(endTime)
+                .categoryCode(categoryCode)
+                .accessType(PersonnelAccessTypeEnum.ENTER.getCode())
+                .productType(PersonnelAccessProductTypeEnum.PARK.getCode()).build();
+        List<PersonnelAccessTrendRespVO> enterParkList = getHistogramDataList(enterParkReqBO);
+        if (CollUtil.isNotEmpty(enterParkList)){
+            //数据处理
+            Map<String, PersonnelAccessTrendRespVO> enterMap = enterParkList.stream()
+                    .collect(Collectors.toMap(PersonnelAccessTrendRespVO::getTime, respVO -> respVO));
+            respList.forEach(
+                    vo -> {
+                        PersonnelAccessTrendRespVO newResp = enterMap.get(vo.getTime());
+                        if (ObjectUtil.isNotNull(newResp)){
+                            vo.setEnter(newResp.getTotal());
+                        }
+                    }
+            );
+        }
+        //查询出园数
+        PersonnelAccessHistogramReqBO exitParkReqBO = PersonnelAccessHistogramReqBO.builder()
+                .interval(dateHistogramInterval)
+                .startTime(startTime)
+                .endTime(endTime)
+                .categoryCode(categoryCode)
+                .accessType(PersonnelAccessTypeEnum.EXIT.getCode())
+                .productType(PersonnelAccessProductTypeEnum.PARK.getCode()).build();
+        List<PersonnelAccessTrendRespVO> exitParkList = getHistogramDataList(exitParkReqBO);
+        if (CollUtil.isNotEmpty(exitParkList)){
+            //数据处理
+            Map<String, PersonnelAccessTrendRespVO> exitMap = exitParkList.stream()
+                    .collect(Collectors.toMap(PersonnelAccessTrendRespVO::getTime, respVO -> respVO));
+            respList.forEach(
+                    vo -> {
+                        PersonnelAccessTrendRespVO newResp = exitMap.get(vo.getTime());
+                        if (ObjectUtil.isNotNull(newResp)){
+                            vo.setExit(newResp.getTotal());
+                        }
+                    }
+            );
+        }
+        return respList;
+    }
+
 }
 
 

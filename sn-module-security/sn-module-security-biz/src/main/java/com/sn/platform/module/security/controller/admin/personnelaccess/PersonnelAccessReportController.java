@@ -3,7 +3,8 @@ package com.sn.platform.module.security.controller.admin.personnelaccess;
 import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.DateIosUtils;
-import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessTenantCountReqVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessCountReqVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessStatisticsReqVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessCountRespVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTenantCountRespVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTrendRespVO;
@@ -145,15 +146,22 @@ public class PersonnelAccessReportController {
 
     @GetMapping("/cockpit/group/count")
     @Operation(summary = "驾驶舱-安防(集团)-人员通行出入园统计")
-    public CommonResult<List<PersonnelAccessTenantCountRespVO>> countTotalByTenant(PersonnelAccessTenantCountReqVO reqVO){
+    public CommonResult<List<PersonnelAccessTenantCountRespVO>> countTotalByTenant(PersonnelAccessCountReqVO reqVO){
         //每个租户都需要查一次,然后再整理数据
         return success(personnelAccessService.countTotalByTenant(reqVO));
     }
 
     @GetMapping("/cockpit/park/count")
     @Operation(summary = "驾驶舱-安防(园区)-人员通行出入园统计")
-    public CommonResult<PersonnelAccessTenantCountRespVO> countTotalPark(PersonnelAccessTenantCountReqVO reqVO){
+    public CommonResult<PersonnelAccessTenantCountRespVO> countTotalPark(PersonnelAccessCountReqVO reqVO){
         return success(personnelAccessService.countTotalPark(reqVO));
+    }
+
+    @GetMapping("/cockpit/park/trend")
+    @Operation(summary = "驾驶舱-安防(园区)-人员通行趋势分析")
+    public CommonResult<List<PersonnelAccessTrendRespVO>> statisticsTrendPark(PersonnelAccessStatisticsReqVO reqVO){
+        //进出园需要单独查，然后做数据处理
+        return success(personnelAccessService.statisticsTrendPark(reqVO));
     }
 
 
