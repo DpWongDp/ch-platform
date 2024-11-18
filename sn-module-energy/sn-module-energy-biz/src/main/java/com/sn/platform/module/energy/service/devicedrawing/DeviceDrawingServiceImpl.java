@@ -121,7 +121,7 @@ public class DeviceDrawingServiceImpl implements DeviceDrawingService {
         PageResult<DeviceDrawingDO> devicePageResult = deviceDrawingMapper.selectPage(pageReqVO);
         PageResult<DeviceDrawingRespVO> pageResult=DeviceDrawingConvert.INSTANCE.convertPage(devicePageResult);
         if (pageResult.getList().size()>0){
-            pageResult.getList().stream().forEach(e->{
+            pageResult.getList().forEach(e->{
                 //增加设备名字查询
                 CommonResult<DeviceRespDTO> device = deviceApi.getDevice(e.getDeviceId());
                 if (device.isSuccess()){
