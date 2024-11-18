@@ -29,6 +29,7 @@ import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.bpm.api.task.dto.*;
+import com.sn.platform.module.bpm.enums.DispatchTypeEnum;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
 import com.sn.platform.module.event.api.event.CenterOrderApi;
@@ -55,6 +56,7 @@ import com.sn.platform.module.maintenance.dal.mysql.patrolplan.PatrolPlanMapper;
 import com.sn.platform.module.maintenance.dal.mysql.patrolplandevice.PatrolPlanDeviceMapper;
 import com.sn.platform.module.maintenance.dal.mysql.patrolstandarditems.PatrolStandardItemsMapper;
 import com.sn.platform.module.maintenance.enums.DataTypeConstants;
+import com.sn.platform.module.maintenance.enums.MaintenanceAndPatrolOrderState;
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.service.patrolorderdevice.PatrolOrderDeviceService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
@@ -131,6 +133,43 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         patrolOrderMapper.insert(patrolOrder);
         // 返回
         return patrolOrder.getId();
+    }
+
+    @Override
+    public PatrolOrderDO createPatrolOrder(PatrolOrderCreateReqVO createReqVO, Integer dispatchStatus, Long planUserId) {
+
+        // 设置初始工单状态
+        String status = MaintenanceAndPatrolOrderState.PENDING_ASSIGNMENT.getCode();
+        Map<String, Object> variables= new HashMap<>();
+        variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.MANUAL.getValue());
+
+        //枚举
+        if(DispatchTypeEnum.isAuto(dispatchStatus)){
+            variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.AUTO.getValue());
+            variables.put(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", planUserId));
+            status = MaintenanceAndPatrolOrderState.PENDING_ASSIGNMENT.nextState().getCode();
+        }
+
+        // 插入
+        PatrolOrderDO patrolOrder = PatrolOrderConvert.INSTANCE.convert(createReqVO);
+        patrolOrder.setStatus(Integer.valueOf(status));
+        patrolOrderMapper.insert(patrolOrder);
+
+        BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
+        processInstanceCreateReqDTO.setBusinessKey(String.valueOf(patrolOrder.getId()));
+        processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
+        processInstanceCreateReqDTO.setVariables(variables);
+
+        String InstanceId = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO).getCheckedData();
+
+        patrolOrderMapper.updateById(new PatrolOrderDO()
+                .setId(patrolOrder.getId())
+                .setInstanceId(InstanceId)
+                .setStatus(Integer.valueOf(status)));
+
+        patrolOrder = patrolOrderMapper.selectById(patrolOrder.getId());
+        // 返回
+        return patrolOrder;
     }
 
     @Override
@@ -415,39 +454,21 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             patrolOrderCreateReqVO.setName(patrolPlanDO.getPatrolName()+System.currentTimeMillis());
             patrolOrderCreateReqVO.setPlanId(patrolPlanDO.getId());
             patrolOrderCreateReqVO.setCompleteStartTime(createReqVO.getCompleteStartTime());
-            patrolOrderCreateReqVO.setStatus(0);
             if (ObjectUtil.isNotEmpty(patrolPlanDO.getPatrolUserId())){
                 patrolOrderCreateReqVO.setUserId(patrolPlanDO.getPatrolUserId());
             }
-            Long id = this.createPatrolOrder(patrolOrderCreateReqVO);
-            //存入事件中心
-            CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-            createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_PATROL.getValue());
-            createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_PATROL.getCode());
-            createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-            createReqDTO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_1.getValue()));
-            createReqDTO.setBusinessKey(String.valueOf(id));
-            if (patrolPlanDO.getPatrolUserId()!=null){
-                createReqDTO.setOriginId(patrolPlanDO.getPatrolUserId().toString());
-            }
-            //防止提前生成工单事件时间有误
-            LocalDateTime localDateTime = patrolOrderCreateReqVO.getCompleteStartTime().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
-            createReqDTO.setEventTime(localDateTime);
-            createReqDTO.setUserId(patrolPlanDO.getPatrolUserId());
+            // 创建工单以及流程
+            PatrolOrderDO patrolOrder = this.createPatrolOrder(patrolOrderCreateReqVO, patrolPlanDO.getDispatchStatus(), patrolPlanDO.getPatrolUserId());
 
-            CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-            if (event.isError() || StringUtils.isBlank(event.getData())) {
-                throw exception("创建事件失败！");
-            }
             LambdaQueryWrapper<PatrolPlanDeviceDO> teLqw = Wrappers.lambdaQuery();
             teLqw.eq(true, PatrolPlanDeviceDO::getMaintenancePlanId, patrolPlanDO.getId());
             List<PatrolPlanDeviceDO> planDeviceDOList = patrolPlanDeviceMapper.selectList(teLqw);
             if (planDeviceDOList.size() > 0) {
-                planDeviceDOList.stream().forEach(e -> {
+                planDeviceDOList.forEach(e -> {
                     PatrolOrderDeviceCreateReqVO patrolOrderDeviceDO = new PatrolOrderDeviceCreateReqVO();
                     patrolOrderDeviceDO.setDeviceId(e.getDeviceId());
                     patrolOrderDeviceDO.setStatus(0);
-                    patrolOrderDeviceDO.setOrderId(id);
+                    patrolOrderDeviceDO.setOrderId(patrolOrder.getId());
                     //创建巡检工单
                     Long orderDeviceId=patrolOrderDeviceService.createPatrolOrderDevice(patrolOrderDeviceDO);
                     //创建设备关联的题目
@@ -469,48 +490,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
                       }
                   }
                 });
-
             }
-            //将数据关联到设备
-            //设置租户信息
-            TenantContextHolder.setTenantId(patrolPlanDO.getTenantId());
-            TenantContextHolder.setIgnore(false);
-            BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
-            processInstanceCreateReqDTO.setBusinessKey(id.toString());
-            processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
-            //改成角色的话，这里需要指定
-            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
-            if (rpcResult.isError()) {
-                log.error("创建工作流失败: [{}]", rpcResult.getMsg());
-                throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);
-            }
-            String InstanceId = rpcResult.getData();
-            String status = MaintenanceEnums.MAINTENANCE_ORDER_TYPE_1.getValue();
-            if (patrolPlanDO.getDispatchStatus() > 0) {
-                BpmTaskTodoPageReqDTO dto = new BpmTaskTodoPageReqDTO();
-                //设置用户是在这里用到了
-                dto.setUserId(SecurityFrameworkUtils.getLoginUserId());
-                dto.setProcessInstanceId(rpcResult.getData());
-                CommonResult<BpmTaskTodoPageItemRespDTO> taskApi = bpmTaskApi.getTaskApi(dto);
-                BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
-                reqDTO.setId(taskApi.getData().getId());
-                reqDTO.setResult(1);
-                reqDTO.setReason("同意");
-                reqDTO.setBusinessId(String.valueOf(id));
-                Map<String, Object> variables = new HashMap<>(10);
-                //指定下一步处理人
-                variables.put(TaskVariableEnum.ASSIGNS.getKey(), "[" + patrolPlanDO.getPatrolUserId() + "]");
-                reqDTO.setVariables(variables);
-                // 通过审批操作
-                CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
-                status = MaintenanceEnums.MAINTENANCE_ORDER_TYPE_2.getValue();
-            }
-            LambdaQueryWrapper<PatrolOrderDO> lqw = new LambdaQueryWrapper<>();
-            lqw.eq(true, PatrolOrderDO::getId, id);
-            PatrolOrderDO patrolOrderDO = new PatrolOrderDO();
-            patrolOrderDO.setInstanceId(InstanceId);
-            patrolOrderDO.setStatus(Integer.valueOf(status));
-            patrolOrderMapper.update(patrolOrderDO, lqw);
         }
     }
 
@@ -694,6 +674,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     }
 
     //定时任务
+    @Transactional(rollbackFor = ServiceException.class)
     @Override
     public void createPatrolOrderByJob(){
         //查询当前有效且已启动的巡检计划
