@@ -38,6 +38,7 @@ import com.sn.platform.module.maintenance.dal.mysql.repairevaluation.RepairEvalu
 import com.sn.platform.module.maintenance.dal.mysql.repairorder.RepairOrderMapper;
 import com.sn.platform.module.maintenance.enums.DataTypeConstants;
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
+import com.sn.platform.module.maintenance.enums.RepairOrderStateEnum;
 import com.sn.platform.module.system.api.dept.DeptApi;
 import com.sn.platform.module.system.api.dept.dto.DeptRespDTO;
 import com.sn.platform.module.system.api.dict.DictDataApi;
@@ -349,7 +350,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         TaskRespResultDTO taskRespResultDTO= this.approveMaintenance(handlingReqVo);
         System.out.println(taskRespResultDTO);
         //修改工单状态
-        repairOrderDO.setOrderStatus(MaintenanceEnums.REPAIR_ORDER_TYPE_3.getValue());
+        repairOrderDO.setOrderStatus(RepairOrderStateEnum.COMPLETED.getCode());
         repairOrderDO.setInstanceId(taskRespResultDTO.getProcessDefinitionKey());
         repairOrderMapper.updateById(repairOrderDO);
     }
@@ -369,14 +370,14 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         TaskRespResultDTO taskRespResultDTO=this.approveMaintenance(handlingReqVo);
         repairOrderDO.setRepairPersonnel(userId.toString());
         //修改工单状态
-        repairOrderDO.setOrderStatus(MaintenanceEnums.REPAIR_ORDER_TYPE_2.getValue());
+        repairOrderDO.setOrderStatus(RepairOrderStateEnum.IN_PROGRESS.getCode());
         repairOrderMapper.updateById(repairOrderDO);
         //存入事件中心
         CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
         createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_REPAIR.getValue());
         createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_REPAIR.getCode());
         createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceEnums.REPAIR_ORDER_TYPE_2.getValue()));
+        createReqDTO.setStatus(Integer.valueOf(RepairOrderStateEnum.IN_PROGRESS.getCode()));
         createReqDTO.setBusinessKey(String.valueOf(orderId));
         createReqDTO.setUserId(userId);
         createReqDTO.setOriginId(userId.toString());
@@ -421,7 +422,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_REPAIR.getValue());
         createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_REPAIR.getCode());
         createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceEnums.REPAIR_ORDER_TYPE_1.getValue()));
+        createReqDTO.setStatus(Integer.valueOf(RepairOrderStateEnum.PENDING_ASSIGNMENT.getCode()));
         createReqDTO.setBusinessKey(String.valueOf(id));
 //        createReqDTO.setUserId(userId);
         CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
@@ -444,7 +445,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
 //                MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", "235"))
 //        );
         TaskRespResultDTO taskRespResultDTO= this.approveMaintenance(handlingReqVo);
-       updateReqVO.setOrderStatus(MaintenanceEnums.REPAIR_ORDER_TYPE_3.getValue());
+       updateReqVO.setOrderStatus(RepairOrderStateEnum.COMPLETED.getCode());
        updateReqVO.setFinishedTime(LocalDateTime.now());
         //更改工单信息
         this.updateRepairOrder(updateReqVO);
@@ -454,9 +455,9 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_REPAIR.getValue());
         createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_REPAIR.getCode());
         createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceEnums.REPAIR_ORDER_TYPE_3.getValue()));
+        createReqDTO.setStatus(Integer.valueOf(RepairOrderStateEnum.COMPLETED.getCode()));
         createReqDTO.setBusinessKey(updateReqVO.getId().toString());
-        createReqDTO.setUserId(result.getRepairUserId().longValue());
+        createReqDTO.setUserId(result.getRepairUserId());
         createReqDTO.setOriginId(result.getRepairUserId().toString());
         CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
         if (event.isError() || StringUtils.isBlank(event.getData())) {

@@ -14,13 +14,17 @@ import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessPageReqVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessTenantCountReqVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessCountRespVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessRespVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTenantCountRespVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessTrendRespVO;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessProductTypeEnum;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessTypeEnum;
 import com.sn.platform.module.security.service.personnelaccess.BO.PersonnelAccessHistogramReqBO;
 import com.sn.platform.module.security.service.personnelaccess.PersonnelAccessService;
+import com.sn.platform.module.system.api.tenant.TenantApi;
+import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.biz.EsPageInfo;
@@ -60,6 +64,9 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
 
     @Resource
     private PersonnelAccessRecordMapper personnelAccessRecordMapper;
+
+    @Resource
+    private TenantApi tenantApi;
 
     @Override
     public PageResult<PersonnelAccessRespVO> getRecordPage(PersonnelAccessPageReqVO reqVO) {
@@ -181,10 +188,12 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception(TENANT_NOT_EXISTS);
         }
-        //根据当前租户查设备-暂定查出所有设备，不通过产品分类筛选
+        List<PersonnelAccessRespVO> respList = new ArrayList<>();
+        //根据当前租户查设备-暂定查出所有设备，不通过产品筛选
         CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(categoryCode);
         if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
             log.error("[根据起止时间统计人员通行记录集合]-当前租户无有效设备，不处理！");
+            return respList;
         }
         List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
         List<Long> deviceIdList = deviceList.stream()
@@ -213,6 +222,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         List<PersonnelAccessRecordDocument> recordList = personnelAccessRecordMapper.selectList(wrapper);
         if (CollUtil.isEmpty(recordList)){
             log.error("[分页查询人员通行记录]-es查询结果为空！");
+            return respList;
         }
         return recordList.stream()
                 .map(document -> BeanUtil.toBean(document, PersonnelAccessRespVO.class))
@@ -290,6 +300,94 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             throw exception("总能耗获取失败");
         }
         return resultList;
+    }
+
+    @Override
+    public List<PersonnelAccessTenantCountRespVO> countTotalByTenant(PersonnelAccessTenantCountReqVO reqVO) {
+        List<PersonnelAccessTenantCountRespVO> respList = new ArrayList<>();
+        //数据预判断
+        if (reqVO.getStartTime().isAfter(reqVO.getEndTime())){
+            log.error("日期入参错误！不处理！开始时间为：[{}],结束时间:[{}]",reqVO.getStartTime(),reqVO.getEndTime());
+            return respList;
+        }
+        //1、根据集团租户查询园区租户信息
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (ObjectUtil.isNull(tenantId)){
+            log.error("当前集团租户不存在！不处理！");
+            return respList;
+        }
+        List<TenantRespDTO> parkList = tenantApi.getParkList(tenantId).getCheckedData();
+        //2、遍历租户list查询->处理查询结果
+        if (CollUtil.isEmpty(parkList)){
+            log.error("当前集团下不存在有效园区！不处理！tenantId:[{}]",tenantId);
+            return respList;
+        }
+        LocalDateTime startTime = reqVO.getStartTime();
+        LocalDateTime endTime = reqVO.getEndTime();
+        String categoryCode = reqVO.getCategoryCode();
+        parkList.forEach(
+                park -> {
+                    //查询
+                    //设置租户信息
+                    TenantContextHolder.setTenantId(park.getId());
+                    TenantContextHolder.setIgnore(false);
+                    PersonnelAccessTenantCountRespVO respVO = PersonnelAccessTenantCountRespVO.of(park.getId(), park.getName());
+                    List<PersonnelAccessRespVO> list = getListByTime(startTime, endTime, categoryCode);
+                    if (CollUtil.isNotEmpty(list)){
+                        //出园
+                        List<PersonnelAccessRespVO> exitList = list.stream()
+                                .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
+                                        PersonnelAccessTypeEnum.EXIT.getCode().equals(record.getAccessType()))
+                                .toList();
+                        //进园
+                        List<PersonnelAccessRespVO> enterList = list.stream()
+                                .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
+                                        PersonnelAccessTypeEnum.ENTER.getCode().equals(record.getAccessType()))
+                                .toList();
+                        //总进出园
+                        List<PersonnelAccessRespVO> totalList = list.stream()
+                                .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()))
+                                .toList();
+                        respVO.setExit(exitList.size());
+                        respVO.setEnter(enterList.size());
+                        respVO.setTotal(totalList.size());
+                    }
+                    respList.add(respVO);
+                }
+        );
+        return respList;
+    }
+
+    @Override
+    public PersonnelAccessTenantCountRespVO countTotalPark(PersonnelAccessTenantCountReqVO reqVO) {
+        //数据预判断
+        if (reqVO.getStartTime().isAfter(reqVO.getEndTime())){
+            log.error("日期入参错误！不处理！开始时间为：[{}],结束时间:[{}]",reqVO.getStartTime(),reqVO.getEndTime());
+            return null;
+        }
+        Long tenantId = TenantContextHolder.getTenantId();
+        PersonnelAccessTenantCountRespVO respVO = PersonnelAccessTenantCountRespVO.of(tenantId, null);
+        List<PersonnelAccessRespVO> list = getListByTime(reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getCategoryCode());
+        if (CollUtil.isNotEmpty(list)){
+            //出园
+            List<PersonnelAccessRespVO> exitList = list.stream()
+                    .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
+                            PersonnelAccessTypeEnum.EXIT.getCode().equals(record.getAccessType()))
+                    .toList();
+            //进园
+            List<PersonnelAccessRespVO> enterList = list.stream()
+                    .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
+                            PersonnelAccessTypeEnum.ENTER.getCode().equals(record.getAccessType()))
+                    .toList();
+            //总进出园
+            List<PersonnelAccessRespVO> totalList = list.stream()
+                    .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()))
+                    .toList();
+            respVO.setExit(exitList.size());
+            respVO.setEnter(enterList.size());
+            respVO.setTotal(totalList.size());
+        }
+        return respVO;
     }
 }
 

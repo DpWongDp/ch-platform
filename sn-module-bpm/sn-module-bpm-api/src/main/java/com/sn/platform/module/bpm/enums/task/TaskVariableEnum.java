@@ -20,7 +20,10 @@ public enum TaskVariableEnum {
      * 审批通过/不通过结果参数字段
      */
     RESULT("result"),
-    ;
+    /**
+     * 是否自动派单参数字段
+     */
+    AUTO("auto");
 
     private final String key;
 

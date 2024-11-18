@@ -26,6 +26,15 @@ public interface TemplateOrderService {
     Long createTemplateOrder(@Valid TemplateOrderCreateReqVO createReqVO);
 
     /**
+     * 创建工单记录管理(流程专用)
+     *
+     * @param createReqVO 创建信息
+     * @param dispatchStatus 是否自动派单（0：否，1：是）
+     * @return 编号
+     */
+    TemplateOrderDO createTemplateOrder(@Valid TemplateOrderCreateReqVO createReqVO, Integer dispatchStatus,  Long planUserId);
+
+    /**
      * 更新工单记录管理
      *
      * @param updateReqVO 更新信息

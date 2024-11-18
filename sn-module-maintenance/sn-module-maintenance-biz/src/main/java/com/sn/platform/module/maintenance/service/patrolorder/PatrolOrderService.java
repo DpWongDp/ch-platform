@@ -27,6 +27,9 @@ public interface PatrolOrderService {
      */
     Long createPatrolOrder(@Valid PatrolOrderCreateReqVO createReqVO);
 
+
+    PatrolOrderDO createPatrolOrder(@Valid PatrolOrderCreateReqVO createReqVO, Integer dispatchStatus, Long planUserId);
+
     /**
      * 更新巡检工单记录管理
      *
