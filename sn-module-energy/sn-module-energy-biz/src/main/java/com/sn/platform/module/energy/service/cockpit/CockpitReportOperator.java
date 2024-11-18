@@ -2,8 +2,10 @@ package com.sn.platform.module.energy.service.cockpit;
 
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
+import com.sn.platform.framework.es.doc.PropertyDocument;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.framework.es.mapper.GasMeterMapper;
+import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
 import com.sn.platform.framework.es.mapper.WaterMeterMapper;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
@@ -18,6 +20,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  *
@@ -31,6 +34,7 @@ public class CockpitReportOperator {
     private final WaterMeterMapper waterMeterMapper;
     private final GasMeterMapper gasMeterMapper;
     private final DeviceApi deviceApi;
+    private final PropertyDocumentMapper propertyDocumentMapper;
 
     //运算精度
     static final int CALCULATION_SCALE = 4;
@@ -62,7 +66,6 @@ public class CockpitReportOperator {
                 return null;
             }
 
-            log.info("类型转换{}", EnergyTypeConstants.ofKey(energyType));
             // 根据设备类型直接获取对应索引名
             String indexName = switch (EnergyTypeConstants.ofKey(energyType)) {
                 case ELECT -> {
@@ -96,8 +99,7 @@ public class CockpitReportOperator {
     }
 
     /**
-     * 指定的起始日期区间(Long timeStamp)内计算对应能源类型下的价格 去ES筛符合时间的数据 最好转成timeStamp 否则有暂时解决不了的问题
-     * 导入抄表数据时 虽然价格已经算好进去了 但随着时间的推移 价格会变，导致计算出来的费用也变，所以这里需要把价格也传过来
+     * 能源ES历史数据-价格-指定的起始日期区间(Long timeStamp)内计算对应能源类型下的价格 去ES筛符合时间的数据 最好转成timeStamp 否则有暂时解决不了的问题
      *
      * @param indexName
      * @param startTime
@@ -115,25 +117,16 @@ public class CockpitReportOperator {
             queryWrapper.in(ElectricMeterDocument::getDeviceCode, deviceCodes);
 
 
-            List<ElectricMeterDocument> documents;
-            switch (EnergyTypeConstants.ofKey(energyType)) {
-                case ELECT:
-                    documents = electricMeterMapper.selectList(queryWrapper);
-                    break;
-                case WATER:
-                    documents = waterMeterMapper.selectList(queryWrapper);
-                    break;
-                case GAS:
-                    documents = gasMeterMapper.selectList(queryWrapper);
-                    break;
-                default:
-                    throw new IllegalArgumentException();
-            }
+            List<ElectricMeterDocument> documents = switch (EnergyTypeConstants.ofKey(energyType)) {
+                case ELECT -> electricMeterMapper.selectList(queryWrapper);
+                case WATER -> waterMeterMapper.selectList(queryWrapper);
+                case GAS -> gasMeterMapper.selectList(queryWrapper);
+                default -> throw new IllegalArgumentException();
+            };
             return documents.stream()
-                    .map(ElectricMeterDocument::getValue)
+                    .map(ElectricMeterDocument::getCost)
                     .filter(Objects::nonNull)
                     .reduce(BigDecimal.ZERO, BigDecimal::add)
-                    .multiply(price)
                     .setScale(CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP);
         } catch (Exception e) {
             log.error("计算时间段成本失败, 时间范围: {} - {}", startTime, endTime, e);
@@ -143,7 +136,7 @@ public class CockpitReportOperator {
 
 
     /**
-     * 计算指定时间区间内对应能源类型的用量
+     * 能源ES历史数据-使用量-计算指定时间区间内对应能源类型的用量
      *
      * @param indexName   ES索引名称
      * @param deviceCodes 设备编号列表
@@ -160,20 +153,12 @@ public class CockpitReportOperator {
             queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
             queryWrapper.in(ElectricMeterDocument::getDeviceCode, deviceCodes);
 
-            List<ElectricMeterDocument> documents;
-            switch (EnergyTypeConstants.ofKey(energyType)) {
-                case ELECT:
-                    documents = electricMeterMapper.selectList(queryWrapper);
-                    break;
-                case WATER:
-                    documents = waterMeterMapper.selectList(queryWrapper);
-                    break;
-                case GAS:
-                    documents = gasMeterMapper.selectList(queryWrapper);
-                    break;
-                default:
-                    throw new IllegalArgumentException("不支持的能源类型: " + energyType);
-            }
+            List<ElectricMeterDocument> documents = switch (EnergyTypeConstants.ofKey(energyType)) {
+                case ELECT -> electricMeterMapper.selectList(queryWrapper);
+                case WATER -> waterMeterMapper.selectList(queryWrapper);
+                case GAS -> gasMeterMapper.selectList(queryWrapper);
+                default -> throw new IllegalArgumentException("不支持的能源类型: " + energyType);
+            };
 
             return documents.stream()
                     .map(ElectricMeterDocument::getValue)
@@ -185,4 +170,71 @@ public class CockpitReportOperator {
             return BigDecimal.ZERO;
         }
     }
+
+
+    /**
+     * 通用物模型ES历史数据-计算指定时间区间内的物模型属性值
+     *
+     * @param deviceIds 设备ID列表
+     * @param indexName ES索引名称
+     * @param startTime 开始时间
+     * @param endTime   结束时间
+     * @param attrCode  物模型属性code
+     * @return 时间区间内的属性值总和
+     */
+    //TODO 后续会往物模型ES历史数据 PropertyDocument 加入deviceCode字段 统一查询路径 做个标记 后续再做优化
+    public BigDecimal calculatePropPeriodUsage(List<String> deviceIds, String indexName, Long startTime,
+                                           Long endTime, String attrCode) {
+        try {
+            LambdaEsQueryWrapper<PropertyDocument> queryWrapper = new LambdaEsQueryWrapper<>();
+            queryWrapper.indexName(indexName);
+            queryWrapper.between(PropertyDocument::getTimestamp, startTime, endTime);
+            queryWrapper.in(PropertyDocument::getDeviceId, deviceIds);
+            queryWrapper.eq(PropertyDocument::getProperty, attrCode);
+
+            List<PropertyDocument> documents = propertyDocumentMapper.selectList(queryWrapper);
+
+            return documents.stream()
+                    .map(PropertyDocument::getValue)
+                    .filter(StrUtil::isNotBlank)
+                    .map(BigDecimal::new)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add)
+                    .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
+        } catch (Exception e) {
+            log.error("计算时间段属性值失败, 时间范围: {} - {}, 属性: {}",
+                    startTime, endTime, attrCode, e);
+            return BigDecimal.ZERO;
+        }
+    }
+
+
+    /**
+     * 通用物模型ES历史数据-对应产品物模型的索引名
+     *
+     * @param deviceId 设备Id
+     * @return ES索引名
+     */
+    public String getPropEsIndexName(Long deviceId) {
+        return Optional.ofNullable(deviceId)
+                .map(id -> deviceApi.getDevice(id).getCheckedData())
+                .map(DeviceRespDTO::getProductId)
+                .filter(StrUtil::isNotBlank)
+                .map(productId -> {
+                    String indexName = PropertyDocumentMapper.getAndFormatIndexNameAlias.get(productId);
+                    if (StrUtil.isBlank(indexName)) {
+                        log.warn("未找到有效的索引名称, productId: {}", productId);
+                        return null;
+                    }
+                    if (!propertyDocumentMapper.existsIndex(indexName)) {
+                        log.warn("索引不存在, productId: {}, indexName: {}", productId, indexName);
+                        return null;
+                    }
+                    return indexName;
+                })
+                .orElseGet(() -> {
+                    log.warn("获取索引名称失败, deviceId: {}", deviceId);
+                    return null;
+                });
+    }
+
 }
