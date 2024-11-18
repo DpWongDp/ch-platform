@@ -53,7 +53,7 @@ import com.sn.platform.module.maintenance.dal.mysql.templateorderdevice.Template
 import com.sn.platform.module.maintenance.dal.mysql.templateplan.TemplatePlanMapper;
 import com.sn.platform.module.maintenance.dal.mysql.templateplandevice.TemplatePlanDeviceMapper;
 import com.sn.platform.module.maintenance.enums.DataTypeConstants;
-import com.sn.platform.module.maintenance.enums.MaintenanceAndPatrolOrderState;
+import com.sn.platform.module.maintenance.enums.MaintenanceAndPatrolOrderStateEnum;
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.service.templateorderdevice.TemplateOrderDeviceService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
@@ -132,13 +132,13 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         // 设置初始工单状态
         Map<String, Object> variables= new HashMap<>();
         variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.MANUAL.getValue());
-        String status = MaintenanceAndPatrolOrderState.PENDING_ASSIGNMENT.getCode();
+        String status = MaintenanceAndPatrolOrderStateEnum.PENDING_ASSIGNMENT.getCode();
 
         //枚举
         if(DispatchTypeEnum.isAuto(dispatchStatus)){
             variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.AUTO.getValue());
             variables.put(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", planUserId));
-            status = MaintenanceAndPatrolOrderState.PENDING_ASSIGNMENT.nextState().getCode();
+            status = MaintenanceAndPatrolOrderStateEnum.PENDING_ASSIGNMENT.nextState().getCode();
         }
 
         // 插入
@@ -438,7 +438,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         //修改工单的状态
         TemplateOrderDO templateOrderDO = templateOrderMapper.selectById(templateOrderHandlingReqVo.getBusinessId());
         if (templateOrderDO != null) {
-            templateOrderDO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue()));
+            templateOrderDO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.COMPLETED.getCode()));
             templateOrderDO.setUserId(SecurityFrameworkUtils.getLoginUserId());
             templateOrderDO.setCompleteEndTime(new Date());
             templateOrderDO.setPeriodEndTime(new Date());
@@ -458,8 +458,8 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_TEMPLATE.getValue());
         createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_TEMPLATE.getCode());
         createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue()));
-        createReqDTO.setBusinessKey(String.valueOf(templateOrderHandlingReqVo.getBusinessId()));
+        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.COMPLETED.getCode()));
+        createReqDTO.setBusinessKey(templateOrderHandlingReqVo.getBusinessId());
         createReqDTO.setUserId(SecurityFrameworkUtils.getLoginUserId());
         CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
         if (event.isError() || StringUtils.isBlank(event.getData())) {
@@ -474,7 +474,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         //修改工单的状态
         TemplateOrderDO templateOrderDO = templateOrderMapper.selectById(Long.valueOf(templateOrderHandlingReqVo.getId()));
         if (templateOrderDO != null) {
-            templateOrderDO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_2.getValue()));
+            templateOrderDO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.IN_PROGRESS.getCode()));
             templateOrderMapper.updateById(templateOrderDO);
             LambdaQueryWrapper<TemplateOrderDeviceDO> lqwd = Wrappers.lambdaQuery();
             lqwd.eq(true, TemplateOrderDeviceDO::getOrderId, Long.valueOf(templateOrderHandlingReqVo.getId()));
@@ -519,7 +519,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
 
         //更新工单状态
         TemplateOrderUpdateReqVO templateOrderUpdateReqVO = new TemplateOrderUpdateReqVO();
-        templateOrderUpdateReqVO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_3.getValue()));
+        templateOrderUpdateReqVO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.UNDER_REVIEW.getCode()));
         templateOrderUpdateReqVO.setId(handleReqVO.getId());
         templateOrderUpdateReqVO.setPeriodEndTime(new Date());
         this.updateTemplateOrder(templateOrderUpdateReqVO);
@@ -641,7 +641,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_TEMPLATE.getValue());
         createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_TEMPLATE.getCode());
         createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_2.getValue()));
+        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.IN_PROGRESS.getCode()));
         createReqDTO.setBusinessKey(String.valueOf(id));
         createReqDTO.setUserId(userId);
         createReqDTO.setOriginId(userId.toString());

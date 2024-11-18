@@ -56,7 +56,7 @@ import com.sn.platform.module.maintenance.dal.mysql.patrolplan.PatrolPlanMapper;
 import com.sn.platform.module.maintenance.dal.mysql.patrolplandevice.PatrolPlanDeviceMapper;
 import com.sn.platform.module.maintenance.dal.mysql.patrolstandarditems.PatrolStandardItemsMapper;
 import com.sn.platform.module.maintenance.enums.DataTypeConstants;
-import com.sn.platform.module.maintenance.enums.MaintenanceAndPatrolOrderState;
+import com.sn.platform.module.maintenance.enums.MaintenanceAndPatrolOrderStateEnum;
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.service.patrolorderdevice.PatrolOrderDeviceService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
@@ -139,7 +139,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     public PatrolOrderDO createPatrolOrder(PatrolOrderCreateReqVO createReqVO, Integer dispatchStatus, Long planUserId) {
 
         // 设置初始工单状态
-        String status = MaintenanceAndPatrolOrderState.PENDING_ASSIGNMENT.getCode();
+        String status = MaintenanceAndPatrolOrderStateEnum.PENDING_ASSIGNMENT.getCode();
         Map<String, Object> variables= new HashMap<>();
         variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.MANUAL.getValue());
 
@@ -147,7 +147,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         if(DispatchTypeEnum.isAuto(dispatchStatus)){
             variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.AUTO.getValue());
             variables.put(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", planUserId));
-            status = MaintenanceAndPatrolOrderState.PENDING_ASSIGNMENT.nextState().getCode();
+            status = MaintenanceAndPatrolOrderStateEnum.PENDING_ASSIGNMENT.nextState().getCode();
         }
 
         // 插入
@@ -304,7 +304,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         lambdaQueryWrapper.eq(true, PatrolOrderDO::getId, reqVO.getId());
         PatrolOrderDO patrolOrderDO = patrolOrderMapper.selectOne(lambdaQueryWrapper);
         if (patrolOrderDO != null) {
-            patrolOrderDO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue()));
+            patrolOrderDO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.COMPLETED.getCode()));
             patrolOrderDO.setCompleteEndTime(LocalDateTime.now());
             patrolOrderMapper.updateById(patrolOrderDO);
         }
@@ -331,7 +331,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_PATROL.getValue());
         createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_PATROL.getCode());
         createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue()));
+        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.COMPLETED.getCode()));
         createReqDTO.setBusinessKey(reqVO.getId().toString());
         createReqDTO.setUserId(patrolOrderDO.getUserId());
         CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
@@ -349,7 +349,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         lambdaQueryWrapper.eq(true, PatrolOrderDO::getId, reqVO.getId());
         PatrolOrderDO patrolOrderDO = patrolOrderMapper.selectOne(lambdaQueryWrapper);
         if (patrolOrderDO != null) {
-            patrolOrderDO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_2.getValue()));
+            patrolOrderDO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.IN_PROGRESS.getCode()));
             patrolOrderMapper.updateById(patrolOrderDO);
         }
         //处理设备关联的题目
@@ -393,7 +393,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     public void handlerMaintenance(PatrolOrderHandleReqVO handleReqVO) {
         //更新工单状态
         PatrolOrderUpdateReqVO patrolOrderUpdateReqVO = new PatrolOrderUpdateReqVO();
-        patrolOrderUpdateReqVO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_3.getValue()));
+        patrolOrderUpdateReqVO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.UNDER_REVIEW.getCode()));
         patrolOrderUpdateReqVO.setId(handleReqVO.getId());
         this.updatePatrolOrder(patrolOrderUpdateReqVO);
         //更新设备是否维保状态
@@ -517,7 +517,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_PATROL.getValue());
         createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_PATROL.getCode());
         createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_2.getValue()));
+        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.IN_PROGRESS.getCode()));
         createReqDTO.setBusinessKey(String.valueOf(id));
         createReqDTO.setUserId(userId);
         createReqDTO.setOriginId(userId.toString());
