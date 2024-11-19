@@ -11,10 +11,7 @@ import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.ProductSimpleInfoDTO;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
-import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyTrendAnalysisRespVO;
-import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyUsageOverViewVO;
-import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.LowCarbonOverviewRespVO;
-import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.PhotovoltaicStatsRespVO;
+import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
@@ -335,7 +332,6 @@ public class ParkCockpitReportServiceImpl {
     }
 
 
-
     /**
      * 碳排分析-光伏
      */
@@ -426,6 +422,84 @@ public class ParkCockpitReportServiceImpl {
                 .setInstalledCapacity(BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
                 .setTotalGeneration(totalGeneration.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
                 .setTotalIncome(totalIncome.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+    }
+
+
+    /**
+     * 碳排分析-充电桩
+     */
+    public ChargingPileStatsRespVO getChargingPileStats(EnergyGroupCountReqVO reqVO) {
+        // 1. 获取时间范围
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
+                reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
+
+        // 2. 获取租户列表
+        List<TenantRespDTO> tenants = tenantApi.getParkList(
+                TenantContextHolder.getTenantId()).getCheckedData();
+
+        // 3. 遍历租户,累加各项指标
+        BigDecimal totalChargingPower = BigDecimal.ZERO;
+        BigDecimal totalChargingFee = BigDecimal.ZERO;
+        BigDecimal totalChargingTime = BigDecimal.ZERO;
+        int totalPileCount = 0;
+
+        for (TenantRespDTO tenant : tenants) {
+            // 3.1 获取充电桩产品和设备
+            List<ProductSimpleInfoDTO> chargingProducts = deviceApi.getProductListByCode(
+                    DataTypeConstants.CHARGING_STATION_METER).getCheckedData();
+            if (CollUtil.isEmpty(chargingProducts)) {
+                continue;
+            }
+
+            String chargingProductId = String.valueOf(chargingProducts.get(0).getId());
+            List<DeviceRespDTO> chargingDevices = deviceApi.getDeviceList(
+                            DeviceQueryRespDTO.of()
+                                    .setProductId(chargingProductId))
+                    .getCheckedData();
+
+            // 3.2 获取充电桩设备ID列表
+            List<String> chargingDeviceIds = chargingDevices.stream()
+                    .map(device -> device.getId().toString())
+                    .collect(Collectors.toList());
+
+            // 3.3 获取索引名
+            String indexName = cockpitReportOperator.getPropEsIndexName(
+                    chargingDevices.get(0).getId());
+            if (StrUtil.isBlank(indexName)) {
+                continue;
+            }
+
+            // 3.4 累加该租户的充电量、费用和时长
+            for (LocalDateTime[] timeRange : timeRanges) {
+                Long startTime = LocalDateTimeUtils.getTimestamp(timeRange[0]);
+                Long endTime = LocalDateTimeUtils.getTimestamp(timeRange[1]);
+
+                // 充电量(CH_CAPACITY)
+                BigDecimal chargingPower = cockpitReportOperator.calculatePropPeriodUsage(
+                        chargingDeviceIds, indexName, startTime, endTime, DataTypeConstants.CH_CAPACITY);
+                totalChargingPower = totalChargingPower.add(chargingPower);
+
+                // 充电费用(CH_FEE)
+                BigDecimal chargingFee = cockpitReportOperator.calculatePropPeriodUsage(
+                        chargingDeviceIds, indexName, startTime, endTime, DataTypeConstants.CH_FEE);
+                totalChargingFee = totalChargingFee.add(chargingFee);
+
+                // 充电时长(CH_TIME)
+                BigDecimal chargingTime = cockpitReportOperator.calculatePropPeriodUsage(
+                        chargingDeviceIds, indexName, startTime, endTime, DataTypeConstants.CH_TIME);
+                totalChargingTime = totalChargingTime.add(chargingTime);
+            }
+
+            // 3.5 累加设备数量
+            totalPileCount += chargingDevices.size();
+        }
+
+        // 4. 返回结果
+        return new ChargingPileStatsRespVO()
+                .setPileCount(totalPileCount)
+                .setChargingPower(totalChargingPower.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setIncome(totalChargingFee.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setChargingDuration(totalChargingTime.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
     }
 
 

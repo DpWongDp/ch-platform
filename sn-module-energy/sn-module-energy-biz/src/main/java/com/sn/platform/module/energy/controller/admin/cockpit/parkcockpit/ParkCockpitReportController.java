@@ -52,4 +52,10 @@ public class ParkCockpitReportController {
     public CommonResult<PhotovoltaicStatsRespVO> getPhotovoltaicStats(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(parkCockpitService.getPhotovoltaicStats(reqVO));
     }
+
+    @GetMapping("/carbon-analysis-charging-pile")
+    @Operation(summary = "碳排分析-充电桩")
+    public CommonResult<ChargingPileStatsRespVO> getChargingPileStats(EnergyGroupCountReqVO reqVO) {
+        return CommonResult.success(parkCockpitService.getChargingPileStats(reqVO));
+    }
 }
