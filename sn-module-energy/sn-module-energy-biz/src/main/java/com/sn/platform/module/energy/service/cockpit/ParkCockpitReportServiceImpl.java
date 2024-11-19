@@ -583,4 +583,71 @@ public class ParkCockpitReportServiceImpl {
     }
 
 
+    /**
+     * 清洁能源-充电桩
+     */
+    public List<ChargingPileTrendRespVO> getChargingPileTrend(EnergyGroupCountReqVO reqVO) {
+        // 1. 获取时间范围
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
+                reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
+
+        // 2. 获取租户列表
+        List<TenantRespDTO> tenants = tenantApi.getParkList(
+                TenantContextHolder.getTenantId()).getCheckedData();
+
+        List<ChargingPileTrendRespVO> result = new ArrayList<>();
+
+        // 3. 按时间点统计数据
+        for (LocalDateTime[] timeRange : timeRanges) {
+            BigDecimal totalChargingPower = BigDecimal.ZERO;
+
+            // 3.1 遍历租户累加数据
+            for (TenantRespDTO tenant : tenants) {
+                // 获取充电桩产品和设备
+                List<ProductSimpleInfoDTO> chargingProducts = deviceApi.getProductListByCode(
+                        DataTypeConstants.CHARGING_STATION_METER).getCheckedData();
+                if (CollUtil.isEmpty(chargingProducts)) {
+                    continue;
+                }
+
+                String chargingProductId = String.valueOf(chargingProducts.get(0).getId());
+                List<DeviceRespDTO> chargingDevices = deviceApi.getDeviceList(
+                                DeviceQueryRespDTO.of()
+                                        .setProductId(chargingProductId))
+                        .getCheckedData();
+
+                List<String> chargingDeviceIds = chargingDevices.stream()
+                        .map(device -> device.getId().toString())
+                        .collect(Collectors.toList());
+
+                String indexName = cockpitReportOperator.getPropEsIndexName(
+                        chargingDevices.get(0).getId());
+                if (StrUtil.isBlank(indexName)) {
+                    continue;
+                }
+
+                Long startTime = LocalDateTimeUtils.getTimestamp(timeRange[0]);
+                Long endTime = LocalDateTimeUtils.getTimestamp(timeRange[1]);
+
+                // 充电量
+                BigDecimal chargingPower = cockpitReportOperator.calculatePropPeriodUsage(
+                        chargingDeviceIds, indexName, startTime, endTime, DataTypeConstants.CH_CAPACITY);
+                totalChargingPower = totalChargingPower.add(chargingPower);
+            }
+
+            // 3.2 格式化时间点
+            String timePoint = LocalDateTimeUtils.getDimensionNameOf(
+                    timeRange[0], DateIntervalEnum.valueOf(reqVO.getInterval()));
+
+            // 3.3 添加数据点
+            result.add(new ChargingPileTrendRespVO()
+                    .setTime(timePoint)
+                    .setChargingPower(totalChargingPower.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+            );
+        }
+
+        return result;
+    }
+
+
 }
