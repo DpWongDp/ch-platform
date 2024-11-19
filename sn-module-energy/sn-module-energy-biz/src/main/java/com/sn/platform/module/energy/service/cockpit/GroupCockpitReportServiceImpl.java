@@ -8,9 +8,7 @@ import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
-import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
-import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
@@ -24,7 +22,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.CALCULATION_SCALE;
@@ -206,16 +203,9 @@ public class GroupCockpitReportServiceImpl {
         List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
-        // 2. 获取当前能源类型的单价 todo 这里的单价按当前时间算 还是按全局入参选中的时间选有待考究
-        UnitPriceDO unitPrice = unitPriceService.getEffectUnitPrice(
-                LocalDateTime.now(),
-                EnergyUnitPriceTypeEnum.fromType(String.valueOf(reqVO.getEnergyType())).getType()
-        );
-        BigDecimal price = Optional.ofNullable(unitPrice)
-                .map(UnitPriceDO::getUnitPrice)
-                .filter(StrUtil::isNotBlank)
-                .map(BigDecimal::new)
-                .orElse(BigDecimal.ZERO);
+        // 2. 获取当前能源类型的单价
+        BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getEndTime(), reqVO.getEnergyType());
+
 
         // 3. 获取当前租户Id下的子园区或厂房列表
         List<TenantRespDTO> tenants = tenantApi.getParkList(
@@ -278,17 +268,7 @@ public class GroupCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取当前能源类型的单价
-        UnitPriceDO unitPrice = unitPriceService.getEffectUnitPrice(
-                LocalDateTime.now(),
-                EnergyUnitPriceTypeEnum.fromType(String.valueOf(reqVO.getEnergyType())).getType()
-        );
-
-        BigDecimal price = Optional.ofNullable(unitPrice)
-                .map(UnitPriceDO::getUnitPrice)
-                .filter(StrUtil::isNotBlank)
-                .map(BigDecimal::new)
-                .orElse(BigDecimal.ZERO);
-
+        BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getEndTime(), reqVO.getEnergyType());
 
         // 3. 获取符合条件的一级电表(父级表)设备
         List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
