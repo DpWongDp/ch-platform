@@ -5,22 +5,28 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.assets.api.device.dto.ProductSimpleInfoDTO;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyTrendAnalysisRespVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyUsageOverViewVO;
+import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.LowCarbonOverviewRespVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
-import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
 import com.sn.platform.module.energy.dal.mysql.location.LocationMapper;
 import com.sn.platform.module.energy.dal.mysql.locationdevicerelation.LocationDeviceRelationMapper;
-import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
+import com.sn.platform.module.energy.enums.DataTypeConstants;
+import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.enums.metering.EnergyMetricTypeEnum;
-import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
+import com.sn.platform.module.energy.service.carbondataconfiguration.CarbonDataConfigurationService;
+import com.sn.platform.module.energy.service.standard.StandardService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
+import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,7 +34,10 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.CALCULATION_SCALE;
@@ -47,10 +56,14 @@ public class ParkCockpitReportServiceImpl {
     private final TenantApi tenantApi;
     private final DeviceLevelMapper deviceLevelMapper;
     private final CockpitReportOperator cockpitReportOperator;
-    private final UnitPriceService unitPriceService;
     private final LocationMapper locationMapper;
     private final LocationDeviceRelationMapper locationDeviceRelationMapper;
     private final DeviceApi deviceApi;
+    private final CarbonDataConfigurationService carbonDataConfigurationService;
+    private final StandardService standardService;
+
+    private static final BigDecimal TREE_COEFFICIENT = new BigDecimal("0.73");
+    private static final BigDecimal COAL_COEFFICIENT = new BigDecimal("0.7143");
 
 
     /**
@@ -151,15 +164,7 @@ public class ParkCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取当前能源类型的单价 后续要看是否要和租户校验
-        UnitPriceDO unitPrice = unitPriceService.getEffectUnitPrice(
-                LocalDateTime.now(),
-                EnergyUnitPriceTypeEnum.fromType(String.valueOf(reqVO.getEnergyType())).getType()
-        );
-        BigDecimal price = Optional.ofNullable(unitPrice)
-                .map(UnitPriceDO::getUnitPrice)
-                .filter(StrUtil::isNotBlank)
-                .map(BigDecimal::new)
-                .orElse(BigDecimal.ZERO);
+        BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getEndTime(), reqVO.getEnergyType());
 
         // 3. 获取符合条件的一级设备
         List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
@@ -241,4 +246,91 @@ public class ParkCockpitReportServiceImpl {
         }
         return result;
     }
+
+
+    /**
+     * 低碳总览统计
+     */
+    public LowCarbonOverviewRespVO getLowCarbonOverview(EnergyGroupCountReqVO reqVO) {
+        // 1. 获取时间范围
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
+                reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
+
+        // 2. 获取租户列表
+        List<TenantRespDTO> tenants = tenantApi.getParkList(
+                TenantContextHolder.getTenantId()).getCheckedData();
+
+        // 3. 遍历租户,累加各项指标
+        BigDecimal totalGeneration = BigDecimal.ZERO;
+        BigDecimal totalSelfUse = BigDecimal.ZERO;
+
+        for (TenantRespDTO tenant : tenants) {
+            // 3.1 获取逆变器产品和设备
+            List<ProductSimpleInfoDTO> inverterProducts = deviceApi.getProductListByCode(
+                    DataTypeConstants.INVERTER).getCheckedData();
+            if (CollUtil.isEmpty(inverterProducts)) {
+                continue;
+            }
+
+            String inverterProductId = String.valueOf(inverterProducts.get(0).getId());
+            List<DeviceRespDTO> inverterDevices = deviceApi.getDeviceList(
+                            DeviceQueryRespDTO.of()
+                                    .setProductId(inverterProductId))
+                    .getCheckedData();
+
+            // 3.2 获取逆变器设备ID列表
+            List<String> inverterDeviceIds = inverterDevices.stream()
+                    .map(device -> device.getId().toString())
+                    .collect(Collectors.toList());
+
+            // 3.3 获取索引名
+            String indexName = cockpitReportOperator.getPropEsIndexName(
+                    inverterDevices.get(0).getId());
+            if (StrUtil.isBlank(indexName)) {
+                continue;
+            }
+
+            // 3.4 累加该租户的发电量和自用量
+            for (LocalDateTime[] timeRange : timeRanges) {
+                Long startTime = LocalDateTimeUtils.getTimestamp(timeRange[0]);
+                Long endTime = LocalDateTimeUtils.getTimestamp(timeRange[1]);
+
+                // 发电量(WP)
+                BigDecimal generation = cockpitReportOperator.calculatePropPeriodUsage(
+                        inverterDeviceIds, indexName, startTime, endTime, DataTypeConstants.WP);
+                totalGeneration = totalGeneration.add(generation);
+
+                // 自用量(FAP)
+                BigDecimal selfUse = cockpitReportOperator.calculatePropPeriodUsage(
+                        inverterDeviceIds, indexName, startTime, endTime, DataTypeConstants.FAP);
+                totalSelfUse = totalSelfUse.add(selfUse);
+            }
+        }
+
+        // 4. 计算各项指标 这里暂时只统计电的碳排因子
+        BigDecimal carbonFactor = cockpitReportOperator.getCarbonFactor(EnergyTypeConstants.ELECT.getKey());
+
+        BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getStartTime(), reqVO.getEnergyType());
+
+
+        // 5. 计算碳减排相关指标
+        // 碳减排量 = 发电量 * 碳排因子
+        BigDecimal carbonReduction = totalGeneration.multiply(carbonFactor);
+        // 等效植树 = 碳减排量 / 0.73
+        BigDecimal equivalentTrees = carbonReduction.divide(TREE_COEFFICIENT,
+                CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP);
+        // 等效标煤 = 发电量 * 0.7143
+        BigDecimal equivalentCoal = totalGeneration.multiply(COAL_COEFFICIENT);
+        // 节约费用 = 自用量 * 平均电价
+        BigDecimal costSaving = totalSelfUse.multiply(price);
+
+        // 6. 返回结果
+        return new LowCarbonOverviewRespVO()
+                .setCarbonReduction(carbonReduction.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setEquivalentTrees(equivalentTrees.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setEquivalentCoal(equivalentCoal.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setEnergySaving(totalSelfUse.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setCostSaving(costSaving.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+    }
+
 }

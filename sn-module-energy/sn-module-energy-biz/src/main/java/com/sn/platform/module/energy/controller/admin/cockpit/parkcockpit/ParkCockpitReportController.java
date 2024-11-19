@@ -3,8 +3,7 @@ package com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
-import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyTrendAnalysisRespVO;
-import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyUsageOverViewVO;
+import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.*;
 import com.sn.platform.module.energy.service.cockpit.ParkCockpitReportServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,4 +41,9 @@ public class ParkCockpitReportController {
     }
 
 
+    @GetMapping("/low-carbon-overview")
+    @Operation(summary = "低碳总览 和集团侧的碳管理共享接口")
+    public CommonResult<LowCarbonOverviewRespVO> getLowCarbonOverview(EnergyGroupCountReqVO reqVO) {
+        return CommonResult.success(parkCockpitService.getLowCarbonOverview(reqVO));
+    }
 }

@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.service.cockpit;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.doc.PropertyDocument;
@@ -10,7 +11,10 @@ import com.sn.platform.framework.es.mapper.WaterMeterMapper;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
+import com.sn.platform.module.energy.service.carbondataconfiguration.CarbonDataConfigurationService;
+import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
@@ -18,6 +22,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -35,6 +40,8 @@ public class CockpitReportOperator {
     private final GasMeterMapper gasMeterMapper;
     private final DeviceApi deviceApi;
     private final PropertyDocumentMapper propertyDocumentMapper;
+    private final UnitPriceService unitPriceService;
+    private final CarbonDataConfigurationService carbonDataConfigurationService;
 
     //运算精度
     static final int CALCULATION_SCALE = 4;
@@ -184,7 +191,7 @@ public class CockpitReportOperator {
      */
     //TODO 后续会往物模型ES历史数据 PropertyDocument 加入deviceCode字段 统一查询路径 做个标记 后续再做优化
     public BigDecimal calculatePropPeriodUsage(List<String> deviceIds, String indexName, Long startTime,
-                                           Long endTime, String attrCode) {
+                                               Long endTime, String attrCode) {
         try {
             LambdaEsQueryWrapper<PropertyDocument> queryWrapper = new LambdaEsQueryWrapper<>();
             queryWrapper.indexName(indexName);
@@ -195,9 +202,8 @@ public class CockpitReportOperator {
             List<PropertyDocument> documents = propertyDocumentMapper.selectList(queryWrapper);
 
             return documents.stream()
-                    .map(PropertyDocument::getValue)
-                    .filter(StrUtil::isNotBlank)
-                    .map(BigDecimal::new)
+                    .map(PropertyDocument::getNumberValue)
+                    .filter(ObjectUtil::isNotEmpty)
                     .reduce(BigDecimal.ZERO, BigDecimal::add)
                     .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
         } catch (Exception e) {
@@ -237,4 +243,54 @@ public class CockpitReportOperator {
                 });
     }
 
+
+    /**
+     * 获取单价并转换为BigDecimal
+     * todo unitPriceService 应该增加个startTime endTime获取单价的方法 有时候取的是一个时间范围 这里的单价按当前时间算 还是按全局入参选中的时间选有待考究
+     */
+    public BigDecimal getUnitPrice(LocalDateTime endTime, Integer energyType) {
+        try {
+            return Optional.ofNullable(unitPriceService.getEffectUnitPrice(endTime, energyType))
+                    .map(UnitPriceDO::getUnitPrice)
+                    .filter(StrUtil::isNotBlank)
+                    .map(BigDecimal::new)
+                    .orElseGet(() -> {
+                        log.warn("未找到有效单价, endTime: {}, energyType: {}", endTime, energyType);
+                        return BigDecimal.ZERO;
+                    });
+        } catch (Exception e) {
+            log.error("获取单价失败, endTime: {}, energyType: {}", endTime, energyType, e);
+            return BigDecimal.ZERO;
+        }
+    }
+
+
+    /**
+     * 获取碳排放因子
+     *
+     * @param energyType 能源类型
+     * @return 碳排放因子，如果未配置则返回0
+     */
+    public BigDecimal getCarbonFactor(Integer energyType) {
+        try {
+            return carbonDataConfigurationService.getAllCarbonDataConfigurationList().stream()
+                    .filter(config -> Objects.equals(config.getType(), energyType))
+                    .findFirst()
+                    .map(config -> {
+                        if (StrUtil.isBlank(config.getCarbonDioxide())) {
+                            log.warn("碳排放因子值为空, energyType: {}", energyType);
+                            return BigDecimal.ZERO;
+                        }
+                        return new BigDecimal(config.getCarbonDioxide());
+                    })
+                    .orElseGet(() -> {
+                        log.warn("未找到碳排放因子配置, energyType: {}", energyType);
+                        return BigDecimal.ZERO;
+                    })
+                    .setScale(CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP);
+        } catch (Exception e) {
+            log.error("获取碳排放因子失败, energyType: {}", energyType, e);
+            return BigDecimal.ZERO;
+        }
+    }
 }
