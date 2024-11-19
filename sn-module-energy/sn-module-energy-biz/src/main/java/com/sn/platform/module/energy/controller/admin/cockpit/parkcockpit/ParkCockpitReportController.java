@@ -58,4 +58,10 @@ public class ParkCockpitReportController {
     public CommonResult<ChargingPileStatsRespVO> getChargingPileStats(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(parkCockpitService.getChargingPileStats(reqVO));
     }
+
+    @GetMapping("/photovoltaic-electricity-trend")
+    @Operation(summary = "清洁能源-光伏")
+    public CommonResult<List<CleanEnergyTrendRespVO>> getCleanEnergyTrend(EnergyGroupCountReqVO reqVO) {
+        return CommonResult.success(parkCockpitService.getCleanEnergyTrend(reqVO));
+    }
 }
