@@ -630,6 +630,9 @@ public class DeviceApiImpl implements DeviceApi {
         if (StringUtils.isNotBlank(queryRespDTO.getState())) {
             deviceExportReqVO.setState(queryRespDTO.getState());
         }
+        if (StringUtils.isNotBlank(queryRespDTO.getProductId())) {
+            deviceExportReqVO.setProductId(queryRespDTO.getProductId());
+        }
         List<DeviceDO> deviceList = deviceService.getDeviceList(deviceExportReqVO);
         return success(DeviceConvert.INSTANCE.convertDeviceDTO(deviceList));
     }
