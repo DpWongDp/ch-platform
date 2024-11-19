@@ -14,6 +14,7 @@ import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.En
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyTrendAnalysisRespVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.EnergyUsageOverViewVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.LowCarbonOverviewRespVO;
+import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.PhotovoltaicStatsRespVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
@@ -332,5 +333,100 @@ public class ParkCockpitReportServiceImpl {
                 .setEnergySaving(totalSelfUse.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
                 .setCostSaving(costSaving.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
     }
+
+
+
+    /**
+     * 碳排分析-光伏
+     */
+    public PhotovoltaicStatsRespVO getPhotovoltaicStats(EnergyGroupCountReqVO reqVO) {
+        // 1. 获取时间范围
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
+                reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
+
+        // 2. 获取租户列表
+        List<TenantRespDTO> tenants = tenantApi.getParkList(
+                TenantContextHolder.getTenantId()).getCheckedData();
+
+        // 3. 遍历租户,累加各项指标
+        BigDecimal totalGeneration = BigDecimal.ZERO;
+        BigDecimal totalIncome = BigDecimal.ZERO;
+        int totalSiteCount = 0;
+        int totalPanelCount = 0;
+
+        for (TenantRespDTO tenant : tenants) {
+            // 3.1 获取逆变器产品和设备
+            List<ProductSimpleInfoDTO> inverterProducts = deviceApi.getProductListByCode(
+                    DataTypeConstants.INVERTER).getCheckedData();
+            if (CollUtil.isEmpty(inverterProducts)) {
+                continue;
+            }
+
+            String inverterProductId = String.valueOf(inverterProducts.get(0).getId());
+            List<DeviceRespDTO> inverterDevices = deviceApi.getDeviceList(
+                            DeviceQueryRespDTO.of()
+                                    .setProductId(inverterProductId))
+                    .getCheckedData();
+
+            // 3.2 获取光伏面板产品和设备
+            List<ProductSimpleInfoDTO> panelProducts = deviceApi.getProductListByCode(
+                    DataTypeConstants.PHOTOVOLTAIC_PANELS_METER).getCheckedData();
+
+            String panelProductId = CollUtil.isNotEmpty(panelProducts) ?
+                    String.valueOf(panelProducts.get(0).getId()) : null;
+            List<DeviceRespDTO> panelDevices = CollUtil.isNotEmpty(panelProducts) ?
+                    deviceApi.getDeviceList(DeviceQueryRespDTO.of()
+                                    .setProductId(panelProductId))
+                            .getCheckedData() :
+                    Collections.emptyList();
+
+            // 3.3 获取逆变器设备ID列表 - 用于查询发电量和收益
+            List<String> inverterDeviceIds = inverterDevices.stream()
+                    .map(device -> device.getId().toString())
+                    .collect(Collectors.toList());
+
+            // 注: 光伏面板设备ID列表目前不需要,因为:
+            // 1. 发电量(WP)来自逆变器
+            // 2. 收益(ELECT)也来自逆变器
+            // 3. 面板数量直接用size()统计即可
+            // 如果后续需要从面板获取其他指标,再使用panelDeviceIds
+
+            // 3.4 获取索引名
+            String indexName = cockpitReportOperator.getPropEsIndexName(
+                    inverterDevices.get(0).getId());
+            if (StrUtil.isBlank(indexName)) {
+                continue;
+            }
+
+            // 3.5 累加该租户的发电量和收益
+            for (LocalDateTime[] timeRange : timeRanges) {
+                Long startTime = LocalDateTimeUtils.getTimestamp(timeRange[0]);
+                Long endTime = LocalDateTimeUtils.getTimestamp(timeRange[1]);
+
+                // 发电量
+                BigDecimal generation = cockpitReportOperator.calculatePropPeriodUsage(
+                        inverterDeviceIds, indexName, startTime, endTime, DataTypeConstants.WP);
+                totalGeneration = totalGeneration.add(generation);
+
+                // 收益
+                BigDecimal income = cockpitReportOperator.calculatePropPeriodUsage(
+                        inverterDeviceIds, indexName, startTime, endTime, DataTypeConstants.ELECT);
+                totalIncome = totalIncome.add(income);
+            }
+
+            // 3.6 累加基础信息
+            totalSiteCount += inverterDevices.size();
+            totalPanelCount += panelDevices.size();
+        }
+
+        // 4. 返回结果
+        return new PhotovoltaicStatsRespVO()
+                .setSiteCount(totalSiteCount)
+                .setPanelCount(totalPanelCount)
+                .setInstalledCapacity(BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setTotalGeneration(totalGeneration.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setTotalIncome(totalIncome.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+    }
+
 
 }

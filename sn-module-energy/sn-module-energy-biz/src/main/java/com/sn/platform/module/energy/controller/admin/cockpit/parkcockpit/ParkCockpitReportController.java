@@ -42,8 +42,14 @@ public class ParkCockpitReportController {
 
 
     @GetMapping("/low-carbon-overview")
-    @Operation(summary = "低碳总览 和集团侧的碳管理共享接口")
+    @Operation(summary = "低碳节能-总览 和集团侧的碳管理共享接口")
     public CommonResult<LowCarbonOverviewRespVO> getLowCarbonOverview(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(parkCockpitService.getLowCarbonOverview(reqVO));
+    }
+
+    @GetMapping("/carbon-analysis-photovoltaic")
+    @Operation(summary = "碳排分析-光伏  和集团侧的碳管理这个共享接口")
+    public CommonResult<PhotovoltaicStatsRespVO> getPhotovoltaicStats(EnergyGroupCountReqVO reqVO) {
+        return CommonResult.success(parkCockpitService.getPhotovoltaicStats(reqVO));
     }
 }

@@ -26,22 +26,6 @@ public class GroupCockpitReportController {
     @Resource
     private GroupCockpitReportServiceImpl groupReportService;
 
-    // 能耗统计-各园区用电占比
-//    @PostMapping("/statistic/each-park-electric")
-//    @Operation(
-//            summary = "能耗统计-各园区用电占比",
-//            description = """
-//                [{"key":"摩登大厦", "value": "1000"}, {"key":"京广协同中心", "value": "2000"}]
-//            """
-//    )
-//    public CommonResult<List<KeyValue<String, Object>>> statisticEachParkElectric(EnergyGroupCountReqVO reqVO) {
-//        // TODO: 2024年11月4日 -> 开发前需要和前端约定相关的数据返回格式
-//
-//         return CommonResult.success(groupReportService.statisticEachParkElectric());
-////        throw ServiceExceptionUtil.exception("尚未开发");
-//    }
-
-
     @GetMapping("/energy-usage-proportion")
     @Operation(summary = "能耗统计-园区用能占比")
     public CommonResult<List<EnergyUsageProportionVO>> getEnergyUsageProportion(EnergyGroupCountReqVO reqVO) {
