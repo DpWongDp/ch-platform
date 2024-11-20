@@ -678,7 +678,8 @@ public class MeteringServiceImpl implements MeteringService {
     public PageResult<DeviceLevelRespVO> meteringDeviceReportHistory(DeviceReportHistoryReqVO reqVO) {
         PageResult<DeviceLevelRespVO> pageResult = new PageResult<>();
         List<DeviceLevelRespVO> deviceLevelRespList = new ArrayList<>();
-        List<DeviceLevelDO> deviceLevelDOList = deviceLevelMapper.selectLists(new DeviceLevelPageReqVO().setParentId(reqVO.getParentId()).setType(reqVO.getType()));
+        List<DeviceLevelDO> deviceLevelDOList = deviceLevelMapper.selectLists(
+                new DeviceLevelPageReqVO().setParentId(reqVO.getId()).setType(reqVO.getType()));
         if (CollUtil.isEmpty(deviceLevelDOList)) {
             //当前父节点下没有设备，不处理
             log.info("当前父节点没有设备,{}",reqVO);
@@ -743,7 +744,7 @@ public class MeteringServiceImpl implements MeteringService {
                                     .filter(deviceLevelDO -> StrUtil.equals(meterDocument.getDeviceCode(),deviceLevelDO.getDeviceCode()))
                                     .findFirst()
                                     .orElse(null);
-                            BeanUtils.copyProperties(deviceLevel, deviceLevelResp);
+                            BeanUtil.copyProperties(deviceLevel, deviceLevelResp);
                             deviceLevelResp.setSpaceName(deviceRespDTOList.stream()
                                     .filter(deviceRespDTO -> StrUtil.equals(meterDocument.getDeviceCode(), deviceRespDTO.getDeviceCode()))
                                     .map(DeviceRespDTO::getSpaceName)
