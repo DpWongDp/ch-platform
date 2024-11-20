@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
@@ -143,9 +144,9 @@ public class AlarmRecordReportController {
     
     @PostMapping("/cockpit/group/record/alarm-level/statistic")
     @Operation(summary = "驾驶舱-安防(集团)-事件分析-告警事件统计", description = """
-            返回值: [{"京广园区": [{"通知": 100, "一般": 200}]}]
+            返回值: [{"name": "京广园区", ... ,"通知": 100, "一般": 200}]}]
             """)
-    public CommonResult<List<KeyValue<String, List<KeyValue<String, BigDecimal>>>>> analysisAlarmOrderCockpitByAlarmLevelByGroup(
+    public CommonResult<List<Map<String, Object>>> analysisAlarmOrderCockpitByAlarmLevelByGroup(
             @Validated ReportAlarmReqVO reqVO
     ) {
         return success(alarmReportService.analysisAlarmOrderCockpitByAlarmLevelByGroup(reqVO));
