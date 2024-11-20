@@ -24,7 +24,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
  * @description: 车辆通行记录报表
  * @date 2024/11/19
  */
-@Tag(name = "管理后台 - 过车记录报表")
+@Tag(name = "管理后台 - 停车场过车记录报表")
 @RestController
 @RequestMapping("/security/parking-record-report")
 @Validated
