@@ -70,4 +70,12 @@ public class ParkCockpitReportController {
     public CommonResult<List<ChargingPileTrendRespVO>> getChargingPileTrend(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(parkCockpitService.getChargingPileTrend(reqVO));
     }
+
+    @GetMapping("/carbon-statistics")
+    @Operation(summary = "碳排统计")
+    public CommonResult<CarbonEmissionStatisticsRespVO> getCarbonEmissionStatistics(EnergyGroupCountReqVO reqVO) {
+        return CommonResult.success(parkCockpitService.getCarbonEmissionStatistics(reqVO));
+    }
+
+
 }

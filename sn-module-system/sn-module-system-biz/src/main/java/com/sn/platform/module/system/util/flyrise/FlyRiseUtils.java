@@ -39,7 +39,7 @@ public class FlyRiseUtils {
     private FlyRiseFrameWorkProperties.Url frameworkUrlProperties;
 
     @Resource
-    private HttpUtils httpUtils;
+    private FlayRiseHttpUtils flayRiseHttpUtils;
 
     private static final String PREFIX_AUTH = "Bearer ";
 
@@ -243,7 +243,7 @@ public class FlyRiseUtils {
      * @return 飞企token
      */
     private String getTokenByFlyRise(){
-        return httpUtils.getToken();
+        return flayRiseHttpUtils.getToken();
     }
 
 }

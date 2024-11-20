@@ -2,10 +2,12 @@ package com.sn.platform.module.rule.compoents;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
+import com.sn.platform.module.rule.dal.dataobject.noticelevel.NoticeLevelDO;
 import com.sn.platform.module.rule.enums.TriggerTypeEnum;
 import com.sn.platform.module.rule.mq.producer.MessageResultProducer;
 import com.sn.platform.module.rule.service.noticelevel.NoticeLevelService;
@@ -45,6 +47,13 @@ public class TriggerResultComponent extends NodeComponent {
         if (log.isDebugEnabled()) {
             log.info("matchTriggerVOList size: [{}], mismatchTriggerVOList size: [{}]",
                     CollectionUtil.size(matchTriggerVOList), CollectionUtil.size(mismatchTriggerVOList));
+        }
+        String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId();
+        // 如果为-1，则不设置频率限制
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(rateLimiterCmpKey))) {
+            log.warn("[TriggerSwitchComponent], 限流， key: [{}]，不执行后续逻辑", rateLimiterCmpKey);
+            ending();
+            return;
         }
         // 组装结果，通知到事件中心(告警记录)
         String triggerType = context.getTriggerType();
@@ -86,13 +95,7 @@ public class TriggerResultComponent extends NodeComponent {
         if (expireSecond <= 0) {
             return;
         }
-        String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId();
-        // 如果为-1，则不设置频率限制
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(rateLimiterCmpKey))) {
-            log.warn("[TriggerSwitchComponent], 限流， key: [{}]，没有进入节点", rateLimiterCmpKey);
-            ending();
-            return;
-        }
+        // 进行限流
         redisTemplate.opsForValue().set(rateLimiterCmpKey, 1, expireSecond, TimeUnit.SECONDS);
     }
     
@@ -113,7 +116,7 @@ public class TriggerResultComponent extends NodeComponent {
         result.setAlarmName(context.getName());
         // 有正常的级别则按照正常的级别进行，如果没有，则设置为 -1，对应到告警记录就是未知级别
         Optional.ofNullable(context.getNoticeLevelId())
-                .map(noticeLevelService::getNoticeLevel)
+                .map(this::getNoticeLevel)
                 .ifPresentOrElse(res -> result.setAlarmLevel(res.getOrdinal()), () -> result.setAlarmLevel(-1));
         result.setAlarmDesc(formatDescriptions(
                 context.getDeviceRespDTO(), context.getProductSimpleInfoDTO().getProductName(), triggerVOS));
@@ -122,7 +125,25 @@ public class TriggerResultComponent extends NodeComponent {
         result.setTenantId(TenantContextHolder.getTenantId());
         return result;
     }
-    
+
+    /**
+     * 提供通知等级(提供缓存机制)
+     * @param id id
+     * @return 通知等级
+     */
+    private NoticeLevelDO getNoticeLevel(String id) {
+        String cacheKey = "rule:notice_level:" + StrUtil.COLON + id;
+        if (redisTemplate.hasKey(PREFIX + id)) {
+            return JSONUtil.toBean((String) redisTemplate.opsForValue().get(cacheKey), NoticeLevelDO.class);
+        }
+        NoticeLevelDO noticeLevel = noticeLevelService.getNoticeLevel(id);
+        if (noticeLevel == null) {
+            return null;
+        }
+        redisTemplate.opsForValue().set(cacheKey, JSONUtil.toJsonStr(noticeLevel), 180, TimeUnit.SECONDS);
+        return noticeLevelService.getNoticeLevel(id);
+    }
+
     /**
      * 告警描述：（根据前面填写内容）<br/>
      * [设备位置]【[产品名称][设备编号]】[属性1][触发条件1][参数值范围1][单位1]，[运算符][属性n][触发条件n][参数值范围n][单位n]则触发告警，
@@ -155,18 +176,19 @@ public class TriggerResultComponent extends NodeComponent {
     }
     
     
-    // @Override
-    // public boolean isAccess() {
-    //     CustomContext context = this.getContextBean(CustomContext.class);
-    //     // 待处理的告警 + 消警数据不能为空
-    //     if (CollectionUtil.isNotEmpty(context.getMatchTriggerVOList())
-    //             && CollectionUtil.isNotEmpty(context.getMismatchTriggerVOList())) {
-    //         // 不需要处理，则无后续处理逻辑
-    //         log.debug("[TriggerResultComponent] 不需要处理，则无后续处理逻辑. context: [{}]", context);
-    //         ending();
-    //     }
-    //     return true;
-    // }
+     @Override
+     public boolean isAccess() {
+         CustomContext context = this.getContextBean(CustomContext.class);
+         // 待处理的告警 + 消警数据不能为空
+         if (CollectionUtil.isEmpty(context.getMatchTriggerVOList())
+                 && CollectionUtil.isEmpty(context.getMismatchTriggerVOList())) {
+             // 不需要处理，则无后续处理逻辑
+             log.debug("[TriggerResultComponent] 不需要处理，不进入该节点. context: [{}]", context);
+             ending();
+             return false;
+         }
+         return true;
+     }
     
     void ending() {
         this.setIsEnd(true);

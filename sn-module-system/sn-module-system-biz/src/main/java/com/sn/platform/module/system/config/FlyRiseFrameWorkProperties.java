@@ -15,10 +15,15 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "fly-rise.framework")
 public class FlyRiseFrameWorkProperties {
 
+    /**
+     * 集团编码
+     */
+    private String code;
+
     @Data
     @Component
     @ConfigurationProperties(prefix = "fly-rise.framework.url")
-    public static class Url{
+    public static class Url {
         /**
          * 前缀地址
          */
@@ -50,15 +55,10 @@ public class FlyRiseFrameWorkProperties {
         private String userUrl;
     }
 
-    /**
-     * 集团编码
-     */
-    private String code;
-
     @Data
     @Component
     @ConfigurationProperties("fly-rise.framework.user")
-    public static class User{
+    public static class User {
 
         /**
          * 用户默认密码
@@ -66,6 +66,5 @@ public class FlyRiseFrameWorkProperties {
         private String defaultPassword;
 
     }
-
 
 }
