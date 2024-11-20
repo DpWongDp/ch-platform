@@ -1,6 +1,7 @@
 package com.sn.platform.module.security.api.security;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.assets.api.driver.hik.entranceguard.LatestTrafficRecord;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
 import com.sn.platform.module.security.api.security.dto.*;
@@ -34,6 +35,7 @@ public interface SecurityApi {
     })
     CommonResult<List<SecurityAlarmCountRespDTO>> analysisSecurityAlarmCount(@Valid @RequestBody SecurityAlarmCountQueryDTO queryDTO);
 
+
     /**
      * 通过 ID 获取数据
      * @param id  ID
@@ -43,17 +45,30 @@ public interface SecurityApi {
     @Operation(summary = "获取告警数据")
     CommonResult<SecurityAlarmRespDTO> getAlarmEvent(@PathVariable("id") Long id);
 
+    @PostMapping(PREFIX + "/insert-traffic-record")
+    @Operation(summary = "新增人员通行记录")
+    CommonResult<Boolean> insertRecordBatch(@RequestBody List<LatestTrafficRecord> insert);
+
+
+    @PostMapping(PREFIX + "/query-traffic-record")
+    @Operation(summary = "查询近24小时通行记录")
+    CommonResult<SecurityTrafficRecordRespDTO> getTrafficRecord();
+
     @PostMapping(PREFIX + "/ai-alarm")
     @Operation(summary = "统计今昨日ai告警")
     CommonResult<SecurityAiAlarmRespDTO> getAiAlarmCount();
 
+
     /**
      * 通过时间获取 AI 告警数量
+     * @param startTime 开始时间
+     * @param endTime 结束时间
      * @return AI 告警数量
      */
     @GetMapping(PREFIX + "/alarm/count")
     @Operation(summary = "获取告警数量")
     CommonResult<BigDecimal> countAlarmByToday();
+
 
     /**
      * 获取周点位top
@@ -106,6 +121,42 @@ public interface SecurityApi {
     @PostMapping(PREFIX + "/ai-alarm-type-count")
     @Operation(summary = "统计时间内告警类型数")
     CommonResult<List<Map<String, Object>>> analysisSecurityAlarmTypeCount();
+
+    /**
+     * 通过 查询人流统计
+     * @param params startTime: 2024-05-15 00:00:00
+     * endTime: 2024-05-15 23:59:59
+     * @return 数据
+     */
+    @PostMapping(PREFIX + "/traffic-count-num")
+    @Operation(summary = "查询人流统计")
+    CommonResult<List<Map<String, Object>>> getTrafficStatisticsByTime(@RequestParam("params") Map<String, Object> params);
+
+
+    @PostMapping(PREFIX + "/traffic-day-trend")
+    @Operation(summary = "24小时人流量变化趋势")
+    CommonResult<List<Map<String, Object>>> getPersonNumCountDay();
+
+    /**
+     * 通过 查询停车场位置情况
+     * @return 数据
+     */
+    @PostMapping(PREFIX + "/car-traffic-count-num")
+    @Operation(summary = "查询车流统计")
+    CommonResult<List<Map<String, Object>>> getCarPersonNumCountDay();
+
+    /**
+     * 通过 查询人流统计
+     * @param dateType  day
+     * @return 数据
+     */
+    @PostMapping(PREFIX + "/car-traffic-day-trend")
+    @Operation(summary = "24小时车流量变化趋势")
+    CommonResult<List<Map<String, Object>>> getCarTrafficStatisticsByTime(@RequestParam("dateType") String dateType);
+
+    @PostMapping(PREFIX + "/query-car-traffic-record")
+    @Operation(summary = "查询近24小时车辆通行记录")
+    CommonResult<List<SecurityTrafficRecordDataRespDTO>> getCarTrafficRecord();
 
     @PostMapping(PREFIX + "/alarm/countroomAlarmStatistics")
     @Operation(summary = "获取低碳工厂-环境监测-重点设备房-近一月告警概览")

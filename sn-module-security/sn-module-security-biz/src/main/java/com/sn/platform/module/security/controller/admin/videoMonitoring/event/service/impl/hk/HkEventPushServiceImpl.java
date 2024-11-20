@@ -1,6 +1,7 @@
 package com.sn.platform.module.security.controller.admin.videoMonitoring.event.service.impl.hk;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
@@ -14,20 +15,32 @@ import com.sn.platform.module.security.controller.admin.videoMonitoring.event.se
 import com.sn.platform.module.security.controller.admin.videoMonitoring.event.vo.EventVO;
 import com.sn.platform.module.security.controller.admin.videoMonitoring.event.vo.Events;
 import com.sn.platform.module.security.controller.admin.videoMonitoring.event.vo.Params;
+import com.sn.platform.module.security.controller.admin.videoMonitoring.event.vo.door.DoorEventData;
+import com.sn.platform.module.security.controller.admin.videoMonitoring.event.vo.door.ExtEventIdentityCardInfo;
+import com.sn.platform.module.security.controller.admin.videoMonitoring.event.vo.door.VisitorEventData;
 import com.sn.platform.module.security.controller.admin.videoMonitoring.event.vo.intrusion.IntrusionEventData;
 import com.sn.platform.module.security.controller.admin.videoMonitoring.event.vo.keyPerson.KeyPersonData;
 import com.sn.platform.module.security.controller.admin.videoMonitoring.event.vo.keyPerson.ResInfo;
+import com.sn.platform.module.security.dal.dataobject.trafficrecord.TrafficRecordDO;
+import com.sn.platform.module.security.dal.mysql.trafficrecord.TrafficRecordMapper;
+import com.sn.platform.module.security.enums.security.HKEventCode;
 import com.sn.platform.module.security.service.alarm.AlarmEventService;
+import com.sn.platform.module.security.service.carrecord.CarRecordService;
 import com.sn.platform.module.system.api.dept.DeptApi;
+import com.sn.platform.module.system.api.dept.dto.DeptRespDTO;
 import com.sn.platform.module.system.api.user.AdminUserApi;
-import jakarta.annotation.PostConstruct;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import jakarta.annotation.PostConstruct;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 
 /**
@@ -49,10 +62,16 @@ public class HkEventPushServiceImpl implements EventPushService {
     private CenterOrderApi centerOrderApi;
 
     @Autowired
+    private TrafficRecordMapper trafficRecordS;
+
+    @Autowired
     private AdminUserApi userApi;
 
     @Autowired
     private DeptApi deptApi;
+
+    @Autowired
+    private CarRecordService carRecordService;
 
     private final static String CODE = "HK";
 
@@ -216,52 +235,52 @@ public class HkEventPushServiceImpl implements EventPushService {
 
     @Override
     public void doorEvent(EventVO eventVo) {
-//        try {
-//            log.info("门禁事件推送数据====>" + eventVo);
-//            //解析推送过来的数据
-//            // params属性
-//            Params params = eventVo.getParams();
-//            // events事件信息
-//            List<Events> events = params.getEvents();
-//            // 事件其它扩展信息
-//            events.forEach(security -> {
-//                LinkedHashMap<String,Object> linkedHashMap = (LinkedHashMap<String, Object>) security.getData();
-//                JSONObject jsonObject = new JSONObject();
-//                for (String key : linkedHashMap.keySet()) {
-//                    jsonObject.put(key, linkedHashMap.get(key));
-//                }
-//                DoorEventData data = jsonObject.toJavaObject(DoorEventData.class);
-////                DoorEventData data = (DoorEventData) security.getData();
-//                ExtEventIdentityCardInfo extEventIdentityCardInfo = data.getExtEventIdentityCardInfo();
-//                DeviceQueryRespDTO queryRespDTO = new DeviceQueryRespDTO();
-//                queryRespDTO.setDeviceCode(security.getSrcIndex());
-//                CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(queryRespDTO);
-//                CommonResult<AdminUserRespDTO> userApiFromName = userApi.getFromName(extEventIdentityCardInfo.getName());
-//                TrafficRecordDO trafficRecord = TrafficRecordDO.builder()
-//                            .eventName("门禁记录")
-//                            .eventTime(LocalDateTime.parse(security.getHappenTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
-//                            .crossPlace(byDeviceCode.getData().getDevicePlace())
-//                            .doorName(byDeviceCode.getData().getDeviceName())
-//                            .personName(extEventIdentityCardInfo.getName())
-//                            .eventDate(security.getHappenTime())
-//                            .userType(data.getUserType())
-//                            .inAndOutType(data.getExtEventInOut())
-//                            .picUri(data.getExtEventPictureURL())
-//                            .receiveTime(LocalDateTime.parse(security.getHappenTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
-//                            .deviceId(byDeviceCode.getData().getDevicePlaceId())
-//                            .build();
-//                if (userApiFromName.getData() != null) {
-//                    trafficRecord.setPersonDept(String.valueOf(userApiFromName.getData().getDeptId()));
-//                    CommonResult<DeptRespDTO> dept = deptApi.getDept(userApiFromName.getData().getDeptId());
-//                    if (dept.getData() != null) {
-//                        trafficRecord.setPersonDept(String.valueOf(dept.getData().getName()));
-//                    }
-//                }
-//                trafficRecordS.insert(trafficRecord);
-//            });
-//        } catch (Exception e) {
-//            log.error("门禁事件推送异常", e);
-//        }
+        try {
+            log.info("门禁事件推送数据====>" + eventVo);
+            //解析推送过来的数据
+            // params属性
+            Params params = eventVo.getParams();
+            // events事件信息
+            List<Events> events = params.getEvents();
+            // 事件其它扩展信息
+            events.forEach(security -> {
+                LinkedHashMap<String,Object> linkedHashMap = (LinkedHashMap<String, Object>) security.getData();
+                JSONObject jsonObject = new JSONObject();
+                for (String key : linkedHashMap.keySet()) {
+                    jsonObject.put(key, linkedHashMap.get(key));
+                }
+                DoorEventData data = jsonObject.toJavaObject(DoorEventData.class);
+//                DoorEventData data = (DoorEventData) security.getData();
+                ExtEventIdentityCardInfo extEventIdentityCardInfo = data.getExtEventIdentityCardInfo();
+                DeviceQueryRespDTO queryRespDTO = new DeviceQueryRespDTO();
+                queryRespDTO.setDeviceCode(security.getSrcIndex());
+                CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(queryRespDTO);
+                CommonResult<AdminUserRespDTO> userApiFromName = userApi.getFromName(extEventIdentityCardInfo.getName());
+                TrafficRecordDO trafficRecord = TrafficRecordDO.builder()
+                            .eventName("门禁记录")
+                            .eventTime(LocalDateTime.parse(security.getHappenTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
+                            .crossPlace(byDeviceCode.getData().getDevicePlace())
+                            .doorName(byDeviceCode.getData().getDeviceName())
+                            .personName(extEventIdentityCardInfo.getName())
+                            .eventDate(security.getHappenTime())
+                            .userType(data.getUserType())
+                            .inAndOutType(data.getExtEventInOut())
+                            .picUri(data.getExtEventPictureURL())
+                            .receiveTime(LocalDateTime.parse(security.getHappenTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
+                            .deviceId(byDeviceCode.getData().getDevicePlaceId())
+                            .build();
+                if (userApiFromName.getData() != null) {
+                    trafficRecord.setPersonDept(String.valueOf(userApiFromName.getData().getDeptId()));
+                    CommonResult<DeptRespDTO> dept = deptApi.getDept(userApiFromName.getData().getDeptId());
+                    if (dept.getData() != null) {
+                        trafficRecord.setPersonDept(String.valueOf(dept.getData().getName()));
+                    }
+                }
+                trafficRecordS.insert(trafficRecord);
+            });
+        } catch (Exception e) {
+            log.error("门禁事件推送异常", e);
+        }
     }
 
     /**
@@ -296,36 +315,36 @@ public class HkEventPushServiceImpl implements EventPushService {
      */
     @Override
     public void visitorEvent(EventVO eventVo) {
-//            //解析推送过来的数据
-//            // params属性
-//            Params params = eventVo.getParams();
-//            // events事件信息
-//            List<Events> events = params.getEvents();
-//            // 事件其它扩展信息
-//            events.forEach(security -> {
-//                String passType = "";
-//                if (Objects.equals(security.getEventId(), HKEventCode.VISITOR_GER.getCode()))
-//                    passType = "1";
-//                else if (Objects.equals(security.getEventId(), HKEventCode.VISITOR_OUT.getCode()))
-//                    passType = "0";
-//
-//                VisitorEventData EventData = JSON.parseObject(JSON.toJSONString(security.getData()), VisitorEventData.class);
-//                DeviceQueryRespDTO queryRespDTO = new DeviceQueryRespDTO();
-//                queryRespDTO.setDeviceCode(security.getSrcIndex());
-//                CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(queryRespDTO);
-//                TrafficRecordDO trafficRecord = TrafficRecordDO.builder()
-//                        .picUri(EventData.getCaptureUrl())
-//                        .eventName("人员通行")
-//                        .eventTime(LocalDateTime.parse(security.getHappenTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
-//                        .userType(EventData.getSex()== 2 ? 0: 1)
-//                        .userType(1)
-//                        .personName(EventData.getPersonName())
-//                        .inAndOutType(Integer.valueOf(passType))
-//                        .doorName(security.getSrcIndex())
-//                        .crossPlace(byDeviceCode.getData().getDevicePlace())
-//                        .receiveTime(LocalDateTime.parse(security.getHappenTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
-//                        .build();
-//                trafficRecordS.insert(trafficRecord);
-//            });
+            //解析推送过来的数据
+            // params属性
+            Params params = eventVo.getParams();
+            // events事件信息
+            List<Events> events = params.getEvents();
+            // 事件其它扩展信息
+            events.forEach(security -> {
+                String passType = "";
+                if (Objects.equals(security.getEventId(), HKEventCode.VISITOR_GER.getCode()))
+                    passType = "1";
+                else if (Objects.equals(security.getEventId(), HKEventCode.VISITOR_OUT.getCode()))
+                    passType = "0";
+
+                VisitorEventData EventData = JSON.parseObject(JSON.toJSONString(security.getData()), VisitorEventData.class);
+                DeviceQueryRespDTO queryRespDTO = new DeviceQueryRespDTO();
+                queryRespDTO.setDeviceCode(security.getSrcIndex());
+                CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(queryRespDTO);
+                TrafficRecordDO trafficRecord = TrafficRecordDO.builder()
+                        .picUri(EventData.getCaptureUrl())
+                        .eventName("人员通行")
+                        .eventTime(LocalDateTime.parse(security.getHappenTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
+                        .userType(EventData.getSex()== 2 ? 0: 1)
+                        .userType(1)
+                        .personName(EventData.getPersonName())
+                        .inAndOutType(Integer.valueOf(passType))
+                        .doorName(security.getSrcIndex())
+                        .crossPlace(byDeviceCode.getData().getDevicePlace())
+                        .receiveTime(LocalDateTime.parse(security.getHappenTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
+                        .build();
+                trafficRecordS.insert(trafficRecord);
+            });
     }
 }
