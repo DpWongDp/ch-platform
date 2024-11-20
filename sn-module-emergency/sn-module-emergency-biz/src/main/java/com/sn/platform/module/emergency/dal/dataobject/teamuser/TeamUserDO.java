@@ -30,7 +30,7 @@ public class TeamUserDO extends BaseDO {
     /**
      * 人员编号
      */
-    private Integer userId;
+    private Long userId;
     /**
      * 人员电话
      */
