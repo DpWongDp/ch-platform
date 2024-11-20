@@ -12,15 +12,18 @@ import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.ProductSimpleInfoDTO;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.EnergyGroupCountReqVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.*;
+import com.sn.platform.module.energy.controller.admin.standard.vo.StandardExportReqVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
+import com.sn.platform.module.energy.dal.dataobject.standard.StandardDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
 import com.sn.platform.module.energy.dal.mysql.location.LocationMapper;
 import com.sn.platform.module.energy.dal.mysql.locationdevicerelation.LocationDeviceRelationMapper;
 import com.sn.platform.module.energy.enums.DataTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.enums.metering.EnergyMetricTypeEnum;
+import com.sn.platform.module.energy.enums.standard.StandardConstants;
 import com.sn.platform.module.energy.service.carbondataconfiguration.CarbonDataConfigurationService;
 import com.sn.platform.module.energy.service.standard.StandardService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
@@ -644,6 +647,155 @@ public class ParkCockpitReportServiceImpl {
                     .setTime(timePoint)
                     .setChargingPower(totalChargingPower.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
             );
+        }
+
+        return result;
+    }
+
+
+    /**
+     * 园区侧碳排统计
+     */
+    public CarbonEmissionStatisticsRespVO getCarbonEmissionStatistics(EnergyGroupCountReqVO reqVO) {
+        // 1. 获取时间范围
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
+                reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
+
+        // 2. 获取当前租户
+        List<TenantRespDTO> tenantRespDTOList = tenantApi.getParkList(TenantContextHolder.getTenantId())
+                .getCheckedData();
+
+        // 3. 获取碳排因子配置
+        BigDecimal carbonFactor = cockpitReportOperator.getCarbonFactor(EnergyTypeConstants.ELECT.getKey());
+
+        // 4. 获取标准数据
+        List<StandardDO> standards = standardService.getStandardList(
+                new StandardExportReqVO().setStatus(1));
+
+        BigDecimal totalPeople = standards.stream()
+                .filter(s -> Objects.equals(s.getStandardType(), StandardConstants.PERSON_COUNT.getKey()))
+                .map(s -> BigDecimal.valueOf(s.getStandardValue()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+
+        BigDecimal totalArea = standards.stream()
+                .filter(s -> Objects.equals(s.getStandardType(), StandardConstants.AREA.getKey()))
+                .map(s -> BigDecimal.valueOf(s.getStandardValue()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 5. 计算用能
+        BigDecimal totalElectricity = BigDecimal.ZERO;
+        BigDecimal totalWater = BigDecimal.ZERO;
+
+        for (LocalDateTime[] timeRange : timeRanges) {
+            // 电量计算
+            List<DeviceLevelDO> electricDevices = deviceLevelMapper.selectList(
+                    new LambdaQueryWrapper<DeviceLevelDO>()
+                            .eq(DeviceLevelDO::getType, EnergyTypeConstants.ELECT.getKey())
+                            .eq(DeviceLevelDO::getParentId, 0L)
+                            .eq(DeviceLevelDO::getTenantId, tenantRespDTOList.get(0).getId())
+            );
+            List<String> electricDeviceCodes = electricDevices.stream()
+                    .map(DeviceLevelDO::getDeviceCode)
+                    .collect(Collectors.toList());
+
+            String firstElectricDeviceCode = electricDeviceCodes.stream()
+                    .filter(StrUtil::isNotBlank)
+                    .findFirst()
+                    .orElse(null);
+
+            String electricIndexName = cockpitReportOperator.getEsIndexName(
+                    firstElectricDeviceCode, reqVO.getEnergyType());
+
+            if (StrUtil.isNotBlank(electricIndexName)) {
+                BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(
+                        electricDeviceCodes,
+                        electricIndexName,
+                        LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                        LocalDateTimeUtils.getTimestamp(timeRange[1]),
+                        EnergyTypeConstants.ELECT.getKey()
+                );
+                totalElectricity = totalElectricity.add(usage);
+            }
+
+            // 水量计算
+            List<DeviceLevelDO> waterDevices = deviceLevelMapper.selectList(
+                    new LambdaQueryWrapper<DeviceLevelDO>()
+                            .eq(DeviceLevelDO::getType, EnergyTypeConstants.WATER.getKey())
+                            .eq(DeviceLevelDO::getParentId, 0L)
+                            .eq(DeviceLevelDO::getTenantId, tenantRespDTOList.get(0).getId())
+            );
+
+            List<String> waterDeviceCodes = waterDevices.stream()
+                    .map(DeviceLevelDO::getDeviceCode)
+                    .collect(Collectors.toList());
+
+            String firstWaterDeviceCode = waterDeviceCodes.stream()
+                    .filter(StrUtil::isNotBlank)
+                    .findFirst()
+                    .orElse(null);
+
+            String waterIndexName = cockpitReportOperator.getEsIndexName(
+                    firstWaterDeviceCode, reqVO.getEnergyType());
+
+            if (StrUtil.isNotBlank(waterIndexName)) {
+                BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(
+                        waterDeviceCodes,
+                        waterIndexName,
+                        LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                        LocalDateTimeUtils.getTimestamp(timeRange[1]),
+                        EnergyTypeConstants.WATER.getKey()
+                );
+                totalWater = totalWater.add(usage);
+            }
+        }
+
+        // 6. 计算总碳排放量
+        BigDecimal totalCarbonEmission = totalElectricity.multiply(carbonFactor)
+                .setScale(CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP);
+
+        // 7. 设置结果
+        CarbonEmissionStatisticsRespVO result = new CarbonEmissionStatisticsRespVO();
+
+        // 设置总量
+        result.setCarbonEmission(totalCarbonEmission.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setElectricityUsage(totalElectricity.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                .setWaterUsage(totalWater.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+
+        // 8. 计算人均指标
+        if (totalPeople.compareTo(BigDecimal.ZERO) > 0) {
+            // 人均碳排放
+            result.setPerCapitaCarbonEmission(totalCarbonEmission
+                    .divide(totalPeople, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+
+            // 人均用电量
+            result.setPerCapitaElectricityUsage(totalElectricity
+                    .divide(totalPeople, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+
+            // 人均用水量
+            result.setPerCapitaWaterUsage(totalWater
+                    .divide(totalPeople, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+        }
+
+        // 9. 计算单位面积指标
+        if (totalArea.compareTo(BigDecimal.ZERO) > 0) {
+            // 单位面积碳排放
+            result.setUnitAreaCarbonEmission(totalCarbonEmission
+                    .divide(totalArea, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+
+            // 单位面积用电量
+            result.setUnitAreaElectricityUsage(totalElectricity
+                    .divide(totalArea, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+
+            // 单位面积用水量
+            result.setUnitAreaWaterUsage(totalWater
+                    .divide(totalArea, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
         }
 
         return result;

@@ -36,6 +36,7 @@ public interface StandardMapper extends BaseMapperX<StandardDO> {
                 .eqIfPresent(StandardDO::getUnit, reqVO.getUnit())
                 .eqIfPresent(StandardDO::getStatus, reqVO.getStatus())
                 .eqIfPresent(StandardDO::getRemarks, reqVO.getRemarks())
+                .eqIfPresent(StandardDO::getStandardType, reqVO.getStandardType())
                 .betweenIfPresent(StandardDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(StandardDO::getId));
     }
