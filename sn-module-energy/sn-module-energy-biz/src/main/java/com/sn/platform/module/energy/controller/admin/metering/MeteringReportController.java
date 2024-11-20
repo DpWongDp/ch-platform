@@ -11,13 +11,12 @@ import com.sn.platform.module.energy.controller.admin.metering.vo.MeteringDevice
 import com.sn.platform.module.energy.service.metering.MeteringService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import jakarta.annotation.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -80,6 +79,13 @@ public class MeteringReportController {
     public CommonResult<Boolean> meteringHistoryImport(@RequestPart("file") MultipartFile file) throws Exception{
         meteringService.meteringHistoryImport(file);
         return CommonResult.success(true);
+    }
+
+
+    @GetMapping("/metering-device-importExcel-template")
+    @Operation(summary = "历史抄表导入模板")
+    public void downloadTemplate(HttpServletResponse response) throws IOException {
+        meteringService.downloadTemplate(response);
     }
     
     @PostMapping("/metering-device-region")
