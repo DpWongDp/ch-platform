@@ -17,23 +17,14 @@ import com.sn.platform.module.security.api.security.dto.*;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmCountRespVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventExportReqVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventGroupShowVO;
-import com.sn.platform.module.security.controller.admin.carrecord.vo.CarRecordPageReqVO;
-import com.sn.platform.module.security.controller.admin.trafficrecord.vo.TrafficRecordCreateReqVO;
-import com.sn.platform.module.security.controller.admin.trafficrecord.vo.TrafficRecordExportReqVO;
 import com.sn.platform.module.security.convert.alarm.AlarmEventConvert;
-import com.sn.platform.module.security.convert.trafficrecord.TrafficRecordConvert;
 import com.sn.platform.module.security.convert.weatherstation.WeatherStationConvert;
 import com.sn.platform.module.security.dal.dataobject.alarm.AlarmEventDO;
-import com.sn.platform.module.security.dal.dataobject.carrecord.CarRecordDO;
-import com.sn.platform.module.security.dal.dataobject.trafficrecord.TrafficRecordDO;
 import com.sn.platform.module.security.dal.dataobject.weatherstation.WeatherStationDO;
 import com.sn.platform.module.security.dal.mysql.weatherstation.WeatherStationMapper;
 import com.sn.platform.module.security.enums.DictTypeConstants;
 import com.sn.platform.module.security.enums.security.DictTypeEnum;
 import com.sn.platform.module.security.service.alarm.AlarmEventService;
-import com.sn.platform.module.security.service.carrecord.CarRecordService;
-import com.sn.platform.module.security.service.carrecord.ParkingSituationService;
-import com.sn.platform.module.security.service.trafficrecord.TrafficRecordService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
@@ -68,15 +59,8 @@ public class SecurityApiImpl implements SecurityApi {
     private AlarmEventService alarmEventService;
 
     @Resource
-    private TrafficRecordService trafficRecordService;
-    @Resource
     private WeatherStationMapper weatherStationMapper;
 
-    @Resource
-    private ParkingSituationService parkingSituationService;
-
-    @Resource
-    private CarRecordService carRecordService;
     @Resource
     private DictDataApi dictDataApi;
 
@@ -131,39 +115,7 @@ public class SecurityApiImpl implements SecurityApi {
         return success(AlarmEventConvert.INSTANCE.convertListCountDto(alarmEvent));
     }
 
-    @Override
-    public CommonResult<Boolean> insertRecordBatch(List<LatestTrafficRecord> insertDto) {
-        if (insertDto.size() > 0) {
-            List<TrafficRecordCreateReqVO> insert = TrafficRecordConvert.INSTANCE.convertDtoList(insertDto);
-            trafficRecordService.createTrafficRecordBatch(insert);
-        }
-        return success(Boolean.TRUE);
-    }
 
-    @Override
-    public CommonResult<SecurityTrafficRecordRespDTO> getTrafficRecord() {
-        SecurityTrafficRecordRespDTO re = new SecurityTrafficRecordRespDTO();
-        List<SecurityTrafficRecordDataRespDTO> respDTOS = new ArrayList<>();
-        TrafficRecordExportReqVO exportReqVO = new TrafficRecordExportReqVO();
-        LocalDateTime[] time = new LocalDateTime[2];
-        time[0] = LocalDateTime.now().plusDays(-1);
-        time[1] = LocalDateTime.now();
-        exportReqVO.setEventTime(time);
-        List<TrafficRecordDO> trafficRecordList = trafficRecordService.getTrafficRecordList(exportReqVO);
-        if (trafficRecordList.size() > 0) {
-            for (TrafficRecordDO trafficRecordDO : trafficRecordList) {
-                SecurityTrafficRecordDataRespDTO te = new SecurityTrafficRecordDataRespDTO();
-                te.setName(trafficRecordDO.getPersonName());
-                te.setImgurl(trafficRecordDO.getPicUri());
-                te.setType(trafficRecordDO.getInAndOutType() == 0 ? "出" : (trafficRecordDO.getInAndOutType() == 1 ? "进" : "未知"));
-                te.setFrom(trafficRecordDO.getCrossPlace());
-                te.setTime(trafficRecordDO.getEventTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-                respDTOS.add(te);
-            }
-        }
-        re.setData(respDTOS);
-        return success(re);
-    }
 
     @Override
     public CommonResult<SecurityAiAlarmRespDTO> getAiAlarmCount() {
@@ -316,63 +268,6 @@ public class SecurityApiImpl implements SecurityApi {
         LocalDateTime endTime = LocalDateTime.now();
         List<Map<String, Object>> thisYear = alarmEventService.analysisSecurityAlarmTypeCount(startTime, endTime);
         return CommonResult.success(thisYear);
-    }
-
-    @Override
-    public CommonResult<List<Map<String, Object>>> getTrafficStatisticsByTime(@RequestParam Map<String, Object> params) {
-        DictDataReqDTO queryDTO = new DictDataReqDTO();
-        queryDTO.setDictType(DictTypeEnum.IN_AND_OUT_TYPE.getValue());
-        CommonResult<List<DictDataRespDTO>> dictList = dictDataApi.getDictList(queryDTO);
-        if (dictList.isSuccess()) {
-            List<Map<String, Object>> result = trafficRecordService.countTrafficStatisticsByTime(params);
-            return CommonResult.success(addDefaultValue(result,dictList.getData()));
-        }else {
-            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),"菜单字典远程调用异常!!");
-        }
-    }
-
-    @Override
-    public CommonResult<List<Map<String, Object>>> getPersonNumCountDay() {
-        List<Map<String, Object>> personTrafficByDay =  trafficRecordService.getPersonTrafficByDay();
-        return CommonResult.success(personTrafficByDay);
-    }
-
-    @Override
-    public CommonResult<List<Map<String, Object>>> getCarTrafficStatisticsByTime(String dateType) {
-        List<Map<String, Object>> resultBean = parkingSituationService.getCarTrafficByDateType(dateType);
-        return CommonResult.success(resultBean);
-    }
-
-    @Override
-    public CommonResult<List<Map<String, Object>>> getCarPersonNumCountDay() {
-        List<Map<String, Object>> result = parkingSituationService.countCar();
-        return CommonResult.success(result);
-    }
-
-    @Override
-    public CommonResult<List<SecurityTrafficRecordDataRespDTO>> getCarTrafficRecord() {
-        List<SecurityTrafficRecordDataRespDTO> result = new ArrayList<>();
-        CarRecordPageReqVO pageModel = new CarRecordPageReqVO();
-        pageModel.setPageNo(1);
-        pageModel.setPageSize(30);
-        LocalDateTime[] time = new LocalDateTime[2];
-        time[0] = LocalDateTime.now().plusDays(-1);
-        time[1] = LocalDateTime.now();
-        pageModel.setCrossTime(time);
-        PageResult<CarRecordDO> pageResult = carRecordService.getCarRecordPage(pageModel);
-        List<CarRecordDO> list = pageResult.getList();
-        if (list.size() > 0) {
-            for (CarRecordDO trafficRecordDO : list) {
-                SecurityTrafficRecordDataRespDTO te = new SecurityTrafficRecordDataRespDTO();
-                te.setName(trafficRecordDO.getPlateNo());
-                te.setImgurl(trafficRecordDO.getVehiclePicUri());
-                te.setType(trafficRecordDO.getVehicleOut() == 0 ? "入" : (trafficRecordDO.getVehicleOut() == 1 ? "出" : "未知"));
-                te.setFrom(trafficRecordDO.getEntranceName());
-                te.setTime(trafficRecordDO.getCrossTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-                result.add(te);
-            }
-        }
-        return CommonResult.success(result);
     }
 
     private List<Map<String, Object>> addDefaultValue(List<Map<String, Object>> list, List<DictDataRespDTO> dictDataRespDTOS) {
