@@ -16,6 +16,8 @@ import com.sn.platform.module.system.config.CloudProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpHeaders;
 import org.apache.http.entity.ContentType;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.endpoint.event.RefreshEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.core.Ordered;
@@ -46,7 +48,7 @@ public class FlayRiseHttpUtils implements ApplicationListener<RefreshEvent>, Ord
     /**
      * 云企库连接属性（避免afterPropertiesSet设置时机不对）
      */
-    @Resource
+    @Autowired
     private CloudProperties autowiredCloudProperties;
     /**
      * 登录信息
