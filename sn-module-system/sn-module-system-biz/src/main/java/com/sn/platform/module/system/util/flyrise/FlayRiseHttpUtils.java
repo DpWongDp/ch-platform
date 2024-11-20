@@ -1,21 +1,21 @@
 package com.sn.platform.module.system.util.flyrise;
+
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
-import cn.hutool.log.StaticLog;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+
 import java.util.HashMap;
 import java.util.Map;
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 
 import com.sn.platform.module.system.config.CloudProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpHeaders;
 import org.apache.http.entity.ContentType;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.endpoint.event.RefreshEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.core.Ordered;
@@ -28,6 +28,7 @@ import org.springframework.stereotype.Component;
  * @description: TODO
  * @date 2024/10/8
  */
+
 /**
  * 云企库http请求工具
  *
@@ -36,10 +37,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Slf4j
-public class HttpUtils implements ApplicationListener<RefreshEvent>, Ordered {
-
-    private HttpUtils() {
-    }
+public class FlayRiseHttpUtils implements ApplicationListener<RefreshEvent>, Ordered {
 
     /**
      * 云企库连接属性
@@ -48,7 +46,7 @@ public class HttpUtils implements ApplicationListener<RefreshEvent>, Ordered {
     /**
      * 云企库连接属性（避免afterPropertiesSet设置时机不对）
      */
-    @Autowired
+    @Resource
     private CloudProperties autowiredCloudProperties;
     /**
      * 登录信息

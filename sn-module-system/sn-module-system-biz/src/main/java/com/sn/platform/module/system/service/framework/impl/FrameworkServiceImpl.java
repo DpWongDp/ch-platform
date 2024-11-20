@@ -279,7 +279,7 @@ public class FrameworkServiceImpl implements FrameworkService {
                         //飞企端集团和运营公司的类型都是“2"
                         tenant -> TenantTypeEnum.COMPANY.getValue().equals(tenant.getType())
                 )
-                .collect(Collectors.toList())
+                .toList()
                 .forEach(
                         tenant -> {
                             //2、设置当前租户
