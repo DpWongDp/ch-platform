@@ -53,8 +53,6 @@ public class VisitorVisitReportServiceImpl implements VisitorVisitReportService{
         // 创建查询请求对象，设置整体时间范围
         VisitorVisitRecordPageReqVO recordReqVO = new VisitorVisitRecordPageReqVO();
         recordReqVO.setPassTime(new LocalDateTime[]{overallStartTime, overallEndTime});
-        // 如果有其他过滤条件，可以在这里设置，例如 PassAddress
-        // recordReqVO.setPassAddress(vo.getPassAddress());
 
         // 批量查询所有访客访问记录
         List<VisitorVisitRecordDO> allVisitRecords = visitorVisitRecordMapper.selectAllList(recordReqVO);
@@ -62,8 +60,6 @@ public class VisitorVisitReportServiceImpl implements VisitorVisitReportService{
         // 创建预约查询请求对象，设置整体时间范围
         VisitorAppointmentPageReqVO appointmentReqVO = new VisitorAppointmentPageReqVO();
         appointmentReqVO.setPassivityTime(new LocalDateTime[]{overallStartTime, overallEndTime});
-        // 如果有其他过滤条件，可以在这里设置，例如 PassAddress
-        // appointmentReqVO.setPassAddress(vo.getPassAddress());
 
         // 批量查询所有访客预约记录
         List<VisitorAppointmentDO> allAppointmentRecords = visitorAppointmentMapper.selectAllList(appointmentReqVO);
