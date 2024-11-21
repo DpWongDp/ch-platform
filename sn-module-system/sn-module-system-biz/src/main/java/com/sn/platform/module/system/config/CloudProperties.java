@@ -1,12 +1,12 @@
 package com.sn.platform.module.system.config;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 云企库属性
@@ -29,8 +29,8 @@ public class CloudProperties {
     private String password;
     private String dbUri = "http://link.flyrise.cn/cloud-enterprisedb-api/v2";
     private int readTimeout = 100000;
-    private String clientId = "kxcinterface";
-    private String clientSecret = "U2FsdGVkX19yk4mhZKk261ufeD0g955Niw5NLoYHoAc=";
+    private String clientId = "kxcioczb";
+    private String clientSecret = "A3FsdfeA0g998NTw5NRoZCoBc=";
     private static final String ENC = "ENC(";
 
     /**使用的业务平台*/

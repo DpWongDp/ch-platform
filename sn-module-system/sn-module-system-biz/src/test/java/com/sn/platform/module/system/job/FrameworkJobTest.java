@@ -1,7 +1,7 @@
 package com.sn.platform.module.system.job;
 
 import com.sn.platform.module.system.service.framework.FrameworkService;
-import com.sn.platform.module.system.util.flyrise.FlayRiseHttpUtils;
+import com.sn.platform.module.system.util.flyrise.FlyRiseHttpUtils;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,7 +20,7 @@ public class FrameworkJobTest {
     private FrameworkInformationImportJob job;
 
     @Resource
-    private FlayRiseHttpUtils flyRiseFlayRiseHttpUtils;
+    private FlyRiseHttpUtils flyRiseFlayRiseHttpUtils;
 
     @Resource
     private FrameworkService frameworkService;
