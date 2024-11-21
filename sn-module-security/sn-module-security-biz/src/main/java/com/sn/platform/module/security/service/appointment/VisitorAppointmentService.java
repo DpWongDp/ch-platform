@@ -1,5 +1,6 @@
 package com.sn.platform.module.security.service.appointment;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.security.controller.admin.appointment.vo.*;
 import com.sn.platform.module.security.dal.dataobject.appointment.VisitorAppointmentDO;
@@ -12,7 +13,7 @@ import java.util.List;
  *
  * @author 系统管理员
  */
-public interface VisitorAppointmentService {
+public interface VisitorAppointmentService extends IService<VisitorAppointmentDO> {
 
     /**
      * 创建访客预约

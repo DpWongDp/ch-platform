@@ -15,7 +15,6 @@
  */
 package com.sn.platform.framework.common.util.date;
 
-import cn.hutool.core.date.LocalDateTimeUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
 import org.joda.time.format.ISODateTimeFormat;
@@ -27,6 +26,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -481,5 +481,15 @@ public class DateIosUtils extends org.apache.commons.lang3.time.DateUtils {
         return timeList;
     }
 
+    /**
+     * 将localDate格式转化为yyyy-MM-dd HH:mm:ss格式的字符串
+     *
+     * @param localDateTime
+     * @return
+     */
+    public static String localDateToStr(LocalDateTime localDateTime) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        return localDateTime.format(formatter);
+    }
 
 }
