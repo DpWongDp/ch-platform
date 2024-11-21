@@ -30,13 +30,13 @@ public class VisitorVisitReportController {
     private VisitorVisitReportService visitorVisitReportService;
 
     @PostMapping("/statistics")
-    @Operation(summary = "根据租户和时间维度统计预约人数和到访人数")
+    @Operation(summary = "访客预约统计")
     public CommonResult<List<VisitorVisitReportRespVO>> getVisitorStatistics(@RequestBody @Validated VisitorVisitReportReqVO vo) {
         return success(visitorVisitReportService.statisticsVisitor(vo));
     }
 
     @PostMapping("/appointments/analysis")
-    @Operation(summary = "根据租户和时间维度分析预约原因类型")
+    @Operation(summary = "来访事由分布")
     public CommonResult<List<KeyValue<String, BigDecimal>>> analyzeAppointmentsByReasonType(@RequestBody @Validated VisitorVisitReportReqVO vo) {
         return success(visitorVisitReportService.analysisAppointmentByReasonType(vo));
     }
