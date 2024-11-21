@@ -78,4 +78,11 @@ public class ParkCockpitReportController {
     }
 
 
+    @GetMapping("/energy-peak-valley-analysis")
+    @Operation(summary = "能耗峰平谷分析")
+    public CommonResult<List<ElectricityPeriodAnalysisRespVO>> getEnergyPeakValleyAnalysis(EnergyGroupCountReqVO reqVO) {
+        return CommonResult.success(parkCockpitService.getEnergyPeakValleyAnalysis(reqVO));
+    }
+
+
 }

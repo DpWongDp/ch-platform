@@ -271,21 +271,9 @@ public class GroupCockpitReportServiceImpl {
         BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getEndTime(), reqVO.getEnergyType());
 
         // 3. 获取符合条件的一级电表(父级表)设备
-        List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
-                new LambdaQueryWrapper<DeviceLevelDO>()
-                        .eq(DeviceLevelDO::getType, reqVO.getEnergyType())
-                        .eq(DeviceLevelDO::getParentId, 0L)
-                        .eq(reqVO.getTenantId() != null, DeviceLevelDO::getTenantId, reqVO.getTenantId())
-        );
+        List<String> parentDeviceCodes = cockpitReportOperator.getParentDeviceCodes(reqVO.getEnergyType());
 
-
-        if (CollUtil.isEmpty(devices)) {
-            return Collections.emptyList();
-        }
-
-        List<String> deviceCodes = devices.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toList());
-
-        String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+        String firstDeviceCode = parentDeviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
 
         // 4. 获取索引名称
         String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
@@ -298,14 +286,14 @@ public class GroupCockpitReportServiceImpl {
         for (LocalDateTime[] timeRange : timeRanges) {
             // 当期成本
             BigDecimal currentCost = cockpitReportOperator.calculatePeriodCost(
-                    deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                    parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
                     LocalDateTimeUtils.getTimestamp(timeRange[1]), price, reqVO.getEnergyType());
 
             // 去年同期成本
             LocalDateTime lastYearStart = timeRange[0].minusYears(1);
             LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
             BigDecimal lastYearCost = cockpitReportOperator.calculatePeriodCost(
-                    deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
+                    parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
                     LocalDateTimeUtils.getTimestamp(lastYearEnd), price, reqVO.getEnergyType());
 
             // 添加结果

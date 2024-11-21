@@ -1,6 +1,7 @@
 package com.sn.platform.module.energy.service.cockpit;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
@@ -54,6 +55,8 @@ import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperato
 @RequiredArgsConstructor
 public class ParkCockpitReportServiceImpl {
 
+    private static final BigDecimal TREE_COEFFICIENT = new BigDecimal("0.73");
+    private static final BigDecimal COAL_COEFFICIENT = new BigDecimal("0.7143");
     private final TenantApi tenantApi;
     private final DeviceLevelMapper deviceLevelMapper;
     private final CockpitReportOperator cockpitReportOperator;
@@ -62,10 +65,6 @@ public class ParkCockpitReportServiceImpl {
     private final DeviceApi deviceApi;
     private final CarbonDataConfigurationService carbonDataConfigurationService;
     private final StandardService standardService;
-
-    private static final BigDecimal TREE_COEFFICIENT = new BigDecimal("0.73");
-    private static final BigDecimal COAL_COEFFICIENT = new BigDecimal("0.7143");
-
 
     /**
      * 用水用电概况
@@ -168,20 +167,9 @@ public class ParkCockpitReportServiceImpl {
         BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getEndTime(), reqVO.getEnergyType());
 
         // 3. 获取符合条件的一级设备
-        List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
-                new LambdaQueryWrapper<DeviceLevelDO>()
-                        .eq(DeviceLevelDO::getType, reqVO.getEnergyType())
-                        .eq(DeviceLevelDO::getParentId, 0L)
-                        .eq(reqVO.getTenantId() != null, DeviceLevelDO::getTenantId, reqVO.getTenantId())
-        );
+        List<String> parentDeviceCodes = cockpitReportOperator.getParentDeviceCodes(reqVO.getEnergyType());
 
-        if (CollUtil.isEmpty(devices)) {
-            return Collections.emptyList();
-        }
-
-        List<String> deviceCodes = devices.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toList());
-
-        String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+        String firstDeviceCode = parentDeviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
 
         // 4. 获取索引名称
         String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
@@ -202,9 +190,8 @@ public class ParkCockpitReportServiceImpl {
                         || EnergyMetricTypeEnum.WATER_USAGE.getCode().equals(reqVO.getEnergyType());
 
                 if (isCalculateUsage) {
-                    // 计算当期用量（使用高精度）
                     BigDecimal currentUsage = cockpitReportOperator.calculatePeriodUsage(
-                                    deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                                    parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
                                     LocalDateTimeUtils.getTimestamp(timeRange[1]), reqVO.getEnergyType())
                             .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
@@ -213,20 +200,18 @@ public class ParkCockpitReportServiceImpl {
                     LocalDateTime lastYearStart = timeRange[0].minusYears(1);
                     LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
                     BigDecimal previousUsage = cockpitReportOperator.calculatePeriodUsage(
-                                    deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
+                                    parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
                                     LocalDateTimeUtils.getTimestamp(lastYearEnd), reqVO.getEnergyType())
                             .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
-                    // 设置用量数据（转换为显示精度）
                     trendVO.setCurrentUsage(currentUsage.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
                             .setPreviousUsage(previousUsage.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP));
 
                 }
             } else {
                 // 5.2 如果需要统计费用
-                // 计算当期成本（使用高精度）
                 BigDecimal currentCost = cockpitReportOperator.calculatePeriodCost(
-                                deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                                parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
                                 LocalDateTimeUtils.getTimestamp(timeRange[1]), price, reqVO.getEnergyType())
                         .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
@@ -234,11 +219,10 @@ public class ParkCockpitReportServiceImpl {
                 LocalDateTime lastYearStart = timeRange[0].minusYears(1);
                 LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
                 BigDecimal previousCost = cockpitReportOperator.calculatePeriodCost(
-                                deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
+                                parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
                                 LocalDateTimeUtils.getTimestamp(lastYearEnd), price, reqVO.getEnergyType())
                         .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
-                // 设置成本数据（转换为显示精度）
                 trendVO.setCurrentCost(currentCost.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
                         .setPreviousCost(previousCost.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP));
             }
@@ -802,4 +786,56 @@ public class ParkCockpitReportServiceImpl {
     }
 
 
+    /**
+     * 获取能耗尖峰平谷分析数据
+     *
+     * @param reqVO 请求参数
+     * @return 峰平谷分析数据
+     */
+    public List<ElectricityPeriodAnalysisRespVO> getEnergyPeakValleyAnalysis(EnergyGroupCountReqVO reqVO) {
+        // 1. 获取时间范围列表
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
+                reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
+
+        // 2. 获取能源设备父级数据
+        List<String> parentDeviceCodes = cockpitReportOperator.getParentDeviceCodes(reqVO.getEnergyType());
+
+        // 3. 获取ES索引名称
+        String indexName = cockpitReportOperator.getEsIndexName(
+                parentDeviceCodes.get(0),
+                reqVO.getEnergyType()
+        );
+
+        if (StrUtil.isBlank(indexName)) {
+            return Collections.emptyList();
+        }
+
+        // 4. 遍历时间范围，统计每个时间段的峰平谷用电量
+        return timeRanges.stream()
+                .map(timeRange -> {
+                    ElectricityPeriodAnalysisRespVO vo = new ElectricityPeriodAnalysisRespVO();
+                    ElectricityPeriodAnalysisRespVO stats = cockpitReportOperator.peakValleyTimeStats(
+                            parentDeviceCodes,
+                            indexName,
+                            LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                            LocalDateTimeUtils.getTimestamp(timeRange[1]),
+                            EnergyTypeConstants.ELECT.getKey()
+                    );
+                    // 设置默认值
+                    vo.setPeakUsage(BigDecimal.ZERO);
+                    vo.setHighUsage(BigDecimal.ZERO);
+                    vo.setNormalUsage(BigDecimal.ZERO);
+                    vo.setValleyUsage(BigDecimal.ZERO);
+
+                    if (ObjectUtil.isNotNull(stats)) {
+                        vo.setPeakUsage(ObjectUtil.defaultIfNull(stats.getPeakUsage(), BigDecimal.ZERO));
+                        vo.setHighUsage(ObjectUtil.defaultIfNull(stats.getHighUsage(), BigDecimal.ZERO));
+                        vo.setNormalUsage(ObjectUtil.defaultIfNull(stats.getNormalUsage(), BigDecimal.ZERO));
+                        vo.setValleyUsage(ObjectUtil.defaultIfNull(stats.getValleyUsage(), BigDecimal.ZERO));
+                    }
+                    return vo;
+                })
+                .collect(Collectors.toList());
+
+    }
 }
