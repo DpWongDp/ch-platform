@@ -14,6 +14,7 @@ import com.alibaba.excel.write.metadata.WriteSheet;
 import com.alibaba.excel.write.metadata.style.WriteCellStyle;
 import com.alibaba.excel.write.metadata.style.WriteFont;
 import com.alibaba.excel.write.style.HorizontalCellStyleStrategy;
+import com.alibaba.excel.write.style.column.LongestMatchColumnWidthStyleStrategy;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
@@ -94,8 +95,11 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.BufferedInputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
@@ -674,7 +678,8 @@ public class MeteringServiceImpl implements MeteringService {
     public PageResult<DeviceLevelRespVO> meteringDeviceReportHistory(DeviceReportHistoryReqVO reqVO) {
         PageResult<DeviceLevelRespVO> pageResult = new PageResult<>();
         List<DeviceLevelRespVO> deviceLevelRespList = new ArrayList<>();
-        List<DeviceLevelDO> deviceLevelDOList = deviceLevelMapper.selectLists(new DeviceLevelPageReqVO().setParentId(reqVO.getParentId()).setType(reqVO.getType()));
+        List<DeviceLevelDO> deviceLevelDOList = deviceLevelMapper.selectLists(
+                new DeviceLevelPageReqVO().setParentId(reqVO.getId()).setType(reqVO.getType()));
         if (CollUtil.isEmpty(deviceLevelDOList)) {
             //当前父节点下没有设备，不处理
             log.info("当前父节点没有设备,{}",reqVO);
@@ -739,7 +744,7 @@ public class MeteringServiceImpl implements MeteringService {
                                     .filter(deviceLevelDO -> StrUtil.equals(meterDocument.getDeviceCode(),deviceLevelDO.getDeviceCode()))
                                     .findFirst()
                                     .orElse(null);
-                            BeanUtils.copyProperties(deviceLevel, deviceLevelResp);
+                            BeanUtil.copyProperties(deviceLevel, deviceLevelResp);
                             deviceLevelResp.setSpaceName(deviceRespDTOList.stream()
                                     .filter(deviceRespDTO -> StrUtil.equals(meterDocument.getDeviceCode(), deviceRespDTO.getDeviceCode()))
                                     .map(DeviceRespDTO::getSpaceName)
@@ -1560,6 +1565,54 @@ public class MeteringServiceImpl implements MeteringService {
     }
 
     @Override
+    public void downloadTemplate(HttpServletResponse response) throws IOException {
+        // 设置下载信息
+        response.setContentType("application/vnd.ms-excel");
+        response.setCharacterEncoding("utf-8");
+        String fileName = URLEncoder.encode("历史抄表导入模板", StandardCharsets.UTF_8);
+        response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
+
+        List<MeterDeviceHistoryImportExcelVO> list = new ArrayList<>();
+
+        // 电表示例
+        MeterDeviceHistoryImportExcelVO electric = new MeterDeviceHistoryImportExcelVO();
+        electric.setDeviceCode("1f-electric-001");
+        electric.setType("1");
+        electric.setMeterReading(new BigDecimal("620"));
+        electric.setInstallLocation("A1-101-办公区A");
+        electric.setCollectionTime(LocalDateTime.of(2025, 1, 1, 0, 0, 0));
+        electric.setRemarks("2024/4/31 安装");
+        list.add(electric);
+
+        // 水表示例
+        MeterDeviceHistoryImportExcelVO water = new MeterDeviceHistoryImportExcelVO();
+        water.setDeviceCode("test_water1");
+        water.setType("2");
+        water.setMeterReading(new BigDecimal("490"));
+        water.setInstallLocation("A1-101");
+        water.setCollectionTime(LocalDateTime.of(2025, 1, 1, 0, 0, 0));
+        water.setRemarks("2024/7/28 安装");
+        list.add(water);
+
+        // 气表示例
+        MeterDeviceHistoryImportExcelVO gas = new MeterDeviceHistoryImportExcelVO();
+        gas.setDeviceCode("test_gas");
+        gas.setType("3");
+        gas.setMeterReading(new BigDecimal("37"));
+        gas.setInstallLocation("A1-101-大区配电房");
+        gas.setCollectionTime(LocalDateTime.of(2025, 1, 1, 0, 0, 0));
+        gas.setRemarks("2024/10/28 安装");
+        list.add(gas);
+
+        // 写入Excel，设置样式
+        EasyExcel.write(response.getOutputStream(), MeterDeviceHistoryImportExcelVO.class)
+                .registerWriteHandler(new LongestMatchColumnWidthStyleStrategy())
+                .registerWriteHandler(getHorizontalCellStyleStrategy((short) 11))
+                .sheet("历史抄表导入")
+                .doWrite(list);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void meteringHistoryImport(MultipartFile file) throws Exception {
         // 检验文件
@@ -2064,7 +2117,7 @@ public class MeteringServiceImpl implements MeteringService {
             }
         }
     }
-    
+
     public List<SpaceRespDTO> flattenLists(List<SpaceRespDTO> treeList) {
         List<SpaceRespDTO> flatList = new ArrayList<>();
         for (SpaceRespDTO node : treeList) {
@@ -2148,5 +2201,8 @@ public class MeteringServiceImpl implements MeteringService {
         }
         return allValue;
     }
+
+
+
 }
 

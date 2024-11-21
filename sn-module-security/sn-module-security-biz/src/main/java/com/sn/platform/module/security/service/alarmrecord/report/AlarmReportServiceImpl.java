@@ -1,7 +1,9 @@
 package com.sn.platform.module.security.service.alarmrecord.report;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.nacos.shaded.com.google.common.collect.Maps;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.core.KeyValue;
@@ -528,16 +530,24 @@ public class AlarmReportServiceImpl {
         CockpitAlarmOrderFinishSituationVO resultVO = CockpitAlarmOrderFinishSituationVO.ofWithDefaultValue();
         List<KeyValue<String, BigDecimal>> dataList = alarmOrderService.listMaps(
                         Wrappers.<AlarmOrderDO>query()
-                                .select("alarm_type as _key", "count(*) as _value")
-                                .between(StrUtil.toUnderlineCase(FieldUtils.val(AlarmRecordDO::getCreateTime)),
-                                        reqVO.getStartTime(), reqVO.getEndTime())
+                                .select("count(*) as _value", """
+                                            CASE
+                                                WHEN cost_time >= 0 and cost_time <= 8*60*60*1000 THEN '0-8h'
+                                                WHEN cost_time > 8*60*60*1000 and cost_time <= 24*60*60*1000 THEN '8-24h'
+                                                WHEN cost_time > 24*60*60*1000 and cost_time <= 48*60*60*1000 THEN '24-48小时'
+                                                WHEN cost_time > 48*60*60*1000 THEN '48h以上'
+                                                ELSE '未知状态'
+                                            END AS _key
+                                        """)
+                                .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
+                                .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
                                 .groupBy("_key")
                 )
                 .stream()
                 .map(map -> new KeyValue<>(
-                        convertAlarmRecordType((Integer) map.get("_key")),
-                        BigDecimal.valueOf((long) map.getOrDefault("_value", 0)))
-                )
+                        (String) map.get("_key"),
+                        BigDecimal.valueOf((long) map.get("_value"))
+                ))
                 .toList();
         // 列表
         resultVO.setDatas(dataList);
@@ -556,7 +566,7 @@ public class AlarmReportServiceImpl {
                                 .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
                                 .eq(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getState)), AlarmOrderStateEnum.HANDLED.getCode())
                 ).stream()
-                .map(map -> BigDecimal.valueOf((long) map.getOrDefault("_value", 0)))
+                .map(map -> (BigDecimal) map.getOrDefault("_value", 0))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         // 平均耗时
         resultVO.setAvgCostTime(
@@ -646,10 +656,10 @@ public class AlarmReportServiceImpl {
     /**
      * 驾驶舱-安防(园区)-事件分析-告警事件统计
      *
-     * @return [{"京广园区": [{"通知": 100, "一般": "200"}]}]
+     * @return [{"name": "京广园区", "通知": 100, ... ,"一般": "200"}]
      */
     @MultiTenant
-    public List<KeyValue<String, List<KeyValue<String, BigDecimal>>>> analysisAlarmOrderCockpitByAlarmLevelByGroup(
+    public List<Map<String, Object>> analysisAlarmOrderCockpitByAlarmLevelByGroup(
             ReportAlarmReqVO reqVO
     ) {
         List<TenantRespDTO> tenantRespDTOList = tenantApi.getTenantList().getCheckedData();
@@ -659,10 +669,13 @@ public class AlarmReportServiceImpl {
                 .map(tenant -> {
                     Long oldTenantId = TenantContextHolder.getTenantId();
                     List<KeyValue<String, BigDecimal>> resultByAlarmLevel = countAlarmRecordByAlarmLevel(reqVO);
-                    KeyValue<String, List<KeyValue<String, BigDecimal>>> result
-                            = new KeyValue<>(tenant.getName(), resultByAlarmLevel);
+                    Map<String, Object> resultMap = Maps.newHashMap();
+                    resultMap.put("name", tenant.getName());
+                    if (CollectionUtil.isNotEmpty(resultByAlarmLevel)) {
+                        resultByAlarmLevel.forEach(al -> resultMap.put(al.getKey(), al.getValue()));
+                    }
                     TenantContextHolder.setTenantId(oldTenantId);
-                    return result;
+                    return resultMap;
                 })
                 .toList();
     }
@@ -745,9 +758,8 @@ public class AlarmReportServiceImpl {
         );
         // 平均耗时
         resultVO.setAvgCostTime(
-                Optional.of((long) costTimeMap.getOrDefault("_value", 0L))
+                Optional.of((BigDecimal) costTimeMap.get("_value"))
                         .filter(ct -> ObjectUtil.notEqual(resultVO.getTotalOrder(), BigDecimal.ZERO))
-                        .map(BigDecimal::valueOf)
                         .map(res -> res.divide(resultVO.getTotalOrder(), 2, RoundingMode.HALF_UP))
                         .orElse(BigDecimal.ZERO)
         );
