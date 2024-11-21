@@ -3,6 +3,8 @@ package com.sn.platform.module.system.job.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author wangyusi
  * @version 1.0
@@ -14,6 +16,6 @@ import lombok.Data;
 public class UserInfoRespInfoVO extends RespTemplateVO {
 
     @Schema(description = "用户信息")
-    private UserInfoTemplateVO data;
+    private List<UserRecordVO> data;
 
 }
