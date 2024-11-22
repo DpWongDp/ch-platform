@@ -14,6 +14,7 @@ import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.framework.es.mapper.GasMeterMapper;
 import com.sn.platform.framework.es.mapper.WaterMeterMapper;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -22,6 +23,8 @@ import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
+import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.dromara.easyes.core.kernel.EsWrappers;
 import org.springframework.stereotype.Component;
 
@@ -32,7 +35,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -44,7 +46,13 @@ import java.util.function.Supplier;
  */
 @Slf4j
 @Component
-public class EnergyMessageConsumer implements Consumer<BaseMessage> {
+@RocketMQMessageListener(
+        topic = "kxc_tp_energy_realtime_report",
+        consumerGroup = "kxc_tp_energy_realtime_report_group",
+        maxReconsumeTimes = 1,
+        consumeTimeout = 30L
+)
+public class EnergyMessageConsumer implements RocketMQListener<BaseMessage> {
     
     @Resource
     private ElectricMeterMapper electricMeterMapper;
@@ -56,9 +64,15 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
     private UnitPriceService unitPriceService;
 
     @Override
-    public void accept(BaseMessage message) {
+    public void onMessage(BaseMessage message) {
         log.info("能源消息消费者(EventMessage): [{}]", JSONUtil.toJsonStr(message));
-
+        // 如果没有租户信息则将数据丢弃
+        if(ObjectUtil.isNull(message) || ObjectUtil.isNull(message.getUserInfo())){
+            log.warn("[EventMessage] 能源设备查询不到租户信息，数据丢弃：[{}]", JSONUtil.toJsonStr(message));
+            return;
+        }
+        TenantContextHolder.setIgnore(false);
+        TenantContextHolder.setTenantId(Long.valueOf(message.getUserInfo().getTenantId()));
         // 能源类型
         String energyType = message.getMeterType();
         if(EnergyTypeEnum.electric.getId().equals(energyType)){
@@ -71,7 +85,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
             log.warn("能源数据落库未知类型,原始信息：[{}]", JSONUtil.toJsonStr(message));
         }
     }
-    
+
     /**
      * 气表数据落库到ES
      *

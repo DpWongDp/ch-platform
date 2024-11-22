@@ -1584,18 +1584,21 @@ public class DeviceServiceImpl implements DeviceService {
     
     @Override
     public ProductCategoryRespVO getProductCategory(Long deviceId) {
-        if (ObjectUtil.isNotEmpty(deviceId)) {
+        if (ObjectUtil.isNull(deviceId)) {
             return null;
         }
         // 过期时间 3分钟
         final Long expiredTime = 3 * 60 * 1000L;
         String redisKey = "productCategory:" + deviceId;
-        ProductCategoryDO productCategoryDO = BeanUtil.toBean(redisUtil.get(redisKey), ProductCategoryDO.class);
-        if (ObjectUtil.isNull(productCategoryDO)) {
+        String productCategoryCache = redisUtil.getStr(redisKey);
+        ProductCategoryDO productCategoryDO;
+        if(StrUtil.isNotBlank(productCategoryCache)){
+            productCategoryDO = JSONUtil.toBean(productCategoryCache, ProductCategoryDO.class);
+        }else {
             productCategoryDO = productCategoryMapper.getProductCategoryByDeviceId(deviceId);
             if (ObjectUtil.isNotNull(productCategoryDO)) {
                 redisUtil.setCacheObject(redisKey, JSONUtil.toJsonStr(productCategoryDO), expiredTime, TimeUnit.MILLISECONDS);
-            } else {
+            }else {
                 return null;
             }
         }

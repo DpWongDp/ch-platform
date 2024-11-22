@@ -80,22 +80,14 @@ spring:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       function:
-        definition: energyMessageConsumer;energyTimedMessageConsumer
+        definition: energyMessageConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
-        # 水电表 ES 入库消费者
-        energyMessageProducer-out-0:
-          destination: ${defaultPrefix}tp_energy_realtime_report
         # 水电表 ES 入库消费者
         energyMessageConsumer-in-0:
           destination: ${defaultPrefix}tp_energy_realtime_report
           content-type: application/json
           group: ${defaultPrefix}tp_energy_realtime_report_group
-        # 能源处理延迟通知消费者（目前暂定1个小时）
-        energyTimedMessageConsumer-in-0:
-          destination: ${defaultPrefix}tp_energy_timed_message_report
-          content-type: application/json
-          group: ${defaultPrefix}tp_energy_timed_message_report_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
@@ -119,6 +111,14 @@ spring:
       enabled: true # 是否开启，默认为 true
       id: ${spring.application.name}:${server.port} # 编号，Spring Cloud Alibaba 建议使用“应用:端口”的格式
       destination: ${defaultPrefix}springCloudBus # 目标消息队列，默认为 springCloudBus
+
+rocketmq:
+  name-server: ${spring.cloud.stream.rocketmq.binder.name-server} # RocketMQ Namesrv 地址
+  producer:
+    group: ${defaultProducerGroup}
+  consumer:
+    enable-msg-trace: true
+    group: ${defaultConsumerGroup}
 
 --- #################### 定时任务相关配置 ####################
 

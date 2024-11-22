@@ -18,15 +18,13 @@ import com.sn.platform.framework.es.mapper.DeviceDocumentMapper;
 import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
-import com.sn.platform.module.assets.api.device.dto.EnergyTimedMessageVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.PropertyTemplateParamVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.TemplateParamVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
-import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
-import com.sn.platform.module.assets.enums.AssetsTopicConstants;
+import com.sn.platform.module.assets.enums.device.EnergyProductCategoryCodeEnum;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
-import com.sn.platform.module.assets.mq.producer.EnergyTimedMessageProducer;
+import com.sn.platform.module.assets.mq.producer.EnergyMessageProducer;
 import com.sn.platform.module.assets.mq.producer.RulesEngineProducer;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import com.sn.platform.module.assets.service.device.DeviceService;
@@ -56,32 +54,28 @@ public class DeviceMessageHandler {
     /**
      * 当前电表读数,详细见物模型
      */
-    private static final String ELECTRICITY_VALUE_MODEL_CODE = "EPA";
-    /**
-     * 能源设备产品分类 code
-     */
-    private static final String ENERGY_PRODUCT_CATEGORY_CODE = "energySystem";
+    private static final String ELECTRICITY_VALUE_MODEL_CODE = "WP";
     @Value("${defaultPrefix}")
     private String defaultPrefix;
     private final DeviceService deviceService;
     private final RulesEngineProducer engineEventProducer;
     private final DeviceDocumentMapper deviceDocumentMapper;
     private final PropertyDocumentMapper propertyDocumentMapper;
+    private final EnergyMessageProducer energyMessageProducer;
     private final RedisUtil redisUtil;
-    private final EnergyTimedMessageProducer energyTimedMessageProducer;
 
     @SuppressWarnings("ALL")
     public DeviceMessageHandler(DeviceService deviceService, RulesEngineProducer engineEventProducer,
                                 RedisUtil redisUtil,
                                 DeviceDocumentMapper deviceDocumentMapper, PropertyDocumentMapper propertyDocumentMapper,
-                                EnergyTimedMessageProducer energyTimedMessageProducer){
+                                EnergyMessageProducer energyMessageProducer){
 
         this.deviceService = deviceService;
         this.engineEventProducer = engineEventProducer;
         this.deviceDocumentMapper = deviceDocumentMapper;
         this.propertyDocumentMapper = propertyDocumentMapper;
         this.redisUtil = redisUtil;
-        this.energyTimedMessageProducer = energyTimedMessageProducer;
+        this.energyMessageProducer = energyMessageProducer;
     }
 
     /**
@@ -181,7 +175,7 @@ public class DeviceMessageHandler {
         ProductCategoryRespVO productCategory = deviceService.getProductCategory(device.getId());
         // 校验是否为能源设备数据
         if (ObjectUtil.isNull(productCategory) || StrUtil.isBlank(productCategory.getCategoryCode())
-                || !StrUtil.equals(productCategory.getCategoryCode(), ENERGY_PRODUCT_CATEGORY_CODE)) {
+                || !EnergyProductCategoryCodeEnum.exist(productCategory.getCategoryCode())) {
             log.debug("[handlerEnergyData] 当前设备 ID = [{}], 不是能源设备，不进行能源设备数据入库处理!", device.getId());
             // 不是能源数据，不做处理
             return;
@@ -189,35 +183,26 @@ public class DeviceMessageHandler {
         // 正向有功功率(FAP) 即为当前水电气表读数
         Map<String, Object> properties = event.getPayload().getProperties();
         // 查看仪表类型
-        EnergyTypeEnum meterType = event.getMeterType();
+        EnergyTypeEnum meterType = EnergyTypeEnum.ofType(event.getMessage().getMeterType());
         if (ObjectUtil.isNull(meterType) || !meterType.isEnergyMeter()) {
             log.debug("[handlerEnergyData] 当前设备 ID = [{}], productCategoryCode: [{}], energyType: [{}], 不是能源设备，不进行能源设备数据入库处理!",
                     device.getId(), productCategory.getCategoryCode(), meterType);
             return;
         }
-        // 移除仪表类型
-        properties.remove("energyType");
         for (Map.Entry<String, Object> entry : properties.entrySet()) {
             // 判断是否具有能源仪表读数物模型标识
             if (!ELECTRICITY_VALUE_MODEL_CODE.equals(entry.getKey())) {
                 continue;
             }
-            String redisKey = RedisKeyConstants.ENERGY_DEVICE_TIMED + ":" + device.getId();
-            // 校验Redis数据是否存在，不存在则推送MQ延时队列（暂定1小时）
-            if (!redisUtil.hasKey(redisKey)) {
-                energyTimedMessageProducer.sendDelayMessage(defaultPrefix + AssetsTopicConstants.ENERGY_TIMED_MESSAGE_PRODUCER,
-                        JSONUtil.toJsonStr(new EnergyTimedMessageVO(redisKey)), 10 * 1000L);
-            }
-            
-            BaseMessage baseMessage = BaseMessage.of();
+            BaseMessage baseMessage = event.getMessage();
             baseMessage.setMessageId(IdUtil.fastSimpleUUID());
             // 记录能源类型，用于区分水电表
             baseMessage.setMeterType(meterType.getId());
             baseMessage.setPayload(JSONUtil.toJsonStr(Maps.of(entry.getKey(), entry.getValue())));
             baseMessage.setTimestamp(LocalDateTimeUtils.getTimestamp());
             baseMessage.setThingId(device.getThirdId());
-            // 有则进行设置
-            redisUtil.set(redisKey, JSONUtil.toJsonStr(baseMessage));
+            // 推送到 ES 水电气入库逻辑
+            energyMessageProducer.send(baseMessage);
         }
     }
 

@@ -1,6 +1,6 @@
 package com.sn.platform.module.assets.event.message;
 
-import com.sn.platform.framework.es.enums.EnergyTypeEnum;
+import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,40 +25,18 @@ public class DeviceMessageEvent extends ApplicationEvent implements Serializable
     }
 
     /**
-     * 消息ID
+     * 统一消息替
      */
-    private String messageId;
-
-    /**
-     * 消息类型(标记上报消息类型)
-     */
-    private String messageType;
-    
-    /**
-     * 仪表类型(除了能源仪表外，其他都是 other)
-     */
-    private EnergyTypeEnum meterType;
+    private BaseMessage message;
 
     /**
      * 原始数据
      */
     private DeviceDataChangeVO payload;
     
-    public static DeviceMessageEvent of(
-            String messageId,
-            EnergyTypeEnum meterType,
-            DeviceDataChangeVO payload,
-            String messageType
-    ) {
-        DeviceMessageEvent event = DeviceMessageEvent.of(messageId, messageType, payload);
-        event.setMeterType(meterType);
-        return event;
-    }
-    
-    public static DeviceMessageEvent of(String messageId, String messageType, DeviceDataChangeVO payload) {
+    public static DeviceMessageEvent of(BaseMessage message, DeviceDataChangeVO payload) {
         DeviceMessageEvent event = new DeviceMessageEvent();
-        event.setMessageId(messageId);
-        event.setMessageType(messageType);
+        event.setMessage(message);
         event.setPayload(payload);
         return event;
     }

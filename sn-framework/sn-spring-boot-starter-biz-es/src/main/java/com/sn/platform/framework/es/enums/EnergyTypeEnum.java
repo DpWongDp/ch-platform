@@ -1,6 +1,7 @@
 package com.sn.platform.framework.es.enums;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.AllArgsConstructor;
 
 import java.util.Arrays;
@@ -46,7 +47,7 @@ public enum EnergyTypeEnum {
      */
     public static EnergyTypeEnum ofType(String type) {
         return Arrays.stream(EnergyTypeEnum.values())
-                .filter(v -> Objects.equals(v.getId(), type))
+                .filter(v -> StrUtil.isNotEmpty(type) && Objects.equals(v.getId(), type))
                 .findFirst()
                 .orElse(EnergyTypeEnum.other);
     }
