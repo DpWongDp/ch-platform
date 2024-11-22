@@ -51,11 +51,11 @@ import static com.sn.platform.framework.common.util.number.NumberUtils.getRingRa
 @Service
 @RequiredArgsConstructor
 public class AlarmReportServiceImpl {
-    
+
     private final AlarmRecordService alarmRecordService;
     private final AlarmOrderService alarmOrderService;
     private final TenantApi tenantApi;
-    
+
     /**
      * 今日告警总数
      */
@@ -90,16 +90,16 @@ public class AlarmReportServiceImpl {
                         .between(AlarmRecordDO::getCreateTime,
                                 formatNormal(currentYearTimes[0]), formatNormal(currentYearTimes[1]))
         );
-        
+
         result.setTotalToday(BigDecimal.valueOf(totalToday));
         result.setCurrMonth(BigDecimal.valueOf(totalCurrMonth));
         result.setCurrYear(BigDecimal.valueOf(totalCurrYear));
         // 环比
         result.setRingRateToday(getRingRate(BigDecimal.valueOf(totalToday), BigDecimal.valueOf(totalYesterday)));
-        
+
         return result;
     }
-    
+
     /**
      * 待确认告警数
      */
@@ -114,14 +114,14 @@ public class AlarmReportServiceImpl {
                         .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.confirmed.getCode())
         );
         result.setConfirmedToday(BigDecimal.valueOf(confirmedToday));
-        
+
         // 今日新增告警总数
         long increaseOnToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
                         .between(AlarmRecordDO::getCreateTime, formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
         );
         result.setIncreaseOnToday(BigDecimal.valueOf(increaseOnToday));
-        
+
         // 非今天的待确认告警总数
         long unconfirmedBeforeToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
@@ -131,13 +131,13 @@ public class AlarmReportServiceImpl {
         result.setUnconfirmedBeforeToday(BigDecimal.valueOf(unconfirmedBeforeToday));
         return result;
     }
-    
+
     /**
      * 今日工单总数
      */
     public ReportOrderTodayTotalAlarmVO fixedAlarmOrderReportOnToday() {
         ReportOrderTodayTotalAlarmVO result = ReportOrderTodayTotalAlarmVO.ofWithDefaultValue();
-        
+
         LocalDateTime[] todayTimes = LocalDateTimeUtils.today();
         LocalDateTime beginOfToday = todayTimes[0];
         long totalToday = alarmOrderService.count(
@@ -145,37 +145,37 @@ public class AlarmReportServiceImpl {
                         .between(AlarmOrderDO::getCreateTime,
                                 formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
         );
-        
+
         LocalDateTime[] yesterdayTimes = LocalDateTimeUtils.yesterday();
         long totalYesterday = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
                         .between(AlarmOrderDO::getCreateTime,
                                 formatNormal(yesterdayTimes[0]), formatNormal(yesterdayTimes[1]))
         );
-        
+
         LocalDateTime[] currMonthTimes = LocalDateTimeUtils.currentMonth(beginOfToday);
         long totalCurrMonth = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
                         .between(AlarmOrderDO::getCreateTime,
                                 formatNormal(currMonthTimes[0]), formatNormal(currMonthTimes[1]))
         );
-        
+
         LocalDateTime[] currentYearTimes = LocalDateTimeUtils.currentYear(beginOfToday);
         long totalCurrYear = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
                         .between(AlarmOrderDO::getCreateTime,
                                 formatNormal(currentYearTimes[0]), formatNormal(currentYearTimes[1]))
         );
-        
+
         result.setTotalToday(BigDecimal.valueOf(totalToday));
         result.setCurrMonth(BigDecimal.valueOf(totalCurrMonth));
         result.setCurrYear(BigDecimal.valueOf(totalCurrYear));
         // 环比
         result.setRingRateToday(getRingRate(BigDecimal.valueOf(totalToday), BigDecimal.valueOf(totalYesterday)));
-        
+
         return result;
     }
-    
+
     /**
      * 待处理工单数
      */
@@ -190,14 +190,14 @@ public class AlarmReportServiceImpl {
                         .eq(AlarmOrderDO::getState, AlarmOrderStateEnum.HANDLED.getCode())
         );
         result.setConfirmedToday(BigDecimal.valueOf(confirmedToday));
-        
+
         // 今日新增告警总数
         long increaseOnToday = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
                         .between(AlarmOrderDO::getCreateTime, formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
         );
         result.setIncreaseOnToday(BigDecimal.valueOf(increaseOnToday));
-        
+
         // 非今天的待确认告警总数
         long unconfirmedBeforeToday = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
@@ -207,7 +207,7 @@ public class AlarmReportServiceImpl {
         result.setUnconfirmedBeforeToday(BigDecimal.valueOf(unconfirmedBeforeToday));
         return result;
     }
-    
+
     public List<KeyValue<String, BigDecimal>> countAlarmRecordByAlarmLevel(ReportAlarmReqVO reqVO) {
         List<Map<String, Object>> mapList = alarmRecordService.listMaps(
                 Wrappers.<AlarmRecordDO>query()
@@ -225,7 +225,7 @@ public class AlarmReportServiceImpl {
                 })
                 .toList();
     }
-    
+
     /**
      * alarmLevel 转换成对应文字描述
      *
@@ -240,7 +240,7 @@ public class AlarmReportServiceImpl {
             default -> "未知级别";
         };
     }
-    
+
     /**
      * 告警事件趋势
      */
@@ -249,7 +249,7 @@ public class AlarmReportServiceImpl {
         List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(
                 reqVO.getStartTime(), reqVO.getEndTime(), interval);
         return dateRangeList.stream()
-                .map(dateTimes -> new KeyValue<String, BigDecimal>(
+                .map(dateTimes -> new KeyValue<>(
                         getDimensionNameOf(dateTimes[0], interval),
                         BigDecimal.valueOf(
                                 alarmRecordService.count(
@@ -260,7 +260,7 @@ public class AlarmReportServiceImpl {
                 ))
                 .toList();
     }
-    
+
     /**
      * 告警排行TOP5
      *
@@ -270,7 +270,7 @@ public class AlarmReportServiceImpl {
         if (ObjectUtil.isNull(reqVO) || ObjectUtil.isNull(reqVO.getType())) {
             throw exception("类型参数不能为空");
         }
-        QueryWrapper<AlarmRecordDO> queryWrapper = Wrappers.<AlarmRecordDO>query();
+        QueryWrapper<AlarmRecordDO> queryWrapper = Wrappers.query();
         queryWrapper.between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
                 .last("limit 5");
         if (1 == reqVO.getType()) {
@@ -299,7 +299,7 @@ public class AlarmReportServiceImpl {
                 ))
                 .toList();
     }
-    
+
     /**
      * 处理结果
      */
@@ -325,7 +325,7 @@ public class AlarmReportServiceImpl {
                 ))
                 .toList();
     }
-    
+
     /**
      * 告警工单趋势
      */
@@ -334,7 +334,7 @@ public class AlarmReportServiceImpl {
         List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(
                 reqVO.getStartTime(), reqVO.getEndTime(), interval);
         return dateRangeList.stream()
-                .map(dateTimes -> new KeyValue<String, BigDecimal>(
+                .map(dateTimes -> new KeyValue<>(
                         getDimensionNameOf(dateTimes[0], interval),
                         BigDecimal.valueOf(
                                 alarmOrderService.count(
@@ -345,7 +345,7 @@ public class AlarmReportServiceImpl {
                 ))
                 .toList();
     }
-    
+
     /**
      * 工单耗时
      */
@@ -374,7 +374,7 @@ public class AlarmReportServiceImpl {
                 ))
                 .toList();
     }
-    
+
     /**
      * 驾驶舱-安防(园区)-事件统计-告警事件
      */
@@ -398,14 +398,14 @@ public class AlarmReportServiceImpl {
             KeyValue<String, BigDecimal> unconfirmed = new KeyValue<>(key, BigDecimal.valueOf(unconfirmedTotal));
             resultVO.getUnconfirmedList().add(unconfirmed);
         });
-        
+
         // 累计未确认告警总数
         long totalUnconfirmed = alarmRecordService.count(Wrappers.<AlarmRecordDO>lambdaQuery()
                 .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode()));
         resultVO.setTotalUnconfirmed(BigDecimal.valueOf(totalUnconfirmed));
         return resultVO;
     }
-    
+
     /**
      * 驾驶舱-安防(园区)-事件统计-告警工单
      */
@@ -429,14 +429,14 @@ public class AlarmReportServiceImpl {
             KeyValue<String, BigDecimal> unconfirmed = new KeyValue<>(key, BigDecimal.valueOf(unconfirmedTotal));
             resultVO.getHandledList().add(unconfirmed);
         });
-        
+
         // 累计处理中工单总数
         long totalUnconfirmed = alarmOrderService.count(Wrappers.<AlarmOrderDO>lambdaQuery()
                 .eq(AlarmOrderDO::getState, AlarmOrderStateEnum.HANDLING.getCode()));
         resultVO.setTotalHandling(BigDecimal.valueOf(totalUnconfirmed));
         return resultVO;
     }
-    
+
     /**
      * 驾驶舱-安防(园区)-事件分析-告警等级
      */
@@ -455,7 +455,7 @@ public class AlarmReportServiceImpl {
                 )
                 .collect(Collectors.toList());
     }
-    
+
     /**
      * 转换告警记录等级
      *
@@ -480,7 +480,7 @@ public class AlarmReportServiceImpl {
             }
         }
     }
-    
+
     /**
      * 驾驶舱-安防(园区)-事件分析-告警类型
      */
@@ -499,8 +499,8 @@ public class AlarmReportServiceImpl {
                 )
                 .collect(Collectors.toList());
     }
-    
-    
+
+
     /**
      * 转换告警记录等级
      *
@@ -522,7 +522,7 @@ public class AlarmReportServiceImpl {
             }
         }
     }
-    
+
     /**
      * 驾驶舱-安防(园区)-事件分析-工单完结情况
      */
@@ -551,7 +551,7 @@ public class AlarmReportServiceImpl {
                 .toList();
         // 列表
         resultVO.setDatas(dataList);
-        
+
         // 总订单数
         resultVO.setTotalOrder(
                 BigDecimal.valueOf(alarmOrderService.count(Wrappers.<AlarmOrderDO>lambdaQuery()
@@ -566,7 +566,7 @@ public class AlarmReportServiceImpl {
                                 .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
                                 .eq(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getState)), AlarmOrderStateEnum.HANDLED.getCode())
                 ).stream()
-                .map(map -> (BigDecimal) map.getOrDefault("_value", 0))
+                .map(map -> (BigDecimal) Optional.ofNullable(map.get("_value")).orElse(BigDecimal.ZERO))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         // 平均耗时
         resultVO.setAvgCostTime(
@@ -578,7 +578,7 @@ public class AlarmReportServiceImpl {
         );
         return resultVO;
     }
-    
+
     /**
      * 驾驶舱-安防(集团)-事件统计-告警事件
      * <br>
@@ -587,13 +587,13 @@ public class AlarmReportServiceImpl {
     @MultiTenant
     public CockpitRecordTodayVO statisticsAlarmRecordCockpitOnTodayByGroup() {
         CockpitRecordTodayVO resultVO = CockpitRecordTodayVO.ofWithDefaultValue();
-        
+
         LocalDateTime[] times = LocalDateTimeUtils.today();
         // 累计处理中记录总数
         long totalUnconfirmed = alarmRecordService.count(Wrappers.<AlarmRecordDO>lambdaQuery()
                 .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode()));
         resultVO.setTotalUnconfirmed(BigDecimal.valueOf(totalUnconfirmed));
-        
+
         // 今天未确认记录总数
         long todayUnconfirmed = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
@@ -601,7 +601,7 @@ public class AlarmReportServiceImpl {
                         .between(AlarmRecordDO::getCreateTime, times[0], times[1])
         );
         resultVO.setTodayUnconfirmed(BigDecimal.valueOf(todayUnconfirmed));
-        
+
         // 今天已确认记录总数
         long todayConfirmed = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
@@ -609,13 +609,13 @@ public class AlarmReportServiceImpl {
                         .between(AlarmRecordDO::getCreateTime, times[0], times[1])
         );
         resultVO.setTodayConfirmed(BigDecimal.valueOf(todayConfirmed));
-        
+
         // 今日工单总数
         resultVO.setTodayTotal(BigDecimal.valueOf(totalUnconfirmed + todayConfirmed));
-        
+
         return resultVO;
     }
-    
+
     /**
      * 驾驶舱-安防(集团)-事件统计-告警工单
      * <br>
@@ -624,13 +624,13 @@ public class AlarmReportServiceImpl {
     @MultiTenant
     public CockpitOrderTodayVO statisticsAlarmOrderCockpitOnTodayByGroup() {
         CockpitOrderTodayVO resultVO = CockpitOrderTodayVO.ofWithDefaultValue();
-        
+
         LocalDateTime[] times = LocalDateTimeUtils.today();
         // 累计处理中工单总数
         long totalUnconfirmed = alarmOrderService.count(Wrappers.<AlarmOrderDO>lambdaQuery()
                 .eq(AlarmOrderDO::getState, AlarmOrderStateEnum.HANDLING.getCode()));
         resultVO.setTotalUnconfirmed(BigDecimal.valueOf(totalUnconfirmed));
-        
+
         // 今天处理中工单总数
         long todayUnconfirmed = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
@@ -638,7 +638,7 @@ public class AlarmReportServiceImpl {
                         .between(AlarmOrderDO::getCreateTime, times[0], times[1])
         );
         resultVO.setTodayUnconfirmed(BigDecimal.valueOf(todayUnconfirmed));
-        
+
         // 今天已处理工单总数
         long todayConfirmed = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
@@ -646,13 +646,13 @@ public class AlarmReportServiceImpl {
                         .between(AlarmOrderDO::getCreateTime, times[0], times[1])
         );
         resultVO.setTodayConfirmed(BigDecimal.valueOf(todayConfirmed));
-        
+
         // 今日工单总数
         resultVO.setTodayTotal(BigDecimal.valueOf(totalUnconfirmed + todayConfirmed));
-        
+
         return resultVO;
     }
-    
+
     /**
      * 驾驶舱-安防(园区)-事件分析-告警事件统计
      *
@@ -679,7 +679,7 @@ public class AlarmReportServiceImpl {
                 })
                 .toList();
     }
-    
+
     /**
      * 驾驶舱-安防(园区)-事件分析-告警事件统计
      *
@@ -689,7 +689,7 @@ public class AlarmReportServiceImpl {
     public List<KeyValue<String, BigDecimal>> analysisAlarmOrderCockpitByAlarmTypeByGroup(ReportAlarmReqVO reqVO) {
         return analysisAlarmOrderCockpitByAlarmTypeByPark(reqVO);
     }
-    
+
     /**
      * 驾驶舱-安防(园区)-告警工单分析-告警工单统计
      *
@@ -713,7 +713,7 @@ public class AlarmReportServiceImpl {
                 })
                 .toList();
     }
-    
+
     /**
      * 驾驶舱-安防(集团)-告警工单分析-告警工单数
      */
@@ -745,7 +745,7 @@ public class AlarmReportServiceImpl {
                 ))
                 .toList();
         resultVO.setDatas(dataList);
-        
+
         // 工单数
         long total = alarmOrderService.count(Wrappers.<AlarmOrderDO>lambdaQuery()
                 .between(AlarmOrderDO::getCreateTime, reqVO.getStartTime(), reqVO.getEndTime()));

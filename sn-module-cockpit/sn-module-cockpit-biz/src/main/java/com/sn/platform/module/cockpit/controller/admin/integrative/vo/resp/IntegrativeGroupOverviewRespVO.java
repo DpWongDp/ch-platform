@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 /**
  * @author wangyusi
  * @version 1.0
- * @description: 综合驾驶舱-集团概况 Response VO
+ * @description: 综合驾驶舱(集团侧)-集团概况 Response VO
  * @date 2024/11/21
  */
 @Data

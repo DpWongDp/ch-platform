@@ -7,13 +7,13 @@ import cn.hutool.core.date.Month;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.util.date.DateUtils;
-import com.sn.platform.module.cockpit.controller.admin.integrative.vo.resp.IntegrativeGroupContractRespVO;
-import com.sn.platform.module.cockpit.controller.admin.integrative.vo.resp.IntegrativeGroupOverviewRespVO;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.cockpit.controller.admin.integrative.vo.resp.*;
 import com.sn.platform.module.cockpit.util.FlyRiseCockpitUtils;
-import com.sn.platform.module.cockpit.util.bo.LeaseAndSaleContractRespBO;
-import com.sn.platform.module.cockpit.util.bo.ParkCountAndAreaRespBO;
-import com.sn.platform.module.cockpit.util.bo.RentedAreaRateRespBO;
-import com.sn.platform.module.cockpit.util.bo.SigningContractRespBO;
+import com.sn.platform.module.cockpit.util.bo.*;
+import com.sn.platform.module.system.api.tenant.TenantApi;
+import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
+import com.sn.platform.module.system.enums.tenant.TenantTypeEnum;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -38,6 +38,9 @@ public class IntegrativeServiceImpl implements IntegrativeService{
 
     @Resource
     private FlyRiseCockpitUtils flyRiseCockpitUtils;
+
+    @Resource
+    private TenantApi tenantApi;
 
     @Override
     public IntegrativeGroupOverviewRespVO getGroupOverview() {
@@ -161,6 +164,55 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         respVO.setTotal(totalSum);
         respVO.setData(completedList);
         return respVO;
+    }
+
+    @Override
+    public IntegrativeGroupPropertyRespVO getPropertyInformation() {
+        //TODO: 待补充业务细节
+        //每个租户需要单独查一次
+        //查出当前园区租户信息->获取第三方id
+        //使用第三方id查相关信息
+        return null;
+    }
+
+    @Override
+    public IntegrativeGroupEngineeringRespVO getGroupEngineer(String tenantId) {
+        //TODO： 待补充业务细节
+        //没有入参则默认查集团全部数值
+        //根据入参查单一园区信息
+        //根据租户id查租户信息，判断类型是否是园区类型，获取到第三方id
+        //使用第三方id查相关信息
+        return null;
+    }
+
+    @Override
+    public List<IntegrativeGroupLandRespVO> getGroupLand(String tenantId) {
+        //TODO: 待补充业务细节
+        List<IntegrativeGroupLandRespVO> respList = new ArrayList<>();
+        String thirdId = null;
+        //没有入参则默认查集团全部数值
+        if (ObjectUtil.isNotNull(tenantId)){
+            //获取园区第三方id
+            //根据租户id查租户信息，判断类型是否是园区类型，获取到第三方id
+            TenantRespDTO tenantRespDTO = tenantApi.getTenantById(TenantContextHolder.getTenantId()).getCheckedData();
+            if (ObjectUtil.isNotNull(tenantRespDTO) || TenantTypeEnum.PARK.getValue().equals(tenantRespDTO.getType())){
+                thirdId = tenantRespDTO.getThirdId();
+            }
+        }
+        //使用第三方id查相关信息
+        LandSpaceRespBO landSpace = flyRiseCockpitUtils.getLandSpace(thirdId);
+        if (ObjectUtil.isNull(landSpace) || CollUtil.isEmpty(landSpace.getData())){
+            return respList;
+        }
+        //响应数据处理
+        List<LandSpaceRespBO.LandData> landDataList = landSpace.getData();
+        respList = landDataList.stream().map(
+                data -> IntegrativeGroupLandRespVO.builder()
+                        .landName(data.getLandNatureName())
+                        .count(data.getCount())
+                        .area(data.getSum()).build()
+        ).toList();
+        return respList;
     }
 
     private List<String[]> generateDateList(){
