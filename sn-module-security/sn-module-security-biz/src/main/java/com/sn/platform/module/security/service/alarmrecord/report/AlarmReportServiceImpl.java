@@ -19,7 +19,7 @@ import com.sn.platform.module.security.enums.alarmrecord.AlarmRecordStatusEnum;
 import com.sn.platform.module.security.service.alarmorder.AlarmOrderService;
 import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
-import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
+import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.toolkit.FieldUtils;
@@ -662,7 +662,7 @@ public class AlarmReportServiceImpl {
     public List<Map<String, Object>> analysisAlarmOrderCockpitByAlarmLevelByGroup(
             ReportAlarmReqVO reqVO
     ) {
-        List<TenantRespDTO> tenantRespDTOList = tenantApi.getTenantList().getCheckedData();
+        List<TenantSimpleRespDTO> tenantRespDTOList = tenantApi.getTenantList().getCheckedData();
         return tenantRespDTOList
                 .stream()
                 .filter(Objects::nonNull)
@@ -697,7 +697,7 @@ public class AlarmReportServiceImpl {
      */
     @MultiTenant
     public List<KeyValue<String, BigDecimal>> statisticAlarmOrderCockpitByTenantsByGroup(ReportAlarmReqVO reqVO) {
-        List<TenantRespDTO> tenantRespDTOList = tenantApi.getTenantList().getCheckedData();
+        List<TenantSimpleRespDTO> tenantRespDTOList = tenantApi.getTenantList().getCheckedData();
         return tenantRespDTOList
                 .stream()
                 .filter(Objects::nonNull)

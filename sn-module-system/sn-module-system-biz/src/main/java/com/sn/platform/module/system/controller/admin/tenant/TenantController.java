@@ -8,7 +8,6 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
-import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
 import com.sn.platform.module.system.controller.admin.tenant.vo.tenant.*;
 import com.sn.platform.module.system.dal.dataobject.tenant.TenantDO;
 import com.sn.platform.module.system.enums.tenant.TenantTypeEnum;

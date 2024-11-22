@@ -32,7 +32,7 @@ import com.sn.platform.module.energy.enums.metering.EnergyMetricTypeEnum;
 import com.sn.platform.module.energy.enums.standard.StandardConstants;
 import com.sn.platform.module.energy.service.standard.StandardService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
-import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
+import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -247,14 +247,14 @@ public class ParkCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取租户列表
-        List<TenantRespDTO> tenants = tenantApi.getParkList(
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(
                 TenantContextHolder.getTenantId()).getCheckedData();
 
         // 3. 遍历租户,累加各项指标
         BigDecimal totalGeneration = BigDecimal.ZERO;
         BigDecimal totalSelfUse = BigDecimal.ZERO;
 
-        for (TenantRespDTO tenant : tenants) {
+        for (TenantSimpleRespDTO tenant : tenants) {
             // 3.1 获取逆变器产品和设备
             List<ProductSimpleInfoDTO> inverterProducts = deviceApi.getProductListByCode(
                     DataTypeConstants.INVERTER).getCheckedData();
@@ -333,7 +333,7 @@ public class ParkCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取租户列表
-        List<TenantRespDTO> tenants = tenantApi.getParkList(
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(
                 TenantContextHolder.getTenantId()).getCheckedData();
 
         // 3. 遍历租户,累加各项指标
@@ -342,7 +342,7 @@ public class ParkCockpitReportServiceImpl {
         int totalSiteCount = 0;
         int totalPanelCount = 0;
 
-        for (TenantRespDTO tenant : tenants) {
+        for (TenantSimpleRespDTO tenant : tenants) {
             // 3.1 获取逆变器产品和设备
             List<ProductSimpleInfoDTO> inverterProducts = deviceApi.getProductListByCode(
                     DataTypeConstants.INVERTER).getCheckedData();
@@ -426,7 +426,7 @@ public class ParkCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取租户列表
-        List<TenantRespDTO> tenants = tenantApi.getParkList(
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(
                 TenantContextHolder.getTenantId()).getCheckedData();
 
         // 3. 遍历租户,累加各项指标
@@ -435,7 +435,7 @@ public class ParkCockpitReportServiceImpl {
         BigDecimal totalChargingTime = BigDecimal.ZERO;
         int totalPileCount = 0;
 
-        for (TenantRespDTO tenant : tenants) {
+        for (TenantSimpleRespDTO tenant : tenants) {
             // 3.1 获取充电桩产品和设备
             List<ProductSimpleInfoDTO> chargingProducts = deviceApi.getProductListByCode(
                     DataTypeConstants.CHARGING_STATION_METER).getCheckedData();
@@ -503,7 +503,7 @@ public class ParkCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取租户列表
-        List<TenantRespDTO> tenants = tenantApi.getParkList(
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(
                 TenantContextHolder.getTenantId()).getCheckedData();
 
         List<CleanEnergyTrendRespVO> result = new ArrayList<>();
@@ -514,7 +514,7 @@ public class ParkCockpitReportServiceImpl {
             BigDecimal totalSelfUse = BigDecimal.ZERO;
 
             // 3.1 遍历租户累加数据
-            for (TenantRespDTO tenant : tenants) {
+            for (TenantSimpleRespDTO tenant : tenants) {
                 // 获取逆变器产品和设备
                 List<ProductSimpleInfoDTO> inverterProducts = deviceApi.getProductListByCode(
                         DataTypeConstants.INVERTER).getCheckedData();
@@ -584,7 +584,7 @@ public class ParkCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取租户列表
-        List<TenantRespDTO> tenants = tenantApi.getParkList(
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(
                 TenantContextHolder.getTenantId()).getCheckedData();
 
         List<ChargingPileTrendRespVO> result = new ArrayList<>();
@@ -594,7 +594,7 @@ public class ParkCockpitReportServiceImpl {
             BigDecimal totalChargingPower = BigDecimal.ZERO;
 
             // 3.1 遍历租户累加数据
-            for (TenantRespDTO tenant : tenants) {
+            for (TenantSimpleRespDTO tenant : tenants) {
                 // 获取充电桩产品和设备
                 List<ProductSimpleInfoDTO> chargingProducts = deviceApi.getProductListByCode(
                         DataTypeConstants.CHARGING_STATION_METER).getCheckedData();
@@ -651,7 +651,7 @@ public class ParkCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取当前租户
-        List<TenantRespDTO> tenantRespDTOList = tenantApi.getParkList(TenantContextHolder.getTenantId())
+        List<TenantSimpleRespDTO> tenantRespDTOList = tenantApi.getParkList(TenantContextHolder.getTenantId())
                 .getCheckedData();
 
         // 3. 获取碳排因子配置

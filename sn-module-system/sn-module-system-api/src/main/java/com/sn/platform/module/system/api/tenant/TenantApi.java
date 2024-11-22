@@ -2,6 +2,7 @@ package com.sn.platform.module.system.api.tenant;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
+import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import com.sn.platform.module.system.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,9 +34,15 @@ public interface TenantApi {
     
     @GetMapping(PREFIX + "/query/no-paging")
     @Operation(summary = "获得所有租户编号")
-    CommonResult<List<TenantRespDTO>> getTenantList();
+    CommonResult<List<TenantSimpleRespDTO>> getTenantList();
 
     @GetMapping(PREFIX + "/park-list")
     @Operation(summary = "根据集团id获取所有园区信息集合")
-    CommonResult<List<TenantRespDTO>> getParkList(@RequestParam("id") Long id);
+    CommonResult<List<TenantSimpleRespDTO>> getParkList(@RequestParam("id") Long id);
+
+    @GetMapping(PREFIX + "/id")
+    @Operation(summary = "根据租户id获取租户对象")
+    @Parameter(name = "id", description = "租户编号", required = true, example = "1024")
+    CommonResult<TenantRespDTO> getTenantById(@RequestParam("id") Long id);
+
 }
