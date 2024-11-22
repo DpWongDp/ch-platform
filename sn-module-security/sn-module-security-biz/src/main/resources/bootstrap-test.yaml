@@ -5,7 +5,7 @@ spring:
     nacos:
       discovery:
         server-addr: 192.168.1.216:8848
-        namespace: kxc-test # 命名空间。这里使用 dev 开发环境
+        namespace: wys-dev # 命名空间。这里使用 dev 开发环境
     # IP 匹配规则，支持正则
     inetutils:
       preferred-networks: 192.168

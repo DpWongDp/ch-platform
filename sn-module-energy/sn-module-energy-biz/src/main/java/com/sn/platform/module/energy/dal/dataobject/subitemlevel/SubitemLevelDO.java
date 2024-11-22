@@ -49,5 +49,9 @@ public class SubitemLevelDO {
      * 描述(200字)
      */
     private String remarks;
+    /**
+     * 租户ID
+     */
+    private String tenantId;
 
 }

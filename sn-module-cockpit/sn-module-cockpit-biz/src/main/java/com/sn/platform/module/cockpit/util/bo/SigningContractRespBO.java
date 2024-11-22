@@ -12,7 +12,7 @@ import java.util.List;
  * @date 2024/11/21
  */
 @Data
-public class SigningContractRespBO extends FlyRiseRespTemplateBO{
+public class SigningContractRespBO extends DpScreenRespTemplateBO {
 
     private List<SigningContractData> data;
 

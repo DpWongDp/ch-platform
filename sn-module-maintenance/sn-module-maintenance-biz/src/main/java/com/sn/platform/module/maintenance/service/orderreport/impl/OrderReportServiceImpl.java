@@ -23,7 +23,7 @@ import com.sn.platform.module.maintenance.service.orderreport.OrderReportService
 import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsQueryDTO;
 import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
 import com.sn.platform.module.system.api.tenant.TenantApi;
-import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
+import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -68,13 +68,13 @@ public class OrderReportServiceImpl implements OrderReportService {
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception(TENANT_NOT_EXISTS);
         }
-        List<TenantRespDTO> tenantList = tenantApi.getParkList(TenantContextHolder.getTenantId()).getCheckedData();
+        List<TenantSimpleRespDTO> tenantList = tenantApi.getParkList(TenantContextHolder.getTenantId()).getCheckedData();
         if (CollUtil.isEmpty(tenantList)){
             throw exception(TENANT_NOT_EXISTS);
         }
         //2、查询园区工单统计结果
         List<Long> tenantIdList = tenantList.stream()
-                .map(TenantRespDTO::getId)
+                .map(TenantSimpleRespDTO::getId)
                 .collect(Collectors.toList());
         //3、忽略租户
         TenantContextHolder.setIgnore(true);

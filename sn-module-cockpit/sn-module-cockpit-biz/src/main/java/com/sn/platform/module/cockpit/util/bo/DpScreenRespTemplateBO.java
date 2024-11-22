@@ -5,11 +5,11 @@ import lombok.Data;
 /**
  * @author wangyusi
  * @version 1.0
- * @description: 飞企接口响应模板类
+ * @description: 飞企dp-screen-api接口响应模板类
  * @date 2024/11/21
  */
 @Data
-public class FlyRiseRespTemplateBO {
+public class DpScreenRespTemplateBO {
 
     /**
      * 响应码

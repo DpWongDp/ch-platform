@@ -4,16 +4,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
 @Accessors(chain = true)
 @Schema(description = "园区侧-能效驾驶舱-用水用电趋势返回值对象")
-public class EnergyTrendAnalysisRespVO implements Serializable {
-    @Serial
-    private static final long serialVersionUID = -898734320869203699L;
+public class EnergyTrendAnalysisRespVO {
 
     @Schema(description = "时间")
     private String time;

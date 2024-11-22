@@ -29,7 +29,7 @@ import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessType
 import com.sn.platform.module.security.service.personnelaccess.BO.PersonnelAccessHistogramReqBO;
 import com.sn.platform.module.security.service.personnelaccess.PersonnelAccessService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
-import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
+import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.biz.EsPageInfo;
@@ -428,7 +428,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             log.error("当前集团租户不存在！不处理！");
             return respList;
         }
-        List<TenantRespDTO> parkList = tenantApi.getParkList(tenantId).getCheckedData();
+        List<TenantSimpleRespDTO> parkList = tenantApi.getParkList(tenantId).getCheckedData();
         //2、遍历租户list查询->处理查询结果
         if (CollUtil.isEmpty(parkList)){
             log.error("当前集团下不存在有效园区！不处理！tenantId:[{}]",tenantId);

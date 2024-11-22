@@ -11,7 +11,7 @@ import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
-import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
+import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -59,14 +59,14 @@ public class GroupCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 1.获取当前租户Id下的子园区或厂房列表
-        List<TenantRespDTO> tenants = tenantApi.getParkList(
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(
                 TenantContextHolder.getTenantId()).getCheckedData();
 
         // 2. 计算每个园区的用能量
         List<EnergyUsageProportionVO> result = new ArrayList<>();
         BigDecimal totalUsage = BigDecimal.ZERO;
 
-        for (TenantRespDTO tenant : tenants) {
+        for (TenantSimpleRespDTO tenant : tenants) {
             // 获取园区下的设备
             List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
                     new LambdaQueryWrapper<DeviceLevelDO>()
@@ -137,12 +137,12 @@ public class GroupCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2.获取当前租户Id下的子园区或厂房列表
-        List<TenantRespDTO> tenants = tenantApi.getParkList(
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(
                 TenantContextHolder.getTenantId()).getCheckedData();
 
         // 3. 遍历园区计算用量
         List<EnergyUsageAnalysisVO> result = new ArrayList<>();
-        for (TenantRespDTO tenant : tenants) {
+        for (TenantSimpleRespDTO tenant : tenants) {
             // 获取园区下的设备
             List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
                     new LambdaQueryWrapper<DeviceLevelDO>()
@@ -208,13 +208,13 @@ public class GroupCockpitReportServiceImpl {
 
 
         // 3. 获取当前租户Id下的子园区或厂房列表
-        List<TenantRespDTO> tenants = tenantApi.getParkList(
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(
                 TenantContextHolder.getTenantId()).getCheckedData();
 
 
         // 4. 遍历园区计算成本
         List<EnergyCostStatisticsRespVO> result = new ArrayList<>();
-        for (TenantRespDTO tenant : tenants) {
+        for (TenantSimpleRespDTO tenant : tenants) {
             // 获取园区下的设备
             List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
                     new LambdaQueryWrapper<DeviceLevelDO>()
