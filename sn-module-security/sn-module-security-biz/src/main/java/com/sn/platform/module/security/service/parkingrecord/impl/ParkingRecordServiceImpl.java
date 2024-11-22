@@ -4,24 +4,34 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.DateUtils;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordPageReqVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordSaveReqVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordStandardPageReqVO;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.*;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordStandardPageRespVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTenantCountRespVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTrendRespVO;
 import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import com.sn.platform.module.security.dal.mysql.parkingrecord.ParkingRecordMapper;
 import com.sn.platform.module.security.enums.parking.ParkingRecordAccessTypeEnum;
 import com.sn.platform.module.security.service.parkingrecord.ParkingRecordService;
+import com.sn.platform.module.system.api.tenant.TenantApi;
+import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -34,12 +44,16 @@ import static com.sn.platform.module.security.enums.ErrorCodeConstants.PARKING_R
  *
  * @author 超级管理员
  */
+@Slf4j
 @Service
 @Validated
 public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, ParkingRecordDO> implements ParkingRecordService {
 
     @Resource
     private ParkingRecordMapper parkingRecordMapper;
+
+    @Resource
+    private TenantApi tenantApi;
 
     @Override
     public String createParkingRecord(ParkingRecordSaveReqVO createReqVO) {
@@ -158,17 +172,103 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
         return finalPageResult;
     }
 
-    /**
-     * 生成日期间隔
-     * @param startTime 开始时间
-     * @param endTime 结束时间
-     * @return
-     */
-    private String generateDuration(LocalDateTime startTime, LocalDateTime endTime){
-        Duration parkingDuration = Duration.between(startTime, endTime);
-        long hours = parkingDuration.toHours();
-        long minutes = parkingDuration.toMillis() % 60;
-        // 返回格式化的字符串
-        return String.format("%d小时%d分钟", hours, minutes);
+    @Override
+    public List<ParkingRecordTenantCountRespVO> countTotalGroup(ParkingRecordCountReqVO reqVO) {
+        List<ParkingRecordTenantCountRespVO> respList = new ArrayList<>();
+        //数据预判断
+        if (ObjectUtil.isNull(reqVO) || reqVO.getStartTime().isAfter(reqVO.getEndTime())){
+            log.error("入参错误！不处理！源数据:[{}]",JSONUtil.toJsonStr(reqVO));
+            return respList;
+        }
+        //1、根据集团租户查询园区租户信息
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (ObjectUtil.isNull(tenantId)){
+            log.error("当前集团租户不存在！不处理！");
+            return respList;
+        }
+        List<TenantRespDTO> parkList = tenantApi.getParkList(tenantId).getCheckedData();
+        //2、遍历租户list查询->处理查询结果
+        if (CollUtil.isEmpty(parkList)){
+            log.error("当前集团不存在有效园区！不处理！tenantId:[{}]",tenantId);
+            return respList;
+        }
+        parkList.forEach(
+                park -> {
+                    //返回数据准备
+                    if (ObjectUtil.isNotNull(park.getId())){
+                        TenantContextHolder.setTenantId(park.getId());
+                        TenantContextHolder.setIgnore(false);
+                        ParkingRecordTenantCountRespVO respVO = countTotalPark(reqVO);
+                        respVO.setTenantName(park.getName());
+                        respList.add(respVO);
+                    }
+                }
+        );
+        return respList;
     }
+
+    @Override
+    public ParkingRecordTenantCountRespVO countTotalPark(ParkingRecordCountReqVO reqVO) {
+        ParkingRecordTenantCountRespVO respVO = ParkingRecordTenantCountRespVO.of(TenantContextHolder.getTenantId(), null);
+        if (ObjectUtil.isNull(reqVO) || reqVO.getStartTime().isAfter(reqVO.getEndTime())){
+            log.error("入参错误！不处理！源数据:[{}]",JSONUtil.toJsonStr(reqVO));
+            return respVO;
+        }
+        LocalDateTime startTime = reqVO.getStartTime();
+        LocalDateTime endTime = reqVO.getEndTime();
+        //设置租户信息
+        //统计进场数
+        Long enter = parkingRecordMapper.selectCount(new LambdaQueryWrapperX<ParkingRecordDO>()
+                .between(ParkingRecordDO::getInTime, startTime, endTime)
+                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode()));
+        //统计出场数
+        Long exit = parkingRecordMapper.selectCount(new LambdaQueryWrapperX<ParkingRecordDO>()
+                .between(ParkingRecordDO::getOutTime, startTime, endTime)
+                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode()));
+        respVO.setEnter(enter);
+        respVO.setExit(exit);
+        return respVO;
+    }
+
+    @Override
+    public List<ParkingRecordTrendRespVO> statisticsRecordTrend(ParkingRecordStatisticsReqVO reqVO) {
+        List<ParkingRecordTrendRespVO> respList = new ArrayList<>();
+        if (ObjectUtil.isNull(reqVO) || reqVO.getStartTime().isAfter(reqVO.getEndTime())){
+            log.error("入参错误！不处理！源数据:[{}]", JSONUtil.toJsonStr(reqVO));
+            return respList;
+        }
+        DateIntervalEnum interval = DateIntervalEnum.valueOf(reqVO.getInterval());
+        if (ObjectUtil.isNull(interval)){
+            log.error("当前指定时间间隔不存在！不处理！源数据:[{}]",JSONUtil.toJsonStr(reqVO));
+            return respList;
+        }
+        List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(
+                reqVO.getStartTime(),
+                reqVO.getEndTime(),
+                interval
+        );
+        if (CollUtil.isNotEmpty(dateRangeList)){
+            respList = dateRangeList.stream()
+                    .map(dateTimes -> {
+                        String dimension = dateTimes[0].format(
+                                DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+                        );
+                        //统计进园数
+                        Long enter = parkingRecordMapper.selectCount(new LambdaQueryWrapperX<ParkingRecordDO>()
+                                .between(ParkingRecordDO::getInTime, dateTimes[0], dateTimes[1])
+                                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode()));
+                        //统计出园数
+                        Long exit = parkingRecordMapper.selectCount(new LambdaQueryWrapperX<ParkingRecordDO>()
+                                .between(ParkingRecordDO::getOutTime, dateTimes[0], dateTimes[1])
+                                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode()));
+                        return ParkingRecordTrendRespVO.builder()
+                                .dimension(dimension)
+                                .enter(enter)
+                                .exit(exit).build();
+                    })
+                    .toList();
+        }
+        return respList;
+    }
+
 }

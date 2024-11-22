@@ -18,6 +18,7 @@ public class TeamUpdateReqVO extends TeamBaseVO {
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "32374")
     @NotNull(message = "主键不能为空")
     private Long id;
+
     @Schema(description = "队伍人员列表", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<TeamUserDO> teamPropleList;
 }

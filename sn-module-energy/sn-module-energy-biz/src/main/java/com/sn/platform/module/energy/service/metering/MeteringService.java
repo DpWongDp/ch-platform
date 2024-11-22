@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -238,4 +239,14 @@ public interface MeteringService {
      * @return 历史记录
      */
     PageResult<MeteringHistoryRespVO> getEnergyMeteringHistoryPage(@Valid MeteringHistoryReqVO historyReqVO);
+
+    /**
+     * 下载历史抄表导入模板
+     *
+     * @param response 响应
+     * @throws IOException 写入文件异常
+     */
+    void downloadTemplate(HttpServletResponse response) throws IOException;
+
+
 }

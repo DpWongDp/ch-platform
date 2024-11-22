@@ -690,13 +690,13 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             if (log.isDebugEnabled()) {
                 log.info("正在执行job: [{}], planId: [{}], planContent: [{}]", e.getPatrolName(), e.getId(), e.getCronString());
             }
-            String corn = e.getCronString();
-            if (StrUtil.isBlankIfStr(corn)) {
+            String cron = e.getCronString();
+            if (StrUtil.isBlankIfStr(cron)) {
                 log.info(" cron 为空，不执行: [{}]", JSONObject.toJSON(e));
                 return;
             }
             //获取cron
-            CronPattern cronPattern = CronPattern.of(e.getCronString());
+            CronPattern cronPattern = CronPattern.of(cron);
             Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC+8")));
             calendar.setTime(new Date());
             calendar.add(Calendar.DAY_OF_MONTH, -1);

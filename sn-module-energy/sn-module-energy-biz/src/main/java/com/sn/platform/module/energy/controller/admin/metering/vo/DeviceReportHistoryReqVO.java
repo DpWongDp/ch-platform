@@ -12,6 +12,8 @@ import java.util.List;
 @Data
 public class DeviceReportHistoryReqVO extends PageParam {
 
+    @Schema(description = "当前层级id")
+    private Long id;
     @Schema(description = "统计周期类型")
     private String dateType;
     @Schema(description = "开始时间")

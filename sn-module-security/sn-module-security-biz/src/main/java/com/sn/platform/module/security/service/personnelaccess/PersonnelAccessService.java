@@ -35,6 +35,20 @@ public interface PersonnelAccessService {
     PersonnelAccessCountRespVO countTodayTotal(String categoryCode);
 
     /**
+     * 统计24小时人流量变化趋势
+     * @param categoryCode 产品分类code
+     * @return 统计信息
+     */
+    List<PersonnelAccessTrendRespVO> countDayTrend(String categoryCode);
+
+    /**
+     * 近一年入园人数统计
+     * @param categoryCode 产品分类code
+     * @return 统计信息
+     */
+    List<PersonnelAccessTrendRespVO> countYearTrend(String categoryCode);
+
+    /**
      * 获取日期直方图数据集合
      * @param reqBO 请求对象(包括:时间间隔类型、开始时间、结束时间、产品分类code、通行类型、产品类型)
      * @return 日期直方图数据集合

@@ -9,6 +9,7 @@ import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.DateIosUtils;
 import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
@@ -243,6 +244,101 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         return recordList.stream()
                 .map(document -> BeanUtil.toBean(document, PersonnelAccessRespVO.class))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PersonnelAccessTrendRespVO> countDayTrend(String categoryCode) {
+        //时间处理
+        LocalDateTime endTime = LocalDateTime.now();
+        LocalDateTime temporary = endTime.minusHours(23);
+        LocalDateTime startTime = temporary.toLocalDate().atTime(temporary.getHour(), 0, 0);
+        List<LocalDateTime> timeList = DateIosUtils.generateHourlyTimes(startTime, endTime);
+        List<PersonnelAccessTrendRespVO> resultList = timeList.stream().map(
+                time -> PersonnelAccessTrendRespVO.of(
+                        time.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_HOUR_MINUTE))
+                )
+        ).collect(Collectors.toList());
+        //查询进园数
+        PersonnelAccessHistogramReqBO enterParkReqBO = PersonnelAccessHistogramReqBO.builder()
+                .interval(DateHistogramInterval.HOUR)
+                .startTime(startTime)
+                .endTime(endTime)
+                .categoryCode(categoryCode)
+                .accessType(PersonnelAccessTypeEnum.ENTER.getCode())
+                .productType(PersonnelAccessProductTypeEnum.PARK.getCode()).build();
+        List<PersonnelAccessTrendRespVO> enterParkList = getHistogramDataList(enterParkReqBO);
+        //查询出园数
+        PersonnelAccessHistogramReqBO exitParkReqBO = PersonnelAccessHistogramReqBO.builder()
+                .interval(DateHistogramInterval.HOUR)
+                .startTime(startTime)
+                .endTime(endTime)
+                .categoryCode(categoryCode)
+                .accessType(PersonnelAccessTypeEnum.EXIT.getCode())
+                .productType(PersonnelAccessProductTypeEnum.PARK.getCode()).build();
+        List<PersonnelAccessTrendRespVO> exitParkList = getHistogramDataList(exitParkReqBO);
+        //数据处理
+        if (CollUtil.isNotEmpty(enterParkList)){
+            enterParkList.forEach(enter -> {
+                LocalDateTime dateTime = LocalDateTime.parse(
+                        enter.getTime(),
+                        DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+                );
+                String time = dateTime.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_HOUR_MINUTE));
+                resultList.stream()
+                        .filter(result -> time.equals(result.getTime()))
+                        .findFirst()
+                        .ifPresent(result -> result.setEnter(enter.getTotal()));
+            });
+        }
+        if (CollUtil.isNotEmpty(exitParkList)){
+            exitParkList.forEach(exit -> {
+                LocalDateTime dateTime = LocalDateTime.parse(
+                        exit.getTime(),
+                        DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+                );
+                String time = dateTime.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_HOUR_MINUTE));
+                resultList.stream()
+                        .filter(result -> time.equals(result.getTime()))
+                        .findFirst()
+                        .ifPresent(result -> result.setExit(exit.getTotal()));
+            });
+        }
+        return resultList;
+    }
+
+    @Override
+    public List<PersonnelAccessTrendRespVO> countYearTrend(String categoryCode) {
+        //时间处理
+        LocalDateTime endTime = LocalDateTime.now();
+        LocalDateTime temporary = endTime.minusMonths(11);
+        LocalDateTime startTime = temporary.toLocalDate().atTime(0, 0, 0);
+        List<LocalDateTime> timeList = DateIosUtils.generateMonthlyTimes(startTime, endTime);
+        List<PersonnelAccessTrendRespVO> resultList = timeList.stream().map(
+                time -> PersonnelAccessTrendRespVO.of(time.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH)))
+        ).collect(Collectors.toList());
+        //查询进园数
+        PersonnelAccessHistogramReqBO enterParkReqBO = PersonnelAccessHistogramReqBO.builder()
+                .interval(DateHistogramInterval.MONTH)
+                .startTime(startTime)
+                .endTime(endTime)
+                .categoryCode(categoryCode)
+                .accessType(PersonnelAccessTypeEnum.ENTER.getCode())
+                .productType(PersonnelAccessProductTypeEnum.PARK.getCode()).build();
+        List<PersonnelAccessTrendRespVO> enterParkList = getHistogramDataList(enterParkReqBO);
+        if (CollUtil.isNotEmpty(enterParkList)){
+            enterParkList.forEach(enter -> {
+                LocalDateTime dateTime = LocalDateTime.parse(
+                        enter.getTime(),
+                        DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+                );
+                String time = dateTime.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH));
+                resultList.stream()
+                        .filter(result -> time.equals(result.getTime()))
+                        .findFirst()
+                        .ifPresent(result -> result.setEnter(enter.getTotal()));
+            });
+        }
+        return resultList;
     }
 
     @Override

@@ -28,7 +28,11 @@ public class DateUtils {
 
     public static final String FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND = "yyyy-MM-dd HH:mm:ss";
 
+    public static final String FORMAT_YEAR_MONTH = "yyyy-MM";
+
     public static final String FORMAT_HOUR_MINUTE_SECOND = "HH:mm:ss";
+
+    public static final String FORMAT_HOUR_MINUTE = "HH:mm";
     
     public static final Function<LocalDateTime, String> LOCAL_DATE_TIME_FORMATTER = t -> LocalDateTimeUtil.format(t, FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
     

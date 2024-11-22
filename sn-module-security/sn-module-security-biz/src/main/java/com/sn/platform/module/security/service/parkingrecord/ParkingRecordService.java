@@ -2,10 +2,10 @@ package com.sn.platform.module.security.service.parkingrecord;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordPageReqVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordSaveReqVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordStandardPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.*;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordStandardPageRespVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTenantCountRespVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTrendRespVO;
 import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import jakarta.validation.Valid;
 
@@ -70,5 +70,26 @@ public interface ParkingRecordService extends IService<ParkingRecordDO> {
      * @return 停车场标准过车记录分页
      */
     PageResult<ParkingRecordStandardPageRespVO> getParkingRecordStandardPage(ParkingRecordStandardPageReqVO pageReqVO);
+
+    /**
+     * 获取各租户出入场统计信息
+     * @param reqVO 时间范围
+     * @return 进出场统计结果
+     */
+    List<ParkingRecordTenantCountRespVO> countTotalGroup(ParkingRecordCountReqVO reqVO);
+
+    /**
+     * 获取当前租户出入场统计信息
+     * @param reqVO 时间范围
+     * @return 进出场统计结果
+     */
+    ParkingRecordTenantCountRespVO countTotalPark(ParkingRecordCountReqVO reqVO);
+
+    /**
+     * 统计车辆通行记录趋势
+     * @param reqVO 时间返回
+     * @return 趋势统计结果
+     */
+    List<ParkingRecordTrendRespVO> statisticsRecordTrend(ParkingRecordStatisticsReqVO reqVO);
 
 }

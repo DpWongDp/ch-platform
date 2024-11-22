@@ -39,7 +39,7 @@ public class FlyRiseUtils {
     private FlyRiseFrameWorkProperties.Url frameworkUrlProperties;
 
     @Resource
-    private HttpUtils httpUtils;
+    private FlyRiseHttpUtils flayRiseHttpUtils;
 
     private static final String PREFIX_AUTH = "Bearer ";
 
@@ -203,16 +203,12 @@ public class FlyRiseUtils {
      * 通过租户id获取用户详细信息
      * 这里的租户id就是租户表中的第三方id(third_id)
      * @param tenant 租户对象
-     * @param page 页数
-     * @param size 每页条数
      * @return 用户详细信息
      */
-    public UserInfoRespInfoVO getUserInfoByFlyRise(TenantDO tenant, int page, int size){
+    public UserInfoRespInfoVO getUserInfoByFlyRise(TenantDO tenant){
         HashMap<String, Object> map = new HashMap<>();
-        map.put("id",tenant.getThirdId());
-        map.put("type",tenant.getType());
-        map.put("page",page);
-        map.put("size",size);
+        map.put("entId",tenant.getThirdId());
+        map.put("hasUser",true);
         String url = frameworkUrlProperties.getBaseUrl()
                 + StrUtil.format(frameworkUrlProperties.getUserUrl(), map);
         String token = getTokenByFlyRise();
@@ -243,7 +239,7 @@ public class FlyRiseUtils {
      * @return 飞企token
      */
     private String getTokenByFlyRise(){
-        return httpUtils.getToken();
+        return flayRiseHttpUtils.getToken();
     }
 
 }

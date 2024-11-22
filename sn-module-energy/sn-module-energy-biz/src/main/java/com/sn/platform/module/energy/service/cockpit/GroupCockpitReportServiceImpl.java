@@ -8,9 +8,7 @@ import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
-import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
-import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
@@ -24,7 +22,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.CALCULATION_SCALE;
@@ -206,16 +203,9 @@ public class GroupCockpitReportServiceImpl {
         List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
-        // 2. 获取当前能源类型的单价 todo 这里的单价按当前时间算 还是按全局入参选中的时间选有待考究
-        UnitPriceDO unitPrice = unitPriceService.getEffectUnitPrice(
-                LocalDateTime.now(),
-                EnergyUnitPriceTypeEnum.fromType(String.valueOf(reqVO.getEnergyType())).getType()
-        );
-        BigDecimal price = Optional.ofNullable(unitPrice)
-                .map(UnitPriceDO::getUnitPrice)
-                .filter(StrUtil::isNotBlank)
-                .map(BigDecimal::new)
-                .orElse(BigDecimal.ZERO);
+        // 2. 获取当前能源类型的单价
+        BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getEndTime(), reqVO.getEnergyType());
+
 
         // 3. 获取当前租户Id下的子园区或厂房列表
         List<TenantRespDTO> tenants = tenantApi.getParkList(
@@ -278,34 +268,12 @@ public class GroupCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取当前能源类型的单价
-        UnitPriceDO unitPrice = unitPriceService.getEffectUnitPrice(
-                LocalDateTime.now(),
-                EnergyUnitPriceTypeEnum.fromType(String.valueOf(reqVO.getEnergyType())).getType()
-        );
-
-        BigDecimal price = Optional.ofNullable(unitPrice)
-                .map(UnitPriceDO::getUnitPrice)
-                .filter(StrUtil::isNotBlank)
-                .map(BigDecimal::new)
-                .orElse(BigDecimal.ZERO);
-
+        BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getEndTime(), reqVO.getEnergyType());
 
         // 3. 获取符合条件的一级电表(父级表)设备
-        List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
-                new LambdaQueryWrapper<DeviceLevelDO>()
-                        .eq(DeviceLevelDO::getType, reqVO.getEnergyType())
-                        .eq(DeviceLevelDO::getParentId, 0L)
-                        .eq(reqVO.getTenantId() != null, DeviceLevelDO::getTenantId, reqVO.getTenantId())
-        );
+        List<String> parentDeviceCodes = cockpitReportOperator.getParentDeviceCodes(reqVO.getEnergyType());
 
-
-        if (CollUtil.isEmpty(devices)) {
-            return Collections.emptyList();
-        }
-
-        List<String> deviceCodes = devices.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toList());
-
-        String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+        String firstDeviceCode = parentDeviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
 
         // 4. 获取索引名称
         String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
@@ -318,14 +286,14 @@ public class GroupCockpitReportServiceImpl {
         for (LocalDateTime[] timeRange : timeRanges) {
             // 当期成本
             BigDecimal currentCost = cockpitReportOperator.calculatePeriodCost(
-                    deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                    parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
                     LocalDateTimeUtils.getTimestamp(timeRange[1]), price, reqVO.getEnergyType());
 
             // 去年同期成本
             LocalDateTime lastYearStart = timeRange[0].minusYears(1);
             LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
             BigDecimal lastYearCost = cockpitReportOperator.calculatePeriodCost(
-                    deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
+                    parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
                     LocalDateTimeUtils.getTimestamp(lastYearEnd), price, reqVO.getEnergyType());
 
             // 添加结果

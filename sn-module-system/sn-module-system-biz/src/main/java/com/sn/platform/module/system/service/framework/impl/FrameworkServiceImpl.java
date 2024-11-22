@@ -218,7 +218,7 @@ public class FrameworkServiceImpl implements FrameworkService {
                                     totalRole.addAll(tempRoleList);
                                 }
                             }
-                            //4、数据转换-只需要存角色名称、角色标识（角色权限字符串）、显示顺序、状态、类型（2）、数据范围（1）、
+                            //4、数据转换-只需要存角色名称、角色标识（角色权限字符串）、显示顺序、状态、类型（2）、数据范围（1）
                             List<RoleDO> newRoleList = totalRole.stream()
                                     .map(
                                             roleRecord ->
@@ -279,44 +279,20 @@ public class FrameworkServiceImpl implements FrameworkService {
                         //飞企端集团和运营公司的类型都是“2"
                         tenant -> TenantTypeEnum.COMPANY.getValue().equals(tenant.getType())
                 )
-                .collect(Collectors.toList())
+                .toList()
                 .forEach(
                         tenant -> {
                             //2、设置当前租户
                             TenantContextHolder.setTenantId(tenant.getId());
                             TenantContextHolder.setIgnore(false);
                             //3、根据租户第三方id查询用户信息
-                            //3.1 第一次查询
-                            UserInfoRespInfoVO userResp = flyRiseUtils.getUserInfoByFlyRise(tenant, 1, 100);
-                            if (ObjectUtil.isEmpty(userResp.getData()) || CollUtil.isEmpty(userResp.getData().getRecords())){
-                                //当前租户没有角色信息，跳过
-                                log.info("当前租户:{}，没有角色信息，不处理",tenant.getName());
+                            UserInfoRespInfoVO userResp = flyRiseUtils.getUserInfoByFlyRise(tenant);
+                            if(ObjectUtil.isNull(userResp) || CollUtil.isEmpty(userResp.getData())){
+                                //当前租户没有用户信息，跳过
+                                log.info("当前租户:{}，没有用户信息，不处理",tenant.getName());
                                 return;
                             }
-                            List<UserRecordVO> recordList = userResp.getData().getRecords();
-                            List<UserRecordVO> totalUserList = new ArrayList<>(recordList);
-                            //3.2 判断是否需要多次查询
-                            Integer total = userResp.getData().getTotal();
-                            Integer pageSize = userResp.getData().getSize();
-                            int totalPage = NumberUtil
-                                    .div(
-                                            new BigDecimal(total),
-                                            new BigDecimal(userResp.getData().getSize()),
-                                            0,
-                                            RoundingMode.CEILING
-                                    ).intValue();
-                            if (totalPage > 1){
-                                for (int i = 2; i <= totalPage; i++){
-                                    UserInfoRespInfoVO tempUserResp = flyRiseUtils.getUserInfoByFlyRise(tenant, i, pageSize);
-                                    if (ObjectUtil.isEmpty(userResp.getData()) || CollUtil.isEmpty(userResp.getData().getRecords())){
-                                        //当前租户没有角色信息，跳过
-                                        log.info("当前租户:{}，没有角色信息，不处理",tenant.getName());
-                                        return;
-                                    }
-                                    List<UserRecordVO> tempUserList = tempUserResp.getData().getRecords();
-                                    totalUserList.addAll(tempUserList);
-                                }
-                            }
+                            List<UserRecordVO> totalUserList = userResp.getData();
                             //4、数据处理
                             List<AdminUserDO> newUserList = totalUserList.stream()
                                     .filter(u -> u.getEntId().equals(tenant.getThirdId()))

@@ -570,4 +570,40 @@ public class LocalDateTimeUtils {
             }
         }
     }
+
+
+    /**
+     * 根据指定的时间间隔获取时间区间的起始时间
+     *
+     * @param dateTime  原始时间
+     * @param interval  时间间隔类型（0: 时，1: 天，2: 周，3: 月，4: 季度，5: 年）
+     * @return          时间区间的起始时间
+     */
+    public static LocalDateTime getIntervalStart(LocalDateTime dateTime, Integer interval) {
+        switch (interval) {
+            case 0 -> { // 时
+                return dateTime.truncatedTo(ChronoUnit.HOURS);
+            }
+            case 1 -> { // 天
+                return dateTime.toLocalDate().atStartOfDay();
+            }
+            case 2 -> { // 周 (以周一为起始)
+                return dateTime.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
+            }
+            case 3 -> { // 月
+                return dateTime.with(TemporalAdjusters.firstDayOfMonth()).toLocalDate().atStartOfDay();
+            }
+            case 4 -> { // 季度
+                int currentQuarter = (dateTime.getMonthValue() - 1) / 3 + 1;
+                return dateTime.withMonth((currentQuarter - 1) * 3 + 1)
+                        .with(TemporalAdjusters.firstDayOfMonth())
+                        .toLocalDate()
+                        .atStartOfDay();
+            }
+            case 5 -> { // 年
+                return dateTime.with(TemporalAdjusters.firstDayOfYear()).toLocalDate().atStartOfDay();
+            }
+            default -> throw new IllegalArgumentException("Unsupported interval: " + interval);
+        }
+    }
 }
