@@ -70,22 +70,14 @@ spring:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       function:
-        definition: energyMessageConsumer;energyTimedMessageConsumer
+        definition: energyMessageConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
-        # 水电表 ES 入库消费者
-        energyMessageProducer-out-0:
-          destination: ${defaultPrefix}tp_energy_realtime_report
         # 水电表 ES 入库消费者
         energyMessageConsumer-in-0:
           destination: ${defaultPrefix}tp_energy_realtime_report
           content-type: application/json
           group: ${defaultPrefix}tp_energy_realtime_report_group
-        # 能源处理延迟通知消费者（目前暂定1个小时）
-        energyTimedMessageConsumer-in-0:
-          destination: ${defaultPrefix}tp_energy_timed_message_report
-          content-type: application/json
-          group: ${defaultPrefix}tp_energy_timed_message_report_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类

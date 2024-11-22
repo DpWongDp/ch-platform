@@ -1,4 +1,4 @@
-package com.sn.platform.module.energy.mq.producer;
+package com.sn.platform.module.assets.mq.producer;
 
 import com.sn.platform.framework.common.message.BaseMessage;
 import lombok.RequiredArgsConstructor;
