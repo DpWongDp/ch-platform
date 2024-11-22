@@ -73,7 +73,7 @@ spring:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       function:
-        definition: busConsumer
+        definition:
       bindings:
         # 水电表 ES 入库生产者
         energyMessageProducer-out-0:
@@ -112,8 +112,6 @@ rocketmq:
   name-server: ${spring.cloud.stream.rocketmq.binder.name-server} # RocketMQ Namesrv 地址
   producer:
     group: ${defaultProducerGroup}
-  consumer:
-    enable-msg-trace: true
 --- #################### 定时任务相关配置 ####################
 xxl:
   job:

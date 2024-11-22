@@ -89,7 +89,7 @@ public interface ElectricMeterMapper extends BaseEsMapper<ElectricMeterDocument>
                         .mapping(ElectricMeterDocument::getDeviceCode, FieldType.KEYWORD_TEXT)
                         .mapping(ElectricMeterDocument::getTotal, FieldType.DOUBLE)
                         .mapping(ElectricMeterDocument::getLastTotal, FieldType.DOUBLE)
-                        .mapping(ElectricMeterDocument::getType, FieldType.TEXT)
+                        .mapping(ElectricMeterDocument::getType, FieldType.KEYWORD_TEXT)
                         .mapping(ElectricMeterDocument::getCollectionTime, FieldType.DATE, dateFormat)
                         .mapping(ElectricMeterDocument::getLastCollectionTime, FieldType.DATE, dateFormat)
                         .mapping(ElectricMeterDocument::getUnitPrice, FieldType.DOUBLE)

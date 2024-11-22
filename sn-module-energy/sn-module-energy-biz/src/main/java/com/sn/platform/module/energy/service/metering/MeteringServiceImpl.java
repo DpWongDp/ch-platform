@@ -25,7 +25,6 @@ import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
-import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.enums.EnergyTypeEnum;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
@@ -106,7 +105,10 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cn.hutool.core.date.LocalDateTimeUtil.format;
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
+import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.getTimestamp;
 import static com.sn.platform.module.energy.enums.ErrorCodeConstants.*;
 
 /**
@@ -555,8 +557,8 @@ public class MeteringServiceImpl implements MeteringService {
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceId, deviceIds)
                         .between(ElectricMeterDocument::getTimestamp,
-                                LocalDateTimeUtils.getTimestamp(DateUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss")),
-                                LocalDateTimeUtils.getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")))
+                                getTimestamp(DateUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss")),
+                                getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")))
                         .sum(ElectricMeterDocument::getValue));
                 value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue());
 
@@ -658,8 +660,8 @@ public class MeteringServiceImpl implements MeteringService {
                             .indexName(indexNames.toArray(new String[0]))
                             .in(ElectricMeterDocument::getDeviceId, deviceIds)
                             .between(ElectricMeterDocument::getTimestamp,
-                                    LocalDateTimeUtils.getTimestamp(startTime),
-                                    LocalDateTimeUtils.getTimestamp(endTime))
+                                    getTimestamp(startTime),
+                                    getTimestamp(endTime))
                             .sum(ElectricMeterDocument::getValue));
                     value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue());
                     //准备MeteringDeviceRespVO 的集合
@@ -729,8 +731,8 @@ public class MeteringServiceImpl implements MeteringService {
                     .indexName(indexNameSet.toArray(new String[0]))
                     .in(ElectricMeterDocument::getDeviceId, deviceIdSet)
                     .between(ElectricMeterDocument::getCollectionTime,
-                            LocalDateTimeUtils.getTimestamp(DateUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss")),
-                            LocalDateTimeUtils.getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")));
+                            getTimestamp(DateUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss")),
+                            getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")));
             meterDocumentEsPageInfo = electricMeterMapper
                     .pageQuery(queryWrapper, reqVO.getPageNo(), reqVO.getPageSize());
             List<ElectricMeterDocument> meterDocuments = meterDocumentEsPageInfo.getList();
@@ -958,9 +960,9 @@ public class MeteringServiceImpl implements MeteringService {
                             .between(ElectricMeterDocument::getTimestamp,
                                     //传入起始时间有可能为null
                                     Optional.ofNullable(reqVO.getStartTime())
-                                            .map(startTime -> LocalDateTimeUtils.getTimestamp(DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss")))
+                                            .map(startTime -> getTimestamp(DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss")))
                                             .orElse(0L),
-                                    LocalDateTimeUtils.getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")))
+                                    getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")))
                             .sum(ElectricMeterDocument::getValue));
                     value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue())
                             .setScale(2,RoundingMode.HALF_UP);
@@ -1054,8 +1056,8 @@ public class MeteringServiceImpl implements MeteringService {
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceId, deviceIdList)
                         .between(ElectricMeterDocument::getTimestamp,
-                                LocalDateTimeUtils.getTimestamp(DateUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss")),
-                                LocalDateTimeUtils.getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")))
+                                getTimestamp(DateUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss")),
+                                getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")))
                         .sum(ElectricMeterDocument::getValue));
                 value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue());
             }
@@ -1161,8 +1163,8 @@ public class MeteringServiceImpl implements MeteringService {
                             .indexName(indexNames.toArray(new String[0]))
                             .in(ElectricMeterDocument::getDeviceId, deviceIdList)
                             .between(ElectricMeterDocument::getTimestamp,
-                                    LocalDateTimeUtils.getTimestamp(startTime),
-                                    LocalDateTimeUtils.getTimestamp(endTime))
+                                    getTimestamp(startTime),
+                                    getTimestamp(endTime))
                             .sum(ElectricMeterDocument::getValue));
                     value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue());
                     //准备MeteringDeviceRespVO 的集合
@@ -1669,7 +1671,7 @@ public class MeteringServiceImpl implements MeteringService {
                     .setDeviceId(String.valueOf(device.getId()))
                     .setCreateTime(LocalDateTime.now())
                     //抄表时间的时间戳
-                    .setTimestamp(LocalDateTimeUtils.getTimestamp(data.getCollectionTime()))
+                    .setTimestamp(getTimestamp(data.getCollectionTime()))
                     .setUnitPrice(price)
                     .setType(data.getType());
 
@@ -2055,7 +2057,9 @@ public class MeteringServiceImpl implements MeteringService {
         String indexName;
         LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = EsWrappers.lambdaQuery(ElectricMeterDocument.class)
                 .eq(ElectricMeterDocument::getDeviceCode, deviceRespDTO.getDeviceCode())
-                .between(ElectricMeterDocument::getCollectionTime,reqVO.getStartTime(), reqVO.getEndTime())
+                .between(ElectricMeterDocument::getCollectionTime,
+                        format(reqVO.getStartTime(), FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND),
+                        format(reqVO.getEndTime(), FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND))
                 .orderByAsc(ElectricMeterDocument::getCollectionTime);
         switch (meterTypeEnum) {
             case electric -> {
@@ -2067,7 +2071,7 @@ public class MeteringServiceImpl implements MeteringService {
                     return PageResult.empty();
                 }
                 queryWrapper.indexName(indexName)
-                        .eq(ElectricMeterDocument::getType, EnergyTypeEnum.electric.getCode());
+                        .match(ElectricMeterDocument::getType, EnergyTypeEnum.electric.getId());
                 EsPageInfo<ElectricMeterDocument> electricMeterDocumentEsPageInfo
                         = electricMeterMapper.pageQuery(queryWrapper, reqVO.getPageNum(), reqVO.getPageSize());
                 List<MeteringHistoryRespVO> resultData = electricMeterDocumentEsPageInfo.getList()
@@ -2085,7 +2089,7 @@ public class MeteringServiceImpl implements MeteringService {
                     return PageResult.empty();
                 }
                 queryWrapper.indexName(indexName)
-                        .eq(ElectricMeterDocument::getType, EnergyTypeEnum.water.getCode());
+                        .match(ElectricMeterDocument::getType, EnergyTypeEnum.water.getId());
                 EsPageInfo<ElectricMeterDocument> electricMeterDocumentEsPageInfo
                         = waterMeterMapper.pageQuery(queryWrapper, reqVO.getPageNum(), reqVO.getPageSize());
                 List<MeteringHistoryRespVO> resultData = electricMeterDocumentEsPageInfo.getList()
@@ -2103,7 +2107,7 @@ public class MeteringServiceImpl implements MeteringService {
                     return PageResult.empty();
                 }
                 queryWrapper.indexName(indexName)
-                        .eq(ElectricMeterDocument::getType, EnergyTypeEnum.gas.getCode());
+                        .match(ElectricMeterDocument::getType, EnergyTypeEnum.gas.getId());
                 EsPageInfo<ElectricMeterDocument> electricMeterDocumentEsPageInfo
                         = gasMeterMapper.pageQuery(queryWrapper, reqVO.getPageNum(), reqVO.getPageSize());
                 List<MeteringHistoryRespVO> resultData = electricMeterDocumentEsPageInfo.getList()
@@ -2192,8 +2196,8 @@ public class MeteringServiceImpl implements MeteringService {
                 allValueQueryWrapper.indexName(indexName);
                 allValueQueryWrapper.in(ElectricMeterDocument::getDeviceId, list);
                 allValueQueryWrapper.between(ElectricMeterDocument::getTimestamp,
-                                LocalDateTimeUtils.getTimestamp(startTime),
-                                LocalDateTimeUtils.getTimestamp(endTime))
+                                getTimestamp(startTime),
+                                getTimestamp(endTime))
                         .sum(FieldUtils.val(ElectricMeterDocument::getValue));
                 SearchResponse searchResponseValue = electricMeterMapper.search(allValueQueryWrapper);
                 allValue = BigDecimal.valueOf(((ParsedSum) searchResponseValue.getAggregations().get("valueSum")).getValue());
