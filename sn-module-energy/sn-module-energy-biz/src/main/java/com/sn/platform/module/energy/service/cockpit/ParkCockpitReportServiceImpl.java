@@ -1,6 +1,7 @@
 package com.sn.platform.module.energy.service.cockpit;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -18,14 +19,17 @@ import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
 import com.sn.platform.module.energy.dal.dataobject.standard.StandardDO;
+import com.sn.platform.module.energy.dal.dataobject.subitemdevicerelation.SubitemDeviceRelationDO;
+import com.sn.platform.module.energy.dal.dataobject.subitemlevel.SubitemLevelDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
 import com.sn.platform.module.energy.dal.mysql.location.LocationMapper;
 import com.sn.platform.module.energy.dal.mysql.locationdevicerelation.LocationDeviceRelationMapper;
+import com.sn.platform.module.energy.dal.mysql.subitemdevicerelation.SubitemDeviceRelationMapper;
+import com.sn.platform.module.energy.dal.mysql.subitemlevel.SubitemLevelMapper;
 import com.sn.platform.module.energy.enums.DataTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.enums.metering.EnergyMetricTypeEnum;
 import com.sn.platform.module.energy.enums.standard.StandardConstants;
-import com.sn.platform.module.energy.service.carbondataconfiguration.CarbonDataConfigurationService;
 import com.sn.platform.module.energy.service.standard.StandardService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
@@ -63,8 +67,9 @@ public class ParkCockpitReportServiceImpl {
     private final LocationMapper locationMapper;
     private final LocationDeviceRelationMapper locationDeviceRelationMapper;
     private final DeviceApi deviceApi;
-    private final CarbonDataConfigurationService carbonDataConfigurationService;
     private final StandardService standardService;
+    private final SubitemLevelMapper subitemLevelMappers;
+    private final SubitemDeviceRelationMapper subitemDeviceRelationMapper;
 
     /**
      * 用水用电概况
@@ -837,5 +842,92 @@ public class ParkCockpitReportServiceImpl {
                 })
                 .collect(Collectors.toList());
 
+    }
+
+    /**
+     * 分项用电
+     *
+     * @param reqVO
+     * @return
+     */
+    public List<SubitemElectricityVO> getSubitemElectricityTop(EnergyGroupCountReqVO reqVO) {
+        // 1. 参数校验
+        if (ObjectUtil.hasNull(reqVO.getStartTime(), reqVO.getEndTime())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 获取分项列表
+        List<SubitemLevelDO> subitemLevels = subitemLevelMappers.selectList(
+                new LambdaQueryWrapper<SubitemLevelDO>()
+                        .eq(SubitemLevelDO::getParentId, 0L)
+        );
+
+        if (CollUtil.isEmpty(subitemLevels)) {
+            return Collections.emptyList();
+        }
+
+        // 3. 统计每个分项的用电量
+        List<SubitemElectricityVO> resultList = new ArrayList<>();
+        for (SubitemLevelDO subitem : subitemLevels) {
+            // 3.1 获取分项关联的设备
+            List<Long> deviceIds = subitemDeviceRelationMapper.selectList(
+                            new LambdaQueryWrapper<SubitemDeviceRelationDO>()
+                                    .eq(SubitemDeviceRelationDO::getSubitemId, subitem.getId())
+                                    .eq(SubitemDeviceRelationDO::getType, EnergyTypeConstants.ELECT.getKey())
+                    ).stream()
+                    .map(SubitemDeviceRelationDO::getDeviceId)
+                    .collect(Collectors.toList());
+
+            if (CollUtil.isEmpty(deviceIds)) {
+                continue;
+            }
+
+            // 3.2 获取设备编码
+            List<String> deviceCodes = deviceApi.getDeviceListByIds(deviceIds)
+                    .getCheckedData().stream()
+                    .map(DeviceRespDTO::getDeviceCode)
+                    .filter(StrUtil::isNotBlank)
+                    .collect(Collectors.toList());
+
+            if (CollUtil.isEmpty(deviceCodes)) {
+                continue;
+            }
+
+            // 3.3 获取ES索引
+            String indexName = cockpitReportOperator.getEsIndexName(
+                    deviceCodes.get(0),
+                    EnergyTypeConstants.ELECT.getKey()
+            );
+
+            if (StrUtil.isBlank(indexName)) {
+                continue;
+            }
+
+            // 3.4 计算总用电量
+            BigDecimal totalUsage = BigDecimal.ZERO;
+            for (LocalDateTime[] timeRange : LocalDateTimeUtils.getDateRangeList(
+                    reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval())) {
+
+                BigDecimal periodUsage = cockpitReportOperator.calculatePeriodUsage(
+                        deviceCodes,
+                        indexName,
+                        LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                        LocalDateTimeUtils.getTimestamp(timeRange[1]),
+                        EnergyTypeConstants.ELECT.getKey()
+                );
+                totalUsage = totalUsage.add(NumberUtil.nullToZero(periodUsage));
+            }
+
+            // 3.5 添加结果
+            resultList.add(new SubitemElectricityVO()
+                    .setName(subitem.getName())
+                    .setValue(totalUsage));
+        }
+
+        // 4. 按用电量排序并返回
+        return resultList.stream()
+                .filter(vo -> NumberUtil.nullToZero(vo.getValue()).compareTo(BigDecimal.ZERO) > 0)
+                .sorted((o1, o2) -> NumberUtil.nullToZero(o2.getValue()).compareTo(NumberUtil.nullToZero(o1.getValue())))
+                .collect(Collectors.toList());
     }
 }

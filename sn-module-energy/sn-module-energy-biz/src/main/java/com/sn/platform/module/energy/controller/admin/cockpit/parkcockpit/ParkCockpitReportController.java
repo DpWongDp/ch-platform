@@ -77,12 +77,19 @@ public class ParkCockpitReportController {
         return CommonResult.success(parkCockpitService.getCarbonEmissionStatistics(reqVO));
     }
 
-
     @GetMapping("/energy-peak-valley-analysis")
     @Operation(summary = "能耗峰平谷分析")
     public CommonResult<List<ElectricityPeriodAnalysisRespVO>> getEnergyPeakValleyAnalysis(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(parkCockpitService.getEnergyPeakValleyAnalysis(reqVO));
     }
+
+    @GetMapping("/subitem-electricity-top")
+    @Operation(summary = "分项用电")
+    public CommonResult<List<SubitemElectricityVO>> getSubitemElectricityTop(EnergyGroupCountReqVO reqVO) {
+        return CommonResult.success(parkCockpitService.getSubitemElectricityTop(reqVO));
+    }
+
+
 
 
 }
