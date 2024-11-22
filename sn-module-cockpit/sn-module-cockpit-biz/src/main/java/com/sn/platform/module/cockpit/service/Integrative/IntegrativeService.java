@@ -1,7 +1,8 @@
 package com.sn.platform.module.cockpit.service.Integrative;
 
-import com.sn.platform.module.cockpit.controller.admin.integrative.vo.resp.IntegrativeGroupContractRespVO;
-import com.sn.platform.module.cockpit.controller.admin.integrative.vo.resp.IntegrativeGroupOverviewRespVO;
+import com.sn.platform.module.cockpit.controller.admin.integrative.vo.resp.*;
+
+import java.util.List;
 
 /**
  * @author wangyusi
@@ -34,5 +35,25 @@ public interface IntegrativeService {
      * @return 销售指标信息
      */
     IntegrativeGroupContractRespVO getSaleContract();
+
+    /**
+     * 集团侧-获取物业经营租赁信息
+     * @return 租赁指标信息
+     */
+    IntegrativeGroupPropertyRespVO getPropertyInformation();
+
+    /**
+     * 集团侧-获取工程项目信息
+     * @param tenantId 租户id
+     * @return 工程项目信息
+     */
+    IntegrativeGroupEngineeringRespVO getGroupEngineer(String tenantId);
+
+    /**
+     * 集团侧-获取土地空间信息
+     * @param tenantId 租户id
+     * @return 土地空间信息
+     */
+    List<IntegrativeGroupLandRespVO> getGroupLand(String tenantId);
 
 }

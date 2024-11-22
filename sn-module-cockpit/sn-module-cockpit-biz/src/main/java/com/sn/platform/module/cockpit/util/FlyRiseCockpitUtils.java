@@ -5,10 +5,7 @@ import cn.hutool.http.HttpStatus;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.cockpit.config.FlyRiseProperties;
-import com.sn.platform.module.cockpit.util.bo.LeaseAndSaleContractRespBO;
-import com.sn.platform.module.cockpit.util.bo.ParkCountAndAreaRespBO;
-import com.sn.platform.module.cockpit.util.bo.RentedAreaRateRespBO;
-import com.sn.platform.module.cockpit.util.bo.SigningContractRespBO;
+import com.sn.platform.module.cockpit.util.bo.*;
 import com.sn.platform.module.system.api.flyrise.FlyRiseApi;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -186,6 +183,150 @@ public class FlyRiseCockpitUtils {
         LeaseAndSaleContractRespBO bo = JSONUtil.toBean(response, LeaseAndSaleContractRespBO.class);
         if (!StrUtil.equals(String.valueOf(HttpStatus.HTTP_OK),bo.getCode())){
             log.error("【获取销售合同指标】-请求接口调用失败:[{}],返回结果:[{}]",url,response);
+            return null;
+        }
+        return bo;
+    }
+
+    /**
+     * 获取租赁指标(合同数信息、面积信息)
+     * @return 信息
+     */
+    public PropertyInformationRespBO getPropertyInformation(){
+        String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getPropertyInformationUrl();
+        String token = getFlyRiseToken();
+        if (StrUtil.isEmpty(token)){
+            log.error("【获取租赁指标】-获取飞企端token失败！】");
+            return null;
+        }
+        //TODO:待补充园区租户入参形式
+        String response = HttpUtil.createPost(url)
+                .header(TOKEN_NAME, token)
+                .execute()
+                .body();
+        if (!JSONUtil.isTypeJSONObject(response)){
+            log.error("【获取租赁指标】-返回结果不是json格式，源数据:[{}]",response);
+            return null;
+        }
+        PropertyInformationRespBO bo = JSONUtil.toBean(response, PropertyInformationRespBO.class);
+        if (!StrUtil.equals(String.valueOf(HttpStatus.HTTP_OK),bo.getCode())){
+            log.error("【获取租赁指标】-请求接口调用失败:[{}],返回结果:[{}]",url,response);
+            return null;
+        }
+        return bo;
+    }
+
+    /**
+     * 获取工程项目完成情况(工程项目总数、已完成数、未完成数)
+     * @param thirdId 园区第三方id
+     * @return 信息
+     */
+    public ProjectCompleteRespBO getProjectComplete(String thirdId){
+        String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getProjectCompleteUrl();
+        String token = getFlyRiseToken();
+        if (StrUtil.isEmpty(token)){
+            log.error("【获取工程项目完成情况】-获取飞企端token失败！】");
+            return null;
+        }
+        //TODO:待补充园区租户入参形式
+        String response = HttpUtil.createGet(url)
+                .header(TOKEN_NAME, token)
+                .execute()
+                .body();
+        if (!JSONUtil.isTypeJSONObject(response)){
+            log.error("【获取工程项目完成情况】-返回结果不是json格式，源数据:[{}]",response);
+            return null;
+        }
+        ProjectCompleteRespBO bo = JSONUtil.toBean(response, ProjectCompleteRespBO.class);
+        if (!StrUtil.equals(String.valueOf(HttpStatus.HTTP_OK),bo.getCode())){
+            log.error("【获取工程项目完成情况】-请求接口调用失败:[{}],返回结果:[{}]",url,response);
+            return null;
+        }
+        return bo;
+    }
+
+    /**
+     * 获取工程项目逾期情况(工程项目总数、已逾期数、未逾期数)
+     * @param thirdId 园区第三方id
+     * @return 信息
+     */
+    public ProjectOverdueRespBO getProjectOverdue(String thirdId){
+        String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getProjectOverdueUrl();
+        String token = getFlyRiseToken();
+        if (StrUtil.isEmpty(token)){
+            log.error("【获取工程项目逾期情况】-获取飞企端token失败！】");
+            return null;
+        }
+        //TODO:待补充园区租户入参形式
+        String response = HttpUtil.createGet(url)
+                .header(TOKEN_NAME, token)
+                .execute()
+                .body();
+        if (!JSONUtil.isTypeJSONObject(response)){
+            log.error("【获取工程项目逾期情况】-返回结果不是json格式，源数据:[{}]",response);
+            return null;
+        }
+        ProjectOverdueRespBO bo = JSONUtil.toBean(response, ProjectOverdueRespBO.class);
+        if (!StrUtil.equals(String.valueOf(HttpStatus.HTTP_OK),bo.getCode())){
+            log.error("【获取工程项目逾期情况】-请求接口调用失败:[{}],返回结果:[{}]",url,response);
+            return null;
+        }
+        return bo;
+    }
+
+    /**
+     * 获取工程项目投资情况(计划投资总额、已完成数、未完成数)
+     * @param thirdId 园区第三方id
+     * @return 信息
+     */
+    public ProjectInvestmentRespBO getProjectInvestment(String thirdId){
+        String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getProjectOverdueUrl();
+        String token = getFlyRiseToken();
+        if (StrUtil.isEmpty(token)){
+            log.error("【获取工程项目投资情况】-获取飞企端token失败！】");
+            return null;
+        }
+        //TODO:待补充园区租户入参形式
+        String response = HttpUtil.createGet(url)
+                .header(TOKEN_NAME, token)
+                .execute()
+                .body();
+        if (!JSONUtil.isTypeJSONObject(response)){
+            log.error("【获取工程项目投资情况】-返回结果不是json格式，源数据:[{}]",response);
+            return null;
+        }
+        ProjectInvestmentRespBO bo = JSONUtil.toBean(response, ProjectInvestmentRespBO.class);
+        if (!StrUtil.equals(String.valueOf(HttpStatus.HTTP_OK),bo.getCode())){
+            log.error("【获取工程项目投资情况】-请求接口调用失败:[{}],返回结果:[{}]",url,response);
+            return null;
+        }
+        return bo;
+    }
+
+    /**
+     * 获取土地空间(土地类型、地块数、面积数)
+     * @param thirdId 第三方id
+     * @return 信息
+     */
+    public LandSpaceRespBO getLandSpace(String thirdId){
+        String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getLandUrl();
+        String token = getFlyRiseToken();
+        if (StrUtil.isEmpty(token)){
+            log.error("【获取土地空间】-获取飞企端token失败！】");
+            return null;
+        }
+        //TODO:待补充园区租户入参形式
+        String response = HttpUtil.createPost(url)
+                .header(TOKEN_NAME, token)
+                .execute()
+                .body();
+        if (!JSONUtil.isTypeJSONObject(response)){
+            log.error("【获取土地空间】-返回结果不是json格式，源数据:[{}]",response);
+            return null;
+        }
+        LandSpaceRespBO bo = JSONUtil.toBean(response, LandSpaceRespBO.class);
+        if (!StrUtil.equals(String.valueOf(HttpStatus.HTTP_OK),bo.getCode())){
+            log.error("【获取土地空间】-请求接口调用失败:[{}],返回结果:[{}]",url,response);
             return null;
         }
         return bo;

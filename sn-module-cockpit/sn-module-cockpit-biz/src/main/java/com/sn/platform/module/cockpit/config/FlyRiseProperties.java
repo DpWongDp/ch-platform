@@ -45,4 +45,29 @@ public class FlyRiseProperties {
      */
     private String saleContractAmountUrl;
 
+    /**
+     * 获取租赁指标(合同数信息、面积信息)
+     */
+    private String propertyInformationUrl;
+
+    /**
+     * 获取工程项目完成情况(工程项目总数、已完成数、未完成数)
+     */
+    private String projectCompleteUrl;
+
+    /**
+     * 获取工程项目逾期情况(工程项目总数、已逾期数、未逾期数)
+     */
+    private String projectOverdueUrl;
+
+    /**
+     * 获取工程项目投资情况(计划投资总额、已完成数、未完成数)
+     */
+    private String projectInvestmentUrl;
+
+    /**
+     * 获取土地空间(土地类型、地块数、面积数)
+     */
+    private String landUrl;
+
 }

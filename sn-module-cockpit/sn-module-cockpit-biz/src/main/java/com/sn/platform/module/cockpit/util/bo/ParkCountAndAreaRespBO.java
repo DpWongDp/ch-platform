@@ -12,7 +12,7 @@ import java.util.List;
  * @date 2024/11/21
  */
 @Data
-public class ParkCountAndAreaRespBO extends FlyRiseRespTemplateBO{
+public class ParkCountAndAreaRespBO extends DpScreenRespTemplateBO {
 
     private List<ParkCountAndAreaData> data;
 

@@ -15,7 +15,7 @@ import java.util.List;
  */
 @Data
 @Builder
-@Schema(description = "综合驾驶舱-签约指标响应类")
+@Schema(description = "综合驾驶舱(集团侧)-签约指标响应类")
 public class IntegrativeGroupContractRespVO {
 
     /**
