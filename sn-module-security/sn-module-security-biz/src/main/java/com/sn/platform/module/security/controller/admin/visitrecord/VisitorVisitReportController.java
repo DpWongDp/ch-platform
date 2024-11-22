@@ -10,10 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -29,15 +26,15 @@ public class VisitorVisitReportController {
 
     private VisitorVisitReportService visitorVisitReportService;
 
-    @PostMapping("/statistics")
+    @GetMapping("/statistics")
     @Operation(summary = "访客预约统计")
-    public CommonResult<List<VisitorVisitReportRespVO>> getVisitorStatistics(@RequestBody @Validated VisitorVisitReportReqVO vo) {
+    public CommonResult<List<VisitorVisitReportRespVO>> getVisitorStatistics(@Validated VisitorVisitReportReqVO vo) {
         return success(visitorVisitReportService.statisticsVisitor(vo));
     }
 
-    @PostMapping("/appointments/analysis")
+    @GetMapping("/appointments/analysis")
     @Operation(summary = "来访事由分布")
-    public CommonResult<List<KeyValue<String, BigDecimal>>> analyzeAppointmentsByReasonType(@RequestBody @Validated VisitorVisitReportReqVO vo) {
+    public CommonResult<List<KeyValue<String, BigDecimal>>> analyzeAppointmentsByReasonType(@Validated VisitorVisitReportReqVO vo) {
         return success(visitorVisitReportService.analysisAppointmentByReasonType(vo));
     }
 }

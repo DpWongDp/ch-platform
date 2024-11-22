@@ -31,9 +31,4 @@ public class VisitorVisitReportReqVO {
     @NotNull(message = "时间类型不能为空")
     private Integer interval;
 
-    /**
-     * 类型(根据业务自行定义)
-     */
-    @Schema(description = "类型")
-    private Integer type;
 }
