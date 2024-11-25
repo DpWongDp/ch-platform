@@ -16,7 +16,7 @@ import java.util.List;
 @Data
 @Builder
 @Schema(description = "综合驾驶舱(集团侧)-签约指标响应类")
-public class IntegrativeGroupContractRespVO {
+public class IntegrativeGroupSigningRespVO {
 
     /**
      * 已完成数
@@ -38,8 +38,8 @@ public class IntegrativeGroupContractRespVO {
      */
     private List<Integer> data;
 
-    public static IntegrativeGroupContractRespVO of(){
-        return IntegrativeGroupContractRespVO.builder()
+    public static IntegrativeGroupSigningRespVO of(){
+        return IntegrativeGroupSigningRespVO.builder()
                 .completed(0)
                 .uncompleted(0)
                 .total(0)

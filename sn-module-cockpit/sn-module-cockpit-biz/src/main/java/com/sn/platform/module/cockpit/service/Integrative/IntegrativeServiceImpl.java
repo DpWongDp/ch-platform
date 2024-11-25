@@ -8,6 +8,7 @@ import cn.hutool.core.date.Month;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.util.date.DateUtils;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.cockpit.controller.admin.integrative.vo.resp.*;
 import com.sn.platform.module.cockpit.util.FlyRiseCockpitUtils;
@@ -96,15 +97,15 @@ public class IntegrativeServiceImpl implements IntegrativeService{
     }
 
     @Override
-    public IntegrativeGroupContractRespVO getSigningContract() {
+    public IntegrativeGroupSigningRespVO getSigningContract() {
         List<String[]> dateList = generateDateList();
-        IntegrativeGroupContractRespVO respVO = IntegrativeGroupContractRespVO.of();
+        IntegrativeGroupSigningRespVO respVO = IntegrativeGroupSigningRespVO.of();
         //统一使用BigDecimal接收
         List<Integer> completedList = new ArrayList<>();
         dateList.forEach(
                 date -> {
                     //请求
-                    SigningContractRespBO signing = flyRiseCockpitUtils.getSigningContract(date[0], date[1]);
+                    SigningContractRespBO signing = flyRiseCockpitUtils.getSigningContract(date[0], date[1],null);
                     if (ObjectUtil.isNotNull(signing) || ObjectUtil.isNotNull(signing.getData())){
                         SigningContractRespBO.SigningContractData data = signing.getData().get(0);
                         completedList.add(data.getContratCount());
@@ -120,48 +121,47 @@ public class IntegrativeServiceImpl implements IntegrativeService{
     }
 
     @Override
-    public IntegrativeGroupContractRespVO getLeaseContract() {
+    public IntegrativeGroupLeaseAndSaleRespVO getLeaseContract() {
         List<String[]> dateList = generateDateList();
-        IntegrativeGroupContractRespVO respVO = IntegrativeGroupContractRespVO.of();
-        List<Integer> completedList = new ArrayList<>();
+        IntegrativeGroupLeaseAndSaleRespVO respVO = IntegrativeGroupLeaseAndSaleRespVO.of();
+        List<BigDecimal> completedList = new ArrayList<>();
         dateList.forEach(
                 date -> {
                     //请求
-                    LeaseAndSaleContractRespBO lease = flyRiseCockpitUtils.getLeaseContract(date[0], date[1]);
+                    LeaseAndSaleContractRespBO lease = flyRiseCockpitUtils.getLeaseContract(date[0], date[1],null);
                     if (ObjectUtil.isNotNull(lease) || ObjectUtil.isNotNull(lease.getData())){
                         LeaseAndSaleContractRespBO.LeaseContractData data = lease.getData().get(0);
-                        completedList.add(data.getContractAmount());
-                        respVO.setTotal(Optional.ofNullable(data.getPlanContractAmount()).orElse(0));
+                        completedList.add(Optional.ofNullable(data.getContractAmount()).orElse(BigDecimal.ZERO));
+                        respVO.setTotal(Optional.ofNullable(data.getPlanContractAmount()).orElse(BigDecimal.ZERO));
                     }
                 }
         );
-        int completed = completedList.stream().mapToInt(Integer::intValue).sum();
+        BigDecimal completed = completedList.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         respVO.setCompleted(completed);
-        respVO.setUncompleted(respVO.getTotal() - completed);
+        respVO.setUncompleted(NumberUtil.mul(respVO.getTotal(),completed));
         respVO.setData(completedList);
         return respVO;
     }
 
     @Override
-    public IntegrativeGroupContractRespVO getSaleContract() {
+    public IntegrativeGroupLeaseAndSaleRespVO getSaleContract() {
         List<String[]> dateList = generateDateList();
-        IntegrativeGroupContractRespVO respVO = IntegrativeGroupContractRespVO.of();
-        List<Integer> completedList = new ArrayList<>();
+        IntegrativeGroupLeaseAndSaleRespVO respVO = IntegrativeGroupLeaseAndSaleRespVO.of();
+        List<BigDecimal> completedList = new ArrayList<>();
         dateList.forEach(
                 date -> {
                     //请求
-                    LeaseAndSaleContractRespBO lease = flyRiseCockpitUtils.getSaleContract(date[0], date[1]);
+                    LeaseAndSaleContractRespBO lease = flyRiseCockpitUtils.getSaleContract(date[0], date[1],null);
                     if (ObjectUtil.isNotNull(lease) || ObjectUtil.isNotNull(lease.getData())){
                         LeaseAndSaleContractRespBO.LeaseContractData data = lease.getData().get(0);
-                        Integer completed = Optional.ofNullable(data.getContractAmount()).orElse(0);
-                        completedList.add(completed);
-                        respVO.setTotal(Optional.ofNullable(data.getPlanContractAmount()).orElse(0));
+                        completedList.add(Optional.ofNullable(data.getContractAmount()).orElse(BigDecimal.ZERO));
+                        respVO.setTotal(Optional.ofNullable(data.getPlanContractAmount()).orElse(BigDecimal.ZERO));
                     }
                 }
         );
-        int completedSum = completedList.stream().mapToInt(Integer::intValue).sum();
+        BigDecimal completedSum = completedList.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         respVO.setCompleted(completedSum);
-        respVO.setUncompleted(respVO.getTotal() - completedSum);
+        respVO.setUncompleted(NumberUtil.mul(respVO.getTotal(),completedSum));
         respVO.setData(completedList);
         return respVO;
     }
@@ -464,6 +464,94 @@ public class IntegrativeServiceImpl implements IntegrativeService{
                         .area(data.getSum()).build()
         ).toList();
         return respList;
+    }
+
+    @Override
+    public IntegrativeParkContractRespVO getParkContract() {
+        //响应数据预处理
+        IntegrativeParkContractRespVO respVO = IntegrativeParkContractRespVO.of();
+        //时间处理
+        //今年的第一天
+        String startTime = LocalDateTimeUtils.getYear().format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY));
+        String endTime = LocalDateTimeUtil.now().format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY));
+        //获取园区第三方id
+        TenantRespDTO tenant = tenantApi.getTenantById(TenantContextHolder.getTenantId()).getCheckedData();
+        if (ObjectUtil.isNull(tenant) || ObjectUtil.isNull(tenant.getThirdId()) || !TenantTypeEnum.PARK.getValue().equals(tenant.getType())){
+            log.error("当前租户无效，不处理！租户id:[{}]",TenantContextHolder.getTenantId());
+            return respVO;
+        }
+        String thirdId = tenant.getThirdId();
+        //招商签约数量
+        SigningContractRespBO signingContract = flyRiseCockpitUtils.getSigningContract(startTime, endTime, thirdId);
+        if (ObjectUtil.isNotNull(signingContract) || ObjectUtil.isNotNull(signingContract.getData())){
+            SigningContractRespBO.SigningContractData signingData = signingContract.getData().get(0);
+            //总数
+            Optional.ofNullable(signingData.getPlanContractCount()).ifPresent(respVO::setSigningTotal);
+            //已完成数
+            Optional.ofNullable(signingData.getContratCount()).ifPresent(respVO::setSigningCompleted);
+            //未完成数
+            Optional.ofNullable(signingData.getDiff()).ifPresent(respVO::setSigningUncompleted);
+        }
+        //租赁合同签约额
+        LeaseAndSaleContractRespBO leaseContract = flyRiseCockpitUtils.getLeaseContract(startTime, endTime, thirdId);
+        if (ObjectUtil.isNotNull(leaseContract) || ObjectUtil.isNotNull(leaseContract.getData())){
+            LeaseAndSaleContractRespBO.LeaseContractData leaseData = leaseContract.getData().get(0);
+            //总数
+            Optional.ofNullable(leaseData.getPlanContractAmount()).ifPresent(respVO::setLeaseTotal);
+            //已完成数
+            Optional.ofNullable(leaseData.getContractAmount()).ifPresent(respVO::setLeaseCompleted);
+            //未完成数
+            Optional.ofNullable(leaseData.getDiff()).ifPresent(respVO::setLeaseUncompleted);
+        }
+        //销售合同签约额
+        LeaseAndSaleContractRespBO saleContract = flyRiseCockpitUtils.getSaleContract(startTime, endTime, thirdId);
+        if (ObjectUtil.isNotNull(saleContract) || ObjectUtil.isNotNull(saleContract.getData())){
+            LeaseAndSaleContractRespBO.LeaseContractData saleData = saleContract.getData().get(0);
+            //总数
+            Optional.ofNullable(saleData.getPlanContractAmount()).ifPresent(respVO::setSaleTotal);
+            //已完成数
+            Optional.ofNullable(saleData.getContractAmount()).ifPresent(respVO::setSaleCompleted);
+            //未完成数
+            Optional.ofNullable(saleData.getDiff()).ifPresent(respVO::setSaleUncompleted);
+        }
+        return respVO;
+    }
+
+    @Override
+    public IntegrativeParkPropertyRespVO getParkProperty() {
+        //响应数据预处理
+        IntegrativeParkPropertyRespVO respVO = IntegrativeParkPropertyRespVO.of();
+        //当天的时间字符串
+        String nowDateTime = LocalDateTimeUtil.now().format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY));
+        //获取园区第三方id
+        TenantRespDTO tenant = tenantApi.getTenantById(TenantContextHolder.getTenantId()).getCheckedData();
+        if (ObjectUtil.isNull(tenant) || ObjectUtil.isNull(tenant.getThirdId()) || !TenantTypeEnum.PARK.getValue().equals(tenant.getType())){
+            log.error("当前租户无效，不处理！租户id:[{}]",TenantContextHolder.getTenantId());
+            return respVO;
+        }
+        String thirdId = tenant.getThirdId();
+        PropertyInformationRespBO propertyInformation = flyRiseCockpitUtils.getPropertyInformation(nowDateTime, thirdId);
+        if (ObjectUtil.isNotNull(propertyInformation) && ObjectUtil.isNotNull(propertyInformation.getData())
+        && CollUtil.isNotEmpty(propertyInformation.getData().getSummary())){
+            PropertyInformationRespBO.PropertyData.Summary summary = propertyInformation.getData().getSummary().get(0);
+            //本年出租合同份数
+            Optional.ofNullable(summary.getRentaledContractCount()).ifPresent(respVO::setRentalContractTotal);
+            //新签份数
+            Optional.ofNullable(summary.getNewCount()).ifPresent(respVO::setNewSignature);
+            //续签份数
+            Optional.ofNullable(summary.getRenewal()).ifPresent(respVO::setRenewSignature);
+            //退租份数
+            Optional.ofNullable(summary.getTerminationCount()).ifPresent(respVO::setReturnSignature);
+            //本年已租面积
+            Optional.ofNullable(summary.getRentaledArea()).ifPresent(respVO::setRentalAreaTotal);
+            //新签面积数
+            Optional.ofNullable(summary.getNewArea()).ifPresent(respVO::setNewArea);
+            //续签面积数
+            Optional.ofNullable(summary.getRenewalArea()).ifPresent(respVO::setRenewArea);
+            //退租面积数
+            Optional.ofNullable(summary.getTerminationArea()).ifPresent(respVO::setReturnArea);
+        }
+        return respVO;
     }
 
     private List<String[]> generateDateList(){

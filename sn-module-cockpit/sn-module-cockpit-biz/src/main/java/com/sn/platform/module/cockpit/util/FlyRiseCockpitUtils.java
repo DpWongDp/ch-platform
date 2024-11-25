@@ -119,18 +119,22 @@ public class FlyRiseCockpitUtils {
      * 获取签约指标信息(已签约数、计划签约数)
      * @param startTime 开始时间
      * @param endTime 结束时间
+     * @param tenantId 园区第三方id
      * @return 信息
      */
-    public SigningContractRespBO getSigningContract(String startTime, String endTime){
+    public SigningContractRespBO getSigningContract(String startTime, String endTime,String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getSigningContractCountUrl();
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取签约指标信息】-获取飞企端token失败！】");
             return null;
         }
-        Map<String,String> params = new HashMap<>();
+        Map<Object,Object> params = new HashMap<>();
         params.put("startDate",startTime);
         params.put("endDate",endTime);
+        if (StrUtil.isNotBlank(tenantId)){
+            params.put("parkId",CollUtil.newArrayList(tenantId));
+        }
         String json = JSONUtil.toJsonStr(params);
         String response = HttpUtil.createPost(url)
                 .header(TOKEN_NAME, token)
@@ -153,18 +157,22 @@ public class FlyRiseCockpitUtils {
      * 获取租赁合同指标(已完成数、计划完成数)
      * @param startTime 开始时间
      * @param endTime 结束时间
+     * @param tenantId 园区第三方id
      * @return 信息
      */
-    public LeaseAndSaleContractRespBO getLeaseContract(String startTime, String endTime){
+    public LeaseAndSaleContractRespBO getLeaseContract(String startTime, String endTime,String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getLeaseContractAmountUrl();
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取租赁合同指标】-获取飞企端token失败！】");
             return null;
         }
-        Map<String,String> params = new HashMap<>();
+        Map<Object,Object> params = new HashMap<>();
         params.put("startDate",startTime);
         params.put("endDate",endTime);
+        if (StrUtil.isNotBlank(tenantId)){
+            params.put("parkId",CollUtil.newArrayList(tenantId));
+        }
         String json = JSONUtil.toJsonStr(params);
         String response = HttpUtil.createPost(url)
                 .header(TOKEN_NAME, token)
@@ -187,18 +195,22 @@ public class FlyRiseCockpitUtils {
      * 获取销售合同指标(已完成数、计划完成数)
      * @param startTime 开始时间
      * @param endTime 结束时间
+     * @param tenantId 园区第三方id
      * @return 信息
      */
-    public LeaseAndSaleContractRespBO getSaleContract(String startTime,String endTime){
+    public LeaseAndSaleContractRespBO getSaleContract(String startTime,String endTime,String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getSaleContractAmountUrl();
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取销售合同指标】-获取飞企端token失败！】");
             return null;
         }
-        Map<String,String> params = new HashMap<>();
+        Map<Object,Object> params = new HashMap<>();
         params.put("startDate",startTime);
         params.put("endDate",endTime);
+        if (StrUtil.isNotBlank(tenantId)){
+            params.put("parkId",CollUtil.newArrayList(tenantId));
+        }
         String json = JSONUtil.toJsonStr(params);
         String response = HttpUtil.createPost(url)
                 .header(TOKEN_NAME, token)
