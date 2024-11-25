@@ -41,7 +41,5 @@ public class EnergyGroupCountReqVO implements Serializable {
     @Schema(description = "租户ID")
     private Long tenantId;
 
-    @Schema(description = "统计指标类型 - 1:电量 2:电费 3:水量 4:水费 园区侧的用水用电趋势才需要传这参数")
-    private Integer metricType;
 
 }
