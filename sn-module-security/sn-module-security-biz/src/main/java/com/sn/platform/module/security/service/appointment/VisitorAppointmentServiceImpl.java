@@ -189,10 +189,12 @@ public class VisitorAppointmentServiceImpl extends ServiceImpl<VisitorAppointmen
                 .eq(VisitorAppointmentDO::getState, VisitorAppointmentStateEnum.APPOINTMENT.getCode()))));
 
         vo.setVisitTotal(Math.toIntExact(visitorAppointmentMapper.selectCount(Wrappers.<VisitorAppointmentDO>lambdaQuery()
+                .between(VisitorAppointmentDO::getPassivityTime, DateUtil.beginOfDay(now), DateUtil.endOfDay(now))
                 .eq(VisitorAppointmentDO::getState, VisitorAppointmentStateEnum.SUCCEED.getCode()))));
 
         vo.setNoVisitTotal(Math.toIntExact(visitorAppointmentMapper.selectCount(Wrappers.<VisitorAppointmentDO>lambdaQuery()
-                .eq(VisitorAppointmentDO::getState, VisitorAppointmentStateEnum.APPOINTMENT.getCode()))));
+                .between(VisitorAppointmentDO::getPassivityTime, DateUtil.beginOfDay(now), DateUtil.endOfDay(now))
+                .eq(VisitorAppointmentDO::getState, VisitorAppointmentStateEnum.NOT_VISITED.getCode()))));
         return vo;
     }
 
