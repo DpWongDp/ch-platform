@@ -63,13 +63,19 @@ public class IntegrativeCockpitController {
 
     @GetMapping("/get/group/engineer")
     @Operation(summary = "集团侧-获取工程项目信息")
-    public CommonResult<IntegrativeGroupEngineeringRespVO> getGroupEngineer(String tenantId){
-        return success(integrativeService.getGroupEngineer(tenantId));
+    public CommonResult<IntegrativeGroupEngineeringRespVO> getGroupEngineer(Long tenantId){
+        if (ObjectUtil.isNull(tenantId)){
+            //如果没传，默认查全部
+            return success(integrativeService.getGroupEngineer());
+        }else{
+            //传了就查单一园区
+            return success(integrativeService.getParkEngineer(tenantId));
+        }
     }
 
     @GetMapping("/get/group/land")
     @Operation(summary = "集团侧-获取土地空间信息")
-    public CommonResult<List<IntegrativeGroupLandRespVO>> getGroupLand(String tenantId){
+    public CommonResult<List<IntegrativeGroupLandRespVO>> getGroupLand(Long tenantId){
         return success(integrativeService.getGroupLand(tenantId));
     }
 
@@ -79,7 +85,7 @@ public class IntegrativeCockpitController {
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception("园区侧-获取土地空间信息-请求头未携带租户信息！");
         }
-        return success(integrativeService.getGroupLand(String.valueOf(TenantContextHolder.getTenantId())));
+        return success(integrativeService.getGroupLand(TenantContextHolder.getTenantId()));
     }
 
 }

@@ -3,6 +3,7 @@ package com.sn.platform.module.cockpit.service.Integrative;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.date.Month;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -13,6 +14,7 @@ import com.sn.platform.module.cockpit.util.FlyRiseCockpitUtils;
 import com.sn.platform.module.cockpit.util.bo.*;
 import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
+import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import com.sn.platform.module.system.enums.tenant.TenantTypeEnum;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +23,8 @@ import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -55,8 +59,6 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         respVO.setOperatingPark(data.getParkCount());
         respVO.setFloorArea(data.getParkFloorArea());
         respVO.setTotalArea(data.getParkArea());
-        //TODO：创新型中小企业数、专精特新小巨人企业数
-
         //可租售面积、出租率
         RentedAreaRateRespBO rentedAreaRate = flyRiseCockpitUtils.getRentedAreaRate();
         if (ObjectUtil.isNull(rentedAreaRate) || CollUtil.isEmpty(rentedAreaRate.getData())){
@@ -82,6 +84,14 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         }
         respVO.setRentableArea(emptyArea);
         respVO.setOccupancyRate(rate);
+        //在园企业数
+        ParkEnterpriseRespBO parkEnterprise = flyRiseCockpitUtils.getParkEnterprise();
+        if (ObjectUtil.isNull(parkEnterprise) || CollUtil.isEmpty(parkEnterprise.getData())){
+            return respVO;
+        }
+        ParkEnterpriseRespBO.EnterpriseData enterpriseData = parkEnterprise.getData().get(0);
+        respVO.setEnterprise(enterpriseData.getEnterpriseCount());
+        //TODO：创新型中小企业数、专精特新小巨人企业数
         return respVO;
     }
 
@@ -91,7 +101,6 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         IntegrativeGroupContractRespVO respVO = IntegrativeGroupContractRespVO.of();
         //统一使用BigDecimal接收
         List<Integer> completedList = new ArrayList<>();
-        List<Integer> totalList = new ArrayList<>();
         dateList.forEach(
                 date -> {
                     //请求
@@ -99,15 +108,13 @@ public class IntegrativeServiceImpl implements IntegrativeService{
                     if (ObjectUtil.isNotNull(signing) || ObjectUtil.isNotNull(signing.getData())){
                         SigningContractRespBO.SigningContractData data = signing.getData().get(0);
                         completedList.add(data.getContratCount());
-                        totalList.add(data.getPlanContractCount());
+                        respVO.setTotal(Optional.ofNullable(data.getPlanContractCount()).orElse(0));
                     }
                 }
         );
         int completed = completedList.stream().mapToInt(Integer::intValue).sum();
-        int total = totalList.stream().mapToInt(Integer::intValue).sum();
         respVO.setCompleted(completed);
-        respVO.setUncompleted(total - completed);
-        respVO.setTotal(total);
+        respVO.setUncompleted(respVO.getTotal() - completed);
         respVO.setData(completedList);
         return respVO;
     }
@@ -117,7 +124,6 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         List<String[]> dateList = generateDateList();
         IntegrativeGroupContractRespVO respVO = IntegrativeGroupContractRespVO.of();
         List<Integer> completedList = new ArrayList<>();
-        List<Integer> totalList = new ArrayList<>();
         dateList.forEach(
                 date -> {
                     //请求
@@ -125,15 +131,13 @@ public class IntegrativeServiceImpl implements IntegrativeService{
                     if (ObjectUtil.isNotNull(lease) || ObjectUtil.isNotNull(lease.getData())){
                         LeaseAndSaleContractRespBO.LeaseContractData data = lease.getData().get(0);
                         completedList.add(data.getContractAmount());
-                        totalList.add(data.getPlanContractAmount());
+                        respVO.setTotal(Optional.ofNullable(data.getPlanContractAmount()).orElse(0));
                     }
                 }
         );
         int completed = completedList.stream().mapToInt(Integer::intValue).sum();
-        int total = totalList.stream().mapToInt(Integer::intValue).sum();
         respVO.setCompleted(completed);
-        respVO.setUncompleted(total - completed);
-        respVO.setTotal(total);
+        respVO.setUncompleted(respVO.getTotal() - completed);
         respVO.setData(completedList);
         return respVO;
     }
@@ -143,7 +147,6 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         List<String[]> dateList = generateDateList();
         IntegrativeGroupContractRespVO respVO = IntegrativeGroupContractRespVO.of();
         List<Integer> completedList = new ArrayList<>();
-        List<Integer> totalList = new ArrayList<>();
         dateList.forEach(
                 date -> {
                     //请求
@@ -152,51 +155,299 @@ public class IntegrativeServiceImpl implements IntegrativeService{
                         LeaseAndSaleContractRespBO.LeaseContractData data = lease.getData().get(0);
                         Integer completed = Optional.ofNullable(data.getContractAmount()).orElse(0);
                         completedList.add(completed);
-                        Integer total = Optional.ofNullable(data.getPlanContractAmount()).orElse(0);
-                        totalList.add(total);
+                        respVO.setTotal(Optional.ofNullable(data.getPlanContractAmount()).orElse(0));
                     }
                 }
         );
         int completedSum = completedList.stream().mapToInt(Integer::intValue).sum();
-        int totalSum = totalList.stream().mapToInt(Integer::intValue).sum();
         respVO.setCompleted(completedSum);
-        respVO.setUncompleted(totalSum - completedSum);
-        respVO.setTotal(totalSum);
+        respVO.setUncompleted(respVO.getTotal() - completedSum);
         respVO.setData(completedList);
         return respVO;
     }
 
     @Override
     public IntegrativeGroupPropertyRespVO getPropertyInformation() {
-        //TODO: 待补充业务细节
-        //每个租户需要单独查一次
-        //查出当前园区租户信息->获取第三方id
-        //使用第三方id查相关信息
-        return null;
+        //根据集团租户获取园区租户列表
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            log.error("集团侧-获取物业经营租赁信息，当前集团租户id不存在！");
+            return null;
+        }
+        //当天的时间字符串
+        String nowDateTime = LocalDateTimeUtil.now().format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY));
+        //去年最后一天的时间字符串
+        LocalDateTime lastLocalDateTime = LocalDateTimeUtil.now().minusYears(1).withMonth(12).withDayOfMonth(31);
+        String lastDateTime = lastLocalDateTime.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY));
+        List<TenantSimpleRespDTO> parkList = tenantApi.getParkList(TenantContextHolder.getTenantId()).getCheckedData();
+        List<IntegrativeGroupPropertyRespVO.LeaseDetailData> parkDetailList = new ArrayList<>();
+        //今年各园区出租合同份数集合
+        List<Integer> nowContractCountList = new ArrayList<>();
+        //今年各园区已租面积数集合
+        List<BigDecimal> nowAreaCountList = new ArrayList<>();
+        //去年各园区出租合同份数集合
+        List<Integer> lastContractCountList = new ArrayList<>();
+        //去年各园区已租面积数集合
+        List<BigDecimal> lastAreaCountList = new ArrayList<>();
+        parkList.forEach(
+                park -> {
+                    //每个园区需要单独查
+                    IntegrativeGroupPropertyRespVO.LeaseDetailData parkData = IntegrativeGroupPropertyRespVO.getData(park.getName());
+                    //今年的租赁情况
+                    PropertyInformationRespBO propertyInformation = flyRiseCockpitUtils.getPropertyInformation(nowDateTime, park.getThirdId());
+                    //去年的租赁情况
+                    PropertyInformationRespBO lastProperty = flyRiseCockpitUtils.getPropertyInformation(lastDateTime, park.getThirdId());
+                    //今年
+                    if (ObjectUtil.isNull(propertyInformation) || ObjectUtil.isNull(propertyInformation.getData())
+                    || CollUtil.isEmpty(propertyInformation.getData().getSummary())){
+                        //无数据
+                        parkDetailList.add(parkData);
+                        nowContractCountList.add(0);
+                        nowAreaCountList.add(BigDecimal.ZERO);
+                    }else{
+                        PropertyInformationRespBO.PropertyData.Summary summary = propertyInformation.getData().getSummary().get(0);
+                        Optional.ofNullable(summary.getNewCount()).ifPresent(parkData::setNewSignature);
+                        Optional.ofNullable(summary.getRenewal()).ifPresent(parkData::setRenewSignature);
+                        Optional.ofNullable(summary.getTerminationCount()).ifPresent(parkData::setReturnSignature);
+                        Optional.ofNullable(summary.getNewArea()).ifPresent(parkData::setNewArea);
+                        Optional.ofNullable(summary.getRenewalArea()).ifPresent(parkData::setRenewArea);
+                        Optional.ofNullable(summary.getTerminationArea()).ifPresent(parkData::setReturnArea);
+                        parkDetailList.add(parkData);
+                        Integer contractCount = Optional.ofNullable(summary.getRentaledContractCount()).orElse(0);
+                        nowContractCountList.add(contractCount);
+                        BigDecimal areaCount = Optional.ofNullable(summary.getRentaledArea()).orElse(BigDecimal.ZERO);
+                        nowAreaCountList.add(areaCount);
+                    }
+                    //去年
+                    if (ObjectUtil.isNull(lastProperty) || ObjectUtil.isNull(lastProperty.getData())
+                            || CollUtil.isEmpty(lastProperty.getData().getSummary())){
+                        lastContractCountList.add(0);
+                        lastAreaCountList.add(BigDecimal.ZERO);
+                    }else{
+                        PropertyInformationRespBO.PropertyData.Summary lastSummary = lastProperty.getData().getSummary().get(0);
+                        Integer lastContractCount = Optional.ofNullable(lastSummary.getRentaledContractCount()).orElse(0);
+                        lastContractCountList.add(lastContractCount);
+                        BigDecimal lastAreaCount = Optional.ofNullable(lastSummary.getRentaledArea()).orElse(BigDecimal.ZERO);
+                        lastAreaCountList.add(lastAreaCount);
+                    }
+                }
+        );
+        IntegrativeGroupPropertyRespVO respVO = IntegrativeGroupPropertyRespVO.of(parkDetailList);
+        //数据处理
+        //本年出租合同份数
+        int nowContractTotal = nowContractCountList.stream().mapToInt(Integer::intValue).sum();
+        //本年已租面积
+        BigDecimal nowAreaTotal = nowAreaCountList.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        //总新签份数
+        int newSignatureCount = parkDetailList
+                .stream()
+                .mapToInt(IntegrativeGroupPropertyRespVO.LeaseDetailData::getNewSignature)
+                .sum();
+        //总续签份数
+        int renewSignatureCount = parkDetailList
+                .stream()
+                .mapToInt(IntegrativeGroupPropertyRespVO.LeaseDetailData::getRenewSignature)
+                .sum();
+        //总退租份数
+        int returnSignatureCount = parkDetailList
+                .stream()
+                .mapToInt(IntegrativeGroupPropertyRespVO.LeaseDetailData::getReturnSignature)
+                .sum();
+        //新签面积总数
+        BigDecimal newAreaCount = parkDetailList
+                .stream()
+                .map(IntegrativeGroupPropertyRespVO.LeaseDetailData::getNewArea)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        //续签面积总数
+        BigDecimal renewAreaCount = parkDetailList
+                .stream()
+                .map(IntegrativeGroupPropertyRespVO.LeaseDetailData::getRenewArea)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        //退租面积总数
+        BigDecimal returnAreaCount = parkDetailList.stream()
+                .map(IntegrativeGroupPropertyRespVO.LeaseDetailData::getReturnArea)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        //租赁合同净增长
+        //去年出租合同份数
+        int lastContractTotal = lastContractCountList
+                .stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+        lastContractTotal = (lastContractTotal == 0) ? 1 : lastContractTotal;
+        BigDecimal countNetGrowth = BigDecimal.valueOf(
+                NumberUtil.div(
+                        (nowContractTotal - lastContractTotal),
+                        lastContractTotal,
+                        4,
+                        RoundingMode.HALF_UP)
+        );
+        //租赁面积净增长
+        //去年已租面积
+        BigDecimal lastAreaTotal = lastAreaCountList
+                .stream()
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        lastAreaTotal = (lastAreaTotal.compareTo(BigDecimal.ZERO) == 0) ? BigDecimal.ONE : lastAreaTotal;
+        BigDecimal areaNetGrowth = NumberUtil.div(
+                NumberUtil.sub(nowAreaTotal, lastAreaTotal),
+                lastAreaTotal,
+                4,
+                RoundingMode.HALF_UP
+        );
+        //返回值设置
+        respVO.setRentalContractTotal(nowContractTotal);
+        respVO.setCountNetGrowth(countNetGrowth);
+        respVO.setNewSignatureCount(newSignatureCount);
+        respVO.setRenewSignatureCount(renewSignatureCount);
+        respVO.setReturnSignatureCount(returnSignatureCount);
+        respVO.setRentalAreaTotal(nowAreaTotal);
+        respVO.setAreaNetGrowth(areaNetGrowth);
+        respVO.setNewAreaCount(newAreaCount);
+        respVO.setRenewAreaCount(renewAreaCount);
+        respVO.setReturnAreaCount(returnAreaCount);
+        return respVO;
     }
 
     @Override
-    public IntegrativeGroupEngineeringRespVO getGroupEngineer(String tenantId) {
-        //TODO： 待补充业务细节
-        //没有入参则默认查集团全部数值
-        //根据入参查单一园区信息
-        //根据租户id查租户信息，判断类型是否是园区类型，获取到第三方id
-        //使用第三方id查相关信息
-        return null;
+    public IntegrativeGroupEngineeringRespVO getGroupEngineer() {
+        IntegrativeGroupEngineeringRespVO respVO = IntegrativeGroupEngineeringRespVO.of();
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            log.error("集团侧-获取工程项目信息(所有园区)，当前集团租户id不存在！");
+            return respVO;
+        }
+        List<TenantSimpleRespDTO> parkList = tenantApi.getParkList(TenantContextHolder.getTenantId()).getCheckedData();
+        if (CollUtil.isEmpty(parkList)){
+            log.error("集团侧-获取工程项目信息(所有园区)，当前集团租户旗下不存在有效园区！");
+            return respVO;
+        }
+        parkList.forEach(
+                park -> {
+                    //查询完成情况
+                    ProjectCompleteRespBO projectComplete = flyRiseCockpitUtils.getProjectComplete(park.getThirdId());
+                    if (ObjectUtil.isNotNull(projectComplete) && ObjectUtil.isNotNull(projectComplete.getData())){
+                        ProjectCompleteRespBO.CompleteData completeData = projectComplete.getData();
+                        //工程项目数
+                        Optional.ofNullable(completeData.getRadioListTotal())
+                                .ifPresent(value -> respVO.setProjectTotal(respVO.getProjectTotal() + value));
+                        //已完成数
+                        Optional.ofNullable(completeData.getCompleted())
+                                .ifPresent(value -> respVO.getFinish().setCompleted(respVO.getFinish().getCompleted() + value));
+                        //未完成数
+                        Optional.ofNullable(completeData.getImmature())
+                                .ifPresent(value -> respVO.getFinish().setUncompleted(respVO.getFinish().getUncompleted() + value));
+                        //总数
+                        Optional.ofNullable(completeData.getRadioListTotal())
+                                .ifPresent(value -> respVO.getFinish().setTotal(respVO.getFinish().getTotal() + value));
+                    }
+                    //查询逾期情况
+                    ProjectOverdueRespBO projectOverdue = flyRiseCockpitUtils.getProjectOverdue(park.getThirdId());
+                    if (ObjectUtil.isNotNull(projectOverdue) && ObjectUtil.isNotNull(projectOverdue.getData())){
+                        ProjectOverdueRespBO.OverdueData overdueData = projectOverdue.getData();
+                        //已逾期数
+                        Optional.ofNullable(overdueData.getProjectFinishNum())
+                                .ifPresent(value -> respVO.getOverdue().setCompleted(respVO.getOverdue().getCompleted() + value));
+                        //未逾期数
+                        Optional.ofNullable(overdueData.getProjectNotOverdueNum())
+                                .ifPresent(value -> respVO.getOverdue().setUncompleted(respVO.getOverdue().getUncompleted() + value));
+                        //总数
+                        Optional.ofNullable(overdueData.getProjectNum())
+                                .ifPresent(value -> respVO.getOverdue().setTotal(respVO.getOverdue().getTotal() + value));
+                    }
+                    //查询销售情况
+                    ProjectInvestmentRespBO projectInvestment = flyRiseCockpitUtils.getProjectInvestment(park.getThirdId());
+                    if (ObjectUtil.isNotNull(projectInvestment) && ObjectUtil.isNotNull(projectInvestment.getData())){
+                        ProjectInvestmentRespBO.InvestmentData investmentData = projectInvestment.getData();
+                        //计划投资总额
+                        Optional.ofNullable(investmentData.getAllInvestTotal())
+                                .ifPresent(value -> respVO.setInvestmentTotal(NumberUtil.add(respVO.getInvestmentTotal(),value)));
+                        //已完成金额
+                        Optional.ofNullable(investmentData.getAllCumulativeInvestTotal())
+                                .ifPresent(value -> respVO.getInvestment().setCompleted(NumberUtil.add(respVO.getInvestment().getCompleted(),value)));
+                        //未完成金额
+                        Optional.ofNullable(investmentData.getAllImmatureInvestTotal())
+                                .ifPresent(value -> respVO.getInvestment().setUncompleted(NumberUtil.add(respVO.getInvestment().getUncompleted(),value)));
+                        //总金额
+                        Optional.ofNullable(investmentData.getAllInvestTotal())
+                                .ifPresent(value -> respVO.getInvestment().setTotal(NumberUtil.add(respVO.getInvestment().getTotal(),value)));
+                    }
+                }
+        );
+        return respVO;
     }
 
     @Override
-    public List<IntegrativeGroupLandRespVO> getGroupLand(String tenantId) {
-        //TODO: 待补充业务细节
+    public IntegrativeGroupEngineeringRespVO getParkEngineer(Long tenantId) {
+        IntegrativeGroupEngineeringRespVO respVO = IntegrativeGroupEngineeringRespVO.of();
+        //获取当前园区第三方id
+        TenantRespDTO tenant = tenantApi.getTenantById(tenantId).getCheckedData();
+        if (ObjectUtil.isNull(tenant) || ObjectUtil.isNull(tenant.getThirdId()) || !TenantTypeEnum.PARK.getValue().equals(tenant.getType())){
+            log.error("当前租户信息无效，不处理！租户id:[{}]",tenantId);
+            return respVO;
+        }
+        String thirdId = tenant.getThirdId();
+        //1.完成情况
+        ProjectCompleteRespBO projectComplete = flyRiseCockpitUtils.getProjectComplete(thirdId);
+        if (ObjectUtil.isNull(projectComplete) || ObjectUtil.isNull(projectComplete.getData())){
+            return respVO;
+        }
+        ProjectCompleteRespBO.CompleteData completeData = projectComplete.getData();
+        //工程项目总数
+        Optional.ofNullable(completeData.getRadioListTotal())
+                .ifPresent(respVO::setProjectTotal);
+        //已完成数
+        Optional.ofNullable(completeData.getCompleted())
+                .ifPresent(respVO.getFinish()::setCompleted);
+        //未完成数
+        Optional.ofNullable(completeData.getImmature())
+                .ifPresent(respVO.getFinish()::setUncompleted);
+        //总数
+        Optional.ofNullable(completeData.getRadioListTotal())
+                .ifPresent(respVO.getFinish()::setTotal);
+        //2.逾期情况
+        ProjectOverdueRespBO projectOverdue = flyRiseCockpitUtils.getProjectOverdue(thirdId);
+        if (ObjectUtil.isNull(projectOverdue) || ObjectUtil.isNull(projectOverdue.getData())){
+            return respVO;
+        }
+        ProjectOverdueRespBO.OverdueData overdueData = projectOverdue.getData();
+        //已逾期数
+        Optional.ofNullable(overdueData.getProjectFinishNum())
+                .ifPresent(respVO.getOverdue()::setCompleted);
+        //未逾期数
+        Optional.ofNullable(overdueData.getProjectNotOverdueNum())
+                .ifPresent(respVO.getOverdue()::setUncompleted);
+        //总数
+        Optional.ofNullable(overdueData.getProjectNum())
+                .ifPresent(respVO.getOverdue()::setTotal);
+        //3.投资情况
+        ProjectInvestmentRespBO projectInvestment = flyRiseCockpitUtils.getProjectInvestment(thirdId);
+        if (ObjectUtil.isNull(projectInvestment) || ObjectUtil.isNull(projectInvestment.getData())){
+            return respVO;
+        }
+        ProjectInvestmentRespBO.InvestmentData investmentData = projectInvestment.getData();
+        //计划投资总额
+        Optional.ofNullable(investmentData.getAllInvestTotal())
+                .ifPresent(respVO::setInvestmentTotal);
+        //已完成金额
+        Optional.ofNullable(investmentData.getAllCumulativeInvestTotal())
+                .ifPresent(respVO.getInvestment()::setCompleted);
+        //未完成金额
+        Optional.ofNullable(investmentData.getAllImmatureInvestTotal())
+                .ifPresent(respVO.getInvestment()::setUncompleted);
+        //总金额
+        Optional.ofNullable(investmentData.getAllInvestTotal())
+                .ifPresent(respVO.getInvestment()::setTotal);
+        return respVO;
+    }
+
+    @Override
+    public List<IntegrativeGroupLandRespVO> getGroupLand(Long tenantId) {
         List<IntegrativeGroupLandRespVO> respList = new ArrayList<>();
         String thirdId = null;
         //没有入参则默认查集团全部数值
         if (ObjectUtil.isNotNull(tenantId)){
             //获取园区第三方id
             //根据租户id查租户信息，判断类型是否是园区类型，获取到第三方id
-            TenantRespDTO tenantRespDTO = tenantApi.getTenantById(TenantContextHolder.getTenantId()).getCheckedData();
-            if (ObjectUtil.isNotNull(tenantRespDTO) || TenantTypeEnum.PARK.getValue().equals(tenantRespDTO.getType())){
-                thirdId = tenantRespDTO.getThirdId();
+            TenantRespDTO tenant = tenantApi.getTenantById(tenantId).getCheckedData();
+            if (ObjectUtil.isNotNull(tenant) && TenantTypeEnum.PARK.getValue().equals(tenant.getType())){
+                thirdId = tenant.getThirdId();
             }
         }
         //使用第三方id查相关信息

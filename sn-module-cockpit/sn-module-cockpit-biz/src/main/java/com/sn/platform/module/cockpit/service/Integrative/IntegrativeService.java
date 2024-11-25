@@ -43,17 +43,23 @@ public interface IntegrativeService {
     IntegrativeGroupPropertyRespVO getPropertyInformation();
 
     /**
-     * 集团侧-获取工程项目信息
+     * 集团侧-获取工程项目信息(所有园区)
+     * @return 工程项目信息
+     */
+    IntegrativeGroupEngineeringRespVO getGroupEngineer();
+
+    /**
+     * 获取单一园区工程项目信息
      * @param tenantId 租户id
      * @return 工程项目信息
      */
-    IntegrativeGroupEngineeringRespVO getGroupEngineer(String tenantId);
+    IntegrativeGroupEngineeringRespVO getParkEngineer(Long tenantId);
 
     /**
      * 集团侧-获取土地空间信息
      * @param tenantId 租户id
      * @return 土地空间信息
      */
-    List<IntegrativeGroupLandRespVO> getGroupLand(String tenantId);
+    List<IntegrativeGroupLandRespVO> getGroupLand(Long tenantId);
 
 }
