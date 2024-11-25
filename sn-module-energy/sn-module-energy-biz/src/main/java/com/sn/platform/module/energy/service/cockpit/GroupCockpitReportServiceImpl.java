@@ -1,7 +1,10 @@
 package com.sn.platform.module.energy.service.cockpit;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
@@ -9,7 +12,8 @@ import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
-import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
+import com.sn.platform.module.energy.enums.EnergyTypeConstants;
+import com.sn.platform.module.energy.enums.metering.CarbonEmissionTypeEnum;
 import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +31,6 @@ import java.util.stream.Collectors;
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.CALCULATION_SCALE;
 import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperator.DISPLAY_SCALE;
 
-
 //TODO 后面记得把精度 //运算时保留较多位数（4位）以保证计算精度 最终显示时使用较少位数（2位）以保证显示美观
 
 /**
@@ -43,9 +46,10 @@ import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperato
 public class GroupCockpitReportServiceImpl {
 
     private final TenantApi tenantApi;
-    private final UnitPriceService unitPriceService;
     private final DeviceLevelMapper deviceLevelMapper;
     private final CockpitReportOperator cockpitReportOperator;
+    private final ParkCockpitReportServiceImpl parkCockpitReportService;
+
 
     /**
      * 获取园区用能占比数据
@@ -303,6 +307,119 @@ public class GroupCockpitReportServiceImpl {
                     .setCurrentCost(currentCost));
         }
         return result;
+    }
+
+    /**
+     * 集团侧碳排分析(柱状图)
+     */
+    public List<CarbonEmissionVO> getCarbonStats(EnergyGroupCountReqVO reqVO) {
+        log.info("[集团侧能效驾驶舱-碳排分析] 开始统计, 参数:{}", JSONUtil.toJsonStr(reqVO));
+
+        // 1. 参数校验
+        if (ObjectUtil.hasNull(reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getEnergyType())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 获取租户列表
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(
+                TenantContextHolder.getTenantId()).getCheckedData();
+        if (CollUtil.isEmpty(tenants)) {
+            log.warn("[集团侧能效驾驶舱-碳排分析] 未找到有效租户");
+            return Collections.emptyList();
+        }
+
+        // 3. 遍历租户统计数据
+        List<CarbonEmissionVO> result = new ArrayList<>();
+        for (TenantSimpleRespDTO tenant : tenants) {
+            try {
+                // 切换租户上下文
+                TenantContextHolder.setTenantId(tenant.getId());
+                TenantContextHolder.setIgnore(false);
+
+                // 3.1 获取符合条件的一级电表设备
+                List<String> parentDeviceCodes = cockpitReportOperator.getParentDeviceCodes(EnergyTypeConstants.ELECT.getKey());
+                if (CollUtil.isEmpty(parentDeviceCodes)) {
+                    continue;
+                }
+
+                // 3.2 获取索引名称
+                String indexName = cockpitReportOperator.getEsIndexName(
+                        parentDeviceCodes.get(0),
+                        reqVO.getEnergyType()
+                );
+                if (StrUtil.isBlank(indexName)) {
+                    continue;
+                }
+
+                // 3.3 获取碳排放因子
+                BigDecimal carbonFactor = cockpitReportOperator.getCarbonFactor(reqVO.getEnergyType());
+                if (carbonFactor.compareTo(BigDecimal.ZERO) == 0) {
+                    continue;
+                }
+
+                // 3.4 计算总用能量
+                BigDecimal totalUsage = BigDecimal.ZERO;
+                List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
+                        reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
+
+                for (LocalDateTime[] timeRange : timeRanges) {
+                    BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(
+                            parentDeviceCodes,
+                            indexName,
+                            LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                            LocalDateTimeUtils.getTimestamp(timeRange[1]),
+                            reqVO.getEnergyType()
+                    );
+                    totalUsage = totalUsage.add(NumberUtil.nullToZero(usage));
+                }
+
+                // 3.5 获取光伏和充电桩的减排数据
+                BigDecimal photovoltaicGeneration = NumberUtil.nullToZero(
+                        parkCockpitReportService.getPhotovoltaicStats(reqVO).getTotalGeneration());
+                BigDecimal chargingPower = NumberUtil.nullToZero(
+                        parkCockpitReportService.getChargingPileStats(reqVO).getChargingPower());
+                BigDecimal totalReduction = photovoltaicGeneration.add(chargingPower);
+
+                // 3.6 计算碳排放量和减排量
+                BigDecimal emission = totalUsage.multiply(carbonFactor)
+                        .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
+                BigDecimal reduction = totalReduction.multiply(carbonFactor)
+                        .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
+
+                // 3.7 添加结果
+                result.add(new CarbonEmissionVO()
+                        .setName(tenant.getName())
+                        .setEmission(emission.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
+                        .setReduction(reduction.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)));
+
+            } catch (Exception e) {
+                log.error("[集团侧能效驾驶舱-碳排分析] 计算租户:{} 碳排放量失败", tenant.getName(), e);
+            }
+        }
+
+        return result;
+    }
+
+
+    public List<CarbonEmissionVO> getCarbonStatPie(CarbonEmissionGroupReqVO reqVO) {
+        log.info("[集团侧能效驾驶舱-碳排统计-饼图] 开始统计 Carbon Baseline, 参数:{}", JSONUtil.toJsonStr(reqVO));
+        // 1. 获取所有碳排数据
+        List<CarbonEmissionVO> allStats = getCarbonStats(reqVO);
+
+        // 2. 根据碳排类型筛选数据
+        return allStats.stream()
+                .map(stat -> {
+                    CarbonEmissionVO result = new CarbonEmissionVO().setName(stat.getName());
+                    // 根据类型返回对应的值
+                    if (CarbonEmissionTypeEnum.CARBON_EMISSION.getKey().equals(reqVO.getCarbonEmissionType())) {
+                        result.setEmission(stat.getEmission());
+                    } else if (CarbonEmissionTypeEnum.CARBON_REDUCTION.getKey().equals(reqVO.getCarbonEmissionType())) {
+                        result.setReduction(stat.getReduction());
+                    }
+                    return result;
+                })
+                .collect(Collectors.toList());
+
     }
 
 }
