@@ -63,4 +63,10 @@ public class GroupCockpitReportController {
     public CommonResult<List<CarbonEmissionVO>> getCarbonAnalysis(EnergyGroupCountReqVO reqVO) {
         return CommonResult.success(groupReportService.getCarbonStats(reqVO));
     }
+
+    @GetMapping("/unit-energy-statistics")
+    @Operation(summary = "碳排统计-单位能耗统计柱状图")
+    public CommonResult<List<EnergyEmissionStatsRespVO>> getUnitEnergyStatistics(EnergyEmissionGroupCountReqVO reqVO) {
+        return CommonResult.success(groupReportService.getUnitEnergyStatistics(reqVO));
+    }
 }

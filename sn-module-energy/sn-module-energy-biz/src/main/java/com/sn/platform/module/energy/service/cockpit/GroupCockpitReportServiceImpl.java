@@ -6,14 +6,17 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.energy.controller.admin.cockpit.groupcockpit.vo.*;
+import com.sn.platform.module.energy.controller.admin.cockpit.parkcockpit.vo.CarbonEmissionStatisticsRespVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.enums.metering.CarbonEmissionTypeEnum;
+import com.sn.platform.module.energy.enums.metering.EnergyTypeEnum;
 import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import lombok.RequiredArgsConstructor;
@@ -420,6 +423,56 @@ public class GroupCockpitReportServiceImpl {
                 })
                 .collect(Collectors.toList());
 
+    }
+
+    public List<EnergyEmissionStatsRespVO> getUnitEnergyStatistics(EnergyEmissionGroupCountReqVO reqVO) {
+        log.info("[集团侧能效驾驶舱-能碳统计-单位能耗统计柱状图] 开始统计 Carbon Baseline, 参数:{}", JSONUtil.toJsonStr(reqVO));
+
+        List<EnergyEmissionStatsRespVO> result = new ArrayList<>();
+        List<TenantSimpleRespDTO> tenants = tenantApi.getParkList(TenantContextHolder.getTenantId()).getCheckedData();
+
+        if (CollUtil.isEmpty(tenants)) {
+            log.warn("[集团侧能效驾驶舱-能碳统计-单位能耗统计柱状图] 未找到有效租户");
+            return result;
+        }
+        for (TenantSimpleRespDTO tenant : tenants) {
+            if (ObjectUtils.isNull(tenant.getId())) {
+                continue;
+            }
+            //切换租户上下文
+            TenantContextHolder.setTenantId(tenant.getId());
+            TenantContextHolder.setIgnore(false);
+            reqVO.setTenantId(tenant.getId());
+
+            // 获取园区侧租户碳排数据
+            CarbonEmissionStatisticsRespVO stats = parkCockpitReportService.getCarbonEmissionStatistics(reqVO);
+
+            // 构建统计结果
+            EnergyEmissionStatsRespVO statsVO = new EnergyEmissionStatsRespVO()
+                    .setParkName(tenant.getName());
+
+            // 根据排放类型设置数据
+            if (EnergyTypeEnum.ELECTRICITY.getValue().equals(reqVO.getEmissionType())) {
+                statsVO.setPerCapitaEnergyEmission(NumberUtil.nullToZero(stats.getPerCapitaElectricityUsage())
+                                .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
+                        .setUnitAreaEnergyEmission(NumberUtil.nullToZero(stats.getUnitAreaElectricityUsage())
+                                .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP));
+            } else if (EnergyTypeEnum.WATER.getValue().equals(reqVO.getEmissionType())) {
+                statsVO.setPerCapitaEnergyEmission(NumberUtil.nullToZero(stats.getPerCapitaWaterUsage())
+                                .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
+                        .setUnitAreaEnergyEmission(NumberUtil.nullToZero(stats.getUnitAreaWaterUsage())
+                                .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP));
+            } else if (EnergyTypeEnum.GAS_TYPE_1.getValue().equals(reqVO.getEmissionType())) {
+                statsVO.setPerCapitaEnergyEmission(NumberUtil.nullToZero(stats.getPerCapitaCarbonEmission())
+                                .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
+                        .setUnitAreaEnergyEmission(NumberUtil.nullToZero(stats.getUnitAreaCarbonEmission())
+                                .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP));
+            }
+
+            result.add(statsVO);
+        }
+
+        return result;
     }
 
 }

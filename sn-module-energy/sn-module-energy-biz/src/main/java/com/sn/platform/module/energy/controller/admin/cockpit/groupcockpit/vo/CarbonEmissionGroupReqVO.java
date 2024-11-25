@@ -5,7 +5,7 @@ import lombok.Data;
 
 import java.io.Serial;
 
-@Schema(name = "碳排统计 全局入参")
+@Schema(name = "碳排统计 全局入参继承类")
 @Data
 public class CarbonEmissionGroupReqVO extends EnergyGroupCountReqVO {
     
