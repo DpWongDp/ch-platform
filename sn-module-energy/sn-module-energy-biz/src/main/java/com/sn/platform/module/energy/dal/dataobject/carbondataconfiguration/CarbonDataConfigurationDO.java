@@ -3,7 +3,7 @@ package com.sn.platform.module.energy.dal.dataobject.carbondataconfiguration;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import lombok.*;
 
 import java.util.Date;
@@ -21,7 +21,7 @@ import java.util.Date;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CarbonDataConfigurationDO extends BaseDO {
+public class CarbonDataConfigurationDO extends TenantBaseDO {
 
     /**
      * 主键
