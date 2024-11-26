@@ -43,7 +43,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -103,10 +102,7 @@ public class DeviceController {
     @Operation(summary = "更新设备信息")
     @PreAuthorize("@ss.hasPermission('assets:device:update')")
     public CommonResult<Boolean> updateDevice(@Valid @RequestBody DeviceUpdateReqVO updateReqVO) throws Exception {
-        String result = deviceService.updateDevice(updateReqVO);
-        if (StringUtils.isNotBlank(result)) {
-            return error(500, result);
-        }
+        deviceService.updateDevice(updateReqVO);
         return success(true);
     }
 

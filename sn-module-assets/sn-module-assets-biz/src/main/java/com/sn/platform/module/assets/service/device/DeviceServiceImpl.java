@@ -194,18 +194,11 @@ public class DeviceServiceImpl implements DeviceService {
         // 插入
         DeviceDO device = DeviceConvert.INSTANCE.convert(createReqVO);
         List<DeviceDO> deviceDOList = deviceMapper.selectList(DeviceDO::getDeviceCode, device.getDeviceCode());
-        if (deviceDOList.size() > 0) {
+        if (!deviceDOList.isEmpty()) {
             throw exception(EQUIPMENT_NUMBER_ALREADY_EXISTS);
         }
-        //拉取产品属性
+        //更新产品物模型信息
         this.setProductProps(device);
-        LocalDateTime defaultTime = LocalDateTime.of(1970, 1, 1, 8, 0);
-        if (device.getInstallationDate() != null && defaultTime.equals(device.getInstallationDate())) {
-            device.setInstallationDate(null);
-        }
-        if (device.getProductionDate() != null && defaultTime.equals(device.getProductionDate())) {
-            device.setProductionDate(null);
-        }
         deviceMapper.insert(device);
         DeviceSpaceRelationDO spaceRelationDO = new DeviceSpaceRelationDO();
         if (StringUtils.isNotBlank(createReqVO.getSpaceId())) {
@@ -233,16 +226,12 @@ public class DeviceServiceImpl implements DeviceService {
             spaceRelationDO.setSpaceId(updateReqVO.getSpaceId());
             deviceSpaceRelationMapper.insert(spaceRelationDO);
         }
-        String metaData = changeParam(null, null, null, null, updateObj);
-        if (StringUtils.isNotBlank(metaData)) {
-            updateObj.setDeriveMetadata(metaData);
-        } else {
-            return DEVICE_PRODUCT_BLANK.getMsg();
-        }
-        validateDeviceRepeat(updateObj);
+        //更新产品物模型信息
+        this.setProductProps(updateObj);
         deviceMapper.updateById(updateObj);
+        validateDeviceRepeat(updateObj);
         updateQrCode(updateObj.getId());
-        return "";
+        return String.valueOf(updateObj.getId());
     }
 
     @Override
@@ -283,11 +272,11 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private void setProductProps(DeviceDO device) {
-        ProductDO product
-                = this.productService.getProduct(Long.valueOf(device.getProductId()));
+        ProductDO product = this.productService.getProduct(Long.valueOf(device.getProductId()));
         if (StringUtils.isBlank(product.getMetadata())) {
             throw exception(DEVICE_PRODUCT_BLANK);
         }
+        device.setPhotoUrl(product.getPhotoUrl());
         device.setDeviceType(product.getDeviceType());
         device.setDeriveMetadata(product.getMetadata());
         device.setProductName(product.getProductName());
