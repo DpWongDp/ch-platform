@@ -19,6 +19,18 @@ public enum VisitorAppointmentStateEnum {
     /**
      * 预约流程状态
      */
+
+    NOT_VISITED(-2, "未到访"){
+        @Override
+        public VisitorAppointmentStateEnum getApproveType() {
+            throw new UnsupportedOperationException("非法操作");
+        }
+
+        @Override
+        public VisitorAppointmentStateEnum getRejectType() {
+            throw new UnsupportedOperationException("非法操作");
+        }
+    },
     RETURNED(-1, "已驳回"){
         @Override
         public VisitorAppointmentStateEnum getApproveType() {

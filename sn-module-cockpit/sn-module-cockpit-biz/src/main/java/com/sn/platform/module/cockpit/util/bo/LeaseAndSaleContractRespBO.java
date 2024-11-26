@@ -22,7 +22,7 @@ public class LeaseAndSaleContractRespBO extends DpScreenRespTemplateBO {
         /**
          * 计划签约数
          */
-        private Integer planContractAmount;
+        private BigDecimal planContractAmount;
 
         /**
          * 目标达成率
@@ -32,11 +32,11 @@ public class LeaseAndSaleContractRespBO extends DpScreenRespTemplateBO {
         /**
          * 相差数量
          */
-        private Integer diff;
+        private BigDecimal diff;
 
         /**
          * 签约数量
          */
-        private Integer contractAmount;
+        private BigDecimal contractAmount;
     }
 }

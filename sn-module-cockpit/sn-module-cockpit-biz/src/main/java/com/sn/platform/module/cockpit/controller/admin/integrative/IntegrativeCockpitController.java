@@ -39,19 +39,19 @@ public class IntegrativeCockpitController {
 
     @GetMapping("/get/group/signing")
     @Operation(summary = "集团侧-获取签约指标信息")
-    public CommonResult<IntegrativeGroupContractRespVO> getGroupSigning(){
+    public CommonResult<IntegrativeGroupSigningRespVO> getGroupSigning(){
         return success(integrativeService.getSigningContract());
     }
 
     @GetMapping("/get/group/lease")
     @Operation(summary = "集团侧-获取租赁合同指标")
-    public CommonResult<IntegrativeGroupContractRespVO> getGroupLease(){
+    public CommonResult<IntegrativeGroupLeaseAndSaleRespVO> getGroupLease(){
         return success(integrativeService.getLeaseContract());
     }
 
     @GetMapping("/get/group/sale")
     @Operation(summary = "集团侧-获取销售合同指标")
-    public CommonResult<IntegrativeGroupContractRespVO> getGroupSale(){
+    public CommonResult<IntegrativeGroupLeaseAndSaleRespVO> getGroupSale(){
         return success(integrativeService.getSaleContract());
     }
 
@@ -63,13 +63,19 @@ public class IntegrativeCockpitController {
 
     @GetMapping("/get/group/engineer")
     @Operation(summary = "集团侧-获取工程项目信息")
-    public CommonResult<IntegrativeGroupEngineeringRespVO> getGroupEngineer(String tenantId){
-        return success(integrativeService.getGroupEngineer(tenantId));
+    public CommonResult<IntegrativeGroupEngineeringRespVO> getGroupEngineer(Long tenantId){
+        if (ObjectUtil.isNull(tenantId)){
+            //如果没传，默认查全部
+            return success(integrativeService.getGroupEngineer());
+        }else{
+            //传了就查单一园区
+            return success(integrativeService.getParkEngineer(tenantId));
+        }
     }
 
     @GetMapping("/get/group/land")
     @Operation(summary = "集团侧-获取土地空间信息")
-    public CommonResult<List<IntegrativeGroupLandRespVO>> getGroupLand(String tenantId){
+    public CommonResult<List<IntegrativeGroupLandRespVO>> getGroupLand(Long tenantId){
         return success(integrativeService.getGroupLand(tenantId));
     }
 
@@ -79,7 +85,34 @@ public class IntegrativeCockpitController {
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception("园区侧-获取土地空间信息-请求头未携带租户信息！");
         }
-        return success(integrativeService.getGroupLand(String.valueOf(TenantContextHolder.getTenantId())));
+        return success(integrativeService.getGroupLand(TenantContextHolder.getTenantId()));
+    }
+
+    @GetMapping("/get/park/engineer")
+    @Operation(summary = "园区侧-获取工程项目管理信息")
+    public CommonResult<IntegrativeGroupEngineeringRespVO> getParkEngineer(){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("园区侧-获取工程项目管理信息-请求头未携带租户信息！");
+        }
+        return success(integrativeService.getParkEngineer(TenantContextHolder.getTenantId()));
+    }
+
+    @GetMapping("/get/park/contract")
+    @Operation(summary = "园区侧-获取智慧招商信息")
+    public CommonResult<IntegrativeParkContractRespVO> getParkContract(){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("园区侧-获取智慧招商信息-请求头未携带租户信息！");
+        }
+        return success(integrativeService.getParkContract());
+    }
+
+    @GetMapping("/get/park/property")
+    @Operation(summary = "园区侧-获取物业运营信息")
+    public CommonResult<IntegrativeParkPropertyRespVO> getParkProperty(){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("园区侧-获取物业运营信息-请求头未携带租户信息！");
+        }
+        return success(integrativeService.getParkProperty());
     }
 
 }

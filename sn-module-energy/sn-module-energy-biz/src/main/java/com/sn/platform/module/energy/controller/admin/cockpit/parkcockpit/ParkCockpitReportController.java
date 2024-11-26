@@ -36,7 +36,7 @@ public class ParkCockpitReportController {
 
     @GetMapping("/energy-trend")
     @Operation(summary = "用水用电趋势")
-    public CommonResult<List<EnergyTrendAnalysisRespVO>> getEnergyTrendAnalysis(EnergyGroupCountReqVO reqVO) {
+    public CommonResult<List<EnergyTrendAnalysisRespVO>> getEnergyTrendAnalysis(EnergyTrendRepVO reqVO) {
         return CommonResult.success(parkCockpitService.getEnergyTrendAnalysis(reqVO));
     }
 

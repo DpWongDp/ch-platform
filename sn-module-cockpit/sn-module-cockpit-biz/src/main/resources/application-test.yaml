@@ -167,10 +167,21 @@ fly-rise:
   park-count-and-area-url: /dp-screen-api/open/property/park_count_and_area
   # 3 获取各业态出租信息(已出租面积、未出租面积、总面积)
   rented-area-rate-url: /dp-screen-api/open/purpose_rented_area_rate
-  # 4 获取签约指标(已签约数、计划签约数)
+  # 4 获取在园企业数信息
+  park-enterprise-url: /dp-screen-api/open/enterprise/enterprise_churn_rate
+  # 5 获取签约指标(已签约数、计划签约数)
   signing-contract-count-url: /dp-screen-api/open/period_contract_count_ratio_year_plan
-  # 5 获取租赁合同指标(已完成数、计划完成数)
+  # 6 获取租赁合同指标(已完成数、计划完成数)
   lease-contract-amount-url: /dp-screen-api/open/period_lease_contract_amout_ratio_year_plan
-  # 6 获取销售合同指标(已完成数、计划完成数)
+  # 7 获取销售合同指标(已完成数、计划完成数)
   sale-contract-amount-url: /dp-screen-api/open/period_sale_contract_amout_ratio_year_plan
-
+  # 8 获取租赁指标(合同数信息、面积信息)
+  property-information-url: /dp-screen-api/open/property/summary_v2
+  # 9 获取工程项目完成情况(工程项目总数、已完成数、未完成数)
+  project-complete-url: /project-management-api/statistical-report/v1/project/plan/complete/info
+  # 10 获取工程项目逾期情况(工程项目总数、已逾期数、未逾期数)
+  project-overdue-url: /project-management-api/statistical-report/v1/project/plan/overdue/info
+  # 11 获取工程项目投资情况(计划投资总额、已完成数、未完成数)
+  project-investment-url: /project-management-api/statistical-report/v1/project/investment/info
+  # 12 获取土地空间(土地类型、地块数、面积数)
+  land-url: /dp-screen-api/open/planned/land/overview

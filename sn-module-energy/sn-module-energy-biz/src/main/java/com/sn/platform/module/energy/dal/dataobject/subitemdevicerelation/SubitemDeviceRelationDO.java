@@ -39,5 +39,9 @@ public class SubitemDeviceRelationDO {
      * 类型(1电表,2水表,3气表)
      */
     private Integer type;
+    /**
+     * 租户Id
+     */
+    private Long tenantId;
 
 }

@@ -1,6 +1,8 @@
 package com.sn.platform.module.cockpit.util;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpStatus;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
@@ -87,21 +89,52 @@ public class FlyRiseCockpitUtils {
     }
 
     /**
+     * 获取在园企业数信息
+     * @return 信息
+     */
+    public ParkEnterpriseRespBO getParkEnterprise(){
+        String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getParkEnterpriseUrl();
+        String token = getFlyRiseToken();
+        if (StrUtil.isEmpty(token)){
+            log.error("【获取在园企业数信息】-获取飞企端token失败！】");
+            return null;
+        }
+        String response = HttpUtil.createPost(url)
+                .header(TOKEN_NAME, token)
+                .execute()
+                .body();
+        if (!JSONUtil.isTypeJSONObject(response)){
+            log.error("【获取在园企业数信息】-返回结果不是json格式，源数据:[{}]",response);
+            return null;
+        }
+        ParkEnterpriseRespBO bo = JSONUtil.toBean(response, ParkEnterpriseRespBO.class);
+        if (!StrUtil.equals(String.valueOf(HttpStatus.HTTP_OK),bo.getCode())){
+            log.error("【获取在园企业数信息】-请求接口调用失败:[{}],返回结果:[{}]",url,response);
+            return null;
+        }
+        return bo;
+    }
+
+    /**
      * 获取签约指标信息(已签约数、计划签约数)
      * @param startTime 开始时间
      * @param endTime 结束时间
+     * @param tenantId 园区第三方id
      * @return 信息
      */
-    public SigningContractRespBO getSigningContract(String startTime, String endTime){
+    public SigningContractRespBO getSigningContract(String startTime, String endTime,String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getSigningContractCountUrl();
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取签约指标信息】-获取飞企端token失败！】");
             return null;
         }
-        Map<String,String> params = new HashMap<>();
+        Map<Object,Object> params = new HashMap<>();
         params.put("startDate",startTime);
         params.put("endDate",endTime);
+        if (StrUtil.isNotBlank(tenantId)){
+            params.put("parkId",CollUtil.newArrayList(tenantId));
+        }
         String json = JSONUtil.toJsonStr(params);
         String response = HttpUtil.createPost(url)
                 .header(TOKEN_NAME, token)
@@ -124,18 +157,22 @@ public class FlyRiseCockpitUtils {
      * 获取租赁合同指标(已完成数、计划完成数)
      * @param startTime 开始时间
      * @param endTime 结束时间
+     * @param tenantId 园区第三方id
      * @return 信息
      */
-    public LeaseAndSaleContractRespBO getLeaseContract(String startTime, String endTime){
+    public LeaseAndSaleContractRespBO getLeaseContract(String startTime, String endTime,String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getLeaseContractAmountUrl();
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取租赁合同指标】-获取飞企端token失败！】");
             return null;
         }
-        Map<String,String> params = new HashMap<>();
+        Map<Object,Object> params = new HashMap<>();
         params.put("startDate",startTime);
         params.put("endDate",endTime);
+        if (StrUtil.isNotBlank(tenantId)){
+            params.put("parkId",CollUtil.newArrayList(tenantId));
+        }
         String json = JSONUtil.toJsonStr(params);
         String response = HttpUtil.createPost(url)
                 .header(TOKEN_NAME, token)
@@ -158,18 +195,22 @@ public class FlyRiseCockpitUtils {
      * 获取销售合同指标(已完成数、计划完成数)
      * @param startTime 开始时间
      * @param endTime 结束时间
+     * @param tenantId 园区第三方id
      * @return 信息
      */
-    public LeaseAndSaleContractRespBO getSaleContract(String startTime,String endTime){
+    public LeaseAndSaleContractRespBO getSaleContract(String startTime,String endTime,String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getSaleContractAmountUrl();
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取销售合同指标】-获取飞企端token失败！】");
             return null;
         }
-        Map<String,String> params = new HashMap<>();
+        Map<Object,Object> params = new HashMap<>();
         params.put("startDate",startTime);
         params.put("endDate",endTime);
+        if (StrUtil.isNotBlank(tenantId)){
+            params.put("parkId",CollUtil.newArrayList(tenantId));
+        }
         String json = JSONUtil.toJsonStr(params);
         String response = HttpUtil.createPost(url)
                 .header(TOKEN_NAME, token)
@@ -192,16 +233,20 @@ public class FlyRiseCockpitUtils {
      * 获取租赁指标(合同数信息、面积信息)
      * @return 信息
      */
-    public PropertyInformationRespBO getPropertyInformation(){
+    public PropertyInformationRespBO getPropertyInformation(String dateTime,String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getPropertyInformationUrl();
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取租赁指标】-获取飞企端token失败！】");
             return null;
         }
-        //TODO:待补充园区租户入参形式
+        Map<Object,Object> params = new HashMap<>(8);
+        params.put("year",dateTime);
+        params.put("park_id_list", CollUtil.newArrayList(tenantId));
+        String bodyJson = JSONUtil.toJsonStr(params);
         String response = HttpUtil.createPost(url)
                 .header(TOKEN_NAME, token)
+                .body(bodyJson)
                 .execute()
                 .body();
         if (!JSONUtil.isTypeJSONObject(response)){
@@ -218,17 +263,18 @@ public class FlyRiseCockpitUtils {
 
     /**
      * 获取工程项目完成情况(工程项目总数、已完成数、未完成数)
-     * @param thirdId 园区第三方id
+     * @param tenantId 园区第三方id
      * @return 信息
      */
-    public ProjectCompleteRespBO getProjectComplete(String thirdId){
+    public ProjectCompleteRespBO getProjectComplete(String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getProjectCompleteUrl();
+        String param = "?parkId=" + tenantId + "&gridId=0";
+        url = url + param;
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取工程项目完成情况】-获取飞企端token失败！】");
             return null;
         }
-        //TODO:待补充园区租户入参形式
         String response = HttpUtil.createGet(url)
                 .header(TOKEN_NAME, token)
                 .execute()
@@ -247,17 +293,18 @@ public class FlyRiseCockpitUtils {
 
     /**
      * 获取工程项目逾期情况(工程项目总数、已逾期数、未逾期数)
-     * @param thirdId 园区第三方id
+     * @param tenantId 园区第三方id
      * @return 信息
      */
-    public ProjectOverdueRespBO getProjectOverdue(String thirdId){
+    public ProjectOverdueRespBO getProjectOverdue(String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getProjectOverdueUrl();
+        String param = "?parkId=" + tenantId + "&gridId=0";
+        url = url + param;
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取工程项目逾期情况】-获取飞企端token失败！】");
             return null;
         }
-        //TODO:待补充园区租户入参形式
         String response = HttpUtil.createGet(url)
                 .header(TOKEN_NAME, token)
                 .execute()
@@ -276,17 +323,18 @@ public class FlyRiseCockpitUtils {
 
     /**
      * 获取工程项目投资情况(计划投资总额、已完成数、未完成数)
-     * @param thirdId 园区第三方id
+     * @param tenantId 园区第三方id
      * @return 信息
      */
-    public ProjectInvestmentRespBO getProjectInvestment(String thirdId){
+    public ProjectInvestmentRespBO getProjectInvestment(String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getProjectOverdueUrl();
+        String param = "?parkId=" + tenantId + "&gridId=0";
+        url = url + param;
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
             log.error("【获取工程项目投资情况】-获取飞企端token失败！】");
             return null;
         }
-        //TODO:待补充园区租户入参形式
         String response = HttpUtil.createGet(url)
                 .header(TOKEN_NAME, token)
                 .execute()
@@ -315,11 +363,15 @@ public class FlyRiseCockpitUtils {
             log.error("【获取土地空间】-获取飞企端token失败！】");
             return null;
         }
-        //TODO:待补充园区租户入参形式
-        String response = HttpUtil.createPost(url)
-                .header(TOKEN_NAME, token)
-                .execute()
-                .body();
+        HttpRequest header = HttpUtil.createPost(url)
+                .header(TOKEN_NAME, token);
+        if (StrUtil.isNotBlank(thirdId)){
+            Map<String,String> params = new HashMap<>(2);
+            params.put("parkId",thirdId);
+            String jsonStr = JSONUtil.toJsonStr(params);
+            header.body(jsonStr);
+        }
+        String response = header.execute().body();
         if (!JSONUtil.isTypeJSONObject(response)){
             log.error("【获取土地空间】-返回结果不是json格式，源数据:[{}]",response);
             return null;
