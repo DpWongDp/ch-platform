@@ -11,6 +11,7 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.hk.HkBaseApi;
 import com.sn.platform.module.assets.api.hk.vo.CameraV2DTO;
 import com.sn.platform.module.assets.api.hk.vo.DeviceReqVO;
@@ -131,6 +132,7 @@ public class DeviceController {
     @Operation(summary = "获得设备信息")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PermitAll
+    @TenantIgnore
     public CommonResult<DeviceRespVO> getDevice(@RequestParam("id") Long id) {
         DeviceDO device = deviceService.getDevice(id);
         return success(DeviceConvert.INSTANCE.convert(device));
