@@ -123,7 +123,7 @@ public class LocationDeviceRelationServiceImpl implements LocationDeviceRelation
     
     @Override
     public PageResult<LocationRelationRespVO> getLocationDeviceRelationPage(LocationDeviceRelationPageReqVO pageReqVO) {
-        PageResult<LocationRelationRespVO> pageResult = new PageResult<>();
+        PageResult<LocationRelationRespVO> pageResult = PageResult.empty();
         List<LocationRelationRespVO> list = new ArrayList<>();
         LocationPageReqVO reqDTO = new LocationPageReqVO();
         reqDTO.setParentId(LocationIdEnum.ROOT.getId());
