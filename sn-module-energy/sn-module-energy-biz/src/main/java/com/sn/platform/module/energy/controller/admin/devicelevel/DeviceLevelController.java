@@ -19,6 +19,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
+
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
@@ -87,13 +88,14 @@ public class DeviceLevelController {
         List<DeviceLevelDO> list = deviceLevelService.getDeviceLevelList(exportReqVO);
         return success(DeviceLevelConvert.INSTANCE.convertList(list));
     }
-    
+
     @PostMapping("/createList")
     @Operation(summary = "创建仪表层级配置管理(List)")
     @PreAuthorize("@ss.hasPermission('energy:device-level:create')")
     public CommonResult<Boolean> createDeviceLevelList(@Valid @RequestBody List<DeviceLevelCreateReqVO> createReqVO) {
         return success(deviceLevelService.createDeviceLevelList(createReqVO));
     }
+
     @GetMapping("/list")
     @Operation(summary = "获得仪表层级配置管理列表")
     @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
@@ -116,7 +118,7 @@ public class DeviceLevelController {
     @PreAuthorize("@ss.hasPermission('energy:device-level:export')")
     @OperateLog(type = EXPORT)
     public void exportDeviceLevelExcel(@Valid DeviceLevelExportReqVO exportReqVO,
-              HttpServletResponse response) throws IOException {
+                                       HttpServletResponse response) throws IOException {
         List<DeviceLevelDO> list = deviceLevelService.getDeviceLevelList(exportReqVO);
         // 导出 Excel
         List<DeviceLevelExcelVO> datas = DeviceLevelConvert.INSTANCE.convertList02(list);
@@ -129,6 +131,7 @@ public class DeviceLevelController {
     public CommonResult<List<DeviceLevelTreeRepVO>> deviceLevelListByTree(Integer type) {
         return CommonResult.success(deviceLevelService.deviceLevelListByTree(type));
     }
+
     @GetMapping("/device-list-page")
     @Operation(summary = "通过分页和产品code获得设备管理分页")
     @PreAuthorize("@ss.hasPermission('energy:device-level:query')")
@@ -136,6 +139,7 @@ public class DeviceLevelController {
         PageResult<DeviceRespDTO> pageResult = deviceLevelService.getDevicePage(pageVO);
         return success(pageResult);
     }
+
     @GetMapping("/get-list-by-spaceId")
     @Operation(summary = "通过类型和区域id获得设备管理分页")
     @PreAuthorize("@ss.hasPermission('energy:device-level:query')")
