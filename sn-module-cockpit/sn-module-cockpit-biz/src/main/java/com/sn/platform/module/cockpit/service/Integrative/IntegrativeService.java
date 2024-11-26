@@ -22,19 +22,19 @@ public interface IntegrativeService {
      * 集团侧-获取签约指标信息
      * @return 签约指标信息
      */
-    IntegrativeGroupContractRespVO getSigningContract();
+    IntegrativeGroupSigningRespVO getSigningContract();
 
     /**
      * 集团侧-获取租赁合同指标
      * @return 租赁指标信息
      */
-    IntegrativeGroupContractRespVO getLeaseContract();
+    IntegrativeGroupLeaseAndSaleRespVO getLeaseContract();
 
     /**
      * 集团侧-获取销售合同指标
      * @return 销售指标信息
      */
-    IntegrativeGroupContractRespVO getSaleContract();
+    IntegrativeGroupLeaseAndSaleRespVO getSaleContract();
 
     /**
      * 集团侧-获取物业经营租赁信息
@@ -43,17 +43,35 @@ public interface IntegrativeService {
     IntegrativeGroupPropertyRespVO getPropertyInformation();
 
     /**
-     * 集团侧-获取工程项目信息
+     * 集团侧-获取工程项目信息(所有园区)
+     * @return 工程项目信息
+     */
+    IntegrativeGroupEngineeringRespVO getGroupEngineer();
+
+    /**
+     * 获取单一园区工程项目信息
      * @param tenantId 租户id
      * @return 工程项目信息
      */
-    IntegrativeGroupEngineeringRespVO getGroupEngineer(String tenantId);
+    IntegrativeGroupEngineeringRespVO getParkEngineer(Long tenantId);
 
     /**
      * 集团侧-获取土地空间信息
      * @param tenantId 租户id
      * @return 土地空间信息
      */
-    List<IntegrativeGroupLandRespVO> getGroupLand(String tenantId);
+    List<IntegrativeGroupLandRespVO> getGroupLand(Long tenantId);
+
+    /**
+     * 园区侧-获取智慧招商信息
+     * @return 信息
+     */
+    IntegrativeParkContractRespVO getParkContract();
+
+    /**
+     * 园区侧-获取物业运营信息
+     * @return 信息
+     */
+    IntegrativeParkPropertyRespVO getParkProperty();
 
 }

@@ -52,17 +52,21 @@ public class GroupCockpitReportController {
     }
 
 
-    // 碳管理
+    @GetMapping("/carbon-statistics")
+    @Operation(summary = "碳排统计-饼图")
+    public CommonResult<List<CarbonEmissionVO>> getCarbonStatPie(CarbonEmissionGroupReqVO reqVO) {
+        return CommonResult.success(groupReportService.getCarbonStatPie(reqVO));
+    }
 
-    // 能源统计(碳排量)
+    @GetMapping("/carbon-analysis")
+    @Operation(summary = "碳排分析")
+    public CommonResult<List<CarbonEmissionVO>> getCarbonAnalysis(EnergyGroupCountReqVO reqVO) {
+        return CommonResult.success(groupReportService.getCarbonStats(reqVO));
+    }
 
-    // 能源统计(碳减排)
-
-    // 能碳统计-碳排放
-
-    // 能碳统计-用电
-
-    // 能碳统计-用水
-
-    // 碳排分析
+    @GetMapping("/unit-energy-statistics")
+    @Operation(summary = "碳排统计-单位能耗统计柱状图")
+    public CommonResult<List<EnergyEmissionStatsRespVO>> getUnitEnergyStatistics(EnergyEmissionGroupCountReqVO reqVO) {
+        return CommonResult.success(groupReportService.getUnitEnergyStatistics(reqVO));
+    }
 }

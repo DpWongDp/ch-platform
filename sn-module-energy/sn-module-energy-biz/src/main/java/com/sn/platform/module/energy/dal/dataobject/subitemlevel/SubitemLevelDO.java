@@ -52,6 +52,6 @@ public class SubitemLevelDO {
     /**
      * 租户ID
      */
-    private String tenantId;
+    private Long tenantId;
 
 }

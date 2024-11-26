@@ -31,6 +31,11 @@ public class FlyRiseProperties {
     private String rentedAreaRateUrl;
 
     /**
+     * 获取在园企业数信息
+     */
+    private String parkEnterpriseUrl;
+
+    /**
      * 获取签约指标(已签约数、计划签约数)
      */
     private String signingContractCountUrl;
