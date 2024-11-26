@@ -122,9 +122,9 @@ public class IntegrativeServiceImpl implements IntegrativeService{
     }
 
     @Override
-    public IntegrativeGroupLeaseAndSaleRespVO getLeaseContract() {
+    public IntegrativeGroupLeaseOrSaleRespVO getLeaseContract() {
         List<String[]> dateList = generateDateList();
-        IntegrativeGroupLeaseAndSaleRespVO respVO = IntegrativeGroupLeaseAndSaleRespVO.of();
+        IntegrativeGroupLeaseOrSaleRespVO respVO = IntegrativeGroupLeaseOrSaleRespVO.of();
         List<BigDecimal> completedList = new ArrayList<>();
         dateList.forEach(
                 date -> {
@@ -145,9 +145,9 @@ public class IntegrativeServiceImpl implements IntegrativeService{
     }
 
     @Override
-    public IntegrativeGroupLeaseAndSaleRespVO getSaleContract() {
+    public IntegrativeGroupLeaseOrSaleRespVO getSaleContract() {
         List<String[]> dateList = generateDateList();
-        IntegrativeGroupLeaseAndSaleRespVO respVO = IntegrativeGroupLeaseAndSaleRespVO.of();
+        IntegrativeGroupLeaseOrSaleRespVO respVO = IntegrativeGroupLeaseOrSaleRespVO.of();
         List<BigDecimal> completedList = new ArrayList<>();
         dateList.forEach(
                 date -> {

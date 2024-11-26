@@ -45,13 +45,13 @@ public class IntegrativeCockpitController {
 
     @GetMapping("/get/group/lease")
     @Operation(summary = "集团侧-获取租赁合同指标")
-    public CommonResult<IntegrativeGroupLeaseAndSaleRespVO> getGroupLease(){
+    public CommonResult<IntegrativeGroupLeaseOrSaleRespVO> getGroupLease(){
         return success(integrativeService.getLeaseContract());
     }
 
     @GetMapping("/get/group/sale")
     @Operation(summary = "集团侧-获取销售合同指标")
-    public CommonResult<IntegrativeGroupLeaseAndSaleRespVO> getGroupSale(){
+    public CommonResult<IntegrativeGroupLeaseOrSaleRespVO> getGroupSale(){
         return success(integrativeService.getSaleContract());
     }
 

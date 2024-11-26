@@ -17,7 +17,7 @@ import java.util.List;
 @Data
 @Builder
 @Schema(description = "综合驾驶舱(集团侧)-租赁合同/销售合同签约额 Response VO")
-public class IntegrativeGroupLeaseAndSaleRespVO {
+public class IntegrativeGroupLeaseOrSaleRespVO {
     /**
      * 已完成数
      */
@@ -38,8 +38,8 @@ public class IntegrativeGroupLeaseAndSaleRespVO {
      */
     private List<BigDecimal> data;
 
-    public static IntegrativeGroupLeaseAndSaleRespVO of(){
-        return IntegrativeGroupLeaseAndSaleRespVO.builder()
+    public static IntegrativeGroupLeaseOrSaleRespVO of(){
+        return IntegrativeGroupLeaseOrSaleRespVO.builder()
                 .completed(BigDecimal.ZERO)
                 .uncompleted(BigDecimal.ZERO)
                 .total(BigDecimal.ZERO)
