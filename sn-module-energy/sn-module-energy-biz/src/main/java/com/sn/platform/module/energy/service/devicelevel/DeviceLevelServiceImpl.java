@@ -155,6 +155,8 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         PageResult<DeviceRespDTO> pageResult=new PageResult<>();
         SpaceDevicePageReqDTO spaceDevicePageReqDTO=new SpaceDevicePageReqDTO();
         spaceDevicePageReqDTO.setProductCodes(pageVO.getProductCodes());
+        spaceDevicePageReqDTO.setDeviceName(pageVO.getDeviceName());
+        spaceDevicePageReqDTO.setSpaceName(pageVO.getSpaceName());
         List<DeviceRespDTO> deviceTreeList = deviceApi.getDeviceTreeList(spaceDevicePageReqDTO).getData();
         List<DeviceRespDTO> removeList=new ArrayList<>();
         deviceTreeList.forEach(e->{

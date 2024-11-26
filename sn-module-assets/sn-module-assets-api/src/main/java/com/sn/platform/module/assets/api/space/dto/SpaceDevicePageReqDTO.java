@@ -28,4 +28,7 @@ public class SpaceDevicePageReqDTO extends PageParam {
 
     @Schema(description = "设备name", example = "SmartCity")
     private String deviceName;
+
+    @Schema(description = "安装位置")
+    private String spaceName;
 }

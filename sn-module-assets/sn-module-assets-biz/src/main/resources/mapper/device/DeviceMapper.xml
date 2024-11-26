@@ -417,22 +417,28 @@
         select
         <include refid="Base_Column_List"/>
         from assets_device d
-        --         inner join assets_device_space_relation rel on rel.device_id = d.id
-        --         inner join assets_space s on s.id = rel.space_id
+        -- inner join assets_device_space_relation rel on rel.device_id = d.id
+        -- inner join assets_space s on s.id = rel.space_id
         inner join assets_product pro on pro.id = d.product_id
         <where>
             1=1
-            <if test="reqVO.productCategory != null and reqVO.productCategory !=''" >
-                and    pro.product_code=#{reqVO.productCategory}
+            <if test="reqVO.productCategory != null and reqVO.productCategory !=''">
+                and pro.product_code=#{reqVO.productCategory}
             </if>
-        <if test="reqVO.productCodes != null and reqVO.productCodes !=''" >
-                and    pro.product_code in
-            <foreach item="item" index="index" collection="reqVO.productCodes.split(',')"  open="(" separator="," close=")">
-                #{item}
-            </foreach>
-        </if>
-            <if test="reqVO.id != null and reqVO.id !=''" >
-                and   d.space_id in (SELECT id FROM assets_space where parent_id=#{reqVO.id}) or d.space_id=#{reqVO.id}
+            <if test="reqVO.productCodes != null and reqVO.productCodes !=''">
+                and pro.product_code in
+                <foreach item="item" index="index" collection="reqVO.productCodes.split(',')" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="reqVO.id != null and reqVO.id !=''">
+                and d.space_id in (SELECT id FROM assets_space where parent_id=#{reqVO.id}) or d.space_id=#{reqVO.id}
+            </if>
+            <if test="reqVO.spaceName != null and reqVO.spaceName !=''">
+                and d.space_name like CONCAT('%', #{reqVO.spaceName}, '%')
+            </if>
+            <if test="reqVO.deviceName != null and reqVO.deviceName !=''">
+                and d.device_name like CONCAT('%', #{reqVO.deviceName}, '%')
             </if>
         </where>
         order by d.id
