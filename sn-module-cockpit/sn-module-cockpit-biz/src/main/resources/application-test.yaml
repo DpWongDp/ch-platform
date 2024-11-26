@@ -185,3 +185,5 @@ fly-rise:
   project-investment-url: /project-management-api/statistical-report/v1/project/investment/info
   # 12 获取土地空间(土地类型、地块数、面积数)
   land-url: /dp-screen-api/open/planned/land/overview
+  # 13 获取运营分析信息(本月应收、本月实收、累计应收、累计实收)
+  operational-analysis-url: /dp-screen-api/open/dwt_receivable_detail/lease_period_by_month_received_rate
