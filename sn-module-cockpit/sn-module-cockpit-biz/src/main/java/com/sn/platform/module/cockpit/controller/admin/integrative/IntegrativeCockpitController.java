@@ -115,4 +115,13 @@ public class IntegrativeCockpitController {
         return success(integrativeService.getParkProperty());
     }
 
+    @GetMapping("/get/park/operational")
+    @Operation(summary = "园区侧-获取运营分析信息")
+    public CommonResult<IntegrativeParkOperationalRespVO> getParkOperational(){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("园区侧-获取运营分析信息-请求头未携带租户信息！");
+        }
+        return success(integrativeService.getParkOperational());
+    }
+
 }

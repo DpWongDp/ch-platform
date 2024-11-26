@@ -353,10 +353,10 @@ public class FlyRiseCockpitUtils {
 
     /**
      * 获取土地空间(土地类型、地块数、面积数)
-     * @param thirdId 第三方id
+     * @param tenantId 第三方id
      * @return 信息
      */
-    public LandSpaceRespBO getLandSpace(String thirdId){
+    public LandSpaceRespBO getLandSpace(String tenantId){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getLandUrl();
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
@@ -365,9 +365,9 @@ public class FlyRiseCockpitUtils {
         }
         HttpRequest header = HttpUtil.createPost(url)
                 .header(TOKEN_NAME, token);
-        if (StrUtil.isNotBlank(thirdId)){
+        if (StrUtil.isNotBlank(tenantId)){
             Map<String,String> params = new HashMap<>(2);
-            params.put("parkId",thirdId);
+            params.put("parkId",tenantId);
             String jsonStr = JSONUtil.toJsonStr(params);
             header.body(jsonStr);
         }
@@ -379,6 +379,39 @@ public class FlyRiseCockpitUtils {
         LandSpaceRespBO bo = JSONUtil.toBean(response, LandSpaceRespBO.class);
         if (!StrUtil.equals(String.valueOf(HttpStatus.HTTP_OK),bo.getCode())){
             log.error("【获取土地空间】-请求接口调用失败:[{}],返回结果:[{}]",url,response);
+            return null;
+        }
+        return bo;
+    }
+
+    /**
+     * 获取运营分析信息(本月应收、本月实收、累计应收、累计实收)
+     * @param tenantId 园区第三方id
+     * @return 信息
+     */
+    public OperationalAnalysisRespBO getOperationalAnalysis(String tenantId){
+        String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getOperationalAnalysisUrl();
+        String token = getFlyRiseToken();
+        if (StrUtil.isEmpty(token)){
+            log.error("【获取运营分析信息】-获取飞企端token失败！】");
+            return null;
+        }
+        HttpRequest header = HttpUtil.createPost(url)
+                .header(TOKEN_NAME, token);
+        if (StrUtil.isNotBlank(tenantId)){
+            Map<Object,Object> params = new HashMap<>(2);
+            params.put("park_id_list",CollUtil.newArrayList(tenantId));
+            String jsonStr = JSONUtil.toJsonStr(params);
+            header.body(jsonStr);
+        }
+        String response = header.execute().body();
+        if (!JSONUtil.isTypeJSONObject(response)){
+            log.error("【获取运营分析信息】-返回结果不是json格式，源数据:[{}]",response);
+            return null;
+        }
+        OperationalAnalysisRespBO bo = JSONUtil.toBean(response, OperationalAnalysisRespBO.class);
+        if (!StrUtil.equals(String.valueOf(HttpStatus.HTTP_OK),bo.getCode())){
+            log.error("【获取运营分析信息】-请求接口调用失败:[{}],返回结果:[{}]",url,response);
             return null;
         }
         return bo;

@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * @author wangyusi
  * @version 1.0
- * @description: TODO
+ * @description: 企业信息响应类
  * @date 2024/11/25
  */
 @Data

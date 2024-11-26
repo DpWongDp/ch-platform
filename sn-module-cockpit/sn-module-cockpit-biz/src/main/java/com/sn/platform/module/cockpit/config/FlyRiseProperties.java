@@ -75,4 +75,9 @@ public class FlyRiseProperties {
      */
     private String landUrl;
 
+    /**
+     * 获取运营分析信息(本月应收、本月实收、累计应收、累计实收)
+     */
+    private String operationalAnalysisUrl;
+
 }
