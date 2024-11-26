@@ -74,4 +74,10 @@ public interface IntegrativeService {
      */
     IntegrativeParkPropertyRespVO getParkProperty();
 
+    /**
+     * 园区侧-获取运营分析信息
+     * @return 信息
+     */
+    IntegrativeParkOperationalRespVO getParkOperational();
+
 }

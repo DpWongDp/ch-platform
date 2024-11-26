@@ -150,4 +150,22 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
      * @return 统计结果
      */
     List<OrderStatisticsResultDTO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryDTO reqVO);
+
+    /**
+     * 导出数据列表
+     */
+    default List<TemplateOrderDO> selectExportList(TemplateOrderExportReqVO reqVO) {
+        MPJLambdaWrapper<TemplateOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<TemplateOrderDO>()
+                .selectAll(TemplateOrderDO.class)
+                .leftJoin(TemplateOrderDeviceDO.class, TemplateOrderDeviceDO::getOrderId, TemplateOrderDeviceDO::getId)
+                .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), TemplateOrderDeviceDO::getDeviceId, reqVO.getDeviceId())
+                .like(ObjectUtil.isNotEmpty(reqVO.getOrderCode()), TemplateOrderDO::getOrderCode,reqVO.getOrderCode())
+                .like(ObjectUtil.isNotEmpty(reqVO.getName()),TemplateOrderDO::getName,reqVO.getName())
+                .eq(ObjectUtil.isNotEmpty(reqVO.getUserId()),TemplateOrderDO::getUserId,reqVO.getUserId());
+        if (reqVO.getCompleteStartTime()!=null&&reqVO.getCompleteStartTime().length>0){
+            mpjLambdaWrapper.ge(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[0]);
+            mpjLambdaWrapper.lt(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
+        }
+        return selectJoinList(TemplateOrderDO.class, mpjLambdaWrapper);
+    }
 }

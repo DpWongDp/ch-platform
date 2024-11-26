@@ -5,7 +5,6 @@ import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.energy.api.metering.MeteringApi;
-import com.sn.platform.module.event.api.event.CenterOrderApi;
 import com.sn.platform.module.infra.api.file.FileApi;
 import com.sn.platform.module.security.api.logger.ApiAccessLogApi;
 import com.sn.platform.module.security.api.security.SecurityApi;
@@ -20,8 +19,10 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-@EnableFeignClients(clients = {RoleApi.class, BpmProcessInstanceApi.class, PostApi.class, AdminUserApi.class,
-        SmsSendApi.class, DictDataApi.class, FileApi.class, BpmInstanceBizApi.class , BpmTaskApi.class,
-        ApiAccessLogApi.class, NotifyMessageSendApi.class, SecurityApi.class, CenterOrderApi.class, DeptApi.class, DeviceApi.class, MeteringApi.class})
+@EnableFeignClients(clients = {
+        RoleApi.class, BpmProcessInstanceApi.class, PostApi.class, AdminUserApi.class, SmsSendApi.class,
+        DictDataApi.class, FileApi.class, BpmInstanceBizApi.class, BpmTaskApi.class, ApiAccessLogApi.class,
+        NotifyMessageSendApi.class, SecurityApi.class, DeptApi.class, DeviceApi.class, MeteringApi.class
+})
 public class RpcConfiguration {
 }

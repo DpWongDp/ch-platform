@@ -24,6 +24,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -550,6 +551,65 @@ public class IntegrativeServiceImpl implements IntegrativeService{
             Optional.ofNullable(summary.getRenewalArea()).ifPresent(respVO::setRenewArea);
             //退租面积数
             Optional.ofNullable(summary.getTerminationArea()).ifPresent(respVO::setReturnArea);
+        }
+        return respVO;
+    }
+
+    @Override
+    public IntegrativeParkOperationalRespVO getParkOperational() {
+        //响应数据预处理
+        IntegrativeParkOperationalRespVO respVO = IntegrativeParkOperationalRespVO.of();
+        //获取园区第三方id
+        Long tenantId = TenantContextHolder.getTenantId();
+        TenantRespDTO tenant = tenantApi.getTenantById(tenantId).getCheckedData();
+        if (ObjectUtil.isNull(tenant) || ObjectUtil.isNull(tenant.getThirdId()) || !TenantTypeEnum.PARK.getValue().equals(tenant.getType())){
+            log.error("当前租户无效，不处理！租户id:[{}]",TenantContextHolder.getTenantId());
+            return respVO;
+        }
+        String thirdId = tenant.getThirdId();
+        //查询
+        OperationalAnalysisRespBO operationalAnalysis = flyRiseCockpitUtils.getOperationalAnalysis(thirdId);
+        if (ObjectUtil.isNotNull(operationalAnalysis) && CollUtil.isNotEmpty(operationalAnalysis.getData())){
+            //获取当前年和当前月
+            LocalDate now = LocalDate.now();
+            int year = now.getYear();
+            int month = now.getMonthValue();
+            //数据处理
+            List<OperationalAnalysisRespBO.OperationalData> dataList = operationalAnalysis.getData();
+            //本月数据
+            OperationalAnalysisRespBO.OperationalData current = dataList.stream()
+                    .filter(data -> (data.getYear() == year) && (data.getMonth() == month))
+                    .findFirst()
+                    .orElse(null);
+            if (ObjectUtil.isNotNull(current)){
+                Optional.ofNullable(current.getAmount()).ifPresent(respVO::setReceivable);
+                Optional.ofNullable(current.getReceivedAmount()).ifPresent(respVO::setReceived);
+                Optional.ofNullable(current.getRate()).ifPresent(respVO::setRecoveryRate);
+                respVO.setUncollected(NumberUtil.sub(respVO.getReceivable(),respVO.getReceived()));
+            }
+            //统计数据
+            BigDecimal receivableTotal = dataList.stream()
+                    .map(OperationalAnalysisRespBO.OperationalData::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal receivedTotal = dataList.stream()
+                    .map(OperationalAnalysisRespBO.OperationalData::getReceivedAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            respVO.setReceivableTotal(receivableTotal);
+            respVO.setReceivedTotal(receivedTotal);
+            respVO.setUncollectedTotal(NumberUtil.sub(respVO.getReceivableTotal(),respVO.getReceivedTotal()));
+            //计算回收率
+            if (NumberUtil.equals(respVO.getReceivableTotal(),BigDecimal.ZERO)){
+                respVO.setRecoveryTotalRate(BigDecimal.ZERO);
+            }else {
+                respVO.setRecoveryTotalRate(
+                        NumberUtil.div(
+                                respVO.getReceivedTotal(),
+                                respVO.getReceivableTotal(),
+                                4,
+                                RoundingMode.HALF_UP
+                        )
+                );
+            }
         }
         return respVO;
     }

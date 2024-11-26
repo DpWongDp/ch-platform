@@ -27,10 +27,6 @@ import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
-import com.sn.platform.module.event.api.event.CenterOrderApi;
-import com.sn.platform.module.event.api.event.dto.CenterOrderBusinessReqDTO;
-import com.sn.platform.module.event.enums.event.EventLevelEnum;
-import com.sn.platform.module.event.enums.event.EventTypeEnum;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.convert.repairorder.RepairOrderConvert;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
@@ -53,6 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
+
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -87,16 +84,15 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     @Resource
     private DeptApi deptApi;
     @Resource
-    private CenterOrderApi centerOrderApi;
-    @Resource
     private SpaceApi spaceApi;
     @Resource
     private DeviceApi deviceApi;
+
     @Override
     public Long createRepairOrder(RepairOrderCreateReqVO createReqVO) {
         // 插入
         RepairOrderDO repairOrder = RepairOrderConvert.INSTANCE.convert(createReqVO);
-        repairOrder.setCaseNo("BX"+System.currentTimeMillis());
+        repairOrder.setCaseNo("BX" + System.currentTimeMillis());
         repairOrder.setRepairTime(LocalDateTime.now());
         repairOrderMapper.insert(repairOrder);
         // 返回
@@ -140,16 +136,16 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     @SuppressWarnings("ALL")
     private List<RepairOrderDO> validateRepairOrderExists(Set<Long> ids) {
         List<RepairOrderDO> resultList = repairOrderMapper
-            .selectList(RepairOrderDO::getId, ids);
+                .selectList(RepairOrderDO::getId, ids);
         Set<Long> idResult = resultList
-            .stream()
-            .map(RepairOrderDO::getId)
-            .collect(Collectors.toSet());
+                .stream()
+                .map(RepairOrderDO::getId)
+                .collect(Collectors.toSet());
         if (!SetUtils.isEqualSet(idResult, ids)) {
             ErrorCode checkTypeNotExists = new ErrorCode(
-            REPAIR_ORDER_NOT_EXISTS.getCode(),
-            REPAIR_ORDER_NOT_EXISTS.getMsg()
-            .concat(SetUtils.disjunction(ids, idResult).toString()));
+                    REPAIR_ORDER_NOT_EXISTS.getCode(),
+                    REPAIR_ORDER_NOT_EXISTS.getMsg()
+                            .concat(SetUtils.disjunction(ids, idResult).toString()));
             throw exception(checkTypeNotExists);
         }
         return resultList;
@@ -158,22 +154,22 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     @Override
     public RepairOrderRespVO getRepairOrder(Long id) {
 
-        RepairOrderDO repairOrderDO=repairOrderMapper.selectById(id);
-        RepairOrderRespVO repairOrderRespVO=RepairOrderConvert.INSTANCE.convert(repairOrderDO);
-        if(StringUtils.isNotEmpty(repairOrderRespVO.getRepairPersonnel())){
+        RepairOrderDO repairOrderDO = repairOrderMapper.selectById(id);
+        RepairOrderRespVO repairOrderRespVO = RepairOrderConvert.INSTANCE.convert(repairOrderDO);
+        if (StringUtils.isNotEmpty(repairOrderRespVO.getRepairPersonnel())) {
             CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(repairOrderRespVO.getRepairPersonnel()));
-            RepairUserRespDTO respDTO=new RepairUserRespDTO();
-            if (user.isSuccess()){
+            RepairUserRespDTO respDTO = new RepairUserRespDTO();
+            if (user.isSuccess()) {
                 AdminUserRespDTO data = user.getData();
-                if (ObjectUtils.isNotEmpty(data)){
+                if (ObjectUtils.isNotEmpty(data)) {
                     respDTO.setMobile(data.getMobile());
                     respDTO.setNickname(data.getNickname());
                     respDTO.setDeptId(data.getDeptId());
                     respDTO.setId(data.getId());
                     //deptId根据部门查询id
                     CommonResult<DeptRespDTO> dept = deptApi.getDept(user.getData().getDeptId());
-                    if (dept.isSuccess()){
-                        if (ObjectUtils.isNotEmpty(dept.getData())){
+                    if (dept.isSuccess()) {
+                        if (ObjectUtils.isNotEmpty(dept.getData())) {
                             respDTO.setDeptName(dept.getData().getName());
                         }
                     }
@@ -181,21 +177,21 @@ public class RepairOrderServiceImpl implements RepairOrderService {
             }
             repairOrderRespVO.setRepairPersonnelUser(respDTO);
         }
-        if (StringUtils.isNotEmpty(repairOrderRespVO.getRepairUserId().toString())){
+        if (StringUtils.isNotEmpty(repairOrderRespVO.getRepairUserId().toString())) {
             CommonResult<AdminUserRespDTO> repairUser = adminUserApi.getUser(Long.valueOf(repairOrderRespVO.getRepairUserId().toString()));
-            if (ObjectUtils.isNotEmpty(repairUser.getData())){
+            if (ObjectUtils.isNotEmpty(repairUser.getData())) {
                 repairOrderRespVO.setRepairUserName(repairUser.getData().getNickname());
             }
         }
-        if (StringUtils.isNotEmpty(repairOrderRespVO.getDeviceLocationId())){
+        if (StringUtils.isNotEmpty(repairOrderRespVO.getDeviceLocationId())) {
             CommonResult<SpaceRespDTO> space = spaceApi.getSpaceById(Long.valueOf(repairOrderRespVO.getDeviceLocationId()));
-            if (ObjectUtils.isNotEmpty(space.getData())){
+            if (ObjectUtils.isNotEmpty(space.getData())) {
                 repairOrderRespVO.setDeviceLocationName(space.getData().getSpaceName());
             }
         }
-        if (repairOrderRespVO.getRepairDeviceId()!=null){
-            CommonResult<DeviceRespDTO> deviceRespDTO=deviceApi.getDevice(Long.valueOf(repairOrderRespVO.getRepairDeviceId()));
-            if (ObjectUtils.isNotEmpty(deviceRespDTO.getData())){
+        if (repairOrderRespVO.getRepairDeviceId() != null) {
+            CommonResult<DeviceRespDTO> deviceRespDTO = deviceApi.getDevice(Long.valueOf(repairOrderRespVO.getRepairDeviceId()));
+            if (ObjectUtils.isNotEmpty(deviceRespDTO.getData())) {
                 repairOrderRespVO.setDeviceRespDTO(deviceRespDTO.getData());
             }
         }
@@ -215,26 +211,27 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     @Override
     public List<RepairOrderDO> getRepairOrderList(RepairOrderExportReqVO exportReqVO) {
         List<RepairOrderDO> doList = repairOrderMapper.selectList(exportReqVO);
-        if (ObjectUtil.isNotEmpty(doList)&&doList.size()>0){
-            doList.stream().forEach(e->{
-               if (e.getRepairUserId()!=null){
-                   CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(e.getRepairUserId());
-                   if (ObjectUtil.isNotEmpty(user.getData())){
-                       e.setRepairUserName(user.getData().getNickname());
-                   }
-               }
+        if (ObjectUtil.isNotEmpty(doList) && doList.size() > 0) {
+            doList.stream().forEach(e -> {
+                if (e.getRepairUserId() != null) {
+                    CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(e.getRepairUserId());
+                    if (ObjectUtil.isNotEmpty(user.getData())) {
+                        e.setRepairUserName(user.getData().getNickname());
+                    }
+                }
                 CommonResult<DictDataRespDTO> dataStatus = dictDataApi.getDictData("repair_status", e.getOrderStatus().toString());
-                if (ObjectUtil.isNotEmpty(dataStatus.getData())){
+                if (ObjectUtil.isNotEmpty(dataStatus.getData())) {
                     e.setOrderStatusName(dataStatus.getData().getLabel());
                 }
                 CommonResult<DictDataRespDTO> data = dictDataApi.getDictData("repair_type", e.getRepairType().toString());
-                if (ObjectUtil.isNotEmpty(data.getData())){
+                if (ObjectUtil.isNotEmpty(data.getData())) {
                     e.setRepairTypeName(data.getData().getLabel());
                 }
             });
         }
         return doList;
     }
+
     @Override
     public List countFinishRate(String type) {
         DateTypeEnum countType = DateTypeEnum.of("DATE", type);
@@ -242,29 +239,29 @@ public class RepairOrderServiceImpl implements RepairOrderService {
             log.error("统计类型不能为空: [{}]", countType);
             throw new IllegalArgumentException("非法统计类型");
         }
-        LocalDateTime localDateTime=LocalDateTime.now();
-        LocalDateTime startTime=null;
+        LocalDateTime localDateTime = LocalDateTime.now();
+        LocalDateTime startTime = null;
         if (DateTypeEnum.WEEK.equals(countType)) {
-            startTime =localDateTime.minusDays(6).withHour(0).withMinute(0).withSecond  (0);
+            startTime = localDateTime.minusDays(6).withHour(0).withMinute(0).withSecond(0);
             // 近一个月(近30天)
         } else if (DateTypeEnum.MONTH.equals(countType)) {
-            startTime=localDateTime.minusDays(29).withHour(0).withMinute(0).withSecond(0);
+            startTime = localDateTime.minusDays(29).withHour(0).withMinute(0).withSecond(0);
             // 近一个月(近30天)
         } else if (DateTypeEnum.YEAR.equals(countType)) {
-            startTime=  localDateTime.minusMonths(11).withHour(0).withMinute(0).withSecond(0);
+            startTime = localDateTime.minusMonths(11).withHour(0).withMinute(0).withSecond(0);
             // 近一年(近12个月)
         }
         LambdaQueryWrapper<RepairOrderDO> lqw = Wrappers.lambdaQuery();
-        lqw.between(true,RepairOrderDO::getRepairTime,startTime,localDateTime);
-        List<RepairOrderDO> doList=repairOrderMapper.selectList(lqw);
-        List<Map<String, Object>> list=new ArrayList<>();
-        if (doList.size()>0){
+        lqw.between(true, RepairOrderDO::getRepairTime, startTime, localDateTime);
+        List<RepairOrderDO> doList = repairOrderMapper.selectList(lqw);
+        List<Map<String, Object>> list = new ArrayList<>();
+        if (doList.size() > 0) {
             doList.stream().collect(Collectors.groupingBy(RepairOrderDO::getOrderStatus, Collectors.toList()))
                     .forEach((accountId, shopProductVoList) -> {
-                        Map map=new HashMap();
+                        Map map = new HashMap();
                         String repairOrderType = MaintenanceEnums.getEnumType("repair_order_type", accountId);
-                        if (StringUtils.isNotEmpty(repairOrderType)){
-                            map.put(repairOrderType,shopProductVoList.size());
+                        if (StringUtils.isNotEmpty(repairOrderType)) {
+                            map.put(repairOrderType, shopProductVoList.size());
                             list.add(map);
                         }
 
@@ -301,13 +298,13 @@ public class RepairOrderServiceImpl implements RepairOrderService {
             log.error("非法统计类型: [{}]]", JSONUtil.toJsonStr(countTimeList));
             throw new IllegalArgumentException("非法统计类型");
         }
-        List<String> stringList=new ArrayList<>();
+        List<String> stringList = new ArrayList<>();
         //获取枚举值类型
-        DictDataReqDTO dictDataReqDTO=new DictDataReqDTO();
+        DictDataReqDTO dictDataReqDTO = new DictDataReqDTO();
         dictDataReqDTO.setDictType("repair_type");
-        CommonResult<List<DictDataRespDTO>> result=dictDataApi.getDictList(dictDataReqDTO);
-        Map resultMap=new HashMap();
-        if (result.getData().size()>0) {
+        CommonResult<List<DictDataRespDTO>> result = dictDataApi.getDictList(dictDataReqDTO);
+        Map resultMap = new HashMap();
+        if (result.getData().size() > 0) {
             for (DictDataRespDTO d : result.getData()) {
                 List<Integer> list = new ArrayList<>();
                 // 获取统计数据
@@ -319,22 +316,22 @@ public class RepairOrderServiceImpl implements RepairOrderService {
                     if (DateTypeEnum.YEAR.equals(countType)) {
                         stringList.add(start.substring(0, 7));
 
-                    }else{
+                    } else {
                         stringList.add(start.substring(0, 10));
                     }
 
                 }
-                resultMap.put(d.getLabel(),list);
+                resultMap.put(d.getLabel(), list);
 
             }
-            resultMap.put("date",new ArrayList<String>(new LinkedHashSet<String>(stringList)));
+            resultMap.put("date", new ArrayList<String>(new LinkedHashSet<String>(stringList)));
         }
         return resultMap;
     }
 
     @Override
     public void scoreRepairOrderFlowPath(RepairOrderEvaluationReqDO repairEvaluationDO) {
-        RepairOrderDO repairOrderDO=repairOrderMapper.selectById(repairEvaluationDO.getOrderId());
+        RepairOrderDO repairOrderDO = repairOrderMapper.selectById(repairEvaluationDO.getOrderId());
         //增加评分信息
         repairEvaluationMapper.insert(repairEvaluationDO.getRepairEvaluationDO());
         //对接工作流
@@ -347,7 +344,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         handlingReqVo.setVariables(
                 MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", "1"))
         );
-        TaskRespResultDTO taskRespResultDTO= this.approveMaintenance(handlingReqVo);
+        TaskRespResultDTO taskRespResultDTO = this.approveMaintenance(handlingReqVo);
         System.out.println(taskRespResultDTO);
         //修改工单状态
         repairOrderDO.setOrderStatus(RepairOrderStateEnum.COMPLETED.getCode());
@@ -356,8 +353,8 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     }
 
     @Override
-    public void distributionOrderFlowPath(String orderId,Long userId,String procTaskId) {
-        RepairOrderDO repairOrderDO=repairOrderMapper.selectById(orderId);
+    public void distributionOrderFlowPath(String orderId, Long userId, String procTaskId) {
+        RepairOrderDO repairOrderDO = repairOrderMapper.selectById(orderId);
         //对接工作流
         RepairOrderHandlingReqVo handlingReqVo = new RepairOrderHandlingReqVo();
         handlingReqVo.setId(procTaskId);
@@ -367,42 +364,26 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         handlingReqVo.setVariables(
                 MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", userId))
         );
-        TaskRespResultDTO taskRespResultDTO=this.approveMaintenance(handlingReqVo);
+        TaskRespResultDTO taskRespResultDTO = this.approveMaintenance(handlingReqVo);
         repairOrderDO.setRepairPersonnel(userId.toString());
         //修改工单状态
         repairOrderDO.setOrderStatus(RepairOrderStateEnum.IN_PROGRESS.getCode());
         repairOrderMapper.updateById(repairOrderDO);
-        //存入事件中心
-        CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-        createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_REPAIR.getValue());
-        createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_REPAIR.getCode());
-        createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(RepairOrderStateEnum.IN_PROGRESS.getCode()));
-        createReqDTO.setBusinessKey(String.valueOf(orderId));
-        createReqDTO.setUserId(userId);
-        createReqDTO.setOriginId(userId.toString());
-        CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-        if (event.isError() || StringUtils.isBlank(event.getData())) {
-            throw exception("创建事件失败！");
-        }
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean createRepairOrderFlowPath(RepairOrderCreateReqVO createReqVO) {
-        Long id=this.createRepairOrder(createReqVO);
-         //新增工单数据
+        Long id = this.createRepairOrder(createReqVO);
+        //新增工单数据
         BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
         processInstanceCreateReqDTO.setBusinessKey(id.toString());
         processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_REPAIR_TASK_FLOW.getKey());
         Long userId = WebFrameworkUtils.getLoginUserId();
-//        processInstanceCreateReqDTO.setVariables(
-//                MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", 235))
-//        );
         //新增工单流信息
-        RepairOrderDO repairOrderDO=new RepairOrderDO();
+        RepairOrderDO repairOrderDO = new RepairOrderDO();
         CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(userId);
-        if (user.isError()){
+        if (user.isError()) {
             createReqVO.setRepairUserId(userId.longValue());
             createReqVO.setRepairUserPhone(user.getData().getMobile());
         }
@@ -415,21 +396,9 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         lqw.eq(true, RepairOrderDO::getId, id);
 
         repairOrderDO.setInstanceId(rpcResult.getData());
-       //修改InstanceId
-        repairOrderMapper.update(repairOrderDO,lqw);
-        //存入事件中心
-        CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-        createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_REPAIR.getValue());
-        createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_REPAIR.getCode());
-        createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(RepairOrderStateEnum.PENDING_ASSIGNMENT.getCode()));
-        createReqDTO.setBusinessKey(String.valueOf(id));
-//        createReqDTO.setUserId(userId);
-        CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-        if (event.isError() || StringUtils.isBlank(event.getData())) {
-            throw exception("创建事件失败！");
-        }
-     return true;
+        //修改InstanceId
+        repairOrderMapper.update(repairOrderDO, lqw);
+        return true;
     }
 
     @Override
@@ -441,30 +410,13 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         handlingReqVo.setResult(1);
         handlingReqVo.setReason("同意");
         handlingReqVo.setBusinessId(String.valueOf(updateReqVO.getId()));
-//        HandlingReqVo.setVariables(
-//                MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", "235"))
-//        );
-        TaskRespResultDTO taskRespResultDTO= this.approveMaintenance(handlingReqVo);
-       updateReqVO.setOrderStatus(RepairOrderStateEnum.COMPLETED.getCode());
-       updateReqVO.setFinishedTime(LocalDateTime.now());
+        updateReqVO.setOrderStatus(RepairOrderStateEnum.COMPLETED.getCode());
+        updateReqVO.setFinishedTime(LocalDateTime.now());
         //更改工单信息
         this.updateRepairOrder(updateReqVO);
-        //存入事件中心
-        RepairOrderDO result = repairOrderMapper.selectById(updateReqVO.getId());
-        CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-        createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_REPAIR.getValue());
-        createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_REPAIR.getCode());
-        createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(RepairOrderStateEnum.COMPLETED.getCode()));
-        createReqDTO.setBusinessKey(updateReqVO.getId().toString());
-        createReqDTO.setUserId(result.getRepairUserId());
-        createReqDTO.setOriginId(result.getRepairUserId().toString());
-        CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-        if (event.isError() || StringUtils.isBlank(event.getData())) {
-            throw exception("创建事件失败！");
-        }
         return true;
     }
+
     @Override
     public TaskRespResultDTO approveMaintenance(RepairOrderHandlingReqVo reqVo) {
         // 通过审批操作
@@ -482,7 +434,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
 
     @Override
     public List<CountrepairOrderRespVO> workOrderTrends(String type) {
-       List<CountrepairOrderRespVO> respVOList=new ArrayList<>();
+        List<CountrepairOrderRespVO> respVOList = new ArrayList<>();
         DateTypeEnum countType = DateTypeEnum.of("DATE", type);
         if (ObjectUtil.isNull(countType)) {
             log.error("统计类型不能为空: [{}]", countType);
@@ -509,19 +461,19 @@ public class RepairOrderServiceImpl implements RepairOrderService {
             log.error("非法统计类型: [{}]]", JSONUtil.toJsonStr(countTimeList));
             throw new IllegalArgumentException("非法统计类型");
         }
-                // 获取统计数据
-                for (Map<String, String> map : countTimeList) {
-                    String start = map.get(DataTypeConstants.KEY_START_TIME);
-                    String end = map.get(DataTypeConstants.KEY_END_TIME);
-                   CountrepairOrderRespVO respVO=new CountrepairOrderRespVO();
-                    int total = repairOrderMapper.countDeviceByTime(start, end, null);
-                    respVO.setValue(total);
-                    if (DateTypeEnum.YEAR.equals(countType)) {
-                        start = start.substring(0, 7);
+        // 获取统计数据
+        for (Map<String, String> map : countTimeList) {
+            String start = map.get(DataTypeConstants.KEY_START_TIME);
+            String end = map.get(DataTypeConstants.KEY_END_TIME);
+            CountrepairOrderRespVO respVO = new CountrepairOrderRespVO();
+            int total = repairOrderMapper.countDeviceByTime(start, end, null);
+            respVO.setValue(total);
+            if (DateTypeEnum.YEAR.equals(countType)) {
+                start = start.substring(0, 7);
 
-                    }
-                    respVO.setDate(start);
-                    respVOList.add(respVO);
+            }
+            respVO.setDate(start);
+            respVOList.add(respVO);
         }
         return respVOList;
     }

@@ -1,9 +1,9 @@
 package com.sn.platform.module.security.service.alarmdetailrules;
 
+import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
-import com.sn.platform.module.event.enums.event.GeneratorCodeEnum;
 import com.sn.platform.module.security.controller.admin.alarmdetailrules.vo.AlarmDetailRulesCreateReqVO;
 import com.sn.platform.module.security.controller.admin.alarmdetailrules.vo.AlarmDetailRulesExportReqVO;
 import com.sn.platform.module.security.controller.admin.alarmdetailrules.vo.AlarmDetailRulesPageReqVO;
@@ -11,11 +11,12 @@ import com.sn.platform.module.security.controller.admin.alarmdetailrules.vo.Alar
 import com.sn.platform.module.security.convert.alarmdetailrules.AlarmDetailRulesConvert;
 import com.sn.platform.module.security.dal.dataobject.alarmdetailrules.AlarmDetailRulesDO;
 import com.sn.platform.module.security.dal.mysql.alarmdetailrules.AlarmDetailRulesMapper;
+import com.sn.platform.module.security.enums.security.GeneratorCodeEnum;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -81,7 +82,7 @@ public class AlarmDetailRulesServiceImpl implements AlarmDetailRulesService {
         // 校验存在
         validateAlarmDetailRulesExists(ids);
         // 删除
-        alarmDetailRulesMapper.deleteBatchIds(ids);
+        alarmDetailRulesMapper.deleteByIds(ids);
     }
 
     @SuppressWarnings("ALL")
@@ -128,11 +129,11 @@ public class AlarmDetailRulesServiceImpl implements AlarmDetailRulesService {
     }
 
     private void validateRepeat(AlarmDetailRulesDO alarmParamDO) {
-        List<AlarmDetailRulesDO> AlarmDetailRulesDOS = alarmDetailRulesMapper.selectList(new LambdaQueryWrapperX<AlarmDetailRulesDO>()
+        List<AlarmDetailRulesDO> alarmDetailRulesDOS = alarmDetailRulesMapper.selectList(new LambdaQueryWrapperX<AlarmDetailRulesDO>()
                 .eqIfPresent(AlarmDetailRulesDO::getStatus, 1)
                 .eqIfPresent(AlarmDetailRulesDO::getAlarmType, alarmParamDO.getAlarmType()));
-        if (AlarmDetailRulesDOS.size() > 0) {
-            Optional<AlarmDetailRulesDO> any = AlarmDetailRulesDOS.stream().filter(a -> !a.getId().equals(alarmParamDO.getId())).findAny();
+        if (CollUtil.isNotEmpty(alarmDetailRulesDOS)) {
+            Optional<AlarmDetailRulesDO> any = alarmDetailRulesDOS.stream().filter(a -> !a.getId().equals(alarmParamDO.getId())).findAny();
             if (any.isPresent()) {
                 throw exception(ALARM_DETAIL_RULES_REPEAT);
             }

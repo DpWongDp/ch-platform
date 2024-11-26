@@ -4,7 +4,6 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
-import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.*;
 import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDevicePageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDeviceRespVO;
@@ -13,7 +12,6 @@ import com.sn.platform.module.maintenance.convert.templateorderdevice.TemplateOr
 import com.sn.platform.module.maintenance.dal.dataobject.templateorder.TemplateOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.templateorderdeitems.TemplateOrderDeitemsDO;
 import com.sn.platform.module.maintenance.dal.dataobject.templateorderdevice.TemplateOrderDeviceDO;
-import com.sn.platform.module.maintenance.dal.mysql.templateorderdevice.TemplateOrderDeviceMapper;
 import com.sn.platform.module.maintenance.service.templateorder.TemplateOrderService;
 import com.sn.platform.module.maintenance.service.templateorderdevice.TemplateOrderDeviceService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,6 +24,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
+
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
@@ -43,11 +42,8 @@ public class TemplateOrderController {
     @Resource
     private TemplateOrderService templateOrderService;
     @Resource
-    private BpmInstanceBizApi bmpInstanceBizApi;
-    @Resource
     private TemplateOrderDeviceService templateOrderDeviceService;
-    @Resource
-    private TemplateOrderDeviceMapper templateOrderDeviceMapper;
+
     @PostMapping("/create")
     @Operation(summary = "创建工单记录管理")
     @PreAuthorize("@ss.hasPermission('maintenance:template-order:create')")
@@ -97,6 +93,7 @@ public class TemplateOrderController {
         List<TemplateOrderDO> list = templateOrderService.getTemplateOrderList(ids);
         return success(TemplateOrderConvert.INSTANCE.convertList(list));
     }
+
     @GetMapping("/page")
     @Operation(summary = "获得工单记录管理分页")
     @PreAuthorize("@ss.hasPermission('maintenance:template-order:query')")
@@ -104,6 +101,7 @@ public class TemplateOrderController {
         PageResult<TemplateOrderDO> pageResult = templateOrderService.getTemplateOrderPage(pageVO);
         return success(TemplateOrderConvert.INSTANCE.convertPage(pageResult));
     }
+
     @GetMapping("/pageDevide")
     @Operation(summary = "获得工单关联设备管理分页")
     @PreAuthorize("@ss.hasPermission('maintenance:template-order:query')")
@@ -111,17 +109,19 @@ public class TemplateOrderController {
         PageResult<TemplateOrderDeviceDO> pageResult = templateOrderDeviceService.getTemplateOrderDevicePage(pageVO);
         return success(TemplateOrderDeviceConvert.INSTANCE.convertPage(pageResult));
     }
+
     @GetMapping("/export-excel")
     @Operation(summary = "导出工单记录管理 Excel")
     @PreAuthorize("@ss.hasPermission('maintenance:template-order:export')")
     @OperateLog(type = EXPORT)
     public void exportTemplateOrderExcel(@Valid TemplateOrderExportReqVO exportReqVO,
-              HttpServletResponse response) throws IOException {
-        List<TemplateOrderDO> list = templateOrderService.getTemplateOrderList(exportReqVO);
+                                         HttpServletResponse response) throws IOException {
+        List<TemplateOrderDO> list = templateOrderService.exportTemplateOrderExcel(exportReqVO);
         // 导出 Excel
         List<TemplateOrderExcelVO> datas = TemplateOrderConvert.INSTANCE.convertList02(list);
         ExcelUtils.write(response, "工单记录管理.xls", "数据", TemplateOrderExcelVO.class, datas);
     }
+
     @GetMapping("/get-template-devide-items")
     @Operation(summary = "获得工单关联设备中的项目列表")
     @PreAuthorize("@ss.hasPermission('maintenance:template-order:query')")

@@ -12,7 +12,6 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
-import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.enums.UserTypeEnum;
@@ -27,14 +26,12 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
-import com.sn.platform.module.bpm.api.task.dto.*;
+import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.BpmTaskTodoPageReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.DispatchTypeEnum;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
-import com.sn.platform.module.event.api.event.CenterOrderApi;
-import com.sn.platform.module.event.api.event.dto.CenterOrderBusinessReqDTO;
-import com.sn.platform.module.event.enums.event.EventLevelEnum;
-import com.sn.platform.module.event.enums.event.EventTypeEnum;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.*;
 import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDeviceCreateReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDevicePageReqVO;
@@ -78,7 +75,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.maintenance.enums.ErrorCodeConstants.*;
+import static com.sn.platform.module.maintenance.enums.ErrorCodeConstants.TEMPLATE_ORDER_NOT_EXISTS;
+import static com.sn.platform.module.maintenance.enums.ErrorCodeConstants.TEMPLATE_ORDER_PROCESS_FAILURE;
 
 /**
  * 工单记录管理 Service 实现类
@@ -93,7 +91,8 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
 
     @Resource
     private TemplateOrderMapper templateOrderMapper;
-    private final BpmInstanceBizApi bpmInstanceBizApi;
+    @Resource
+    private BpmInstanceBizApi bpmInstanceBizApi;
     @Resource
     private TemplatePlanDeviceMapper templatePlanDeviceMapper;
     @Resource
@@ -113,9 +112,6 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     @Resource
     private DictDataApi dictDataApi;
     @Resource
-    private CenterOrderApi centerOrderApi;
-
-    @Resource
     private AdminUserApi adminUserApi;
 
     @Override
@@ -130,12 +126,12 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     @Override
     public TemplateOrderDO createTemplateOrder(TemplateOrderCreateReqVO createReqVO, Integer dispatchStatus, Long planUserId) {
         // 设置初始工单状态
-        Map<String, Object> variables= new HashMap<>();
+        Map<String, Object> variables = new HashMap<>();
         variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.MANUAL.getValue());
         String status = MaintenanceAndPatrolOrderStateEnum.PENDING_ASSIGNMENT.getCode();
 
         //枚举
-        if(DispatchTypeEnum.isAuto(dispatchStatus)){
+        if (DispatchTypeEnum.isAuto(dispatchStatus)) {
             variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.AUTO.getValue());
             variables.put(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", planUserId));
             status = MaintenanceAndPatrolOrderStateEnum.PENDING_ASSIGNMENT.nextState().getCode();
@@ -195,7 +191,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         // 校验存在
         validateTemplateOrderExists(ids);
         // 删除
-        templateOrderMapper.deleteBatchIds(ids);
+        templateOrderMapper.deleteByIds(ids);
     }
 
     @SuppressWarnings("ALL")
@@ -222,7 +218,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         LambdaQueryWrapper<TemplateOrderDeviceDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, TemplateOrderDeviceDO::getOrderId, id);
         List<TemplateOrderDeviceDO> list = templateOrderDeviceMapper.selectList(lqw);
-        if (list.size() > 0) {
+        if (CollUtil.isNotEmpty(list)) {
             for (TemplateOrderDeviceDO te : list) {
                 te.setDeviceRespDTO(deviceApi.getDevice(te.getDeviceId()).getData());
             }
@@ -240,39 +236,33 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     @Override
     public PageResult<TemplateOrderDO> getTemplateOrderPage(TemplateOrderPageReqVO pageReqVO) {
         buildParamYth(pageReqVO);
-        PageResult<TemplateOrderDO> list = templateOrderMapper.selectPage(pageReqVO);
-        if (list.getList().size() > 0) {
-            list.getList().stream().forEach(e -> {
+        PageResult<TemplateOrderDO> pageResult = templateOrderMapper.selectPage(pageReqVO);
+        if (ObjectUtil.isNotNull(pageResult) && CollUtil.isNotEmpty(pageResult.getList())) {
+            pageResult.getList().forEach(e -> {
                 LambdaQueryWrapper<TemplateOrderDeviceDO> lqw = new LambdaQueryWrapper<>();
-                lqw.eq(true, TemplateOrderDeviceDO::getOrderId, e.getId());
+                lqw.eq(TemplateOrderDeviceDO::getOrderId, e.getId());
                 e.setTotalDeviceSize(templateOrderDeviceMapper.selectCount(lqw).intValue());
                 LambdaQueryWrapper<TemplateOrderDeviceDO> te = Wrappers.lambdaQuery();
-                te.eq(true, TemplateOrderDeviceDO::getOrderId, e.getId());
-                te.eq(true, TemplateOrderDeviceDO::getStatus, DataTypeConstants.MAINTENANCE_ORDER_ONTCHECKED_TYPE);
+                te.eq(TemplateOrderDeviceDO::getOrderId, e.getId());
+                te.eq(TemplateOrderDeviceDO::getStatus, DataTypeConstants.MAINTENANCE_ORDER_ONTCHECKED_TYPE);
                 e.setOntCheckedDeviceSize(templateOrderDeviceMapper.selectCount(te).intValue());
                 LambdaQueryWrapper<TemplateOrderDeviceDO> de = Wrappers.lambdaQuery();
-                de.eq(true, TemplateOrderDeviceDO::getOrderId, e.getId());
-                de.eq(true, TemplateOrderDeviceDO::getStatus, DataTypeConstants.MAINTENANCE_CHECKED_TYPE);
+                de.eq(TemplateOrderDeviceDO::getOrderId, e.getId());
+                de.eq(TemplateOrderDeviceDO::getStatus, DataTypeConstants.MAINTENANCE_CHECKED_TYPE);
                 e.setCheckedDeviceSize(templateOrderDeviceMapper.selectCount(de).intValue());
             });
 
         }
-        return list;
+        return pageResult;
     }
 
     private void buildParamYth(TemplateOrderPageReqVO pageReqVO) {
         if (pageReqVO.getType() != null) {
             if (pageReqVO.getType() == 0) {
-                pageReqVO.setStatusList(new ArrayList<Integer>() {{
-                    add(0);
-                    add(1);
-                    add(2);
-                }});
+                pageReqVO.setStatusList(List.of(0, 1, 2));
             }
             if (pageReqVO.getType() == 2) {
-                pageReqVO.setStatusList(new ArrayList<Integer>() {{
-                    add(3);
-                }});
+                pageReqVO.setStatusList(List.of(3));
             }
         }
     }
@@ -280,8 +270,8 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     @Override
     public List<TemplateOrderDO> getTemplateOrderList(TemplateOrderExportReqVO exportReqVO) {
         List<TemplateOrderDO> list = templateOrderMapper.selectList(exportReqVO);
-        if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
-            list.stream().forEach(e -> {
+        if (CollUtil.isNotEmpty(list)) {
+            list.forEach(e -> {
                 CommonResult<DictDataRespDTO> data = dictDataApi.getDictData("maintenanceOrderStatus", e.getStatus().toString());
                 if (ObjectUtil.isNotEmpty(data.getData())) {
                     e.setStatusName(data.getData().getLabel());
@@ -373,10 +363,10 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             startTime = LocalDateTime.of(localDateTime.minusYears(1).toLocalDate(), LocalTime.MIN);
         }
         List<TemplateAnalysisRespVO> list = templateOrderMapper.countOrderStatus(startTime, localDateTime);
-        if (list.size() > 0) {
-            list.stream().forEach(e -> {
-                e.setName(MaintenanceEnums.getEnumType(DataTypeConstants.MAINTENANCE_ORFER_TYPE, e.getName()));
-            });
+        if (CollUtil.isNotEmpty(list)) {
+            list.forEach(e -> e.setName(
+                    MaintenanceEnums.getEnumType(DataTypeConstants.MAINTENANCE_ORFER_TYPE, e.getName()))
+            );
         }
         return list;
     }
@@ -405,14 +395,14 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         dictDataReqDTO.setDictType(DataTypeConstants.DEVICE_IMSPECT_TYPE);
         CommonResult<List<DictDataRespDTO>> dict = dictDataApi.getDictList(dictDataReqDTO);
         List<DictDataRespDTO> dtoList = dict.getData();
-        if (dtoList.size() > 0) {
+        if (CollUtil.isNotEmpty(dtoList)) {
             for (DictDataRespDTO respDTO : dtoList) {
                 TemplateAnalysisRespVO templateAnalysisRespVO = new TemplateAnalysisRespVO();
                 LambdaQueryWrapper<TemplateOrderDeviceDO> lqw = Wrappers.lambdaQuery();
                 lqw.between(true, TemplateOrderDeviceDO::getCreateTime, startTime, localDateTime);
                 lqw.eq(true, TemplateOrderDeviceDO::getStatus, Integer.valueOf(respDTO.getValue()));
                 templateAnalysisRespVO.setValue(new BigDecimal(templateOrderDeviceMapper.selectCount(lqw)));
-                if (Integer.valueOf(respDTO.getValue()) == 0) {
+                if (Integer.parseInt(respDTO.getValue()) == 0) {
                     templateAnalysisRespVO.setName(DataTypeConstants.TEMPLATE_DEVICE_ONTCHECKED_STATUS);
                 } else {
                     templateAnalysisRespVO.setName(DataTypeConstants.TEMPLATE_DEVICE_CHECKED_STATUS);
@@ -453,18 +443,6 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         if (ObjectUtils.isEmpty(commonResult.getData())) {
             log.error("维保工单事件: [{}] 审核结果为空: [{}]", JSONObject.toJSON(templateOrderHandlingReqVo), JSONObject.toJSON(commonResult));
         }
-        //存入事件中心
-        CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-        createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_TEMPLATE.getValue());
-        createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_TEMPLATE.getCode());
-        createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.COMPLETED.getCode()));
-        createReqDTO.setBusinessKey(templateOrderHandlingReqVo.getBusinessId());
-        createReqDTO.setUserId(SecurityFrameworkUtils.getLoginUserId());
-        CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-        if (event.isError() || StringUtils.isBlank(event.getData())) {
-            throw exception("修改事件失败！");
-        }
         return true;
     }
 
@@ -479,7 +457,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             LambdaQueryWrapper<TemplateOrderDeviceDO> lqwd = Wrappers.lambdaQuery();
             lqwd.eq(true, TemplateOrderDeviceDO::getOrderId, Long.valueOf(templateOrderHandlingReqVo.getId()));
             List<TemplateOrderDeviceDO> respVOList = templateOrderDeviceMapper.selectList(lqwd);
-            if (respVOList.size() > 0) {
+            if (CollUtil.isNotEmpty(respVOList)) {
                 respVOList.forEach(e -> {
                     e.setStatus(0);
                     templateOrderDeviceMapper.updateById(e);
@@ -524,8 +502,8 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         templateOrderUpdateReqVO.setPeriodEndTime(new Date());
         this.updateTemplateOrder(templateOrderUpdateReqVO);
         //更新设备是否维保状态
-        if (handleReqVO.getDeviceDOList().size() > 0) {
-            handleReqVO.getDeviceDOList().stream().forEach(e -> {
+        if (ObjectUtil.isNotNull(handleReqVO) && CollUtil.isNotEmpty(handleReqVO.getDeviceDOList())) {
+            handleReqVO.getDeviceDOList().forEach(e -> {
                 //查看题目是否都填写了,如果是的话，需要把设备值修改为已经维保了
                 boolean result = e.getList().stream().allMatch(element -> element.getColumn5() != null);
                 if (result) {
@@ -636,19 +614,6 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         templateOrderHandlingReqVo.setVariables(
                 MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", userId))
         );
-        //存入事件中心
-        CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-        createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_TEMPLATE.getValue());
-        createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_TEMPLATE.getCode());
-        createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.IN_PROGRESS.getCode()));
-        createReqDTO.setBusinessKey(String.valueOf(id));
-        createReqDTO.setUserId(userId);
-        createReqDTO.setOriginId(userId.toString());
-        CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-        if (event.isError() || StringUtils.isBlank(event.getData())) {
-            throw exception("修改事件失败！");
-        }
         // 通过审批操作
         CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(templateOrderHandlingReqVo);
         System.out.println(commonResult.getData());
@@ -705,7 +670,11 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
 
     @Override
     public PageResult<TemplateOrderRespVO> findDeviceMaintenanceList(TemplateOrderDevicePageReqVO pageReqVO) {
-        PageResult<TemplateOrderRespVO> pageResult = TemplateOrderConvert.INSTANCE.convertPage(templateOrderMapper.selectLeftPage(pageReqVO));
-        return pageResult;
+        return TemplateOrderConvert.INSTANCE.convertPage(templateOrderMapper.selectLeftPage(pageReqVO));
+    }
+
+    @Override
+    public List<TemplateOrderDO> exportTemplateOrderExcel(TemplateOrderExportReqVO exportReqVO) {
+        return templateOrderMapper.selectExportList(exportReqVO);
     }
 }

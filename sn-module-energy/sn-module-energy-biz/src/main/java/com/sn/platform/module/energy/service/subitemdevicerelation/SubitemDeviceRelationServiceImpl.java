@@ -91,7 +91,7 @@ public class SubitemDeviceRelationServiceImpl implements SubitemDeviceRelationSe
         // 校验存在
         validateSubitemDeviceRelationExists(ids);
         // 删除
-        subitemDeviceRelationMapper.deleteBatchIds(ids);
+        subitemDeviceRelationMapper.deleteByIds(ids);
     }
     
     @SuppressWarnings("ALL")
@@ -204,8 +204,13 @@ public class SubitemDeviceRelationServiceImpl implements SubitemDeviceRelationSe
         // 插入
         Set<SubitemDeviceRelationDO> createList = batchReqVO.getDeviceIds()
                 .stream()
-                .map(deviceId -> SubitemDeviceRelationDO
-                        .of(null, batchReqVO.getSubitemId(), deviceId, batchReqVO.getType()))
+                .map(deviceId -> {
+                    SubitemDeviceRelationDO result = new SubitemDeviceRelationDO();
+                    result.setSubitemId(batchReqVO.getSubitemId());
+                    result.setType(batchReqVO.getType());
+                    result.setDeviceId(deviceId);
+                    return result;
+                })
                 .collect(Collectors.toSet());
         subitemDeviceRelationMapper.insertBatch(createList);
         // 返回

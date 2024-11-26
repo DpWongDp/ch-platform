@@ -1,9 +1,9 @@
 package com.sn.platform.module.security.service.alarmrules;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
-import com.sn.platform.module.event.enums.event.GeneratorCodeEnum;
 import com.sn.platform.module.security.controller.admin.alarmrules.vo.AlarmRulesDOCreateReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrules.vo.AlarmRulesDOExportReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrules.vo.AlarmRulesDOPageReqVO;
@@ -11,11 +11,12 @@ import com.sn.platform.module.security.controller.admin.alarmrules.vo.AlarmRules
 import com.sn.platform.module.security.convert.alarmrules.AlarmRulesDOConvert;
 import com.sn.platform.module.security.dal.dataobject.alarmrules.AlarmRulesDO;
 import com.sn.platform.module.security.dal.mysql.alarmrules.AlarmRulesDOMapper;
+import com.sn.platform.module.security.enums.security.GeneratorCodeEnum;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -81,7 +82,7 @@ public class AlarmRulesDOServiceImpl implements AlarmRulesDOService {
         // 校验存在
         validateAlarmRulesDOExists(ids);
         // 删除
-        alarmRulesDOMapper.deleteBatchIds(ids);
+        alarmRulesDOMapper.deleteByIds(ids);
     }
 
     @SuppressWarnings("ALL")
@@ -131,7 +132,7 @@ public class AlarmRulesDOServiceImpl implements AlarmRulesDOService {
         List<AlarmRulesDO> alarmRulesDOS = alarmRulesDOMapper.selectList(new LambdaQueryWrapperX<AlarmRulesDO>()
                 .eqIfPresent(AlarmRulesDO::getStatus, 1)
                 .eqIfPresent(AlarmRulesDO::getOrderType, alarmParamDO.getOrderType()));
-        if (alarmRulesDOS.size() > 0) {
+        if (CollectionUtil.isNotEmpty(alarmRulesDOS)) {
             Optional<AlarmRulesDO> any = alarmRulesDOS.stream().filter(a -> !a.getId().equals(alarmParamDO.getId())).findAny();
             if (any.isPresent()) {
                 throw exception(ALARM_RULES_REPEAT);

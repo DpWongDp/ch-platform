@@ -95,14 +95,12 @@ public interface TemplateOrderService {
     /**
      * 维保工单统计(根据工单状态)
      *
-     * @param type
      * @return 工单记录管理列表
      */
     List<TemplateAnalysisRespVO> countFinishRate(String type);
     /**
      * 设备的处理情况(饼状图)
      *
-     * @param
      * @return 工单记录管理列表
      */
     List<TemplateAnalysisRespVO> countDeviceStatus(String type);
@@ -131,21 +129,18 @@ public interface TemplateOrderService {
      * 处理工单通过管理
      *
      * @param handleReqVO 创建信息
-     * @return 编号
      */
     void handlerMaintenance(TemplateOrderHandleReqVO handleReqVO);
     /**
      * 创建工单通过管理
      *
      * @param createReqVO 创建信息
-     * @return 编号
      */
     void createMaintenance(TemplateOrderCreateReqVO createReqVO);
     /**
      * 转派工单管理
      *
      * @param id 工单id
-     * @return 编号
      */
     void distributionMaintenance(Long id,Long userId,String procTaskId);
 
@@ -155,4 +150,9 @@ public interface TemplateOrderService {
      *
      */
     PageResult<TemplateOrderRespVO> findDeviceMaintenanceList(TemplateOrderDevicePageReqVO pageReqVO);
+
+    /**
+     * 导出数据
+     */
+    List<TemplateOrderDO> exportTemplateOrderExcel(@Valid TemplateOrderExportReqVO exportReqVO);
 }

@@ -8,7 +8,6 @@ import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.emergency.api.emergency.EmergencyApi;
 import com.sn.platform.module.energy.api.metering.MeteringApi;
 import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
-import com.sn.platform.module.event.api.event.CenterOrderApi;
 import com.sn.platform.module.infra.api.file.FileApi;
 import com.sn.platform.module.maintenance.api.rotaduty.MaintenanceApi;
 import com.sn.platform.module.security.api.security.SecurityApi;
@@ -23,11 +22,10 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
 @EnableFeignClients(clients = {
-        RoleApi.class, BpmProcessInstanceApi.class, PostApi.class, AdminUserApi.class,
-        SmsSendApi.class, DictDataApi.class, FileApi.class, BpmTaskApi.class, DeviceApi.class, SecurityApi.class,
-        DeviceLowCarbonApi.class, MeteringOverviewApi.class,
-        DeviceOverviewApi.class, EmergencyApi.class, CenterOrderApi.class, MaintenanceApi.class, MeteringApi.class,
-        FlyRiseApi.class
+        RoleApi.class, BpmProcessInstanceApi.class, PostApi.class, AdminUserApi.class, SmsSendApi.class,
+        DictDataApi.class, FileApi.class, BpmTaskApi.class, DeviceApi.class, SecurityApi.class,
+        DeviceLowCarbonApi.class, MeteringOverviewApi.class, DeviceOverviewApi.class, EmergencyApi.class,
+        MaintenanceApi.class, MeteringApi.class, FlyRiseApi.class
 })
 public class RpcConfiguration {
 }

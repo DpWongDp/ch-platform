@@ -124,7 +124,6 @@ sn:
     ignore-tables:
       - energy_analysis_process
       - energy_carbon_ccer_detail
-      - energy_carbon_data_configuration
       - energy_carbon_let_out
       - energy_carbon_neutralize
       - energy_carbon_neutralize_ccer
@@ -137,8 +136,6 @@ sn:
       - energy_efficiency_config
       - energy_product_device_relation
       - energy_real_book_value
-      - energy_subitem_device_relation
-      - energy_subitem_level
       - energy_target_manage
   sms-code: # 短信验证码相关的配置项
     expire-times: 10m
