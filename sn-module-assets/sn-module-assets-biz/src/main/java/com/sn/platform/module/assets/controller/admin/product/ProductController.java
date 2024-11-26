@@ -5,6 +5,7 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
+import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.*;
 import com.sn.platform.module.assets.convert.product.ProductConvert;
 import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
@@ -12,13 +13,13 @@ import com.sn.platform.module.assets.service.product.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.annotation.Resource;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
@@ -115,6 +116,7 @@ public class ProductController {
     @GetMapping("/page")
     @Operation(summary = "获得产品信息分页")
     @PreAuthorize("@ss.hasPermission('assets:product:query')")
+    @MultiTenant
     public CommonResult<PageResult<ProductRespVO>> getProductPage(@Valid ProductPageReqVO pageVO) {
         PageResult<ProductDO> pageResult = productService.getProductPage(pageVO);
         return success(ProductConvert.INSTANCE.convertPage(pageResult));

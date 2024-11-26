@@ -42,6 +42,7 @@
             <if test="null != categoryCode and '' != categoryCode">
                 and ca.category_code = #{categoryCode}
             </if>
+            AND d.deleted = 0
         </where>
     </select>
 
