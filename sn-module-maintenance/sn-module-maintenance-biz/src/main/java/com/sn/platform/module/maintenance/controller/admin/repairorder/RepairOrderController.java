@@ -4,6 +4,8 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
+import com.sn.platform.framework.tenant.core.aop.MultiTenant;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.convert.repairorder.RepairOrderConvert;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
@@ -89,6 +91,7 @@ public class RepairOrderController {
     @GetMapping("/page")
     @Operation(summary = "获得报修工单管理分页")
     @PreAuthorize("@ss.hasPermission('maintenance:repair-order:query')")
+    @TenantIgnore
     public CommonResult<PageResult<RepairOrderRespVO>> getRepairOrderPage(@Valid RepairOrderPageReqVO pageVO) {
         PageResult<RepairOrderDO> pageResult = repairOrderService.getRepairOrderPage(pageVO);
         return success(RepairOrderConvert.INSTANCE.convertPage(pageResult));
