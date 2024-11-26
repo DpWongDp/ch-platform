@@ -1,5 +1,6 @@
 package com.sn.platform.module.security.service.alarmrules;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -81,7 +82,7 @@ public class AlarmRulesDOServiceImpl implements AlarmRulesDOService {
         // 校验存在
         validateAlarmRulesDOExists(ids);
         // 删除
-        alarmRulesDOMapper.deleteBatchIds(ids);
+        alarmRulesDOMapper.deleteByIds(ids);
     }
 
     @SuppressWarnings("ALL")
@@ -131,7 +132,7 @@ public class AlarmRulesDOServiceImpl implements AlarmRulesDOService {
         List<AlarmRulesDO> alarmRulesDOS = alarmRulesDOMapper.selectList(new LambdaQueryWrapperX<AlarmRulesDO>()
                 .eqIfPresent(AlarmRulesDO::getStatus, 1)
                 .eqIfPresent(AlarmRulesDO::getOrderType, alarmParamDO.getOrderType()));
-        if (alarmRulesDOS.size() > 0) {
+        if (CollectionUtil.isNotEmpty(alarmRulesDOS)) {
             Optional<AlarmRulesDO> any = alarmRulesDOS.stream().filter(a -> !a.getId().equals(alarmParamDO.getId())).findAny();
             if (any.isPresent()) {
                 throw exception(ALARM_RULES_REPEAT);

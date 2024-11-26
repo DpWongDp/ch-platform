@@ -133,11 +133,11 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
         // 设置初始工单状态
         String status = MaintenanceAndPatrolOrderStateEnum.PENDING_ASSIGNMENT.getCode();
-        Map<String, Object> variables= new HashMap<>();
+        Map<String, Object> variables = new HashMap<>();
         variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.MANUAL.getValue());
 
         //枚举
-        if(DispatchTypeEnum.isAuto(dispatchStatus)){
+        if (DispatchTypeEnum.isAuto(dispatchStatus)) {
             variables.put(TaskVariableEnum.AUTO.getKey(), DispatchTypeEnum.AUTO.getValue());
             variables.put(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", planUserId));
             status = MaintenanceAndPatrolOrderStateEnum.PENDING_ASSIGNMENT.nextState().getCode();
@@ -196,7 +196,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         // 校验存在
         validatePatrolOrderExists(ids);
         // 删除
-        patrolOrderMapper.deleteBatchIds(ids);
+        patrolOrderMapper.deleteByIds(ids);
     }
 
     @SuppressWarnings("ALL")
@@ -219,12 +219,12 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     @Override
     public PatrolOrderRespVO getPatrolOrder(Long id) {
-        PatrolOrderRespVO patrolOrderRespVO=PatrolOrderConvert.INSTANCE.convert(patrolOrderMapper.selectById(id));
-        LambdaQueryWrapper<PatrolOrderDeviceDO> lqw= Wrappers.lambdaQuery();
-        lqw.eq(true,PatrolOrderDeviceDO::getOrderId,id);
-        List<PatrolOrderDeviceDO> list=patrolOrderDeviceMapper.selectList(lqw);
-        if (list.size()>0){
-            for (PatrolOrderDeviceDO te:list) {
+        PatrolOrderRespVO patrolOrderRespVO = PatrolOrderConvert.INSTANCE.convert(patrolOrderMapper.selectById(id));
+        LambdaQueryWrapper<PatrolOrderDeviceDO> lqw = Wrappers.lambdaQuery();
+        lqw.eq(true, PatrolOrderDeviceDO::getOrderId, id);
+        List<PatrolOrderDeviceDO> list = patrolOrderDeviceMapper.selectList(lqw);
+        if (CollUtil.isNotEmpty(list)) {
+            for (PatrolOrderDeviceDO te : list) {
                 te.setDeviceRespDTO(deviceApi.getDevice(te.getDeviceId()).getData());
             }
             patrolOrderRespVO.setPatrolOrderDeviceList(list);
@@ -242,15 +242,15 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     public PageResult<PatrolOrderRespVO> getPatrolOrderPage(PatrolOrderPageReqVO pageReqVO) {
         //构建一体化平台需要分类状态
         buildParamYth(pageReqVO);
-        PageResult<PatrolOrderRespVO> pageResult=PatrolOrderConvert.INSTANCE.convertPage(patrolOrderMapper.selectPage(pageReqVO));
-        if (pageResult.getList().size()>0){
-            pageResult.getList().stream().forEach(e -> {
+        PageResult<PatrolOrderRespVO> pageResult = PatrolOrderConvert.INSTANCE.convertPage(patrolOrderMapper.selectPage(pageReqVO));
+        if (ObjectUtil.isNotNull(pageResult) && CollUtil.isNotEmpty(pageResult.getList())) {
+            pageResult.getList().forEach(e -> {
                 LambdaQueryWrapper<PatrolOrderDeviceDO> lqw = new LambdaQueryWrapper<>();
                 lqw.eq(true, PatrolOrderDeviceDO::getOrderId, e.getId());
                 e.setTotalDeviceSize(patrolOrderDeviceMapper.selectCount(lqw).intValue());
                 LambdaQueryWrapper<PatrolOrderDeviceDO> te = Wrappers.lambdaQuery();
                 te.eq(true, PatrolOrderDeviceDO::getOrderId, e.getId());
-                te.eq(true, PatrolOrderDeviceDO::getStatus,DataTypeConstants.MAINTENANCE_ORDER_ONTCHECKED_TYPE);
+                te.eq(true, PatrolOrderDeviceDO::getStatus, DataTypeConstants.MAINTENANCE_ORDER_ONTCHECKED_TYPE);
                 e.setOntCheckedDeviceSize(patrolOrderDeviceMapper.selectCount(te).intValue());
                 LambdaQueryWrapper<PatrolOrderDeviceDO> de = Wrappers.lambdaQuery();
                 de.eq(true, PatrolOrderDeviceDO::getOrderId, e.getId());
@@ -265,16 +265,10 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     private void buildParamYth(PatrolOrderPageReqVO pageReqVO) {
         if (pageReqVO.getType() != null) {
             if (pageReqVO.getType() == 0) {
-                pageReqVO.setStatusList(new ArrayList<Integer>(){{
-                    add(0);
-                    add(1);
-                    add(2);
-                }});
+                pageReqVO.setStatusList(List.of(0, 1, 2));
             }
             if (pageReqVO.getType() == 2) {
-                pageReqVO.setStatusList(new ArrayList<Integer>(){{
-                    add(3);
-                }});
+                pageReqVO.setStatusList(List.of(3));
             }
         }
     }
@@ -301,7 +295,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             patrolOrderDO.setCompleteEndTime(LocalDateTime.now());
             patrolOrderMapper.updateById(patrolOrderDO);
         }
-        TemplateOrderHandlingReqVo reqDTO=new TemplateOrderHandlingReqVo();
+        TemplateOrderHandlingReqVo reqDTO = new TemplateOrderHandlingReqVo();
         //测试数据
         reqDTO.setId(reqVO.getProcTaskId());
         reqDTO.setResult(1);
@@ -334,21 +328,21 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             patrolOrderMapper.updateById(patrolOrderDO);
         }
         //处理设备关联的题目
-        LambdaQueryWrapper<PatrolOrderDeviceDO> lqwd=Wrappers.lambdaQuery();
-        lqwd.eq(true,PatrolOrderDeviceDO::getOrderId,reqVO.getId());
-        List<PatrolOrderDeviceDO> respVOList=patrolOrderDeviceMapper.selectList(lqwd);
-        if (respVOList.size()>0){
-            respVOList.forEach(e->{
+        LambdaQueryWrapper<PatrolOrderDeviceDO> lqwd = Wrappers.lambdaQuery();
+        lqwd.eq(true, PatrolOrderDeviceDO::getOrderId, reqVO.getId());
+        List<PatrolOrderDeviceDO> respVOList = patrolOrderDeviceMapper.selectList(lqwd);
+        if (CollUtil.isNotEmpty(respVOList)) {
+            respVOList.forEach(e -> {
                 e.setStatus(0);
                 patrolOrderDeviceMapper.updateById(e);
-                PatrolOrderDeitemsDO deitemsDO=new PatrolOrderDeitemsDO();
+                PatrolOrderDeitemsDO deitemsDO = new PatrolOrderDeitemsDO();
                 deitemsDO.setColumn5("");
-                LambdaQueryWrapper<PatrolOrderDeitemsDO> lambdaQuery=Wrappers.lambdaQuery();
-                lambdaQuery.eq(true,PatrolOrderDeitemsDO::getDeviceInfId,e.getId());
-                patrolOrderDeitemsMapper.update(deitemsDO,lambdaQuery);
+                LambdaQueryWrapper<PatrolOrderDeitemsDO> lambdaQuery = Wrappers.lambdaQuery();
+                lambdaQuery.eq(true, PatrolOrderDeitemsDO::getDeviceInfId, e.getId());
+                patrolOrderDeitemsMapper.update(deitemsDO, lambdaQuery);
             });
         }
-        TemplateOrderHandlingReqVo reqDTO=new TemplateOrderHandlingReqVo();
+        TemplateOrderHandlingReqVo reqDTO = new TemplateOrderHandlingReqVo();
         // 不通过审批操作,测试数据
         reqDTO.setBusinessId(String.valueOf(reqVO.getId()));
         reqDTO.setId(reqVO.getProcTaskId());
@@ -378,7 +372,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         patrolOrderUpdateReqVO.setId(handleReqVO.getId());
         this.updatePatrolOrder(patrolOrderUpdateReqVO);
         //更新设备是否维保状态
-        if (handleReqVO.getDeviceDOList().size() > 0) {
+        if (ObjectUtil.isNotNull(handleReqVO) && CollUtil.isNotEmpty(handleReqVO.getDeviceDOList())) {
             handleReqVO.getDeviceDOList().stream().forEach(e -> {
                 //查看题目是否都填写了,如果是的话，需要把设备值修改为已经维保了
                 boolean result = e.getList().stream().allMatch(element -> element.getColumn5() != null);
@@ -416,7 +410,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     public void createMaintenance(PatrolOrderCreateReqVO createReqVO) {
         //根据租户id指定当前登录用户，主要用于设定流程发起人
         AdminUserRespDTO user = adminUserApi.getProcessUser().getCheckedData();
-        if (ObjectUtil.isNull(user)){
+        if (ObjectUtil.isNull(user)) {
             //没有默认用户
             log.error("当前租户未创建流程默认发起人，巡检流程发起失败！租户id:[{}],巡检计划id:[{}]",
                     TenantContextHolder.getTenantId(),
@@ -431,11 +425,11 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         PatrolPlanDO patrolPlanDO = patrolPlanMapper.selectById(createReqVO.getPlanId());
         if (ObjectUtil.isNotEmpty(patrolPlanDO)) {
             PatrolOrderCreateReqVO patrolOrderCreateReqVO = new PatrolOrderCreateReqVO();
-            patrolOrderCreateReqVO.setOrderCode("XJ"+System.currentTimeMillis());
-            patrolOrderCreateReqVO.setName(patrolPlanDO.getPatrolName()+System.currentTimeMillis());
+            patrolOrderCreateReqVO.setOrderCode("XJ" + System.currentTimeMillis());
+            patrolOrderCreateReqVO.setName(patrolPlanDO.getPatrolName() + System.currentTimeMillis());
             patrolOrderCreateReqVO.setPlanId(patrolPlanDO.getId());
             patrolOrderCreateReqVO.setCompleteStartTime(createReqVO.getCompleteStartTime());
-            if (ObjectUtil.isNotEmpty(patrolPlanDO.getPatrolUserId())){
+            if (ObjectUtil.isNotEmpty(patrolPlanDO.getPatrolUserId())) {
                 patrolOrderCreateReqVO.setUserId(patrolPlanDO.getPatrolUserId());
             }
             // 创建工单以及流程
@@ -444,32 +438,32 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             LambdaQueryWrapper<PatrolPlanDeviceDO> teLqw = Wrappers.lambdaQuery();
             teLqw.eq(true, PatrolPlanDeviceDO::getMaintenancePlanId, patrolPlanDO.getId());
             List<PatrolPlanDeviceDO> planDeviceDOList = patrolPlanDeviceMapper.selectList(teLqw);
-            if (planDeviceDOList.size() > 0) {
+            if (CollUtil.isNotEmpty(planDeviceDOList)) {
                 planDeviceDOList.forEach(e -> {
                     PatrolOrderDeviceCreateReqVO patrolOrderDeviceDO = new PatrolOrderDeviceCreateReqVO();
                     patrolOrderDeviceDO.setDeviceId(e.getDeviceId());
                     patrolOrderDeviceDO.setStatus(0);
                     patrolOrderDeviceDO.setOrderId(patrolOrder.getId());
                     //创建巡检工单
-                    Long orderDeviceId=patrolOrderDeviceService.createPatrolOrderDevice(patrolOrderDeviceDO);
+                    Long orderDeviceId = patrolOrderDeviceService.createPatrolOrderDevice(patrolOrderDeviceDO);
                     //创建设备关联的题目
                     //查询所关联的产品。获取产品关联的项目
-                 CommonResult<DeviceRespDTO> commonResult=deviceApi.getDevice(e.getDeviceId());
-                  if (commonResult.getCode()==0){
-                     LambdaQueryWrapper<PatrolStandardDO> lqws=Wrappers.lambdaQuery();
-                     lqws.eq(true,PatrolStandardDO::getDeviceTypeId,commonResult.getData().getProductId());
-                      List<PatrolStandardItemsDO> list=patrolStandardItemsMapper.selectListByDeviceTypeId(Long.valueOf(commonResult.getData().getProductId()));
-                      for (PatrolStandardItemsDO pa: list) {
-                        PatrolOrderDeitemsDO patrolOrderDeitemsDO=new PatrolOrderDeitemsDO();
-                        patrolOrderDeitemsDO.setDeviceInfId(orderDeviceId.toString());
-                        patrolOrderDeitemsDO.setColumn1(pa.getColumn1());
-                        patrolOrderDeitemsDO.setItemId(pa.getId().toString());
-                        patrolOrderDeitemsDO.setItemsName(pa.getEmergencyProjectName());
-                        patrolOrderDeitemsDO.setColumn2(pa.getColumn2());
-                        patrolOrderDeitemsDO.setColumn3(pa.getColumn3());
-                        patrolOrderDeitemsMapper.insert(patrolOrderDeitemsDO);
-                      }
-                  }
+                    CommonResult<DeviceRespDTO> commonResult = deviceApi.getDevice(e.getDeviceId());
+                    if (commonResult.getCode() == 0) {
+                        LambdaQueryWrapper<PatrolStandardDO> lqws = Wrappers.lambdaQuery();
+                        lqws.eq(true, PatrolStandardDO::getDeviceTypeId, commonResult.getData().getProductId());
+                        List<PatrolStandardItemsDO> list = patrolStandardItemsMapper.selectListByDeviceTypeId(Long.valueOf(commonResult.getData().getProductId()));
+                        for (PatrolStandardItemsDO pa : list) {
+                            PatrolOrderDeitemsDO patrolOrderDeitemsDO = new PatrolOrderDeitemsDO();
+                            patrolOrderDeitemsDO.setDeviceInfId(orderDeviceId.toString());
+                            patrolOrderDeitemsDO.setColumn1(pa.getColumn1());
+                            patrolOrderDeitemsDO.setItemId(pa.getId().toString());
+                            patrolOrderDeitemsDO.setItemsName(pa.getEmergencyProjectName());
+                            patrolOrderDeitemsDO.setColumn2(pa.getColumn2());
+                            patrolOrderDeitemsDO.setColumn3(pa.getColumn3());
+                            patrolOrderDeitemsMapper.insert(patrolOrderDeitemsDO);
+                        }
+                    }
                 });
             }
         }
@@ -477,11 +471,11 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void distributionMaintenance(Long id,Long userId,String procTaskId) {
+    public void distributionMaintenance(Long id, Long userId, String procTaskId) {
         LambdaQueryWrapper<PatrolOrderDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, PatrolOrderDO::getStatus, 1);
         PatrolOrderDO patrolOrderDO = new PatrolOrderDO();
-        patrolOrderDO.setId(Long.valueOf(id));
+        patrolOrderDO.setId(id);
         patrolOrderDO.setStatus(1);
         patrolOrderDO.setUserId(userId);
         patrolOrderMapper.updateById(patrolOrderDO);
@@ -565,62 +559,60 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             log.error("统计类型不能为空: [{}]", countType);
             throw new IllegalArgumentException("非法统计类型");
         }
-        LocalDateTime localDateTime=LocalDateTime.now();
-        LocalDateTime startTime=null;
+        LocalDateTime localDateTime = LocalDateTime.now();
+        LocalDateTime startTime = null;
         // 近一周
         if (DateTypeEnum.WEEK.equals(countType)) {
-            startTime =LocalDateTime.of(localDateTime.minusDays(6).toLocalDate(), LocalTime.MIN);
+            startTime = LocalDateTime.of(localDateTime.minusDays(6).toLocalDate(), LocalTime.MIN);
             // 近一个月(近30天)
         } else if (DateTypeEnum.MONTH.equals(countType)) {
-            startTime=LocalDateTime.of(localDateTime.minusMonths(1).toLocalDate(), LocalTime.MIN);
+            startTime = LocalDateTime.of(localDateTime.minusMonths(1).toLocalDate(), LocalTime.MIN);
             // 近一年(近12个月)
         } else if (DateTypeEnum.YEAR.equals(countType)) {
-            startTime= LocalDateTime.of(localDateTime.minusYears(1).toLocalDate(), LocalTime.MIN);
+            startTime = LocalDateTime.of(localDateTime.minusYears(1).toLocalDate(), LocalTime.MIN);
 
         }
-        List<PatrolAnalysisOrderRespVO> list = patrolOrderMapper.countOrderStatus(startTime,localDateTime);
-        if (list.size() > 0) {
-            list.stream().forEach(e -> {;
-                e.setName(MaintenanceEnums.getEnumType(DataTypeConstants.MAINTENANCE_ORFER_TYPE, e.getName()));
-            });
+        List<PatrolAnalysisOrderRespVO> list = patrolOrderMapper.countOrderStatus(startTime, localDateTime);
+        if (CollUtil.isNotEmpty(list)) {
+            list.forEach(e -> e.setName(MaintenanceEnums.getEnumType(DataTypeConstants.MAINTENANCE_ORFER_TYPE, e.getName())));
         }
         return list;
     }
 
     @Override
     public List<PatrolAnalysisOrderRespVO> countDeviceStatus(String type) {
-        List<PatrolAnalysisOrderRespVO> list=new ArrayList<>();
+        List<PatrolAnalysisOrderRespVO> list = new ArrayList<>();
         DateTypeEnum countType = DateTypeEnum.of("DATE", type);
         if (ObjectUtil.isNull(countType)) {
             log.error("统计类型不能为空: [{}]", countType);
             throw new IllegalArgumentException("非法统计类型");
         }
-        LocalDateTime localDateTime=LocalDateTime.now();
-        LocalDateTime startTime=null;
+        LocalDateTime localDateTime = LocalDateTime.now();
+        LocalDateTime startTime = null;
         // 近一周
         if (DateTypeEnum.WEEK.equals(countType)) {
-            startTime =LocalDateTime.of(localDateTime.minusDays(6).toLocalDate(), LocalTime.MIN);
+            startTime = LocalDateTime.of(localDateTime.minusDays(6).toLocalDate(), LocalTime.MIN);
             // 近一个月(近30天)
         } else if (DateTypeEnum.MONTH.equals(countType)) {
-            startTime=LocalDateTime.of(localDateTime.minusMonths(1).toLocalDate(), LocalTime.MIN);
+            startTime = LocalDateTime.of(localDateTime.minusMonths(1).toLocalDate(), LocalTime.MIN);
             // 近一年(近12个月)
         } else if (DateTypeEnum.YEAR.equals(countType)) {
-            startTime= LocalDateTime.of(localDateTime.minusYears(1).toLocalDate(), LocalTime.MIN);
+            startTime = LocalDateTime.of(localDateTime.minusYears(1).toLocalDate(), LocalTime.MIN);
         }
-        DictDataReqDTO dictDataReqDTO=new DictDataReqDTO();
+        DictDataReqDTO dictDataReqDTO = new DictDataReqDTO();
         dictDataReqDTO.setDictType(DataTypeConstants.DEVICE_IMSPECT_TYPE);
-        CommonResult<List<DictDataRespDTO>> dict=dictDataApi.getDictList(dictDataReqDTO);
-        List<DictDataRespDTO> dtoList=dict.getData();
-        if (dtoList.size()>0){
-            for (DictDataRespDTO respDTO: dtoList ) {
-                PatrolAnalysisOrderRespVO respVO=new PatrolAnalysisOrderRespVO();
-                LambdaQueryWrapper<PatrolOrderDeviceDO> lqw=Wrappers.lambdaQuery();
-                lqw.between(true,PatrolOrderDeviceDO::getCreateTime,startTime,localDateTime);
-                lqw.eq(true,PatrolOrderDeviceDO::getStatus,Integer.valueOf(respDTO.getValue()));
+        CommonResult<List<DictDataRespDTO>> dict = dictDataApi.getDictList(dictDataReqDTO);
+        List<DictDataRespDTO> dtoList = dict.getData();
+        if (CollUtil.isNotEmpty(dtoList)) {
+            for (DictDataRespDTO respDTO : dtoList) {
+                PatrolAnalysisOrderRespVO respVO = new PatrolAnalysisOrderRespVO();
+                LambdaQueryWrapper<PatrolOrderDeviceDO> lqw = Wrappers.lambdaQuery();
+                lqw.between(true, PatrolOrderDeviceDO::getCreateTime, startTime, localDateTime);
+                lqw.eq(true, PatrolOrderDeviceDO::getStatus, Integer.valueOf(respDTO.getValue()));
                 respVO.setValue(new BigDecimal(patrolOrderDeviceMapper.selectCount(lqw)));
-                if (Integer.valueOf(respDTO.getValue())==0){
+                if (Integer.parseInt(respDTO.getValue()) == 0) {
                     respVO.setName(DataTypeConstants.MAINTENANCE_DEVICE_ONTCHECKED_STATUS);
-                }else {
+                } else {
                     respVO.setName(DataTypeConstants.MAINTENANCE_DEVICE_CHECKED_STATUS);
                 }
                 list.add(respVO);
@@ -634,17 +626,18 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             maintenanceDeviceVO.setDimension(maintenanceDeviceVO.getDimension().substring(0, 7));
         }
     }
+
     @Override
     public List<PatrolOrderDeitemsDO> getDevideItems(Long id) {
-        LambdaQueryWrapper<PatrolOrderDeitemsDO> lqw= Wrappers.lambdaQuery();
-        lqw.eq(true,PatrolOrderDeitemsDO::getDeviceInfId,id);
+        LambdaQueryWrapper<PatrolOrderDeitemsDO> lqw = Wrappers.lambdaQuery();
+        lqw.eq(true, PatrolOrderDeitemsDO::getDeviceInfId, id);
         return patrolOrderDeitemsMapper.selectList(lqw);
     }
 
     //定时任务
     @Transactional(rollbackFor = ServiceException.class)
     @Override
-    public void createPatrolOrderByJob(){
+    public void createPatrolOrderByJob() {
         //查询当前有效且已启动的巡检计划
         LocalDateTime now = LocalDateTime.now();
         List<PatrolPlanDO> list = patrolPlanMapper.selectList(now);
@@ -654,7 +647,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         // 转换为毫秒级时间戳
         long startTimestampMillis = startTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
         long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
-        list.forEach(e->{
+        list.forEach(e -> {
             if (log.isDebugEnabled()) {
                 log.info("正在执行job: [{}], planId: [{}], planContent: [{}]", e.getPatrolName(), e.getId(), e.getCronString());
             }
@@ -677,11 +670,11 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
                 //设置当前租户信息
                 TenantContextHolder.setTenantId(e.getTenantId());
                 TenantContextHolder.setIgnore(false);
-                matchedDates.forEach(m->{
+                matchedDates.forEach(m -> {
                     //根据返回的时间列表,增加工单数据
                     PatrolOrderCreateReqVO patrolOrderCreateReqVO = new PatrolOrderCreateReqVO();
                     patrolOrderCreateReqVO.setPlanId(e.getId());
-                    m.setHours(m.getHours()+e.getRemindTime());
+                    m.setHours(m.getHours() + e.getRemindTime());
                     patrolOrderCreateReqVO.setCompleteStartTime(m);
                     this.createMaintenance(patrolOrderCreateReqVO);
                 });
@@ -691,22 +684,21 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     @Override
     public PageResult<PatrolOrderRespVO> selectLeftPage(PatrolOrderDevicePageReqVO pageReqVO) {
-        PageResult<PatrolOrderRespVO> pageResult=PatrolOrderConvert.INSTANCE.convertPage(patrolOrderMapper.selectLeftPage(pageReqVO));
-        return pageResult;
+        return PatrolOrderConvert.INSTANCE.convertPage(patrolOrderMapper.selectLeftPage(pageReqVO));
     }
 
     @Override
     public List<PatrolOrderDO> selectLeftList(PatrolOrderDevicePageReqVO pageReqVO) {
         List<PatrolOrderDO> patrolOrderDOS = patrolOrderMapper.selectLeftList(pageReqVO);
-        if (ObjectUtil.isNotEmpty(patrolOrderDOS)&&patrolOrderDOS.size()>0){
-            patrolOrderDOS.stream().forEach(e->{
+        if (CollUtil.isNotEmpty(patrolOrderDOS)) {
+            patrolOrderDOS.forEach(e -> {
                 CommonResult<DictDataRespDTO> data = dictDataApi.getDictData("maintenanceOrderStatus", e.getStatus().toString());
-                if (ObjectUtil.isNotEmpty(data.getData())){
+                if (ObjectUtil.isNotEmpty(data.getData())) {
                     e.setStatusName(data.getData().getLabel());
                 }
-                if (e.getUserId()!=null){
+                if (e.getUserId() != null) {
                     CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(e.getUserId());
-                    if (ObjectUtil.isNotEmpty(user.getData())){
+                    if (ObjectUtil.isNotEmpty(user.getData())) {
                         e.setUserName(user.getData().getNickname());
                     }
                 }

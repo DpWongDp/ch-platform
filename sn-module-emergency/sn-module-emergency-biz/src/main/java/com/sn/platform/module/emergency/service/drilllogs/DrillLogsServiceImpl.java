@@ -109,7 +109,7 @@ public class DrillLogsServiceImpl implements DrillLogsService {
         // 校验存在
         validateDrillLogsExists(ids);
         // 删除
-        drillLogsMapper.deleteBatchIds(ids);
+        drillLogsMapper.deleteByIds(ids);
     }
 
     private void validateDrillLogsExists(Set<Long> ids) {
@@ -138,13 +138,8 @@ public class DrillLogsServiceImpl implements DrillLogsService {
     }
 
     public DrillLogsRespDTO getDrillLogsDTO(Long id) {
-        System.out.println(id);
         DrillLogsDO drillLogs = drillLogsMapper.selectById(id);
-        DrillLogsRespDTO drillLogsRespVO = DrillLogsConvert.INSTANCE.convertDTO(drillLogs);
-//        DrillPlanDO drillPlanDO= drillPlanService.getDrillPlan(Long.valueOf(drillLogsRespVO.getEmergencyDrilId()));
-//        //转换
-//        getDrillLogsConstantsDTO(drillPlanDO,drillLogsRespVO);
-        return drillLogsRespVO;
+        return DrillLogsConvert.INSTANCE.convertDTO(drillLogs);
     }
 
     @Override
@@ -157,7 +152,7 @@ public class DrillLogsServiceImpl implements DrillLogsService {
         PageResult<DrillLogsDO> pageResult = drillLogsMapper.selectListDrillLogsPage(pageReqVO);
         PageResult<DrillLogsRespVO> respVOPageResult = DrillLogsConvert.INSTANCE.convertPage(pageResult);
         if (ObjectUtils.isNotEmpty(respVOPageResult.getList())) {
-            respVOPageResult.getList().stream().forEach(e -> {
+            respVOPageResult.getList().forEach(e -> {
                 DrillPlanDO drillPlanDO = drillPlanMapper.selectById(e.getEmergencyDrilId());
                 //转换
                 getDrillLogsPageConstants(drillPlanDO, e);
@@ -193,9 +188,7 @@ public class DrillLogsServiceImpl implements DrillLogsService {
             list = drillLogsMapper.selectAllListDrillLogsDO();
         }
 
-
-        System.out.println(list);
-        if (list.size() > 0) {
+        if (CollUtil.isNotEmpty(list)) {
             list.stream().collect(Collectors.groupingBy(DrillLogsDO::getEmergencyProposalType, Collectors.toList()))
                     .forEach((accountId, shopProductVoList) -> {
                         switch (accountId) {
@@ -214,7 +207,6 @@ public class DrillLogsServiceImpl implements DrillLogsService {
                     });
             drillLogsCountByProposalRespVO.setTotal(list.size());
         }
-        ;
         return drillLogsCountByProposalRespVO;
     }
 
@@ -241,8 +233,8 @@ public class DrillLogsServiceImpl implements DrillLogsService {
 
     @Override
     public List<DrillLogsCountByYearVo> getProposalCountByYear() {
-        List<DrillLogsCountByYearVo> resultList = null;
-        List<Map<String, String>> countTimeList = null;
+        List<DrillLogsCountByYearVo> resultList;
+        List<Map<String, String>> countTimeList;
         int capacity;
         Date currentDate = new Date();
         // 近一年(近12个月)
@@ -271,8 +263,6 @@ public class DrillLogsServiceImpl implements DrillLogsService {
 
     @Override
     public Boolean createDrillLogsByJob() {
-        //每天更新第二天的数据
-        Date date = new Date();
         //后一天的时间(开始和结束)
         LambdaQueryWrapper<DrillPlanDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, DrillPlanDO::getStatus, 1);
@@ -288,7 +278,7 @@ public class DrillLogsServiceImpl implements DrillLogsService {
         long startTimetampMillis = startTime.toEpochSecond(ZoneOffset.UTC) * 1000L; // 转换为毫秒级时间戳
         LocalDateTime endTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
         long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L; // 转换为毫秒级时间戳
-        if (planDOS.size() > 0) {
+        if (CollUtil.isNotEmpty(planDOS)) {
             for (DrillPlanDO drillPlanDO : planDOS) {
                 if (drillPlanDO.getEmergencyDrilFrequencyType() < 2) {
                     //获取cron
@@ -337,8 +327,8 @@ public class DrillLogsServiceImpl implements DrillLogsService {
         List<EmergencyMiddleInfoRespVO> list = new ArrayList<>();
         EmergencyMiddleInfoRespVO middleInfoRespVO = new EmergencyMiddleInfoRespVO();
         for (int i = 0; i < BimTypeConstants.QUARTER; i++) {
-            LocalDateTime startTime = firstDayOfYear.plusMonths(i * 3);
-            LocalDateTime endTime = firstDayOfYear.plusMonths((i + 1) * 3);
+            LocalDateTime startTime = firstDayOfYear.plusMonths(i * 3L);
+            LocalDateTime endTime = firstDayOfYear.plusMonths((i + 1) * 3L);
             LambdaQueryWrapper<DrillLogsDO> lqws = Wrappers.lambdaQuery();
             lqws.between(true, DrillLogsDO::getRealityTime, startTime, endTime);
             longList.add(drillLogsMapper.selectCount(lqws));
@@ -374,8 +364,8 @@ public class DrillLogsServiceImpl implements DrillLogsService {
 
     public DrillLogsTimeRespVO getDateConstants(LocalDateTime localDateTime, String type) {
         DrillLogsTimeRespVO drillLogsTimeRespVO = new DrillLogsTimeRespVO();
-        TemporalAdjuster firstTemporalAdjuster = null;
-        TemporalAdjuster lastTemporalAdjuster = null;
+        TemporalAdjuster firstTemporalAdjuster;
+        TemporalAdjuster lastTemporalAdjuster;
         if (EmergencyDataTypeEnums.DATE_MONTH.getValue().equals(type)) {
             firstTemporalAdjuster = TemporalAdjusters.firstDayOfMonth();
             lastTemporalAdjuster = TemporalAdjusters.lastDayOfMonth();
@@ -407,21 +397,6 @@ public class DrillLogsServiceImpl implements DrillLogsService {
         return drillLogsRespVO;
     }
 
-    public DrillLogsRespDTO getDrillLogsConstantsDTO(DrillPlanDO drillPlanDO, DrillLogsRespDTO dto) {
-        if (ObjectUtils.isNotEmpty(drillPlanDO)) {
-            dto.setEmergencyDrilType(drillPlanDO.getEmergencyDrilType());
-            dto.setEmergencyDrilName(drillPlanDO.getEmergencyDrilName());
-            AdminUserRespDTO data = adminUserApi.getUser(drillPlanDO.getMajorPeopleId()).getData();
-            dto.setMajorPeopleName(data != null ? data.getNickname() : null);
-            DeptRespDTO respDTO = deptApi.getDept(drillPlanDO.getDepartmentId()).getData();
-            dto.setDepartmentName(respDTO != null ? respDTO.getName() : null);
-//            dto.setEmergencyDrilPictureList(fileApi.getFileData(dto.getEmergencyDrilPicture()).getData());
-//            dto.setEmergencyDrilFileList(fileApi.getFileData(dto.getEmergencyDrilFile()).getData());
-//            dto.setProposalTypeDrilFileList(drillPlanDO.getFileList());
-        }
-        return dto;
-    }
-
     public DrillLogsRespVO getDrillLogsPageConstants(DrillPlanDO drillPlanDO, DrillLogsRespVO drillLogsRespVO) {
         if (ObjectUtils.isNotEmpty(drillPlanDO)) {
             drillLogsRespVO.setEmergencyDrilType(drillPlanDO.getEmergencyDrilType());
@@ -433,17 +408,5 @@ public class DrillLogsServiceImpl implements DrillLogsService {
             drillLogsRespVO.setDepartmentName(respDTO != null ? respDTO.getName() : null);
         }
         return drillLogsRespVO;
-    }
-
-    public boolean isInThisMonth(LocalDateTime localDateTime) {
-        LocalDate localDate = localDateTime.toLocalDate();
-        LocalDate now = LocalDate.now();
-        return localDate.isAfter(now.minusMonths(1).with(TemporalAdjusters.lastDayOfMonth())) && localDate.isBefore(now.plusMonths(1).with(TemporalAdjusters.firstDayOfMonth()));
-    }
-
-    public boolean isInThisDays(LocalDateTime localDateTime) {
-        LocalDate localDate = localDateTime.toLocalDate();
-        LocalDateTime now = LocalDateTime.now();
-        return localDate.isAfter(LocalDateTime.of(now.toLocalDate(), LocalTime.MIN).toLocalDate()) && localDate.isBefore(LocalDateTime.of(now.toLocalDate(), LocalTime.MAX).toLocalDate());
     }
 }
