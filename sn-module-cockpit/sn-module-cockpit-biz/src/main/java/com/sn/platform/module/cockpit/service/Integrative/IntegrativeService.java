@@ -28,13 +28,13 @@ public interface IntegrativeService {
      * 集团侧-获取租赁合同指标
      * @return 租赁指标信息
      */
-    IntegrativeGroupLeaseAndSaleRespVO getLeaseContract();
+    IntegrativeGroupLeaseOrSaleRespVO getLeaseContract();
 
     /**
      * 集团侧-获取销售合同指标
      * @return 销售指标信息
      */
-    IntegrativeGroupLeaseAndSaleRespVO getSaleContract();
+    IntegrativeGroupLeaseOrSaleRespVO getSaleContract();
 
     /**
      * 集团侧-获取物业经营租赁信息
