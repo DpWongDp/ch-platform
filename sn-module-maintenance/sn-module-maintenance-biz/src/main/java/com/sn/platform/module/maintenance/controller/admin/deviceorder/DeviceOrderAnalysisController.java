@@ -47,6 +47,7 @@ public class DeviceOrderAnalysisController {
     }
     @Operation(summary ="根据设备id获取工单统计")
     @GetMapping("/findDevicOrderCount")
+    @TenantIgnore
     public CommonResult<DeviceOrderCountRespVO> findDevicOrderCount(Long deviceId) {
         return success(deviceOrderService.findDevicOrderCount(deviceId));
     }
