@@ -12,7 +12,6 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
-import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.enums.UserTypeEnum;
@@ -28,14 +27,11 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
-import com.sn.platform.module.bpm.api.task.dto.*;
+import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.DispatchTypeEnum;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
-import com.sn.platform.module.event.api.event.CenterOrderApi;
-import com.sn.platform.module.event.api.event.dto.CenterOrderBusinessReqDTO;
-import com.sn.platform.module.event.enums.event.EventLevelEnum;
-import com.sn.platform.module.event.enums.event.EventTypeEnum;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.*;
 import com.sn.platform.module.maintenance.controller.admin.patrolorderdevice.vo.PatrolOrderDeviceCreateReqVO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorderdevice.vo.PatrolOrderDevicePageReqVO;
@@ -64,6 +60,7 @@ import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
+import jakarta.annotation.Resource;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
@@ -71,18 +68,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.maintenance.enums.ErrorCodeConstants.*;
+import static com.sn.platform.module.maintenance.enums.ErrorCodeConstants.PATROL_ORDER_NOT_EXISTS;
+import static com.sn.platform.module.maintenance.enums.ErrorCodeConstants.TEMPLATE_ORDER_PROCESS_FAILURE;
 
 /**
  * 巡检工单记录管理 Service 实现类
@@ -114,12 +110,9 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     @Resource
     private DictDataApi dictDataApi;
     @Resource
-    private CenterOrderApi centerOrderApi;
-    @Resource
     private DeviceApi deviceApi;
     @Resource
     private AdminUserApi adminUserApi;
-    private DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     @Resource
     private PatrolStandardItemsMapper patrolStandardItemsMapper;
 
@@ -326,18 +319,6 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         if (ObjectUtils.isEmpty(commonResult.getData())) {
             log.error("维保工单事件: [{}] 审核结果为空: [{}]", JSONObject.toJSON(reqDTO), JSONObject.toJSON(commonResult));
         }
-        //存入事件中心
-        CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-        createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_PATROL.getValue());
-        createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_PATROL.getCode());
-        createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.COMPLETED.getCode()));
-        createReqDTO.setBusinessKey(reqVO.getId().toString());
-        createReqDTO.setUserId(patrolOrderDO.getUserId());
-        CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-        if (event.isError() || StringUtils.isBlank(event.getData())) {
-            throw exception("修改事件失败！");
-        }
         return true;
     }
 
@@ -512,19 +493,6 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         templateOrderHandlingReqVo.setVariables(
                 MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", userId))
         );
-        //存入事件中心
-        CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-        createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_PATROL.getValue());
-        createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_PATROL.getCode());
-        createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.IN_PROGRESS.getCode()));
-        createReqDTO.setBusinessKey(String.valueOf(id));
-        createReqDTO.setUserId(userId);
-        createReqDTO.setOriginId(userId.toString());
-        CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-        if (event.isError() || StringUtils.isBlank(event.getData())) {
-            throw exception("创建事件失败！");
-        }
         // 通过审批操作
         CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(templateOrderHandlingReqVo);
         if (commonResult.isError()) {

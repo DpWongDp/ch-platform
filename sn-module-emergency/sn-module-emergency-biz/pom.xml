@@ -45,11 +45,6 @@
         </dependency>
         <dependency>
             <groupId>com.sn.platform</groupId>
-            <artifactId>sn-module-event-api</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sn.platform</groupId>
             <artifactId>sn-module-bpm-api</artifactId>
             <version>${revision}</version>
         </dependency>

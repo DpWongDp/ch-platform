@@ -12,7 +12,6 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
-import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.enums.UserTypeEnum;
@@ -27,14 +26,12 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
-import com.sn.platform.module.bpm.api.task.dto.*;
+import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.BpmTaskTodoPageReqDTO;
+import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.DispatchTypeEnum;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
-import com.sn.platform.module.event.api.event.CenterOrderApi;
-import com.sn.platform.module.event.api.event.dto.CenterOrderBusinessReqDTO;
-import com.sn.platform.module.event.enums.event.EventLevelEnum;
-import com.sn.platform.module.event.enums.event.EventTypeEnum;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.*;
 import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDeviceCreateReqVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorderdevice.vo.TemplateOrderDevicePageReqVO;
@@ -78,7 +75,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.maintenance.enums.ErrorCodeConstants.*;
+import static com.sn.platform.module.maintenance.enums.ErrorCodeConstants.TEMPLATE_ORDER_NOT_EXISTS;
+import static com.sn.platform.module.maintenance.enums.ErrorCodeConstants.TEMPLATE_ORDER_PROCESS_FAILURE;
 
 /**
  * 工单记录管理 Service 实现类
@@ -113,8 +111,6 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
     private TemplateItemsMapper templateItemsMapper;
     @Resource
     private DictDataApi dictDataApi;
-    @Resource
-    private CenterOrderApi centerOrderApi;
     @Resource
     private AdminUserApi adminUserApi;
 
@@ -447,18 +443,6 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         if (ObjectUtils.isEmpty(commonResult.getData())) {
             log.error("维保工单事件: [{}] 审核结果为空: [{}]", JSONObject.toJSON(templateOrderHandlingReqVo), JSONObject.toJSON(commonResult));
         }
-        //存入事件中心
-        CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-        createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_TEMPLATE.getValue());
-        createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_TEMPLATE.getCode());
-        createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.COMPLETED.getCode()));
-        createReqDTO.setBusinessKey(templateOrderHandlingReqVo.getBusinessId());
-        createReqDTO.setUserId(SecurityFrameworkUtils.getLoginUserId());
-        CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-        if (event.isError() || StringUtils.isBlank(event.getData())) {
-            throw exception("修改事件失败！");
-        }
         return true;
     }
 
@@ -630,19 +614,6 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         templateOrderHandlingReqVo.setVariables(
                 MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", userId))
         );
-        //存入事件中心
-        CenterOrderBusinessReqDTO createReqDTO = new CenterOrderBusinessReqDTO();
-        createReqDTO.setEventType(EventTypeEnum.MAINTENANCE_TEMPLATE.getValue());
-        createReqDTO.setEventName(EventTypeEnum.MAINTENANCE_TEMPLATE.getCode());
-        createReqDTO.setEventLevel(EventLevelEnum.COMMONLY.getValue());
-        createReqDTO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.IN_PROGRESS.getCode()));
-        createReqDTO.setBusinessKey(String.valueOf(id));
-        createReqDTO.setUserId(userId);
-        createReqDTO.setOriginId(userId.toString());
-        CommonResult<String> event = centerOrderApi.updateBusiness(createReqDTO);
-        if (event.isError() || StringUtils.isBlank(event.getData())) {
-            throw exception("修改事件失败！");
-        }
         // 通过审批操作
         CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(templateOrderHandlingReqVo);
         System.out.println(commonResult.getData());

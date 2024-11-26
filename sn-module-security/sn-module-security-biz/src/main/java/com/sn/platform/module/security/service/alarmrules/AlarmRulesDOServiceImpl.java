@@ -3,7 +3,6 @@ package com.sn.platform.module.security.service.alarmrules;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
-import com.sn.platform.module.event.enums.event.GeneratorCodeEnum;
 import com.sn.platform.module.security.controller.admin.alarmrules.vo.AlarmRulesDOCreateReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrules.vo.AlarmRulesDOExportReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrules.vo.AlarmRulesDOPageReqVO;
@@ -11,11 +10,12 @@ import com.sn.platform.module.security.controller.admin.alarmrules.vo.AlarmRules
 import com.sn.platform.module.security.convert.alarmrules.AlarmRulesDOConvert;
 import com.sn.platform.module.security.dal.dataobject.alarmrules.AlarmRulesDO;
 import com.sn.platform.module.security.dal.mysql.alarmrules.AlarmRulesDOMapper;
+import com.sn.platform.module.security.enums.security.GeneratorCodeEnum;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
