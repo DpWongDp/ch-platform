@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import com.sn.platform.module.energy.dal.dataobject.warningthreshold.WarningThresholdDO;
 import lombok.*;
 
@@ -23,7 +23,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class WarningConfigDO extends BaseDO {
+public class WarningConfigDO extends TenantBaseDO {
 
     /**
      * 主键
@@ -50,9 +50,12 @@ public class WarningConfigDO extends BaseDO {
      * 监测类型,month:月
      */
     private String monitorType;
+
     @TableField(exist = false)
     private Long total;
+
     @TableField(exist = false)
     private List<WarningThresholdDO> warningThresholdDOList;
+
     private String remarks;
 }
