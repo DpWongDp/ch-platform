@@ -15,13 +15,29 @@ public class TemplateOrderExportReqVO {
     @Schema(description = "计划id", example = "28976")
     private Long planId;
 
-    @Schema(description = "工单编号")
+    @Schema(description = "订单id", example = "8043")
+    private String orderId;
+
+    @Schema(description = "订单Code", example = "3840")
     private String orderCode;
 
-    @Schema(description = "名称", example = "李四")
+    @Schema(description = "工单名称", example = "3840")
     private String name;
 
-    @Schema(description = "保养开始时间")
+    @Schema(description = "工单执行人", example = "3840")
+    private Long userId;
+
+    @Schema(description = "设备id", example = "18848")
+    private String deviceId;
+
+    @Schema(description = "系统参数CommonOrderDeviceStatus", example = "2")
+    private Integer status;
+
+    @Schema(description = "创建时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] createTime;
+
+    @Schema(description = "查询时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] completeStartTime;
 
@@ -32,15 +48,4 @@ public class TemplateOrderExportReqVO {
     @Schema(description = "巡检完整结束时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] completeEndTime;
-
-    @Schema(description = "当前处理人id", example = "5795")
-    private Long userId;
-
-    @Schema(description = "状态 系统参数maintenanceOrderStatus", example = "1")
-    private Integer status;
-
-    @Schema(description = "创建时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] createTime;
-
 }
