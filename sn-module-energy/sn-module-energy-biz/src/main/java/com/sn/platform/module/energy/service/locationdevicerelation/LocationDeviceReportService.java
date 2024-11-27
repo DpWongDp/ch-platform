@@ -52,7 +52,7 @@ import org.elasticsearch.search.aggregations.metrics.ParsedSum;
 import org.elasticsearch.search.aggregations.metrics.ParsedTopHits;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import reactor.util.function.Tuple4;
@@ -91,8 +91,11 @@ public class LocationDeviceReportService {
     private SpaceApi spaceApi;
     @Resource
     private UnitPriceService unitPriceService;
-    @Autowired
+    @Resource
     private LocationService locationService;
+    @Resource
+    @Lazy
+    private LocationDeviceRelationOperator relationOperator;
 
     /**
      * 获取固定的 banner
@@ -794,7 +797,7 @@ public class LocationDeviceReportService {
         List<DimensionVO> resultList = Collections.emptyList();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        List<LocationDeviceRelationDO> locationDeviceRelations = getLocationDeviceRelations(
+        List<LocationDeviceRelationDO> locationDeviceRelations = relationOperator.getLocationDeviceRelations(
                 reportReqVO.getLocationId(), reportReqVO.getType());
         if (CollectionUtil.isEmpty(locationDeviceRelations)) {
             return resultList;
@@ -837,13 +840,13 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 产品信息
-                    List<DeviceProductInfoDTO> productInfoList = getProductInfos(deviceIds);
+                    List<DeviceProductInfoDTO> productInfoList = relationOperator.getProductInfos(deviceIds);
                     if (CollectionUtil.isEmpty(productInfoList)) {
                         log.debug("[{}]设备产品信息不存在: [{}]", methodName, JSONUtil.toJsonStr(deviceIds));
                         return dimensionVO;
                     }
                     // 索引名称
-                    Set<String> indexNames = getIndexNames(productInfoList);
+                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
                     if (CollectionUtil.isEmpty(indexNames)) {
                         log.warn("当前索引为空: [{}]", JSONObject.toJSONString(deviceIds));
                         return dimensionVO;
@@ -880,7 +883,7 @@ public class LocationDeviceReportService {
         List<DimensionVO> resultList = Collections.emptyList();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        List<LocationDeviceRelationDO> locationDeviceRelations = getLocationDeviceRelations(
+        List<LocationDeviceRelationDO> locationDeviceRelations = relationOperator.getLocationDeviceRelations(
                 reportReqVO.getLocationId(), reportReqVO.getType());
         if (CollectionUtil.isEmpty(locationDeviceRelations)) {
             return resultList;
@@ -923,13 +926,13 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 产品信息
-                    List<DeviceProductInfoDTO> productInfoList = getProductInfos(deviceIds);
+                    List<DeviceProductInfoDTO> productInfoList = relationOperator.getProductInfos(deviceIds);
                     if (CollectionUtil.isEmpty(productInfoList)) {
                         log.debug("[{}]设备产品信息不存在: [{}]", methodName, JSONUtil.toJsonStr(deviceIds));
                         return dimensionVO;
                     }
                     // 索引名称
-                    Set<String> indexNames = getIndexNames(productInfoList);
+                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
                     if (CollectionUtil.isEmpty(indexNames)) {
                         log.warn("当前索引为空: [{}]", JSONObject.toJSONString(deviceIds));
                         return dimensionVO;
@@ -968,7 +971,7 @@ public class LocationDeviceReportService {
         List<DimensionVO> result = new ArrayList<>();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        List<LocationDeviceRelationDO> locationDeviceRelations = getLocationDeviceRelations(
+        List<LocationDeviceRelationDO> locationDeviceRelations = relationOperator.getLocationDeviceRelations(
                 reportReqVO.getLocationId(), reportReqVO.getType());
         if (CollectionUtil.isEmpty(locationDeviceRelations)) {
             return result;
@@ -1025,13 +1028,13 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 产品信息
-                    List<DeviceProductInfoDTO> productInfoList = getProductInfos(deviceIds);
+                    List<DeviceProductInfoDTO> productInfoList = relationOperator.getProductInfos(deviceIds);
                     if (CollectionUtil.isEmpty(productInfoList)) {
                         log.debug("[{}]设备产品信息不存在: [{}]", methodName, JSONUtil.toJsonStr(deviceIds));
                         return dimensionVO;
                     }
                     // 索引名称
-                    Set<String> indexNames = getIndexNames(productInfoList);
+                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
                     if (CollectionUtil.isEmpty(indexNames)) {
                         log.warn("[{}]当前索引为空: [{}]", methodName, JSONObject.toJSONString(deviceIds));
                         return dimensionVO;
@@ -1051,14 +1054,15 @@ public class LocationDeviceReportService {
                     BoolQueryBuilder shouldQueryBuilder = QueryBuilders.boolQuery();
                     unitPriceDOList.forEach(unitPriceDO -> {
                         // filter condition
-                        String filterScript =
-                                "def timestamp = doc['timestamp'].value.millis;\n" +
-                                        "          def zdt = java.time.ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(timestamp), java.time.ZoneId.of('Asia/Shanghai'));\n" +
-                                        "          def time = zdt.toLocalTime();\n" +
-                                        "          def startTime = java.time.LocalTime.parse(params.startTime);\n" +
-                                        "          def endTime = java.time.LocalTime.parse(params.endTime);\n" +
-                                        "          def currentTime = java.time.LocalTime.of(time.hour, time.minute, time.second);\n" +
-                                        "          return currentTime.isAfter(startTime) && currentTime.isBefore(endTime);";
+                        String filterScript = """
+                                def timestamp = doc['timestamp'].value.millis;
+                                def zdt = java.time.ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(timestamp), java.time.ZoneId.of('Asia/Shanghai'));
+                                def time = zdt.toLocalTime();
+                                def startTime = java.time.LocalTime.parse(params.startTime);
+                                def endTime = java.time.LocalTime.parse(params.endTime);
+                                def currentTime = java.time.LocalTime.of(time.hour, time.minute, time.second);
+                                return currentTime.isAfter(startTime) && currentTime.isBefore(endTime);
+                                """;
                         // param of fill into filterScript
                         Map<String, Object> params = new HashMap<>();
                         params.put("startTime", unitPriceDO.getStartDate().toInstant().atZone(ZoneId.of("Asia/Shanghai")).toLocalTime());
@@ -1133,7 +1137,7 @@ public class LocationDeviceReportService {
         List<DimensionVO> result = new ArrayList<>();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        List<LocationDeviceRelationDO> locationDeviceRelations = getLocationDeviceRelations(
+        List<LocationDeviceRelationDO> locationDeviceRelations = relationOperator.getLocationDeviceRelations(
                 reportReqVO.getLocationId(), reportReqVO.getType());
         if (CollectionUtil.isEmpty(locationDeviceRelations)) {
             return result;
@@ -1190,13 +1194,13 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 产品信息
-                    List<DeviceProductInfoDTO> productInfoList = getProductInfos(deviceIds);
+                    List<DeviceProductInfoDTO> productInfoList = relationOperator.getProductInfos(deviceIds);
                     if (CollectionUtil.isEmpty(productInfoList)) {
                         log.debug("[{}]设备产品信息不存在: [{}]", methodName, JSONUtil.toJsonStr(deviceIds));
                         return dimensionVO;
                     }
                     // 索引名称
-                    Set<String> indexNames = getIndexNames(productInfoList);
+                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
                     if (CollectionUtil.isEmpty(indexNames)) {
                         log.warn("[{}]当前索引为空: [{}]", methodName, JSONObject.toJSONString(deviceIds));
                         return dimensionVO;
@@ -1216,14 +1220,15 @@ public class LocationDeviceReportService {
                     BoolQueryBuilder shouldQueryBuilder = QueryBuilders.boolQuery();
                     unitPriceDOList.forEach(unitPriceDO -> {
                         // filter condition
-                        String filterScript =
-                                "def timestamp = doc['timestamp'].value.millis;\n" +
-                                        "          def zdt = java.time.ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(timestamp), java.time.ZoneId.of('Asia/Shanghai'));\n" +
-                                        "          def time = zdt.toLocalTime();\n" +
-                                        "          def startTime = java.time.LocalTime.parse(params.startTime);\n" +
-                                        "          def endTime = java.time.LocalTime.parse(params.endTime);\n" +
-                                        "          def currentTime = java.time.LocalTime.of(time.hour, time.minute, time.second);\n" +
-                                        "          return currentTime.isAfter(startTime) && currentTime.isBefore(endTime);";
+                        String filterScript = """
+                                def timestamp = doc['timestamp'].value.millis;
+                                def zdt = java.time.ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(timestamp), java.time.ZoneId.of('Asia/Shanghai'));
+                                def time = zdt.toLocalTime();
+                                def startTime = java.time.LocalTime.parse(params.startTime);
+                                def endTime = java.time.LocalTime.parse(params.endTime);
+                                def currentTime = java.time.LocalTime.of(time.hour, time.minute, time.second);
+                                return currentTime.isAfter(startTime) && currentTime.isBefore(endTime);
+                                """;
                         // param of fill into filterScript
                         Map<String, Object> params = new HashMap<>();
                         params.put("startTime", unitPriceDO.getStartDate().toInstant().atZone(ZoneId.of("Asia/Shanghai")).toLocalTime());
@@ -1931,41 +1936,6 @@ public class LocationDeviceReportService {
     }
 
     /**
-     * 查询所有绑定设备
-     *
-     * @param locationId 区域 id
-     * @return 绑定关系信息
-     */
-    private List<LocationDeviceRelationDO> getLocationDeviceRelations(@Valid @NotNull Long locationId, Integer type) {
-        return getLocationDeviceRelations(Collections.singletonList(locationId), type);
-    }
-
-    /**
-     * 查询所有绑定设备
-     *
-     * @param ids 区域 ids
-     * @return 绑定关系信息
-     */
-    private List<LocationDeviceRelationDO> getLocationDeviceRelations(@Valid @NotNull Collection<Long> ids, Integer type) {
-        return locationDeviceRelationService.list(
-                Wrappers.<LocationDeviceRelationDO>lambdaQuery()
-                        .in(LocationDeviceRelationDO::getLocationId, ids)
-                        .eq(LocationDeviceRelationDO::getType, type)
-        );
-    }
-
-    /**
-     * 获取产品信息集合
-     *
-     * @param deviceIds 设备ids
-     * @return {@link DeviceProductInfoDTO} 产品信息
-     */
-    private List<DeviceProductInfoDTO> getProductInfos(Collection<Long> deviceIds) {
-        CommonResult<List<DeviceProductInfoDTO>> commonResult = deviceApi.getProductInfoByDeviceIds(deviceIds);
-        return commonResult.getUncheckedData();
-    }
-
-    /**
      * 将集合转换成 set
      *
      * @param from     集合
@@ -1974,14 +1944,14 @@ public class LocationDeviceReportService {
      * @param <U>      转换后 set 的数据类型
      * @return set
      */
-    private <T, U> Set<U> convertSet(Collection<T> from, Function<T, U> function) {
+    public <T, U> Set<U> convertSet(Collection<T> from, Function<T, U> function) {
         return com.sn.platform.framework.common.util.collection.CollectionUtils.convertSet(from, function);
     }
 
     /**
      * @see this#before(Long id, Integer type, String logPrefix)
      */
-    private Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> before(
+    public Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> before(
             @Valid @NotNull Long locationId, Integer type) {
         return before(locationId, type, null);
     }
@@ -1994,12 +1964,11 @@ public class LocationDeviceReportService {
      * @param type       能源类型
      * @return 当前区域与设备的关系，关联的设备ID，产品信息，es索引名称
      */
-    private Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> before(
-            @Valid @NotNull Long locationId, Integer type, String methodName
-    ) {
+    public Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> before(
+            @Valid @NotNull Long locationId, Integer type, String methodName) {
         String logPrefix = Optional.ofNullable(methodName).filter(StrUtil::isNotBlank).orElse("before");
         // 只需要统计当前区域下的所有设备即可
-        List<LocationDeviceRelationDO> locationDeviceRelations = getLocationDeviceRelations(locationId, type);
+        List<LocationDeviceRelationDO> locationDeviceRelations = relationOperator.getLocationDeviceRelations(locationId, type);
         if (CollUtil.isEmpty(locationDeviceRelations)) {
             log.debug("[{}}] 当前区域层级[{}]没有设备", logPrefix, locationId);
             return Tuples.of(List.of(), Set.of(), List.of(), Set.of());
@@ -2011,14 +1980,14 @@ public class LocationDeviceReportService {
             return Tuples.of(locationDeviceRelations, Set.of(), List.of(), Set.of());
         }
         // 获取设备产品信息
-        List<DeviceProductInfoDTO> productInfoList = getProductInfos(deviceIds);
+        List<DeviceProductInfoDTO> productInfoList = relationOperator.getProductInfos(deviceIds);
         if (CollectionUtil.isEmpty(productInfoList)) {
             log.debug("[{}}] 设备产品信息不存在: [{}]", logPrefix, JSONUtil.toJsonStr(deviceIds));
             return Tuples.of(locationDeviceRelations, deviceIds, List.of(), Set.of());
         }
 
         // 索引名称
-        Set<String> indexNames = getIndexNames(productInfoList);
+        Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
 
         if (CollectionUtil.isEmpty(indexNames)) {
             log.debug("[{}}] 当前索引为空: [{}]", logPrefix, JSONObject.toJSONString(deviceIds));
@@ -2028,15 +1997,14 @@ public class LocationDeviceReportService {
         return Tuples.of(locationDeviceRelations, deviceIds, productInfoList, indexNames);
     }
 
-    @org.jetbrains.annotations.NotNull
-    private Set<String> getIndexNames(List<DeviceProductInfoDTO> productInfoList) {
-        return convertSet(productInfoList, DeviceProductInfoDTO::getId)
-                .stream().map(String::valueOf)
-                .map(ElectricMeterMapper.getAndFormatIndexNameAlias::get)
-                .filter(electricMeterMapper::existsIndex)
-                .collect(Collectors.toSet());
-    }
-
+    /**
+     * 准备前置条件
+     *
+     * @param ids 区域id
+     * @param methodName 方法名(日志打印)
+     * @param type       能源类型
+     * @return 当前区域与设备的关系，关联的设备ID，产品信息，es索引名称
+     */
     private Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> before(
             @Valid @NotNull Collection<Long> ids, Integer type, String methodName
     ) {
@@ -2044,7 +2012,7 @@ public class LocationDeviceReportService {
                 .filter(StrUtil::isNotBlank)
                 .orElse(Thread.currentThread().getStackTrace()[1].getMethodName());
         // 只需要统计当前区域下的所有设备即可
-        List<LocationDeviceRelationDO> locationDeviceRelations = getLocationDeviceRelations(ids, type);
+        List<LocationDeviceRelationDO> locationDeviceRelations = relationOperator.getLocationDeviceRelations(ids, type);
         if (CollUtil.isEmpty(locationDeviceRelations)) {
             log.debug("[{}}] 当前区域层级[{}]没有设备", logPrefix, ids);
             return Tuples.of(List.of(), Set.of(), List.of(), Set.of());
@@ -2056,14 +2024,14 @@ public class LocationDeviceReportService {
             return Tuples.of(locationDeviceRelations, Set.of(), List.of(), Set.of());
         }
         // 获取设备产品信息
-        List<DeviceProductInfoDTO> productInfoList = getProductInfos(deviceIds);
+        List<DeviceProductInfoDTO> productInfoList = relationOperator.getProductInfos(deviceIds);
         if (CollectionUtil.isEmpty(productInfoList)) {
             log.debug("[{}}] 设备产品信息不存在: [{}]", logPrefix, JSONUtil.toJsonStr(deviceIds));
             return Tuples.of(locationDeviceRelations, deviceIds, List.of(), Set.of());
         }
 
         // 索引名称
-        Set<String> indexNames = getIndexNames(productInfoList);
+        Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
 
         if (CollectionUtil.isEmpty(indexNames)) {
             log.debug("[{}}] 当前索引为空: [{}]", logPrefix, JSONObject.toJSONString(deviceIds));
