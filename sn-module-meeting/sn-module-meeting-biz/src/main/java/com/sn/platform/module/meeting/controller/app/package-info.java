@@ -1,1 +1,0 @@
-package com.sn.platform.module.meeting.controller.app;
