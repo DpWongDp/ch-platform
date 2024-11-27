@@ -60,4 +60,18 @@ public interface OperationalService {
      */
     OperationParkContractRespVO getParkContract(String startTime,String endTime);
 
+    /**
+     * 获取运营总览信息
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 信息
+     */
+    OperationalParkOverviewRespVO getParkOverview(String startTime,String endTime);
+
+    /**
+     * 获取收缴分析信息
+     * @return 信息
+     */
+    OperationParkCollectionRespVO getParkCollection();
+
 }

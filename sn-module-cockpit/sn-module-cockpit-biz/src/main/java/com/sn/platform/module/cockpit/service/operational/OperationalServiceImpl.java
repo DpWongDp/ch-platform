@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+
 /**
  * @author wangyusi
  * @version 1.0
@@ -464,6 +466,119 @@ public class OperationalServiceImpl implements OperationalService{
             Optional.ofNullable(saleData.getContractAmount()).ifPresent(respVO::setSaleCompleted);
             //未完成数
             Optional.ofNullable(saleData.getDiff()).ifPresent(respVO::setSaleUncompleted);
+        }
+        return respVO;
+    }
+
+    @Override
+    public OperationalParkOverviewRespVO getParkOverview(String startTime, String endTime) {
+        //TODO: 待补充业务细节
+        //租金
+        //物管
+        //水费
+        //电费
+        return null;
+    }
+
+    @Override
+    public OperationParkCollectionRespVO getParkCollection() {
+        //获取当前园区的第三方id
+        TenantRespDTO tenant = tenantApi.getTenantById(TenantContextHolder.getTenantId()).getCheckedData();
+        if (ObjectUtil.isNull(tenant) || ObjectUtil.isNull(tenant.getThirdId())
+                || !TenantTypeEnum.PARK.getValue().equals(tenant.getType())){
+            log.error("运营驾驶舱(园区侧)-获取租金考核信息，当前租户无效，不处理！租户id:[{}]",TenantContextHolder.getTenantId());
+            throw exception("租金考核-获取当前租户第三方id失败！");
+        }
+        String thirdId = tenant.getThirdId();
+        //获取当前月份及当前年
+        LocalDate now = LocalDate.now();
+        int year = now.getYear();
+        int month = now.getMonthValue();
+        //响应数据预处理
+        List<OperationParkCollectionRespVO.RentData> dataList = new ArrayList<>();
+        for (int i = 1; i <= month; i++){
+            String monthStr = i + "月";
+            OperationParkCollectionRespVO.RentData monthData = OperationParkCollectionRespVO.getData(monthStr);
+            dataList.add(monthData);
+        }
+        OperationParkCollectionRespVO respVO = OperationParkCollectionRespVO.of(dataList);
+        //查询
+        OperationalAnalysisRespBO operationalAnalysis = flyRiseCockpitUtils
+                .getOperationalAnalysis(CollUtil.newArrayList(thirdId));
+        if (ObjectUtil.isNotNull(operationalAnalysis) && CollUtil.isNotEmpty(operationalAnalysis.getData())){
+            //有响应数据
+            List<OperationalAnalysisRespBO.OperationalData> analysisDataList = operationalAnalysis.getData();
+            //有效数据
+            List<OperationalAnalysisRespBO.OperationalData> currentList = analysisDataList.stream()
+                    .filter(data -> (data.getYear() == year) && (data.getMonth() <= month))
+                    .toList();
+            //数据处理
+            currentList.forEach(
+                    current -> {
+                        String monthStr = current.getMonth() + "月";
+                        OperationParkCollectionRespVO.RentData preparatoryData = dataList.stream()
+                                .filter(data -> monthStr.equals(data.getMonth()))
+                                .findFirst()
+                                .orElse(null);
+                        if (ObjectUtil.isNotNull(preparatoryData)){
+                            //应收(单位：万元)
+                            Optional.ofNullable(current.getAmount()).ifPresent(
+                                    data -> preparatoryData.setReceivable(
+                                            NumberUtil.div(
+                                                    current.getAmount(),
+                                                    10000,
+                                                    2,
+                                                    RoundingMode.HALF_UP)
+                                    )
+                            );
+                            //实收(单位：万元)
+                            Optional.ofNullable(current.getReceivedAmount()).ifPresent(
+                                    data -> preparatoryData.setReceived(
+                                            NumberUtil.div(
+                                                    current.getReceivedAmount(),
+                                                    10000,
+                                                    2,
+                                                    RoundingMode.HALF_UP)
+                                    )
+                            );
+                            //租金回收率
+                            Optional.ofNullable(current.getRate()).ifPresent(preparatoryData::setRecoveryRate);
+                        }
+                    }
+            );
+            //截止当月应收(单位：万元)
+            BigDecimal receivableTotal = currentList.stream()
+                    .map(OperationalAnalysisRespBO.OperationalData::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            respVO.setReceivableTotal(
+                    NumberUtil.div(receivableTotal,10000,2,RoundingMode.HALF_UP)
+            );
+            //截止当月实收
+            BigDecimal receivedTotal = currentList.stream()
+                    .map(OperationalAnalysisRespBO.OperationalData::getReceivedAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            respVO.setReceivedTotal(
+                    NumberUtil.div(receivedTotal,10000,2,RoundingMode.HALF_UP)
+            );
+            //截止当月未收
+            respVO.setUncollectedTotal(
+                    NumberUtil.sub(
+                            respVO.getReceivableTotal(),
+                            respVO.getReceivedTotal()
+                    ));
+            //租金回收率
+            if (NumberUtil.equals(respVO.getReceivableTotal(),BigDecimal.ZERO)){
+                respVO.setRecoveryRateTotal(BigDecimal.ZERO);
+            }else {
+                respVO.setRecoveryRateTotal(
+                        NumberUtil.div(
+                                respVO.getReceivedTotal(),
+                                respVO.getReceivableTotal(),
+                                4,
+                                RoundingMode.HALF_UP
+                        )
+                );
+            }
         }
         return respVO;
     }
