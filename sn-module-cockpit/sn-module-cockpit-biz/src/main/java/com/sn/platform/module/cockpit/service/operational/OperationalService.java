@@ -62,16 +62,26 @@ public interface OperationalService {
 
     /**
      * 获取运营总览信息
-     * @param startTime 开始时间
-     * @param endTime 结束时间
      * @return 信息
      */
-    OperationalParkOverviewRespVO getParkOverview(String startTime,String endTime);
+    OperationalParkOverviewRespVO getParkOverview();
 
     /**
      * 获取收缴分析信息
      * @return 信息
      */
     OperationParkCollectionRespVO getParkCollection();
+
+    /**
+     * 获取转化漏斗信息
+     * @return 信息
+     */
+    OperationalParkFunnelRespVO getParkFunnel();
+
+    /**
+     * 获取房源流转信息
+     * @return 信息
+     */
+    OperationalParkTurnoverRespVO getParkTurnover();
 
 }

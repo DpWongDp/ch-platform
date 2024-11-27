@@ -8,11 +8,11 @@ import java.util.List;
 /**
  * @author wangyusi
  * @version 1.0
- * @description: TODO
+ * @description: 租赁合同或销售合同指标统计信息响应类
  * @date 2024/11/21
  */
 @Data
-public class LeaseAndSaleContractRespBO extends DpScreenRespTemplateBO {
+public class LeaseOrSaleContractRespBO extends DpScreenRespTemplateBO {
 
     private List<LeaseContractData> data;
 

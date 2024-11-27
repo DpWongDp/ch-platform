@@ -6,10 +6,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.cockpit.controller.admin.operational.vo.resp.*;
 import com.sn.platform.module.cockpit.util.FlyRiseCockpitUtils;
-import com.sn.platform.module.cockpit.util.bo.LeaseAndSaleContractRespBO;
-import com.sn.platform.module.cockpit.util.bo.OperationalAnalysisRespBO;
-import com.sn.platform.module.cockpit.util.bo.RentedAreaRateRespBO;
-import com.sn.platform.module.cockpit.util.bo.SigningContractRespBO;
+import com.sn.platform.module.cockpit.util.bo.*;
 import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantRespDTO;
 import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
@@ -116,13 +113,13 @@ public class OperationalServiceImpl implements OperationalService{
                 park -> {
                     OperationalGroupLeaseOrSaleRespVO.LeaseOrSaleData tenantLease = OperationalGroupLeaseOrSaleRespVO
                             .getData(park.getName());
-                    LeaseAndSaleContractRespBO leaseContract = flyRiseCockpitUtils.getLeaseContract(
+                    LeaseOrSaleContractRespBO leaseContract = flyRiseCockpitUtils.getLeaseContract(
                             startTime,
                             endTime,
                             park.getThirdId()
                     );
                     if (ObjectUtil.isNotNull(leaseContract) && CollUtil.isNotEmpty(leaseContract.getData())){
-                        LeaseAndSaleContractRespBO.LeaseContractData lease = leaseContract.getData().get(0);
+                        LeaseOrSaleContractRespBO.LeaseContractData lease = leaseContract.getData().get(0);
                         //已完成数
                         Optional.ofNullable(lease.getContractAmount()).ifPresent(tenantLease::setCompleted);
                         //未完成数
@@ -180,13 +177,13 @@ public class OperationalServiceImpl implements OperationalService{
                 park -> {
                     OperationalGroupLeaseOrSaleRespVO.LeaseOrSaleData tenantLease = OperationalGroupLeaseOrSaleRespVO
                             .getData(park.getName());
-                    LeaseAndSaleContractRespBO leaseContract = flyRiseCockpitUtils.getSaleContract(
+                    LeaseOrSaleContractRespBO leaseContract = flyRiseCockpitUtils.getSaleContract(
                             startTime,
                             endTime,
                             park.getThirdId()
                     );
                     if (ObjectUtil.isNotNull(leaseContract) && CollUtil.isNotEmpty(leaseContract.getData())){
-                        LeaseAndSaleContractRespBO.LeaseContractData lease = leaseContract.getData().get(0);
+                        LeaseOrSaleContractRespBO.LeaseContractData lease = leaseContract.getData().get(0);
                         //已完成数
                         Optional.ofNullable(lease.getContractAmount()).ifPresent(tenantLease::setCompleted);
                         //未完成数
@@ -446,9 +443,9 @@ public class OperationalServiceImpl implements OperationalService{
             Optional.ofNullable(signingData.getDiff()).ifPresent(respVO::setSigningUncompleted);
         }
         //租赁合同签约额
-        LeaseAndSaleContractRespBO leaseContract = flyRiseCockpitUtils.getLeaseContract(startTime, endTime, thirdId);
+        LeaseOrSaleContractRespBO leaseContract = flyRiseCockpitUtils.getLeaseContract(startTime, endTime, thirdId);
         if (ObjectUtil.isNotNull(leaseContract) || ObjectUtil.isNotNull(leaseContract.getData())){
-            LeaseAndSaleContractRespBO.LeaseContractData leaseData = leaseContract.getData().get(0);
+            LeaseOrSaleContractRespBO.LeaseContractData leaseData = leaseContract.getData().get(0);
             //总数
             Optional.ofNullable(leaseData.getPlanContractAmount()).ifPresent(respVO::setLeaseTotal);
             //已完成数
@@ -457,9 +454,9 @@ public class OperationalServiceImpl implements OperationalService{
             Optional.ofNullable(leaseData.getDiff()).ifPresent(respVO::setLeaseUncompleted);
         }
         //销售合同签约额
-        LeaseAndSaleContractRespBO saleContract = flyRiseCockpitUtils.getSaleContract(startTime, endTime, thirdId);
+        LeaseOrSaleContractRespBO saleContract = flyRiseCockpitUtils.getSaleContract(startTime, endTime, thirdId);
         if (ObjectUtil.isNotNull(saleContract) || ObjectUtil.isNotNull(saleContract.getData())){
-            LeaseAndSaleContractRespBO.LeaseContractData saleData = saleContract.getData().get(0);
+            LeaseOrSaleContractRespBO.LeaseContractData saleData = saleContract.getData().get(0);
             //总数
             Optional.ofNullable(saleData.getPlanContractAmount()).ifPresent(respVO::setSaleTotal);
             //已完成数
@@ -471,10 +468,62 @@ public class OperationalServiceImpl implements OperationalService{
     }
 
     @Override
-    public OperationalParkOverviewRespVO getParkOverview(String startTime, String endTime) {
-        //TODO: 待补充业务细节
-        //租金
+    public OperationalParkOverviewRespVO getParkOverview() {
+        //获取当前园区的第三方id
+        TenantRespDTO tenant = tenantApi.getTenantById(TenantContextHolder.getTenantId()).getCheckedData();
+        if (ObjectUtil.isNull(tenant) || ObjectUtil.isNull(tenant.getThirdId())
+                || !TenantTypeEnum.PARK.getValue().equals(tenant.getType())){
+            log.error("运营驾驶舱(园区侧)-获取运营总览信息，当前租户无效，不处理！租户id:[{}]",TenantContextHolder.getTenantId());
+            throw exception("运营总览-获取当前租户第三方id失败！");
+        }
+        String thirdId = tenant.getThirdId();
+        //日期处理
+        LocalDate now = LocalDate.now();
+        int year = now.getYear();
+        int month = now.getMonthValue();
+        //响应数据预处理
+        List<OperationalParkOverviewRespVO.ItemData> dataList = new ArrayList<>();
+        //1.租金
+        //1.1 租金数据预处理
+        OperationalParkOverviewRespVO.ItemData rentData = OperationalParkOverviewRespVO.getData("租金");
+        OperationalAnalysisRespBO operationalAnalysis = flyRiseCockpitUtils
+                .getOperationalAnalysis(CollUtil.newArrayList(thirdId));
+        if (ObjectUtil.isNotNull(operationalAnalysis) && CollUtil.isNotEmpty(operationalAnalysis.getData())){
+            List<OperationalAnalysisRespBO.OperationalData> operationalList = operationalAnalysis.getData();
+            //有效数据
+            List<OperationalAnalysisRespBO.OperationalData> currentList = operationalList.stream()
+                    .filter(data -> (data.getYear() == year) && (data.getMonth() <= month))
+                    .toList();
+            if (CollUtil.isNotEmpty(currentList)){
+                //应收
+                BigDecimal receivable = currentList.stream()
+                        .map(OperationalAnalysisRespBO.OperationalData::getAmount)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                rentData.setReceivable(
+                        NumberUtil.div(
+                                receivable,
+                                10000,
+                                2,
+                                RoundingMode.HALF_UP
+                        )
+                );
+                //实收
+                BigDecimal received = currentList.stream()
+                        .map(OperationalAnalysisRespBO.OperationalData::getReceivedAmount)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                rentData.setReceived(
+                        NumberUtil.div(
+                                received,
+                                10000,
+                                2,
+                                RoundingMode.HALF_UP
+                        )
+                );
+            }
+        }
+        dataList.add(rentData);
         //物管
+
         //水费
         //电费
         return null;
@@ -579,6 +628,107 @@ public class OperationalServiceImpl implements OperationalService{
                         )
                 );
             }
+        }
+        return respVO;
+    }
+
+    @Override
+    public OperationalParkFunnelRespVO getParkFunnel() {
+        //获取当前园区第三方id
+        TenantRespDTO tenant = tenantApi.getTenantById(TenantContextHolder.getTenantId()).getCheckedData();
+        if (ObjectUtil.isNull(tenant) || ObjectUtil.isNull(tenant.getThirdId())
+                || !TenantTypeEnum.PARK.getValue().equals(tenant.getType())){
+            log.error("运营驾驶舱(园区侧)-获取转化漏斗信息，当前租户无效，不处理！租户id:[{}]",TenantContextHolder.getTenantId());
+            throw exception("转化漏斗-获取当前租户第三方id失败！");
+        }
+        String thirdId = tenant.getThirdId();
+        //响应数据预处理
+        OperationalParkFunnelRespVO respVO = OperationalParkFunnelRespVO.of();
+        //查询
+        ConversionFunnelRespBO conversionFunnel = flyRiseCockpitUtils.getConversionFunnel(thirdId);
+        if (ObjectUtil.isNotNull(conversionFunnel) && CollUtil.isNotEmpty(conversionFunnel.getData())){
+            ConversionFunnelRespBO.FunnelData funnelData = conversionFunnel.getData().get(0);
+            //潜在客户数
+            Optional.ofNullable(funnelData.getClud()).ifPresent(respVO::setLatent);
+            //意向客户数
+            Optional.ofNullable(funnelData.getIntention()).ifPresent(respVO::setIntention);
+            //协议数量
+            Optional.ofNullable(funnelData.getSubscribe()).ifPresent(respVO::setAgreement);
+            //签约数量
+            Optional.ofNullable(funnelData.getContract()).ifPresent(respVO::setSign);
+            //转化率(潜在客户->意向客户)
+            Optional.ofNullable(funnelData.getIntentionRatioClud()).ifPresent(respVO::setLatentRate);
+            //转化率(意向客户->协议数量)
+            Optional.ofNullable(funnelData.getSubscribeRatioIntention()).ifPresent(respVO::setIntentionRate);
+            //转化率(协议数量->签约数量)
+            Optional.ofNullable(funnelData.getContractRatioSubscribe()).ifPresent(respVO::setAgreementRate);
+        }
+        return respVO;
+    }
+
+    @Override
+    public OperationalParkTurnoverRespVO getParkTurnover() {
+        //获取当前园区第三方id
+        TenantRespDTO tenant = tenantApi.getTenantById(TenantContextHolder.getTenantId()).getCheckedData();
+        if (ObjectUtil.isNull(tenant) || ObjectUtil.isNull(tenant.getThirdId())
+                || !TenantTypeEnum.PARK.getValue().equals(tenant.getType())){
+            log.error("运营驾驶舱(园区侧)-获取房源流转信息，当前租户无效，不处理！租户id:[{}]",TenantContextHolder.getTenantId());
+            throw exception("房源流转-获取当前租户第三方id失败！");
+        }
+        String thirdId = tenant.getThirdId();
+        //获取当前年
+        int year = LocalDate.now().getYear();
+        String thisYear = year + "年";
+        String lastYear = (year - 1) + "年";
+        //响应数据预处理
+        OperationalParkTurnoverRespVO respVO = OperationalParkTurnoverRespVO.of(lastYear, thisYear);
+        //查询
+        TurnoverRateRespBO turnoverRate = flyRiseCockpitUtils.getTurnoverRate(year, thirdId);
+        if (ObjectUtil.isNotNull(turnoverRate) && CollUtil.isNotEmpty(turnoverRate.getData())){
+            TurnoverRateRespBO.TurnoverData turnoverData = turnoverRate.getData().get(0);
+            //数据处理：将响应数据处理成小于1的比例小数
+            //上年流转率
+            Optional.ofNullable(turnoverData.getLastRate())
+                    .ifPresent(data -> respVO.setLastRate(
+                            NumberUtil.div(
+                                    turnoverData.getLastRate(),
+                                    100,
+                                    4,
+                                    RoundingMode.HALF_UP)
+                    ));
+            //本年流转率
+            Optional.ofNullable(turnoverData.getCurrentRate())
+                    .ifPresent(data -> respVO.setCurrentRate(
+                            NumberUtil.div(
+                                    turnoverData.getCurrentRate(),
+                                    100,
+                                    4,
+                                    RoundingMode.HALF_UP)
+                    ));
+            //本年平均计租率
+            Optional.ofNullable(turnoverData.getAverageRentedAreaRate())
+                    .ifPresent(data -> respVO.setAverageRentedAreaRate(
+                            NumberUtil.div(
+                                    turnoverData.getAverageRentedAreaRate(),
+                                    100,
+                                    4,
+                                    RoundingMode.HALF_UP)
+                    ));
+            //本年出租率
+            Optional.ofNullable(turnoverData.getRentedAreaRate())
+                    .ifPresent(data -> respVO.setRentedAreaRate(
+                            NumberUtil.div(
+                                    turnoverData.getRentedAreaRate(),
+                                    100,
+                                    4,
+                                    RoundingMode.HALF_UP)
+                    ));
+            //空置面积
+            Optional.ofNullable(turnoverData.getEmptyArea())
+                    .ifPresent(respVO::setEmptyArea);
+            //本年计租均价
+            Optional.ofNullable(turnoverData.getAveragePrice())
+                    .ifPresent(respVO::setAveragePrice);
         }
         return respVO;
     }

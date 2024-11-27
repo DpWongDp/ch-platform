@@ -28,14 +28,11 @@ public class OperationalParkOverviewRespVO {
         @Schema(description = "分项名称")
         private String itemName;
 
-        @Schema(description = "应收租金")
+        @Schema(description = "应收租金(万元)")
         private BigDecimal receivable;
 
-        @Schema(description = "实收租金")
+        @Schema(description = "实收租金(万元)")
         private BigDecimal received;
-
-        @Schema(description = "租金回收率")
-        private BigDecimal recoveryRate;
 
     }
 
@@ -43,8 +40,7 @@ public class OperationalParkOverviewRespVO {
         return ItemData.builder()
                 .itemName(itemName)
                 .receivable(BigDecimal.ZERO)
-                .received(BigDecimal.ZERO)
-                .recoveryRate(BigDecimal.ZERO).build();
+                .received(BigDecimal.ZERO).build();
     }
 
     public static OperationalParkOverviewRespVO of(List<ItemData> data){

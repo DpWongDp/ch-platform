@@ -91,11 +91,11 @@ public class OperationalCockpitController {
 
     @GetMapping("/get/park/overview")
     @Operation(summary = "运营驾驶舱(园区侧)-获取运营总览信息")
-    public CommonResult<OperationalParkOverviewRespVO> getParkOverview(String startTime,String endTime){
+    public CommonResult<OperationalParkOverviewRespVO> getParkOverview(){
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception("运营驾驶舱(集团侧)-获取运营总览信息-请求头未携带租户信息！");
         }
-        return success(operationalService.getParkOverview(startTime,endTime));
+        return success(operationalService.getParkOverview());
     }
 
     @GetMapping("/get/park/collection")
@@ -107,5 +107,22 @@ public class OperationalCockpitController {
         return success(operationalService.getParkCollection());
     }
 
+    @GetMapping("/get/park/funnel")
+    @Operation(summary = "运营驾驶舱(园区侧)-获取转化漏斗信息")
+    public CommonResult<OperationalParkFunnelRespVO> getParkFunnel(){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("运营驾驶舱(集团侧)-获取转化漏斗信息-请求头未携带租户信息！");
+        }
+        return success(operationalService.getParkFunnel());
+    }
+
+    @GetMapping("/get/park/turnover")
+    @Operation(summary = "运营驾驶舱(园区侧)-获取房源流转信息")
+    public CommonResult<OperationalParkTurnoverRespVO> getParkTurnover(){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("运营驾驶舱(集团侧)-获取房源流转信息-请求头未携带租户信息！");
+        }
+        return success(operationalService.getParkTurnover());
+    }
 
 }
