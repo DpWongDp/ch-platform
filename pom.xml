@@ -21,7 +21,7 @@
         <module>sn-module-maintenance</module>
         <module>sn-module-cockpit</module>
         <module>sn-module-energy</module>
-        <module>sn-module-meeting</module>
+        <module>sn-module-building</module>
         <module>sn-module-linkage</module>
         <module>sn-module-rule</module>
     </modules>

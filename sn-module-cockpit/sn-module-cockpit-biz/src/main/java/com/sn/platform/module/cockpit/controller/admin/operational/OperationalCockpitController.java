@@ -89,4 +89,23 @@ public class OperationalCockpitController {
         return success(operationalService.getParkContract(startTime,endTime));
     }
 
+    @GetMapping("/get/park/overview")
+    @Operation(summary = "运营驾驶舱(园区侧)-获取运营总览信息")
+    public CommonResult<OperationalParkOverviewRespVO> getParkOverview(String startTime,String endTime){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("运营驾驶舱(集团侧)-获取运营总览信息-请求头未携带租户信息！");
+        }
+        return success(operationalService.getParkOverview(startTime,endTime));
+    }
+
+    @GetMapping("/get/park/collection")
+    @Operation(summary = "运营驾驶舱(园区侧)-获取租金考核信息")
+    public CommonResult<OperationParkCollectionRespVO> getParkCollection(){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("运营驾驶舱(集团侧)-获取租金考核信息-请求头未携带租户信息！");
+        }
+        return success(operationalService.getParkCollection());
+    }
+
+
 }
