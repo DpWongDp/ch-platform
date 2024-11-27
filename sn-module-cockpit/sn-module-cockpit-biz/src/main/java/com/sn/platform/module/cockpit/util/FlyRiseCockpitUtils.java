@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -386,10 +387,10 @@ public class FlyRiseCockpitUtils {
 
     /**
      * 获取运营分析信息(本月应收、本月实收、累计应收、累计实收)
-     * @param tenantId 园区第三方id
+     * @param tenantIdList 园区第三方id集合
      * @return 信息
      */
-    public OperationalAnalysisRespBO getOperationalAnalysis(String tenantId){
+    public OperationalAnalysisRespBO getOperationalAnalysis(List<String> tenantIdList){
         String url = flyRiseProperties.getBaseUrl() + flyRiseProperties.getOperationalAnalysisUrl();
         String token = getFlyRiseToken();
         if (StrUtil.isEmpty(token)){
@@ -398,9 +399,9 @@ public class FlyRiseCockpitUtils {
         }
         HttpRequest header = HttpUtil.createPost(url)
                 .header(TOKEN_NAME, token);
-        if (StrUtil.isNotBlank(tenantId)){
+        if (CollUtil.isNotEmpty(tenantIdList)){
             Map<Object,Object> params = new HashMap<>(2);
-            params.put("park_id_list",CollUtil.newArrayList(tenantId));
+            params.put("park_id_list",tenantIdList);
             String jsonStr = JSONUtil.toJsonStr(params);
             header.body(jsonStr);
         }

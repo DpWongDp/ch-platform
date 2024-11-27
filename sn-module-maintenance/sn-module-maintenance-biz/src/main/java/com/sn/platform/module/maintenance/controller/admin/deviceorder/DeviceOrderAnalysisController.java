@@ -2,7 +2,7 @@ package com.sn.platform.module.maintenance.controller.admin.deviceorder;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.module.maintenance.controller.admin.deviceorder.vo.DeviceOrderCountRespVO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolOrderRespVO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorderdevice.vo.PatrolOrderDevicePageReqVO;
@@ -35,19 +35,19 @@ public class DeviceOrderAnalysisController {
     private DeviceOrderService deviceOrderService;
     @Operation(summary ="根据设备id获取巡检工单")
     @GetMapping("/findDevicePatrolList")
-    @TenantIgnore
+    @MultiTenant
     public CommonResult<PageResult<PatrolOrderRespVO>> findDevicePatrolList(PatrolOrderDevicePageReqVO pageReqVO) {
         return success(patrolOrderService.selectLeftPage(pageReqVO));
     }
     @Operation(summary ="根据设备id获取保养工单")
     @GetMapping("/findDeviceMaintenanceList")
-    @TenantIgnore
+    @MultiTenant
     public CommonResult<PageResult<TemplateOrderRespVO>> findDeviceMaintenanceList(TemplateOrderDevicePageReqVO pageReqVO) {
         return success(templateOrderService.findDeviceMaintenanceList(pageReqVO));
     }
     @Operation(summary ="根据设备id获取工单统计")
     @GetMapping("/findDevicOrderCount")
-    @TenantIgnore
+    @MultiTenant
     public CommonResult<DeviceOrderCountRespVO> findDevicOrderCount(Long deviceId) {
         return success(deviceOrderService.findDevicOrderCount(deviceId));
     }

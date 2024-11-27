@@ -91,7 +91,7 @@ public class RepairOrderController {
     @GetMapping("/page")
     @Operation(summary = "获得报修工单管理分页")
     @PreAuthorize("@ss.hasPermission('maintenance:repair-order:query')")
-    @TenantIgnore
+    @MultiTenant
     public CommonResult<PageResult<RepairOrderRespVO>> getRepairOrderPage(@Valid RepairOrderPageReqVO pageVO) {
         PageResult<RepairOrderDO> pageResult = repairOrderService.getRepairOrderPage(pageVO);
         return success(RepairOrderConvert.INSTANCE.convertPage(pageResult));

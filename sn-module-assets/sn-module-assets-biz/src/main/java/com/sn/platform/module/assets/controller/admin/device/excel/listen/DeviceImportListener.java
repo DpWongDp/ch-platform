@@ -106,6 +106,12 @@ public class DeviceImportListener extends AnalysisEventListener<DeviceImportVO> 
                 exceptionStringBuffer.append(deviceVo.getProductName()).append("产品名称不存在，请选择其它产品!\n");
                 unImport = false;
             } else {
+                ProductDO productDO = deviceTemplate.get(0);
+                String metadata = productDO.getMetadata();
+                if (StringUtils.isBlank(metadata)){
+                    exceptionStringBuffer.append(deviceVo.getProductName()).append("该产品没有对应物模型，请添加完物模型后，重新导入\n");
+                    unImport = false;
+                }
                 importDevice.setProductId(String.valueOf(deviceTemplate.get(0).getId()));
                 importDevice.setPhotoUrl(deviceTemplate.get(0).getPhotoUrl());
                 importDevice.setDeriveMetadata(deviceTemplate.get(0).getMetadata());

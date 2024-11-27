@@ -568,7 +568,7 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         }
         String thirdId = tenant.getThirdId();
         //查询
-        OperationalAnalysisRespBO operationalAnalysis = flyRiseCockpitUtils.getOperationalAnalysis(thirdId);
+        OperationalAnalysisRespBO operationalAnalysis = flyRiseCockpitUtils.getOperationalAnalysis(CollUtil.newArrayList(thirdId));
         if (ObjectUtil.isNotNull(operationalAnalysis) && CollUtil.isNotEmpty(operationalAnalysis.getData())){
             //获取当前年和当前月
             LocalDate now = LocalDate.now();

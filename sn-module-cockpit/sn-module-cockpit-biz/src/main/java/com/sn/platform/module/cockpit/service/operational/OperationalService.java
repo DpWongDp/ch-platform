@@ -1,7 +1,6 @@
 package com.sn.platform.module.cockpit.service.operational;
 
-import com.sn.platform.module.cockpit.controller.admin.operational.vo.resp.OperationalGroupLeaseOrSaleRespVO;
-import com.sn.platform.module.cockpit.controller.admin.operational.vo.resp.OperationalGroupSigningRespVO;
+import com.sn.platform.module.cockpit.controller.admin.operational.vo.resp.*;
 
 /**
  * @author wangyusi
@@ -34,5 +33,31 @@ public interface OperationalService {
      * @return 信息
      */
     OperationalGroupLeaseOrSaleRespVO getGroupSave(String startTime,String endTime);
+
+    /**
+     * 获取招商分析信息
+     * @return 信息
+     */
+    OperationalGroupAreaRespVO getGroupArea();
+
+    /**
+     * 获取租金收缴情况(本月)
+     * @return 信息
+     */
+    OperationalGroupRentRespVO getGroupRentMonth();
+
+    /**
+     * 获取租金收缴情况(本年截至当前月)
+     * @return 信息
+     */
+    OperationalGroupRentRespVO getGroupRentYear();
+
+    /**
+     * 获取招商总览信息
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 信息
+     */
+    OperationParkContractRespVO getParkContract(String startTime,String endTime);
 
 }
