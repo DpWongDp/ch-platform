@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
@@ -80,9 +82,18 @@ public class OperationalCockpitController {
         return success(operationalService.getGroupRentYear());
     }
 
+    @GetMapping("/get/group/top/rent")
+    @Operation(summary = "运营驾驶舱(集团侧)-租金回收TOP10")
+    public CommonResult<List<OperationalRentTopRespVO>> getGroupRentTop(){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("运营驾驶舱(集团侧)-租金回收TOP10-请求头未携带租户信息！");
+        }
+        return success(operationalService.getGroupRentTop());
+    }
+
     @GetMapping("/get/park/contract")
     @Operation(summary = "运营驾驶舱(园区侧)-获取招商总览信息")
-    public CommonResult<OperationParkContractRespVO> getParkContract(String startTime,String endTime){
+    public CommonResult<OperationalParkContractRespVO> getParkContract(String startTime, String endTime){
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception("运营驾驶舱(集团侧)-获取招商总览信息-请求头未携带租户信息！");
         }
@@ -100,7 +111,7 @@ public class OperationalCockpitController {
 
     @GetMapping("/get/park/collection")
     @Operation(summary = "运营驾驶舱(园区侧)-获取租金考核信息")
-    public CommonResult<OperationParkCollectionRespVO> getParkCollection(){
+    public CommonResult<OperationalParkCollectionRespVO> getParkCollection(){
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception("运营驾驶舱(集团侧)-获取租金考核信息-请求头未携带租户信息！");
         }

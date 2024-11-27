@@ -16,7 +16,7 @@ import java.util.List;
 @Data
 @Builder
 @Schema(description = "运营驾驶舱(园区)-租金考核响应类")
-public class OperationParkCollectionRespVO {
+public class OperationalParkCollectionRespVO {
 
     @Schema(description = "截止当月应收(万元)")
     private BigDecimal receivableTotal;
@@ -59,8 +59,8 @@ public class OperationParkCollectionRespVO {
                 .recoveryRate(BigDecimal.ZERO).build();
     }
 
-    public static OperationParkCollectionRespVO of(List<RentData> data){
-        return OperationParkCollectionRespVO.builder()
+    public static OperationalParkCollectionRespVO of(List<RentData> data){
+        return OperationalParkCollectionRespVO.builder()
                 .receivableTotal(BigDecimal.ZERO)
                 .receivedTotal(BigDecimal.ZERO)
                 .uncollectedTotal(BigDecimal.ZERO)

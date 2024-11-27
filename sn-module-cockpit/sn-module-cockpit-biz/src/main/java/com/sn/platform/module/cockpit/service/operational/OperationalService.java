@@ -2,6 +2,8 @@ package com.sn.platform.module.cockpit.service.operational;
 
 import com.sn.platform.module.cockpit.controller.admin.operational.vo.resp.*;
 
+import java.util.List;
+
 /**
  * @author wangyusi
  * @version 1.0
@@ -53,12 +55,18 @@ public interface OperationalService {
     OperationalGroupRentRespVO getGroupRentYear();
 
     /**
+     * 获取租金回收TOP10
+     * @return 信息
+     */
+    List<OperationalRentTopRespVO> getGroupRentTop();
+
+    /**
      * 获取招商总览信息
      * @param startTime 开始时间
      * @param endTime 结束时间
      * @return 信息
      */
-    OperationParkContractRespVO getParkContract(String startTime,String endTime);
+    OperationalParkContractRespVO getParkContract(String startTime, String endTime);
 
     /**
      * 获取运营总览信息
@@ -70,7 +78,7 @@ public interface OperationalService {
      * 获取收缴分析信息
      * @return 信息
      */
-    OperationParkCollectionRespVO getParkCollection();
+    OperationalParkCollectionRespVO getParkCollection();
 
     /**
      * 获取转化漏斗信息

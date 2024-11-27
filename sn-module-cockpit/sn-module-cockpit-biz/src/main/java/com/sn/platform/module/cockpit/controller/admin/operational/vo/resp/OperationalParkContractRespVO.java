@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 @Data
 @Builder
 @Schema(description = "运营驾驶舱(园区侧)-招商总览响应类")
-public class OperationParkContractRespVO {
+public class OperationalParkContractRespVO {
 
     @Schema(description = "签约指标总数")
     private Integer signingTotal;
@@ -44,8 +44,8 @@ public class OperationParkContractRespVO {
     @Schema(description = "销售合同签约额未完成数")
     private BigDecimal saleUncompleted;
 
-    public static OperationParkContractRespVO of(){
-        return OperationParkContractRespVO.builder()
+    public static OperationalParkContractRespVO of(){
+        return OperationalParkContractRespVO.builder()
                 .signingTotal(0)
                 .signingCompleted(0)
                 .signingUncompleted(0)
