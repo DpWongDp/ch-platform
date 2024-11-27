@@ -153,7 +153,7 @@ public class VisitorVisitRecordServiceImpl extends ServiceImpl<VisitorVisitRecor
                 visitRecordRespVO.setName(visitorAppointment.getName());
                 visitRecordRespVO.setAddress(visitorAppointment.getAddress());
                 visitRecordRespVO.setPassivityName(visitorAppointment.getPassivityName());
-                visitRecordRespVO.setPassTime(visitRecord.getPassTime());
+                visitRecordRespVO.setPassTime(visitorAppointment.getPassivityTime());
                 list.add(visitRecordRespVO);
             }
         });
