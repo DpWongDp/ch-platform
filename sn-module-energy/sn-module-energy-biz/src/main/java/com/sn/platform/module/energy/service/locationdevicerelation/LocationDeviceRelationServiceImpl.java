@@ -3,6 +3,7 @@ package com.sn.platform.module.energy.service.locationdevicerelation;
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.energy.controller.admin.location.vo.LocationPageReqVO;
@@ -34,7 +35,8 @@ import static com.sn.platform.module.energy.enums.ErrorCodeConstants.LOCATION_DE
  */
 @Service
 @Validated
-public class LocationDeviceRelationServiceImpl implements LocationDeviceRelationService {
+public class LocationDeviceRelationServiceImpl extends ServiceImpl<LocationDeviceRelationMapper, LocationDeviceRelationDO>
+        implements LocationDeviceRelationService {
     
     @Resource
     private LocationDeviceRelationMapper locationDeviceRelationMapper;
