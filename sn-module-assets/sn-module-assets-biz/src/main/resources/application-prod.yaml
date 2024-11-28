@@ -44,7 +44,7 @@ spring:
       primary: master
       datasource:
         master:
-          name: kxc-assets
+          name: ch-assets
           url: jdbc:mysql://192.168.121.174:3306/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
           username: root
           password: sci@2024
@@ -63,7 +63,7 @@ spring:
       database: 1 # 数据库索引
 
 --- #################### MQ 消息队列相关配置 ####################
-defaultPrefix: kxc_    # 根据平台区分当前环境
+defaultPrefix: ch_    # 根据平台区分当前环境
 moduleName: assets_
 defaultConsumerGroup: ${defaultPrefix}${moduleName}consumer_group
 defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group

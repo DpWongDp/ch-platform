@@ -45,8 +45,8 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 @Slf4j
 @Component
 @RocketMQMessageListener(
-        topic = "kxc_tp_assets_properties_report",
-        consumerGroup = "kxc_tp_assets_realtime_report_consume_group",
+        topic = "ch_tp_assets_properties_report",
+        consumerGroup = "ch_tp_assets_realtime_report_consume_group",
         maxReconsumeTimes = 1,
         consumeTimeout = 30L
 )

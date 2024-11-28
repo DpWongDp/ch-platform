@@ -47,8 +47,8 @@ import java.util.function.Supplier;
 @Slf4j
 @Component
 @RocketMQMessageListener(
-        topic = "kxc_tp_energy_realtime_report",
-        consumerGroup = "kxc_tp_energy_realtime_report_group",
+        topic = "ch_tp_energy_realtime_report",
+        consumerGroup = "ch_tp_energy_realtime_report_group",
         maxReconsumeTimes = 1,
         consumeTimeout = 30L
 )

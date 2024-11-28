@@ -21,8 +21,8 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @RocketMQMessageListener(
-        topic = "kxc_tp_rule_message_result",
-        consumerGroup = "kxc_tp_rule_message_result_group",
+        topic = "ch_tp_rule_message_result",
+        consumerGroup = "ch_tp_rule_message_result_group",
         maxReconsumeTimes = 1,
         consumeTimeout = 30L
 )

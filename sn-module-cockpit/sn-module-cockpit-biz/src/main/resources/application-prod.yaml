@@ -44,7 +44,7 @@ spring:
       primary: master
       datasource:
         master:
-          name: kxc-cockpit
+          name: ch-cockpit
           url: jdbc:mysql://192.168.121.174:3306/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
           username: root
           password: sci@2024

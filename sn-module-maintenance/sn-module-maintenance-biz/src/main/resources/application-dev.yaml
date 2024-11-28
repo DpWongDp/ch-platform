@@ -39,8 +39,8 @@ spring:
       primary: master
       datasource:
         master:
-          name: kxc-emergency
-          url: jdbc:mysql://192.168.1.211:3308/${spring.datasource.dynamic.datasource.master.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT&nullCatalogMeansCurrent=true
+          name: ch-emergency
+          url: jdbc:mysql://192.168.1.244:3306/${spring.datasource.dynamic.datasource.master.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT&nullCatalogMeansCurrent=true
           driver-class-name: com.mysql.jdbc.Driver
           username: root
           password: senergy.123
@@ -79,7 +79,7 @@ xxl:
     executor:
       appName: ${spring.application.name}
       logPath: ${user.home}/logs/xxl-job/${spring.application.name} # 执行器运行日志文件存储磁盘路径
-      ip: 192.168.1.216
+      ip: 192.168.1.244
 --- #################### 服务保障相关配置 ####################
 
 # Lock4j 配置项

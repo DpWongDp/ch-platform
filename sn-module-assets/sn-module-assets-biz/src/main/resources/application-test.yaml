@@ -44,19 +44,19 @@ spring:
       primary: master
       datasource:
         master:
-          name: kxc-assets
-          url: jdbc:mysql://192.168.1.211:3308/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
+          name: ch-assets
+          url: jdbc:mysql://192.168.1.244:3306/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
           #          url: jdbc:mysql://127.0.0.1:3306/${spring.datasource.dynamic.datasource.master.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT # MySQL Connector/J 5.X 连接的示例
           #          url: jdbc:postgresql://127.0.0.1:5432/${spring.datasource.dynamic.datasource.master.name} # PostgreSQL 连接的示例
           #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
           #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=${spring.datasource.dynamic.datasource.master.name} # SQLServer 连接的示例
           username: root
-          password: senergy.123
+          password: senergy123
         #          username: sa
         #          password: JSm:g(*%lU4ZAkz06cd52KqT3)i1?H7W
 #        slave: # 模拟从库，可根据自己需要修改 （已移除从库配置）
-#          name: kxc-assets
-#          url: jdbc:mysql://192.168.1.211:3308/${spring.datasource.dynamic.datasource.slave.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
+#          name: ch-assets
+#          url: jdbc:mysql://192.168.1.244:3306/${spring.datasource.dynamic.datasource.slave.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
           #          url: jdbc:mysql://127.0.0.1:3306/${spring.datasource.dynamic.datasource.slave.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT # MySQL Connector/J 5.X 连接的示例
           #          url: jdbc:postgresql://127.0.0.1:5432/${spring.datasource.dynamic.datasource.slave.name} # PostgreSQL 连接的示例
           #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
@@ -71,11 +71,11 @@ spring:
     redis:
       host: 192.168.1.211 # 地址
       port: 6379 # 端口
-      database: 6 # 数据库索引
+      database: 10 # 数据库索引
 #    auth: senergy123 # 密码，建议生产环境开启
 
 --- #################### MQ 消息队列相关配置 ####################
-defaultPrefix: kxc_    # 根据平台区分当前环境
+defaultPrefix: ch_    # 根据平台区分当前环境
 moduleName: assets_
 defaultConsumerGroup: ${defaultPrefix}${moduleName}consumer_group
 defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
@@ -130,12 +130,12 @@ xxl:
   job:
     enabled: true # 是否开启调度中心，默认为 true 开启
     admin:
-      addresses: http://192.168.1.209:28089/xxl-job-admin # 调度中心部署跟地址
+      addresses: http://192.168.1.244:8089/xxl-job-admin # 调度中心部署跟地址
     accessToken: senergy.123
     executor:
       appName: ${spring.application.name} # 执行器 AppName
       logPath: ${user.home}/logs/xxl-job/${spring.application.name} # 执行器运行日志文件存储磁盘路径
-      ip: 192.168.1.216
+      ip: 192.168.1.244
 
 --- #################### 服务保障相关配置 ####################
 
