@@ -147,6 +147,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 .ifPresent(location -> wrapper.like(PersonnelAccessRecordDocument::getAccessLocation,location));
         Optional.ofNullable(reqVO.getAccessType())
                 .ifPresent(accessType -> wrapper.eq(PersonnelAccessRecordDocument::getAccessType,accessType));
+        wrapper.orderByDesc(PersonnelAccessRecordDocument::getAccessTime);
         //分页查询 pageQuery
         personnelAccessEsPageInfo = personnelAccessRecordMapper.pageQuery(wrapper, reqVO.getPageNo(), reqVO.getPageSize());
         if (ObjectUtil.isNull(personnelAccessEsPageInfo) || ObjectUtil.isNull(personnelAccessEsPageInfo.getList())){
