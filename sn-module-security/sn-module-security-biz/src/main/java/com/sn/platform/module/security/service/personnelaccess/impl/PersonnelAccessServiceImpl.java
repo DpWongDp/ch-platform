@@ -3,6 +3,7 @@ package com.sn.platform.module.security.service.personnelaccess.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -133,17 +134,15 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 .ifPresent(organization -> wrapper.like(PersonnelAccessRecordDocument::getOrganizationName,organization));
         Optional.ofNullable(reqVO.getDeviceName())
                 .ifPresent(deviceName -> wrapper.like(PersonnelAccessRecordDocument::getDeviceName,deviceName));
-        Optional.ofNullable(reqVO.getStartTime())
-                .flatMap(startTime ->
-                        Optional.ofNullable(reqVO.getEndTime())
-                                .map(endTime -> {
-                                    wrapper.between(
-                                            PersonnelAccessRecordDocument::getAccessTime,
-                                            LocalDateTimeUtils.getTimestamp(startTime),
-                                            LocalDateTimeUtils.getTimestamp(endTime));
-                                    return null;
-                                })
-                );
+        if (ArrayUtil.isNotEmpty(reqVO.getAccessTime())){
+            LocalDateTime[] accessTime = reqVO.getAccessTime();
+            if (ObjectUtil.isNotNull(accessTime[0]) && ObjectUtil.isNotNull(accessTime[1])){
+                wrapper.between(
+                        PersonnelAccessRecordDocument::getAccessTime,
+                        LocalDateTimeUtils.getTimestamp(accessTime[0]),
+                        LocalDateTimeUtils.getTimestamp(accessTime[1]));
+            }
+        }
         Optional.ofNullable(reqVO.getAccessLocation())
                 .ifPresent(location -> wrapper.like(PersonnelAccessRecordDocument::getAccessLocation,location));
         Optional.ofNullable(reqVO.getAccessType())
