@@ -137,11 +137,12 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
             ).toList();
             //过滤通行时间
             if (ArrayUtil.isNotEmpty(pageReqVO.getAccessTime()) && CollUtil.isNotEmpty(standardList)){
+                LocalDateTime[] accessTime = pageReqVO.getAccessTime();
                 standardList = standardList.stream()
                         .filter(
                                 standard -> ObjectUtil.isNotNull(standard.getAccessTime())
-                                        && standard.getAccessTime().isAfter(ArrayUtil.get(pageReqVO.getAccessTime(), 0))
-                                        && standard.getAccessTime().isBefore(ArrayUtil.get(pageReqVO.getAccessTime(), 1))
+                                && standard.getAccessTime().compareTo(accessTime[0]) >= 0
+                                && standard.getAccessTime().compareTo(accessTime[1]) <= 0
                         )
                         .toList();
             }
