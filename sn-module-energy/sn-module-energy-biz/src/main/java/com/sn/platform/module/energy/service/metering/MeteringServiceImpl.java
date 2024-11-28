@@ -46,6 +46,7 @@ import com.sn.platform.module.energy.convert.devicelevel.DeviceLevelConvert;
 import com.sn.platform.module.energy.convert.metering.MeteringConvert;
 import com.sn.platform.module.energy.dal.dataobject.carbondataconfiguration.CarbonDataConfigurationDO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
+import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
 import com.sn.platform.module.energy.dal.dataobject.metering.MeteringDO;
 import com.sn.platform.module.energy.dal.dataobject.productdevicerelation.ProductDeviceRelationDO;
@@ -58,6 +59,8 @@ import com.sn.platform.module.energy.enums.DataTypeConstants;
 import com.sn.platform.module.energy.enums.DictTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
+import com.sn.platform.module.energy.service.location.LocationService;
+import com.sn.platform.module.energy.service.locationdevicerelation.LocationDeviceRelationOperator;
 import com.sn.platform.module.energy.service.productdevicerelation.ProductDeviceRelationService;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
@@ -88,6 +91,7 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.FieldSortBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -151,8 +155,13 @@ public class MeteringServiceImpl implements MeteringService {
     private CarbonDataConfigurationMapper carbonDataConfigurationMapper;
     @Resource
     private UnitPriceService unitPriceService;
+    @Resource
+    private LocationDeviceRelationOperator relationOperator;
+    @Resource
+    @Lazy
+    private LocationService locationService;
 
-    private DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Override
     public Long createMetering(MeteringCreateReqVO createReqVO) {
@@ -574,28 +583,31 @@ public class MeteringServiceImpl implements MeteringService {
     public List<MeteringTypeOrderlyRespVO> meteringTypeComparisonTrend(MeteringComparisonReqVO reqVO) {
         List<MeteringTypeOrderlyRespVO> mapList = new ArrayList<>();
         // 没有数据不处理
-        if(null == reqVO.getLocalIds()){
+        if (null == reqVO.getLocalIds()) {
             return mapList;
         }
         //遍历对比项
         for (List<Long> ids : reqVO.getLocalIds()) {
-            if (ids.size() == 0) {
+            if (CollUtil.isEmpty(ids)) {
                 log.error("非法区域IDS: [{}}", JSONUtil.toJsonStr(reqVO));
                 throw exception(METERING_COMPARISON_ILLEGAL_AREA);
             }
             if (ids.size() > 10) {
                 throw exception("最多支持10个查询");
             }
-            StringBuilder stringBuilder = new StringBuilder();
-            for (int i = 0; i < ids.size(); i++) {
-                SpaceRespDTO result = spaceApi.getSpaceById(ids.get(i)).getCheckedData();
-                if (StringUtils.isNotBlank(result.getSpaceName())) {
-                    stringBuilder.append(result.getSpaceName());
-                    if (i < ids.size() - 1) {
-                        stringBuilder.append("+");
-                    }
-                }
-            }
+            // 查询当前区域下绑定的所有关系
+            List<LocationDeviceRelationDO> locationDeviceRelationDOS = locationDeviceRelationMapper.selectList(
+                    Wrappers.<LocationDeviceRelationDO>lambdaQuery()
+                            .in(LocationDeviceRelationDO::getLocationId, ids)
+            );
+            // 区域信息
+            Set<LocationDO> locationDOSet = locationDeviceRelationDOS.stream()
+                    .mapToLong(el -> Long.parseLong(el.getLocationId()))
+                    .boxed()
+                    .map(locationService::getById)
+                    .collect(Collectors.toSet());
+            // 组装维度名称
+            String dimensionName = String.join("+", locationDOSet.stream().map(LocationDO::getName).collect(Collectors.toSet()));
             MeteringTypeOrderlyRespVO respVO = new MeteringTypeOrderlyRespVO();
             BigDecimal value = BigDecimal.ZERO;
             //获取设备信息
@@ -604,9 +616,9 @@ public class MeteringServiceImpl implements MeteringService {
             Set<Long> deviceIds = list.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
             //拼接es索引（拼接时确定索引是否存在，只有索引存在才会被存入indexNames）
             Set<String> indexNames = null;
-            if(deviceIds.size() > 0){
+            if (CollUtil.isNotEmpty(deviceIds)) {
                 List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIds).getCheckedData();
-                if(EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())){
+                if (EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())) {
                     // 电
                     indexNames = esUtils.indexNames(productList.stream()
                             .map(dto -> String.valueOf(dto.getId()))
@@ -646,16 +658,16 @@ public class MeteringServiceImpl implements MeteringService {
                 }
                 // 初始化MeteringDeviceRespVO
                 MeteringDeviceRespVO meteringDeviceRespVO = new MeteringDeviceRespVO();
-                if(DateTypeEnum.DAY.equals(countType)){
+                if (DateTypeEnum.DAY.equals(countType)) {
                     //如果维度是天，只要前10位
-                    meteringDeviceRespVO.setDimension(dateTimeFormatter.format(startTime).substring(0,10));
-                }else{
+                    meteringDeviceRespVO.setDimension(dateTimeFormatter.format(startTime).substring(0, 10));
+                } else {
                     meteringDeviceRespVO.setDimension(dateTimeFormatter.format(startTime));
                 }
                 meteringDeviceRespVO.setStartTime(dateTimeFormatter.format(startTime));
                 meteringDeviceRespVO.setEndTime(dateTimeFormatter.format(endTime));
                 meteringDeviceRespVO.setValue(value);
-                if(null != indexNames && indexNames.size() > 0 ) {
+                if (CollUtil.isNotEmpty(indexNames)) {
                     SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                             .indexName(indexNames.toArray(new String[0]))
                             .in(ElectricMeterDocument::getDeviceId, deviceIds)
@@ -669,7 +681,7 @@ public class MeteringServiceImpl implements MeteringService {
                 }
                 resultList.add(meteringDeviceRespVO);
             }
-            respVO.setName(stringBuilder.toString());
+            respVO.setName(dimensionName);
             respVO.setList(resultList);
             mapList.add(respVO);
         }
@@ -679,6 +691,9 @@ public class MeteringServiceImpl implements MeteringService {
     @Override
     public PageResult<DeviceLevelRespVO> meteringDeviceReportHistory(DeviceReportHistoryReqVO reqVO) {
         PageResult<DeviceLevelRespVO> pageResult = new PageResult<>();
+
+        String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
+
         List<DeviceLevelRespVO> deviceLevelRespList = new ArrayList<>();
         List<DeviceLevelDO> deviceLevelDOList = deviceLevelMapper.selectLists(
                 new DeviceLevelPageReqVO().setParentId(reqVO.getId()).setType(reqVO.getType()));

@@ -588,7 +588,11 @@ public class BpmTaskServiceImpl implements BpmTaskService {
         // 2. 添加委托意见
         AdminUserRespDTO currentUser = adminUserApi.getUser(userId).getCheckedData();
         taskService.addComment(taskId, task.getProcessInstanceId(), BpmCommentTypeEnum.TRANSFER.getType(),
-                BpmCommentTypeEnum.TRANSFER.formatComment(currentUser.getNickname(), assigneeUser.getNickname(), reqVO.getReason()));
+                BpmCommentTypeEnum.TRANSFER.formatComment(
+                        currentUser.getNickname(),
+                        assigneeUser.getNickname(),
+                        Optional.of(reqVO.getReason()).filter(StrUtil::isNotBlank).orElse("无")
+                ));
 
         // 3.1 设置任务所有人 (owner) 为原任务的处理人 (assignee)
         taskService.setOwner(taskId, task.getAssignee());

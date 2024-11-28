@@ -129,9 +129,9 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         dateList.forEach(
                 date -> {
                     //请求
-                    LeaseAndSaleContractRespBO lease = flyRiseCockpitUtils.getLeaseContract(date[0], date[1],null);
+                    LeaseOrSaleContractRespBO lease = flyRiseCockpitUtils.getLeaseContract(date[0], date[1],null);
                     if (ObjectUtil.isNotNull(lease) || ObjectUtil.isNotNull(lease.getData())){
-                        LeaseAndSaleContractRespBO.LeaseContractData data = lease.getData().get(0);
+                        LeaseOrSaleContractRespBO.LeaseContractData data = lease.getData().get(0);
                         completedList.add(Optional.ofNullable(data.getContractAmount()).orElse(BigDecimal.ZERO));
                         respVO.setTotal(Optional.ofNullable(data.getPlanContractAmount()).orElse(BigDecimal.ZERO));
                     }
@@ -152,9 +152,9 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         dateList.forEach(
                 date -> {
                     //请求
-                    LeaseAndSaleContractRespBO lease = flyRiseCockpitUtils.getSaleContract(date[0], date[1],null);
+                    LeaseOrSaleContractRespBO lease = flyRiseCockpitUtils.getSaleContract(date[0], date[1],null);
                     if (ObjectUtil.isNotNull(lease) || ObjectUtil.isNotNull(lease.getData())){
-                        LeaseAndSaleContractRespBO.LeaseContractData data = lease.getData().get(0);
+                        LeaseOrSaleContractRespBO.LeaseContractData data = lease.getData().get(0);
                         completedList.add(Optional.ofNullable(data.getContractAmount()).orElse(BigDecimal.ZERO));
                         respVO.setTotal(Optional.ofNullable(data.getPlanContractAmount()).orElse(BigDecimal.ZERO));
                     }
@@ -494,9 +494,9 @@ public class IntegrativeServiceImpl implements IntegrativeService{
             Optional.ofNullable(signingData.getDiff()).ifPresent(respVO::setSigningUncompleted);
         }
         //租赁合同签约额
-        LeaseAndSaleContractRespBO leaseContract = flyRiseCockpitUtils.getLeaseContract(startTime, endTime, thirdId);
+        LeaseOrSaleContractRespBO leaseContract = flyRiseCockpitUtils.getLeaseContract(startTime, endTime, thirdId);
         if (ObjectUtil.isNotNull(leaseContract) || ObjectUtil.isNotNull(leaseContract.getData())){
-            LeaseAndSaleContractRespBO.LeaseContractData leaseData = leaseContract.getData().get(0);
+            LeaseOrSaleContractRespBO.LeaseContractData leaseData = leaseContract.getData().get(0);
             //总数
             Optional.ofNullable(leaseData.getPlanContractAmount()).ifPresent(respVO::setLeaseTotal);
             //已完成数
@@ -505,9 +505,9 @@ public class IntegrativeServiceImpl implements IntegrativeService{
             Optional.ofNullable(leaseData.getDiff()).ifPresent(respVO::setLeaseUncompleted);
         }
         //销售合同签约额
-        LeaseAndSaleContractRespBO saleContract = flyRiseCockpitUtils.getSaleContract(startTime, endTime, thirdId);
+        LeaseOrSaleContractRespBO saleContract = flyRiseCockpitUtils.getSaleContract(startTime, endTime, thirdId);
         if (ObjectUtil.isNotNull(saleContract) || ObjectUtil.isNotNull(saleContract.getData())){
-            LeaseAndSaleContractRespBO.LeaseContractData saleData = saleContract.getData().get(0);
+            LeaseOrSaleContractRespBO.LeaseContractData saleData = saleContract.getData().get(0);
             //总数
             Optional.ofNullable(saleData.getPlanContractAmount()).ifPresent(respVO::setSaleTotal);
             //已完成数
@@ -568,7 +568,7 @@ public class IntegrativeServiceImpl implements IntegrativeService{
         }
         String thirdId = tenant.getThirdId();
         //查询
-        OperationalAnalysisRespBO operationalAnalysis = flyRiseCockpitUtils.getOperationalAnalysis(thirdId);
+        OperationalAnalysisRespBO operationalAnalysis = flyRiseCockpitUtils.getOperationalAnalysis(CollUtil.newArrayList(thirdId));
         if (ObjectUtil.isNotNull(operationalAnalysis) && CollUtil.isNotEmpty(operationalAnalysis.getData())){
             //获取当前年和当前月
             LocalDate now = LocalDate.now();

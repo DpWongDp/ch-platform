@@ -18,7 +18,7 @@ public class BpmTaskTransferReqVO {
     private Long assigneeUserId;
 
     @Schema(description = "转办原因", requiredMode = Schema.RequiredMode.REQUIRED, example = "做不了决定，需要你先帮忙瞅瞅")
-    @NotEmpty(message = "转办原因不能为空")
+    // @NotEmpty(message = "转办原因不能为空")
     private String reason;
 
 }

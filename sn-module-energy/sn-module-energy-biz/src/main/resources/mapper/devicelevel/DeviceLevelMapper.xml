@@ -12,9 +12,10 @@
     <select id="getAllTree" resultType="com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevelTreeRepVO">
         SELECT p.id,p.parent_id,p.device_name name,p.device_id deviceId,p.device_code deviceCode,
                p.type,p.creator,p.create_time,p.updater,p.update_time,p.remarks,
-               (SELECT COUNT(1) FROM energy_device_level WHERE parent_id = p.id ) treeCount
+               (SELECT COUNT(1) FROM energy_device_level WHERE parent_id = p.id and deleted = 0) treeCount
         FROM energy_device_level p
         <where>
+            p.deleted = 0
             <if test="null != type">
                 AND p.type = #{type}
             </if>
@@ -25,7 +26,8 @@
         FROM energy_metering as em
         left join energy_device_level p
         on p.device_code=em.device_code
-        <where> 1=1
+        <where>
+            p.deleted = 0 and em.deleted = 0
             <if test="null != type">
                 AND p.type = #{type}
             </if>
@@ -36,16 +38,17 @@
         </where>
     </select>
     <select id="getListBySpaceId" resultType="com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO">
-        SELECT distinct p.device_id as  deviceId
+        SELECT distinct p.device_id as deviceId
         FROM energy_device_level p
         left join energy_location_device_relation eldr
         on eldr.device_id=p.device_id
-        <where>1=1 and eldr.deleted=0
+        <where>
+            p.deleted = 0 and eldr.deleted = 0
             <if test="null != type">
                 AND p.type = #{type} And eldr.type = #{type}
             </if>
             <if test="null != spaceId and spaceId > 1">
-                AND  eldr.location_id = #{spaceId}
+                AND eldr.location_id = #{spaceId}
             </if>
         </where>
     </select>

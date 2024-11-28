@@ -80,4 +80,19 @@ public class FlyRiseProperties {
      */
     private String operationalAnalysisUrl;
 
+    /**
+     * 获取转化漏斗信息(潜在客户、意向客户、协议数量、签约数量及其对应转化率)
+     */
+    private String conversionFunnelUrl;
+
+    /**
+     * 获取房源流转信息(本年流转率、上年流转率、本年平均计租率、本年出租率、空置面积、本年计租均价)
+     */
+    private String turnoverRateUrl;
+
+    /**
+     * 获取管理费信息(应收、实收)
+     */
+    private String managerDetailUrl;
+
 }

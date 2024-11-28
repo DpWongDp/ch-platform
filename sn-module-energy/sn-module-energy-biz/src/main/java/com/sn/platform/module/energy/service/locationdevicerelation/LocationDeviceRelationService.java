@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.service.locationdevicerelation;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo.*;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
@@ -14,7 +15,7 @@ import java.util.Set;
  *
  * @author 广西文船
  */
-public interface LocationDeviceRelationService {
+public interface LocationDeviceRelationService extends IService<LocationDeviceRelationDO> {
 
     /**
      * 创建区域用能配置和设备关联
