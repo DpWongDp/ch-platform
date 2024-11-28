@@ -38,6 +38,7 @@ import com.sn.platform.module.maintenance.controller.admin.patrolorderdevice.vo.
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.MaintenanceDeviceRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderHandlingReqVo;
 import com.sn.platform.module.maintenance.convert.patrolorder.PatrolOrderConvert;
+import com.sn.platform.module.maintenance.convert.patrolorder.PatrolOrderListConvert;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorderdeitems.PatrolOrderDeitemsDO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorderdevice.PatrolOrderDeviceDO;
@@ -219,7 +220,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     @Override
     public PatrolOrderRespVO getPatrolOrder(Long id) {
-        PatrolOrderRespVO patrolOrderRespVO = PatrolOrderConvert.INSTANCE.convert(patrolOrderMapper.selectById(id));
+        PatrolOrderRespVO patrolOrderRespVO = PatrolOrderListConvert.INSTANCE.convert(patrolOrderMapper.selectById(id));
         LambdaQueryWrapper<PatrolOrderDeviceDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, PatrolOrderDeviceDO::getOrderId, id);
         List<PatrolOrderDeviceDO> list = patrolOrderDeviceMapper.selectList(lqw);
@@ -242,7 +243,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     public PageResult<PatrolOrderRespVO> getPatrolOrderPage(PatrolOrderPageReqVO pageReqVO) {
         //构建一体化平台需要分类状态
         buildParamYth(pageReqVO);
-        PageResult<PatrolOrderRespVO> pageResult = PatrolOrderConvert.INSTANCE.convertPage(patrolOrderMapper.selectPage(pageReqVO));
+        PageResult<PatrolOrderRespVO> pageResult = PatrolOrderListConvert.INSTANCE.convertPage(patrolOrderMapper.selectPage(pageReqVO));
         if (ObjectUtil.isNotNull(pageResult) && CollUtil.isNotEmpty(pageResult.getList())) {
             pageResult.getList().forEach(e -> {
                 LambdaQueryWrapper<PatrolOrderDeviceDO> lqw = new LambdaQueryWrapper<>();
