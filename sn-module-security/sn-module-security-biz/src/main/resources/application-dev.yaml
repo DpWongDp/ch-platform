@@ -67,23 +67,24 @@ defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 
 spring:
   cloud:
+    function:
+      definition: bimSendConsumer;ruleAlarmMessageConsumer;parkingMessageConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
-      function:
-        definition: eventSendConsumer;eventAlarmSendConsumer;eventRegisterEventConsumer;ruleAlarmMessageConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
-        bimSend-out-0:
-          destination: ${defaultPrefix}security_bim_send
-        bimSendConsumer-in-0:
-          destination: ${defaultPrefix}security_bim_send
-          content-type: application/json
-          group: ${defaultPrefix}security_bim_send_group
-        # 告警记录数据
         ruleAlarmMessageConsumer-in-0:
           destination: ${defaultPrefix}tp_rule_message_result
           content-type: application/json
           group: ${defaultPrefix}tp_rule_message_result_group
+        parkingMessageConsumer-in-0:
+          destination: ${defaultPrefix}tp_parking_message_report
+          content-type: application/json
+          group: ${defaultPrefix}tp_parking_message_report_group
+        personnelMessageConsumer-in-0:
+          destination: ${defaultPrefix}tp_personnel_message_report
+          content-type: application/json
+          group: ${defaultPrefix}tp_personnel_message_report_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
@@ -94,9 +95,6 @@ spring:
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
             group: ${defaultProducerGroup} # 生产者分组
             send-type: SYNC # 发送模式，SYNC 同步
-          consumer:
-            group: ${defaultConsumerGroup}
-            concurrency: 1
         bindings:
           springCloudBusInput:
             consumer:

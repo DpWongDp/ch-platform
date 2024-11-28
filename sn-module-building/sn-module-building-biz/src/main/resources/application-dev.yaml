@@ -69,8 +69,6 @@ spring:
   cloud:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
-      function:
-        definition: busConsumer;
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
@@ -81,9 +79,6 @@ spring:
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
             group: ${defaultProducerGroup} # 生产者分组
             send-type: SYNC # 发送模式，SYNC 同步
-          consumer:
-            group: ${defaultConsumerGroup}
-            concurrency: 1
         bindings:
           springCloudBusInput:
             consumer:

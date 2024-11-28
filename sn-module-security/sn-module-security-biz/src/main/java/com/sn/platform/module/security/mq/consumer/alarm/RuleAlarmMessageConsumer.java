@@ -8,9 +8,9 @@ import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmReco
 import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
-import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
+
+import java.util.function.Consumer;
 
 /**
  * <h1>告警规则消费者</h1>
@@ -20,18 +20,12 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@RocketMQMessageListener(
-        topic = "kxc_tp_rule_message_result",
-        consumerGroup = "kxc_tp_rule_message_result_group",
-        maxReconsumeTimes = 1,
-        consumeTimeout = 30L
-)
-public class RuleAlarmMessageConsumer implements RocketMQListener<RuleAlarmMessageDTO> {
+public class RuleAlarmMessageConsumer implements Consumer<RuleAlarmMessageDTO> {
     
     private final AlarmRecordService alarmRecordService;
     
     @Override
-    public void onMessage(RuleAlarmMessageDTO message) {
+    public void accept(RuleAlarmMessageDTO message) {
         if (ObjectUtil.isNull(message)) {
             log.warn("[RuleAlarmMessageConsumer] 没有消息内容, msgId: [{}]", message);
             return;

@@ -89,10 +89,10 @@ defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 
 spring:
   cloud:
+    function:
+      definition: realtimeMessageConsumer;busConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
-      function:
-        definition: realtimeMessageConsumer;busConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
         #  assets 模块的实时数据队列
@@ -113,9 +113,6 @@ spring:
             group: ${defaultProducerGroup} # 生产者分组
             sync: true # 发送模式，SYNC 同步
             send-type: SYNC # 发送模式，SYNC 同步
-          consumer:
-            group: ${defaultConsumerGroup}
-            concurrency: 1
         bindings:
           realtimeMessageConsumer-in-0:
             consumer:

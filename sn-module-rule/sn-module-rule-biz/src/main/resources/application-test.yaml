@@ -89,17 +89,17 @@ defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 
 spring:
   cloud:
+    function:
+      definition: realtimeMessageConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
-      function:
-        definition: realtimeMessageConsumer;busConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
         #  assets 模块的实时数据队列
         realtimeMessageConsumer-in-0:
-          destination: ${defaultConsumerGroup}tp_assets_properties_report
+          destination: ${defaultPrefix}tp_assets_properties_report
           content-type: application/json
-          group: ${defaultConsumerGroup}tp_assets_properties_report_group
+          group: ${defaultPrefix}tp_assets_properties_report_group
         messageResultProducer-out-0: # out 生产者
           destination: ${defaultPrefix}tp_rule_message_result
       # Spring Cloud Stream RocketMQ 配置项
@@ -115,14 +115,6 @@ spring:
             send-type: SYNC # 发送模式，SYNC 同步
           consumer:
             group: ${defaultConsumerGroup}
-            concurrency: 1
-        bindings:
-          realtimeMessageConsumer-in-0:
-            consumer:
-              enable: true
-          springCloudBusInput:
-            consumer:
-              message-model: BROADCASTING # 重要，解决 Spring Cloud Bus RocketMQ 默认不是 BROADCASTING 广播消费的问题
       binding-retry-interval: 7200 # 消息绑定重试间隔时间，单位：秒，默认为 30 秒。考虑到本地可能不启动 RocketMQ 服务，设置为 2 小时
 
     # Spring Cloud Bus 配置项，对应 BusProperties 类
