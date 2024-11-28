@@ -421,6 +421,14 @@ public class OperationalServiceImpl implements OperationalService {
     }
 
     @Override
+    public OperationalGroupReceivableRatioRespVO getGroupReceivableRatio(Long tenantId) {
+        //响应数据预处理
+        OperationalGroupReceivableRatioRespVO respVO = OperationalGroupReceivableRatioRespVO.of();
+        //TODO:业务逻辑待补充！
+        return null;
+    }
+
+    @Override
     public List<OperationalRentTopRespVO> getGroupRentTop() {
         //拼接租户第三方id集合
         List<TenantSimpleRespDTO> parkList = tenantApi.getParkList(TenantContextHolder.getTenantId()).getCheckedData();

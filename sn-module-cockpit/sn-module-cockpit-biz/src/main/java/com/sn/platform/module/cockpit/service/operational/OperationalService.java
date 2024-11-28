@@ -55,6 +55,13 @@ public interface OperationalService {
     OperationalGroupRentRespVO getGroupRentYear();
 
     /**
+     * 获取应收费用占比
+     * @param tenantId 租户id(本平台)
+     * @return 信息
+     */
+    OperationalGroupReceivableRatioRespVO getGroupReceivableRatio(Long tenantId);
+
+    /**
      * 获取租金回收TOP10
      * @return 信息
      */

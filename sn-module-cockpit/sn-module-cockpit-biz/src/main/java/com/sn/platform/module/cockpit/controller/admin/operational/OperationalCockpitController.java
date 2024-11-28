@@ -82,6 +82,15 @@ public class OperationalCockpitController {
         return success(operationalService.getGroupRentYear());
     }
 
+    @GetMapping("/get/group/ratio")
+    @Operation(summary = "运营驾驶舱(集团侧)-获取应收费用占比")
+    public CommonResult<OperationalGroupReceivableRatioRespVO> getGroupReceivableRatio(Long tenantId){
+        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
+            throw exception("运营驾驶舱(集团侧)-获取应收费用占比-请求头未携带租户信息！");
+        }
+        return success(operationalService.getGroupReceivableRatio(tenantId));
+    }
+
     @GetMapping("/get/group/top/rent")
     @Operation(summary = "运营驾驶舱(集团侧)-租金回收TOP10")
     public CommonResult<List<OperationalRentTopRespVO>> getGroupRentTop(){
