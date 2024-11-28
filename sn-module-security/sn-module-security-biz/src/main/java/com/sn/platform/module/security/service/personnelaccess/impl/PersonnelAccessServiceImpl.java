@@ -154,6 +154,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             log.error("[分页查询人员通行记录]-es查询结果为空！");
         }
         List<PersonnelAccessRecordDocument> list = personnelAccessEsPageInfo.getList();
+        long total = personnelAccessEsPageInfo.getTotal();
         //结果对象包装
         List<PersonnelAccessRespVO> result = list.stream()
                 .map(document -> {
@@ -163,7 +164,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 })
                 .collect(Collectors.toList());
         pageResult.setList(result);
-        pageResult.setTotal((long)result.size());
+        pageResult.setTotal(total);
         return pageResult;
     }
 
