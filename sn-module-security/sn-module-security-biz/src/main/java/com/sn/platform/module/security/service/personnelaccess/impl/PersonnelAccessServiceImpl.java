@@ -117,7 +117,10 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
         if (!exist) {
-            throw exception("[分页查询人员通行记录]-ES异常！索引失效,[{}]", indexName);
+            log.error("[分页查询人员通行记录]-ES异常！索引失效,[{}]", indexName);
+            pageResult.setList(personnelAccessRespList);
+            pageResult.setTotal((long)personnelAccessRespList.size());
+            return pageResult;
         }
         //非空字段校验
         EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo;
@@ -152,6 +155,9 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         personnelAccessEsPageInfo = personnelAccessRecordMapper.pageQuery(wrapper, reqVO.getPageNo(), reqVO.getPageSize());
         if (ObjectUtil.isNull(personnelAccessEsPageInfo) || ObjectUtil.isNull(personnelAccessEsPageInfo.getList())){
             log.error("[分页查询人员通行记录]-es查询结果为空！");
+            pageResult.setList(personnelAccessRespList);
+            pageResult.setTotal((long)personnelAccessRespList.size());
+            return pageResult;
         }
         List<PersonnelAccessRecordDocument> list = personnelAccessEsPageInfo.getList();
         long total = personnelAccessEsPageInfo.getTotal();
@@ -221,7 +227,8 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
         if (!exist) {
-            throw exception("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+            log.error("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+            return respList;
         }
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
         wrapper.indexName(indexName);
@@ -366,7 +373,8 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
         if (!exist) {
-            throw exception("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+            log.error("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+            return new ArrayList<>();
         }
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
         wrapper.indexName(indexName);
@@ -411,7 +419,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             }
         }catch (Exception e){
             log.error("[根据起止时间统计人员通行记录集合]-总能耗日期直方图信息获取失败，异常信息为：{}",e.getMessage());
-            throw exception("总能耗获取失败");
+            return resultList;
         }
         return resultList;
     }
