@@ -56,7 +56,9 @@ import static com.sn.platform.module.energy.service.cockpit.CockpitReportOperato
 @RequiredArgsConstructor
 public class ParkCockpitReportServiceImpl {
 
+    //等效植树 = 碳减排量 / 0.73
     private static final BigDecimal TREE_COEFFICIENT = new BigDecimal("0.73");
+    // 等效标煤 = 发电量 * 0.7143
     private static final BigDecimal COAL_COEFFICIENT = new BigDecimal("0.7143");
     private final CockpitReportOperator cockpitReportOperator;
     private final LocationMapper locationMapper;
@@ -235,72 +237,83 @@ public class ParkCockpitReportServiceImpl {
      */
     public LowCarbonOverviewRespVO getLowCarbonOverview(EnergyGroupCountReqVO reqVO) {
         // 1. 获取时间范围
-        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
-                reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
+        try {
+            List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
+                    reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
-        // 3. 遍历租户,累加各项指标
-        BigDecimal totalGeneration = BigDecimal.ZERO;
-        BigDecimal totalSelfUse = BigDecimal.ZERO;
+            LowCarbonOverviewRespVO lowCarbonOverviewRespVO = new LowCarbonOverviewRespVO();
 
-        // 3.1 获取逆变器产品和设备
-        List<ProductSimpleInfoDTO> inverterProducts = deviceApi.getProductListByCode(
-                DataTypeConstants.INVERTER).getCheckedData();
+            // 3. 遍历租户,累加各项指标
+            BigDecimal totalGeneration = BigDecimal.ZERO;
+            BigDecimal totalSelfUse = BigDecimal.ZERO;
 
-        String inverterProductId = String.valueOf(inverterProducts.get(0).getId());
-        List<DeviceRespDTO> inverterDevices = deviceApi.getDeviceList(
-                        DeviceQueryRespDTO.of()
-                                .setProductId(inverterProductId))
-                .getCheckedData();
+            // 3.1 获取逆变器产品和设备
+            List<ProductSimpleInfoDTO> inverterProducts = deviceApi.getProductListByCode(
+                    DataTypeConstants.INVERTER).getCheckedData();
 
-        // 3.2 获取逆变器设备ID列表
-        List<String> inverterDeviceIds = inverterDevices.stream()
-                .map(device -> device.getId().toString())
-                .collect(Collectors.toList());
+            if (CollUtil.isEmpty(inverterProducts)) {
+                log.warn("[园区侧能效驾驶舱-低碳节能-总览]] 未找到逆变器产品列表");
+                return lowCarbonOverviewRespVO;
+            }
 
-        // 3.3 获取索引名
-        String indexName = cockpitReportOperator.getPropEsIndexName(
-                inverterDevices.get(0).getId());
+            String inverterProductId = String.valueOf(inverterProducts.get(0).getId());
+            List<DeviceRespDTO> inverterDevices = deviceApi.getDeviceList(
+                            DeviceQueryRespDTO.of()
+                                    .setProductId(inverterProductId))
+                    .getCheckedData();
 
-        // 3.4 累加发电量和自用量
-        for (LocalDateTime[] timeRange : timeRanges) {
-            Long startTime = LocalDateTimeUtils.getTimestamp(timeRange[0]);
-            Long endTime = LocalDateTimeUtils.getTimestamp(timeRange[1]);
+            // 3.2 获取逆变器设备ID列表
+            List<String> inverterDeviceIds = inverterDevices.stream()
+                    .map(device -> device.getId().toString())
+                    .collect(Collectors.toList());
 
-            // 发电量(WP)
-            BigDecimal generation = cockpitReportOperator.calculatePropPeriodUsage(
-                    inverterDeviceIds, indexName, startTime, endTime, DataTypeConstants.WP);
-            totalGeneration = totalGeneration.add(generation);
+            // 3.3 获取索引名
+            String indexName = cockpitReportOperator.getPropEsIndexName(
+                    inverterDevices.get(0).getId());
 
-            // 自用量(FAP)
-            BigDecimal selfUse = cockpitReportOperator.calculatePropPeriodUsage(
-                    inverterDeviceIds, indexName, startTime, endTime, DataTypeConstants.FAP);
-            totalSelfUse = totalSelfUse.add(selfUse);
+            // 3.4 累加发电量和自用量
+            for (LocalDateTime[] timeRange : timeRanges) {
+                Long startTime = LocalDateTimeUtils.getTimestamp(timeRange[0]);
+                Long endTime = LocalDateTimeUtils.getTimestamp(timeRange[1]);
+
+                // 发电量(WP)
+                BigDecimal generation = cockpitReportOperator.calculatePropPeriodUsage(
+                        inverterDeviceIds, indexName, startTime, endTime, DataTypeConstants.WP);
+                totalGeneration = totalGeneration.add(generation);
+            }
+
+            // 4. 计算各项指标 这里暂时只统计电的碳排因子
+            BigDecimal carbonFactor = cockpitReportOperator.getCarbonFactor(EnergyTypeConstants.ELECT.getKey());
+
+            BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getStartTime(), reqVO.getEnergyType());
+
+
+            // 5. 计算碳减排相关指标
+            // 碳减排量 = 发电量 * 碳排因子
+            BigDecimal carbonReduction = totalGeneration.multiply(carbonFactor)
+                    .setScale(CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP);
+            // 等效植树 = 碳减排量 / 0.73
+            BigDecimal equivalentTrees = carbonReduction.divide(TREE_COEFFICIENT,
+                    CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP);
+            // 等效标煤 = 发电量 * 0.7143
+            BigDecimal equivalentCoal = totalGeneration.multiply(COAL_COEFFICIENT)
+                    .setScale(CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP);
+            // 节约费用 = 自用量 * 平均电价
+            BigDecimal costSaving = totalSelfUse.multiply(price)
+                    .setScale(CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP);
+
+
+            // 6. 返回结果
+            return lowCarbonOverviewRespVO
+                    .setCarbonReduction(NumberUtil.nullToZero(carbonReduction).setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setEquivalentTrees(NumberUtil.nullToZero(equivalentTrees).setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setEquivalentCoal(NumberUtil.nullToZero(equivalentCoal).setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setEnergySaving(NumberUtil.nullToZero(totalSelfUse).setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setCostSaving(costSaving.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+        } catch (Exception e) {
+            log.error("[园区侧能效驾驶舱-低碳节能-总览] 统计异常", e);
+            return new LowCarbonOverviewRespVO();
         }
-
-        // 4. 计算各项指标 这里暂时只统计电的碳排因子
-        BigDecimal carbonFactor = cockpitReportOperator.getCarbonFactor(EnergyTypeConstants.ELECT.getKey());
-
-        BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getStartTime(), reqVO.getEnergyType());
-
-
-        // 5. 计算碳减排相关指标
-        // 碳减排量 = 发电量 * 碳排因子
-        BigDecimal carbonReduction = totalGeneration.multiply(carbonFactor);
-        // 等效植树 = 碳减排量 / 0.73
-        BigDecimal equivalentTrees = carbonReduction.divide(TREE_COEFFICIENT,
-                CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP);
-        // 等效标煤 = 发电量 * 0.7143
-        BigDecimal equivalentCoal = totalGeneration.multiply(COAL_COEFFICIENT);
-        // 节约费用 = 自用量 * 平均电价
-        BigDecimal costSaving = totalSelfUse.multiply(price);
-
-        // 6. 返回结果
-        return new LowCarbonOverviewRespVO()
-                .setCarbonReduction(carbonReduction.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
-                .setEquivalentTrees(equivalentTrees.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
-                .setEquivalentCoal(equivalentCoal.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
-                .setEnergySaving(totalSelfUse.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
-                .setCostSaving(costSaving.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
     }
 
 
