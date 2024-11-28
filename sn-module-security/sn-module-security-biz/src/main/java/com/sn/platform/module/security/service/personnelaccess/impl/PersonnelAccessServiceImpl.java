@@ -356,6 +356,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(reqBO.getCategoryCode());
         if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
             log.error("[根据起止时间统计人员通行记录集合]-当前租户无有效设备，不处理！");
+            return new ArrayList<>();
         }
         List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
         List<Long> deviceIdList = deviceList.stream()
