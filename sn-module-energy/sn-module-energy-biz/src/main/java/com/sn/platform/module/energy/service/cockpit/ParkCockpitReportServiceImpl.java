@@ -241,7 +241,12 @@ public class ParkCockpitReportServiceImpl {
             List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(
                     reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
-            LowCarbonOverviewRespVO lowCarbonOverviewRespVO = new LowCarbonOverviewRespVO();
+            LowCarbonOverviewRespVO lowCarbonOverviewRespVO = new LowCarbonOverviewRespVO()
+                    .setCarbonReduction(BigDecimal.ZERO)
+                    .setEquivalentTrees(BigDecimal.ZERO)
+                    .setEnergySaving(BigDecimal.ZERO)
+                    .setEquivalentCoal(BigDecimal.ZERO)
+                    .setCostSaving(BigDecimal.ZERO);
 
             // 3. 遍历租户,累加各项指标
             BigDecimal totalGeneration = BigDecimal.ZERO;
@@ -285,7 +290,7 @@ public class ParkCockpitReportServiceImpl {
             // 4. 计算各项指标 这里暂时只统计电的碳排因子
             BigDecimal carbonFactor = cockpitReportOperator.getCarbonFactor(EnergyTypeConstants.ELECT.getKey());
 
-            BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getStartTime(), reqVO.getEnergyType());
+            BigDecimal price = cockpitReportOperator.getUnitPrice(reqVO.getStartTime(), EnergyTypeConstants.ELECT.getKey());
 
 
             // 5. 计算碳减排相关指标
@@ -312,7 +317,12 @@ public class ParkCockpitReportServiceImpl {
                     .setCostSaving(costSaving.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
         } catch (Exception e) {
             log.error("[园区侧能效驾驶舱-低碳节能-总览] 统计异常", e);
-            return new LowCarbonOverviewRespVO();
+            return new LowCarbonOverviewRespVO()
+                    .setCarbonReduction(BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setEquivalentTrees(BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setEquivalentCoal(BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setEnergySaving(BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setCostSaving(BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
         }
     }
 
@@ -668,7 +678,7 @@ public class ParkCockpitReportServiceImpl {
                     .orElse(null);
 
             String electricIndexName = cockpitReportOperator.getEsIndexName(
-                    firstElectricDeviceCode, reqVO.getEnergyType());
+                    firstElectricDeviceCode, EnergyTypeConstants.ELECT.getKey());
 
             if (StrUtil.isNotBlank(electricIndexName)) {
                 BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(
@@ -690,7 +700,7 @@ public class ParkCockpitReportServiceImpl {
                     .orElse(null);
 
             String waterIndexName = cockpitReportOperator.getEsIndexName(
-                    firstWaterDeviceCode, reqVO.getEnergyType());
+                    firstWaterDeviceCode, EnergyTypeConstants.WATER.getKey());
 
             if (StrUtil.isNotBlank(waterIndexName)) {
                 BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(
@@ -712,45 +722,47 @@ public class ParkCockpitReportServiceImpl {
         CarbonEmissionStatisticsRespVO result = new CarbonEmissionStatisticsRespVO();
 
         // 设置总量
-        result.setCarbonEmission(totalCarbonEmission.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
+        result.setCarbonEmission(NumberUtil.nullToZero(totalCarbonEmission).setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
                 .setElectricityUsage(totalElectricity.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP))
                 .setWaterUsage(totalWater.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
 
         // 8. 计算人均指标
-        if (totalPeople.compareTo(BigDecimal.ZERO) > 0) {
-            // 人均碳排放
-            result.setPerCapitaCarbonEmission(totalCarbonEmission
-                    .divide(totalPeople, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
-                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+        result.setPerCapitaCarbonEmission(totalPeople.compareTo(BigDecimal.ZERO) > 0 ?
+                NumberUtil.nullToZero(totalCarbonEmission)
+                        .divide(totalPeople, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                        .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP) :
+                BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
 
-            // 人均用电量
-            result.setPerCapitaElectricityUsage(totalElectricity
-                    .divide(totalPeople, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
-                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+        result.setPerCapitaElectricityUsage(totalPeople.compareTo(BigDecimal.ZERO) > 0 ?
+                NumberUtil.nullToZero(totalElectricity)
+                        .divide(totalPeople, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                        .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP) :
+                BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
 
-            // 人均用水量
-            result.setPerCapitaWaterUsage(totalWater
-                    .divide(totalPeople, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
-                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
-        }
+        result.setPerCapitaWaterUsage(totalPeople.compareTo(BigDecimal.ZERO) > 0 ?
+                NumberUtil.nullToZero(totalWater)
+                        .divide(totalPeople, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                        .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP) :
+                BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
 
         // 9. 计算单位面积指标
-        if (totalArea.compareTo(BigDecimal.ZERO) > 0) {
-            // 单位面积碳排放
-            result.setUnitAreaCarbonEmission(totalCarbonEmission
-                    .divide(totalArea, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
-                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+        result.setUnitAreaCarbonEmission(totalArea.compareTo(BigDecimal.ZERO) > 0 ?
+                NumberUtil.nullToZero(totalCarbonEmission)
+                        .divide(totalArea, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                        .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP) :
+                BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
 
-            // 单位面积用电量
-            result.setUnitAreaElectricityUsage(totalElectricity
-                    .divide(totalArea, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
-                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
+        result.setUnitAreaElectricityUsage(totalArea.compareTo(BigDecimal.ZERO) > 0 ?
+                NumberUtil.nullToZero(totalElectricity)
+                        .divide(totalArea, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                        .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP) :
+                BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
 
-            // 单位面积用水量
-            result.setUnitAreaWaterUsage(totalWater
-                    .divide(totalArea, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
-                    .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
-        }
+        result.setUnitAreaWaterUsage(totalArea.compareTo(BigDecimal.ZERO) > 0 ?
+                NumberUtil.nullToZero(totalWater)
+                        .divide(totalArea, CockpitReportOperator.CALCULATION_SCALE, RoundingMode.HALF_UP)
+                        .setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP) :
+                BigDecimal.ZERO.setScale(CockpitReportOperator.DISPLAY_SCALE, RoundingMode.HALF_UP));
 
         return result;
     }
@@ -768,12 +780,12 @@ public class ParkCockpitReportServiceImpl {
                 reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval());
 
         // 2. 获取能源设备父级数据
-        List<String> parentDeviceCodes = cockpitReportOperator.getParentDeviceCodes(reqVO.getEnergyType());
+        List<String> parentDeviceCodes = cockpitReportOperator.getParentDeviceCodes(EnergyTypeConstants.ELECT.getKey());
 
         // 3. 获取ES索引名称
         String indexName = cockpitReportOperator.getEsIndexName(
                 parentDeviceCodes.get(0),
-                reqVO.getEnergyType()
+                EnergyTypeConstants.ELECT.getKey()
         );
 
         if (StrUtil.isBlank(indexName)) {

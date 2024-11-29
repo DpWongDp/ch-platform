@@ -338,7 +338,7 @@ public class GroupCockpitReportServiceImpl {
         log.info("[集团侧能效驾驶舱-碳排分析] 开始统计, 参数:{}", JSONUtil.toJsonStr(reqVO));
 
         // 1. 参数校验
-        if (ObjectUtil.hasNull(reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getEnergyType())) {
+        if (ObjectUtil.hasNull(reqVO.getStartTime(), reqVO.getEndTime(), reqVO.getInterval())) {
             return Collections.emptyList();
         }
 
@@ -367,14 +367,14 @@ public class GroupCockpitReportServiceImpl {
                 // 3.2 获取索引名称
                 String indexName = cockpitReportOperator.getEsIndexName(
                         parentDeviceCodes.get(0),
-                        reqVO.getEnergyType()
+                        EnergyTypeConstants.ELECT.getKey()
                 );
                 if (StrUtil.isBlank(indexName)) {
                     continue;
                 }
 
                 // 3.3 获取碳排放因子
-                BigDecimal carbonFactor = cockpitReportOperator.getCarbonFactor(reqVO.getEnergyType());
+                BigDecimal carbonFactor = cockpitReportOperator.getCarbonFactor(EnergyTypeConstants.ELECT.getKey());
                 if (carbonFactor.compareTo(BigDecimal.ZERO) == 0) {
                     continue;
                 }
@@ -390,7 +390,7 @@ public class GroupCockpitReportServiceImpl {
                             indexName,
                             LocalDateTimeUtils.getTimestamp(timeRange[0]),
                             LocalDateTimeUtils.getTimestamp(timeRange[1]),
-                            reqVO.getEnergyType()
+                            EnergyTypeConstants.ELECT.getKey()
                     );
                     totalUsage = totalUsage.add(NumberUtil.nullToZero(usage));
                 }
@@ -411,8 +411,8 @@ public class GroupCockpitReportServiceImpl {
                 // 3.7 添加结果
                 result.add(new CarbonEmissionVO()
                         .setName(tenant.getName())
-                        .setEmission(emission.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
-                        .setReduction(reduction.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)));
+                        .setEmission(NumberUtil.nullToZero(emission).setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
+                        .setReduction(NumberUtil.nullToZero(reduction).setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)));
 
             } catch (Exception e) {
                 log.error("[集团侧能效驾驶舱-碳排分析] 计算租户:{} 碳排放量失败", tenant.getName(), e);
