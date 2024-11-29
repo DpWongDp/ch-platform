@@ -74,63 +74,52 @@ public class GroupCockpitReportServiceImpl {
         BigDecimal totalUsage = BigDecimal.ZERO;
 
         for (TenantSimpleRespDTO tenant : tenants) {
-
             TenantContextHolder.setTenantId(tenant.getId());
             TenantContextHolder.setIgnore(false);
+
             // 获取园区下的设备
             List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
                     new LambdaQueryWrapper<DeviceLevelDO>()
                             .eq(DeviceLevelDO::getType, reqVO.getEnergyType())
                             .eq(DeviceLevelDO::getParentId, 0L)
-                            .eq(DeviceLevelDO::getTenantId, tenant.getId())
             );
 
-            if (CollUtil.isEmpty(devices)) {
-                continue;
-            }
-
-            List<String> deviceCodes = devices.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toList());
-
-            String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
-
-
-            // 获取索引名称
-            String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
-            if (StrUtil.isBlank(indexName)) {
-                continue;
-            }
-
-            // 计算园区用能量
             BigDecimal usage = BigDecimal.ZERO;
-            for (LocalDateTime[] timeRange : timeRanges) {
-                usage = usage.add(cockpitReportOperator.calculatePeriodUsage(
-                        deviceCodes, indexName,
-                        LocalDateTimeUtils.getTimestamp(timeRange[0]),
-                        LocalDateTimeUtils.getTimestamp(timeRange[1]),
-                        reqVO.getEnergyType()).setScale(CALCULATION_SCALE, RoundingMode.HALF_UP));
 
+            if (!CollUtil.isEmpty(devices)) {
+                List<String> deviceCodes = devices.stream()
+                        .map(DeviceLevelDO::getDeviceCode)
+                        .collect(Collectors.toList());
 
-                result.add(new EnergyUsageProportionVO()
-                        .setParkName(tenant.getName())
-                        .setUsage(usage.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)));
+                String firstDeviceCode = deviceCodes.stream()
+                        .filter(StrUtil::isNotBlank)
+                        .findFirst()
+                        .orElse(null);
 
+                // 获取索引名称
+                String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
 
-                totalUsage = totalUsage.add(usage);
-            }
-
-            // 3. 计算占比
-            if (totalUsage.compareTo(BigDecimal.ZERO) > 0) {
-                for (EnergyUsageProportionVO vo : result) {
-                    BigDecimal proportion = vo.getUsage()
-                            .divide(totalUsage, CALCULATION_SCALE, RoundingMode.HALF_UP)
-                            .multiply(new BigDecimal("100"))
-                            .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP);
-                    vo.setProportion(proportion);
+                if (StrUtil.isNotBlank(indexName)) {
+                    // 计算园区用能量
+                    for (LocalDateTime[] timeRange : timeRanges) {
+                        usage = usage.add(cockpitReportOperator.calculatePeriodUsage(
+                                        deviceCodes, indexName,
+                                        LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                                        LocalDateTimeUtils.getTimestamp(timeRange[1]),
+                                        reqVO.getEnergyType())
+                                .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP));
+                    }
                 }
             }
 
+            // 将结果添加移到这里，每个园区只添加一次
+            result.add(new EnergyUsageProportionVO()
+                    .setParkName(tenant.getName())
+                    .setUsage(usage.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)));
 
+            totalUsage = totalUsage.add(usage);
         }
+
         return result;
     }
 
@@ -156,53 +145,56 @@ public class GroupCockpitReportServiceImpl {
 
             TenantContextHolder.setTenantId(tenant.getId());
             TenantContextHolder.setIgnore(false);
+
+            BigDecimal currentUsage = BigDecimal.ZERO;
+            BigDecimal previousUsage = BigDecimal.ZERO;
+
             // 获取园区下的设备
             List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
                     new LambdaQueryWrapper<DeviceLevelDO>()
                             .eq(DeviceLevelDO::getType, reqVO.getEnergyType())
                             .eq(DeviceLevelDO::getParentId, 0L)
-                            .eq(DeviceLevelDO::getTenantId, tenant.getId())
             );
 
-            if (CollUtil.isEmpty(devices)) {
-                continue;
-            }
+            if (!CollUtil.isEmpty(devices)) {
 
-            List<String> deviceCodes = devices.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toList());
-            //返回deviceCodes 第一个不为空的
-            String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+                List<String> deviceCodes = devices.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toList());
+                //返回deviceCodes 第一个不为空的
+                String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
 
-            // 获取索引名称
-            String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
-            if (StrUtil.isBlank(indexName)) {
-                continue;
-            }
+                // 获取索引名称
+                String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
+                if (StrUtil.isBlank(indexName)) {
+                    continue;
+                }
 
-            // 4. 计算本期和上年同期用能量
-            BigDecimal currentUsage = BigDecimal.ZERO;
-            BigDecimal previousUsage = BigDecimal.ZERO;
-            for (LocalDateTime[] timeRange : timeRanges) {
-                // 本期用能量
-                currentUsage = currentUsage.add(cockpitReportOperator.calculatePeriodUsage(
-                        deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(
-                                timeRange[0]), LocalDateTimeUtils.getTimestamp(timeRange[1]), reqVO.getEnergyType())
-                        .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP));
+                // 4. 计算本期和上年同期用能量
+                if (StrUtil.isNotBlank(indexName)) {
+
+                    for (LocalDateTime[] timeRange : timeRanges) {
+                        // 本期用能量
+                        currentUsage = currentUsage.add(cockpitReportOperator.calculatePeriodUsage(
+                                        deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(
+                                                timeRange[0]), LocalDateTimeUtils.getTimestamp(timeRange[1]), reqVO.getEnergyType())
+                                .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP));
 
 
-                // 上年同期用能量
-                LocalDateTime lastYearStart = timeRange[0].minusYears(1);
-                LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
-                previousUsage = previousUsage.add(cockpitReportOperator.calculatePeriodUsage(
-                        deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(
-                                lastYearStart), LocalDateTimeUtils.getTimestamp(lastYearEnd), reqVO.getEnergyType())
-                        .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP));
+                        // 上年同期用能量
+                        LocalDateTime lastYearStart = timeRange[0].minusYears(1);
+                        LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
+                        previousUsage = previousUsage.add(cockpitReportOperator.calculatePeriodUsage(
+                                        deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(
+                                                lastYearStart), LocalDateTimeUtils.getTimestamp(lastYearEnd), reqVO.getEnergyType())
+                                .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP));
 
+                    }
+                }
             }
 
             result.add(new EnergyUsageAnalysisVO()
                     .setParkName(tenant.getName())
-                    .setPreviousUsage(previousUsage.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
-                    .setCurrentUsage(currentUsage.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)));
+                    .setPreviousUsage(NumberUtil.nullToZero(previousUsage).setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setCurrentUsage(NumberUtil.nullToZero(currentUsage).setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)));
         }
 
         return result;
@@ -235,43 +227,40 @@ public class GroupCockpitReportServiceImpl {
 
             TenantContextHolder.setTenantId(tenant.getId());
             TenantContextHolder.setIgnore(false);
+            BigDecimal totalCost = BigDecimal.ZERO;
             // 获取园区下的设备
             List<DeviceLevelDO> devices = deviceLevelMapper.selectList(
                     new LambdaQueryWrapper<DeviceLevelDO>()
                             .eq(DeviceLevelDO::getType, reqVO.getEnergyType())
                             .eq(DeviceLevelDO::getParentId, 0L)
-                            .eq(DeviceLevelDO::getTenantId, tenant.getId())
             );
 
-            if (CollUtil.isEmpty(devices)) {
-                continue;
-            }
 
-            List<String> deviceCodes = devices.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toList());
+            if (!CollUtil.isEmpty(devices)) {
+                List<String> deviceCodes = devices.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toList());
 
-            String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+                String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
 
-            // 获取索引名称
-            String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
-            if (StrUtil.isBlank(indexName)) {
-                continue;
-            }
+                // 获取索引名称
+                String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, reqVO.getEnergyType());
+                if (StrUtil.isNotBlank(indexName)) {
 
-            // 5. 计算该园区在时间范围内的总成本
-            BigDecimal totalCost = BigDecimal.ZERO;
-            for (LocalDateTime[] timeRange : timeRanges) {
-                BigDecimal periodCost = cockpitReportOperator.calculatePeriodCost(
-                        deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
-                        LocalDateTimeUtils.getTimestamp(timeRange[1]), price,
-                        reqVO.getEnergyType())
-                        .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
-                totalCost = totalCost.add(periodCost);
+                    // 5. 计算该园区在时间范围内的总成本
+                    for (LocalDateTime[] timeRange : timeRanges) {
+                        BigDecimal periodCost = cockpitReportOperator.calculatePeriodCost(
+                                        deviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                                        LocalDateTimeUtils.getTimestamp(timeRange[1]), price,
+                                        reqVO.getEnergyType())
+                                .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
+                        totalCost = totalCost.add(periodCost);
+                    }
+                }
             }
 
             // 添加结果
             result.add(new EnergyCostStatisticsRespVO()
                     .setParkName(tenant.getName())
-                    .setParkEnergyCost(totalCost.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setParkEnergyCost(NumberUtil.nullToZero(totalCost).setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
                     .setTenantId(tenant.getId()));
         }
         return result;
@@ -307,8 +296,8 @@ public class GroupCockpitReportServiceImpl {
         for (LocalDateTime[] timeRange : timeRanges) {
             // 当期成本
             BigDecimal currentCost = cockpitReportOperator.calculatePeriodCost(
-                    parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
-                    LocalDateTimeUtils.getTimestamp(timeRange[1]), price, reqVO.getEnergyType())
+                            parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(timeRange[0]),
+                            LocalDateTimeUtils.getTimestamp(timeRange[1]), price, reqVO.getEnergyType())
                     .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
 
@@ -316,16 +305,16 @@ public class GroupCockpitReportServiceImpl {
             LocalDateTime lastYearStart = timeRange[0].minusYears(1);
             LocalDateTime lastYearEnd = timeRange[1].minusYears(1);
             BigDecimal lastYearCost = cockpitReportOperator.calculatePeriodCost(
-                    parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
-                    LocalDateTimeUtils.getTimestamp(lastYearEnd), price, reqVO.getEnergyType())
+                            parentDeviceCodes, indexName, LocalDateTimeUtils.getTimestamp(lastYearStart),
+                            LocalDateTimeUtils.getTimestamp(lastYearEnd), price, reqVO.getEnergyType())
                     .setScale(CALCULATION_SCALE, RoundingMode.HALF_UP);
 
             // 添加结果
             result.add(new EnergyCostCompareRespVO()
                     .setTime(LocalDateTimeUtils.getDimensionNameOf(timeRange[0],
                             DateIntervalEnum.valueOf(reqVO.getInterval())))
-                    .setPreviousCost(lastYearCost.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
-                    .setCurrentCost(currentCost.setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)));
+                    .setPreviousCost(NumberUtil.nullToZero(lastYearCost).setScale(DISPLAY_SCALE, RoundingMode.HALF_UP))
+                    .setCurrentCost(NumberUtil.nullToZero(currentCost).setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)));
         }
 
         return result;
@@ -455,9 +444,7 @@ public class GroupCockpitReportServiceImpl {
             return result;
         }
         for (TenantSimpleRespDTO tenant : tenants) {
-            if (ObjectUtils.isNull(tenant.getId())) {
-                continue;
-            }
+
             //切换租户上下文
             TenantContextHolder.setTenantId(tenant.getId());
             TenantContextHolder.setIgnore(false);
