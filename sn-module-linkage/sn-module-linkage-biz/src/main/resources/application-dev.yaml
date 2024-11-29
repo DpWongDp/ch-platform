@@ -67,10 +67,10 @@ defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 
 spring:
   cloud:
+    function:
+      definition: busConsumer;bimSendConsumer;eventSendConsumer;eventAlarmSendConsumer;eventRegisterEventConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
-      function:
-        definition: busConsumer;bimSendConsumer;eventSendConsumer;eventAlarmSendConsumer;eventRegisterEventConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
         bimSend-out-0:
@@ -106,9 +106,6 @@ spring:
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
             group: ${defaultProducerGroup} # 生产者分组
             send-type: SYNC # 发送模式，SYNC 同步
-          consumer:
-            group: ${defaultConsumerGroup}
-            concurrency: 1
         bindings:
           springCloudBusInput:
             consumer:

@@ -23,8 +23,6 @@ import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
-import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.dromara.easyes.core.kernel.EsWrappers;
 import org.springframework.stereotype.Component;
 
@@ -35,6 +33,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -46,13 +45,7 @@ import java.util.function.Supplier;
  */
 @Slf4j
 @Component
-@RocketMQMessageListener(
-        topic = "ch_tp_energy_realtime_report",
-        consumerGroup = "ch_tp_energy_realtime_report_group",
-        maxReconsumeTimes = 1,
-        consumeTimeout = 30L
-)
-public class EnergyMessageConsumer implements RocketMQListener<BaseMessage> {
+public class EnergyMessageConsumer implements Consumer<BaseMessage> {
     
     @Resource
     private ElectricMeterMapper electricMeterMapper;
@@ -64,7 +57,7 @@ public class EnergyMessageConsumer implements RocketMQListener<BaseMessage> {
     private UnitPriceService unitPriceService;
 
     @Override
-    public void onMessage(BaseMessage message) {
+    public void accept(BaseMessage message) {
         log.info("能源消息消费者(EventMessage): [{}]", JSONUtil.toJsonStr(message));
         // 如果没有租户信息则将数据丢弃
         if(ObjectUtil.isNull(message) || ObjectUtil.isNull(message.getUserInfo())){

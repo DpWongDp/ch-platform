@@ -75,12 +75,13 @@ defaultPrefix: ch_    # 根据平台区分当前环境
 moduleName: energy_
 defaultConsumerGroup: ${defaultPrefix}${moduleName}consumer_group
 defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
+
 spring:
   cloud:
+    function:
+      definition: energyMessageConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
-      function:
-        definition: energyMessageConsumer
       # Binding 配置项，对应 BindingProperties Map
       bindings:
         # 水电表 ES 入库消费者
@@ -98,9 +99,6 @@ spring:
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
             group: ${defaultProducerGroup} # 生产者分组
             send-type: SYNC # 发送模式，SYNC 同步
-          consumer:
-            group: ${defaultConsumerGroup}
-            concurrency: 1
         bindings:
           springCloudBusInput:
             consumer:

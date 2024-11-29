@@ -15,13 +15,12 @@ import com.sn.platform.module.assets.api.device.dto.PersonnelAccessMessageDTO;
 import com.sn.platform.module.security.mq.consumer.personnel.bo.PersonnelAccessDataRecordBO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
-import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * @author wangyusi
@@ -31,13 +30,7 @@ import java.util.Optional;
  */
 @Slf4j
 @Component
-@RocketMQMessageListener(
-        topic = "ch_tp_personnel_message_report",
-        consumerGroup = "ch_tp_personnel_message_report_group",
-        maxReconsumeTimes = 1,
-        consumeTimeout = 30L
-)
-public class PersonnelMessageConsumer implements RocketMQListener<PersonnelAccessMessageDTO> {
+public class PersonnelMessageConsumer implements Consumer<PersonnelAccessMessageDTO> {
 
     @Resource
     private DeviceApi deviceApi;
@@ -49,7 +42,7 @@ public class PersonnelMessageConsumer implements RocketMQListener<PersonnelAcces
     private PersonnelAccessRecordMapper personnelAccessRecordMapper;
 
     @Override
-    public void onMessage(PersonnelAccessMessageDTO message) {
+    public void accept(PersonnelAccessMessageDTO message) {
         if (ObjectUtil.isNull(message) || ObjectUtil.isNull(message.getContent())){
             log.error("[人员通行记录消费者]-消息丢失！");
         }

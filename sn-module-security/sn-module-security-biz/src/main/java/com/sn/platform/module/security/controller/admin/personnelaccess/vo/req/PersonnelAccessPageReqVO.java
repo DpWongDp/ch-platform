@@ -4,8 +4,11 @@ import com.sn.platform.framework.common.pojo.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
+
+import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
 /**
  * @author wangyusi
@@ -36,11 +39,9 @@ public class PersonnelAccessPageReqVO extends PageParam {
     @Schema(description = "设备名称")
     private String deviceName;
 
-    @Schema(description = "开始时间")
-    private LocalDateTime startTime;
-
-    @Schema(description = "结束时间")
-    private LocalDateTime endTime;
+    @Schema(description = "通行时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] accessTime;
 
     @Schema(description = "通行位置(即：设备的安装位置)")
     private String accessLocation;

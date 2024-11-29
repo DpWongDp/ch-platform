@@ -140,12 +140,19 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     private AdminUserDO authenticateByFlyRise(FlyRiseDataRespVO userInfo) {
         final LoginLogTypeEnum logTypeEnum = LoginLogTypeEnum.LOGIN_FLY_RISE;
         //查询当前用户所在的租户
-        TenantDO tenant = tenantService.getTenantByThirdId(userInfo.getEntEntity().getId());
-        if (ObjectUtil.isNull(tenant)){
-            throw exception(TENANT_NOT_EXISTS);
+        //穗港第三方id
+        String third = "1839195613948555264";
+        if (third.equals(userInfo.getEntEntity().getId())){
+            //京广租户
+            TenantContextHolder.setTenantId(1845773991428771841L);
+        }else {
+            TenantDO tenant = tenantService.getTenantByThirdId(userInfo.getEntEntity().getId());
+            if (ObjectUtil.isNull(tenant)){
+                throw exception(TENANT_NOT_EXISTS);
+            }
+            //设置全局租户
+            TenantContextHolder.setTenantId(tenant.getId());
         }
-        //设置全局租户
-        TenantContextHolder.setTenantId(tenant.getId());
         TenantContextHolder.setIgnore(false);
         // 校验账号是否存在
         String userName = userInfo.getUserName();

@@ -15,11 +15,10 @@ import com.sn.platform.module.security.mq.consumer.parking.bo.RecordInfoBO;
 import com.sn.platform.module.security.service.parkinginfo.ParkingInfoService;
 import com.sn.platform.module.security.service.parkingrecord.ParkingRecordService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
-import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * @author wangyusi
@@ -29,13 +28,7 @@ import java.util.Optional;
  */
 @Slf4j
 @Component
-@RocketMQMessageListener(
-        topic = "ch_tp_parking_message_report",
-        consumerGroup = "ch_tp_parking_message_report_group",
-        maxReconsumeTimes = 1,
-        consumeTimeout = 30L
-)
-public class ParkingMessageConsumer implements RocketMQListener<BaseMessage> {
+public class ParkingMessageConsumer implements Consumer<BaseMessage> {
 
     private final ParkingInfoService parkingInfoService;
 
@@ -47,7 +40,7 @@ public class ParkingMessageConsumer implements RocketMQListener<BaseMessage> {
     }
 
     @Override
-    public void onMessage(BaseMessage message) {
+    public void accept(BaseMessage message) {
         //所有停车场类型的数据都到这里
         //判断类型，分别落库
         String payload = JSONUtil.toJsonStr(message.getPayload());

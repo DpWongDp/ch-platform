@@ -25,13 +25,13 @@ import com.yomahub.liteflow.flow.LiteflowResponse;
 import jakarta.annotation.Resource;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
-import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
@@ -44,13 +44,7 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
  */
 @Slf4j
 @Component
-@RocketMQMessageListener(
-        topic = "ch_tp_assets_properties_report",
-        consumerGroup = "ch_tp_assets_realtime_report_consume_group",
-        maxReconsumeTimes = 1,
-        consumeTimeout = 30L
-)
-public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> {
+public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>> {
     /**
      * 缓存 key
      */
@@ -64,9 +58,10 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
     private RuleInfoService ruleInfoService;
     @Resource
     private RedisUtil redisUtil;
-    
+
     @Override
-    public void onMessage(CustomMessage message) {
+    public void accept(Message<CustomMessage> customMessage) {
+        CustomMessage message = customMessage.getPayload();
         log.debug("[RealTimeMessageConsumer] receive message: {}, msgTime: [{}]", message,
                 LocalDateTimeUtil.format(LocalDateTimeUtil.of(message.getTimestamp()),
                         FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
@@ -96,20 +91,20 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
             log.warn("[RealTimeMessageConsumer] 没有生效的规则, deviceCode: [{}], productId: [{}]", deviceCode, productId);
             return;
         }
-        
+
         // 组装 ruleInfoContext
         for (RuleInfoRespVO info : ruleInfoList) {
             CustomContext customContext = BeanUtil.copyProperties(info, CustomContext.class);
             customContext.setDeviceRespDTO(deviceInfo);
             customContext.setProductSimpleInfoDTO(productInfo);
             customContext.setNoticeLevelId(info.getLevelId());
-            
+
             // success
             String traceId = Optional.ofNullable(message.getMessageId())
                     .filter(StrUtil::isBlankIfStr).orElse(IdUtil.fastSimpleUUID());
             LiteflowResponse response = flowExecutor.execute2RespWithRid(
                     "ruleEngineChain", message.getPayload(), traceId, customContext);
-            log.info("LiteflowResponse execute result: [{}]", JSONUtil.toJsonStr(response));
+            log.info("Liteflow Response execute result: [{}]", JSONUtil.toJsonStr(response));
         }
     }
     
@@ -209,4 +204,5 @@ public class RealtimeMessageConsumer implements RocketMQListener<CustomMessage> 
         redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
         return data;
     }
+
 }

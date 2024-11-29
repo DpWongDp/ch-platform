@@ -21,6 +21,4 @@ public class EnergyUsageProportionVO implements Serializable {
     @Schema(description = "能源用量")
     private BigDecimal usage;
 
-    @Schema(description = "占比")
-    private BigDecimal proportion;
 }

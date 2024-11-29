@@ -3,6 +3,7 @@ package com.sn.platform.module.security.service.personnelaccess.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -116,7 +117,10 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
         if (!exist) {
-            throw exception("[分页查询人员通行记录]-ES异常！索引失效,[{}]", indexName);
+            log.error("[分页查询人员通行记录]-ES异常！索引失效,[{}]", indexName);
+            pageResult.setList(personnelAccessRespList);
+            pageResult.setTotal((long)personnelAccessRespList.size());
+            return pageResult;
         }
         //非空字段校验
         EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo;
@@ -133,27 +137,30 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 .ifPresent(organization -> wrapper.like(PersonnelAccessRecordDocument::getOrganizationName,organization));
         Optional.ofNullable(reqVO.getDeviceName())
                 .ifPresent(deviceName -> wrapper.like(PersonnelAccessRecordDocument::getDeviceName,deviceName));
-        Optional.ofNullable(reqVO.getStartTime())
-                .flatMap(startTime ->
-                        Optional.ofNullable(reqVO.getEndTime())
-                                .map(endTime -> {
-                                    wrapper.between(
-                                            PersonnelAccessRecordDocument::getAccessTime,
-                                            LocalDateTimeUtils.getTimestamp(startTime),
-                                            LocalDateTimeUtils.getTimestamp(endTime));
-                                    return null;
-                                })
-                );
+        if (ArrayUtil.isNotEmpty(reqVO.getAccessTime())){
+            LocalDateTime[] accessTime = reqVO.getAccessTime();
+            if (ObjectUtil.isNotNull(accessTime[0]) && ObjectUtil.isNotNull(accessTime[1])){
+                wrapper.between(
+                        PersonnelAccessRecordDocument::getAccessTime,
+                        LocalDateTimeUtils.getTimestamp(accessTime[0]),
+                        LocalDateTimeUtils.getTimestamp(accessTime[1]));
+            }
+        }
         Optional.ofNullable(reqVO.getAccessLocation())
                 .ifPresent(location -> wrapper.like(PersonnelAccessRecordDocument::getAccessLocation,location));
         Optional.ofNullable(reqVO.getAccessType())
                 .ifPresent(accessType -> wrapper.eq(PersonnelAccessRecordDocument::getAccessType,accessType));
+        wrapper.orderByDesc(PersonnelAccessRecordDocument::getAccessTime);
         //分页查询 pageQuery
         personnelAccessEsPageInfo = personnelAccessRecordMapper.pageQuery(wrapper, reqVO.getPageNo(), reqVO.getPageSize());
         if (ObjectUtil.isNull(personnelAccessEsPageInfo) || ObjectUtil.isNull(personnelAccessEsPageInfo.getList())){
             log.error("[分页查询人员通行记录]-es查询结果为空！");
+            pageResult.setList(personnelAccessRespList);
+            pageResult.setTotal((long)personnelAccessRespList.size());
+            return pageResult;
         }
         List<PersonnelAccessRecordDocument> list = personnelAccessEsPageInfo.getList();
+        long total = personnelAccessEsPageInfo.getTotal();
         //结果对象包装
         List<PersonnelAccessRespVO> result = list.stream()
                 .map(document -> {
@@ -163,7 +170,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 })
                 .collect(Collectors.toList());
         pageResult.setList(result);
-        pageResult.setTotal((long)result.size());
+        pageResult.setTotal(total);
         return pageResult;
     }
 
@@ -220,7 +227,8 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
         if (!exist) {
-            throw exception("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+            log.error("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+            return respList;
         }
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
         wrapper.indexName(indexName);
@@ -355,6 +363,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(reqBO.getCategoryCode());
         if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
             log.error("[根据起止时间统计人员通行记录集合]-当前租户无有效设备，不处理！");
+            return new ArrayList<>();
         }
         List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
         List<Long> deviceIdList = deviceList.stream()
@@ -364,7 +373,8 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
         if (!exist) {
-            throw exception("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+            log.error("[根据起止时间统计人员通行记录集合]-ES异常！索引失效,[{}]", indexName);
+            return new ArrayList<>();
         }
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
         wrapper.indexName(indexName);
@@ -409,7 +419,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             }
         }catch (Exception e){
             log.error("[根据起止时间统计人员通行记录集合]-总能耗日期直方图信息获取失败，异常信息为：{}",e.getMessage());
-            throw exception("总能耗获取失败");
+            return resultList;
         }
         return resultList;
     }
