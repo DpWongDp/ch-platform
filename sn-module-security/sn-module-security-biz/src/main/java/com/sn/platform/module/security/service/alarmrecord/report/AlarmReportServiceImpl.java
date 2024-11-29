@@ -566,6 +566,7 @@ public class AlarmReportServiceImpl {
                                 .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
                                 .eq(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getState)), AlarmOrderStateEnum.HANDLED.getCode())
                 ).stream()
+                .filter(Objects::nonNull)
                 .map(map -> (BigDecimal) Optional.ofNullable(map.get("_value")).orElse(BigDecimal.ZERO))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         // 平均耗时
