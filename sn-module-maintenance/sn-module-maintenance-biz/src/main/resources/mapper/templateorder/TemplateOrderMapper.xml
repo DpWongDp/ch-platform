@@ -8,16 +8,6 @@
         代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
-    <select id="countFinishRate" resultType="com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateAnalysisRespVO">
-        SELECT `status` as name,
-        count(*)  AS value
-        FROM `maintenance_template_order`
-        where 1=1
-        <if test="startTime != null and endTime != null">
-            and complete_start_time between #{startTime} and #{endTime}
-        </if>
-        group by status
-    </select>
 
     <select id="countOrderStatus" resultType="com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateAnalysisRespVO">
         SELECT `status` as name,
@@ -48,6 +38,18 @@
                 AND complete_start_time BETWEEN #{reqVO.startTime} AND #{reqVO.endTime}
             </if>
             GROUP BY tenant_id
+    </select>
+
+    <select id="countFinishRate" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO">
+        SELECT COUNT(*) total,
+        COUNT(IF(status = 3,1,NULL)) complete,
+        COUNT(IF(status != 3,1,NULL)) uncompleted
+        FROM maintenance_template_order
+        <where>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
     </select>
 
 </mapper>

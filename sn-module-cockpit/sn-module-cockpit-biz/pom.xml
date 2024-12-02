@@ -40,6 +40,11 @@
             <artifactId>sn-module-energy-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-maintenance-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
 
         <!-- 业务组件 -->
         <dependency>
@@ -174,11 +179,6 @@
         <dependency>
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-module-emergency-api</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sn.platform</groupId>
-            <artifactId>sn-module-maintenance-api</artifactId>
             <version>${revision}</version>
         </dependency>
     </dependencies>

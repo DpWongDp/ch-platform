@@ -8,6 +8,8 @@ import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolAnalysisOrderRespVO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolOrderPageReqVO;
@@ -33,6 +35,13 @@ import java.util.stream.Collectors;
  */
 @Mapper
 public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
+
+    /**
+     * 巡检任务量统计
+     * @param countDTO 请求参数
+     * @return 统计结果
+     */
+    OrderCountDTO countFinishRate(@Param("dto") BaseCountDTO countDTO);
 
     default PageResult<PatrolOrderDO> selectPage(PatrolOrderPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<PatrolOrderDO>()

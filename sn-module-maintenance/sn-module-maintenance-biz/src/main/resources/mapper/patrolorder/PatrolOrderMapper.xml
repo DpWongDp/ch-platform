@@ -38,4 +38,16 @@
         </if>
         GROUP BY tenant_id
     </select>
+
+    <select id="countFinishRate" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO">
+        SELECT COUNT(*) total,
+        COUNT(IF(status = 3,1,NULL)) complete,
+        COUNT(IF(status != 3,1,NULL)) uncompleted
+        FROM maintenance_patrol_order
+        <where>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+    </select>
 </mapper>

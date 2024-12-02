@@ -1,0 +1,25 @@
+package com.sn.platform.module.maintenance.api.repairorder.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+/**
+ * 入参统计维度基础DTO
+ * @author LLD
+ * @date 2024/12/2
+ */
+@Data
+public class BaseCountDTO implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Schema(description = "开始时间")
+    private String startTime;
+
+    @Schema(description = "结束时间")
+    private String endTime;
+}

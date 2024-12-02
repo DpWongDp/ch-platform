@@ -98,9 +98,6 @@ sn:
   tenant: # 多租户相关配置项
     enable: true
     ignore-urls:
-      - /admin-api/cockpit/file/*/get/** # 获取图片，和租户无关
-      - /admin-api/bim/** # BIM所有接口免租户
-    ignore-tables:
-      - event_codegen_column
+      - /admin-api/cockpit/bim/** # BIM所有接口免租户
 
 debug: false

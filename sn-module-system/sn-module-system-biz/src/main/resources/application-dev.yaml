@@ -3,17 +3,20 @@
 spring:
   cloud:
     nacos:
-      server-addr: 127.0.0.1:8848 # Nacos 服务器地址
+      server-addr: 192.168.1.244:8848 # Nacos 服务器地址
       username: # Nacos 账号
       password: # Nacos 密码
       discovery: # 【配置中心】配置项
-        namespace: dev # 命名空间。这里使用 dev 开发环境
+        namespace: lld-test # 命名空间。这里使用 dev 开发环境
         group: DEFAULT_GROUP # 使用的 Nacos 配置分组，默认为 DEFAULT_GROUP
         metadata:
           version: 1.0.0 # 服务实例的版本号，可用于灰度发布
       config: # 【注册中心】配置项
-        namespace: dev # 命名空间。这里使用 dev 开发环境
+        namespace: lld-test # 命名空间。这里使用 dev 开发环境
         group: DEFAULT_GROUP # 使用的 Nacos 配置分组，默认为 DEFAULT_GROUP
+    # IP 匹配规则，支持正则
+    inetutils:
+      preferred-networks: 192.168
 
 --- #################### 数据库相关配置 ####################
 spring:
@@ -55,24 +58,29 @@ spring:
       primary: master
       datasource:
         master:
-          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
+          url: jdbc:mysql://192.168.1.244:3306/ch-system?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
           username: root
-          password: 123456
-        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
-          lazy: true # 开启懒加载，保证启动速度
-          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
-          username: root
-          password: 123456
+          password: senergy123
+  #        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+  #          lazy: true # 开启懒加载，保证启动速度
+  #          url: jdbc:mysql://192.168.1.244:3306/ch-system?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
+  #          username: root
+  #          password: senergy.123
 
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
     redis:
       host: 192.168.1.211 # 地址
       port: 6379 # 端口
-      database: 1 # 数据库索引
+      database: 6 # 数据库索引
 #      password: 123456 # 密码，建议生产环境开启
-
 --- #################### MQ 消息队列相关配置 ####################
+defaultPrefix: ch_    # 根据平台区分当前环境
+moduleName: system_
+defaultConsumerGroup: ${defaultPrefix}${moduleName}consumer_group
+defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
+--- #################### MQ 消息队列相关配置 ####################
+
 spring:
   cloud:
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
@@ -124,11 +132,18 @@ rocketmq:
   producer:
     enable-msg-trace: true
 
+
 --- #################### 定时任务相关配置 ####################
 xxl:
   job:
+    enabled: true # 是否开启调度中心，默认为 true 开启
     admin:
-      addresses: http://127.0.0.1:9090/xxl-job-admin # 调度中心部署跟地址
+      addresses: http://192.168.1.244:8089/xxl-job-admin # 调度中心部署跟地址
+    accessToken: senergy.123
+    executor:
+      appName: ${spring.application.name} # 执行器 AppName
+      logPath: ${user.home}/logs/xxl-job/${spring.application.name} # 执行器运行日志文件存储磁盘路径
+      ip: 192.168.1.244
 
 --- #################### 服务保障相关配置 ####################
 
@@ -144,7 +159,7 @@ management:
   health:
     elasticsearch:
       enabled: false
-  
+
   endpoints:
     web:
       base-path: /actuator # Actuator 提供的 API 接口的根目录。默认为 /actuator
@@ -166,6 +181,9 @@ spring:
 logging:
   file:
     name: ${user.home}/logs/${spring.application.name}.log # 日志文件名，全路径
+  level:
+    # 配置自己写的 MyBatis Mapper 打印日志
+    com.sn.platform.module.system.dal.mysql: debug
 
 --- #################### 微信公众号、小程序相关配置 ####################
 wx:
@@ -193,7 +211,11 @@ wx:
 
 # 芋道配置项，设置当前项目所有自定义的配置
 sn:
-  demo: true # 开启演示模式
+  demo: false # 开启演示模式
+  # token mock conf
+  security:
+    mock-enable: true
+    mock-secret: test
 
 justauth:
   enabled: true
@@ -222,7 +244,9 @@ justauth:
     prefix: 'social_auth_state:' # 缓存前缀，目前只对 Redis 缓存生效，默认 JUSTAUTH::STATE::
     timeout: 24h # 超时时长，目前只对 Redis 缓存生效，默认 3 分钟
 
+
 --- #################### 飞企相关配置 ####################
+
 fly-rise:
   # 1、单点登录
   auth:
@@ -233,20 +257,21 @@ fly-rise:
     # 2.1 路径配置
     url:
       # 2.1.1 架构同步基础url
-      base-url: http://192.168.121.215:81/operate-api
+      base-url: http://192.168.121.215:81
       # 2.1.2 获取集团详细信息接口url
-      group-url: /group/v1/info/{code}
+      group-url: /operate-api/group/v1/info/{code}
       # 2.1.3 获取租户第三方id接口url
-      tenant-url: /group/v1/tree?entId={entId}
+      tenant-url: /operate-api/group/v1/tree?entId={entId}
       # 2。1.4 获取部门详细信息接口url
-      dept-url: /organization/v1/tree/{entId}
+      dept-url: /operate-api/organization/v1/tree/{entId}
       # 2.1.5 获取角色详细信息接口url
-      role-url: /ent/role/v1/page?tenantId={tenantId}&page={page}&size={size}
+      role-url: /operate-api/ent/role/v1/page?tenantId={tenantId}&page={page}&size={size}
       # 2.1.6 获取用户详细信息接口url
-      user-url: /staff/v1/org/page?id={id}&type={type}&page={page}&size={size}
+      user-url: /kxcxxts-api/orgstaff-client/staff/byStaffCode?entId={entId}&hasUser={hasUser}
     # 2.2 飞企端集团编码
     code: QHO7ECUZ
     # 2.3 用户信息配置
     user:
       # 2.3.1 默认密码
-      default-password: 123456
+      default-password: abc@123
+

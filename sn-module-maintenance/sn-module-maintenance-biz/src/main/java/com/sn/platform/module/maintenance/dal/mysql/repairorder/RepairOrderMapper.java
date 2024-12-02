@@ -4,6 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderPageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
@@ -26,6 +28,13 @@ import java.util.stream.Collectors;
  */
 @Mapper
 public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
+
+    /**
+     * 维修任务量统计
+     * @param countDTO 请求参数
+     * @return 统计结果
+     */
+    OrderCountDTO countFinishRate(@Param("dto") BaseCountDTO countDTO);
 
     default PageResult<RepairOrderDO> selectPage(RepairOrderPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<RepairOrderDO>()
