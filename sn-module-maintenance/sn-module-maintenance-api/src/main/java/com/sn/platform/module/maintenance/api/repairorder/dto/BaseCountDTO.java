@@ -22,4 +22,7 @@ public class BaseCountDTO implements Serializable {
 
     @Schema(description = "结束时间")
     private String endTime;
+
+    @Schema(description = "1园区，F房建，D洞库")
+    private String deviceLocationCode;
 }

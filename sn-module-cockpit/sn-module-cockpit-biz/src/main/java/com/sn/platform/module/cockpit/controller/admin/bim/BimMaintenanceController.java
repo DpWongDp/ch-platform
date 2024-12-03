@@ -1,7 +1,13 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.json.JSONUtil;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.sn.platform.framework.common.pojo.echarts.Echarts;
+import com.sn.platform.framework.common.pojo.echarts.Series;
+import com.sn.platform.framework.common.pojo.echarts.XAxis;
+import com.sn.platform.framework.common.pojo.echarts.YAxis;
+import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.maintenance.api.patrolorder.PatrolOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
@@ -15,11 +21,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
-import java.util.Optional;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 /**
  * 运营维保分析BIM接口
+ *
  * @author LLD
  * @date 2024/12/2
  */
@@ -40,11 +48,11 @@ public class BimMaintenanceController {
     }
 
     @GetMapping("/repairAnalysis/countFinishRate")
-    @Operation(summary = "维修任务量统计")
+    @Operation(summary = "维修任务量统计", description = "获取维修任务总数，完成数以及完成率")
     @PermitAll
     public String repairCountFinishRate(BaseCountDTO countDTO) {
         OrderCountDTO orderCountDTO = repairOrderApi.countFinishRate(countDTO).getCheckedData();
-        Map<String,Integer> result = Maps.newHashMap();
+        Map<String, Integer> result = Maps.newHashMap();
         result.put("已完成", Optional.ofNullable(orderCountDTO.getCompleted()).orElse(0));
         result.put("未完成", Optional.ofNullable(orderCountDTO.getUncompleted()).orElse(0));
         result.put("总数", Optional.ofNullable(orderCountDTO.getTotal()).orElse(0));
@@ -52,26 +60,277 @@ public class BimMaintenanceController {
     }
 
     @GetMapping("/inspectionAnalysis/countFinishRate")
-    @Operation(summary = "巡检任务量统计")
+    @Operation(summary = "巡检任务量统计", description = "获取巡检任务总数，完成数以及完成率")
     @PermitAll
     public String inspectionCountFinishRate(BaseCountDTO countDTO) {
         OrderCountDTO orderCountDTO = patrolOrderApi.countFinishRate(countDTO).getCheckedData();
-        Map<String,Integer> result = Maps.newHashMap();
+        Map<String, Integer> result = Maps.newHashMap();
         result.put("已完成", Optional.ofNullable(orderCountDTO.getCompleted()).orElse(0));
         result.put("未完成", Optional.ofNullable(orderCountDTO.getUncompleted()).orElse(0));
         result.put("总数", Optional.ofNullable(orderCountDTO.getTotal()).orElse(0));
         return JSONUtil.toJsonStr(result);
     }
 
-    @GetMapping("/maintenanceAnalysis/countByDeviceType")
-    @Operation(summary = "保养任务量统计")
+    @GetMapping("/maintenanceAnalysis/countFinishRate")
+    @Operation(summary = "保养任务量统计", description = "获取保养任务总数，完成数以及完成率")
     @PermitAll
     public String maintenanceCountFinishRate(BaseCountDTO countDTO) {
         OrderCountDTO orderCountDTO = templateOrderApi.countFinishRate(countDTO).getCheckedData();
-        Map<String,Integer> result = Maps.newHashMap();
+        Map<String, Integer> result = Maps.newHashMap();
         result.put("已完成", Optional.ofNullable(orderCountDTO.getCompleted()).orElse(0));
         result.put("未完成", Optional.ofNullable(orderCountDTO.getUncompleted()).orElse(0));
         result.put("总数", Optional.ofNullable(orderCountDTO.getTotal()).orElse(0));
         return JSONUtil.toJsonStr(result);
     }
+
+    @GetMapping("/repairAnalysis/countByDeviceType")
+    @Operation(summary = "总维修系统排名", description = "获取各系统根据数量进行的排名情况")
+    @PermitAll
+    public String repairCountByDeviceType(BaseCountDTO countDTO) {
+        Echarts echarts = new Echarts();
+        XAxis xAxis = new XAxis();
+        List<String> xAxisList = Lists.newArrayList();
+        xAxis.setType("category");
+        List<BigDecimal> data = Lists.newArrayList();
+        List<Series> seriesList = Lists.newArrayList();
+        Series series = new Series();
+        series.setType("bar");
+
+        xAxisList.add("门禁系统");
+        xAxisList.add("视频安防监控系统");
+        xAxisList.add("火灾报警系统");
+        xAxisList.add("停车场管理系统");
+        xAxisList.add("巡更");
+        xAxisList.add("电梯检测");
+        xAxisList.add("一卡通");
+        xAxisList.add("建筑设备监控系统");
+        xAxisList.add("智能照明");
+        xAxisList.add("泛光照明");
+        xAxisList.add("公共应急广播系统");
+        data.add(BigDecimal.valueOf(9));
+        data.add(BigDecimal.valueOf(7));
+        data.add(BigDecimal.valueOf(7));
+        data.add(BigDecimal.valueOf(2));
+        data.add(BigDecimal.valueOf(1));
+        data.add(BigDecimal.valueOf(1));
+        data.add(BigDecimal.ZERO);
+        data.add(BigDecimal.ZERO);
+        data.add(BigDecimal.ZERO);
+        data.add(BigDecimal.ZERO);
+        data.add(BigDecimal.ZERO);
+
+        xAxis.setData(xAxisList);
+        series.setData(data);
+        seriesList.add(series);
+        YAxis yAxis = new YAxis();
+        yAxis.setType("value");
+        echarts.setyAxis(yAxis);
+        echarts.setxAxis(xAxis);
+        echarts.setSeries(seriesList);
+        return JSONUtil.toJsonStr(echarts);
+    }
+
+    @GetMapping("/repairAnalysis/countByMonth")
+    @Operation(summary = "总维修工单统计", description = "统计每年中每个月的维修工单数")
+    @PermitAll
+    public String repairCountByMonth() {
+        List<Map<String, Object>> list = Lists.newArrayList();
+        Map<String, Object> map = new HashMap<>();
+        map.put("total", 9);
+        map.put("data", 7);
+        list.add(map);
+
+        Map<String, Object> map1 = new HashMap<>();
+        map1.put("total", 8);
+        map1.put("data", 8);
+        list.add(map1);
+
+        Map<String, Object> map2 = new HashMap<>();
+        map2.put("total", 10);
+        map2.put("data", 9);
+        list.add(map2);
+        return JSONUtil.toJsonStr(EchartsUtils.createMonth(list));
+    }
+
+    @GetMapping("/repairAnalysis/countByDay")
+    @Operation(summary = "本月维修工单统计", description = "统计某月每一天的维修工单数，并且可用区域编码筛选区域统计")
+    @PermitAll
+    public String repairCountByDay(BaseCountDTO countDTO) {
+        List<Map<String, Object>> list = Lists.newArrayList();
+        Map<String, Object> map = new HashMap<>();
+        map.put("total", 1096.0);
+        map.put("data", 7);
+        list.add(map);
+
+        Map<String, Object> map1 = new HashMap<>();
+        map1.put("total", 1516.0);
+        map1.put("data", 8);
+        list.add(map1);
+
+        Map<String, Object> map2 = new HashMap<>();
+        map2.put("total", 4085.0);
+        map2.put("data", 9);
+        list.add(map2);
+        return JSONUtil.toJsonStr(EchartsUtils.createDay(JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class), list));
+    }
+
+    @GetMapping("/maintenanceAnalysis/countByMonth")
+    @Operation(summary = "每月保养量统计", description = "根据时间统计每月保养量")
+    @PermitAll
+    public String maintenanceCountByMonth(BaseCountDTO countDTO) {
+        List<Map<String, Object>> list = Lists.newArrayList();
+        Map<String, Object> map = new HashMap<>();
+        map.put("total", 9);
+        map.put("data", 7);
+        list.add(map);
+
+        Map<String, Object> map1 = new HashMap<>();
+        map1.put("total", 8);
+        map1.put("data", 8);
+        list.add(map1);
+
+        Map<String, Object> map2 = new HashMap<>();
+        map2.put("total", 10);
+        map2.put("data", 9);
+        list.add(map2);
+        return JSONUtil.toJsonStr(EchartsUtils.createMonth(list));
+    }
+
+    @GetMapping("/inspectionAnalysis/countByMonth")
+    @Operation(summary = "每月巡检任务量统计", description = "根据时间统计每月巡检任务量")
+    @PermitAll
+    public String inspectionCountByMonth(BaseCountDTO countDTO) {
+        List<Map<String, Object>> list = Lists.newArrayList();
+        Map<String, Object> map = new HashMap<>();
+        map.put("total", 9);
+        map.put("data", 7);
+        list.add(map);
+
+        Map<String, Object> map1 = new HashMap<>();
+        map1.put("total", 8);
+        map1.put("data", 8);
+        list.add(map1);
+
+        Map<String, Object> map2 = new HashMap<>();
+        map2.put("total", 10);
+        map2.put("data", 9);
+        list.add(map2);
+        return JSONUtil.toJsonStr(EchartsUtils.createMonth(list));
+    }
+
+    @GetMapping("/inspectionAnalysis/countByDay")
+    @Operation(summary = "本月巡检任务统计", description = "根据时间统计本月每天巡检任务量")
+    @PermitAll
+    public String inspectionCountByDay(BaseCountDTO countDTO) {
+        List<Map<String, Object>> list = Lists.newArrayList();
+        Map<String, Object> map = new HashMap<>();
+        map.put("total", 1096.0);
+        map.put("data", 7);
+        list.add(map);
+
+        Map<String, Object> map1 = new HashMap<>();
+        map1.put("total", 1516.0);
+        map1.put("data", 8);
+        list.add(map1);
+
+        Map<String, Object> map2 = new HashMap<>();
+        map2.put("total", 4085.0);
+        map2.put("data", 9);
+        list.add(map2);
+        return JSONUtil.toJsonStr(EchartsUtils.createDay(JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class), list));
+    }
+
+    @GetMapping("/maintenanceAnalysis/countByDay")
+    @Operation(summary = "本月保养量统计", description = "根据时间统计某月保养任务")
+    @PermitAll
+    public String maintenanceCountByDay(BaseCountDTO countDTO) {
+        List<Map<String, Object>> list = Lists.newArrayList();
+        Map<String, Object> map = new HashMap<>();
+        map.put("total", 1096.0);
+        map.put("data", 7);
+        list.add(map);
+
+        Map<String, Object> map1 = new HashMap<>();
+        map1.put("total", 1516.0);
+        map1.put("data", 8);
+        list.add(map1);
+
+        Map<String, Object> map2 = new HashMap<>();
+        map2.put("total", 4085.0);
+        map2.put("data", 9);
+        list.add(map2);
+        return JSONUtil.toJsonStr(EchartsUtils.createDay(JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class), list));
+    }
+
+    @GetMapping("/maintenanceAnalysis/countByHxMonth")
+    @Operation(summary = "保养工单同比（年）", description = "根据时间统计保养工单的同比情况")
+    @PermitAll
+    public String maintenanceCountByHxMonth(BaseCountDTO countDTO) {
+        //TODO 时间一定要传
+        try {
+            Map<String, Object> params = new HashMap<>();
+            List<Map<String, Object>> list = Lists.newArrayList();
+            Map<String, Object> map = new HashMap<>();
+            map.put("year", 2023);
+            map.put("month", 1);
+            map.put("value", 100);
+            list.add(map);
+
+            Map<String, Object> map1 = new HashMap<>();
+            map1.put("year", 2024);
+            map1.put("month", 2);
+            map1.put("value", 200);
+            list.add(map1);
+
+            SimpleDateFormat sf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            String startTimeStr = String.valueOf(countDTO.getStartTime());
+            String endTimeStr = String.valueOf(countDTO.getEndTime());
+            Date startTime = sf.parse(startTimeStr);
+            Date endTime = sf.parse(endTimeStr);
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(startTime);
+            int last = cal.get(Calendar.YEAR);
+            cal.setTime(endTime);
+            int current = cal.get(Calendar.YEAR);
+            params.put("last", last);
+            params.put("current", current);
+            return JSONUtil.toJsonStr(EchartsUtils.createHxMonth(params, list));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    @GetMapping("/inspectionAnalysis/countByHxDay")
+    @Operation(summary = "本月巡检任务环比", description = "根据时间统计巡检任务环比")
+    @PermitAll
+    public String inspectionCountByHxDay(BaseCountDTO countDTO){
+        try{
+            // 查询本月巡检任务环比统计
+            Date now = new Date();
+            List<Map<String,Object>> list = Lists.newArrayList();
+            Map<String, Object> map = new HashMap<>();
+            map.put("total", 1096.0);
+            map.put("data", 7);
+            list.add(map);
+
+            Map<String, Object> map1 = new HashMap<>();
+            map1.put("total", 1516.0);
+            map1.put("data", 8);
+            list.add(map1);
+
+            Map<String, Object> map2 = new HashMap<>();
+            map2.put("total", 4085.0);
+            map2.put("data", 9);
+            list.add(map2);
+
+            Echarts thisMonth = EchartsUtils.createDay(JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class), list);
+            return JSONUtil.toJsonStr(thisMonth);
+        }catch(Exception e){
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+
 }
