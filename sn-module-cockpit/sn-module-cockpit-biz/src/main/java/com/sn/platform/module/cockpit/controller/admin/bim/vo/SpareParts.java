@@ -10,7 +10,6 @@
  * =============================================================*/
 package com.sn.platform.module.cockpit.controller.admin.bim.vo;
 
-import com.sunente.framework.bean.BaseEntity;
 
 public class SpareParts{
 	/**
@@ -58,8 +57,6 @@ public class SpareParts{
 	* */
     private String sparePartsSpecOrModel;
     
-    private SparePartsType sparePartsType;
-
     private Double unitPrice;
 
     private Double sumPrice;
@@ -125,12 +122,6 @@ public class SpareParts{
 	}
 	public void setSparePartsSpecOrModel(String sparePartsSpecOrModel) {
 		this.sparePartsSpecOrModel = sparePartsSpecOrModel;
-	}
-	public SparePartsType getSparePartsType() {
-		return sparePartsType;
-	}
-	public void setSparePartsType(SparePartsType sparePartsType) {
-		this.sparePartsType = sparePartsType;
 	}
 
 	public Double getUnitPrice() {
