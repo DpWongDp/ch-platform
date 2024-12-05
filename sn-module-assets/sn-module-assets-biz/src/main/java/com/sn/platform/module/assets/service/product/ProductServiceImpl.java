@@ -1,6 +1,8 @@
 package com.sn.platform.module.assets.service.product;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.common.annotations.VisibleForTesting;
@@ -79,6 +81,9 @@ public class ProductServiceImpl implements ProductService {
         // 更新
         ProductDO updateObj = ProductConvert.INSTANCE.convert(updateReqVO);
         validateProductRepeat(updateObj);
+        if(StrUtil.isBlank(updateObj.getMetadata())){
+            updateObj.setMetadata(JSONUtil.createObj().toString());
+        }
         productMapper.updateById(updateObj);
         if (StringUtils.isNotBlank(updateReqVO.getDeviceType()) && updateReqVO.getDeviceType().equals(CHILD) && updateReqVO.getParentId() == null) {
             throw exception(PRODUCT_PARENTS_NOT_NULL);
