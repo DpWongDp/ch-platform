@@ -20,6 +20,7 @@ import com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO;
 import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
 import com.sn.platform.module.assets.dal.mysql.product.ProductMapper;
 import com.sn.platform.module.assets.service.device.DeviceService;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.annotation.Lazy;
@@ -27,7 +28,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 

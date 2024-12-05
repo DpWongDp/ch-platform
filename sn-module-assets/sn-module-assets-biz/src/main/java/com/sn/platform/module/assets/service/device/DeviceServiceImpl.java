@@ -424,16 +424,17 @@ public class DeviceServiceImpl implements DeviceService {
         } else if (deviceId != null && deviceDO.getId() == null) {
             deviceDO = getDevice(deviceId);
         }
-        if (productId != null) {
-            deviceDO.setProductId(String.valueOf(productId));
-        }
-        ProductDO product = new ProductDO();
+        ProductDO product = null;
         if (StringUtils.isNotBlank(deviceDO.getProductId())) {
             product = productService.getProduct(Long.valueOf(deviceDO.getProductId()));
         }
+        if (ObjectUtil.isNotNull(product)) {
+            deviceDO.setProductId(String.valueOf(product.getId()));
+            deviceDO.setProductName(product.getProductName());
+        }
 
-        if (StringUtils.isBlank(product.getMetadata())) {
-            return "";
+        if (StrUtil.isBlank(product.getMetadata()) || "{}".equals(product.getMetadata())) {
+            return "{}";
         }
         //产品物模型
         TemplateParamVO proMe = JSON.parseObject(JSON.parse(product.getMetadata()).toString(), TemplateParamVO.class);
