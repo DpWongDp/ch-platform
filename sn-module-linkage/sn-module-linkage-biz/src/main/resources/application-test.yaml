@@ -51,7 +51,7 @@ spring:
           #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
           #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=${spring.datasource.dynamic.datasource.master.name} # SQLServer 连接的示例
           username: root
-          password: senergy.123
+          password: senergy123
         #          username: sa
         #          password: JSm:g(*%lU4ZAkz06cd52KqT3)i1?H7W
 #        slave: # 模拟从库，可根据自己需要修改 (已移除从库配置)
@@ -70,12 +70,12 @@ spring:
     redis:
       host: 192.168.1.211 # 地址
       port: 6379 # 端口
-      database: 6 # 数据库索引
+      database: 10 # 数据库索引
 #    password: 123456 # 密码，建议生产环境开启
 
 --- #################### MQ 消息队列相关配置 ####################
 defaultPrefix: ch_    # 根据平台区分当前环境
-moduleName: meeting_
+moduleName: linkage_
 defaultConsumerGroup: ${defaultPrefix}${moduleName}consumer_group
 defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 
@@ -85,31 +85,6 @@ spring:
       definition: busConsumer;bimSendConsumer;eventSendConsumer;eventAlarmSendConsumer;eventRegisterEventConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
-      # Binding 配置项，对应 BindingProperties Map
-      bindings:
-        bimSend-out-0:
-          destination: ${defaultPrefix}meeting_bim_send
-        bimSendConsumer-in-0:
-          destination: ${defaultPrefix}meeting_bim_send
-          content-type: application/json
-          group: ${defaultPrefix}meeting_bim_send_group
-        eventSend-out-0:
-          destination: ${defaultPrefix}meeting_event_send
-        eventSendConsumer-in-0:
-          destination: ${defaultPrefix}meeting_event_send
-          content-type: application/json
-          group: ${defaultPrefix}meeting_event_send_group
-        eventAlarmSend-out-0:
-          destination: ${defaultPrefix}meeting_event_alarm_send
-        eventAlarmSendConsumer-in-0:
-          destination: ${defaultPrefix}meeting_event_alarm_send
-          content-type: application/json
-          group: ${defaultPrefix}meeting_event_alarm_send_group
-        # 安全模块业务数据处理消费者
-        eventRegisterEventConsumer-in-0:
-          destination: ${defaultPrefix}tp_meeting_biz_data
-          content-type: application/json
-          group: ${defaultPrefix}tp_meeting_biz_data_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
