@@ -25,4 +25,7 @@ public class BaseCountDTO implements Serializable {
 
     @Schema(description = "1园区，F房建，D洞库")
     private String deviceLocationCode;
+
+    @Schema(description = "能源类型（1电2水）")
+    private Integer energyType;
 }

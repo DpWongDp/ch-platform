@@ -1,6 +1,6 @@
 spring:
   application:
-    name: meeting-server
+    name: building-server
 
   profiles:
     active: @profiles.active@

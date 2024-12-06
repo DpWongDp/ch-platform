@@ -115,13 +115,13 @@ spring:
             - Path=/admin-api/energy/**
           filters:
             - RewritePath=/admin-api/energy/v3/api-docs, /v3/api-docs
-        ## meeting-server 服务
-        - id: meeting-admin-api # 路由的编号
-          uri: grayLb://meeting-server
+        ## building-server 服务
+        - id: building-admin-api # 路由的编号
+          uri: grayLb://building-server
           predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
-            - Path=/admin-api/meeting/**
+            - Path=/admin-api/building/**
           filters:
-            - RewritePath=/admin-api/meeting/v3/api-docs, /v3/api-docs
+            - RewritePath=/admin-api/building/v3/api-docs, /v3/api-docs
         ## linkage-server 服务
         - id: linkage-admin-api # 路由的编号
           uri: grayLb://linkage-server
@@ -191,9 +191,9 @@ knife4j:
       - name: energy-server
         service-name: energy-server
         url: /admin-api/energy/v3/api-docs
-      - name: meeting-server
-        service-name: meeting-server
-        url: /admin-api/meeting/v3/api-docs
+      - name: building-server
+        service-name: building-server
+        url: /admin-api/building/v3/api-docs
       - name: linkage-server
         service-name: linkage-server
         url: /admin-api/linkage/v3/api-docs

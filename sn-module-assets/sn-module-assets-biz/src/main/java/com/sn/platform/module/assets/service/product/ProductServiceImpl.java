@@ -1,6 +1,8 @@
 package com.sn.platform.module.assets.service.product;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.common.annotations.VisibleForTesting;
@@ -18,6 +20,7 @@ import com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO;
 import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
 import com.sn.platform.module.assets.dal.mysql.product.ProductMapper;
 import com.sn.platform.module.assets.service.device.DeviceService;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.annotation.Lazy;
@@ -25,7 +28,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -79,6 +81,9 @@ public class ProductServiceImpl implements ProductService {
         // 更新
         ProductDO updateObj = ProductConvert.INSTANCE.convert(updateReqVO);
         validateProductRepeat(updateObj);
+        if(StrUtil.isBlank(updateObj.getMetadata())){
+            updateObj.setMetadata(JSONUtil.createObj().toString());
+        }
         productMapper.updateById(updateObj);
         if (StringUtils.isNotBlank(updateReqVO.getDeviceType()) && updateReqVO.getDeviceType().equals(CHILD) && updateReqVO.getParentId() == null) {
             throw exception(PRODUCT_PARENTS_NOT_NULL);
