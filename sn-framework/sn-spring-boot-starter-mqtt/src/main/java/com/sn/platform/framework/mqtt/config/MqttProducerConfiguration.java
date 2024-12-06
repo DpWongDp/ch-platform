@@ -8,8 +8,11 @@ import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.channel.DirectChannel;
 import org.springframework.integration.mqtt.core.MqttPahoClientFactory;
 import org.springframework.integration.mqtt.outbound.MqttPahoMessageHandler;
+import org.springframework.integration.mqtt.support.MqttHeaders;
+import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageHandler;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
 
 /**
@@ -41,9 +44,11 @@ public class MqttProducerConfiguration {
     }
 
     @MessagingGateway(defaultRequestChannel = "mqttOutboundChannel")
-    public interface MyGateway {
+    public interface MqttMessageGateway {
 
-        void sendToMqtt(String data);
+        void send(@Header(MqttHeaders.TOPIC) String topic, String data);
+
+        void send(@Header(MqttHeaders.TOPIC) String topic, Message<?> msg);
 
     }
 }

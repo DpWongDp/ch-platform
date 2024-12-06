@@ -30,10 +30,9 @@ public class MqttConsumerConfiguration {
     @Bean
     public MessageProducer inbound(MqttPahoClientFactory mqttPahoClientFactory,
                                    MqttProperties mqttProperties,MessageChannel mqttInputChannel) {
-        String clientId = mqttProperties.getClientId() + "-consumer" + System.currentTimeMillis();
+        String clientId = mqttProperties.getClientId() + "-consumer-" + System.currentTimeMillis();
         MqttPahoMessageDrivenChannelAdapter adapter =
-                new MqttPahoMessageDrivenChannelAdapter(clientId,
-                        mqttPahoClientFactory);
+                new MqttPahoMessageDrivenChannelAdapter(clientId, mqttPahoClientFactory);
         adapter.setCompletionTimeout(5000);
         adapter.setConverter(new DefaultPahoMessageConverter());
         adapter.setOutputChannel(mqttInputChannel);

@@ -12,7 +12,7 @@ import java.util.Map;
  * @date 2024/10/29
  */
 @Data
-@NoArgsConstructor(staticName = "of")
+@NoArgsConstructor
 @AllArgsConstructor
 public class BaseMessage implements Serializable {
 
@@ -59,6 +59,9 @@ public class BaseMessage implements Serializable {
      */
     private Map<String, Object> extension;
 
+    public static BaseMessage of() {
+        return new BaseMessage();
+    }
 
     /**
      * <h2>用户信息</h2>
@@ -66,7 +69,7 @@ public class BaseMessage implements Serializable {
     @Getter
     @Setter
     @AllArgsConstructor
-    @NoArgsConstructor(staticName = "of")
+    @NoArgsConstructor
     public static class UserInfo {
         /**
          * 用户ID
@@ -80,5 +83,9 @@ public class BaseMessage implements Serializable {
          * 租户 ID
          */
         private String tenantId;
+
+        public static UserInfo of() {
+            return new UserInfo();
+        }
     }
 }
