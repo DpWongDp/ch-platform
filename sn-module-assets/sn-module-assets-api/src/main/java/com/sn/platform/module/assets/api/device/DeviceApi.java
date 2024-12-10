@@ -12,10 +12,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.Collection;
@@ -189,4 +186,29 @@ public interface DeviceApi {
     @Operation(summary = "获取最新物模型属性")
     @Parameter(name = "deviceCode", description = "设备编号", required = true)
     CommonResult<List<Map<String, Object>>> getLatestPropertiesOnJetlinks(@RequestParam("deviceCode") String deviceCode);
+
+
+    /**
+     * 设备反控接口(同步接口，下发到子系统并获取结果)
+     *
+     * @param thirdId 设备三方标识(thirdId)
+     * @return {@link DeviceControlRespMessageDTO} 反控消息响应
+     */
+    @GetMapping(PREFIX + "/{thirdId}/function/invoke")
+    @Operation(summary = "设备反控(同步)")
+    @Parameter(name = "thirdId", description = "设备三方标识", required = true)
+    CommonResult<DeviceControlRespMessageDTO> deviceControlSync(@PathVariable("thirdId") String thirdId,
+                                                                DeviceControlReqMessageDTO controlMessage);
+
+    /**
+     * 设备反控接口(异步接口，只下推送到 mqtt 没有结果)
+     *
+     * @param thirdId 设备三方标识(thirdId)
+     * @return {@link DeviceControlRespMessageDTO} 反控消息响应
+     */
+    @GetMapping(PREFIX + "/{thirdId}/function/invoke/async")
+    @Operation(summary = "设备反控(同步)")
+    @Parameter(name = "thirdId", description = "设备三方标识", required = true)
+    CommonResult<Boolean> deviceControlAsync(@PathVariable("thirdId") String thirdId,
+                                             DeviceControlReqMessageDTO controlMessage);
 }

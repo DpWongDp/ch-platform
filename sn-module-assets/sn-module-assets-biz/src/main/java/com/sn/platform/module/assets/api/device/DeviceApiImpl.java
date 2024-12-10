@@ -10,6 +10,7 @@ import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Maps;
+import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
@@ -50,10 +51,12 @@ import com.sn.platform.module.assets.service.product.ProductService;
 import com.sn.platform.module.assets.service.productplan.ProductPlanService;
 import com.sn.platform.module.assets.service.space.SpaceService;
 import com.sn.platform.module.assets.util.UniversityPlatformUtils;
+import com.sn.platform.module.assets.util.message.MqttMessageGatewayUtil;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.util.ObjectUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -66,6 +69,7 @@ import java.util.stream.Collectors;
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.framework.common.pojo.CommonResult.error;
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
+import static com.sn.platform.module.assets.enums.ErrorCodeConstants.*;
 
 @Slf4j
 @RestController // 提供 RESTful API 接口，给 Feign 调用
@@ -112,6 +116,9 @@ public class DeviceApiImpl implements DeviceApi {
     
     @Resource
     private UniversityPlatformUtils universityPlatformUtils;
+
+    @Resource
+    private MqttMessageGatewayUtil mqttMessageGatewayUtil;
 
     private final static String OCCUPATION_OF_PARKING_SPACES = "occupation_of_parking_spaces";
 
@@ -704,5 +711,26 @@ public class DeviceApiImpl implements DeviceApi {
     public CommonResult<List<Map<String, Object>>> getLatestPropertiesOnJetlinks(String deviceCode) {
         return success(universityPlatformUtils.getProperties(deviceCode));
     }
-    
+
+    @Override
+    public CommonResult<DeviceControlRespMessageDTO> deviceControlSync(String thirdId, DeviceControlReqMessageDTO controlMessage) {
+        DeviceControlRespMessageDTO messageDTO = mqttMessageGatewayUtil.sendControlSync(thirdId, controlMessage);
+        if (ObjectUtils.isEmpty(messageDTO)) {
+            // 下发失败
+            return error(ServiceExceptionUtil.exception(DEVICE_FUNCTION_INVOKE_EXECUTED_EXCEPTION));
+        }
+        if (messageDTO.isFail()) {
+            // 执行失败或者超时
+            return error(ServiceExceptionUtil.exception(DEVICE_FUNCTION_INVOKE_RESPONSE_EXCEPTION));
+        }
+        // TODO 需要更改对应的物模型数据
+        return CommonResult.error(ServiceExceptionUtil.exception("反控失败"));
+    }
+
+    @Override
+    public CommonResult<Boolean> deviceControlAsync(String thirdId, DeviceControlReqMessageDTO controlMessage) {
+        Boolean isSuccess = mqttMessageGatewayUtil.sendControlAsync(thirdId, controlMessage);
+        return isSuccess ? success(true) : error(DEVICE_FUNCTION_INVOKE_EXCEPTION);
+    }
+
 }

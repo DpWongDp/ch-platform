@@ -1,11 +1,12 @@
-package com.sn.platform.module.assets.mqtt.vo;
+package com.sn.platform.module.assets.api.device.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 设备反控消息（平台->驱动）
@@ -13,7 +14,9 @@ import java.util.Map;
  * @since 2024/12/5
  */
 @Data
-public class DeviceControlMessage implements Serializable {
+@AllArgsConstructor
+@NoArgsConstructor
+public class DeviceControlReqMessageDTO implements Serializable {
     @Serial
     private static final long serialVersionUID = -4942512093240568308L;
     /**
@@ -27,14 +30,17 @@ public class DeviceControlMessage implements Serializable {
     /**
      * 设备编号/id列表
      */
-    private List<String> thingId;
+    private String thingId;
     /**
-     * 请求荷载
+     * 参数
      */
-    private Map<String, Object> reqPayload;
+    List<InputDTO<String, Object>> payload;
     /**
      * 时间戳(消息拼装时间，即消息发送时间)
      */
     private Long timestamp;
 
+    public static DeviceControlReqMessageDTO of() {
+        return new DeviceControlReqMessageDTO();
+    }
 }

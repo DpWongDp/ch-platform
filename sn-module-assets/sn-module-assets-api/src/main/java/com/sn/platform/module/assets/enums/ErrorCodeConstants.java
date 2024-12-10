@@ -69,4 +69,13 @@ public interface ErrorCodeConstants {
 
     ErrorCode QUANTITY_TYPE_NOT_EXISTS = new ErrorCode(1_022_900_001, "物量类型不存在");
 
+    // =================== 设备反控 1_018_100_001 ================
+    // 同步操作命令下发失败
+    ErrorCode DEVICE_FUNCTION_INVOKE_EXECUTED_EXCEPTION = new ErrorCode(1_018_100_001, "命令执行失败");
+    // 同步操作设备调用失败
+    ErrorCode DEVICE_FUNCTION_INVOKE_RESPONSE_EXCEPTION = new ErrorCode(1_018_100_002, "设备调用失败");
+    // 同步操作设备执行命令超时
+    ErrorCode DEVICE_FUNCTION_INVOKE_TIMEOUT_EXCEPTION = new ErrorCode(1_018_100_003, "反控命令超时");
+    // 异步命令推送命令到 mqtt 失败
+    ErrorCode DEVICE_FUNCTION_INVOKE_EXCEPTION = new ErrorCode(1_018_100_004, "命令下发失败");
 }
