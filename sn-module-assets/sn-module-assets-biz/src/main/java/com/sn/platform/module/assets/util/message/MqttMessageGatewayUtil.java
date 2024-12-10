@@ -76,7 +76,7 @@ public class MqttMessageGatewayUtil {
         String topic = topicFunc.apply(thingId);
         String messageId = message.getMessageId();
         CompletableFuture<String> future = new CompletableFuture<>();
-        FUNC_INVOKE_MAP.computeIfPresent(messageId, (f1, f2) -> future);
+        FUNC_INVOKE_MAP.put(messageId, future);
         try {
             gateway.send(thingId, JSON.toJSONString(message));
             String result = future.get(5, TimeUnit.SECONDS);
