@@ -45,7 +45,7 @@ spring:
       datasource:
         master:
           name: ch-assets
-          url: jdbc:mysql://192.168.7.108:3306/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
+          url: jdbc:mysql://192.168.7.108:3308/${spring.datasource.dynamic.datasource.master.name}?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&connectTimeout=1000&socketTimeout=30000 # MySQL Connector/J 8.X 连接的示例
           #          url: jdbc:mysql://127.0.0.1:3306/${spring.datasource.dynamic.datasource.master.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT # MySQL Connector/J 5.X 连接的示例
           #          url: jdbc:postgresql://127.0.0.1:5432/${spring.datasource.dynamic.datasource.master.name} # PostgreSQL 连接的示例
           #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
@@ -69,7 +69,7 @@ spring:
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
     redis:
-      host: 192.168.7.17 # 地址
+      host: 192.168.7.18 # 地址
       port: 6379 # 端口
       database: 1 # 数据库索引
 #    auth: senergy123 # 密码，建议生产环境开启
@@ -234,3 +234,24 @@ sn:
   error-code: # 错误码相关配置项
     enable: false
   demo: false # 关闭演示模式
+
+hk:
+  appKey: 27543139
+  appSecret: U4bqYUaxKI8mWL2ktxp8
+  agreement: https://
+  hostIp: 192.168.1.215:443
+  artemisPath: /artemis
+
+processPlan:
+  projectUrl: http://192.10.169.166:9701/api/project/getAllListForExternal
+  processUrl: http://192.10.169.166:9701/api/baseTechnology/getAllListForExternal
+  projectDetailUrl: http://192.10.169.166:9701/api/constructionPlanDetail/getPageListForExternal
+
+# 统一管理平台配置
+university:
+  platform:
+    # api 链接
+    baseUrl: 'http://192.168.1.245:9091/api'
+    # auth
+    clientId: KKkENfbXAMQYpQfJ
+    secureKey: tPdJTd2jyEB7nTNfTH7YcShp3SHpXhtc
