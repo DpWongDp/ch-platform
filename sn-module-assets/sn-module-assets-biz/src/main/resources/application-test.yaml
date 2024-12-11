@@ -234,24 +234,3 @@ sn:
   error-code: # 错误码相关配置项
     enable: false
   demo: false # 关闭演示模式
-
-hk:
-  appKey: 27543139
-  appSecret: U4bqYUaxKI8mWL2ktxp8
-  agreement: https://
-  hostIp: 192.168.1.215:443
-  artemisPath: /artemis
-
-processPlan:
-  projectUrl: http://192.10.169.166:9701/api/project/getAllListForExternal
-  processUrl: http://192.10.169.166:9701/api/baseTechnology/getAllListForExternal
-  projectDetailUrl: http://192.10.169.166:9701/api/constructionPlanDetail/getPageListForExternal
-
-# 统一管理平台配置
-university:
-  platform:
-    # api 链接
-    baseUrl: 'http://192.168.1.245:9091/api'
-    # auth
-    clientId: KKkENfbXAMQYpQfJ
-    secureKey: tPdJTd2jyEB7nTNfTH7YcShp3SHpXhtc

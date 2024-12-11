@@ -184,28 +184,3 @@ justauth:
     type: REDIS
     prefix: 'social_auth_state:' # 缓存前缀，目前只对 Redis 缓存生效，默认 JUSTAUTH::STATE::
     timeout: 24h # 超时时长，目前只对 Redis 缓存生效，默认 3 分钟
-
-
-# 摆渡服务配置
-ferry:
-  include-tables:
-    - maintenance_patrol_order
-    - maintenance_patrol_order_deitems
-    - maintenance_patrol_order_device
-    - maintenance_patrol_plan
-    - maintenance_patrol_plan_device
-    - maintenance_patrol_standard
-    - maintenance_patrol_standard_items
-    - maintenance_repair_evaluation
-    - maintenance_repair_order
-    - maintenance_rota_duty
-    - maintenance_rota_type
-    - maintenance_template
-    - maintenance_template_items
-    - maintenance_template_order
-    - maintenance_template_order_deitems
-    - maintenance_template_order_device
-    - maintenance_template_plan
-    - maintenance_template_plan_device
-
-  excluded-tables:

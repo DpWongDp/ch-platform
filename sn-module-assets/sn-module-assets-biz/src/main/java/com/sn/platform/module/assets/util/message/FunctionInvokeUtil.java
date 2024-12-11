@@ -28,6 +28,6 @@ public class FunctionInvokeUtil {
             log.warn("[sendWithResponse] messageId 不能为空, message: [{}]", reqMessageDTO);
             return null;
         }
-
+        return null;
     }
 }
