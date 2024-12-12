@@ -1,11 +1,13 @@
 package com.sn.platform.module.assets.event.message;
 
+import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.mq.rocketmq.enums.MessageTypeEnum;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.context.ApplicationEvent;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -17,6 +19,7 @@ import java.io.Serializable;
 @Getter
 public class DeviceStateMessageEvent extends ApplicationEvent implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = -3026819725198148410L;
 
     public DeviceStateMessageEvent() {
@@ -24,26 +27,13 @@ public class DeviceStateMessageEvent extends ApplicationEvent implements Seriali
     }
 
     /**
-     * 消息ID
-     */
-    private String messageId;
-
-    /**
-     * 消息类型
-     */
-    private MessageTypeEnum messageType;
-
-    /**
      * 原始数据
      */
-    private DeviceDataChangeVO payload;
+    private BaseMessage message;
 
-    public static DeviceStateMessageEvent of(String messageId, MessageTypeEnum messageType,DeviceDataChangeVO payload){
+    public static DeviceStateMessageEvent of(BaseMessage message){
         DeviceStateMessageEvent event = new DeviceStateMessageEvent();
-        event.setMessageId(messageId);
-        event.setMessageType(messageType);
-        event.setPayload(payload);
+        event.setMessage(message);
         return event;
     }
-
 }

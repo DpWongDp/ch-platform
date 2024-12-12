@@ -5,7 +5,6 @@ import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.mqtt.message.ConsumerMessage;
 import com.sn.platform.module.assets.api.device.dto.PersonnelAccessMessageDTO;
-import com.sn.platform.module.assets.enums.AssetsTopicConstants;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.mq.producer.PersonnelMessageProducer;
 import jakarta.annotation.Resource;
@@ -55,7 +54,6 @@ public class BusinessPersonnelDataHandle implements ConsumerMessage {
      *     "organizationName": "研发部门",//所属部门名称
      *     "productType": 0, //产品类型(0:进出园产品;1:普通门禁产品)
      *     "thirdId": "123456", //设备第三方id
-     *     "deviceName": "测试出入口道闸001", //设备名称
      *     "accessTime": 1730897453245, //通行时间(时间戳)
      *     "pictureUrl": "url", //抓拍照片路径
      *     "accessType": 0 //通行类型(0:出;1:进)
@@ -85,8 +83,8 @@ public class BusinessPersonnelDataHandle implements ConsumerMessage {
         Optional.ofNullable(message.getTimestamp()).ifPresent(personnelMessage::setTimestamp);
         personnelMessage.setContent(payload);
         //通过mq发给security模块进行落库
-        String topic = defaultPrefix + AssetsTopicConstants.PERSONNEL_MESSAGE_PRODUCER;
-        personnelMessageProducer.sendMessage(topic,JSONUtil.toJsonStr(personnelMessage));
+        log.info("[BusinessPersonnelDataHandle]收到人员通行记录数据:[{}]推送到security", JSONUtil.toJsonStr(message));
+        personnelMessageProducer.sendMessage(personnelMessage);
     }
 
 }

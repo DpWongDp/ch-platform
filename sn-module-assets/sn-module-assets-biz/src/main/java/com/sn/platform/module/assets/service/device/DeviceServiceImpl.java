@@ -110,7 +110,6 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -384,29 +383,30 @@ public class DeviceServiceImpl implements DeviceService {
                 spaceRelationDO.setSpaceId(device.getSpaceId());
                 deviceSpaceRelationMapper.insert(spaceRelationDO);
             }
-            try {
-                if (StringUtils.isNotEmpty(device.getDeviceCode())) {
-                    //BufferedImage imageBuff = QRCodeUtils.getBufferedImage(device.getDeviceCode());
-                    InputStream pngInStream = QR.getInputStream();
-                    byte[] bytes = IOUtils.toByteArray(pngInStream);
-                    BufferedImage imageBuff = QRcodeImageFont.drawString(device, bytes, resourceFile_PingFangSCRegular.getInputStream());
-                    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-                    try {
-                        ImageIO.write(imageBuff, "png", outputStream);
-                        InputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
-                        FileCreateReqDTO createReqDTO = new FileCreateReqDTO();
-                        createReqDTO.setName(device.getId() + ".png");
-                        createReqDTO.setPath(device.getId() + ".png");
-                        createReqDTO.setContent(IOUtils.toByteArray(inputStream));
-                        fileApi.createFilesOrigin(createReqDTO);
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
-            } catch (Exception e) {
-                log.error("批量导入redis或minio时" + device.getDeviceCode() + "异常", e);
-            }
             count++;
+            // TODO 导入不再去生成二维码图片，后续使用定时任务去生成
+//            try {
+//                if (StringUtils.isNotEmpty(device.getDeviceCode())) {
+//                    //BufferedImage imageBuff = QRCodeUtils.getBufferedImage(device.getDeviceCode());
+//                    InputStream pngInStream = QR.getInputStream();
+//                    byte[] bytes = IOUtils.toByteArray(pngInStream);
+//                    BufferedImage imageBuff = QRcodeImageFont.drawString(device, bytes, resourceFile_PingFangSCRegular.getInputStream());
+//                    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+//                    try {
+//                        ImageIO.write(imageBuff, "png", outputStream);
+//                        InputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
+//                        FileCreateReqDTO createReqDTO = new FileCreateReqDTO();
+//                        createReqDTO.setName(device.getId() + ".png");
+//                        createReqDTO.setPath(device.getId() + ".png");
+//                        createReqDTO.setContent(IOUtils.toByteArray(inputStream));
+//                        fileApi.createFilesOrigin(createReqDTO);
+//                    } catch (IOException e) {
+//                        e.printStackTrace();
+//                    }
+//                }
+//            } catch (Exception e) {
+//                log.error("批量导入redis或minio时" + device.getDeviceCode() + "异常", e);
+//            }
         }
         return count;
     }

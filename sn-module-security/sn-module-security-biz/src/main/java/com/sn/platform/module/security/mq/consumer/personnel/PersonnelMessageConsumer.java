@@ -15,6 +15,7 @@ import com.sn.platform.module.assets.api.device.dto.PersonnelAccessMessageDTO;
 import com.sn.platform.module.security.mq.consumer.personnel.bo.PersonnelAccessDataRecordBO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -66,7 +67,8 @@ public class PersonnelMessageConsumer implements Consumer<PersonnelAccessMessage
         //忽略租户，查所有设备
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByThirdId(respDTO);
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
-                .map(CommonResult::getCheckedData)
+                .filter(CommonResult::isSuccess)
+                .map(CommonResult::getData)
                 .orElse(null);
         if (ObjectUtil.isNull(deviceRespDTO)) {
             log.warn("[人员通行记录落库es]-当前设备(deviceCode:{})不存在，舍弃！", record.getThirdId());
@@ -76,9 +78,26 @@ public class PersonnelMessageConsumer implements Consumer<PersonnelAccessMessage
         if (ObjectUtil.isNull(record.getAccessLocation())){
             Optional.ofNullable(deviceRespDTO.getSpaceName()).ifPresent(record::setAccessLocation);
         }
+        //判断当前记录是否已存在
+        String aliasIndex = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
+        if (personnelAccessRecordMapper.existsIndex(aliasIndex)){
+            //es中已有数据，判断当前这条数据是否与库里数据重复
+            LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<>();
+            queryWrapper.indexName(aliasIndex);
+            queryWrapper.eq(PersonnelAccessRecordDocument::getBusinessId,record.getId());
+            queryWrapper.eq(PersonnelAccessRecordDocument::getThirdId,record.getThirdId());
+            PersonnelAccessRecordDocument oldRecord = personnelAccessRecordMapper.selectOne(queryWrapper);
+            if (ObjectUtil.isNotNull(oldRecord)){
+                //es库里有该记录，不入库
+                log.warn("[人员通行记录落库es]-当前记录已存在，不落库！记录详情:[{}]",record);
+                return;
+            }
+        }
+
         //4、组装document对象
         PersonnelAccessRecordDocument document = BeanUtil.copyProperties(record, PersonnelAccessRecordDocument.class);
         document.setLogId(IdUtil.fastSimpleUUID());
+        document.setBusinessId(record.getId());
         document.setTimestamp(message.getTimestamp());
         document.setDeviceId(String.valueOf(deviceRespDTO.getId()));
         document.setCreateTime(now);

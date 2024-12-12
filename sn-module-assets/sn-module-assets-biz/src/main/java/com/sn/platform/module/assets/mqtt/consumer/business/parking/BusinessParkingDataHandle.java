@@ -4,7 +4,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.mqtt.message.ConsumerMessage;
-import com.sn.platform.module.assets.enums.AssetsTopicConstants;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.mq.producer.ParkingMessageProducer;
 import jakarta.annotation.Resource;
@@ -52,8 +51,7 @@ public class BusinessParkingDataHandle implements ConsumerMessage {
         if (!JSONUtil.isTypeJSONObject(payload)){
             log.warn("[BusinessParkingDataHandle]-停车场消息上报数据解析失败，消息丢弃:[{}]", JSONUtil.toJsonStr(message));
         }
-        String topic = defaultPrefix + AssetsTopicConstants.PARKING_MESSAGE_PRODUCER;
-        parkingMessageProducer.sendMessage(topic,JSONUtil.toJsonStr(message));
+        parkingMessageProducer.sendMessage(message);
     }
 
 }
