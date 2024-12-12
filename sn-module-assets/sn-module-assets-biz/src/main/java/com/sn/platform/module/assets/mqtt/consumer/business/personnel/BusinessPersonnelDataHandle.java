@@ -9,7 +9,6 @@ import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.mq.producer.PersonnelMessageProducer;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -22,9 +21,6 @@ import java.util.Optional;
 @Slf4j
 @Component
 public class BusinessPersonnelDataHandle implements ConsumerMessage {
-
-    @Value("${defaultPrefix}")
-    private String defaultPrefix;
 
     @Resource
     private PersonnelMessageProducer personnelMessageProducer;
