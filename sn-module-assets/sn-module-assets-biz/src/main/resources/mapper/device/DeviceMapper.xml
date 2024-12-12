@@ -503,6 +503,9 @@
                  LEFT JOIN assets_product pro on d.product_id = pro.id
                  LEFT JOIN assets_product_category apc on pro.classified_id = apc.id
         where apc.category_code = #{categoryCode}
+          and d.deleted = 0
+          and pro.deleted = 0
+          and apc.deleted = 0
     </select>
 
     <select id="getBIMCount"
@@ -574,6 +577,15 @@
         INNER JOIN assets_product pro on pro.id = d.product_id
         INNER JOIN assets_product_category ca on pro.classified_id = ca.id
         GROUP BY ca.category_code
+    </select>
+
+    <select id="getDeviceListBySpaceAndProductCategory"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select d.*
+        from assets_device d
+                 LEFT JOIN assets_product pro on d.product_id = pro.id
+                 LEFT JOIN assets_product_category apc on pro.classified_id = apc.id
+        where apc.category_code = #{code} and d.space_id = #{spaceId}
     </select>
 
 </mapper>

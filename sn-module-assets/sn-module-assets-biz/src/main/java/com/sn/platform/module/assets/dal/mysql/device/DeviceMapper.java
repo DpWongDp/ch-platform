@@ -27,7 +27,7 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
         selectPageSql(page, reqVO);
         return new PageResult<>(page.getRecords(), page.getTotal());
     }
-    
+
     default PageResult<DeviceRespVO> selectWithCategoryPageSql(DevicePageReqVO reqVO) {
         IPage<DeviceRespVO> page = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
         selectWithCategoryPageSql(page, reqVO);
@@ -63,14 +63,14 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      */
     List<DeviceDO> getDeviceListBySpaceAndProduct(@Param("spaceId") Long spaceId, @Param("categoryCode") String categoryCode, @Param("productIds") String productIds);
     /**
-    * 分页查询设备
-    * @param page 分页参数
-    * @param reqVO 请求参数
-    * @return {@link IPage<DeviceDO>}
-    * @author ZHH
-    */
+     * 分页查询设备
+     * @param page 分页参数
+     * @param reqVO 请求参数
+     * @return {@link IPage<DeviceDO>}
+     * @author ZHH
+     */
     IPage<DeviceDO> selectPageSql(IPage<DeviceDO> page, @Param("reqVO") DevicePageReqVO reqVO);
-    
+
     /**
      * 分页查询设备
      * @param page 分页参数
@@ -86,7 +86,7 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @return
      */
     IPage<DeviceDO> selectBatchPage(IPage<DeviceDO> page, @Param("reqVO") DeviceBatchPageReqVO reqVO);
-    
+
     /**
      * 查询设备列表
      * @param reqVO 请求参数
@@ -138,7 +138,7 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @author ZHH
      */
     List<DeviceDO> selectDeviceListOnCategoryCode(@Param("categoryCodes") String CategoryCode);
-    
+
     /**
      * 通过产品分类编码 code 查询设备
      * @param productCategoryCode 产品分类编码 code
@@ -170,4 +170,5 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      */
     List<DeviceStatisticsResultDTO> countStatusTotal();
 
+    List<DeviceDO> getDeviceListBySpaceAndProductCategory(@Param("spaceId") Long spaceId, @Param("code") String categoryCode);
 }
