@@ -54,7 +54,7 @@ public class MqttMessageGatewayUtil {
     public Boolean sendControlAsync(@NonNull String thingId, @NonNull DeviceControlReqMessageDTO message) {
         String topic = topicFunc.apply(thingId);
         try {
-            gateway.send(thingId, JSON.toJSONString(message));
+            gateway.send(topic, JSON.toJSONString(message));
             log.debug("[sendControlAsync] 设备(thirdId:{})反控命令下发成功!", thingId);
             // 执行成功
             return true;
@@ -78,7 +78,7 @@ public class MqttMessageGatewayUtil {
         CompletableFuture<String> future = new CompletableFuture<>();
         FUNC_INVOKE_MAP.put(messageId, future);
         try {
-            gateway.send(thingId, JSON.toJSONString(message));
+            gateway.send(topic, JSON.toJSONString(message));
             String result = future.get(5, TimeUnit.SECONDS);
             DeviceControlRespMessageDTO respMessageDTO = JSON.parseObject(result, DeviceControlRespMessageDTO.class);
             if (ObjectUtils.isEmpty(respMessageDTO)) {
