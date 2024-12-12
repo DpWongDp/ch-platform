@@ -8,6 +8,7 @@ import com.sn.platform.framework.mqtt.message.ConsumerMessage;
 import com.sn.platform.module.assets.controller.admin.device.vo.DeviceUserRespVO;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
+import com.sn.platform.module.assets.event.message.DeviceStateMessageEvent;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import com.sn.platform.module.assets.service.device.DeviceService;
 import lombok.extern.slf4j.Slf4j;
@@ -61,6 +62,11 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
             log.warn("[RealTimePropertiesDataHandle] 设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(message));
             return;
         }
+        // 通知设备上线
+        DeviceStateMessageEvent deviceStateMessageEvent = new DeviceStateMessageEvent();
+        deviceStateMessageEvent.setMessage(message);
+        publisher.publishEvent(deviceStateMessageEvent);
+
         // 通知设备上报数据处理
         DeviceDataChangeVO payload = new DeviceDataChangeVO();
         payload.setThingId(message.getThingId());

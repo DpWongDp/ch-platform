@@ -26,6 +26,11 @@ public class PersonnelAccessRecordDocument implements IDocument{
     private String logId;
 
     /**
+     * 业务id(第三方厂商人员通行记录唯一id)
+     */
+    private String businessId;
+
+    /**
      * 人员姓名
      */
     private String personnelName;

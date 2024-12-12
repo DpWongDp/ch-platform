@@ -16,7 +16,7 @@ public class PersonnelAccessDataRecordBO {
     /**
      * 编号
      */
-    private Long id;
+    private String id;
 
     /**
      * 人员姓名

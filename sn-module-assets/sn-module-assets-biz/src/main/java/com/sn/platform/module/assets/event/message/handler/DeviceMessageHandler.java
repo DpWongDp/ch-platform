@@ -94,9 +94,8 @@ public class DeviceMessageHandler {
                     JSONUtil.toJsonStr(payload));
             return;
         }
-        // 2024年11月11日：业务平台不保存物模型数据上报日志
         // 保存所有设备上报原始数据到ES
-        // this.saveMessageToES(deviceDO, JSONUtil.toJsonStr(payload));
+         this.saveMessageToES(deviceDO, JSONUtil.toJsonStr(payload));
 
         // 处理属性上报数据
         this.handlerPropertyMessage(deviceDO, event);
@@ -120,9 +119,8 @@ public class DeviceMessageHandler {
             log.debug("收到没有设备属性数据的消息，属性方法不做处理！原始数据:[{}]",JSONUtil.toJsonStr(event));
             return;
         }
-        // 2024年11月11日：业务平台不保存物模型数据上报日志
         // ================设备数据-单个物模型落库ES===========================
-        // this.handlerPropertiesData(event, device);
+         this.handlerPropertiesData(event, device);
 
         // ================能源数据处理落库ES===========================
         this.handlerEnergyData(event, device);

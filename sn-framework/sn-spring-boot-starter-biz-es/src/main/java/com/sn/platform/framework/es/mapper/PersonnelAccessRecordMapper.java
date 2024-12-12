@@ -75,6 +75,7 @@ public interface PersonnelAccessRecordMapper extends BaseEsMapper<PersonnelAcces
                 indexWrapper.createAlias(getAndFormatIndexNameAlias.get());
                 indexWrapper.settings(3, 0);
                 indexWrapper.mapping(PersonnelAccessRecordDocument::getLogId, FieldType.KEYWORD)
+                        .mapping(PersonnelAccessRecordDocument::getBusinessId, FieldType.KEYWORD_TEXT)
                         .mapping(PersonnelAccessRecordDocument::getPersonnelName,FieldType.KEYWORD_TEXT)
                         .mapping(PersonnelAccessRecordDocument::getPersonnelType,FieldType.KEYWORD_TEXT)
                         .mapping(PersonnelAccessRecordDocument::getOrganizationName,FieldType.KEYWORD_TEXT)
