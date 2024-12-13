@@ -207,7 +207,7 @@ public interface DeviceApi {
      * @return {@link DeviceControlRespMessageDTO} 反控消息响应
      */
     @GetMapping(PREFIX + "/{thirdId}/function/invoke/async")
-    @Operation(summary = "设备反控(同步)")
+    @Operation(summary = "设备反控(异步)")
     @Parameter(name = "thirdId", description = "设备三方标识", required = true)
     CommonResult<Boolean> deviceControlAsync(@PathVariable("thirdId") String thirdId,
                                              DeviceControlReqMessageDTO controlMessage);
