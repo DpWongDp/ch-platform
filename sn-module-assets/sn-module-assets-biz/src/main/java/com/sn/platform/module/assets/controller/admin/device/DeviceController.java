@@ -59,6 +59,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -391,9 +392,9 @@ public class DeviceController {
     public void downloadByFileName(HttpServletRequest request, HttpServletResponse response, String fileName) {
         try {
             byte[] bytes = fileApi.getByteByName(fileName).getData();
-            response.setHeader("content-disposition", "attachement;filename=" + URLEncoder.encode(fileName, "utf-8"));
+            response.setHeader("content-disposition", "attachement;filename=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8));
             response.setContentType("application/octet-stream;charset=UTF-8");
-            try (OutputStream outputStream = new BufferedOutputStream(response.getOutputStream());) {
+            try (OutputStream outputStream = new BufferedOutputStream(response.getOutputStream())) {
                 outputStream.write(bytes);
                 //写图片
                 outputStream.flush();
@@ -571,7 +572,7 @@ public class DeviceController {
             return error(ServiceExceptionUtil.exception(DEVICE_FUNCTION_INVOKE_RESPONSE_EXCEPTION));
         }
         // TODO 需要更改对应的物模型数据
-        return CommonResult.error(ServiceExceptionUtil.exception("反控失败"));
+        return CommonResult.success(messageDTO);
     }
 
     /**
