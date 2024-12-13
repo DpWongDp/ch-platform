@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.util.message;
 
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
@@ -9,8 +10,10 @@ import com.sn.platform.module.assets.api.device.dto.DeviceControlRespMessageDTO;
 import jakarta.annotation.Resource;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
 
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -28,6 +31,7 @@ import static com.sn.platform.module.assets.mqtt.config.FunctionInvokeConfigurat
  */
 @Slf4j
 @Component
+@DependsOn({"functionInvokeConfiguration"})
 public class MqttMessageGatewayUtil {
 
     @Resource
@@ -75,6 +79,10 @@ public class MqttMessageGatewayUtil {
                                                        @NonNull DeviceControlReqMessageDTO message) {
         String topic = topicFunc.apply(thingId);
         String messageId = message.getMessageId();
+        if (!StringUtils.hasText(messageId)) {
+            messageId = IdUtil.fastUUID();
+            message.setMessageId(messageId);
+        }
         CompletableFuture<String> future = new CompletableFuture<>();
         FUNC_INVOKE_MAP.put(messageId, future);
         try {

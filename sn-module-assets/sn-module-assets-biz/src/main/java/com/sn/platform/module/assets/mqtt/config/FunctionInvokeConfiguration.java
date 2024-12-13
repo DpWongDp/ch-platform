@@ -7,6 +7,7 @@ import com.sn.platform.module.assets.api.device.dto.DeviceControlRespMessageDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.channel.DirectChannel;
 import org.springframework.integration.core.MessageProducer;
@@ -27,9 +28,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Slf4j
 @Configuration
+@Order(Integer.MAX_VALUE - 1)
 public class FunctionInvokeConfiguration {
 
-    public static volatile Map<String, CompletableFuture<String>> FUNC_INVOKE_MAP = new ConcurrentHashMap<>();
+    public static Map<String, CompletableFuture<String>> FUNC_INVOKE_MAP = new ConcurrentHashMap<>();
 
     @Bean(name = "mqttInputChannel2")
     public MessageChannel mqttInputChannel2() {

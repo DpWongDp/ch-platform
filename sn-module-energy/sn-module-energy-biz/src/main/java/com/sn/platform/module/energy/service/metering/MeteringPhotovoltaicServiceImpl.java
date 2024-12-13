@@ -1158,7 +1158,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
         List<DeviceProductInfoDTO> productList;
         Set<String> indexNames;
 
-        if(deviceList.size() > 0){
+        if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(deviceList)){
             productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
                     .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
 
@@ -1166,7 +1166,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                     .map(dto -> String.valueOf(dto.getId()))
                     .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
             // 如果没有索引则全部赋0
-            if(null != indexNames && indexNames.size() > 0){
+            if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(indexNames)){
                 SearchResponse thisMonth = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
@@ -1210,7 +1210,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 .eq(DeviceLevelDO::getParentId, 0L)
                 .eq(DeviceLevelDO::getType, EnergyDeviceTypeEnum.WATER.getValue()));
 
-        if(deviceList.size() > 0){
+        if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(deviceList)){
             productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
                     .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
 
@@ -1218,7 +1218,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                     .map(dto -> String.valueOf(dto.getId()))
                     .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
             // 如果没有索引则全部赋0
-            if(null != indexNames && indexNames.size() > 0){
+            if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(indexNames)){
                 SearchResponse thisMonthWater = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
@@ -1261,7 +1261,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                 // 获取仪表层级一级所有气表
                 .eq(DeviceLevelDO::getParentId, 0L)
                 .eq(DeviceLevelDO::getType, EnergyDeviceTypeEnum.GAS.getValue()));
-        if(deviceList.size() > 0){
+        if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(deviceList)){
             productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
                     .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
             if(EnergyTypeEnum.GAS_TYPE_1.getValue().equals(gasType)){
@@ -1285,7 +1285,7 @@ public class MeteringPhotovoltaicServiceImpl implements MeteringPhotovoltaicServ
                     .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
 
             // 如果没有索引则全部赋0
-            if(null != indexNames && indexNames.size() > 0){
+            if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(indexNames)){
                 SearchResponse thisMonthGas = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()

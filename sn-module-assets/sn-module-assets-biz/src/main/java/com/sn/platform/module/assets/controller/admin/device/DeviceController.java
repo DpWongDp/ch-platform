@@ -7,11 +7,14 @@ import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.sn.platform.framework.common.enums.UserTypeEnum;
 import com.sn.platform.framework.common.exception.ServiceException;
+import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceControlRespMessageDTO;
 import com.sn.platform.module.assets.api.hk.HkBaseApi;
 import com.sn.platform.module.assets.api.hk.vo.CameraV2DTO;
 import com.sn.platform.module.assets.api.hk.vo.DeviceReqVO;
@@ -27,6 +30,7 @@ import com.sn.platform.module.assets.service.product.ProductService;
 import com.sn.platform.module.assets.service.space.SpaceService;
 import com.sn.platform.module.assets.util.CustomCellWriteUtil;
 import com.sn.platform.module.assets.util.EasyExcelUtil;
+import com.sn.platform.module.assets.util.message.MqttMessageGatewayUtil;
 import com.sn.platform.module.assets.util.qrcode.QRcodeImageFont;
 import com.sn.platform.module.infra.api.file.FileApi;
 import com.sn.platform.module.infra.api.file.dto.FileCreateReqDTO;
@@ -46,6 +50,7 @@ import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.util.ObjectUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -61,6 +66,7 @@ import static com.sn.platform.framework.common.exception.enums.GlobalErrorCodeCo
 import static com.sn.platform.framework.common.pojo.CommonResult.error;
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 import static com.sn.platform.framework.operatelog.core.enums.OperateTypeEnum.EXPORT;
+import static com.sn.platform.module.assets.enums.ErrorCodeConstants.*;
 
 @Tag(name = "管理后台 - 设备信息")
 @RestController
@@ -81,7 +87,8 @@ public class DeviceController {
     private FileApi fileApi;
     @Resource
     private HkBaseApi hkBaseApi;
-
+    @Resource
+    private MqttMessageGatewayUtil messageGatewayUtil;
     @Resource
     private WebSocketSenderApi webSocketSenderApi;
 
@@ -380,25 +387,19 @@ public class DeviceController {
     @Parameters({
             @Parameter(name = "fileName", description = "文件名", required = true),
     })
-    @GetMapping(value="/downloadByFileName")
-    public void downloadByFileName(HttpServletRequest request, HttpServletResponse response, String fileName){
-        OutputStream outputStream = null;
-        try{
-            response.setHeader("content-disposition", "attachement;filename="+ URLEncoder.encode(fileName, "utf-8"));
-            response.setContentType("application/octet-stream;charset=UTF-8");
+    @GetMapping(value = "/downloadByFileName")
+    public void downloadByFileName(HttpServletRequest request, HttpServletResponse response, String fileName) {
+        try {
             byte[] bytes = fileApi.getByteByName(fileName).getData();
-            outputStream = new BufferedOutputStream(response.getOutputStream());
-            outputStream.write(bytes);
-            //写图片
-            outputStream.flush();
-        }catch(Exception e){
-            log.error("根据文件名下载时异常",e);
-        }finally {
-            try {
-                Objects.requireNonNull(outputStream).close();
-            } catch (IOException e) {
-                log.error("根据文件名下载时异常",e);
+            response.setHeader("content-disposition", "attachement;filename=" + URLEncoder.encode(fileName, "utf-8"));
+            response.setContentType("application/octet-stream;charset=UTF-8");
+            try (OutputStream outputStream = new BufferedOutputStream(response.getOutputStream());) {
+                outputStream.write(bytes);
+                //写图片
+                outputStream.flush();
             }
+        } catch (Exception e) {
+            log.error("根据文件名: [{}] 下载时异常", fileName, e);
         }
     }
 
@@ -550,4 +551,40 @@ public class DeviceController {
         return success(deviceService.getVideoUrlByDeviceCode(deviceCode));
     }
 
+    /**
+     * 设备反控接口(同步接口，下发到子系统并获取结果)
+     *
+     * @param thirdId 设备三方标识(thirdId)
+     * @return {@link DeviceControlRespMessageDTO} 反控消息响应
+     */
+    @GetMapping("/{thirdId}/function/invoke")
+    @Operation(summary = "设备反控(同步)")
+    public CommonResult<DeviceControlRespMessageDTO> deviceControlSync(
+            @PathVariable("thirdId") String thirdId, DeviceControlReqMessageDTO controlMessage) {
+        DeviceControlRespMessageDTO messageDTO = messageGatewayUtil.sendControlSync(thirdId, controlMessage);
+        if (ObjectUtils.isEmpty(messageDTO)) {
+            // 下发失败
+            return error(ServiceExceptionUtil.exception(DEVICE_FUNCTION_INVOKE_EXECUTED_EXCEPTION));
+        }
+        if (messageDTO.isFail()) {
+            // 执行失败或者超时
+            return error(ServiceExceptionUtil.exception(DEVICE_FUNCTION_INVOKE_RESPONSE_EXCEPTION));
+        }
+        // TODO 需要更改对应的物模型数据
+        return CommonResult.error(ServiceExceptionUtil.exception("反控失败"));
+    }
+
+    /**
+     * 设备反控接口(异步接口，只下推送到 mqtt 没有结果)
+     *
+     * @param thirdId 设备三方标识(thirdId)
+     * @return {@link DeviceControlRespMessageDTO} 反控消息响应
+     */
+    @GetMapping("/{thirdId}/function/invoke/async")
+    @Operation(summary = "设备反控(异步)")
+    public CommonResult<Boolean> deviceControlAsync(
+            @PathVariable("thirdId") String thirdId, DeviceControlReqMessageDTO controlMessage){
+        Boolean isSuccess = messageGatewayUtil.sendControlAsync(thirdId, controlMessage);
+        return isSuccess ? success(true) : error(DEVICE_FUNCTION_INVOKE_EXCEPTION);
+    }
 }

@@ -66,6 +66,9 @@ public class LocationDeviceRelationOperator {
      * @return {@link DeviceProductInfoDTO} 产品信息
      */
     public List<DeviceProductInfoDTO> getProductInfos(Collection<Long> deviceIds) {
+        if (org.apache.commons.collections.CollectionUtils.isEmpty(deviceIds)) {
+            return Collections.emptyList();
+        }
         CommonResult<List<DeviceProductInfoDTO>> commonResult = deviceApi.getProductInfoByDeviceIds(deviceIds);
         return commonResult.getUncheckedData();
     }
