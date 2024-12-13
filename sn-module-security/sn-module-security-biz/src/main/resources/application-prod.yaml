@@ -152,7 +152,7 @@ lock4j:
 --- #################### easy-es相关配置 ####################
 easy-es:
   #  enable: true
-  address: 192.168.7.17:9200
+  address: 192.168.7.18:9200
   schema: http
   #  username: elastic
   #  password: WG7WVmuNMtM4GwNYkyWH

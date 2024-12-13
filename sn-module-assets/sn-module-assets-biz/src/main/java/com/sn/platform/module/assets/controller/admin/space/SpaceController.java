@@ -79,7 +79,7 @@ public class SpaceController {
         SpaceDO space = spaceService.getSpace(id);
         return success(SpaceConvert.INSTANCE.convert(space));
     }
-    
+
     @GetMapping("/get-all")
     @Operation(summary = "获得所有空间信息")
     @PermitAll
@@ -136,7 +136,7 @@ public class SpaceController {
     @PreAuthorize("@ss.hasPermission('assets:space:export')")
     @OperateLog(type = EXPORT)
     public void exportSpaceExcel(@Valid SpaceExportReqVO exportReqVO,
-              HttpServletResponse response) throws IOException {
+                                 HttpServletResponse response) throws IOException {
         List<SpaceDO> list = spaceService.getSpaceList(exportReqVO);
         // 导出 Excel
         List<SpaceExcelVO> datas = SpaceConvert.INSTANCE.convertList02(list);
@@ -159,10 +159,9 @@ public class SpaceController {
     @Parameter(name = "id", description = "编号", required = true, example = "0")
     @Parameter(name = "productCategory", description = "产品类别编码", required = true, example = "0")
     @PreAuthorize("@ss.hasPermission('assets:space:query')")
-    public CommonResult<List<SpaceTreeRespVO>> getSpaceFullTreeDevice(@RequestParam("id") Long id, @RequestParam("productCategory") String productCategory) {
-        List<SpaceDeviceDO> spaceList = spaceService.getSpaceFullDeviceTree(id, productCategory);
-        spaceList.sort(Comparator.comparing(SpaceDeviceDO::getId));
-        return success(SpaceConvert.INSTANCE.buildSpaceFullDeviceTree(id, spaceList));
+    public CommonResult<List<SpaceTreeRespVO>> getSpaceFullTreeDevice(
+            @RequestParam("id") Long id, @RequestParam("productCategory") String productCategory) {
+        return success(spaceService.getFullTreeDevice(id, productCategory));
     }
 
 }

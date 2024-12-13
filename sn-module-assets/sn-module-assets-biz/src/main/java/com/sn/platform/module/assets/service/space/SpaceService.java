@@ -1,10 +1,7 @@
 package com.sn.platform.module.assets.service.space;
 
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.assets.controller.admin.space.vo.SpaceCreateReqVO;
-import com.sn.platform.module.assets.controller.admin.space.vo.SpaceExportReqVO;
-import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
-import com.sn.platform.module.assets.controller.admin.space.vo.SpaceUpdateReqVO;
+import com.sn.platform.module.assets.controller.admin.space.vo.*;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceDO;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceDeviceDO;
 import jakarta.validation.Valid;
@@ -43,9 +40,9 @@ public interface SpaceService {
     void deleteSpace(Long id);
 
     /**
-    * 批量删除空间信息
-    * @param ids ids
-    */
+     * 批量删除空间信息
+     * @param ids ids
+     */
     void deleteBatchSpace(Set<Long> ids);
 
     /**
@@ -111,7 +108,7 @@ public interface SpaceService {
      * @return 子空间列表
      */
     public List<SpaceDeviceDO> getChildSpaceDeviceList(Long id, String productCategoryCode);
-    
+
     /**
      * 获取空间列表
      * @return 空间列表
@@ -121,11 +118,11 @@ public interface SpaceService {
 
     /**
      * 获取带设备的空间位置树
-     * @param id 空间id
+     * @param spaceId 空间id
      * @param productCategoryCode 产品类别编码
      * @return 带设备的空间列表
      */
-    List<SpaceDeviceDO> getSpaceFullDeviceTree(Long id,String productCategoryCode);
+    List<SpaceDeviceDO> getSpaceFullDeviceTree(Long spaceId,String productCategoryCode);
 
     /**
      * 获得指定空间的所有子空间设备
@@ -135,4 +132,12 @@ public interface SpaceService {
      * @return 子空间列表
      */
     public List<SpaceDeviceDO> getChildSpaceFullDeviceList(Long id, String productCategoryCode);
+
+    /**
+     * 按产品分类获取区域树（带设备）
+     * @param id 区域父类ID
+     * @param productCategoryCode 产品分类编码
+     * @return 区域树（带设备）
+     */
+    List<SpaceTreeRespVO> getFullTreeDevice(Long id, String productCategoryCode);
 }

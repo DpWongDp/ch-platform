@@ -2,29 +2,32 @@ package com.sn.platform.module.assets.service.space;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
-import com.sn.platform.module.assets.controller.admin.space.vo.SpaceCreateReqVO;
-import com.sn.platform.module.assets.controller.admin.space.vo.SpaceExportReqVO;
-import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
-import com.sn.platform.module.assets.controller.admin.space.vo.SpaceUpdateReqVO;
+import com.sn.platform.module.assets.controller.admin.space.vo.*;
 import com.sn.platform.module.assets.convert.space.SpaceConvert;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO;
+import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceDO;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceDeviceDO;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceTreeDO;
 import com.sn.platform.module.assets.dal.mysql.space.SpaceMapper;
-import com.sn.platform.module.assets.enums.space.SpaceIdEnum;
 import com.sn.platform.module.assets.service.device.DeviceService;
+import com.sn.platform.module.assets.service.product.ProductCategoryService;
 import com.sn.platform.module.assets.service.product.ProductService;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -32,6 +35,7 @@ import static com.sn.platform.framework.common.exception.util.ServiceExceptionUt
 import static com.sn.platform.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.sn.platform.module.assets.enums.ErrorCodeConstants.SPACE_NOT_EXISTS;
 import static com.sn.platform.module.assets.enums.ErrorCodeConstants.SPACE_REPEAT;
+import static com.sn.platform.module.assets.enums.space.SpaceIdEnum.ROOT;
 
 /**
  * 空间信息 Service 实现类
@@ -48,6 +52,10 @@ public class SpaceServiceImpl implements SpaceService {
     private ProductService productService;
     @Resource
     private DeviceService deviceService;
+    @Autowired
+    private ProductCategoryService productCategoryService;
+    @Autowired
+    private ResourceLoader resourceLoader;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -95,17 +103,17 @@ public class SpaceServiceImpl implements SpaceService {
 
     private void validateSpaceExists(Set<Long> ids) {
         Set<Long> idResult = spaceMapper
-            .selectList(SpaceDO::getId, ids)
-            .stream()
-            .map(SpaceDO::getId)
-            .collect(Collectors.toSet());
-            if (!SetUtils.isEqualSet(idResult, ids)) {
+                .selectList(SpaceDO::getId, ids)
+                .stream()
+                .map(SpaceDO::getId)
+                .collect(Collectors.toSet());
+        if (!SetUtils.isEqualSet(idResult, ids)) {
             ErrorCode checkTypeNotExists = new ErrorCode(
-            SPACE_NOT_EXISTS.getCode(),
-            SPACE_NOT_EXISTS.getMsg()
-            .concat(SetUtils.disjunction(ids, idResult).toString()));
+                    SPACE_NOT_EXISTS.getCode(),
+                    SPACE_NOT_EXISTS.getMsg()
+                            .concat(SetUtils.disjunction(ids, idResult).toString()));
             throw exception(checkTypeNotExists);
-            }
+        }
     }
 
     @Override
@@ -131,7 +139,7 @@ public class SpaceServiceImpl implements SpaceService {
     @Override
     public List<SpaceDO> getSpaceList(Long id) {
         if(ObjectUtil.isNull(id)){
-            id = SpaceIdEnum.ROOT.getId();
+            id = ROOT.getId();
         }
         return this.getChildSpaceList(id);
     }
@@ -158,7 +166,7 @@ public class SpaceServiceImpl implements SpaceService {
     @Override
     public List<SpaceDeviceDO> getSpaceDeviceTree(Long id,String productCategoryCode) {
         if(ObjectUtil.isNull(id)){
-            id = SpaceIdEnum.ROOT.getId();
+            id = ROOT.getId();
         }
         return this.getChildSpaceDeviceList(id, productCategoryCode);
     }
@@ -204,7 +212,7 @@ public class SpaceServiceImpl implements SpaceService {
         }
         return children;
     }
-    
+
     @Override
     public List<SpaceDO> getAllSpaceList(SpaceExportReqVO query) {
         return spaceMapper.selectList(query);
@@ -221,25 +229,143 @@ public class SpaceServiceImpl implements SpaceService {
         }
     }
     @Override
-    public List<SpaceDeviceDO> getSpaceFullDeviceTree(Long id,String productCategoryCode) {
-        if(ObjectUtil.isNull(id)){
-            id = SpaceIdEnum.ROOT.getId();
+    public List<SpaceDeviceDO> getSpaceFullDeviceTree(Long spaceId, String productCategoryCode) {
+        if(ObjectUtil.isNull(spaceId)){
+            spaceId = ROOT.getId();
         }
-        return this.getChildSpaceFullDeviceList(id, productCategoryCode);
+        return this.getChildSpaceFullDeviceList(spaceId, productCategoryCode);
     }
 
     @Override
-    public List<SpaceDeviceDO> getChildSpaceFullDeviceList(Long id, String productCategoryCode) {
+    public List<SpaceDeviceDO> getChildSpaceFullDeviceList(Long spaceId, String productCategoryCode) {
         List<SpaceDeviceDO> children = new LinkedList<>();
-        return dealData(id, productCategoryCode,children, 0);
+        return dealData(spaceId, productCategoryCode,children, 0);
     }
 
-    private List<SpaceDeviceDO>  dealData(Long id, String productCategoryCode, List<SpaceDeviceDO> children, int countChange) {
-        Collection<Long> parentIds = Collections.singleton(id);
+    @Override
+    public List<SpaceTreeRespVO> getFullTreeDevice(Long id, String categoryCode) {
+        // 1. 查询所有空间
+        List<SpaceDO> spaces = spaceMapper.selectList();
+
+        // 2. 查询所有产品类别，获取匹配 categoryCode 的类别 ID
+        List<Long> matchingCategoryIds = new ArrayList<>();
+        if (categoryCode != null && !categoryCode.isEmpty()) {
+            LambdaQueryWrapper<ProductCategoryDO> categoryWrapper = new LambdaQueryWrapper<>();
+            categoryWrapper.eq(ProductCategoryDO::getCategoryCode, categoryCode);
+            List<ProductCategoryDO> matchingCategories = productCategoryService.getBaseMapper().selectList(categoryWrapper);
+            matchingCategoryIds = matchingCategories.stream()
+                    .map(ProductCategoryDO::getId)
+                    .collect(Collectors.toList());
+        }
+
+        // 3. 查询符合条件的产品
+        List<Long> matchingProductIds = new ArrayList<>();
+        if (!matchingCategoryIds.isEmpty()) {
+            LambdaQueryWrapper<ProductDO> productWrapper = new LambdaQueryWrapper<>();
+            productWrapper.in(ProductDO::getClassifiedId, matchingCategoryIds);
+            List<ProductDO> matchingProducts = productService.getBaseMapper().selectList(productWrapper);
+            matchingProductIds = matchingProducts.stream()
+                    .map(ProductDO::getId)
+                    .collect(Collectors.toList());
+        }
+
+        // 4. 查询设备，并按 productId 筛选
+        LambdaQueryWrapper<DeviceDO> deviceWrapper = new LambdaQueryWrapper<>();
+        if (!matchingProductIds.isEmpty()) {
+            deviceWrapper.in(DeviceDO::getProductId, matchingProductIds);
+        }
+        List<DeviceDO> devices = deviceService.getBaseMapper().selectList(deviceWrapper);
+
+        // 按 spaceId 分组设备
+        Map<Long, List<DeviceDO>> deviceMap = devices.stream()
+                .filter(device -> device.getSpaceId() != null)
+                .collect(Collectors.groupingBy(device -> Long.parseLong(device.getSpaceId())));
+
+        // 5. 构建空间树
+        Map<Long, SpaceTreeRespVO> nodeMap = spaces.stream()
+                .map(space -> {
+                    SpaceTreeRespVO respVO = new SpaceTreeRespVO();
+                    BeanUtils.copyProperties(space, respVO);
+                    respVO.setLabel(space.getSpaceName());
+                    return respVO;
+                })
+                .collect(Collectors.toMap(SpaceTreeRespVO::getId, node -> node));
+
+        List<SpaceTreeRespVO> rootNodes = new ArrayList<>();
+        for (SpaceTreeRespVO node : nodeMap.values()) {
+//            if (node.getParentId() == null || node.getParentId() == 0) {
+            if (node.getParentId() == 0) {
+                rootNodes.add(node);
+            } else {
+                SpaceTreeRespVO parent = nodeMap.get(node.getParentId());
+                if (parent != null) {
+                    if (parent.getChildren() == null) {
+                        parent.setChildren(new LinkedList<>());
+                    }
+                    parent.getChildren().add(node);
+                }
+            }
+        }
+
+        // 6. 挂载设备到空间节点
+        nodeMap.values().forEach(node -> {
+            List<DeviceDO> nodeDevices = deviceMap.get(node.getId());
+            if (nodeDevices != null) {
+                List<SpaceTreeRespVO> deviceList = nodeDevices.stream().map(dev -> {
+                            SpaceTreeRespVO spaceTreeRespVO = new SpaceTreeRespVO();
+                            BeanUtils.copyProperties(dev, spaceTreeRespVO);
+                            spaceTreeRespVO.setThirdId(dev.getDeviceCode());
+                            spaceTreeRespVO.setLabel(dev.getDeviceName());
+                            return spaceTreeRespVO;
+                        })
+                        .toList();
+                if (node.getChildren() != null) {
+                    node.getChildren().addAll(deviceList);
+                } else {
+                    node.setChildren(deviceList);
+                }
+            }
+        });
+
+        return rootNodes;
+    }
+
+    /**
+     * 根据空间ID获取节点及子节点信息
+     *
+     * @param spaceId   空间ID
+     * @param rootNodes 根节点列表
+     * @return 指定节点的完整信息
+     */
+    public SpaceTreeRespVO getSpaceAndDevices(Long spaceId, List<SpaceTreeRespVO> rootNodes) {
+        for (SpaceTreeRespVO node : rootNodes) {
+            SpaceTreeRespVO result = findNodeById(spaceId, node);
+            if (result != null) {
+                return result;
+            }
+        }
+        return null;
+    }
+
+    private SpaceTreeRespVO findNodeById(Long spaceId, SpaceTreeRespVO currentNode) {
+        if (currentNode.getId().equals(spaceId)) {
+            return currentNode;
+        }
+        for (SpaceTreeRespVO child : currentNode.getChildren()) {
+            SpaceTreeRespVO result = findNodeById(spaceId, child);
+            if (result != null) {
+                return result;
+            }
+        }
+        return null;
+    }
+
+    private List<SpaceDeviceDO>  dealData(Long spaceId, String productCategoryCode, List<SpaceDeviceDO> children, int countChange) {
+        Collection<Long> parentIds = Collections.singleton(spaceId);
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             // 查询当前层，所有的子项
             List<SpaceDeviceDO> spaces = new ArrayList<>();
-            if (children.size() > 0 && parentIds.size() == 1 && parentIds.contains(id)) {
+            if (children.size() > 0 && parentIds.size() == 1 && parentIds.contains(spaceId)) {
                 Collection<Long> finalParentIds = parentIds;
                 spaces = children.stream().filter(a-> finalParentIds.contains(a.getParentId())).collect(Collectors.toList());
             }else {
@@ -249,7 +375,7 @@ public class SpaceServiceImpl implements SpaceService {
                 break;
             }
             // 1. 如果没有子项，则结束遍历
-            if (CollUtil.isEmpty(spaces) || (parentIds.size() == 1 && parentIds.contains(id)) && children.size() > 0 && countChange < 3) {
+            if (CollUtil.isEmpty(spaces) || (parentIds.size() == 1 && parentIds.contains(spaceId)) && children.size() > 0 && countChange < 3) {
                 //查询所有下一级子节点地点
                 List<SpaceDO> spaceDOS = spaceMapper.selectList(SpaceDO::getId, children.stream().map(SpaceDeviceDO::getId).collect(Collectors.toList()));
                 int count = 0;
@@ -270,7 +396,7 @@ public class SpaceServiceImpl implements SpaceService {
                 }else {
                     countChange = countChange+1;
                     //继续
-                    dealData(id, productCategoryCode, children, countChange);
+                    dealData(spaceId, productCategoryCode, children, countChange);
                 }
             }
             //添加非空子节点
