@@ -193,6 +193,7 @@ public class ProductServiceImpl implements ProductService {
             updateDevice.forEach(up->{
                 String meta = deviceService.changeParam(null, null, null,  update.getId(), up);
                 up.setDeriveMetadata(meta);
+                up.setPhotoUrl(update.getPhotoUrl());
             });
             deviceService.updateBatch(updateDevice);
         }
