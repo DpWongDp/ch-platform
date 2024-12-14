@@ -8,7 +8,6 @@ import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.mq.producer.ParkingMessageProducer;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -20,9 +19,6 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 public class BusinessParkingDataHandle implements ConsumerMessage {
-
-    @Value("${defaultPrefix}")
-    private String defaultPrefix;
 
     @Resource
     private ParkingMessageProducer parkingMessageProducer;

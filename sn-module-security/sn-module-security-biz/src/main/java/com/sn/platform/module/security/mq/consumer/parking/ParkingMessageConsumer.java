@@ -100,17 +100,22 @@ public class ParkingMessageConsumer implements Consumer<BaseMessage> {
      * @param data 上报信息
      */
     private void saveRecordInfo(ParkingMessageBO data){
-        String dataJson = JSONUtil.toJsonStr(data.getData());
-        RecordInfoBO recordInfoBO = JSONUtil.toBean(dataJson, RecordInfoBO.class);
-        if (ObjectUtil.isNotNull(recordInfoBO)){
-            //设置租户
-            TenantContextHolder.setTenantId(recordInfoBO.getTenantId());
-            TenantContextHolder.setIgnore(false);
-            //所有记录都新增
-            ParkingRecordSaveReqVO reqVO = BeanUtil.copyProperties(recordInfoBO, ParkingRecordSaveReqVO.class);
-            if (ObjectUtil.isNotNull(reqVO)){
-                parkingRecordService.createParkingRecord(reqVO);
+        try {
+            String dataJson = JSONUtil.toJsonStr(data.getData());
+            RecordInfoBO recordInfoBO = JSONUtil.toBean(dataJson, RecordInfoBO.class);
+            if (ObjectUtil.isNotNull(recordInfoBO)){
+                //设置租户
+                TenantContextHolder.setTenantId(recordInfoBO.getTenantId());
+                TenantContextHolder.setIgnore(false);
+                //所有记录都新增
+                ParkingRecordSaveReqVO reqVO = BeanUtil.copyProperties(recordInfoBO, ParkingRecordSaveReqVO.class);
+                if (ObjectUtil.isNotNull(reqVO)){
+                    parkingRecordService.createParkingRecord(reqVO);
+                }
             }
+        } catch (Exception e) {
+            log.error("[saveRecordInfo]过车记录信息落库失败：[{}]",e.getMessage());
+            e.printStackTrace();
         }
     }
 

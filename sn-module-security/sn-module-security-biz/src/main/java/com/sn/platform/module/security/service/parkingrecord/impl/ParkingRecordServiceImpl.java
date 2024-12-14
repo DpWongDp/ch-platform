@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
@@ -57,6 +58,12 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
 
     @Override
     public String createParkingRecord(ParkingRecordSaveReqVO createReqVO) {
+        if(StrUtil.isNotEmpty(createReqVO.getId())){
+            ParkingRecordDO recordDO = parkingRecordMapper.selectById(createReqVO.getId());
+            if(ObjectUtil.isNotNull(recordDO)){
+                return "";
+            }
+        }
         // 插入
         ParkingRecordDO parkingRecord = BeanUtils.toBean(createReqVO, ParkingRecordDO.class);
         parkingRecordMapper.insert(parkingRecord);
