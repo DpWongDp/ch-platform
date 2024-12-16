@@ -79,6 +79,7 @@ public interface PersonnelAccessRecordMapper extends BaseEsMapper<PersonnelAcces
                         .mapping(PersonnelAccessRecordDocument::getPersonnelName,FieldType.KEYWORD_TEXT)
                         .mapping(PersonnelAccessRecordDocument::getPersonnelType,FieldType.KEYWORD_TEXT)
                         .mapping(PersonnelAccessRecordDocument::getOrganizationName,FieldType.KEYWORD_TEXT)
+                        .mapping(PersonnelAccessRecordDocument::getProductId,FieldType.KEYWORD_TEXT)
                         .mapping(PersonnelAccessRecordDocument::getDeviceId,FieldType.KEYWORD_TEXT)
                         .mapping(PersonnelAccessRecordDocument::getThirdId,FieldType.KEYWORD_TEXT)
                         .mapping(PersonnelAccessRecordDocument::getDeviceName,FieldType.KEYWORD_TEXT)
