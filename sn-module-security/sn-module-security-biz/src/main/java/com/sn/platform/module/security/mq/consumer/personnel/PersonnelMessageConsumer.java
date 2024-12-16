@@ -3,6 +3,7 @@ package com.sn.platform.module.security.mq.consumer.personnel;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
@@ -61,6 +62,10 @@ public class PersonnelMessageConsumer implements Consumer<PersonnelAccessMessage
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Shanghai"));
         //1、获取人员通行记录标准上报对象
         PersonnelAccessDataRecordBO record = JSONUtil.toBean(message.getContent(), PersonnelAccessDataRecordBO.class);
+        if(StrUtil.isEmpty(record.getId())){
+            log.warn("[人员通行记录落库es]-上报数据无Id信息，舍弃：[{}]", JSONUtil.toJsonStr(record));
+            return;
+        }
         //2、判断设备是否存在
         DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
         respDTO.setDeviceCode(record.getThirdId());
