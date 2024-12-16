@@ -99,6 +99,7 @@ public class PersonnelMessageConsumer implements Consumer<PersonnelAccessMessage
         document.setLogId(IdUtil.fastSimpleUUID());
         document.setBusinessId(record.getId());
         document.setTimestamp(message.getTimestamp());
+        document.setProductId(deviceRespDTO.getProductId());
         document.setDeviceId(String.valueOf(deviceRespDTO.getId()));
         document.setCreateTime(now);
         if (ObjectUtil.isNull(document.getDeviceName())){
