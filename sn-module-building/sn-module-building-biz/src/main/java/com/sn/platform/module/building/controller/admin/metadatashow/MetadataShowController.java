@@ -6,6 +6,7 @@ import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.building.controller.admin.metadatashow.vo.MetadataShowPageReqVO;
 import com.sn.platform.module.building.controller.admin.metadatashow.vo.MetadataShowRespVO;
 import com.sn.platform.module.building.controller.admin.metadatashow.vo.MetadataShowSaveReqVO;
@@ -15,6 +16,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -100,8 +102,10 @@ public class MetadataShowController {
 
     @PostMapping("/create/batch")
     @Operation(summary = "批量创建信息发布节目")
-    @PreAuthorize("@ss.hasPermission('building:metadata-show:create')")
-    public CommonResult<Boolean> createBatchMetadataShow(@Valid @RequestBody List<MetadataShowSaveReqVO> createReqVOList) {
+    @PermitAll
+    @TenantIgnore
+    public CommonResult<Boolean> createBatchMetadataShow(
+            @Valid @RequestBody List<MetadataShowSaveReqVO> createReqVOList) {
         return success(metadataShowService.createBatchMetadataShow(createReqVOList));
     }
 }

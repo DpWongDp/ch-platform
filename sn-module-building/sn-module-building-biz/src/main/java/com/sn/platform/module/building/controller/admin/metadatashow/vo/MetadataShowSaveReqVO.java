@@ -3,6 +3,8 @@ package com.sn.platform.module.building.controller.admin.metadatashow.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Schema(description = "管理后台 - 信息发布节目新增/修改 Request VO")
 @Data
 public class MetadataShowSaveReqVO {
@@ -34,4 +36,6 @@ public class MetadataShowSaveReqVO {
     @Schema(description = "设备名称")
     private String deviceNames;
 
+    @Schema(description = "更新时间")
+    private LocalDateTime updateTime;
 }

@@ -1,11 +1,9 @@
 package com.sn.platform.module.building.dal.dataobject.metadatashow;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.KeySequence;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.*;
+
+import java.time.LocalDateTime;
 
 /**
  * 信息发布节目 DO
@@ -16,12 +14,11 @@ import lombok.*;
 @TableName("building_metadata_show")
 @KeySequence("building_metadata_show_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
-@EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class MetadataShowDO extends BaseDO {
+public class MetadataShowDO {
 
     /**
      * 节目ID
@@ -60,5 +57,30 @@ public class MetadataShowDO extends BaseDO {
      * 设备名称
      */
     private String deviceNames;
-
+    /**
+     * 创建时间
+     */
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
+    /**
+     * 最后更新时间
+     */
+    private LocalDateTime updateTime;
+    /**
+     * 创建者，目前使用 SysUser 的 id 编号
+     * <p>
+     * 使用 String 类型的原因是，未来可能会存在非数值的情况，留好拓展性。
+     */
+    private String creator;
+    /**
+     * 更新者，目前使用 SysUser 的 id 编号
+     * <p>
+     * 使用 String 类型的原因是，未来可能会存在非数值的情况，留好拓展性。
+     */
+    private String updater;
+    /**
+     * 是否删除
+     */
+    @TableLogic
+    private Boolean deleted;
 }
