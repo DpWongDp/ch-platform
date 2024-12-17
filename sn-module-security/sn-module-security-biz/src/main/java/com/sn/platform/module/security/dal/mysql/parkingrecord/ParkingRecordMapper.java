@@ -30,7 +30,7 @@ public interface ParkingRecordMapper extends BaseMapperX<ParkingRecordDO> {
                 .eqIfPresent(ParkingRecordDO::getOutCarPhoto, reqVO.getOutCarPhoto())
                 .eqIfPresent(ParkingRecordDO::getOutAccessLocation, reqVO.getOutAccessLocation())
                 .betweenIfPresent(ParkingRecordDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(ParkingRecordDO::getId));
+                .orderByDesc(ParkingRecordDO::getCreateTime));
     }
 
     default List<ParkingRecordDO> selectAllList(ParkingRecordPageReqVO reqVO) {

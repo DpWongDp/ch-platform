@@ -38,12 +38,19 @@ public class ParkingRecordStandardPageRespVO {
     @Schema(description = "通行位置")
     private String accessLocation;
 
+    @Schema(description = "入场时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime inTime;
+
+    @Schema(description = "入场照片")
+    private String inCarPhoto;
+
     @Schema(description = "通行时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime accessTime;
+    private LocalDateTime outTime;
 
-    @Schema(description = "抓拍照片")
-    private String carPhoto;
+    @Schema(description = "出场照片")
+    private String outCarPhoto;
 
     @Schema(description = "停车时长(xx小时xx分钟)")
     private String duration;

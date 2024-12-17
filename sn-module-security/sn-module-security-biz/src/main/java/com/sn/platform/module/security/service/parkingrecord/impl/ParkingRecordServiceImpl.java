@@ -2,7 +2,6 @@ package com.sn.platform.module.security.service.parkingrecord.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -25,14 +24,12 @@ import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,7 +70,7 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
                     .eq(ParkingRecordDO::getOutTime, createReqVO.getOutTime())
                     .eqIfPresent(ParkingRecordDO::getCarNumber, createReqVO.getCarNumber()));
         }
-        if(ObjectUtil.isNull(recordDO)){
+        if(ObjectUtil.isNotNull(recordDO)){
             log.warn("[createParkingRecord]校验收到数据库已存在的数据不在进行落库:[{}]", JSONUtil.toJsonStr(createReqVO));
             return "";
         }
@@ -132,64 +129,11 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
         Optional.ofNullable(pageReqVO.getCarNumber()).ifPresent(queryReqVO::setCarNumber);
         Optional.ofNullable(pageReqVO.getCarType()).ifPresent(queryReqVO::setCarType);
         Optional.ofNullable(pageReqVO.getAccessType()).ifPresent(queryReqVO::setAccessType);
-        List<ParkingRecordDO> recordList = parkingRecordMapper.selectAllList(queryReqVO);
+        PageResult<ParkingRecordDO> pageResult = parkingRecordMapper.selectPage(queryReqVO);
         PageResult<ParkingRecordStandardPageRespVO> finalPageResult = PageResult.empty();
-        if (CollUtil.isNotEmpty(recordList)){
-            List<ParkingRecordStandardPageRespVO> standardList = recordList.stream().map(
-                    record -> {
-                        ParkingRecordStandardPageRespVO standard = BeanUtil.copyProperties(record, ParkingRecordStandardPageRespVO.class);
-                        if (ParkingRecordAccessTypeEnum.ENTER.getCode().equals(record.getAccessType())) {
-                            //进
-                            standard.setAccessTime(record.getInTime());
-                            standard.setAccessLocation(record.getInAccessLocation());
-                            standard.setCarPhoto(record.getInCarPhoto());
-                            return standard;
-                        }
-                        if (ParkingRecordAccessTypeEnum.EXIT.getCode().equals(record.getAccessType())) {
-                            //出
-                            standard.setAccessTime(record.getOutTime());
-                            standard.setAccessLocation(record.getOutAccessLocation());
-                            standard.setCarPhoto(record.getOutCarPhoto());
-                            return standard;
-                        }
-                        return standard;
-                    }
-            ).toList();
-            //过滤通行时间
-            if (ArrayUtil.isNotEmpty(pageReqVO.getAccessTime()) && CollUtil.isNotEmpty(standardList)){
-                LocalDateTime[] accessTime = pageReqVO.getAccessTime();
-                standardList = standardList.stream()
-                        .filter(
-                                standard -> ObjectUtil.isNotNull(standard.getAccessTime())
-                                && standard.getAccessTime().compareTo(accessTime[0]) >= 0
-                                && standard.getAccessTime().compareTo(accessTime[1]) <= 0
-                        )
-                        .toList();
-            }
-            //过滤通行位置
-            if (StringUtils.isNotEmpty(pageReqVO.getAccessLocation()) && CollUtil.isNotEmpty(standardList)){
-                standardList = standardList.stream()
-                        .filter(standard -> StringUtils.isNotEmpty(standard.getAccessLocation())
-                                        && standard.getAccessLocation().contains(pageReqVO.getAccessLocation()))
-                        .toList();
-            }
-            if (CollUtil.isNotEmpty(standardList)){
-                //排序
-                standardList = standardList.stream()
-                        .sorted(Comparator.comparing(ParkingRecordStandardPageRespVO::getAccessTime,
-                                Comparator.nullsLast(Comparator.reverseOrder())))
-                        .toList();
-                //获取当前页 [from,to)
-                int size = standardList.size();
-                Integer pageNo = pageReqVO.getPageNo();
-                Integer pageSize = pageReqVO.getPageSize();
-                int from = (pageNo - 1) * pageSize;
-                int to = Math.min(pageNo * pageSize, size);
-                List<ParkingRecordStandardPageRespVO> subList = standardList.subList(from, to);
-                finalPageResult.setTotal((long) size);
-                finalPageResult.setList(subList);
-            }
-        }
+        List<ParkingRecordStandardPageRespVO> standard = BeanUtil.copyToList(pageResult.getList(), ParkingRecordStandardPageRespVO.class);
+        finalPageResult.setList(standard);
+        finalPageResult.setTotal(pageResult.getTotal());
         return finalPageResult;
     }
 

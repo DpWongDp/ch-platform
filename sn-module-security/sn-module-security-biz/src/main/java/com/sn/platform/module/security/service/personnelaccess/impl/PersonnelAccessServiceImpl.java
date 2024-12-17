@@ -95,47 +95,38 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         if (ObjectUtil.isNull(reqVO) || ObjectUtil.isNull(reqVO.getCategoryCode())){
             log.error("[分页查询人员通行记录]-非法入参，不处理！");
             pageResult.setList(personnelAccessRespList);
-            pageResult.setTotal((long)personnelAccessRespList.size());
+            pageResult.setTotal((long) 0);
             return pageResult;
         }
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception(TENANT_NOT_EXISTS);
         }
-        //根据当前租户查设备-暂定查出所有设备，不通过产品分类筛选
-        CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(reqVO.getCategoryCode());
-        if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
-            log.error("[分页查询人员通行记录]-当前租户无有效设备，不处理！");
-            pageResult.setList(personnelAccessRespList);
-            pageResult.setTotal((long)personnelAccessRespList.size());
-            return pageResult;
-        }
-        List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
-        List<Long> deviceIdList = deviceList.stream()
-                .map(DeviceRespDTO::getId)
-                .collect(Collectors.toList());
         //获取索引（使用alias）
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
         if (!exist) {
             log.error("[分页查询人员通行记录]-ES异常！索引失效,[{}]", indexName);
             pageResult.setList(personnelAccessRespList);
-            pageResult.setTotal((long)personnelAccessRespList.size());
+            pageResult.setTotal((long) 0);
             return pageResult;
         }
         //非空字段校验
         EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo;
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
         wrapper.indexName(indexName);
-        wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
         Optional.ofNullable(reqVO.getId())
+                .filter(StrUtil::isNotBlank)
                 .ifPresent(id -> wrapper.eq(PersonnelAccessRecordDocument::getLogId,id));
         Optional.ofNullable(reqVO.getPersonnelName())
+                .filter(StrUtil::isNotBlank)
                 .ifPresent(name -> wrapper.like(PersonnelAccessRecordDocument::getPersonnelName,name));
         Optional.ofNullable(reqVO.getPersonnelType())
                 .ifPresent(personnelType -> wrapper.eq(PersonnelAccessRecordDocument::getPersonnelType,personnelType));
         Optional.ofNullable(reqVO.getOrganizationName())
+                .filter(StrUtil::isNotBlank)
                 .ifPresent(organization -> wrapper.like(PersonnelAccessRecordDocument::getOrganizationName,organization));
         Optional.ofNullable(reqVO.getDeviceName())
+                .filter(StrUtil::isNotBlank)
                 .ifPresent(deviceName -> wrapper.like(PersonnelAccessRecordDocument::getDeviceName,deviceName));
         if (ArrayUtil.isNotEmpty(reqVO.getAccessTime())){
             LocalDateTime[] accessTime = reqVO.getAccessTime();
@@ -147,6 +138,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             }
         }
         Optional.ofNullable(reqVO.getAccessLocation())
+                .filter(StrUtil::isNotBlank)
                 .ifPresent(location -> wrapper.like(PersonnelAccessRecordDocument::getAccessLocation,location));
         Optional.ofNullable(reqVO.getAccessType())
                 .ifPresent(accessType -> wrapper.eq(PersonnelAccessRecordDocument::getAccessType,accessType));
@@ -156,7 +148,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         if (ObjectUtil.isNull(personnelAccessEsPageInfo) || ObjectUtil.isNull(personnelAccessEsPageInfo.getList())){
             log.error("[分页查询人员通行记录]-es查询结果为空！");
             pageResult.setList(personnelAccessRespList);
-            pageResult.setTotal((long)personnelAccessRespList.size());
+            pageResult.setTotal((long) 0);
             return pageResult;
         }
         List<PersonnelAccessRecordDocument> list = personnelAccessEsPageInfo.getList();
@@ -186,16 +178,16 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         List<PersonnelAccessRespVO> exitList = list.stream()
                 .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
                         PersonnelAccessTypeEnum.EXIT.getCode().equals(record.getAccessType()))
-                .collect(Collectors.toList());
+                .toList();
         //进园
         List<PersonnelAccessRespVO> enterList = list.stream()
                 .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
                         PersonnelAccessTypeEnum.ENTER.getCode().equals(record.getAccessType()))
-                .collect(Collectors.toList());
+                .toList();
         //总进出园
         List<PersonnelAccessRespVO> totalList = list.stream()
                 .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()))
-                .collect(Collectors.toList());
+                .toList();
         return PersonnelAccessCountRespVO.builder()
                 .exit(exitList.size())
                 .enter(enterList.size())
