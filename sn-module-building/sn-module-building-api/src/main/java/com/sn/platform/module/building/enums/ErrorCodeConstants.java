@@ -18,4 +18,7 @@ public interface ErrorCodeConstants {
 
     ErrorCode ORDER_IS_BOOK = new ErrorCode(1_001_000_004, "该时间段已经有预约了！");
 
+    // ========== 信息发布节目 1_001_001_001 ==========
+    ErrorCode METADATA_SHOW_NOT_EXISTS = new ErrorCode(1_001_001_001, "信息发布节目不存在");
+    ErrorCode METADATA_SHOW_CREATE_LIST_NOT_NULL = new ErrorCode(1_001_001_002, "信息发布节目列表不能为空");
 }
