@@ -4,7 +4,6 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
@@ -58,11 +57,25 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
 
     @Override
     public String createParkingRecord(ParkingRecordSaveReqVO createReqVO) {
-        if(StrUtil.isNotEmpty(createReqVO.getId())){
-            ParkingRecordDO recordDO = parkingRecordMapper.selectById(createReqVO.getId());
-            if(ObjectUtil.isNotNull(recordDO)){
-                return "";
-            }
+        // 校验停车场、车牌、时间唯一，出现重复则不入库
+        ParkingRecordDO recordDO = null;
+        if(ParkingRecordAccessTypeEnum.ENTER.getCode().equals(createReqVO.getAccessType())){
+            // 进
+            recordDO = parkingRecordMapper.selectOne(new LambdaQueryWrapperX<ParkingRecordDO>()
+                    .eq(ParkingRecordDO::getParkCode, createReqVO.getParkCode())
+                    .eq(ParkingRecordDO::getInTime, createReqVO.getInTime())
+                    .eqIfPresent(ParkingRecordDO::getCarNumber, createReqVO.getCarNumber()));
+        }
+        if(ParkingRecordAccessTypeEnum.EXIT.getCode().equals(createReqVO.getAccessType())){
+            // 出
+            recordDO = parkingRecordMapper.selectOne(new LambdaQueryWrapperX<ParkingRecordDO>()
+                    .eq(ParkingRecordDO::getParkCode, createReqVO.getParkCode())
+                    .eq(ParkingRecordDO::getOutTime, createReqVO.getOutTime())
+                    .eqIfPresent(ParkingRecordDO::getCarNumber, createReqVO.getCarNumber()));
+        }
+        if(ObjectUtil.isNull(recordDO)){
+            log.warn("[createParkingRecord]校验收到数据库已存在的数据不在进行落库:[{}]", JSONUtil.toJsonStr(createReqVO));
+            return "";
         }
         // 插入
         ParkingRecordDO parkingRecord = BeanUtils.toBean(createReqVO, ParkingRecordDO.class);

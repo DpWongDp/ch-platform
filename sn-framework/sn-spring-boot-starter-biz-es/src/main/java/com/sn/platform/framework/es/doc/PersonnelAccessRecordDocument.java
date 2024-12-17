@@ -46,6 +46,11 @@ public class PersonnelAccessRecordDocument implements IDocument{
     private String organizationName;
 
     /**
+     * 产品Id
+     */
+    private String productId;
+
+    /**
      * 设备id
      */
     private String deviceId;
