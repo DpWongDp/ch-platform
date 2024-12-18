@@ -248,20 +248,21 @@ public class SpaceServiceImpl implements SpaceService {
         List<SpaceDO> spaces = spaceMapper.selectList();
 
         // 2. 查询所有产品类别，获取匹配 categoryCode 的类别 ID
-        List<Long> matchingCategoryIds = new ArrayList<>();
+        List<String> matchingCategoryIds = new ArrayList<>();
         if (categoryCode != null && !categoryCode.isEmpty()) {
             LambdaQueryWrapper<ProductCategoryDO> categoryWrapper = new LambdaQueryWrapper<>();
             categoryWrapper.eq(ProductCategoryDO::getCategoryCode, categoryCode);
             List<ProductCategoryDO> matchingCategories = productCategoryService.getBaseMapper().selectList(categoryWrapper);
             matchingCategoryIds = matchingCategories.stream()
                     .map(ProductCategoryDO::getId)
+                    .map(String::valueOf)
                     .collect(Collectors.toList());
         }
 
         // 3. 查询符合条件的产品
         List<Long> matchingProductIds = new ArrayList<>();
         if (!matchingCategoryIds.isEmpty()) {
-            LambdaQueryWrapper<ProductDO> productWrapper = new LambdaQueryWrapper<>();
+            LambdaQueryWrapperX<ProductDO> productWrapper = new LambdaQueryWrapperX<>();
             productWrapper.in(ProductDO::getClassifiedId, matchingCategoryIds);
             List<ProductDO> matchingProducts = productService.getBaseMapper().selectList(productWrapper);
             matchingProductIds = matchingProducts.stream()
