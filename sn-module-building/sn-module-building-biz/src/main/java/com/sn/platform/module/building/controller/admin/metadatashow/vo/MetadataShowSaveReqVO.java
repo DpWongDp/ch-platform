@@ -38,4 +38,7 @@ public class MetadataShowSaveReqVO {
 
     @Schema(description = "更新时间")
     private LocalDateTime updateTime;
+
+    @Schema(description = "租户id")
+    private Long tenantId;
 }
