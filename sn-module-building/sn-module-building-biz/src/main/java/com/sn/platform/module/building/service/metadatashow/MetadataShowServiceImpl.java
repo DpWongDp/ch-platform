@@ -3,15 +3,21 @@ package com.sn.platform.module.building.service.metadatashow;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.building.controller.admin.metadatashow.vo.MetadataShowPageReqVO;
 import com.sn.platform.module.building.controller.admin.metadatashow.vo.MetadataShowSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.metadatashow.MetadataShowDO;
 import com.sn.platform.module.building.dal.mysql.metadatashow.MetadataShowMapper;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 
@@ -27,12 +33,15 @@ import static com.sn.platform.module.building.enums.ErrorCodeConstants.METADATA_
  * @author laona
  * @date 2024年12月16日
  */
+@Slf4j
 @Service
 @Validated
 public class MetadataShowServiceImpl extends ServiceImpl<MetadataShowMapper, MetadataShowDO> implements MetadataShowService {
 
     @Resource
     private MetadataShowMapper metadataShowMapper;
+    @Resource
+    private DeviceApi deviceApi;
 
     @Override
     public String createMetadataShow(MetadataShowSaveReqVO createReqVO) {
@@ -98,8 +107,15 @@ public class MetadataShowServiceImpl extends ServiceImpl<MetadataShowMapper, Met
                         if (!StringUtils.hasText(thirdId)) {
                             continue;
                         }
-                        // TODO : 获取设备信息（暂时模拟设备信息）
-                        deviceNameJsonArray.add("[MOCK]" + thirdId);
+                        DeviceQueryRespDTO queryRespDTO = new DeviceQueryRespDTO().setThirdId(thirdId);
+                        CommonResult<DeviceRespDTO> commonResult = deviceApi.getByThirdId(queryRespDTO);
+                        if (commonResult.isError() || ObjectUtils.isEmpty(commonResult.getData())) {
+                            log.warn("[createBatchMetadataShow] 设备数据尚未录入, thirdId : [{}]", thirdId);
+                            deviceNameJsonArray.add(String.format("未命名[%s]", thirdId));
+                        } else {
+                            DeviceRespDTO deviceRespDTO = commonResult.getCheckedData();
+                            deviceNameJsonArray.add(deviceRespDTO.getDeviceName());
+                        }
                     }
                     if (!deviceNameJsonArray.isEmpty()) {
                         bean.setDeviceNames(deviceNameJsonArray.toString());
