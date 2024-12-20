@@ -1540,10 +1540,10 @@ public class DeviceServiceImpl implements DeviceService {
     @TenantIgnore
     public DeviceUserRespVO getDeviceUser(String deviceCode) {
         DeviceDO deviceDO = deviceMapper.selectOne(
-                Wrappers.<DeviceDO>lambdaQuery().eq(DeviceDO::getDeviceCode, deviceCode)
+                Wrappers.<DeviceDO>lambdaQuery().eq(DeviceDO::getThirdId, deviceCode)
         );
         if (ObjectUtil.isNull(deviceDO)) {
-            log.warn("[getDeviceUser]当前第三方标识(deviceCode)未录入:[{}]", deviceCode);
+            log.warn("[getDeviceUser]当前第三方标识(thirdId)未录入:[{}]", deviceCode);
             return null;
         }
         TenantContextHolder.setTenantId(deviceDO.getTenantId());
