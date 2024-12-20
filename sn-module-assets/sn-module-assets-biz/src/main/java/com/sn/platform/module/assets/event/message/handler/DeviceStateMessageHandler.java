@@ -10,14 +10,11 @@ import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
 import com.sn.platform.module.assets.enums.device.DeviceStatusEnum;
 import com.sn.platform.module.assets.event.message.DeviceStateMessageEvent;
-import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-
-import java.util.Map;
 
 /**
  * 设备在线状态事件处理类
@@ -78,8 +75,6 @@ public class DeviceStateMessageHandler {
     private DeviceDO getDeviceByUnclearCode(String code) {
         return deviceMapper.selectOne(
                 Wrappers.<DeviceDO>lambdaQuery()
-                        .eq(DeviceDO::getDeviceCode, code)
-                        .or()
                         .eq(DeviceDO::getThirdId, code)
                         .last("limit 1"));
     }
