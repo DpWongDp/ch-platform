@@ -1,6 +1,5 @@
 package com.sn.platform.module.assets.mqtt.consumer.realtime;// package com.sn.platform.module.assets.mqtt.consumer.message;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
@@ -70,7 +69,7 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         // 通知设备上报数据处理
         DeviceDataChangeVO payload = new DeviceDataChangeVO();
         payload.setThingId(message.getThingId());
-        payload.setProperties(BeanUtil.toBean(message.getPayload(), Map.class));
+        payload.setProperties(JSONUtil.toBean(String.valueOf(message.getPayload()), Map.class));
         DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(message, payload);
         publisher.publishEvent(deviceMessageEvent);
     }
