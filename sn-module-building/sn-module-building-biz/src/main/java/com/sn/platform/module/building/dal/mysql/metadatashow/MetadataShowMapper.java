@@ -29,7 +29,7 @@ public interface MetadataShowMapper extends BaseMapperX<MetadataShowDO> {
                 .eqIfPresent(MetadataShowDO::getTerminalSns, reqVO.getTerminalSns())
                 .eqIfPresent(MetadataShowDO::getDeviceNames, reqVO.getDeviceNames())
                 .betweenIfPresent(MetadataShowDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(MetadataShowDO::getId));
+                .orderByDesc(MetadataShowDO::getUpdateTime));
     }
 
     default List<MetadataShowDO> selectAllList(MetadataShowPageReqVO reqVO) {
@@ -43,7 +43,7 @@ public interface MetadataShowMapper extends BaseMapperX<MetadataShowDO> {
                 .eqIfPresent(MetadataShowDO::getTerminalSns, reqVO.getTerminalSns())
                 .eqIfPresent(MetadataShowDO::getDeviceNames, reqVO.getDeviceNames())
                 .betweenIfPresent(MetadataShowDO::getCreateTime, reqVO.getCreateTime())
-            .orderByDesc(MetadataShowDO::getId));
+            .orderByDesc(MetadataShowDO::getUpdateTime));
     }
 
 }

@@ -1,6 +1,7 @@
 package com.sn.platform.module.building.dal.dataobject.metadatashow;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -18,7 +19,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class MetadataShowDO {
+public class MetadataShowDO extends TenantBaseDO {
 
     /**
      * 节目ID
@@ -57,30 +58,4 @@ public class MetadataShowDO {
      * 设备名称
      */
     private String deviceNames;
-    /**
-     * 创建时间
-     */
-    @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-    /**
-     * 最后更新时间
-     */
-    private LocalDateTime updateTime;
-    /**
-     * 创建者，目前使用 SysUser 的 id 编号
-     * <p>
-     * 使用 String 类型的原因是，未来可能会存在非数值的情况，留好拓展性。
-     */
-    private String creator;
-    /**
-     * 更新者，目前使用 SysUser 的 id 编号
-     * <p>
-     * 使用 String 类型的原因是，未来可能会存在非数值的情况，留好拓展性。
-     */
-    private String updater;
-    /**
-     * 是否删除
-     */
-    @TableLogic
-    private Boolean deleted;
 }
