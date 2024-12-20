@@ -311,11 +311,7 @@ public class DeviceMessageHandler {
     private DeviceDO getDeviceByUnclearCode(String code) {
         return deviceService.getBaseMapper().selectOne(
                 Wrappers.<DeviceDO>lambdaQuery()
-                        .eq(DeviceDO::getDeviceCode, code)
-                        .or()
                         .eq(DeviceDO::getThirdId, code)
-                        .or()
-                        .eq(DeviceDO::getId, code)
                         .last("limit 1"));
     }
 }
