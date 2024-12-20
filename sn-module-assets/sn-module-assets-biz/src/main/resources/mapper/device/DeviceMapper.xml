@@ -324,6 +324,7 @@
                 #{item}
             </foreach>
         </if>
+        group by d.id
         order by d.id
     </select>
 
@@ -542,30 +543,35 @@
     </select>
 
     <select id="countDeviceState" resultType="com.sn.platform.module.assets.controller.admin.device.vo.DeviceStatisticsRespVO">
+        SELECT SUM(t.total) total,SUM(t.online) online,SUM(t.offline) offline FROM
+        (
         select
             count(1) as total, count(if(d.state = 'online',1,NULL)) as online, count(if(d.state = 'offline',1,NULL)) as offline
         from assets_device d
         inner join assets_product pro on pro.id = d.product_id
         inner join assets_product_category ca on pro.classified_id = ca.id
-        <include refid="findConditionSpaceBatch"></include>
-        <if test="reqVO.categoryCode != null and reqVO.categoryCode != ''">
-            and ca.category_code in
-            <foreach item="categoryCode" index="index" collection="reqVO.categoryCode.split(',')" open="(" separator="," close=")">
-                #{categoryCode}
-            </foreach>
-        </if>
-        <if test="reqVO.spaceIdList != null and !reqVO.spaceIdList.isEmpty()">
-            and d.space_id in
-            <foreach item="item" index="index" collection="reqVO.spaceIdList" open="(" separator="," close=")">
-                #{item}
-            </foreach>
-        </if>
-        <if test="reqVO.deviceIdList != null and !reqVO.deviceIdList.isEmpty()">
-            and d.id in
-            <foreach item="item" index="index" collection="reqVO.deviceIdList" open="(" separator="," close=")">
-                #{item}
-            </foreach>
-        </if>
+        <where>
+            <if test="reqVO.categoryCode != null and reqVO.categoryCode != ''">
+                and ca.category_code in
+                <foreach item="categoryCode" index="index" collection="reqVO.categoryCode.split(',')" open="(" separator="," close=")">
+                    #{categoryCode}
+                </foreach>
+            </if>
+            <if test="reqVO.spaceIdList != null and !reqVO.spaceIdList.isEmpty()">
+                and d.space_id in
+                <foreach item="item" index="index" collection="reqVO.spaceIdList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="reqVO.deviceIdList != null and !reqVO.deviceIdList.isEmpty()">
+                and d.id in
+                <foreach item="item" index="index" collection="reqVO.deviceIdList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY d.id
+        ) t
     </select>
 
     <select id="countStatusTotal" resultType="com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO">
