@@ -25,7 +25,7 @@ public class ProductDO extends TenantBaseDO {
      * 主键
      */
     @TableId
-    private Long id;
+    private String id;
     /**
      * 产品编码
      */

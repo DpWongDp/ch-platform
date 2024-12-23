@@ -26,7 +26,7 @@ public class ProductCategoryDO extends TenantBaseDO {
      * 主键
      */
     @TableId
-    private Long id;
+    private String id;
     /**
      * 类别编码
      */
@@ -38,7 +38,7 @@ public class ProductCategoryDO extends TenantBaseDO {
     /**
      * 父id
      */
-    private Long parentId;
+    private String parentId;
     /**
      * 排序序号
      */

@@ -59,7 +59,7 @@ public class ProductServiceImpl implements ProductService {
         // 插入
         ProductDO product = ProductConvert.INSTANCE.convert(createReqVO);
         ProductCategoryDO productCategory
-                = this.productCategoryService.getProductCategory(Long.valueOf(product.getClassifiedId()));
+                = this.productCategoryService.getProductCategoryById(product.getClassifiedId());
         if(ObjectUtil.isNotNull(productCategory)){
             String categoryName = productCategory.getCategoryName();
             product.setClassifiedName(categoryName);
@@ -70,7 +70,7 @@ public class ProductServiceImpl implements ProductService {
         validateProductRepeat(product);
         productMapper.insert(product);
         // 返回
-        return product.getId();
+        return Long.valueOf(product.getId());
     }
 
     @Override
@@ -120,7 +120,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private void validateProductExists(Set<Long> ids) {
-        Set<Long> idResult = productMapper
+        Set<String> idResult = productMapper
             .selectList(ProductDO::getId, ids)
             .stream()
             .map(ProductDO::getId)
@@ -136,7 +136,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductDO getProduct(Long id) {
+    public ProductDO getProductById(String id) {
         return productMapper.selectById(id);
     }
 
@@ -191,7 +191,7 @@ public class ProductServiceImpl implements ProductService {
         List<DeviceDO> updateDevice = deviceService.getDeviceList(null, null, String.valueOf(update.getId()));
         if (updateDevice.size()>0) {
             updateDevice.forEach(up->{
-                String meta = deviceService.changeParam(null, null, null,  update.getId(), up);
+                String meta = deviceService.changeParam(null, null, null,  Long.valueOf(update.getId()), up);
                 up.setDeriveMetadata(meta);
                 up.setPhotoUrl(update.getPhotoUrl());
             });

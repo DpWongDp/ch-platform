@@ -28,7 +28,7 @@ public class DeviceDO extends TenantBaseDO {
      * 主键
      */
     @TableId
-    private Long id;
+    private String id;
     /**
      * 设备名称
      */

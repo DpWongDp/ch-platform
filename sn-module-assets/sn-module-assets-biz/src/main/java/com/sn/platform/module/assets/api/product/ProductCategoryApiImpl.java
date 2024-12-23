@@ -77,7 +77,7 @@ public class ProductCategoryApiImpl implements ProductCategoryApi {
 
     @Override
     public CommonResult<ProductCategoryRespDTO> getProductCategory(Long id) {
-        ProductCategoryDO productCategoryDO=productCategoryService.getProductCategory(id);
+        ProductCategoryDO productCategoryDO=productCategoryService.getProductCategory(id.toString());
         return success(ProductCategoryConvert.INSTANCE.convertDTO(productCategoryDO));
     }
 
@@ -106,7 +106,7 @@ public class ProductCategoryApiImpl implements ProductCategoryApi {
             if (CollectionUtil.isNotEmpty(subCategoryList)) {
                 List<ProductDeviceRespDTO> productDeviceRespDTOList = subCategoryList
                         .stream()
-                        .map(cate -> ProductDeviceRespDTO.of(cate.getId(), cate.getCategoryCode(),
+                        .map(cate -> ProductDeviceRespDTO.of(Long.valueOf(cate.getId()), cate.getCategoryCode(),
                                 cate.getCategoryName(), CategoryTypeConstants.PRODUCT_CATEGORY))
                         .collect(Collectors.toList());
                 resultList.addAll(productDeviceRespDTOList);
@@ -117,7 +117,7 @@ public class ProductCategoryApiImpl implements ProductCategoryApi {
                 if (CollectionUtil.isNotEmpty(deviceDOList)) {
                     List<ProductDeviceRespDTO> productDeviceRespDTOList = deviceDOList.stream()
                             .map(dev -> ProductDeviceRespDTO.of(
-                                    dev.getId(), dev.getDeviceCode(), dev.getDeviceName(), CategoryTypeConstants.DEVICE))
+                                    Long.valueOf(dev.getId()), dev.getDeviceCode(), dev.getDeviceName(), CategoryTypeConstants.DEVICE))
                             .collect(Collectors.toList());
                     resultList.addAll(productDeviceRespDTOList);
                 }
@@ -132,7 +132,7 @@ public class ProductCategoryApiImpl implements ProductCategoryApi {
             if (CollectionUtil.isNotEmpty(deviceDOList)) {
                 List<ProductDeviceRespDTO> productDeviceRespDTOList = deviceDOList.stream()
                         .map(dev -> ProductDeviceRespDTO.of(
-                                dev.getId(), dev.getDeviceCode(), dev.getDeviceName(), CategoryTypeConstants.DEVICE))
+                                Long.valueOf(dev.getId()), dev.getDeviceCode(), dev.getDeviceName(), CategoryTypeConstants.DEVICE))
                         .collect(Collectors.toList());
                 resultList.addAll(productDeviceRespDTOList);
             }

@@ -54,7 +54,8 @@ public interface ProductService {
      * @param id 编号
      * @return 产品信息
      */
-    ProductDO getProduct(Long id);
+    ProductDO getProductById(String id);
+
     /**
      * 获得产品信息
      *

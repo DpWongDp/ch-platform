@@ -53,7 +53,7 @@ public interface ProductCategoryService {
      * @param id 编号
      * @return 产品分类信息
      */
-    ProductCategoryDO getProductCategory(Long id);
+    ProductCategoryDO getProductCategoryById(String id);
 
     /**
      * 获得产品分类信息
@@ -116,7 +116,7 @@ public interface ProductCategoryService {
     List<DeviceDO> getProductDeviceList( Long id);
     /**
      * 根据产品code获得产品分类下全部设备列表
-     * @param id 分类父id
+     * @param categoryCode 分类父id
      * @return 分类列表
      */
     List<DeviceDO> getProductDeviceByCategoryCodeList(String categoryCode);
@@ -136,7 +136,7 @@ public interface ProductCategoryService {
 
     /**
      * 通过设备id获取产品分类
-     * @param deviceCode
+     * @param deviceId
      * @return
      */
     ProductCategoryDO getProductCategoryByDeviceId(Long deviceId);

@@ -99,8 +99,8 @@ public class ProductController {
     @Operation(summary = "获得产品信息")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('assets:product:query')")
-    public CommonResult<ProductRespVO> getProduct(@RequestParam("id") Long id) {
-        ProductDO product = productService.getProduct(id);
+    public CommonResult<ProductRespVO> getProduct(@RequestParam("id") String id) {
+        ProductDO product = productService.getProductById(id);
         return success(ProductConvert.INSTANCE.convert(product));
     }
 

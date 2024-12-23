@@ -59,7 +59,7 @@ public class ProductCategoryServiceImplTest extends BaseDbUnitTest {
         productCategoryMapper.insert(dbProductCategory);// @Sql: 先插入出一条存在的数据
         // 准备参数
         ProductCategoryUpdateReqVO reqVO = randomPojo(ProductCategoryUpdateReqVO.class, o -> {
-            o.setId(dbProductCategory.getId()); // 设置更新的 ID
+            o.setId(Long.valueOf(dbProductCategory.getId())); // 设置更新的 ID
         });
 
         // 调用
@@ -84,7 +84,7 @@ public class ProductCategoryServiceImplTest extends BaseDbUnitTest {
         ProductCategoryDO dbProductCategory = randomPojo(ProductCategoryDO.class);
         productCategoryMapper.insert(dbProductCategory);// @Sql: 先插入出一条存在的数据
         // 准备参数
-        Long id = dbProductCategory.getId();
+        Long id = Long.valueOf(dbProductCategory.getId());
 
         // 调用
         productCategoryService.deleteProductCategory(id);
