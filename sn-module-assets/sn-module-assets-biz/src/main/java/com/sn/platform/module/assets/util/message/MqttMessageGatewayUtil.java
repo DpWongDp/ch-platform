@@ -1,25 +1,37 @@
 package com.sn.platform.module.assets.util.message;
 
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
+import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.mqtt.config.MqttProducerConfiguration;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlRespMessageDTO;
+import com.sn.platform.module.assets.api.device.dto.InputDTO;
+import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
+import com.sn.platform.module.assets.event.message.DeviceStateMessageEvent;
+import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import jakarta.annotation.Resource;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections.CollectionUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
+import reactor.core.publisher.Mono;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.module.assets.mqtt.config.FunctionInvokeConfiguration.FUNC_INVOKE_MAP;
 
@@ -36,6 +48,8 @@ public class MqttMessageGatewayUtil {
 
     @Resource
     private MqttProducerConfiguration.MqttMessageGateway gateway;
+    @Resource
+    private ApplicationEventPublisher publisher;
 
     public Boolean send(@NonNull String topic, @NonNull Map<String, Object> message) {
         try {
@@ -100,6 +114,8 @@ public class MqttMessageGatewayUtil {
                 // TODO 执行失败
                 return null;
             }
+            // 通知物模型进行更新，并进行落库
+            sendFunctionInvokeRealTimeData(converter(respMessageDTO));
             // 执行成功
             return respMessageDTO;
         } catch (TimeoutException e) {
@@ -115,6 +131,63 @@ public class MqttMessageGatewayUtil {
             // 保证当前 messageId 会被成 map 中移除
             FUNC_INVOKE_MAP.remove(thingId);
         }
+    }
+
+    /**
+     * 将 DeviceControlRespMessageDTO 转换成 BaseMessage
+     *
+     * @param respMessageDTO {@link DeviceControlRespMessageDTO}  设备反控响应消息
+     * @return {@link BaseMessage} 设备消息
+     */
+    public BaseMessage converter(DeviceControlRespMessageDTO respMessageDTO) {
+        BaseMessage baseMessage = BaseMessage.of();
+        baseMessage.setThingId(respMessageDTO.getThingId());
+        baseMessage.setTimestamp(respMessageDTO.getTimestamp());
+        baseMessage.setMessageId(respMessageDTO.getMessageId());
+        if (CollectionUtils.isEmpty(respMessageDTO.getInputs())) {
+            return null;
+        }
+        List<InputDTO> inputDTOS = JSONUtil.toList(JSONUtil.parseArray(respMessageDTO.getInputs()), InputDTO.class);
+        if (CollectionUtils.isEmpty(inputDTOS)) {
+            return null;
+        }
+        try {
+            Map<Object, Object> properties = inputDTOS.stream().collect(Collectors.toMap(InputDTO::getName, InputDTO::getValue));
+            baseMessage.setPayload(properties);
+        } catch (Exception ex) {
+            log.warn("[converter] convert DeviceControlRespMessageDTO to BaseMessage failed, thingId:[{}]", respMessageDTO.getThingId(), ex);
+            return null;
+        }
+        return baseMessage;
+    }
+
+    /**
+     * 处理实时数据<br>
+     * 消息体：
+     * <code>
+     * {"messageId":"00-92e2bf6ac6568ea6a7e0bfa3b48c0c2c-6d5006d6c2a031b2-01",
+     * "payload":{"wp":1},"thingId":"1f-electric-001","timestamp":1730381048519}
+     * </code>
+     *
+     * @param message 消息
+     */
+    public void sendFunctionInvokeRealTimeData(BaseMessage message) {
+        if (ObjectUtil.isNull(message)) {
+            log.debug("[sendFunctionInvokeRealTimeData] 设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(message));
+            return;
+        }
+        Mono.justOrEmpty(message)
+                // 通知设备上线
+                .doOnNext(msg -> publisher.publishEvent(DeviceStateMessageEvent.of(msg)))
+                .doOnNext(msg -> {
+                    // 通知设备上报数据处理
+                    DeviceDataChangeVO payload = new DeviceDataChangeVO();
+                    payload.setThingId(message.getThingId());
+                    payload.setProperties(JSONUtil.toBean(String.valueOf(message.getPayload()), Map.class));
+                    DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(message, payload);
+                    publisher.publishEvent(deviceMessageEvent);
+                })
+                .subscribe();
     }
 
     private final Function<String, String> topicFunc = id -> {

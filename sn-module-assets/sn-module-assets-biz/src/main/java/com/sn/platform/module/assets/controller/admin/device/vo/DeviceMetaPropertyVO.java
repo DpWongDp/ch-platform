@@ -1,13 +1,12 @@
 package com.sn.platform.module.assets.controller.admin.device.vo;
 
-import com.sn.platform.module.security.enums.security.DealTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
  * @author wangyusi
  * @version 1.0
- * @description: 设备物模型数据VO类
+ * @description: 设备物模型属性数据VO类
  * @date 2024/9/24
  */
 @Data

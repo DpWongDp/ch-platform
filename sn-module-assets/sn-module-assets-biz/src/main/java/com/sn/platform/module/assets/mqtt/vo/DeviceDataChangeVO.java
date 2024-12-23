@@ -29,4 +29,18 @@ public class DeviceDataChangeVO implements Serializable {
      * 服务
      */
     private Map<String,Object> service;
+
+    public static DeviceDataChangeVO of(
+            String thingId,
+            Map<String, Object> properties,
+            Map<String, Object> event,
+            Map<String, Object> service
+    ) {
+        DeviceDataChangeVO result = new DeviceDataChangeVO();
+        result.setThingId(thingId);
+        result.setProperties(properties);
+        result.setEvent(event);
+        result.setService(service);
+        return result;
+    }
 }
