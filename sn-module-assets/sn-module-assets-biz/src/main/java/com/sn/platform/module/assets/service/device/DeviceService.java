@@ -59,7 +59,7 @@ public interface DeviceService {
      * @param id 编号
      * @return 设备信息
      */
-    DeviceDO getDevice(Long id);
+    DeviceDO getDeviceById(String id);
 
     /**
      * 获得设备信息列表

@@ -206,9 +206,9 @@ public class DeviceServiceImpl implements DeviceService {
             deviceSpaceRelationMapper.insert(spaceRelationDO);
         }
         validateDeviceRepeat(device);
-        updateQrCode(device.getId());
+        updateQrCode(Long.valueOf(device.getId()));
         // 返回
-        return device.getId();
+        return Long.valueOf(device.getId());
     }
 
     @Override
@@ -229,7 +229,7 @@ public class DeviceServiceImpl implements DeviceService {
         this.setProductProps(updateObj);
         deviceMapper.updateById(updateObj);
         validateDeviceRepeat(updateObj);
-        updateQrCode(updateObj.getId());
+        updateQrCode(Long.valueOf(updateObj.getId()));
         return String.valueOf(updateObj.getId());
     }
 
@@ -256,7 +256,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private void validateDeviceExists(Set<Long> ids) {
-        Set<Long> idResult = deviceMapper
+        Set<String> idResult = deviceMapper
                 .selectList(DeviceDO::getId, ids)
                 .stream()
                 .map(DeviceDO::getId)
@@ -271,7 +271,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private void setProductProps(DeviceDO device) {
-        ProductDO product = this.productService.getProduct(Long.valueOf(device.getProductId()));
+        ProductDO product = this.productService.getProductById(device.getProductId());
         if (StringUtils.isBlank(product.getMetadata())) {
             throw exception(DEVICE_PRODUCT_BLANK);
         }
@@ -282,7 +282,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public DeviceDO getDevice(Long id) {
+    public DeviceDO getDeviceById(String id) {
         DeviceDO deviceDO = deviceMapper.selectById(id);
         if (deviceDO != null) {
             //合并物模型数据
@@ -297,7 +297,6 @@ public class DeviceServiceImpl implements DeviceService {
                 }
             }
         }
-
         return deviceDO;
     }
 
@@ -422,11 +421,11 @@ public class DeviceServiceImpl implements DeviceService {
                 deviceDO = deviceList.get(0);
             }
         } else if (deviceId != null && deviceDO.getId() == null) {
-            deviceDO = getDevice(deviceId);
+            deviceDO = getDeviceById(deviceId.toString());
         }
         ProductDO product = null;
         if (StringUtils.isNotBlank(deviceDO.getProductId())) {
-            product = productService.getProduct(Long.valueOf(deviceDO.getProductId()));
+            product = productService.getProductById(deviceDO.getProductId());
         }
         if (ObjectUtil.isNotNull(product)) {
             deviceDO.setProductId(String.valueOf(product.getId()));
@@ -803,16 +802,16 @@ public class DeviceServiceImpl implements DeviceService {
         LocalDateTime yesterStartTime = startTime.minusDays(1);
         LocalDateTime yesterEndTime = endTime.minusDays(1);
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectByCategoryCode(categoryCode);
-        List<ProductCategoryDO> childDO=productCategoryMapper.selectAllChildCategoryCodeByParentId(productCategoryDO.getId());
+        List<ProductCategoryDO> childDO=productCategoryMapper.selectAllChildCategoryCodeByParentId(Long.valueOf(productCategoryDO.getId()));
         List<Long> collect=new ArrayList<>();
         if (childDO!=null &&childDO.size()>0){
             childDO.stream().forEach(e->{
-                List<Long> collectChild  = productMapper.selectListByProductCategoryId(e.getId());
+                List<Long> collectChild  = productMapper.selectListByProductCategoryId(Long.valueOf(e.getId()));
                 collect.addAll(collectChild);
             });
 
         }else {
-            List<Long> collectChild  = productMapper.selectListByProductCategoryId(productCategoryDO.getId());
+            List<Long> collectChild  = productMapper.selectListByProductCategoryId(Long.valueOf(productCategoryDO.getId()));
             collect.addAll(collectChild);
         }
         SecurityDeviceAlarmDTO dto=new SecurityDeviceAlarmDTO();
@@ -856,7 +855,7 @@ public class DeviceServiceImpl implements DeviceService {
         LocalDateTime endTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
         List<EventAlarmFaultTypeRespVO> list = new ArrayList<>();
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectByCategoryCode(categoryCode);
-        List<ProductCategoryDO> childDO=productCategoryMapper.selectAllChildCategoryCodeByParentId(productCategoryDO.getId());
+        List<ProductCategoryDO> childDO=productCategoryMapper.selectAllChildCategoryCodeByParentId(Long.valueOf(productCategoryDO.getId()));
         SecurityDeviceAlarmDTO securityDTO=new SecurityDeviceAlarmDTO();
         securityDTO.setStartTime(startTime);
         securityDTO.setEndTime(endTime);
@@ -864,12 +863,12 @@ public class DeviceServiceImpl implements DeviceService {
         List<Long> collect=new ArrayList<>();
         if (childDO!=null &&childDO.size()>0){
             childDO.stream().forEach(e->{
-                List<Long> collectChild  = productMapper.selectListByProductCategoryId(e.getId());
+                List<Long> collectChild  = productMapper.selectListByProductCategoryId(Long.valueOf(e.getId()));
                 collect.addAll(collectChild);
             });
 
         }else {
-            List<Long> collectChild  = productMapper.selectListByProductCategoryId(productCategoryDO.getId());
+            List<Long> collectChild  = productMapper.selectListByProductCategoryId(Long.valueOf(productCategoryDO.getId()));
             collect.addAll(collectChild);
         }
         securityDTO.setDeviceProductList(collect);
@@ -1146,7 +1145,7 @@ public class DeviceServiceImpl implements DeviceService {
                 EquipmentOperationMonitoringnRespVO respVO = new EquipmentOperationMonitoringnRespVO();
                 respVO.setProductCode(categoryDO.getCategoryCode());
                 respVO.setProductName(categoryDO.getCategoryName());
-                List<Long> collect  = productMapper.selectListByProductCategoryId(categoryDO.getId());
+                List<Long> collect  = productMapper.selectListByProductCategoryId(Long.valueOf(categoryDO.getId()));
                 SecurityDeviceAlarmDTO dto=new SecurityDeviceAlarmDTO();
                 dto.setStartTime(startTime);
                 dto.setEndTime(endTime);
@@ -1327,7 +1326,7 @@ public class DeviceServiceImpl implements DeviceService {
         byte[] bytes = IOUtils.toByteArray(pngInStream);
         List<DeviceDO> deviceList = new ArrayList<>();
         if (id != null) {
-            DeviceDO device = getDevice(id);
+            DeviceDO device = getDeviceById(String.valueOf(id));
             deviceList.add(device);
         } else {
             deviceList = getDeviceList(new DeviceExportReqVO());
@@ -1372,7 +1371,7 @@ public class DeviceServiceImpl implements DeviceService {
             return deviceMetaVOList;
         }
         List<String> propertyCodeList = deviceMetaReqVO.getProperty();
-        DeviceDO device = getDevice(deviceId);
+        DeviceDO device = getDeviceById(String.valueOf(deviceId));
         if (ObjectUtil.isEmpty(device) || StrUtil.isEmpty(device.getDeriveMetadata())){
             log.error("非法设备：{}",deviceId);
             return deviceMetaVOList;

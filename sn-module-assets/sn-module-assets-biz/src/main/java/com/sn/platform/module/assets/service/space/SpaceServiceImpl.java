@@ -260,7 +260,7 @@ public class SpaceServiceImpl implements SpaceService {
         }
 
         // 3. 查询符合条件的产品
-        List<Long> matchingProductIds = new ArrayList<>();
+        List<String> matchingProductIds = new ArrayList<>();
         if (!matchingCategoryIds.isEmpty()) {
             LambdaQueryWrapperX<ProductDO> productWrapper = new LambdaQueryWrapperX<>();
             productWrapper.in(ProductDO::getClassifiedId, matchingCategoryIds);

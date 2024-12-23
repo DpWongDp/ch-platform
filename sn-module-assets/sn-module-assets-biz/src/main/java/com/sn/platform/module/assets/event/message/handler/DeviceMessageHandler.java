@@ -139,7 +139,7 @@ public class DeviceMessageHandler {
         }
         Map<String, Object> properties = event.getPayload().getProperties();
         // 解析物模型数据，1.上报类型不一致的数据丢弃 2.上报不存在的属性丢弃
-        if (analyzeModelData(device.getId(), metadata, properties)) {
+        if (analyzeModelData(Long.valueOf(device.getId()), metadata, properties)) {
             // property_* 所有属性信息,保存单独物模型数据到 ES
             this.saveSingleModelMessageToES(properties, device);
         }
@@ -170,7 +170,7 @@ public class DeviceMessageHandler {
      */
     public void handlerEnergyData(DeviceMessageEvent event, DeviceDO device) {
         // 产品分类信息
-        ProductCategoryRespVO productCategory = deviceService.getProductCategory(device.getId());
+        ProductCategoryRespVO productCategory = deviceService.getProductCategory(Long.valueOf(device.getId()));
         // 校验是否为能源设备数据
         if (ObjectUtil.isNull(productCategory) || StrUtil.isBlank(productCategory.getCategoryCode())
                 || !EnergyProductCategoryCodeEnum.exist(productCategory.getCategoryCode())) {

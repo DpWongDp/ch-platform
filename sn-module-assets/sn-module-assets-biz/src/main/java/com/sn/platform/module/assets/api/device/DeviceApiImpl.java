@@ -135,7 +135,7 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Override
     public CommonResult<DeviceRespDTO> getDevice(Long id) {
-        DeviceDO device = deviceService.getDevice(id);
+        DeviceDO device = deviceService.getDeviceById(id.toString());
         return success(DeviceConvert.INSTANCE.convertDto(device));
     }
     @Override
@@ -224,7 +224,7 @@ public class DeviceApiImpl implements DeviceApi {
     
     @Override
     public CommonResult<ProductSimpleInfoDTO> getProductInfo(Long productId) {
-        ProductDO product = productService.getProduct(productId);
+        ProductDO product = productService.getProductById(String.valueOf(productId));
         ProductSimpleInfoDTO result = new ProductSimpleInfoDTO();
         BeanUtil.copyProperties(product, result);
         return success(result);
@@ -546,7 +546,7 @@ public class DeviceApiImpl implements DeviceApi {
         List<DeviceDO> deviceList = deviceService.getDeviceList(deviceExportReqVO);
         if (deviceList.size() > 0) {
             String productId = deviceList.get(0).getProductId();
-            ProductDO product = productService.getProduct(Long.valueOf(productId));
+            ProductDO product = productService.getProductById(productId);
             List<ProductPlanDO> productPlanList = productPlanService.getProductPlanList(new ProductPlanExportReqVO().setIsMacro(false));
             List<ProductPlanDO> collect = productPlanList.stream().filter(productPlanDO -> productPlanDO.getProductCodes().contains(product.getProductCode())).collect(Collectors.toList());
             if (collect.size()>0) {

@@ -137,8 +137,8 @@ public class DeviceController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PermitAll
     @TenantIgnore
-    public CommonResult<DeviceRespVO> getDevice(@RequestParam("id") Long id) {
-        DeviceDO device = deviceService.getDevice(id);
+    public CommonResult<DeviceRespVO> getDevice(@RequestParam("id") String id) {
+        DeviceDO device = deviceService.getDeviceById(id);
         return success(DeviceConvert.INSTANCE.convert(device));
     }
     
@@ -294,7 +294,7 @@ public class DeviceController {
             while ((n = pngInStream.read(bytes)) != -1) {
                 out.write(bytes,0,n);
             }
-            DeviceDO device = deviceService.getDevice(Long.valueOf(id));
+            DeviceDO device = deviceService.getDeviceById(id);
             fileApi.deleteByName(device.getId() + ".png");
             BufferedImage imageBuff = QRcodeImageFont.drawString(device, bytes, resourceFile_PingFangSCRegular.getInputStream());
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -323,7 +323,7 @@ public class DeviceController {
             String response = hkBaseApi.postJsonRequest("/api/resource/v2/camera/search", requestVo);
             JSONArray data = JSONUtil.parseObj(JSONUtil.parseObj(response).get("data")).getJSONArray("list");
             List<CameraV2DTO> cameraDTOS = new ArrayList<>(data.toList(CameraV2DTO.class));
-            ProductDO product = productService.getProduct(5l);
+            ProductDO product = productService.getProductById("5");
             List <DeviceDO> insert = new ArrayList<>();
             cameraDTOS.forEach(
                     cameraDTO -> {

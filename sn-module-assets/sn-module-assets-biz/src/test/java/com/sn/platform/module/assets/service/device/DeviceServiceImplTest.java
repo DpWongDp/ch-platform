@@ -59,7 +59,7 @@ public class DeviceServiceImplTest extends BaseDbUnitTest {
         deviceMapper.insert(dbDevice);// @Sql: 先插入出一条存在的数据
         // 准备参数
         DeviceUpdateReqVO reqVO = randomPojo(DeviceUpdateReqVO.class, o -> {
-            o.setId(dbDevice.getId()); // 设置更新的 ID
+            o.setId(Long.valueOf(dbDevice.getId())); // 设置更新的 ID
         });
 
         // 调用
@@ -84,7 +84,7 @@ public class DeviceServiceImplTest extends BaseDbUnitTest {
         DeviceDO dbDevice = randomPojo(DeviceDO.class);
         deviceMapper.insert(dbDevice);// @Sql: 先插入出一条存在的数据
         // 准备参数
-        Long id = dbDevice.getId();
+        Long id = Long.valueOf(dbDevice.getId());
 
         // 调用
         deviceService.deleteDevice(id);

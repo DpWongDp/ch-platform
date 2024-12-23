@@ -59,7 +59,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         productCategoryMapper.insert(productCategory);
         validateProductCategoryRepeat(productCategory);
         // 返回
-        return productCategory.getId();
+        return Long.valueOf(productCategory.getId());
     }
 
     @Override
@@ -96,7 +96,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     }
 
     private void validateProductCategoryExists(Set<Long> ids) {
-        Set<Long> idResult = productCategoryMapper
+        Set<String> idResult = productCategoryMapper
             .selectList(ProductCategoryDO::getId, ids)
             .stream()
             .map(ProductCategoryDO::getId)
@@ -111,7 +111,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     }
 
     @Override
-    public ProductCategoryDO getProductCategory(Long id) {
+    public ProductCategoryDO getProductCategoryById(String id) {
         return productCategoryMapper.selectById(id);
     }
 
@@ -155,7 +155,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectById(id);
         List<String> codeList = ListUtils.newArrayList(productCategoryDO.getCategoryCode());
         List<ProductCategoryDO> productCategoryDOS
-                = productCategoryMapper.selectAllChildCategoryCodeByParentId(productCategoryDO.getId());
+                = productCategoryMapper.selectAllChildCategoryCodeByParentId(Long.valueOf(productCategoryDO.getId()));
         if (CollUtil.isNotEmpty(productCategoryDOS)) {
             productCategoryDOS.stream().map(ProductCategoryDO::getCategoryCode).forEach(codeList::add);
         }
@@ -167,7 +167,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectByCategoryCode(categoryCode);
         List<String> codeList = ListUtils.newArrayList(productCategoryDO.getCategoryCode());
         List<ProductCategoryDO> productCategoryDOS
-                = productCategoryMapper.selectAllChildCategoryCodeByParentId(productCategoryDO.getId());
+                = productCategoryMapper.selectAllChildCategoryCodeByParentId(Long.valueOf(productCategoryDO.getId()));
         if (CollUtil.isNotEmpty(productCategoryDOS)) {
             productCategoryDOS.stream().map(ProductCategoryDO::getCategoryCode).forEach(codeList::add);
         }
@@ -180,8 +180,8 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         wrapper.eq(true, ProductCategoryDO::getCategoryCode, code);
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectOne(wrapper);
         if (ObjectUtil.isNotEmpty(productCategoryDO)) {
-            List<ProductCategoryTreeDO> list = this.getChildProductDeviceCategoryList(productCategoryDO.getId());
-            return ProductCategoryConvert.INSTANCE.buildProductTreeOnCode(list, true, productCategoryDO.getId());
+            List<ProductCategoryTreeDO> list = this.getChildProductDeviceCategoryList(Long.valueOf(productCategoryDO.getId()));
+            return ProductCategoryConvert.INSTANCE.buildProductTreeOnCode(list, true, Long.valueOf(productCategoryDO.getId()));
         }
         return Collections.emptyList();
     }
