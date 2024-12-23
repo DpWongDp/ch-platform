@@ -5,12 +5,16 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.mqtt.config.MqttProducerConfiguration;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlRespMessageDTO;
 import com.sn.platform.module.assets.api.device.dto.InputDTO;
+import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
 import com.sn.platform.module.assets.event.message.DeviceStateMessageEvent;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
@@ -50,6 +54,8 @@ public class MqttMessageGatewayUtil {
     private MqttProducerConfiguration.MqttMessageGateway gateway;
     @Resource
     private ApplicationEventPublisher publisher;
+    @Resource
+    private DeviceMapper deviceMapper;
 
     public Boolean send(@NonNull String topic, @NonNull Map<String, Object> message) {
         try {
@@ -176,6 +182,21 @@ public class MqttMessageGatewayUtil {
             log.debug("[sendFunctionInvokeRealTimeData] 设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(message));
             return;
         }
+        // 忽略租户
+        TenantContextHolder.setIgnore(true);
+        DeviceDO deviceDO = deviceMapper.selectOne(
+                Wrappers.<DeviceDO>lambdaQuery()
+                        .eq(DeviceDO::getThirdId, message.getThingId())
+                        .eq(DeviceDO::getDeleted, 0)
+        );
+        if (ObjectUtil.isNull(deviceDO)) {
+            log.warn("[getDeviceUser]当前第三方标识(thirdId)未录入:[{}]", message.getThingId());
+            return;
+        }
+        // 重新设置租户
+        TenantContextHolder.setTenantId(deviceDO.getTenantId());
+        TenantContextHolder.setIgnore(false);
+
         Mono.justOrEmpty(message)
                 // 通知设备上线
                 .doOnNext(msg -> publisher.publishEvent(DeviceStateMessageEvent.of(msg)))
@@ -183,7 +204,7 @@ public class MqttMessageGatewayUtil {
                     // 通知设备上报数据处理
                     DeviceDataChangeVO payload = new DeviceDataChangeVO();
                     payload.setThingId(message.getThingId());
-                    payload.setProperties(JSONUtil.toBean(String.valueOf(message.getPayload()), Map.class));
+                    payload.setProperties(JSONUtil.toBean(JSONUtil.toJsonStr(message.getPayload()), Map.class));
                     DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(message, payload);
                     publisher.publishEvent(deviceMessageEvent);
                 })
