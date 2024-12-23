@@ -31,7 +31,7 @@ public interface DeviceApi {
     @GetMapping(PREFIX + "/get")
     @Operation(summary = "获得设备信息")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    CommonResult<DeviceRespDTO> getDevice(@RequestParam("id") Long id);
+    CommonResult<DeviceRespDTO> getDevice(@RequestParam("id") String id);
 
     @GetMapping(PREFIX + "/changeParam")
     @Operation(summary = "更新设备属性")
@@ -64,7 +64,7 @@ public interface DeviceApi {
 
     @GetMapping(PREFIX + "/get-space")
     @Operation(summary = "根据空间id和产品id查询空间信息")
-    CommonResult<DeviceRespDTO> getSpace(@RequestParam("id") Long id);
+    CommonResult<DeviceRespDTO> getSpace(@RequestParam("id") String id);
 
     @PostMapping(PREFIX + "/get-device-page-by-productCategoryCode")
     @Operation(summary = "根据产品分类code查询设备分页列表")
@@ -140,7 +140,7 @@ public interface DeviceApi {
     @PostMapping(PREFIX + "/product-info/_query")
     @Operation(summary = "通过设备ID获取产品信息")
     CommonResult<List<DeviceProductInfoDTO>> getProductInfoByDeviceIds(
-            @NotNull(message = "deviceIds 不允许为空") @RequestBody Collection<Long> deviceIds);
+            @NotNull(message = "deviceIds 不允许为空") @RequestBody Collection<String> deviceIds);
 
 
     @GetMapping(PREFIX + "/count/device/status")
@@ -159,7 +159,7 @@ public interface DeviceApi {
 
     @PostMapping(PREFIX + "/device-info/query")
     @Operation(summary = "通过设备ID集合获取设备信息")
-    CommonResult<List<DeviceRespDTO>> getDeviceListByIds(@NotNull(message = "deviceIds 不允许为空") @RequestBody Collection<Long> deviceIds);
+    CommonResult<List<DeviceRespDTO>> getDeviceListByIds(@NotNull(message = "deviceIds 不允许为空") @RequestBody Collection<String> deviceIds);
 
     @PostMapping(PREFIX + "/batch/page")
     @Operation(summary = "查询会议室系统设备列表")

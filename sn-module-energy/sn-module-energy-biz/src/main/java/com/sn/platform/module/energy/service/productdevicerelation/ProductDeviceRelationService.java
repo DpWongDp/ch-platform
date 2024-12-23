@@ -97,6 +97,6 @@ public interface ProductDeviceRelationService {
      * @param productCategoryId 分类id
      * @return 产品信息
      */
-    List<ProductRepDTO> getProductByCategoryId(Long productCategoryId);
+    List<ProductRepDTO> getProductByCategoryId(String productCategoryId);
 
 }

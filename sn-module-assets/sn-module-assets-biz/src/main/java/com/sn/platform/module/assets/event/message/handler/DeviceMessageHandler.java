@@ -170,7 +170,7 @@ public class DeviceMessageHandler {
      */
     public void handlerEnergyData(DeviceMessageEvent event, DeviceDO device) {
         // 产品分类信息
-        ProductCategoryRespVO productCategory = deviceService.getProductCategory(Long.valueOf(device.getId()));
+        ProductCategoryRespVO productCategory = deviceService.getProductCategory(device.getId());
         // 校验是否为能源设备数据
         if (ObjectUtil.isNull(productCategory) || StrUtil.isBlank(productCategory.getCategoryCode())
                 || !EnergyProductCategoryCodeEnum.exist(productCategory.getCategoryCode())) {

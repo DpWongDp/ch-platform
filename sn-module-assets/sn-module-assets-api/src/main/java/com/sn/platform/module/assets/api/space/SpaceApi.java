@@ -46,7 +46,7 @@ public interface SpaceApi {
     @GetMapping(PREFIX + "/getSpaceById")
     @Operation(summary = "获得空间详细信息")
     @Parameter(name = "id", description = "空间id", example = "1024")
-    CommonResult<SpaceRespDTO> getSpaceById(@RequestParam("id") Long id);
+    CommonResult<SpaceRespDTO> getSpaceById(@RequestParam("id") String id);
     
     @GetMapping(PREFIX + "/_query")
     @Operation(summary = "获得子集空间设备信息")

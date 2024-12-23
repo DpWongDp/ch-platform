@@ -27,7 +27,7 @@ public class DivisionConfigBaseVO {
     @Schema(description = "转换时间(yyyy-MM)")
     private String convertTime;
     @Schema(description = "区域id", example = "299")
-    private Long spaceId;
+    private String spaceId;
 
     @Schema(description = "启用状态(0禁用，1启动)", example = "1")
     private Integer status;

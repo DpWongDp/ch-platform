@@ -152,7 +152,7 @@ public class ProductDeviceRelationServiceImpl implements ProductDeviceRelationSe
                     respVO.setProductOrDeviceId(respDTO.getProductOrDeviceId());
                     respVO.setProductOrDeviceName(respDTO.getProductOrDeviceName());
                     if (respDTO.getType() == 1) {
-                        Long parentId = productCategoryApi.getProductCategory(respVO.getProductOrDeviceId()).getData().getParentId();
+                        String parentId = productCategoryApi.getProductCategory(respVO.getProductOrDeviceId()).getData().getParentId();
                         respVO.setUpOneLevelName(productCategoryApi.getProductCategory(parentId).getData().getCategoryName());
                     } else {
                         respVO.setUpOneLevelName(productCategoryApi.getProductCategoryByDeviceId(respDTO.getProductOrDeviceId()).getData().getCategoryName());
@@ -215,7 +215,7 @@ public class ProductDeviceRelationServiceImpl implements ProductDeviceRelationSe
     }
 
     @Override
-    public List<ProductRepDTO> getProductByCategoryId(Long productCategoryId) {
+    public List<ProductRepDTO> getProductByCategoryId(String productCategoryId) {
         if(null == productCategoryId){
             return null;
         }

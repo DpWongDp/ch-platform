@@ -67,7 +67,7 @@ public interface DeviceService {
      * @param ids 编号
      * @return 设备信息列表
      */
-    List<DeviceDO> getDeviceList(Collection<Long> ids);
+    List<DeviceDO> getDeviceList(Collection<String> ids);
 
     /**
      * 获得设备信息分页
@@ -362,7 +362,7 @@ public interface DeviceService {
      * @param deviceId 设备ID
      * @return {@link ProductCategoryRespVO} 产品分类信息
      */
-    ProductCategoryRespVO getProductCategory(Long deviceId);
+    ProductCategoryRespVO getProductCategory(String deviceId);
 
     /**
      * 根据设备编码获取视频流

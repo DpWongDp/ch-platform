@@ -350,7 +350,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi{
                 Map<String, List<ElectricMeterDocument>> collect = typeElectData.stream().collect(Collectors.groupingBy(ElectricMeterDocument::getDeviceId, Collectors.toList()));
                 Map<String, BigDecimal> finalResult = resulTemp;
                 collect.forEach((k, v)->{
-                    CommonResult<DeviceRespDTO> deviceRsp = deviceApi.getDevice(Long.valueOf(k));;
+                    CommonResult<DeviceRespDTO> deviceRsp = deviceApi.getDevice(k);;
                     DeviceRespDTO device = deviceRsp.getCheckedData();
                     BigDecimal total = finalResult.get(device.getDevicePlace());
                     //汇总设备地点数值

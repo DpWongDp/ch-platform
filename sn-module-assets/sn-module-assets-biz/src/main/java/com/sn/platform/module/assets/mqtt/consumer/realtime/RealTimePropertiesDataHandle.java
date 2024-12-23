@@ -77,6 +77,9 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
     @Override
     public BaseMessage getUserInfo(String deviceCode) {
         DeviceUserRespVO deviceUser = deviceService.getDeviceUser(deviceCode);
+        if(ObjectUtil.isNull(deviceUser)) {
+            return null;
+        }
         BaseMessage.UserInfo userInfo = BaseMessage.UserInfo.of();
         userInfo.setUserId(deviceUser.getUserId());
         userInfo.setNickname(deviceUser.getNickname());

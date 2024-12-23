@@ -658,7 +658,7 @@ public class MeteringChargeStationServiceImpl implements MeteringChargeStationSe
         //解析返回值
         deviceGroup.forEach((k,v)->{
             MeteringChargeTopVO temp = new MeteringChargeTopVO();
-            DeviceRespDTO device = deviceApi.getDevice(Long.valueOf(k)).getCheckedData();
+            DeviceRespDTO device = deviceApi.getDevice(k).getCheckedData();
             temp.setDeviceName(device.getDeviceName());
             temp.setValue(v);
             result.add(temp);
@@ -742,7 +742,7 @@ public class MeteringChargeStationServiceImpl implements MeteringChargeStationSe
         //解析返回值
         deviceGroup.forEach((k,v)->{
             MeteringChargeFeeTopVO temp = new MeteringChargeFeeTopVO();
-            DeviceRespDTO device = deviceApi.getDevice(Long.valueOf(k)).getCheckedData();
+            DeviceRespDTO device = deviceApi.getDevice(k).getCheckedData();
             temp.setDeviceName(device.getDeviceName());
             temp.setValue(v);
             result.add(temp);

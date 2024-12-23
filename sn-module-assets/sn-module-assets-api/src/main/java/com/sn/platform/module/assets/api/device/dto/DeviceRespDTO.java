@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 public class DeviceRespDTO implements Serializable {
     @Serial
     private static final long serialVersionUID = 7234614112791950671L;
-    private Long id;
+    private String id;
     private String deviceName;
     private String deviceCode;
     private String thirdId;

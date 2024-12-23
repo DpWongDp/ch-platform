@@ -194,7 +194,7 @@ public class PatrolStandardServiceImpl implements PatrolStandardService {
     }
 
     @Override
-    public PatrolStandardDO getInfoByDeviceId(Long id) {
+    public PatrolStandardDO getInfoByDeviceId(String id) {
         CommonResult<DeviceRespDTO> device = deviceApi.getDevice(id);
         return this.getPatrolStandardByProductId(Long.valueOf(device.getData().getProductId()));
     }

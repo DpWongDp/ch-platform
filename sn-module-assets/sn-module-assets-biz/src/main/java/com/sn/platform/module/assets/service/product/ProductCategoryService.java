@@ -139,7 +139,7 @@ public interface ProductCategoryService {
      * @param deviceId
      * @return
      */
-    ProductCategoryDO getProductCategoryByDeviceId(Long deviceId);
+    ProductCategoryDO getProductCategoryByDeviceId(String deviceId);
     
     /**
      * 获取 baseMapper

@@ -96,7 +96,7 @@ public class ProductDeviceRelationReportService {
             return result;
         }
         // 设备或者分类 ID
-        Map<Long, Integer> productParentMap = subCategoryCodeList
+        Map<String, Integer> productParentMap = subCategoryCodeList
                 .stream()
                 .collect(Collectors.toMap(ProductDeviceRespDTO::getProductOrDeviceId, ProductDeviceRespDTO::getType,
                         (oldVal, newVal) -> newVal));
@@ -118,7 +118,7 @@ public class ProductDeviceRelationReportService {
             return result;
         }
         // 所有关联的设备 ID
-        Set<Long> deviceIds = productDeviceRelationDOList.stream()
+        Set<String> deviceIds = productDeviceRelationDOList.stream()
                 .map(ProductDeviceRelationDO::getDeviceId)
                 .collect(Collectors.toSet());
         if (CollectionUtil.isEmpty(deviceIds)) {
@@ -221,7 +221,7 @@ public class ProductDeviceRelationReportService {
             return result;
         }
         // 设备或者分类 ID
-        Map<Long, Integer> productParentMap = subCategoryCodeList
+        Map<String, Integer> productParentMap = subCategoryCodeList
                 .stream()
                 .collect(Collectors.toMap(ProductDeviceRespDTO::getProductOrDeviceId, ProductDeviceRespDTO::getType,
                         (oldVal, newVal) -> newVal));
@@ -243,7 +243,7 @@ public class ProductDeviceRelationReportService {
             return result;
         }
         // 所有关联的设备 ID
-        Set<Long> deviceIds = productDeviceRelationDOList.stream()
+        Set<String> deviceIds = productDeviceRelationDOList.stream()
                 .map(ProductDeviceRelationDO::getDeviceId)
                 .collect(Collectors.toSet());
         if (CollectionUtil.isEmpty(deviceIds)) {
@@ -438,7 +438,7 @@ public class ProductDeviceRelationReportService {
     private BigDecimal getTotal(Long startTime,
                                 Long endTime,
                                 Set<String> indexNames,
-                                Set<Long> deviceIds,
+                                Set<String> deviceIds,
                                 String fieldName,
                                 String aggKey) {
         LambdaEsQueryWrapper<ElectricMeterDocument> yesterdayWrapper = new LambdaEsQueryWrapper<>();
@@ -456,7 +456,7 @@ public class ProductDeviceRelationReportService {
      * @param deviceIds 设备 ID 列表
      * @return 设备信息
      */
-    private List<DeviceProductInfoDTO> getDeviceProductInfo(Set<Long> deviceIds) {
+    private List<DeviceProductInfoDTO> getDeviceProductInfo(Set<String> deviceIds) {
         CommonResult<List<DeviceProductInfoDTO>> productInfoCommonResult = deviceApi.getProductInfoByDeviceIds(deviceIds);
         return productInfoCommonResult.getData();
     }

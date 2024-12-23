@@ -117,7 +117,7 @@ public class SpaceServiceImpl implements SpaceService {
     }
 
     @Override
-    public SpaceDO getSpace(Long id) {
+    public SpaceDO getSpace(String id) {
         return spaceMapper.selectById(id);
     }
 

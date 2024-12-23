@@ -32,7 +32,7 @@ public class RepairOrderBaseVO {
     private String repairUserPhone;
 
     @Schema(description = "报修设备id", example = "25834")
-    private Long repairDeviceId;
+    private String repairDeviceId;
 
     @Schema(description = "故障详情描述")
     private String repairTitle;

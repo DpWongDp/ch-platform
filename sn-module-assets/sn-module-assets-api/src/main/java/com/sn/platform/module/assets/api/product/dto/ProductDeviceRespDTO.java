@@ -17,7 +17,7 @@ public class ProductDeviceRespDTO {
     /**
      * 产品或者设备id
      */
-    private Long productOrDeviceId;
+    private String productOrDeviceId;
     /**
      * 产品或者设备 code
      */

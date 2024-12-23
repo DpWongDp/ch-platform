@@ -19,7 +19,7 @@ public class DeviceLevelTreeRepVO implements Serializable {
     private Long parentId;
 
     @Schema(description = "设备ID")
-    private Long deviceId;
+    private String deviceId;
 
     @Schema(description = "设备名称")
     private String name;

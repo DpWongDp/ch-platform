@@ -18,7 +18,7 @@ public class MeteringLocationRespVO {
     private String name;
 
     @Schema(description = "区域id")
-    private Long locationId;
+    private String locationId;
 
     @Schema(description = "能耗总量")
     private BigDecimal value;

@@ -19,7 +19,7 @@ public class SubitemDeviceRelationCreateBatchReqVO implements Serializable {
     private Long subitemId;
     
     @Schema(description = "设备名称列表")
-    private Set<Long> deviceIds;
+    private Set<String> deviceIds;
     
     @Schema(description = "类型(1电表,2水表,3气表)")
     @NotNull(message = "类型[type]不能为空")

@@ -18,7 +18,7 @@ public class MeteringPlaceTopRespVO {
     private static final long serialVersionUID = -3918338637233545607L;
 
     @Schema(description = "地点名称")
-    private Long locationId;
+    private String locationId;
 
     @Schema(description = "值")
     private BigDecimal value;

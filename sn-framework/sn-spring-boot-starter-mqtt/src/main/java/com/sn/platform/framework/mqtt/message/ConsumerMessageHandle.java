@@ -69,11 +69,13 @@ public class ConsumerMessageHandle implements MessageHandler, ApplicationContext
         boolean isJson = JSONUtil.isTypeJSON(JSONUtil.toJsonStr(message.getPayload()));
         if (!isJson) {
             // 不是json格式消息，丢弃
+            log.warn("[buildMessage]不是json格式消息，丢弃:[{}]",JSONUtil.toJsonStr(message));
             return null;
         }
         BaseMessage baseMessage = JSONUtil.toBean(JSONUtil.toJsonStr(message.getPayload()), BaseMessage.class);
         if (ObjectUtil.isNull(baseMessage) || ObjectUtil.isNull(baseMessage.getPayload())) {
             // 内容为空，丢弃
+            log.warn("[buildMessage]内容为空，丢弃:[{}]",JSONUtil.toJsonStr(message));
             return null;
         }
         Optional.of(message.getHeaders())
@@ -87,6 +89,11 @@ public class ConsumerMessageHandle implements MessageHandler, ApplicationContext
         if (StrUtil.isNotBlank(baseMessage.getThingId())) {
             // 填充用户信息
             BaseMessage userInfo = consumerMessage.getUserInfo(baseMessage.getThingId());
+            if (ObjectUtil.isNull(userInfo)) {
+                // 有三方标识，但是查不到用户信息，丢弃
+                log.warn("[buildMessage]有三方标识，但是查不到用户信息，丢弃:[{}]",JSONUtil.toJsonStr(message));
+                return null;
+            }
             baseMessage.setUserInfo(userInfo.getUserInfo());
             baseMessage.setExtension(userInfo.getExtension());
         }

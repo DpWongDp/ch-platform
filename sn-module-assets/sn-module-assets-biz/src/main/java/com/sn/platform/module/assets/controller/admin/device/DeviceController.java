@@ -155,7 +155,7 @@ public class DeviceController {
     @Operation(summary = "获得设备信息列表")
     @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
     @PreAuthorize("@ss.hasPermission('assets:device:query')")
-    public CommonResult<List<DeviceRespVO>> getDeviceList(@RequestParam("ids") Collection<Long> ids) {
+    public CommonResult<List<DeviceRespVO>> getDeviceList(@RequestParam("ids") Collection<String> ids) {
         List<DeviceDO> list = deviceService.getDeviceList(ids);
         return success(DeviceConvert.INSTANCE.convertList(list));
     }

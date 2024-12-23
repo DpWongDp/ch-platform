@@ -35,7 +35,7 @@ public class ProductDeviceRelationDO {
     /**
      * 设备ID(电表)
      */
-    private Long deviceId;
+    private String deviceId;
     /**
      * 绑定设备名称
      */

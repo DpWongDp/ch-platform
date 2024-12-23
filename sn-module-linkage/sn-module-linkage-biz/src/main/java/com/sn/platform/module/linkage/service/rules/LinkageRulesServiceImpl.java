@@ -19,7 +19,6 @@ import com.sn.platform.module.linkage.dal.mysql.rulesaction.LinkageRulesActionMa
 import com.sn.platform.module.linkage.dal.mysql.scene.LinkageSceneMapper;
 import com.sn.platform.module.linkage.job.CustomQuartzJob;
 import com.sn.platform.module.linkage.service.QuartzService;
-import com.sn.platform.module.linkage.service.scene.LinkageSceneService;
 import com.sn.platform.module.linkage.utils.CronUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +29,6 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -154,7 +152,7 @@ public class LinkageRulesServiceImpl implements LinkageRulesService {
         // 反解析动作执行为设备信息
         if (actionSaveReqVOS.size() > 0) {
             for (LinkageRulesActionSaveReqVO actionList : actionSaveReqVOS) {
-                DeviceRespDTO temp = deviceApi.getDevice(Long.valueOf(actionList.getDeviceId())).getCheckedData();
+                DeviceRespDTO temp = deviceApi.getDevice(actionList.getDeviceId()).getCheckedData();
                 DeviceRespActionDTO deviceTemp = BeanUtils.toBean(temp, DeviceRespActionDTO.class);
                 if (StringUtils.isNotBlank(actionList.getServiceActionValue())) {
                     deviceTemp.setChoice(Integer.parseInt(actionList.getServiceActionValue()));
@@ -195,7 +193,7 @@ public class LinkageRulesServiceImpl implements LinkageRulesService {
             // 反解析动作执行为设备信息
             if (linkageRulesActionSaveReqVOS.size() > 0) {
                 for (LinkageRulesActionSaveReqVO actionList : linkageRulesActionSaveReqVOS) {
-                    DeviceRespDTO deviceRespDTO = deviceApi.getDevice(Long.valueOf(actionList.getDeviceId())).getCheckedData();
+                    DeviceRespDTO deviceRespDTO = deviceApi.getDevice(actionList.getDeviceId()).getCheckedData();
                     DeviceRespActionDTO deviceTemp = BeanUtils.toBean(deviceRespDTO, DeviceRespActionDTO.class);
                     if (StringUtils.isNotBlank(actionList.getServiceActionValue())) {
                         deviceTemp.setChoice(Integer.parseInt(actionList.getServiceActionValue()));

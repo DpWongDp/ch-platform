@@ -9,7 +9,7 @@ import lombok.ToString;
 @ToString(callSuper = true)
 public class ProductDeviceRespVO {
     @Schema(description = "产品或者设备id")
-    private Long productOrDeviceId;
+    private String productOrDeviceId;
     @Schema(description = "产品或者设备名字")
     private String productOrDeviceName;
     @Schema(description = "上一级节点")

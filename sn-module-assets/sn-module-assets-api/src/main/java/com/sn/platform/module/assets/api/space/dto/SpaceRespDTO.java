@@ -31,7 +31,7 @@ public class SpaceRespDTO {
     /**
      * 父空间id
      */
-    private Long parentId;
+    private String parentId;
 
     private List<SpaceRespDTO> children;
 }

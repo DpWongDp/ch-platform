@@ -15,7 +15,7 @@ public class ProductCategoryRespDTO {
     /**
      * id
      */
-    private Long id;
+    private String id;
     /**
      * 编码
      */
@@ -27,7 +27,7 @@ public class ProductCategoryRespDTO {
     /**
      * 父id
      */
-    private Long parentId;
+    private String parentId;
 
     private List<ProductCategoryRespDTO> children;
 }

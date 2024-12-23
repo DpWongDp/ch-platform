@@ -35,7 +35,7 @@ public class PatrolPlanDeviceDO extends BaseDO {
     /**
      * 设备id
      */
-    private Long deviceId;
+    private String deviceId;
     /**
      * 设备信息
      */

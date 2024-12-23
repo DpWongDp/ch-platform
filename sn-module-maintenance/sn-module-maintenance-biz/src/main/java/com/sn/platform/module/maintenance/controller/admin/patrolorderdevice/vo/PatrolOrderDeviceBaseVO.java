@@ -17,7 +17,7 @@ public class PatrolOrderDeviceBaseVO {
 
     @Schema(description = "设备id", requiredMode = Schema.RequiredMode.REQUIRED, example = "12795")
     @NotNull(message = "设备id不能为空")
-    private Long deviceId;
+    private String deviceId;
 
     @Schema(description = "系统参数CommonOrderDeviceStatus", example = "1")
     private Integer status;

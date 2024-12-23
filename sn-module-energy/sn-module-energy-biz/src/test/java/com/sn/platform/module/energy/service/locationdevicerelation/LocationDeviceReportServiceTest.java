@@ -77,7 +77,7 @@ class LocationDeviceReportServiceTest {
         exportReqVO.setId(157L);
         List<ProductDeviceRelationDO> productDeviceRelationList = productDeviceRelationService.getProductDeviceRelationList(exportReqVO);
         
-        Set<Long> deviceIds = productDeviceRelationList.stream().map(ProductDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
+        Set<String> deviceIds = productDeviceRelationList.stream().map(ProductDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
         CommonResult<List<DeviceProductInfoDTO>> productInfoCommonResult = deviceApi.getProductInfoByDeviceIds(deviceIds);
         List<DeviceProductInfoDTO> productInfoList = productInfoCommonResult.getCheckedData();
 
@@ -150,7 +150,7 @@ class LocationDeviceReportServiceTest {
             return;
         }
         
-        Set<Long> deviceIds = deviceLevelList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
+        Set<String> deviceIds = deviceLevelList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
         log.warn("当前设备ID : [{}]", JSONUtil.toJsonStr(deviceIds));
         CommonResult<List<DeviceProductInfoDTO>> productInfoCommonResult = deviceApi.getProductInfoByDeviceIds(deviceIds);
         List<DeviceProductInfoDTO> productInfoList = productInfoCommonResult.getCheckedData();

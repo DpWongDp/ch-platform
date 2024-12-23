@@ -151,7 +151,7 @@ public interface ProductCategoryConvert {
      * @param isProduct 是否带出产品信息
      * @return 树
      */
-    default List<ProductCategoryDeviceTreeRespVO> buildProductTreeOnCode(List<ProductCategoryTreeDO> instanceList, boolean isProduct,Long parentId) {
+    default List<ProductCategoryDeviceTreeRespVO> buildProductTreeOnCode(List<ProductCategoryTreeDO> instanceList, boolean isProduct,String parentId) {
         if (CollUtil.isEmpty(instanceList)) {
             return Collections.emptyList();
         }
@@ -167,7 +167,7 @@ public interface ProductCategoryConvert {
 
         // 处理父子关系
         treeNodeMap.values().stream().filter(node -> !node.getParentId().equals(SpaceIdEnum.ROOT.getId())).forEach(childNode -> {
-            if (childNode.getId()!=parentId){
+            if (!Objects.equals(childNode.getId(), parentId)){
                 // 获得父节点
                 ProductCategoryDeviceTreeRespVO parentNode = treeNodeMap.get(childNode.getParentId());
                 if (parentNode == null) {

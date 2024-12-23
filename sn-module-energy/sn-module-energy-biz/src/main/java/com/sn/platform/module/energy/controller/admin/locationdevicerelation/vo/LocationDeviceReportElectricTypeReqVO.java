@@ -33,7 +33,7 @@ public class LocationDeviceReportElectricTypeReqVO implements Serializable {
     
     @Schema(description = "区域ID")
     @NotNull(message = "区域ID[locationId]不能为空")
-    private Long locationId;
+    private String locationId;
     
     @Schema(description = "区域名称")
     private String locationName;

@@ -184,13 +184,13 @@ public class RepairOrderServiceImpl implements RepairOrderService {
             }
         }
         if (StringUtils.isNotEmpty(repairOrderRespVO.getDeviceLocationId())) {
-            CommonResult<SpaceRespDTO> space = spaceApi.getSpaceById(Long.valueOf(repairOrderRespVO.getDeviceLocationId()));
+            CommonResult<SpaceRespDTO> space = spaceApi.getSpaceById(repairOrderRespVO.getDeviceLocationId());
             if (ObjectUtils.isNotEmpty(space.getData())) {
                 repairOrderRespVO.setDeviceLocationName(space.getData().getSpaceName());
             }
         }
         if (repairOrderRespVO.getRepairDeviceId() != null) {
-            CommonResult<DeviceRespDTO> deviceRespDTO = deviceApi.getDevice(Long.valueOf(repairOrderRespVO.getRepairDeviceId()));
+            CommonResult<DeviceRespDTO> deviceRespDTO = deviceApi.getDevice(repairOrderRespVO.getRepairDeviceId());
             if (ObjectUtils.isNotEmpty(deviceRespDTO.getData())) {
                 repairOrderRespVO.setDeviceRespDTO(deviceRespDTO.getData());
             }

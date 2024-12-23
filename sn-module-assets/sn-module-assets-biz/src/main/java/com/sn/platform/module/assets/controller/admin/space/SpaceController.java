@@ -75,7 +75,7 @@ public class SpaceController {
     @Operation(summary = "获得空间信息")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PermitAll
-    public CommonResult<SpaceRespVO> getSpace(@RequestParam("id") Long id) {
+    public CommonResult<SpaceRespVO> getSpace(@RequestParam("id") String id) {
         SpaceDO space = spaceService.getSpace(id);
         return success(SpaceConvert.INSTANCE.convert(space));
     }

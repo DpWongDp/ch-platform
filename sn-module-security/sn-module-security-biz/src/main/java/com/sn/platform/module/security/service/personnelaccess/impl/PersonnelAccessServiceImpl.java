@@ -212,7 +212,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             return respList;
         }
         List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
-        List<Long> deviceIdList = deviceList.stream()
+        List<String> deviceIdList = deviceList.stream()
                 .map(DeviceRespDTO::getId)
                 .collect(Collectors.toList());
         //获取索引（使用alias）
@@ -358,7 +358,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             return new ArrayList<>();
         }
         List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
-        List<Long> deviceIdList = deviceList.stream()
+        List<String> deviceIdList = deviceList.stream()
                 .map(DeviceRespDTO::getId)
                 .collect(Collectors.toList());
         //获取索引（使用alias）

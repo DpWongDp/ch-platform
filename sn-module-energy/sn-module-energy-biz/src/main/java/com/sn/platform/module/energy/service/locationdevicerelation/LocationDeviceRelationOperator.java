@@ -41,7 +41,7 @@ public class LocationDeviceRelationOperator {
      * @param locationId 区域 id
      * @return 绑定关系信息
      */
-    public List<LocationDeviceRelationDO> getLocationDeviceRelations(@Valid @NotNull Long locationId, Integer type) {
+    public List<LocationDeviceRelationDO> getLocationDeviceRelations(@Valid @NotNull String locationId, Integer type) {
         return getLocationDeviceRelations(Collections.singletonList(locationId), type);
     }
 
@@ -51,7 +51,7 @@ public class LocationDeviceRelationOperator {
      * @param ids 区域 ids
      * @return 绑定关系信息
      */
-    public List<LocationDeviceRelationDO> getLocationDeviceRelations(@Valid @NotNull Collection<Long> ids, Integer type) {
+    public List<LocationDeviceRelationDO> getLocationDeviceRelations(@Valid @NotNull Collection<String> ids, Integer type) {
         return locationDeviceRelationService.list(
                 Wrappers.<LocationDeviceRelationDO>lambdaQuery()
                         .in(LocationDeviceRelationDO::getLocationId, ids)
@@ -65,7 +65,7 @@ public class LocationDeviceRelationOperator {
      * @param deviceIds 设备ids
      * @return {@link DeviceProductInfoDTO} 产品信息
      */
-    public List<DeviceProductInfoDTO> getProductInfos(Collection<Long> deviceIds) {
+    public List<DeviceProductInfoDTO> getProductInfos(Collection<String> deviceIds) {
         if (org.apache.commons.collections.CollectionUtils.isEmpty(deviceIds)) {
             return Collections.emptyList();
         }

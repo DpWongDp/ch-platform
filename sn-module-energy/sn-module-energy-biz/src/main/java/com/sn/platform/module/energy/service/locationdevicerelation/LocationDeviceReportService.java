@@ -107,7 +107,7 @@ public class LocationDeviceReportService {
         LocationDeviceBannerRespVO result = LocationDeviceBannerRespVO.of();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -116,7 +116,7 @@ public class LocationDeviceReportService {
             return result;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return result;
@@ -201,7 +201,7 @@ public class LocationDeviceReportService {
         LocationDeviceReportRespVO result = LocationDeviceReportRespVO.of();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -210,7 +210,7 @@ public class LocationDeviceReportService {
             return result;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return result;
@@ -403,7 +403,7 @@ public class LocationDeviceReportService {
         LocationDeviceReportDimensionRespVO result = LocationDeviceReportDimensionRespVO.ofWithDefaultValue();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -412,7 +412,7 @@ public class LocationDeviceReportService {
             return result;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return result;
@@ -486,7 +486,7 @@ public class LocationDeviceReportService {
         LocationDeviceReportDimensionRespVO result = LocationDeviceReportDimensionRespVO.ofWithDefaultValue();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -495,7 +495,7 @@ public class LocationDeviceReportService {
             return result;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return result;
@@ -580,7 +580,7 @@ public class LocationDeviceReportService {
         LocationDeviceReportTrendRespVO result = new LocationDeviceReportTrendRespVO();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -589,7 +589,7 @@ public class LocationDeviceReportService {
             return result;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return result;
@@ -679,7 +679,7 @@ public class LocationDeviceReportService {
         List<DimensionVO> result = new ArrayList<>();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -688,7 +688,7 @@ public class LocationDeviceReportService {
             return result;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return result;
@@ -832,7 +832,7 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 设备id
-                    Set<Long> deviceIds = locationDeviceRelationDOList.stream()
+                    Set<String> deviceIds = locationDeviceRelationDOList.stream()
                             .map(LocationDeviceRelationDO::getDeviceId)
                             .collect(Collectors.toSet());
                     if (CollectionUtil.isEmpty(deviceIds)) {
@@ -918,7 +918,7 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 设备id
-                    Set<Long> deviceIds = locationDeviceRelationDOList.stream()
+                    Set<String> deviceIds = locationDeviceRelationDOList.stream()
                             .map(LocationDeviceRelationDO::getDeviceId)
                             .collect(Collectors.toSet());
                     if (CollectionUtil.isEmpty(deviceIds)) {
@@ -1009,8 +1009,8 @@ public class LocationDeviceReportService {
                         log.debug("[{}] 当前区域ID为空: [{}]", methodName, ks);
                         return dimensionVO;
                     }
-                    Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
-                            ids.stream().mapToLong(Long::valueOf).boxed().collect(Collectors.toSet()),
+                    Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+                            new HashSet<>(ids),
                             reportReqVO.getType(),
                             methodName
                     );
@@ -1020,7 +1020,7 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 设备id
-                    Set<Long> deviceIds = locationDeviceRelationDOList.stream()
+                    Set<String> deviceIds = locationDeviceRelationDOList.stream()
                             .map(LocationDeviceRelationDO::getDeviceId)
                             .collect(Collectors.toSet());
                     if (CollectionUtil.isEmpty(deviceIds)) {
@@ -1175,8 +1175,8 @@ public class LocationDeviceReportService {
                         log.debug("[{}] 当前区域ID为空: [{}]", methodName, ks);
                         return dimensionVO;
                     }
-                    Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
-                            ids.stream().mapToLong(Long::valueOf).boxed().collect(Collectors.toSet()),
+                    Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+                            new HashSet<>(ids),
                             reportReqVO.getType(),
                             methodName
                     );
@@ -1186,7 +1186,7 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 设备id
-                    Set<Long> deviceIds = locationDeviceRelationDOList.stream()
+                    Set<String> deviceIds = locationDeviceRelationDOList.stream()
                             .map(LocationDeviceRelationDO::getDeviceId)
                             .collect(Collectors.toSet());
                     if (CollectionUtil.isEmpty(deviceIds)) {
@@ -1284,7 +1284,7 @@ public class LocationDeviceReportService {
         LocationDeviceReportElectricTypeTotalRespVO result = LocationDeviceReportElectricTypeTotalRespVO.ofDefaultVO();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -1293,7 +1293,7 @@ public class LocationDeviceReportService {
             return result;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return result;
@@ -1409,7 +1409,7 @@ public class LocationDeviceReportService {
         List<DimensionVO> resultList = new ArrayList<>();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -1418,7 +1418,7 @@ public class LocationDeviceReportService {
             return resultList;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return resultList;
@@ -1523,7 +1523,7 @@ public class LocationDeviceReportService {
         List<DimensionVO> resultList = new ArrayList<>();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -1532,7 +1532,7 @@ public class LocationDeviceReportService {
             return resultList;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return resultList;
@@ -1636,7 +1636,7 @@ public class LocationDeviceReportService {
         LocationDeviceReportElectricTypeTrendRespVO result = LocationDeviceReportElectricTypeTrendRespVO.ofDefaultVO();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -1645,7 +1645,7 @@ public class LocationDeviceReportService {
             return result;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return result;
@@ -1790,7 +1790,7 @@ public class LocationDeviceReportService {
         LocationDeviceReportElectricTypeTrendRespVO result = LocationDeviceReportElectricTypeTrendRespVO.ofDefaultVO();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
                 reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
@@ -1799,7 +1799,7 @@ public class LocationDeviceReportService {
             return result;
         }
         // 获取设备 id
-        Set<Long> deviceIds = tp4.getT2();
+        Set<String> deviceIds = tp4.getT2();
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
             return result;
@@ -1951,8 +1951,8 @@ public class LocationDeviceReportService {
     /**
      * @see this#before(Long id, Integer type, String logPrefix)
      */
-    public Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> before(
-            @Valid @NotNull Long locationId, Integer type) {
+    public Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> before(
+            @Valid @NotNull String locationId, Integer type) {
         return before(locationId, type, null);
     }
 
@@ -1964,8 +1964,8 @@ public class LocationDeviceReportService {
      * @param type       能源类型
      * @return 当前区域与设备的关系，关联的设备ID，产品信息，es索引名称
      */
-    public Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> before(
-            @Valid @NotNull Long locationId, Integer type, String methodName) {
+    public Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> before(
+            @Valid @NotNull String locationId, Integer type, String methodName) {
         String logPrefix = Optional.ofNullable(methodName).filter(StrUtil::isNotBlank).orElse("before");
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = relationOperator.getLocationDeviceRelations(locationId, type);
@@ -1974,7 +1974,7 @@ public class LocationDeviceReportService {
             return Tuples.of(List.of(), Set.of(), List.of(), Set.of());
         }
         // 获取设备 id
-        Set<Long> deviceIds = convertSet(locationDeviceRelations, LocationDeviceRelationDO::getDeviceId);
+        Set<String> deviceIds = convertSet(locationDeviceRelations, LocationDeviceRelationDO::getDeviceId);
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}}] 设备列表转换失败: [{}]", logPrefix, deviceIds);
             return Tuples.of(locationDeviceRelations, Set.of(), List.of(), Set.of());
@@ -2005,8 +2005,8 @@ public class LocationDeviceReportService {
      * @param type       能源类型
      * @return 当前区域与设备的关系，关联的设备ID，产品信息，es索引名称
      */
-    private Tuple4<List<LocationDeviceRelationDO>, Set<Long>, List<DeviceProductInfoDTO>, Set<String>> before(
-            @Valid @NotNull Collection<Long> ids, Integer type, String methodName
+    private Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> before(
+            @Valid @NotNull Collection<String> ids, Integer type, String methodName
     ) {
         String logPrefix = Optional.ofNullable(methodName)
                 .filter(StrUtil::isNotBlank)
@@ -2018,7 +2018,7 @@ public class LocationDeviceReportService {
             return Tuples.of(List.of(), Set.of(), List.of(), Set.of());
         }
         // 获取设备 id
-        Set<Long> deviceIds = convertSet(locationDeviceRelations, LocationDeviceRelationDO::getDeviceId);
+        Set<String> deviceIds = convertSet(locationDeviceRelations, LocationDeviceRelationDO::getDeviceId);
         if (CollUtil.isEmpty(deviceIds)) {
             log.debug("[{}}] 设备列表转换失败: [{}]", logPrefix, deviceIds);
             return Tuples.of(locationDeviceRelations, Set.of(), List.of(), Set.of());

@@ -175,7 +175,7 @@ public class TemplatePlanServiceImpl implements TemplatePlanService {
         List<TemplatePlanDeviceDO> list=templatePlanDeviceMapper.selectList(lambdaQueryWrapper);
         if (list.size()>0){
             for (TemplatePlanDeviceDO te:list) {
-                te.setDeviceRespDTO(deviceApi.getDevice(Long.valueOf(te.getDeviceId())).getData());
+                te.setDeviceRespDTO(deviceApi.getDevice(te.getDeviceId()).getData());
             }
         }
         templatePlanDO.setList(list);

@@ -71,7 +71,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
             createReqVO.getList().stream().forEach(e->{
                 e.setMaintenancePlanId(patrolPlan.getId());
                //获取device详细信息---->设备关联的产品
-                CommonResult<DeviceRespDTO> device = deviceApi.getDevice(Long.valueOf(e.getDeviceId()));
+                CommonResult<DeviceRespDTO> device = deviceApi.getDevice(e.getDeviceId());
                 if (device.getCode()==0){
                     LambdaQueryWrapper<PatrolStandardDO> lqw =Wrappers.lambdaQuery();
                     lqw.eq(true,PatrolStandardDO::getDeviceTypeId,device.getData().getProductId());
@@ -101,7 +101,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
             updateReqVO.getList().stream().forEach(e->{
                 e.setMaintenancePlanId(updateReqVO.getId());
                 //获取device详细信息---->设备关联的产品
-                CommonResult<DeviceRespDTO> device = deviceApi.getDevice(Long.valueOf(e.getDeviceId()));
+                CommonResult<DeviceRespDTO> device = deviceApi.getDevice(e.getDeviceId());
                 if (device.getCode()==0){
                     LambdaQueryWrapper<PatrolStandardDO> det =Wrappers.lambdaQuery();
                     det.eq(true,PatrolStandardDO::getDeviceTypeId,device.getData().getProductId());
@@ -170,7 +170,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
         patrolPlanDO.setList(list);
         if (list.size()>0){
             for (PatrolPlanDeviceDO p:list) {
-                p.setDeviceRespDTO(deviceApi.getDevice(Long.valueOf(p.getDeviceId())).getData());
+                p.setDeviceRespDTO(deviceApi.getDevice(p.getDeviceId()).getData());
             }
         }
         return patrolPlanDO;

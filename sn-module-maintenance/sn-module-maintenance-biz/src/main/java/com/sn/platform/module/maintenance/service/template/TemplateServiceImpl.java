@@ -227,7 +227,7 @@ public class TemplateServiceImpl implements TemplateService {
     }
 
     @Override
-    public TemplateDO getInfoByDeviceId(Long id) {
+    public TemplateDO getInfoByDeviceId(String id) {
         CommonResult<DeviceRespDTO> device = deviceApi.getDevice(id);
         return this.getTemplateByProductId(Long.valueOf(device.getData().getProductId()));
     }

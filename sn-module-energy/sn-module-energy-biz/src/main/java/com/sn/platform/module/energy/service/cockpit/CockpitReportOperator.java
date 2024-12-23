@@ -228,7 +228,7 @@ public class CockpitReportOperator {
      * @param deviceId 设备Id
      * @return ES索引名
      */
-    public String getPropEsIndexName(Long deviceId) {
+    public String getPropEsIndexName(String deviceId) {
         return Optional.ofNullable(deviceId)
                 .map(id -> deviceApi.getDevice(id).getCheckedData())
                 .map(DeviceRespDTO::getProductId)

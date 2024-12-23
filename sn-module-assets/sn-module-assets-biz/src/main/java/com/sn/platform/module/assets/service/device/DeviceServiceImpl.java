@@ -301,7 +301,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public List<DeviceDO> getDeviceList(Collection<Long> ids) {
+    public List<DeviceDO> getDeviceList(Collection<String> ids) {
         return deviceMapper.selectBatchIds(ids);
     }
 
@@ -1572,7 +1572,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
     
     @Override
-    public ProductCategoryRespVO getProductCategory(Long deviceId) {
+    public ProductCategoryRespVO getProductCategory(String deviceId) {
         if (ObjectUtil.isNull(deviceId)) {
             return null;
         }

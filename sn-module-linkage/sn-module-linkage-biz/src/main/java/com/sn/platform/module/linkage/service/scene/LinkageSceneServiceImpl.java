@@ -142,7 +142,7 @@ public class LinkageSceneServiceImpl implements LinkageSceneService {
         // 反解析动作执行为设备信息
         if (actionSaveReqVOS.size() > 0) {
             for (LinkageRulesActionSaveReqVO actionList : actionSaveReqVOS) {
-                DeviceRespDTO temp = deviceApi.getDevice(Long.valueOf(actionList.getDeviceId())).getCheckedData();
+                DeviceRespDTO temp = deviceApi.getDevice(actionList.getDeviceId()).getCheckedData();
                 deviceRespDTOS.add(temp);
             }
         }
@@ -162,7 +162,7 @@ public class LinkageSceneServiceImpl implements LinkageSceneService {
             List<LinkageRulesActionDO> temp = linkageRulesActionMapper.selectList(LinkageRulesActionDO::getRefId, id);
             if (temp.size() > 0) {
                 for (LinkageRulesActionDO actionList : temp) {
-                    DeviceRespDTO deviceRespDTOTemp = deviceApi.getDevice(Long.valueOf(actionList.getDeviceId())).getCheckedData();
+                    DeviceRespDTO deviceRespDTOTemp = deviceApi.getDevice(actionList.getDeviceId()).getCheckedData();
                     deviceRespDTOSTemp.add(deviceRespDTOTemp);
                 }
             }
@@ -193,7 +193,7 @@ public class LinkageSceneServiceImpl implements LinkageSceneService {
             linkageSceneRespVO.setActionList(linkageRulesActionSaveReqVOS);
             if (linkageRulesActionSaveReqVOS.size() > 0) {
                 for (LinkageRulesActionSaveReqVO actionList : linkageRulesActionSaveReqVOS) {
-                    DeviceRespDTO deviceRespDTO = deviceApi.getDevice(Long.valueOf(actionList.getDeviceId())).getCheckedData();
+                    DeviceRespDTO deviceRespDTO = deviceApi.getDevice(actionList.getDeviceId()).getCheckedData();
                     deviceRespDTOS.add(deviceRespDTO);
                 }
             }

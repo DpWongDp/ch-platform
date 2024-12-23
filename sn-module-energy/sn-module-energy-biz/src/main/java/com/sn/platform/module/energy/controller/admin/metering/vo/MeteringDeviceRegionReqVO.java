@@ -18,7 +18,7 @@ public class MeteringDeviceRegionReqVO extends PageParam {
     @Schema(description = "结束时间")
     private String endTime;
     @Schema(description = "位置编码")
-    private Long localIds;
+    private String localIds;
     @Schema(description = "对比类型(1.电,2水,3气)")
     private Integer type;
 }

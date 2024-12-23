@@ -23,7 +23,7 @@ public class MeteringComparisonReqVO {
     private String endTime;
 
     @Schema(description = "位置编码")
-    private List<List<Long>> localIds;
+    private List<List<String>> localIds;
 
     @Schema(description = "对比类型(1.电,2水,3气)")
     private Integer type;

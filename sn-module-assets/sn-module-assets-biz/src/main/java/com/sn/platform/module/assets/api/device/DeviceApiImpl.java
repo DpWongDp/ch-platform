@@ -4,7 +4,6 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.NumberUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -134,7 +133,7 @@ public class DeviceApiImpl implements DeviceApi {
 
 
     @Override
-    public CommonResult<DeviceRespDTO> getDevice(Long id) {
+    public CommonResult<DeviceRespDTO> getDevice(String id) {
         DeviceDO device = deviceService.getDeviceById(id.toString());
         return success(DeviceConvert.INSTANCE.convertDto(device));
     }
@@ -201,7 +200,7 @@ public class DeviceApiImpl implements DeviceApi {
     }
 
     @Override
-    public CommonResult<DeviceRespDTO> getSpace(Long id) {
+    public CommonResult<DeviceRespDTO> getSpace(String id) {
         SpaceDO space = spaceService.getSpace(id);
         return success(DeviceConvert.INSTANCE.convertSpaceDeviceDTO(space));
     }
@@ -578,7 +577,7 @@ public class DeviceApiImpl implements DeviceApi {
 
 
     @Override
-    public CommonResult<List<DeviceProductInfoDTO>> getProductInfoByDeviceIds(Collection<Long> deviceIds) {
+    public CommonResult<List<DeviceProductInfoDTO>> getProductInfoByDeviceIds(Collection<String> deviceIds) {
         List<DeviceDO> deviceList = deviceService.getDeviceList(deviceIds);
         if (CollectionUtil.isEmpty(deviceList)) {
             return CommonResult.success(Collections.emptyList());
@@ -653,7 +652,7 @@ public class DeviceApiImpl implements DeviceApi {
     }
 
     @Override
-    public CommonResult<List<DeviceRespDTO>> getDeviceListByIds(Collection<Long> deviceIds) {
+    public CommonResult<List<DeviceRespDTO>> getDeviceListByIds(Collection<String> deviceIds) {
         List<DeviceDO> deviceList = deviceService.getDeviceList(deviceIds);
         return success(DeviceConvert.INSTANCE.convertDeviceDTO(deviceList));
     }
@@ -690,7 +689,7 @@ public class DeviceApiImpl implements DeviceApi {
         //查空间信息
         Optional.ofNullable(device.getSpaceId())
                 .flatMap(spaceId ->
-                        Optional.ofNullable(spaceService.getSpace(NumberUtil.parseLong(spaceId)))
+                        Optional.ofNullable(spaceService.getSpace(spaceId))
                 )
                 .map(SpaceDO::getSpaceName)
                 .ifPresent(deviceRespDTO::setSpaceName);

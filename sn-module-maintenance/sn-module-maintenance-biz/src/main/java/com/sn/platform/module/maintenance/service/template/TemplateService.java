@@ -84,5 +84,5 @@ public interface TemplateService {
      * @param id 设备编号
      * @return 维保标准配置(保养)
      */
-    TemplateDO getInfoByDeviceId(Long id);
+    TemplateDO getInfoByDeviceId(String id);
 }

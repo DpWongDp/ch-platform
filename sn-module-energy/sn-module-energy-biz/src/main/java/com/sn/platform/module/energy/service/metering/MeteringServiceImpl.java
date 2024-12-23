@@ -415,7 +415,7 @@ public class MeteringServiceImpl implements MeteringService {
         PageResult<DeviceLevelRespVO> deviceLevelRespVOPageResult = DeviceLevelConvert.INSTANCE.convertPage(listPageResult);
         if (deviceLevelRespVOPageResult.getList().size() > 0) {
             //拿到所有设备的产品id
-            Set<Long> deviceIdSet = deviceLevelRespVOPageResult.getList().stream().map(DeviceLevelRespVO::getDeviceId).collect(Collectors.toSet());
+            Set<String> deviceIdSet = deviceLevelRespVOPageResult.getList().stream().map(DeviceLevelRespVO::getDeviceId).collect(Collectors.toSet());
             List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdSet).getCheckedData();
             if (CollUtil.isEmpty(productList)) {
                 //产品不存在
@@ -511,7 +511,7 @@ public class MeteringServiceImpl implements MeteringService {
         if(null == reqVO.getLocalIds()){
             return mapList;
         }
-        for (List<Long> ids : reqVO.getLocalIds()) {
+        for (List<String> ids : reqVO.getLocalIds()) {
             if (ids.size() == 0) {
                 log.error("非法区域IDS: [{}}", JSONUtil.toJsonStr(reqVO));
                 throw exception(METERING_COMPARISON_ILLEGAL_AREA);
@@ -534,7 +534,7 @@ public class MeteringServiceImpl implements MeteringService {
             BigDecimal value = BigDecimal.ZERO;
             List<LocationDeviceRelationDO> list = locationDeviceRelationMapper.selectList(Wrappers.<LocationDeviceRelationDO>lambdaQuery()
                     .in(LocationDeviceRelationDO::getLocationId, ids));
-            Set<Long> deviceIds = list.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
+            Set<String> deviceIds = list.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
             // 没有设备则赋值0
             if(deviceIds.size() <= 0){
                 respVO.setName(stringBuffer.toString());
@@ -587,7 +587,7 @@ public class MeteringServiceImpl implements MeteringService {
             return mapList;
         }
         //遍历对比项
-        for (List<Long> ids : reqVO.getLocalIds()) {
+        for (List<String> ids : reqVO.getLocalIds()) {
             if (CollUtil.isEmpty(ids)) {
                 log.error("非法区域IDS: [{}}", JSONUtil.toJsonStr(reqVO));
                 throw exception(METERING_COMPARISON_ILLEGAL_AREA);
@@ -613,7 +613,7 @@ public class MeteringServiceImpl implements MeteringService {
             //获取设备信息
             List<LocationDeviceRelationDO> list = locationDeviceRelationMapper.selectList(Wrappers.<LocationDeviceRelationDO>lambdaQuery()
                     .in(LocationDeviceRelationDO::getLocationId, ids));
-            Set<Long> deviceIds = list.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
+            Set<String> deviceIds = list.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
             //拼接es索引（拼接时确定索引是否存在，只有索引存在才会被存入indexNames）
             Set<String> indexNames = null;
             if (CollUtil.isNotEmpty(deviceIds)) {
@@ -704,7 +704,7 @@ public class MeteringServiceImpl implements MeteringService {
             pageResult.setTotal((long)deviceLevelRespList.size());
             return pageResult;
         }
-        Set<Long> deviceIdSet = deviceLevelDOList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
+        Set<String> deviceIdSet = deviceLevelDOList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
         //提前查每个设备对应的spaceName
         List<DeviceRespDTO> deviceRespDTOList = deviceApi.getDeviceListByIds(deviceIdSet).getCheckedData();
         if (CollUtil.isEmpty(deviceRespDTOList)) {
@@ -795,7 +795,7 @@ public class MeteringServiceImpl implements MeteringService {
         MeteringDeviceRespVO totalRespVO = new MeteringDeviceRespVO();
         MeteringEnergyReqVO meteringEnergyReqVO = new MeteringEnergyReqVO();
         if (reqVO.getLocalIds() != null) {
-            meteringEnergyReqVO.setLocalId(reqVO.getLocalIds().intValue());
+            meteringEnergyReqVO.setLocalId(reqVO.getLocalIds());
         }
         meteringEnergyReqVO.setEndStringTime(reqVO.getEndTime());
         meteringEnergyReqVO.setStartStringTime(reqVO.getStartTime());
@@ -823,7 +823,7 @@ public class MeteringServiceImpl implements MeteringService {
             }
             MeteringEnergyReqVO meteringEnergyVO = new MeteringEnergyReqVO();
             if (reqVO.getLocalIds() != null) {
-                meteringEnergyVO.setLocalId(reqVO.getLocalIds().intValue());
+                meteringEnergyVO.setLocalId(reqVO.getLocalIds());
             }
             meteringEnergyVO.setEndStringTime(endTime);
             meteringEnergyVO.setStartStringTime(startTime);
@@ -860,7 +860,7 @@ public class MeteringServiceImpl implements MeteringService {
         MeteringEnergyReqVO meteringEnergyReqVO = new MeteringEnergyReqVO();
         String spaceName = "广西文船";
         if (reqVO.getLocalIds() != null) {
-            meteringEnergyReqVO.setLocalId(reqVO.getLocalIds().intValue());
+            meteringEnergyReqVO.setLocalId(reqVO.getLocalIds());
             spaceName = this.spaceApi.getSpaceById(reqVO.getLocalIds()).getData().getSpaceName();
         }
         meteringEnergyReqVO.setEndStringTime(reqVO.getEndTime());
@@ -887,7 +887,7 @@ public class MeteringServiceImpl implements MeteringService {
             }
             MeteringEnergyReqVO meteringEnergyVO = new MeteringEnergyReqVO();
             if (reqVO.getLocalIds() != null) {
-                meteringEnergyVO.setLocalId(reqVO.getLocalIds().intValue());
+                meteringEnergyVO.setLocalId(reqVO.getLocalIds());
             }
             meteringEnergyVO.setEndStringTime(endTime);
             meteringEnergyVO.setStartStringTime(startTime);
@@ -924,7 +924,7 @@ public class MeteringServiceImpl implements MeteringService {
         //遍历所有空间
         for (SpaceRespDTO space : spaceRespDTOList) {
             stringList.add(space.getSpaceName());
-            if (space.getParentId() != 0) {
+            if (!space.getParentId().equals("0")) {
                 MeteringEnergyFlowRespVO meteringEnergyFlowRespVO = new MeteringEnergyFlowRespVO();
                 BigDecimal value = BigDecimal.ZERO.setScale(2,RoundingMode.HALF_UP);
                 //属性预设
@@ -941,7 +941,7 @@ public class MeteringServiceImpl implements MeteringService {
                     meteringEnergyFlowResp.add(meteringEnergyFlowRespVO);
                     continue;
                 }
-                List<Long> deviceIdList = locationDeviceRelationList.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toList());
+                List<String> deviceIdList = locationDeviceRelationList.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toList());
                 //获取产品信息
                 List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getCheckedData();
                 if (CollUtil.isEmpty(productList)){
@@ -1019,7 +1019,7 @@ public class MeteringServiceImpl implements MeteringService {
         if (null == reqVO.getLocalIds()){
             return mapList;
         }
-        for (List<Long> deviceIdList : reqVO.getLocalIds()) {
+        for (List<String> deviceIdList : reqVO.getLocalIds()) {
             //每个对比项
             //实际上是传入deviceId
             if (deviceIdList.size() == 0) {
@@ -1092,7 +1092,7 @@ public class MeteringServiceImpl implements MeteringService {
             return mapList;
         }
         //实际上是传设备id list
-        for (List<Long> deviceIdList : reqVO.getLocalIds()) {
+        for (List<String> deviceIdList : reqVO.getLocalIds()) {
             if (deviceIdList.size() == 0) {
                 log.info("非法设备IDS: [{}}", JSONUtil.toJsonStr(reqVO));
                 throw exception(METERING_DEVICE_ILLEGAL_DEVICE);
@@ -1214,14 +1214,14 @@ public class MeteringServiceImpl implements MeteringService {
             lqw.eq(true, ProductDeviceRelationDO::getType, DataTypeConstants.PRODUCT_TYPE);
             ProductCategoryRespDTO data = this.productCategoryApi.getProductCategoryByCode(reqVO.getProductCode()).getData();
             meteringEnergyReqVO.setRelationType(DataTypeConstants.ELECTRICITY_METER);
-            meteringEnergyReqVO.setDeviceId(data.getId().intValue());
+            meteringEnergyReqVO.setDeviceId(data.getId());
         }
         if (StringUtils.isNotBlank(reqVO.getDeviceCode())) {
             DeviceQueryRespDTO dto = new DeviceQueryRespDTO();
             dto.setDeviceCode(reqVO.getDeviceCode());
             DeviceRespDTO data = this.deviceApi.getByDeviceCode(dto).getData();
             meteringEnergyReqVO.setRelationType(DataTypeConstants.ELECTRICITY_METER);
-            meteringEnergyReqVO.setDeviceId(data.getId().intValue());
+            meteringEnergyReqVO.setDeviceId(data.getId());
         }
         MeteringDeviceRespVO totalRespVO = new MeteringDeviceRespVO();
 
@@ -1290,14 +1290,14 @@ public class MeteringServiceImpl implements MeteringService {
             lqw.eq(true, ProductDeviceRelationDO::getType, DataTypeConstants.PRODUCT_TYPE);
             data = this.productCategoryApi.getProductCategoryByCode(reqVO.getProductCode()).getData();
             meteringEnergyReqVO.setRelationType(DataTypeConstants.ELECTRICITY_METER);
-            meteringEnergyReqVO.setDeviceId(data.getId().intValue());
+            meteringEnergyReqVO.setDeviceId(data.getId());
         }
         if (StringUtils.isNotBlank(reqVO.getDeviceCode())) {
             DeviceQueryRespDTO dto = new DeviceQueryRespDTO();
             dto.setDeviceCode(reqVO.getDeviceCode());
             deviceRespDTO = this.deviceApi.getByDeviceCode(dto).getData();
             meteringEnergyReqVO.setRelationType(DataTypeConstants.ELECTRICITY_METER);
-            meteringEnergyReqVO.setDeviceId(deviceRespDTO.getId().intValue());
+            meteringEnergyReqVO.setDeviceId(deviceRespDTO.getId());
         }
         MeteringDeviceRespVO totalRespVO = new MeteringDeviceRespVO();
 
@@ -2191,8 +2191,8 @@ public class MeteringServiceImpl implements MeteringService {
         return new HorizontalCellStyleStrategy(null, contentWriteCellStyle);
     }
 
-    public BigDecimal convent(Long id,LocalDateTime startTime,LocalDateTime endTime) {
-        Set<Long> list=new HashSet<>();
+    public BigDecimal convent(String id,LocalDateTime startTime,LocalDateTime endTime) {
+        Set<String> list=new HashSet<>();
         //查询全部关联的设备
         List<ProductDeviceRelationDO> productDeviceRelationDOList = productDeviceRelationService.getBaseMapper()
                 .selectList(
@@ -2203,7 +2203,7 @@ public class MeteringServiceImpl implements MeteringService {
                 .collect(Collectors.toSet()));
         BigDecimal allValue = BigDecimal.ZERO;
         if (list != null && list.size() > 0) {
-            CommonResult<DeviceRespDTO> device = deviceApi.getDevice(Long.valueOf(list.toArray()[0].toString()));
+            CommonResult<DeviceRespDTO> device = deviceApi.getDevice(list.toArray()[0].toString());
             if (ObjectUtil.isNotEmpty(device.getData())) {
                 String indexName = ElectricMeterMapper.getAndFormatIndexNameAlias.get(device.getData().getProductId());
                 LambdaEsQueryWrapper<ElectricMeterDocument> allValueQueryWrapper = new LambdaEsQueryWrapper<>();

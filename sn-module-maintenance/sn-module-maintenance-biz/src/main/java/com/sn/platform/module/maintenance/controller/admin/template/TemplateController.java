@@ -109,7 +109,7 @@ public class TemplateController {
     @Operation(summary = "根据设备id获得保养标准配置")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('maintenance:template:query')")
-    public CommonResult<TemplateRespVO> getInfoByDeviceId(@RequestParam("id") Long id) {
+    public CommonResult<TemplateRespVO> getInfoByDeviceId(@RequestParam("id") String id) {
         TemplateDO template = templateService.getInfoByDeviceId(id);
         return success(TemplateConvert.INSTANCE.convert(template));
     }

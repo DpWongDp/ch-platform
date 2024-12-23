@@ -181,7 +181,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectOne(wrapper);
         if (ObjectUtil.isNotEmpty(productCategoryDO)) {
             List<ProductCategoryTreeDO> list = this.getChildProductDeviceCategoryList(Long.valueOf(productCategoryDO.getId()));
-            return ProductCategoryConvert.INSTANCE.buildProductTreeOnCode(list, true, Long.valueOf(productCategoryDO.getId()));
+            return ProductCategoryConvert.INSTANCE.buildProductTreeOnCode(list, true, productCategoryDO.getId());
         }
         return Collections.emptyList();
     }
@@ -234,6 +234,8 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         }
         return children;
     }
+
+    @Override
     public List<ProductCategoryDeviceTreeRespVO> flattenList(List<ProductCategoryDeviceTreeRespVO> treeList) {
         List<ProductCategoryDeviceTreeRespVO> flatList = new ArrayList<>();
         for (ProductCategoryDeviceTreeRespVO node : treeList) {
@@ -246,7 +248,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     }
 
     @Override
-    public ProductCategoryDO getProductCategoryByDeviceId(Long deviceId) {
+    public ProductCategoryDO getProductCategoryByDeviceId(String deviceId) {
         return productCategoryMapper.getProductCategoryByDeviceId(deviceId);
     }
     

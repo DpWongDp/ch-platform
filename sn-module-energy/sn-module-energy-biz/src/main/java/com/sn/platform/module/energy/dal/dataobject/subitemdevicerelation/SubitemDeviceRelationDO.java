@@ -34,7 +34,7 @@ public class SubitemDeviceRelationDO {
     /**
      * 设备名称
      */
-    private Long deviceId;
+    private String deviceId;
     /**
      * 类型(1电表,2水表,3气表)
      */

@@ -60,7 +60,7 @@ public class MeteringApiImpl implements MeteringApi{
     private DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     @Override
     public CommonResult<Double> getDeviceElectricity(DeviceElectricityReqDTO deviceElectricityReqDTO) {
-        Set<Long> list=new HashSet<>();
+        Set<String> list=new HashSet<>();
         //查询全部关联的设备
         List<ProductDeviceRelationDO> productDeviceRelationDOList = productDeviceRelationService.getBaseMapper()
                 .selectList(
@@ -71,7 +71,7 @@ public class MeteringApiImpl implements MeteringApi{
                 .collect(Collectors.toSet()));
         BigDecimal allValue=BigDecimal.ZERO;
         if (list!=null&&list.size()>0){
-            CommonResult<DeviceRespDTO> device = deviceApi.getDevice(Long.valueOf(list.toArray()[0].toString()));
+            CommonResult<DeviceRespDTO> device = deviceApi.getDevice(list.toArray()[0].toString());
             if (ObjectUtil.isNotEmpty(device.getData())){
                 String indexName = ElectricMeterMapper.getAndFormatIndexNameAlias.get(device.getData().getProductId());
                 LambdaEsQueryWrapper<ElectricMeterDocument> allValueQueryWrapper = new LambdaEsQueryWrapper<>();

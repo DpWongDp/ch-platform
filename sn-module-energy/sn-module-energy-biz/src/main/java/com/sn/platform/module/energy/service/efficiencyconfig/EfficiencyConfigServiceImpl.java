@@ -1,8 +1,6 @@
 package com.sn.platform.module.energy.service.efficiencyconfig;
 
-import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.cloud.commons.lang.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -31,11 +29,11 @@ import com.sn.platform.module.energy.dal.dataobject.productdevicerelation.Produc
 import com.sn.platform.module.energy.dal.mysql.carbondataconfiguration.CarbonDataConfigurationMapper;
 import com.sn.platform.module.energy.dal.mysql.divisionconfig.DivisionConfigMapper;
 import com.sn.platform.module.energy.dal.mysql.efficiencyconfig.EfficiencyConfigMapper;
-import com.sn.platform.module.energy.dal.mysql.metering.MeteringMapper;
 import com.sn.platform.module.energy.enums.DataTypeConstants;
 import com.sn.platform.module.energy.service.productdevicerelation.ProductDeviceRelationService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.dromara.easyes.core.toolkit.FieldUtils;
@@ -45,7 +43,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -55,7 +52,10 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAdjusters;
-import java.util.*;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -221,7 +221,7 @@ public class EfficiencyConfigServiceImpl implements EfficiencyConfigService {
                     DeviceRespDTO deviceRespDTO=new DeviceRespDTO();
                     StringBuffer stringBuffer=new StringBuffer();
                     for (String deviceId:split) {
-                        CommonResult<DeviceRespDTO> device = deviceApi.getDevice(Long.valueOf(deviceId));
+                        CommonResult<DeviceRespDTO> device = deviceApi.getDevice(deviceId);
                         if (ObjectUtil.isNotEmpty(device.getData())){
                             if (stringBuffer.length() > 0) { // 检查StringBuffer是否为空
                                 stringBuffer.append(","); // 如果不为空，添加逗号
@@ -234,7 +234,7 @@ public class EfficiencyConfigServiceImpl implements EfficiencyConfigService {
                     deviceRespDTO.setDeviceName(stringBuffer.toString());
                     e.setDeviceInfo(deviceRespDTO);
                 }else{
-                    CommonResult<SpaceRespDTO> space = spaceApi.getSpaceById(Long.valueOf(e.getConfigId()));
+                    CommonResult<SpaceRespDTO> space = spaceApi.getSpaceById(e.getConfigId());
                     if (ObjectUtil.isNotEmpty(space)){
                         e.setSpaceInfo(space.getCheckedData());
                     }
@@ -430,9 +430,9 @@ public class EfficiencyConfigServiceImpl implements EfficiencyConfigService {
                         }
                     }
                 }
-                Set<Long> deviceIds = getDeviceIdList(e.getConfigId());
+                Set<String> deviceIds = getDeviceIdList(e.getConfigId());
                 if (deviceIds.size() > 0) {
-                    CommonResult<DeviceRespDTO> device = deviceApi.getDevice(Long.valueOf(deviceIds.toArray()[0].toString()));
+                    CommonResult<DeviceRespDTO> device = deviceApi.getDevice(deviceIds.toArray()[0].toString());
                     if (device.isSuccess()) {
                         BigDecimal energyTotal = this.getEnergyTotal(firstDayOfMonth, lastDayOfMonth, device.getCheckedData().getProductId(), deviceIds);
                         e.setActualPlanTotal(energyTotal.compareTo(BigDecimal.ZERO) <= 0 ? BigDecimal.ZERO : energyTotal);
@@ -445,7 +445,7 @@ public class EfficiencyConfigServiceImpl implements EfficiencyConfigService {
                         EfficiencyConfigDO efficiencyConfigDO=efficiencyConfigMapper.selectOne(lqws);
                         BigDecimal lastEnergyTotal=BigDecimal.ZERO;
                         if (ObjectUtil.isNotEmpty(efficiencyConfigDO)){
-                            Set<Long> deviceIdsOfMonth = getDeviceIdList(efficiencyConfigDO.getConfigId());
+                            Set<String> deviceIdsOfMonth = getDeviceIdList(efficiencyConfigDO.getConfigId());
                             lastEnergyTotal= this.getEnergyTotal(firstDayOfMonth.minusMonths(1), lastDayOfMonth.minusMonths(1), device.getCheckedData().getProductId(), deviceIdsOfMonth);
                         }
 
@@ -462,7 +462,7 @@ public class EfficiencyConfigServiceImpl implements EfficiencyConfigService {
                         EfficiencyConfigDO configDO=efficiencyConfigMapper.selectOne(wrapper);
                         BigDecimal lastYearEnergyTotal=BigDecimal.ZERO;
                         if (ObjectUtil.isNotEmpty(configDO)){
-                            Set<Long> deviceIdsOfYear = getDeviceIdList(configDO.getConfigId());
+                            Set<String> deviceIdsOfYear = getDeviceIdList(configDO.getConfigId());
                             lastYearEnergyTotal = this.getEnergyTotal(firstDayOfMonth.minusYears(1), lastDayOfMonth.minusYears(1), device.getCheckedData().getProductId(), deviceIdsOfYear);
                         }
 
@@ -489,8 +489,8 @@ public class EfficiencyConfigServiceImpl implements EfficiencyConfigService {
         }
         return respVOList;
     }
-    public Set<Long> getDeviceIdList(String deviceIds){
-        Set<Long> list=new HashSet<>();
+    public Set<String> getDeviceIdList(String deviceIds){
+        Set<String> list=new HashSet<>();
         String[] split = deviceIds.split(",");
         if (split.length>0){
             for (String deviceId: split) {
@@ -505,7 +505,7 @@ public class EfficiencyConfigServiceImpl implements EfficiencyConfigService {
         }
         return list;
     }
-    public BigDecimal getEnergyTotal(LocalDateTime startTime,LocalDateTime endTime,String productId,Set<Long> deviceIds){
+    public BigDecimal getEnergyTotal(LocalDateTime startTime,LocalDateTime endTime,String productId,Set<String> deviceIds){
         Set<String> productIds = new HashSet<>();
         productIds.add(productId);
         Set<String> indexName = esUtils.indexNames(productIds,ElectricMeterMapper.getAndFormatIndexNameAlias::get);

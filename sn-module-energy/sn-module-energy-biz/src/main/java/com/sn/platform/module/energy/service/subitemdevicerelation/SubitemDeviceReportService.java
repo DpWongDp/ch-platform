@@ -104,7 +104,7 @@ public class SubitemDeviceReportService {
             return result;
         }
         // 绑定的所有设备
-        Set<Long> deviceIds = subitemDeviceRelationDOList.stream()
+        Set<String> deviceIds = subitemDeviceRelationDOList.stream()
                 .map(SubitemDeviceRelationDO::getDeviceId)
                 .collect(Collectors.toSet());
         CommonResult<List<DeviceProductInfoDTO>> productInfoCommonResult = deviceApi.getProductInfoByDeviceIds(deviceIds);
@@ -213,7 +213,7 @@ public class SubitemDeviceReportService {
             return result;
         }
         // 绑定的所有设备
-        Set<Long> deviceIds = subitemDeviceRelationDOList.stream()
+        Set<String> deviceIds = subitemDeviceRelationDOList.stream()
                 .map(SubitemDeviceRelationDO::getDeviceId)
                 .collect(Collectors.toSet());
         if (CollectionUtil.isEmpty(deviceIds)) {

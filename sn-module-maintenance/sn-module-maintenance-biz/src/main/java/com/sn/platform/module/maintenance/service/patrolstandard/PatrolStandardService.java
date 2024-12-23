@@ -84,5 +84,5 @@ public interface PatrolStandardService {
      * @param id 设备编号
      * @return 巡检标准配置
      */
-    PatrolStandardDO getInfoByDeviceId(Long id);
+    PatrolStandardDO getInfoByDeviceId(String id);
 }

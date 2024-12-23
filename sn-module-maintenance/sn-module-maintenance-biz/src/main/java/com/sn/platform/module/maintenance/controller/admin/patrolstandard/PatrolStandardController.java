@@ -109,7 +109,7 @@ public class PatrolStandardController {
     @Operation(summary = "获得巡检标准配置")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('maintenance:patrol-standard:query')")
-    public CommonResult<PatrolStandardRespVO> getInfoByDeviceId(@RequestParam("id") Long id) {
+    public CommonResult<PatrolStandardRespVO> getInfoByDeviceId(@RequestParam("id") String id) {
         PatrolStandardDO patrolStandard = patrolStandardService.getInfoByDeviceId(id);
         return success(PatrolStandardConvert.INSTANCE.convert(patrolStandard));
     }

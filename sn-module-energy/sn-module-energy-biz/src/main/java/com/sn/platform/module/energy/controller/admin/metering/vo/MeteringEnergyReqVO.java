@@ -31,7 +31,7 @@ public class MeteringEnergyReqVO {
     /**
      * 设备id
      */
-    private Integer deviceId;
+    private String deviceId;
     /**
      * 类型
      */
@@ -51,5 +51,5 @@ public class MeteringEnergyReqVO {
     /**
      * 区域id
      */
-    private Integer localId;
+    private String localId;
 }

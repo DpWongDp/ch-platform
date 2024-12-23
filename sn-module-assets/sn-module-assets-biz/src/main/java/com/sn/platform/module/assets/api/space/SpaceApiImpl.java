@@ -88,7 +88,7 @@ public class SpaceApiImpl implements SpaceApi {
     }
 
     @Override
-    public CommonResult<SpaceRespDTO> getSpaceById(Long id) {
+    public CommonResult<SpaceRespDTO> getSpaceById(String id) {
         return success(SpaceConvert.INSTANCE.convert03(spaceService.getSpace(id)));
     }
     

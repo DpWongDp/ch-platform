@@ -38,7 +38,7 @@ public class TemplateOrderDeviceDO extends BaseDO {
     /**
      * 设备id
      */
-    private Long deviceId;
+    private String deviceId;
     /**
      * 系统参数CommonOrderDeviceStatus
      */

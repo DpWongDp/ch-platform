@@ -11,7 +11,7 @@ import lombok.Data;
 public class DeviceLevelBaseVO {
 
     @Schema(description = "设备ID", example = "4123")
-    private Long deviceId;
+    private String deviceId;
 
     @Schema(description = "设备名称", example = "张三")
     private String deviceName;

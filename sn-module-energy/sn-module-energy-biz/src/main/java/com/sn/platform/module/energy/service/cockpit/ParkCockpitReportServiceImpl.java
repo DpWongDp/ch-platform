@@ -100,7 +100,7 @@ public class ParkCockpitReportServiceImpl {
                 continue;
             }
 
-            List<Long> deviceIds = devices.stream()
+            List<String> deviceIds = devices.stream()
                     .map(LocationDeviceRelationDO::getDeviceId)
                     .collect(Collectors.toList());
 
@@ -847,7 +847,7 @@ public class ParkCockpitReportServiceImpl {
         List<SubitemElectricityVO> resultList = new ArrayList<>();
         for (SubitemLevelDO subitem : subitemLevels) {
             // 3.1 获取分项关联的设备
-            List<Long> deviceIds = subitemDeviceRelationMapper.selectList(
+            List<String> deviceIds = subitemDeviceRelationMapper.selectList(
                             new LambdaQueryWrapper<SubitemDeviceRelationDO>()
                                     .eq(SubitemDeviceRelationDO::getSubitemId, subitem.getId())
                                     .eq(SubitemDeviceRelationDO::getType, EnergyTypeConstants.ELECT.getKey())

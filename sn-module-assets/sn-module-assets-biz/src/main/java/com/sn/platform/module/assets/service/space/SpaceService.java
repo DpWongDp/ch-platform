@@ -51,7 +51,7 @@ public interface SpaceService {
      * @param id 编号
      * @return 空间信息
      */
-    SpaceDO getSpace(Long id);
+    SpaceDO getSpace(String id);
 
     /**
      * 获得空间信息列表
