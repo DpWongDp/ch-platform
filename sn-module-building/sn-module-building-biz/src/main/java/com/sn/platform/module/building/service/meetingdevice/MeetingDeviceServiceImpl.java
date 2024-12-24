@@ -2,23 +2,25 @@ package com.sn.platform.module.building.service.meetingdevice;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sn.platform.module.assets.api.device.DeviceApi;
-import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
-import org.apache.commons.lang.StringUtils;
-import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-
-import java.util.*;
-import com.sn.platform.module.building.controller.admin.meetingdevice.vo.*;
-import com.sn.platform.module.building.dal.dataobject.meetingdevice.MeetingDeviceDO;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
-
+import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.building.controller.admin.meetingdevice.vo.MeetingDevicePageReqVO;
+import com.sn.platform.module.building.controller.admin.meetingdevice.vo.MeetingDeviceRespVO;
+import com.sn.platform.module.building.controller.admin.meetingdevice.vo.MeetingDeviceSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.meetingdevice.MeetingDeviceDO;
 import com.sn.platform.module.building.dal.mysql.meetingdevice.MeetingDeviceMapper;
+import jakarta.annotation.Resource;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.building.enums.ErrorCodeConstants.*;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.DEVICE_NOT_EXISTS;
 
 /**
  * 会议室设备绑定关系 Service 实现类
@@ -94,7 +96,7 @@ public class MeetingDeviceServiceImpl implements MeetingDeviceService {
         List<MeetingDeviceRespVO> respVOS = new ArrayList<>();
         if (list.size() > 0) {
             for (MeetingDeviceRespVO meetingDeviceDO : list) {
-                DeviceRespDTO device = deviceApi.getDevice(Long.valueOf(meetingDeviceDO.getDeviceId())).getCheckedData();
+                DeviceRespDTO device = deviceApi.getDevice(meetingDeviceDO.getDeviceId()).getCheckedData();
                 if (device != null) {
                     meetingDeviceDO.setDeviceCode(device.getDeviceCode());
                     meetingDeviceDO.setDeviceName(device.getDeviceName());

@@ -30,7 +30,7 @@ public class RuleAlarmMessageDTO implements Serializable {
     /**
      * 设备ID
      */
-    private Long deviceId;
+    private String deviceId;
     /**
      * 设备编码
      */
