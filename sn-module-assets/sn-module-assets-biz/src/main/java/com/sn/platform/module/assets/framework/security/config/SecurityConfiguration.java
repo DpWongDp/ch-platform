@@ -1,13 +1,14 @@
 package com.sn.platform.module.assets.framework.security.config;
 
 import com.sn.platform.framework.security.config.AuthorizeRequestsCustomizer;
+import com.sn.platform.framework.websocket.config.WebSocketProperties;
 import com.sn.platform.module.assets.enums.ApiConstants;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
-import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
 
 /**
  * System 模块的 Security 配置
@@ -16,6 +17,8 @@ import org.springframework.security.config.annotation.web.configurers.Expression
 public class SecurityConfiguration {
     @Value("${spring.boot.admin.context-path:''}")
     private String adminSeverContextPath;
+    @Resource
+    private WebSocketProperties webSocketProperties;
     @Bean("assetsAuthorizeRequestsCustomizer")
     public AuthorizeRequestsCustomizer authorizeRequestsCustomizer() {
         return new AuthorizeRequestsCustomizer() {
@@ -36,6 +39,9 @@ public class SecurityConfiguration {
                 // 文件读取
                 registry.requestMatchers(buildAdminApi("/assets/file/*/get/**")).permitAll();
                 registry.requestMatchers(buildAdminApi("/assets/device/downloadByFileName")).permitAll();
+
+                // websocket
+                registry.requestMatchers(webSocketProperties.getPath()).permitAll();
 
                 // TODO 芋艿：这个每个项目都需要重复配置，得捉摸有没通用的方案
                 // RPC 服务的安全配置

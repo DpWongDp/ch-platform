@@ -17,6 +17,11 @@ import org.springframework.validation.annotation.Validated;
 public class WebSocketProperties {
 
     /**
+     * 前缀，默认 'ws_'
+     */
+    private String prefix = "ws_";
+
+    /**
      * WebSocket 的连接路径
      */
     @NotEmpty(message = "WebSocket 的连接路径不能为空")
