@@ -57,6 +57,7 @@ public class DeviceSocketMessageListener implements WebSocketMessageListener<Dev
         deviceMetaList.stream().findFirst().ifPresent(deviceMeta -> {
             DeviceRespMessage respMessage = BeanUtil.toBean(reqMessage, DeviceRespMessage.class);
             respMessage.setTimestamp(deviceMeta.getTimestamp());
+            respMessage.setValue(deviceMeta.getValue());
             respMessage.setFormatValue(deviceMeta.getValue());
             respMessage.setProperty(deviceMeta.getProperty());
             // 发送给所有用户
