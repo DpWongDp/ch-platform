@@ -232,6 +232,11 @@
             <artifactId>sn-spring-boot-starter-file</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-websocket</artifactId>
+        </dependency>
+
         <!-- 测试 -->
         <dependency>
             <groupId>com.sn.platform</groupId>

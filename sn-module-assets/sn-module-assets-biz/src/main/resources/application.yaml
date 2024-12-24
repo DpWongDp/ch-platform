@@ -2,7 +2,6 @@ spring:
   main:
     allow-circular-references: true # 允许循环依赖，因为项目是三层架构，无法避免这个情况。
     allow-bean-definition-overriding: true # 允许 Bean 覆盖，例如说 Feign 等会存在重复定义的服务
-
   # Servlet 配置
   servlet:
     # 文件上传相关配置项
@@ -27,6 +26,9 @@ spring:
     type: REDIS
     redis:
       time-to-live: 1h # 设置过期时间为 1 小时
+
+  autoconfigure:
+    exclude: com.sn.platform.framework.websocket.core.security.LoginUserHandshakeInterceptor
 
 --- #################### 接口文档配置 ####################
 
@@ -95,6 +97,20 @@ sn:
     description: 提供管理员管理的所有功能
     version: ${sn.info.version}
     base-package: ${sn.info.base-package}
+  websocket:
+    enable: true # websocket的开关
+    prefix: ch_
+    path: /assets/ws # 路径
+    sender-type: local # 消息发送的类型，可选值为 local、redis、rocketmq、kafka、rabbitmq
+    sender-rocketmq:
+      topic: ${spring.application.name}-websocket # 消息发送的 RocketMQ Topic
+      consumer-group: ${spring.application.name}-websocket-consumer # 消息发送的 RocketMQ Consumer Group
+    sender-rabbitmq:
+      exchange: ${spring.application.name}-websocket-exchange # 消息发送的 RabbitMQ Exchange
+      queue: ${spring.application.name}-websocket-queue # 消息发送的 RabbitMQ Queue
+    sender-kafka:
+      topic: ${spring.application.name}-websocket # 消息发送的 Kafka Topic
+      consumer-group: ${spring.application.name}-websocket-consumer # 消息发送的 Kafka Consumer Group
   codegen:
     base-package: com.sn.platform
     db-schemas: ${spring.datasource.dynamic.datasource.master.name}
