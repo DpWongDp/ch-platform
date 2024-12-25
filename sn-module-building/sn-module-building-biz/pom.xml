@@ -232,6 +232,9 @@
                     <!-- 能让配置文件中@profiles.active@生效 -->
                     <include>**/*.*</include>
                 </includes>
+                <excludes>
+                    <exclude>**/*.ttf</exclude>
+                </excludes>
             </resource>
         </resources>
     </build>
