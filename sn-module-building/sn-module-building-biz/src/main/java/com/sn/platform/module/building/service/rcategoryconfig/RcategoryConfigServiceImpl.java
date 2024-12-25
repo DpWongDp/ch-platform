@@ -1,0 +1,149 @@
+package com.sn.platform.module.building.service.rcategoryconfig;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.building.controller.admin.rcategoryconfig.vo.RcategoryConfigPageReqVO;
+import com.sn.platform.module.building.controller.admin.rcategoryconfig.vo.RcategoryConfigRealTimeRespVO;
+import com.sn.platform.module.building.controller.admin.rcategoryconfig.vo.RcategoryConfigSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
+import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO;
+import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
+import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
+
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.RCATEGORY_CONFIG_NOT_EXISTS;
+
+/**
+ * 资产品类管理 Service 实现类
+ *
+ * @author 顺德农商行
+ */
+@Service
+@Validated
+public class RcategoryConfigServiceImpl implements RcategoryConfigService {
+
+    @Resource
+    private RcategoryConfigMapper rcategoryConfigMapper;
+    @Resource
+    private AccountMapper accountMapper;
+
+    @Override
+    public Long createRcategoryConfig(RcategoryConfigSaveReqVO createReqVO) {
+        // 插入
+        RcategoryConfigDO rcategoryConfig = BeanUtils.toBean(createReqVO, RcategoryConfigDO.class);
+        rcategoryConfigMapper.insert(rcategoryConfig);
+        // 返回
+        return rcategoryConfig.getId();
+    }
+
+    @Override
+    public void updateRcategoryConfig(RcategoryConfigSaveReqVO updateReqVO) {
+        // 校验存在
+        validateRcategoryConfigExists(updateReqVO.getId());
+        // 更新
+        RcategoryConfigDO updateObj = BeanUtils.toBean(updateReqVO, RcategoryConfigDO.class);
+        rcategoryConfigMapper.updateById(updateObj);
+    }
+
+    @Override
+    public void updateRcategoryConfigStatus(RcategoryConfigSaveReqVO updateReqVO) {
+        // 校验存在
+        validateRcategoryConfigExists(updateReqVO.getId());
+        // 更新
+        RcategoryConfigDO updateObj = BeanUtils.toBean(updateReqVO, RcategoryConfigDO.class);
+        LambdaQueryWrapper<RcategoryConfigDO> wrapper= Wrappers.lambdaQuery();
+        wrapper.eq(true,RcategoryConfigDO::getId,updateReqVO.getStatus());
+        rcategoryConfigMapper.update(updateObj,wrapper);
+    }
+
+    @Override
+    public void deleteRcategoryConfig(Long id) {
+        // 校验存在
+        validateRcategoryConfigExists(id);
+        // 删除
+        rcategoryConfigMapper.deleteById(id);
+    }
+
+    private void validateRcategoryConfigExists(Long id) {
+        if (rcategoryConfigMapper.selectById(id) == null) {
+            throw exception(RCATEGORY_CONFIG_NOT_EXISTS);
+        }
+    }
+
+    @Override
+    public RcategoryConfigDO getRcategoryConfig(Long id) {
+        return rcategoryConfigMapper.selectById(id);
+    }
+
+    @Override
+    public RcategoryConfigRealTimeRespVO getRcategoryReadTimeConfig(Long id) {
+        RcategoryConfigDO rcategoryConfigDO = rcategoryConfigMapper.selectById(id);
+        RcategoryConfigRealTimeRespVO respVO = BeanUtils.toBean(rcategoryConfigDO, RcategoryConfigRealTimeRespVO.class);
+        //资产数据的列表
+        LambdaQueryWrapper<AccountDO> lqw=Wrappers.lambdaQuery();
+        lqw.eq(true,AccountDO::getPropertyTypeId,id);
+        List<AccountDO> accountDOS = accountMapper.selectList(lqw);
+        accountDOS.stream().forEach(e->{
+            e.setRcategoryConfigDO(rcategoryConfigMapper.selectById(e.getPropertyTypeId()));
+        });
+        respVO.setList(accountDOS);
+        respVO.setCurrentInventory(accountDOS.size());
+        return respVO;
+    }
+    @Override
+    public PageResult<RcategoryConfigDO> getRcategoryConfigPage(RcategoryConfigPageReqVO pageReqVO) {
+        return rcategoryConfigMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public PageResult<RcategoryConfigRealTimeRespVO> getRcategoryRealTimeConfigPage(RcategoryConfigPageReqVO pageReqVO) {
+        PageResult<RcategoryConfigDO> page=rcategoryConfigMapper.selectPage(pageReqVO);
+        PageResult<RcategoryConfigRealTimeRespVO> pageResult = BeanUtils.toBean(page, RcategoryConfigRealTimeRespVO.class);
+
+        if (pageResult.getList()!=null&&pageResult.getList().size()>0){
+            pageResult.getList().stream().forEach(e->{
+                //获取当前的库存
+                LambdaQueryWrapper<AccountDO> lqw=Wrappers.lambdaQuery();
+                lqw.eq(true,AccountDO::getPropertyTypeId,e.getId());
+                Long total = accountMapper.selectCount(lqw);
+                e.setCurrentInventory(total.intValue());
+            });
+        }
+        return pageResult;
+    }
+
+    @Override
+    public List<RcategoryConfigRealTimeRespVO> getRcategoryRealTimeConfigList(RcategoryConfigPageReqVO pageReqVO) {
+        List<RcategoryConfigDO> list=rcategoryConfigMapper.selectListByReqVO(pageReqVO);
+        List<RcategoryConfigRealTimeRespVO> pageResult = BeanUtils.toBean(list, RcategoryConfigRealTimeRespVO.class);
+        if (pageResult!=null&&pageResult.size()>0){
+            pageResult.stream().forEach(e->{
+                //获取当前的库存
+                LambdaQueryWrapper<AccountDO> lqw=Wrappers.lambdaQuery();
+                lqw.eq(true,AccountDO::getPropertyTypeId,e.getId());
+                Long total = accountMapper.selectCount(lqw);
+                e.setCurrentInventory(total.intValue());
+            });
+        }
+        return pageResult;
+    }
+
+    @Override
+    public List<RcategoryConfigDO> getRcategoryConfigList(RcategoryConfigPageReqVO pageReqVO) {
+        List<RcategoryConfigDO> list=rcategoryConfigMapper.selectListByReqVO(pageReqVO);
+        return list;
+    }
+
+    @Override
+    public Boolean insertBatch(List<RcategoryConfigDO> devices) {
+        return rcategoryConfigMapper.insertBatch(devices);
+    }
+
+}

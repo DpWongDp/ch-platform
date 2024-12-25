@@ -1,23 +1,28 @@
 package com.sn.platform.module.building.service.meetingorder;
 
-import com.sn.platform.module.building.dal.dataobject.meeting.MeetingDO;
-import com.sn.platform.module.building.dal.mysql.meeting.MeetingMapper;
-import com.sn.platform.module.system.api.user.AdminUserApi;
-import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
-import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-
-import java.util.*;
-import com.sn.platform.module.building.controller.admin.meetingorder.vo.*;
-import com.sn.platform.module.building.dal.dataobject.meetingorder.MeetingOrderDO;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
-
+import com.sn.platform.module.building.controller.admin.meetingorder.vo.MeetingOrderPageReqVO;
+import com.sn.platform.module.building.controller.admin.meetingorder.vo.MeetingOrderRespVO;
+import com.sn.platform.module.building.controller.admin.meetingorder.vo.MeetingOrderSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.meeting.MeetingDO;
+import com.sn.platform.module.building.dal.dataobject.meetingorder.MeetingOrderDO;
+import com.sn.platform.module.building.dal.mysql.meeting.MeetingMapper;
 import com.sn.platform.module.building.dal.mysql.meetingorder.MeetingOrderMapper;
+import com.sn.platform.module.system.api.user.AdminUserApi;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.building.enums.ErrorCodeConstants.*;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.ORDER_IS_BOOK;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.ORDER_NOT_EXISTS;
 
 /**
  * 会议室预约 Service 实现类

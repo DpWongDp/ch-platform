@@ -53,4 +53,13 @@ public interface BpmTaskApi {
     @Operation(summary = "拒绝任务并返回结果", description = "供业务方进行调用")
     CommonResult<TaskRespResultDTO> rejectResult(@Valid @RequestBody BpmTaskHandleReqDTO reqDTO);
 
+    /**
+     * 转派任务
+     */
+    @PutMapping("/transfer")
+    @Operation(summary = "转派任务", description = "用于【流程详情】的【转派】按钮")
+    CommonResult<Boolean> transferTask(@RequestParam(value = "id", required = false) String id,
+                                       @RequestParam(value = "reason", required = false) String reason,
+                                       @RequestParam(value = "assigneeUserId", required = false) Long assigneeUserId,
+                                       @RequestParam(value = "assigneeOldUserId", required = false) Long assigneeOldUserId);
 }

@@ -25,29 +25,34 @@ import java.util.List;
 @FeignClient(name = ApiConstants.NAME)
 @Tag(name = "RPC 服务 - 空间")
 public interface SpaceApi {
-    
+
     String PREFIX = ApiConstants.PREFIX + "/space";
-    
+
     @GetMapping(PREFIX + "/tree")
     @Operation(summary = "获得空间树")
     @Parameter(name = "id", description = "空间id", example = "1024")
     CommonResult<List<SpaceRespDTO>> getTree(@RequestParam("id") Long id);
-    
+
     @GetMapping(PREFIX + "/tree-device")
     @Operation(summary = "获得空间设备树")
     @Parameter(name = "id", description = "空间id", example = "1024")
     CommonResult<List<SpaceDeviceRespDTO>> getDeviceTree(@Valid SpaceDeviceReqDTO deviceReqDTO);
-    
+
     @PostMapping(PREFIX + "/tree-page")
     @Operation(summary = "根据父id查询子类(分页)")
     @Parameter(name = "id", description = "空间id", example = "1024")
     CommonResult<PageResult<SpaceRespDTO>> getTreePage(@RequestBody SpacePageReqDTO spacePageReqDTO);
-    
+
     @GetMapping(PREFIX + "/getSpaceById")
     @Operation(summary = "获得空间详细信息")
     @Parameter(name = "id", description = "空间id", example = "1024")
     CommonResult<SpaceRespDTO> getSpaceById(@RequestParam("id") String id);
-    
+
+    @GetMapping(PREFIX + "/getSpaceByCode")
+    @Operation(summary = "获得空间详细信息")
+    @Parameter(name = "id", description = "空间Code", example = "1024")
+    CommonResult<SpaceRespDTO> getSpaceByCode(@RequestParam("code") String code);
+
     @GetMapping(PREFIX + "/_query")
     @Operation(summary = "获得子集空间设备信息")
     @Parameter(name = "parentId", description = "父级空间id")

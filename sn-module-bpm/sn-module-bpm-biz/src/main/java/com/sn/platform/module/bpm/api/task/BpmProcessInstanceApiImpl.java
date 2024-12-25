@@ -5,6 +5,7 @@ import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessDefinitionRespDTO;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.controller.admin.definition.vo.process.BpmProcessDefinitionRespVO;
+import com.sn.platform.module.bpm.controller.admin.task.vo.instance.BpmProcessInstanceCancelReqVO;
 import com.sn.platform.module.bpm.convert.definition.BpmProcessDefinitionConvert;
 import com.sn.platform.module.bpm.dal.dataobject.definition.BpmProcessDefinitionInfoDO;
 import com.sn.platform.module.bpm.framework.flowable.core.candidate.strategy.BpmTaskCandidateStartUserSelectStrategy;
@@ -23,6 +24,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
+import static com.sn.platform.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 /**
  * Flowable 流程实例 Api 实现类
@@ -60,6 +62,15 @@ public class BpmProcessInstanceApiImpl implements BpmProcessInstanceApi {
                 processDefinition, null, processDefinitionInfo, null, null, bpmnModel, userTaskList);
         BpmProcessDefinitionRespDTO bpmProcessDefinitionRespDTO = BeanUtils.toBean(bpmProcessDefinitionRespVO, BpmProcessDefinitionRespDTO.class);
         return success(bpmProcessDefinitionRespDTO);
+    }
+
+    @Override
+    public CommonResult<Boolean> cancelProcessInstanceByStartUser(String id, String reason) {
+        BpmProcessInstanceCancelReqVO cancelReqVO = new BpmProcessInstanceCancelReqVO();
+        cancelReqVO.setId(id);
+        cancelReqVO.setReason(reason);
+        processInstanceService.cancelProcessInstanceByStartUser(getLoginUserId(), cancelReqVO);
+        return success(true);
     }
 
 }

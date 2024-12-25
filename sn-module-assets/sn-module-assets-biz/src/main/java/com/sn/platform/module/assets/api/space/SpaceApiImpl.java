@@ -24,6 +24,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.annotation.Resource;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -62,7 +63,7 @@ public class SpaceApiImpl implements SpaceApi {
             BeanUtils.copyProperties(spaceDO, te);
             List<DeviceDO> spaceDeviceTemp = spaceDO.getDeviceDOList();
             deviceRespDTOS = DeviceConvert.INSTANCE.convertDtoList(spaceDeviceTemp);
-            if (deviceRespDTOS.size()>0) {
+            if (deviceRespDTOS.size() > 0) {
                 deviceRespDTOS.forEach(deviceRespDTO -> {
                     deviceRespDTO.setLabel(deviceRespDTO.getLabel());
                 });
@@ -76,14 +77,14 @@ public class SpaceApiImpl implements SpaceApi {
 
     @Override
     public CommonResult<PageResult<SpaceRespDTO>> getTreePage(SpacePageReqDTO spacePageReqDTO) {
-        SpacePageReqVO spacePageReqVO=new SpacePageReqVO();
-        BeanUtils.copyProperties(spacePageReqDTO,spacePageReqVO);
+        SpacePageReqVO spacePageReqVO = new SpacePageReqVO();
+        BeanUtils.copyProperties(spacePageReqDTO, spacePageReqVO);
         LambdaQueryWrapper<SpaceDO> lqw = Wrappers.lambdaQuery();
-        lqw.eq(true,SpaceDO::getParentId,spacePageReqDTO.getParentId());
-        if (StringUtils.isNotBlank(spacePageReqDTO.getSpaceName())){
-            lqw.like(true,SpaceDO::getSpaceName,spacePageReqDTO.getSpaceName());
+        lqw.eq(true, SpaceDO::getParentId, spacePageReqDTO.getParentId());
+        if (StringUtils.isNotBlank(spacePageReqDTO.getSpaceName())) {
+            lqw.like(true, SpaceDO::getSpaceName, spacePageReqDTO.getSpaceName());
         }
-        PageResult<SpaceDO> pageResult=spaceService.getSpacePage(spacePageReqVO);
+        PageResult<SpaceDO> pageResult = spaceService.getSpacePage(spacePageReqVO);
         return success(DeviceConvert.INSTANCE.convertSpaceDTO(pageResult));
     }
 
@@ -91,7 +92,12 @@ public class SpaceApiImpl implements SpaceApi {
     public CommonResult<SpaceRespDTO> getSpaceById(String id) {
         return success(SpaceConvert.INSTANCE.convert03(spaceService.getSpace(id)));
     }
-    
+
+    @Override
+    public CommonResult<SpaceRespDTO> getSpaceByCode(String code) {
+        return success(SpaceConvert.INSTANCE.convert03(spaceService.getSpaceByCode(code)));
+    }
+
     @Override
     public CommonResult<List<SpaceRespDTO>> getSpacesByParentId(Long parentId) {
         List<SpaceDO> subSpaceList = spaceMapper.selectList(

@@ -1,8 +1,10 @@
 package com.sn.platform.module.building.dal.dataobject.meetingdevice;
 
-import lombok.*;
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import lombok.*;
 
 /**
  * 会议室设备绑定关系 DO

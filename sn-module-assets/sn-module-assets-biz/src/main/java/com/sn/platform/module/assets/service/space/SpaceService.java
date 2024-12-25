@@ -54,6 +54,14 @@ public interface SpaceService {
     SpaceDO getSpace(String id);
 
     /**
+     * 获得空间信息
+     *
+     * @param code 区域编码
+     * @return 空间信息
+     */
+    SpaceDO getSpaceByCode(String code);
+
+    /**
      * 获得空间信息列表
      *
      * @param ids 编号

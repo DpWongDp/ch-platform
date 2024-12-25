@@ -1,7 +1,7 @@
 package com.sn.platform.module.building.controller.admin.meetingdevice.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
+import lombok.Data;
 
 @Schema(description = "管理后台 - 会议室设备绑定关系新增/修改 Request VO")
 @Data

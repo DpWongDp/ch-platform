@@ -3,6 +3,7 @@ package com.sn.platform.module.assets.service.space;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -119,6 +120,14 @@ public class SpaceServiceImpl implements SpaceService {
     @Override
     public SpaceDO getSpace(String id) {
         return spaceMapper.selectById(id);
+    }
+
+    @Override
+    public SpaceDO getSpaceByCode(String code) {
+        return spaceMapper.selectOne(
+                Wrappers.<SpaceDO>lambdaQuery()
+                        .eq(SpaceDO::getSpaceCode, code)
+        );
     }
 
     @Override

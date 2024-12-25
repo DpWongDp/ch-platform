@@ -46,4 +46,6 @@ public class BpmTaskHandleReqDTO {
      * 事件类型
      */
     private BpmTaskEventTypeEnum eventType;
+
+    private Long userId;
 }

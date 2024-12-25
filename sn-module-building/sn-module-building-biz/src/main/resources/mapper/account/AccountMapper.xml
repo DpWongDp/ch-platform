@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.building.dal.mysql.account.AccountMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
+     -->
+    <resultMap id="BaseResultMap" type="com.sn.platform.module.building.dal.dataobject.account.AccountDO">
+        <id column="id" jdbcType="VARCHAR" property="id"/>
+        <result column="property_code" jdbcType="VARCHAR" property="propertyCode"/>
+        <result column="property_type_id" jdbcType="VARCHAR" property="propertyTypeId"/>
+        <result column="property_name" jdbcType="VARCHAR" property="propertyName"/>
+        <result column="store_status" jdbcType="VARCHAR" property="storeStatus"/>
+        <result column="status" jdbcType="VARCHAR" property="status"/>
+        <result column="space_id" jdbcType="VARCHAR" property="spaceId"/>
+        <result column="space_name" jdbcType="VARCHAR" property="spaceName"/>
+        <result column="config_name" jdbcType="VARCHAR" property="configName"/>
+        <result column="original_value" jdbcType="VARCHAR" property="originalValue"/>
+        <result column="purchase_time" jdbcType="VARCHAR" property="purchaseTime"/>
+        <result column="remarks" jdbcType="VARCHAR" property="remarks"/>
+        <result column="warranty_time" jdbcType="VARCHAR" property="warrantyTime"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="property_label_id" jdbcType="VARCHAR" property="propertyLabelId"/>
+        <result column="property_picture" jdbcType="TIMESTAMP" property="propertyPicture"/>
+        <result column="userId" jdbcType="VARCHAR" property="userId"/>
+        <result column="rfid_id" jdbcType="VARCHAR" property="rfidId"/>
+        <result column="camera_ids" jdbcType="VARCHAR" property="cameraIds"/>
+        <result column="user_name" jdbcType="VARCHAR" property="userName"/>
+        <result column="nickname" jdbcType="VARCHAR" property="nickname"/>
+        <result column="user_dept_name" jdbcType="VARCHAR" property="userDeptName"/>
+        <result column="user_dept_id" jdbcType="VARCHAR" property="userDeptId"/>
+        <result column="rcategory_name" jdbcType="VARCHAR" property="rcategoryConfigDO.rcategoryName"/>
+        <result column="property_name" jdbcType="VARCHAR" property="rcategoryConfigDO.propertyName"/>
+        <result column="type_name" jdbcType="VARCHAR" property="rcategoryConfigDO.typeName"/>
+        <result column="brand" jdbcType="VARCHAR" property="rcategoryConfigDO.brand"/>
+        <result column="specification_model" jdbcType="VARCHAR" property="rcategoryConfigDO.specificationModel"/>
+    </resultMap>
+
+    <resultMap id="BaseStoreResultMap" type="com.sn.platform.module.building.dal.dataobject.account.AccountDO">
+        <id column="id" jdbcType="VARCHAR" property="id"/>
+        <result column="property_code" jdbcType="VARCHAR" property="propertyCode"/>
+        <result column="property_type_id" jdbcType="VARCHAR" property="propertyTypeId"/>
+        <result column="property_name" jdbcType="VARCHAR" property="propertyName"/>
+        <result column="store_status" jdbcType="VARCHAR" property="storeStatus"/>
+        <result column="status" jdbcType="VARCHAR" property="status"/>
+        <result column="space_id" jdbcType="VARCHAR" property="spaceId"/>
+        <result column="space_name" jdbcType="VARCHAR" property="spaceName"/>
+        <result column="config_name" jdbcType="VARCHAR" property="configName"/>
+        <result column="original_value" jdbcType="VARCHAR" property="originalValue"/>
+        <result column="purchase_time" jdbcType="VARCHAR" property="purchaseTime"/>
+        <result column="remarks" jdbcType="VARCHAR" property="remarks"/>
+        <result column="warranty_time" jdbcType="VARCHAR" property="warrantyTime"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="property_label_id" jdbcType="VARCHAR" property="propertyLabelId"/>
+        <result column="property_picture" jdbcType="TIMESTAMP" property="propertyPicture"/>
+        <result column="userId" jdbcType="VARCHAR" property="userId"/>
+        <result column="rfid_id" jdbcType="VARCHAR" property="rfidId"/>
+        <result column="camera_ids" jdbcType="VARCHAR" property="cameraIds"/>
+        <result column="user_name" jdbcType="VARCHAR" property="userName"/>
+        <result column="nickname" jdbcType="VARCHAR" property="nickname"/>
+        <result column="user_dept_name" jdbcType="VARCHAR" property="userDeptName"/>
+        <result column="user_dept_id" jdbcType="VARCHAR" property="userDeptId"/>
+        <result column="newSpaceId" jdbcType="VARCHAR" property="newSpaceId"/>
+        <result column="newSpaceName" jdbcType="VARCHAR" property="newSpaceName"/>
+        <result column="rcategory_name" jdbcType="VARCHAR" property="rcategoryConfigDO.rcategoryName"/>
+        <result column="property_name" jdbcType="VARCHAR" property="rcategoryConfigDO.propertyName"/>
+        <result column="type_name" jdbcType="VARCHAR" property="rcategoryConfigDO.typeName"/>
+        <result column="brand" jdbcType="VARCHAR" property="rcategoryConfigDO.brand"/>
+        <result column="specification_model" jdbcType="VARCHAR" property="rcategoryConfigDO.specificationModel"/>
+    </resultMap>
+    <sql id="BaseColumns">
+        pa
+        .
+        id
+        as id,
+        pa.property_code,
+        pa.property_type_id,
+        pa.property_name,
+        pa.store_status,
+        pa.status,
+        pa.space_id,
+        pa.space_name,
+        pa.config_name,
+        pa.original_value,
+        pa.purchase_time,
+        pa.remarks,
+        pa.warranty_time,
+        pa.create_time,
+        pa.property_label_id,
+        pa.property_picture,
+        pa.user_id,
+        pa.rfid_id,
+        pa.camera_ids,
+        pa.user_name,
+        pa.nickname,
+        pa.user_dept_name ,
+        pa.user_dept_id ,
+        ptc.rcategory_name ,
+        ptc.property_name ,
+        ptc.type_name ,
+        ptc.brand,
+        ptc.specification_model
+    </sql>
+    <sql id="BaseStoreColumns">
+        pa
+        .
+        id
+        as id,
+        pa.property_code,
+        pa.property_type_id,
+        pa.property_name,
+        pa.store_status,
+        pa.status,
+        pa.space_id,
+        pa.space_name,
+        pa.config_name,
+        pa.original_value,
+        pa.purchase_time,
+        pa.remarks,
+        pa.warranty_time,
+        pa.create_time,
+        pa.property_label_id,
+        pa.property_picture,
+        pa.user_id,
+        pa.rfid_id,
+        pa.camera_ids,
+        pa.user_name,
+        pa.nickname,
+        pa.user_dept_name ,
+        pa.user_dept_id ,
+        ptc.rcategory_name ,
+        ptc.property_name ,
+        ptc.type_name ,
+        ptc.brand,
+        ptc.specification_model,
+        psr.space_id as newSpaceId,
+        psr.space_name as newSpaceName
+    </sql>
+    <select id="selectListByStoreId" resultMap="BaseStoreResultMap">
+        select
+        <include refid="BaseStoreColumns"></include>
+        from property_account pa
+        LEFT JOIN property_store_resource psr on pa.id=psr.property_id
+        LEFT JOIN property_rcategory_config ptc on pa.property_type_id=ptc.id
+        <where>
+            psr.use_number=#{storeId}
+        </where>
+    </select>
+    <select id="selectListByTriggerStoreId" resultMap="BaseResultMap">
+        select
+        <include refid="BaseColumns"></include>
+        from property_account pa
+        LEFT JOIN property_store_resource psr on pa.id=psr.property_id
+        LEFT JOIN property_rcategory_config ptc on pa.property_type_id=ptc.id
+        <where>
+            psr.use_number=#{storeId}
+        </where>
+    </select>
+    <select id="selectListByRcategoryId" resultMap="BaseResultMap">
+        select
+        <include refid="BaseColumns"></include>
+        from property_account pa
+        LEFT JOIN property_rcategory_config ptc on pa.property_type_id=ptc.id
+        <where>
+            <if test="rcategoryId !=null">
+                ptc.rcategory_id=#{rcategoryId}
+            </if>
+        </where>
+    </select>
+</mapper>

@@ -26,4 +26,7 @@ public class BpmTaskTodoPageReqDTO extends PageParam {
 
     @Schema(description = "流程实例id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private String processInstanceId;
+
+    private Long userCurrentId;
+
 }

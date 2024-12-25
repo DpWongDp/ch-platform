@@ -1,0 +1,421 @@
+package com.sn.platform.module.building.service.account;
+
+import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sn.platform.framework.common.exception.ErrorCode;
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountExcelRespVO;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountPageReqVO;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
+import com.sn.platform.module.building.dal.dataobject.labelconfig.LabelConfigDO;
+import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO;
+import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
+import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
+import com.sn.platform.module.building.dal.dataobject.typeconfig.TypeConfigDO;
+import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
+import com.sn.platform.module.building.dal.mysql.labelconfig.LabelConfigMapper;
+import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
+import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
+import com.sn.platform.module.building.dal.mysql.typeconfig.TypeConfigMapper;
+import com.sn.platform.module.building.enums.DictTypeConstants;
+import com.sn.platform.module.building.enums.PropertyEnum;
+import com.sn.platform.module.building.service.rcategoryconfig.RcategoryConfigService;
+import com.sn.platform.module.building.service.rfidconfig.RfidConfigService;
+import com.sn.platform.module.building.service.storebill.StoreBillService;
+import com.sn.platform.module.building.util.qrcode.QRcodeImageFont;
+import com.sn.platform.module.infra.api.file.FileApi;
+import com.sn.platform.module.infra.api.file.dto.FileCreateReqDTO;
+import com.sn.platform.module.system.api.dict.DictDataApi;
+import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
+import com.sn.platform.module.system.api.user.AdminUserApi;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
+import jakarta.annotation.Resource;
+import org.apache.commons.collections4.SetUtils;
+import org.apache.commons.io.IOUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.ACCOUNT_NOT_EXISTS;
+
+/**
+ * 资产台账管理 Service 实现类
+ *
+ * @author 顺德农商行
+ */
+@Service
+@Validated
+public class AccountServiceImpl implements AccountService {
+
+    @Resource
+    private AccountMapper accountMapper;
+    @Resource
+    private RcategoryConfigService rcategoryConfigService;
+    @Resource
+    private RfidConfigService rfidConfigService;
+    @Resource
+    private DeviceApi deviceApi;
+    @Resource
+    private StoreBillService storeBillService;
+    @Resource
+    private StoreResourceMapper storeResourceMapper;
+    @Resource
+    private RedisUtil redisUtil;
+    @Resource
+    private StoreResourceMapper resourceMapper;
+    @Resource
+    private DictDataApi dictDataApi;
+    @Resource
+    private AdminUserApi adminUserApi;
+    @Resource
+    private TypeConfigMapper typeConfigMapper;
+    @Resource
+    private RcategoryConfigMapper rcategoryConfigMapper;
+    private final String PROPERTY_USE_TYPE = "property_use_status";
+    @Resource
+    private LabelConfigMapper labelConfigMapper;
+    @Value("classpath:QR.png")
+    org.springframework.core.io.Resource QR;
+    @Value("classpath:QG.png")
+    org.springframework.core.io.Resource QG;
+    @Value("classpath:QF.png")
+    org.springframework.core.io.Resource QF;
+    @Value("classpath:PingFangSCRegular.ttf")
+    org.springframework.core.io.Resource resourceFile_PingFangSCRegular;
+    @Resource
+    private FileApi fileApi;
+
+    @Override
+    public Long createAccount(AccountSaveReqVO createReqVO) {
+        // 插入
+        AccountDO account = BeanUtils.toBean(createReqVO, AccountDO.class);
+        //区分是否入库
+        account.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
+        account.setStoreStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
+        account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_0);
+        accountMapper.insert(account);
+        // 返回
+        return account.getId();
+    }
+
+    public Long createAccountData(AccountSaveReqVO createReqVO) {
+        // 插入
+        Long accountId = this.createAccount(createReqVO);
+        StoreResourceDO resourceDO = new StoreResourceDO();
+        resourceDO.setPropertyId(accountId);
+        resourceDO.setSpaceName(createReqVO.getSpaceName());
+        resourceDO.setSpaceId(createReqVO.getSpaceId());
+        if (createReqVO.getRfidId() != null) {
+            RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(createReqVO.getRfidId());
+            resourceDO.setRfidCode(rfidConfig.getRfidCode());
+        }
+        //将新增资产轨迹信息
+        resourceDO.setType(PropertyEnum.XZ.getDescribe());
+        resourceDO.setUseNumber(createReqVO.getPropertyCode());
+        resourceDO.setIsDisplay(1L);
+        storeResourceMapper.insert(resourceDO);
+        //生成标签图
+        if (createReqVO.getPropertyLabelId() != null) {
+            LabelConfigDO labelConfigDO = labelConfigMapper.selectById(createReqVO.getPropertyLabelId());
+            if (ObjectUtil.isNotEmpty(labelConfigDO)) {
+                this.createQRCodeById(createReqVO.getId(), labelConfigDO.getLabelType().intValue());
+            }
+
+        }
+        return accountId;
+    }
+
+    @Override
+    public void updateAccount(AccountSaveReqVO updateReqVO) {
+        // 校验存在
+        validateAccountExists(updateReqVO.getId());
+        // 更新
+        AccountDO updateObj = BeanUtils.toBean(updateReqVO, AccountDO.class);
+        accountMapper.updateById(updateObj);
+        //生成标签图
+        if (updateReqVO.getPropertyLabelId() != null) {
+            LabelConfigDO labelConfigDO = labelConfigMapper.selectById(updateReqVO.getPropertyLabelId());
+            if (ObjectUtil.isNotEmpty(labelConfigDO)) {
+                this.createQRCodeById(updateReqVO.getId(), labelConfigDO.getLabelType().intValue());
+            }
+        }
+    }
+
+    @Override
+    public void deleteAccount(Long id) {
+        // 校验存在
+        validateAccountExists(id);
+        // 删除
+        accountMapper.deleteById(id);
+    }
+
+    public void deleteBatchAccount(Set<Long> ids) {
+        // 校验存在
+        validateDeviceModelHisExists(ids);
+        // 删除
+        accountMapper.deleteByIds(ids);
+    }
+
+    private void validateAccountExists(Long id) {
+        if (accountMapper.selectById(id) == null) {
+            throw exception(ACCOUNT_NOT_EXISTS);
+        }
+    }
+
+    @SuppressWarnings("ALL")
+    private List<AccountDO> validateDeviceModelHisExists(Set<Long> ids) {
+        List<AccountDO> resultList = accountMapper
+                .selectList(AccountDO::getId, ids);
+        Set<Long> idResult = resultList
+                .stream()
+                .map(AccountDO::getId)
+                .collect(Collectors.toSet());
+        if (!SetUtils.isEqualSet(idResult, ids)) {
+            ErrorCode checkTypeNotExists = new ErrorCode(
+                    ACCOUNT_NOT_EXISTS.getCode(),
+                    ACCOUNT_NOT_EXISTS.getMsg()
+                            .concat(SetUtils.disjunction(ids, idResult).toString()));
+            throw exception(checkTypeNotExists);
+        }
+        return resultList;
+    }
+
+    @Override
+    public AccountDO getAccount(Long id) {
+        AccountDO accountDO = accountMapper.selectById(id);
+        if (ObjectUtil.isNotEmpty(accountDO)) {
+            if (accountDO.getPropertyTypeId() != null) {
+                RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(accountDO.getPropertyTypeId());
+                accountDO.setRcategoryConfigDO(rcategoryConfig);
+            }
+            if (accountDO.getRfidId() != null) {
+                RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(accountDO.getRfidId());
+                accountDO.setRfidConfigDO(rfidConfig);
+            }
+            //查询摄像头的数据
+            if (StringUtils.isNotEmpty(accountDO.getCameraIds())) {
+                List<DeviceRespDTO> respDTOList = new ArrayList<>();
+                String[] split = accountDO.getCameraIds().split(",");
+                for (String s : split) {
+                    CommonResult<DeviceRespDTO> device = deviceApi.getDevice(s);
+                    respDTOList.add(device.getData());
+                }
+                accountDO.setAssetsList(respDTOList);
+            }
+        }
+        return accountDO;
+    }
+
+    @Override
+    public PageResult<AccountDO> getAccountPage(AccountPageReqVO pageReqVO) {
+        if (ObjectUtil.isEmpty(pageReqVO.getIsBoundCamera())) {
+            pageReqVO.setIsBoundCamera(false);
+        }
+        if (ObjectUtil.isEmpty(pageReqVO.getIsBoundRfid())) {
+            pageReqVO.setIsBoundRfid(false);
+        }
+        if (ObjectUtil.isEmpty(pageReqVO.getIsScrap())) {
+            pageReqVO.setIsScrap(false);
+        }
+        if (ObjectUtil.isEmpty(pageReqVO.getIsReportLoss())) {
+            pageReqVO.setIsReportLoss(false);
+        }
+        if (ObjectUtil.isEmpty(pageReqVO.getIsTransfer())) {
+            pageReqVO.setIsTransfer(false);
+        }
+        List<Long> list = new ArrayList<>();
+        if (StringUtils.isNotEmpty(pageReqVO.getPropertyTypeCodeList())) {
+            String[] split = pageReqVO.getPropertyTypeCodeList().split(",");
+            for (String info : split) {
+                LambdaQueryWrapper<TypeConfigDO> lqw = Wrappers.lambdaQuery();
+                lqw.eq(true, TypeConfigDO::getTypeCode, info);
+                TypeConfigDO typeConfigDO = typeConfigMapper.selectOne(lqw);
+                if (ObjectUtil.isNotEmpty(typeConfigDO)) {
+                    list.addAll(rcategoryConfigMapper.selectListByTypeParentId(typeConfigDO.getId()));
+                }
+            }
+        }
+        pageReqVO.setPropertyTypeIdList(list);
+        PageResult<AccountDO> accountDOPageResult = accountMapper.selectPage(pageReqVO);
+        if (ObjectUtil.isNotEmpty(accountDOPageResult.getList()) && accountDOPageResult.getList().size() > 0) {
+            accountDOPageResult.getList().stream().forEach(e -> {
+                RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(e.getPropertyTypeId());
+                e.setRcategoryConfigDO(rcategoryConfig);
+            });
+
+        }
+
+
+        return accountDOPageResult;
+    }
+
+    @Override
+    public List<StoreResourceDO> getAccountInfo(Long id) {
+        LambdaQueryWrapper<StoreResourceDO> lqw = Wrappers.lambdaQuery();
+        lqw.eq(true, StoreResourceDO::getPropertyId, id);
+        lqw.eq(true, StoreResourceDO::getIsDisplay, 1);
+        lqw.orderByAsc(true, StoreResourceDO::getUpdateTime);
+        List<StoreResourceDO> list = storeResourceMapper.selectList(lqw);
+        if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
+            list.stream().forEach(e -> {
+                CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(e.getUpdater()));
+                if (user.isSuccess()) {
+                    e.setUpdaterName(user.getData().getNickname());
+                }
+            });
+        }
+        return list;
+    }
+
+    @Override
+    public List<AccountExcelRespVO> getAccountList(AccountPageReqVO pageReqVO) {
+        List<AccountExcelRespVO> respVOList = new ArrayList<>();
+        List<AccountDO> list = accountMapper.selectListByReqVO(pageReqVO);
+        if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
+            list.stream().forEach(e -> {
+                AccountExcelRespVO accountExcelRespVO = new AccountExcelRespVO();
+                accountExcelRespVO.setPropertyCode(e.getPropertyCode());
+                accountExcelRespVO.setPropertyName(e.getPropertyName());
+                accountExcelRespVO.setNickname(e.getNickname());
+                accountExcelRespVO.setUserName(e.getUserName());
+                accountExcelRespVO.setUserDeptName(e.getUserDeptName());
+                RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(e.getPropertyTypeId());
+                if (ObjectUtil.isNotEmpty(rcategoryConfig)) {
+                    accountExcelRespVO.setBrand(rcategoryConfig.getBrand());
+                    accountExcelRespVO.setTypeName(rcategoryConfig.getTypeName());
+                    accountExcelRespVO.setSpecificationModel(rcategoryConfig.getSpecificationModel());
+                }
+                CommonResult<DictDataRespDTO> dictData = dictDataApi.getDictData(PROPERTY_USE_TYPE, e.getStatus().toString());
+                if (dictData.isSuccess()) {
+                    accountExcelRespVO.setStatusName(dictData.getData().getLabel());
+                }
+                respVOList.add(accountExcelRespVO);
+            });
+
+        }
+
+
+        return respVOList;
+    }
+
+    @Override
+    public List<DeviceRespDTO> getDeviceInfo(Long id) {
+        List<DeviceRespDTO> respDTOList = new ArrayList<>();
+        AccountDO accountDO = accountMapper.selectById(id);
+        //查询摄像头的数据
+        if (StringUtils.isNotEmpty(accountDO.getCameraIds())) {
+            String[] split = accountDO.getCameraIds().split(",");
+            for (String s : split) {
+                CommonResult<DeviceRespDTO> device = deviceApi.getDevice(s);
+                respDTOList.add(device.getData());
+            }
+            accountDO.setAssetsList(respDTOList);
+        }
+        return respDTOList;
+    }
+
+    @Override
+    public AccountDO getAccountById(Long id) {
+        AccountDO accountDO = accountMapper.selectById(id);
+        if (ObjectUtil.isNotEmpty(accountDO)) {
+            if (accountDO.getPropertyTypeId() != null) {
+                RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(accountDO.getPropertyTypeId());
+                accountDO.setRcategoryConfigDO(rcategoryConfig);
+            }
+            if (accountDO.getRfidId() != null) {
+                RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(accountDO.getRfidId());
+                accountDO.setRfidConfigDO(rfidConfig);
+            }
+            //查询摄像头的数据
+            if (StringUtils.isNotEmpty(accountDO.getCameraIds())) {
+                List<DeviceRespDTO> respDTOList = new ArrayList<>();
+                String[] split = accountDO.getCameraIds().split(",");
+                for (String s : split) {
+                    CommonResult<DeviceRespDTO> device = deviceApi.getDevice(s);
+                    respDTOList.add(device.getData());
+                }
+                accountDO.setAssetsList(respDTOList);
+            }
+            //获取标签
+            if (accountDO.getPropertyLabelId() != null) {
+                LabelConfigDO labelConfigDO = labelConfigMapper.selectById(accountDO.getPropertyLabelId());
+                String[] split = labelConfigDO.getLabelFields().split(",");
+                List<String> list = new ArrayList<>();
+                if (split.length > 0) {
+                    for (String key : split) {
+                        CommonResult<DictDataRespDTO> propertyLabelType = dictDataApi.getDictData("property_label_type", key);
+                        if (propertyLabelType.isSuccess()) {
+                            list.add(propertyLabelType.getData().getLabel());
+                        }
+                    }
+                    labelConfigDO.setLabelFieName(list);
+                    accountDO.setLabelConfigDO(labelConfigDO);
+                }
+
+            }
+        }
+        return accountDO;
+    }
+
+    @Override
+    public void createQRCodeById(Long id, Integer type) {
+        try {
+            //标签类型(0:二维码,1:条形码)
+            byte[] bytes = null;
+            if (type == 0) {
+                InputStream pngInStream = QF.getInputStream();
+                bytes = IOUtils.toByteArray(pngInStream);
+            } else {
+                InputStream pngInStream = QG.getInputStream();
+                bytes = IOUtils.toByteArray(pngInStream);
+            }
+//            InputStream pngInStream = QR.getInputStream();
+//            ByteArrayOutputStream out = new ByteArrayOutputStream();
+//            byte[] bytes = IOUtils.toByteArray(pngInStream);
+            AccountDO device = this.getAccountById(Long.valueOf(id));
+            fileApi.deleteByName(device.getId() + ".png");
+            BufferedImage imageBuff = QRcodeImageFont.convert(device, bytes, resourceFile_PingFangSCRegular.getInputStream());
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            ImageIO.write(imageBuff, "png", outputStream);
+            InputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
+            FileCreateReqDTO createReqDTO = new FileCreateReqDTO();
+            createReqDTO.setName(device.getId() + ".png");
+            createReqDTO.setPath(device.getId() + ".png");
+            createReqDTO.setContent(IOUtils.toByteArray(inputStream));
+            fileApi.createFilesOrigin(createReqDTO);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public Boolean insertBatch(List<AccountSaveReqVO> devices) {
+        if (ObjectUtil.isNotEmpty(devices) && devices.size() > 0) {
+            for (AccountSaveReqVO accountDO : devices) {
+                this.createAccountData(accountDO);
+            }
+        }
+
+        return true;
+    }
+
+}

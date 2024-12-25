@@ -1,0 +1,48 @@
+package com.sn.platform.module.building.controller.admin.usebill.vo;
+
+import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Schema(description = "管理后台 - 资产领用退库管理新增/修改 Request VO")
+@Data
+public class UseBillSaveReqVO {
+
+    @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "8581")
+    private Long id;
+
+    @Schema(description = "领用编号", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String useNumber;
+
+    /**
+     * 领用人/退库人id
+     */
+    @Schema(description = "领用人/退库人id", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Long useUserId;
+    /**
+     * 领用人/退库人名字
+     */
+    @Schema(description = "领用人/退库人名字", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String useUserName;
+    /**
+     * 资产数量
+     */
+    @Schema(description = "资产数量", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Integer numbers;
+
+    @Schema(description = "领用日期(退库日期)", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "领用日期(退库日期)不能为空")
+    private LocalDateTime useTime;
+
+    @Schema(description = "类型(参考枚举property_use_type)", example = "2")
+    private Long type;
+
+    @Schema(description = "情况说明")
+    private String remarks;
+    @Schema(description = "设备list")
+    private List<StoreResourceDO> accountDOList;
+}

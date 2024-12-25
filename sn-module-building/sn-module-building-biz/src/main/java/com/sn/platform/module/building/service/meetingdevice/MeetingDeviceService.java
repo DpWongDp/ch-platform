@@ -1,9 +1,11 @@
 package com.sn.platform.module.building.service.meetingdevice;
 
-import jakarta.validation.*;
-import com.sn.platform.module.building.controller.admin.meetingdevice.vo.*;
-import com.sn.platform.module.building.dal.dataobject.meetingdevice.MeetingDeviceDO;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.building.controller.admin.meetingdevice.vo.MeetingDevicePageReqVO;
+import com.sn.platform.module.building.controller.admin.meetingdevice.vo.MeetingDeviceRespVO;
+import com.sn.platform.module.building.controller.admin.meetingdevice.vo.MeetingDeviceSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.meetingdevice.MeetingDeviceDO;
+import jakarta.validation.Valid;
 
 /**
  * 会议室设备绑定关系 Service 接口

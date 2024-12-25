@@ -1,5 +1,7 @@
 package com.sn.platform.module.building.service.meeting;
 
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DevicePageReqDTO;
@@ -7,25 +9,26 @@ import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
+import com.sn.platform.module.building.controller.admin.meeting.vo.MeetingOverviewRespVO;
+import com.sn.platform.module.building.controller.admin.meeting.vo.MeetingPageReqVO;
+import com.sn.platform.module.building.controller.admin.meeting.vo.MeetingRespVO;
+import com.sn.platform.module.building.controller.admin.meeting.vo.MeetingSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.meeting.MeetingDO;
 import com.sn.platform.module.building.dal.dataobject.meetingdevice.MeetingDeviceDO;
 import com.sn.platform.module.building.dal.dataobject.meetingorder.MeetingOrderDO;
+import com.sn.platform.module.building.dal.mysql.meeting.MeetingMapper;
 import com.sn.platform.module.building.dal.mysql.meetingdevice.MeetingDeviceMapper;
 import com.sn.platform.module.building.dal.mysql.meetingorder.MeetingOrderMapper;
-import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.*;
-
-import com.sn.platform.module.building.controller.admin.meeting.vo.*;
-import com.sn.platform.module.building.dal.dataobject.meeting.MeetingDO;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.util.object.BeanUtils;
-
-import com.sn.platform.module.building.dal.mysql.meeting.MeetingMapper;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.building.enums.ErrorCodeConstants.*;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.MEETING_NOT_EXISTS;
 
 /**
  * 会议室信息管理 Service 实现类

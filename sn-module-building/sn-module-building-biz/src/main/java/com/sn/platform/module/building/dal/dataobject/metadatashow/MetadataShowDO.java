@@ -1,10 +1,11 @@
 package com.sn.platform.module.building.dal.dataobject.metadatashow;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import lombok.*;
-
-import java.time.LocalDateTime;
 
 /**
  * 信息发布节目 DO
