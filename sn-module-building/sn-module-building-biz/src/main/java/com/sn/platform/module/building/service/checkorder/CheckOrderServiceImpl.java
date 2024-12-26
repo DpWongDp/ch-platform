@@ -132,7 +132,9 @@ public class CheckOrderServiceImpl implements CheckOrderService {
         if (ObjectUtil.isNotEmpty(checkOrderDO)) {
             CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(checkOrderDO.getUserId());
             if (user.isSuccess()) {
-                checkOrderDO.setUserName(user.getData().getNickname());
+                Optional.ofNullable(user.getData())
+                        .map(AdminUserRespDTO::getNickname)
+                        .ifPresent(checkOrderDO::setUserName);
             }
         }
         return checkOrderDO;
