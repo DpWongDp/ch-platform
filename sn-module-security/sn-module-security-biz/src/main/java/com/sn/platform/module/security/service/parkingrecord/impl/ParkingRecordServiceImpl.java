@@ -9,10 +9,12 @@ import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.common.util.number.NumberUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.*;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.HomeParkingDayRespVO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordStandardPageRespVO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTenantCountRespVO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTrendRespVO;
@@ -27,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -236,4 +239,29 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
         return respList;
     }
 
+    @Override
+    public HomeParkingDayRespVO statisticsEnterRecordHome() {
+        HomeParkingDayRespVO result = HomeParkingDayRespVO.of();
+        //今日进场数
+        LocalDateTime[] today = LocalDateTimeUtils.today();
+        ParkingRecordCountReqVO todayReqVO = ParkingRecordCountReqVO.builder()
+                .startTime(today[0])
+                .endTime(today[1]).build();
+        ParkingRecordTenantCountRespVO todayCount = countTotalPark(todayReqVO);
+        result.setEnterToday(todayCount.getEnter());
+        //昨日进场数
+        LocalDateTime[] yesterday = LocalDateTimeUtils.yesterday();
+        ParkingRecordCountReqVO yesterdayReqVO = ParkingRecordCountReqVO.builder()
+                .startTime(yesterday[0])
+                .endTime(yesterday[1]).build();
+        ParkingRecordTenantCountRespVO yesterdayCount = countTotalPark(yesterdayReqVO);
+        result.setEnterYesterday(yesterdayCount.getEnter());
+        //环比
+        BigDecimal ringRate = NumberUtils.getRingRate(
+                BigDecimal.valueOf(result.getEnterToday()),
+                BigDecimal.valueOf(result.getEnterYesterday())
+        );
+        result.setRingRateToday(ringRate);
+        return result;
+    }
 }

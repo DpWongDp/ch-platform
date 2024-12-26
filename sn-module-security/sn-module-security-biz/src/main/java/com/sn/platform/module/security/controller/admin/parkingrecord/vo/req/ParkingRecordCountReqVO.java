@@ -2,6 +2,7 @@ package com.sn.platform.module.security.controller.admin.parkingrecord.vo.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -16,6 +17,7 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
  * @date 2024/11/19
  */
 @Data
+@Builder
 @Schema(description = "统计进出场数量请求对象类")
 public class ParkingRecordCountReqVO {
 

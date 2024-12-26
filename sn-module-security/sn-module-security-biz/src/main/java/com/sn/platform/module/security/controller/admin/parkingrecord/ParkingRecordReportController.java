@@ -3,6 +3,7 @@ package com.sn.platform.module.security.controller.admin.parkingrecord;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordCountReqVO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordStatisticsReqVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.HomeParkingDayRespVO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTenantCountRespVO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTrendRespVO;
 import com.sn.platform.module.security.service.parkingrecord.ParkingRecordService;
@@ -50,6 +51,12 @@ public class ParkingRecordReportController {
     @Operation(summary = "驾驶舱-安防(园区)-车辆通行记录趋势统计")
     public CommonResult<List<ParkingRecordTrendRespVO>> statisticsRecordTrend(ParkingRecordStatisticsReqVO reqVO){
         return success(parkingRecordService.statisticsRecordTrend(reqVO));
+    }
+
+    @GetMapping("/home/statistics")
+    @Operation(summary = "首页(驾驶舱)-车辆进场数统计")
+    public CommonResult<HomeParkingDayRespVO>  statisticsEnterRecordHome(){
+        return success(parkingRecordService.statisticsEnterRecordHome());
     }
 
 }
