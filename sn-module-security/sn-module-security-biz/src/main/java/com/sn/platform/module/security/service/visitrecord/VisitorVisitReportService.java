@@ -1,6 +1,7 @@
 package com.sn.platform.module.security.service.visitrecord;
 
 import com.sn.platform.framework.common.core.KeyValue;
+import com.sn.platform.module.security.controller.admin.visitrecord.vo.HomeVisitRecordDayRespVO;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitReportReqVO;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitReportRespVO;
 
@@ -29,4 +30,10 @@ public interface VisitorVisitReportService {
      * @return 每种预约原因类型的统计数据，以键值对形式返回，键为原因类型名称，值为该类型的预约数量
      */
     List<KeyValue<String, BigDecimal>> analysisAppointmentByReasonType(VisitorVisitReportReqVO vo);
+
+    /**
+     * 统计今日及昨日到访信息
+     * @return 统计信息
+     */
+    HomeVisitRecordDayRespVO statisticsVisitRecordHome();
 }

@@ -1,11 +1,15 @@
 package com.sn.platform.module.security.service.visitrecord;
 
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.util.date.DateIosUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.common.util.number.NumberUtils;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorAppointmentPageReqVO;
+import com.sn.platform.module.security.controller.admin.visitrecord.vo.HomeVisitRecordDayRespVO;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitRecordPageReqVO;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitReportReqVO;
 import com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitReportRespVO;
@@ -113,6 +117,32 @@ public class VisitorVisitReportServiceImpl implements VisitorVisitReportService{
                         BigDecimal.valueOf((long) map.getOrDefault("_value", 0)))
                 )
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public HomeVisitRecordDayRespVO statisticsVisitRecordHome() {
+        HomeVisitRecordDayRespVO result = HomeVisitRecordDayRespVO.of();
+        //今日到访数
+        LocalDateTime[] today = LocalDateTimeUtils.today();
+        Long todayCount = visitorVisitRecordMapper.selectCount(
+                new LambdaQueryWrapperX<VisitorVisitRecordDO>()
+                        .betweenIfPresent(VisitorVisitRecordDO::getPassTime, today[0], today[1])
+        );
+        result.setToday(todayCount);
+        //昨日到访数
+        LocalDateTime[] yesterday = LocalDateTimeUtils.yesterday();
+        Long yesterdayCount = visitorVisitRecordMapper.selectCount(
+                new LambdaQueryWrapperX<VisitorVisitRecordDO>()
+                        .betweenIfPresent(VisitorVisitRecordDO::getPassTime, yesterday[0], yesterday[1])
+        );
+        result.setYesterday(yesterdayCount);
+        //环比
+        BigDecimal ringRate = NumberUtils.getRingRate(
+                BigDecimal.valueOf(todayCount),
+                BigDecimal.valueOf(yesterdayCount)
+        );
+        result.setRingRateToday(ringRate);
+        return result;
     }
 
     /**
