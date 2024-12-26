@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.req.OrderStatisticsReqVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.req.ParkOrderTrendReqVO;
+import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.HomeRepairDayCountRespVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.OrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderTrendRespVO;
@@ -78,6 +79,12 @@ public class OrderReportController {
             throw exception("[园区侧驾驶舱]-获取维保工单统计趋势失败！非法入参:[{}]",reqVO);
         }
         return success(reportService.getOrderTrend(reqVO));
+    }
+
+    @GetMapping("/home/repair")
+    @Operation(summary = "首页(驾驶舱)-报事报修统计")
+    public CommonResult<HomeRepairDayCountRespVO> countRepairOrderHome(){
+        return success(reportService.countRepairOrderHome());
     }
 
 }

@@ -2,6 +2,7 @@ package com.sn.platform.module.maintenance.service.orderreport;
 
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.req.OrderStatisticsReqVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.req.ParkOrderTrendReqVO;
+import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.HomeRepairDayCountRespVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderTrendRespVO;
 import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
@@ -39,5 +40,11 @@ public interface OrderReportService {
      * @return 某种工单的统计结果
      */
     List<ParkOrderTrendRespVO> getOrderTrend(ParkOrderTrendReqVO reqVO);
+
+    /**
+     * 今日及昨日报事报修总数统计
+     * @return 统计结果
+     */
+    HomeRepairDayCountRespVO countRepairOrderHome();
 
 }

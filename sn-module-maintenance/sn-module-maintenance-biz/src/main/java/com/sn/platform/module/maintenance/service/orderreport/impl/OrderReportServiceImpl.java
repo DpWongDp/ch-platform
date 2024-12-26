@@ -5,10 +5,12 @@ import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.common.util.number.NumberUtils;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.req.OrderStatisticsReqVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.req.ParkOrderTrendReqVO;
+import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.HomeRepairDayCountRespVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderTrendRespVO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
@@ -29,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -207,5 +210,27 @@ public class OrderReportServiceImpl implements OrderReportService {
                     .toList();
         }
         return resultList;
+    }
+
+    @Override
+    public HomeRepairDayCountRespVO countRepairOrderHome() {
+        HomeRepairDayCountRespVO result = HomeRepairDayCountRespVO.of();
+        //今日报修工单数
+        LocalDateTime[] today = LocalDateTimeUtils.today();
+        Long todayCount = repairOrderMapper.selectCount(new LambdaQueryWrapperX<RepairOrderDO>()
+                .betweenIfPresent(RepairOrderDO::getRepairTime, today[0], today[1]));
+        result.setTotalToday(todayCount);
+        //昨日报修工单数
+        LocalDateTime[] yesterday = LocalDateTimeUtils.yesterday();
+        Long yesterdayCount = repairOrderMapper.selectCount(new LambdaQueryWrapperX<RepairOrderDO>()
+                .betweenIfPresent(RepairOrderDO::getRepairTime, yesterday[0], yesterday[1]));
+        result.setTotalYesterday(yesterdayCount);
+        //环比
+        BigDecimal ringRate = NumberUtils.getRingRate(
+                BigDecimal.valueOf(todayCount),
+                BigDecimal.valueOf(yesterdayCount)
+        );
+        result.setRingRateToday(ringRate);
+        return result;
     }
 }
