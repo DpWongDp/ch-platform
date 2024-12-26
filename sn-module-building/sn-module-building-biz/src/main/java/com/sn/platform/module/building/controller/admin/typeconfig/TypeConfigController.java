@@ -31,7 +31,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产类型信息管理")
 @RestController
-@RequestMapping("/property/type-config")
+@RequestMapping("/building/property/type-config")
 @Validated
 public class TypeConfigController {
 

@@ -27,7 +27,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产盘点设备")
 @RestController
-@RequestMapping("/property/check-order-device")
+@RequestMapping("/building/property/check-order-device")
 @Validated
 public class CheckOrderDeviceController {
 

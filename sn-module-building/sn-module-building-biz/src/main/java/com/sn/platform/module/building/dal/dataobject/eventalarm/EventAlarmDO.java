@@ -16,8 +16,8 @@ import java.util.List;
  *
  * @author 顺德农商行
  */
-@TableName("property_event_alarm")
-@KeySequence("property_event_alarm_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName("building_event_alarm")
+@KeySequence("building_event_alarm_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)

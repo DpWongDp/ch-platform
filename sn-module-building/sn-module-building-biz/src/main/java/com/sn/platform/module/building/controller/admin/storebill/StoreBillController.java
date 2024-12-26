@@ -27,7 +27,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产入库出库管理")
 @RestController
-@RequestMapping("/property/store-bill")
+@RequestMapping("/building/property/store-bill")
 @Validated
 public class StoreBillController {
 

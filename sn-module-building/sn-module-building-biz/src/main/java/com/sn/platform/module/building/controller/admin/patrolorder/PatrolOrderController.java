@@ -26,7 +26,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产巡更工单")
 @RestController
-@RequestMapping("/property/patrol-order")
+@RequestMapping("/building/property/patrol-order")
 @Validated
 public class PatrolOrderController {
 

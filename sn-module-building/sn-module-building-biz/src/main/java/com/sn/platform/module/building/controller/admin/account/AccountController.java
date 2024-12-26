@@ -54,7 +54,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产台账管理")
 @RestController
-@RequestMapping("/property/account")
+@RequestMapping("/building/property/account")
 @Validated
 @Slf4j
 public class AccountController {

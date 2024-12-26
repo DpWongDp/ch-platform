@@ -11,8 +11,8 @@ import lombok.*;
  *
  * @author 顺德农商行
  */
-@TableName("property_store_config")
-@KeySequence("property_store_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName("building_store_config")
+@KeySequence("building_store_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)

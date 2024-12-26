@@ -143,8 +143,8 @@
         select
         <include refid="BaseStoreColumns"></include>
         from property_account pa
-        LEFT JOIN property_store_resource psr on pa.id=psr.property_id
-        LEFT JOIN property_rcategory_config ptc on pa.property_type_id=ptc.id
+        LEFT JOIN building_store_resource psr on pa.id=psr.property_id
+        LEFT JOIN building_rcategory_config ptc on pa.property_type_id=ptc.id
         <where>
             psr.use_number=#{storeId}
         </where>
@@ -152,9 +152,9 @@
     <select id="selectListByTriggerStoreId" resultMap="BaseResultMap">
         select
         <include refid="BaseColumns"></include>
-        from property_account pa
-        LEFT JOIN property_store_resource psr on pa.id=psr.property_id
-        LEFT JOIN property_rcategory_config ptc on pa.property_type_id=ptc.id
+        from building_account pa
+        LEFT JOIN building_store_resource psr on pa.id=psr.property_id
+        LEFT JOIN building_rcategory_config ptc on pa.property_type_id=ptc.id
         <where>
             psr.use_number=#{storeId}
         </where>
@@ -162,8 +162,8 @@
     <select id="selectListByRcategoryId" resultMap="BaseResultMap">
         select
         <include refid="BaseColumns"></include>
-        from property_account pa
-        LEFT JOIN property_rcategory_config ptc on pa.property_type_id=ptc.id
+        from building_account pa
+        LEFT JOIN building_rcategory_config ptc on pa.property_type_id=ptc.id
         <where>
             <if test="rcategoryId !=null">
                 ptc.rcategory_id=#{rcategoryId}

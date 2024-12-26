@@ -29,7 +29,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产仓库台账信息中间")
 @RestController
-@RequestMapping("/property/store-resource")
+@RequestMapping("/building/property/store-resource")
 @Validated
 public class StoreResourceController {
 

@@ -28,7 +28,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产安装拆卸管理")
 @RestController
-@RequestMapping("/property/detach-bill")
+@RequestMapping("/building/property/detach-bill")
 @Validated
 public class DetachBillController {
 
@@ -84,7 +84,7 @@ public class DetachBillController {
               HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<DetachBillDO> list = detachBillService.getDetachBillList(pageReqVO);
-        if (DictTypeConstants.AZ_STATUS.equals(pageReqVO.getType())){
+        if (DictTypeConstants.AZ_STATUS.longValue() == pageReqVO.getType()){
             // 导出 Excel
             ExcelUtils.write(response, "资产安装拆卸管理.xls", "数据", DetachBillInstallExcelRespVO.class,
                     BeanUtils.toBean(list, DetachBillInstallExcelRespVO.class));

@@ -28,7 +28,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产领用退库管理")
 @RestController
-@RequestMapping("/property/use-bill")
+@RequestMapping("/building/property/use-bill")
 @Validated
 public class UseBillController {
 

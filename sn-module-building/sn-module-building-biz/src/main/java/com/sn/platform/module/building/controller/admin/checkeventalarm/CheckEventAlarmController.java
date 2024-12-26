@@ -31,7 +31,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 盘点告警信息管理")
 @RestController
-@RequestMapping("/property/check-event-alarm")
+@RequestMapping("/building/property/check-event-alarm")
 @Validated
 public class CheckEventAlarmController {
 

@@ -15,7 +15,7 @@
         SUM( CASE WHEN e.`status` = 1 THEN 1 ELSE 0 END ) AS 'patrolledAssetsTotal',
         SUM( CASE WHEN e.`status` = 2 THEN 1 ELSE 0 END ) AS 'reportExceptionsTotal'
     FROM
-        property_patrol_order_device e
+    building_patrol_order_device e
     <where>
         <if test="orderId !=null">
             e.order_id=#{orderId}

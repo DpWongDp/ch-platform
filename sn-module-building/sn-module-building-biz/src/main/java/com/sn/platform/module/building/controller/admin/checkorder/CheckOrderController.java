@@ -29,7 +29,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产盘点工单")
 @RestController
-@RequestMapping("/property/check-order")
+@RequestMapping("/building/property/check-order")
 @Validated
 public class CheckOrderController {
 

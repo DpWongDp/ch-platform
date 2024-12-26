@@ -29,7 +29,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产标签管理")
 @RestController
-@RequestMapping("/property/label-config")
+@RequestMapping("/building/property/label-config")
 @Validated
 public class LabelConfigController {
 

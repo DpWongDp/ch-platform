@@ -29,7 +29,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产计划设备")
 @RestController
-@RequestMapping("/property/patrol-plan-device")
+@RequestMapping("/building/property/patrol-plan-device")
 @Validated
 public class PatrolPlanDeviceController {
 

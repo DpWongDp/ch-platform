@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
  *
  * @author 顺德农商行
  */
-@TableName("property_check_order")
-@KeySequence("property_check_order_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName("building_check_order")
+@KeySequence("building_check_order_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)

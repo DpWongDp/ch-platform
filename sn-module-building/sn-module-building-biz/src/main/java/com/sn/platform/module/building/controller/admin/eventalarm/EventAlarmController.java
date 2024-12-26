@@ -29,7 +29,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产类型告警信息管理")
 @RestController
-@RequestMapping("/property/event-alarm")
+@RequestMapping("/building/property/event-alarm")
 @Validated
 public class EventAlarmController {
 

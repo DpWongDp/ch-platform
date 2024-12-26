@@ -14,8 +14,8 @@ import java.util.List;
  *
  * @author 顺德农商行
  */
-@TableName("property_label_config")
-@KeySequence("property_label_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName("building_label_config")
+@KeySequence("building_label_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)

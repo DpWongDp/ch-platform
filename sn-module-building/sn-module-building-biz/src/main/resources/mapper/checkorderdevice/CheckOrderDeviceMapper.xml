@@ -14,7 +14,7 @@
         SUM( CASE WHEN e.`status` = 0 THEN 1 ELSE 0 END ) AS 'pendingPatrolAssetsTotal',
         SUM( CASE WHEN e.`status` != 0 THEN 1 ELSE 0 END ) AS 'patrolledAssetsTotal'
         FROM
-        property_check_order_device e
+        building_check_order_device e
         <where>
             <if test="orderId !=null">
                 e.order_id=#{orderId}

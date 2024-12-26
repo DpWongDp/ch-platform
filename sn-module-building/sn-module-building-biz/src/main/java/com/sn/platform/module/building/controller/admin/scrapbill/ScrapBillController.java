@@ -30,7 +30,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产报废报丢转移管理")
 @RestController
-@RequestMapping("/property/scrap-bill")
+@RequestMapping("/building/property/scrap-bill")
 @Validated
 public class ScrapBillController {
 

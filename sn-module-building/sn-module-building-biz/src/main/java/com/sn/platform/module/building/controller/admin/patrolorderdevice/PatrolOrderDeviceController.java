@@ -30,7 +30,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产巡更工单设备")
 @RestController
-@RequestMapping("/property/patrol-order-device")
+@RequestMapping("/building/property/patrol-order-device")
 @Validated
 public class PatrolOrderDeviceController {
 

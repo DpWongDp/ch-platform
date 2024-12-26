@@ -31,7 +31,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 仓库信息管理")
 @RestController
-@RequestMapping("/property/store-config")
+@RequestMapping("/building/property/store-config")
 @Validated
 public class StoreConfigController {
 

@@ -34,6 +34,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -46,7 +47,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 资产品类管理")
 @RestController
-@RequestMapping("/property/rcategory-config")
+@RequestMapping("/building/property/rcategory-config")
 @Validated
 public class RcategoryConfigController {
 
@@ -151,7 +152,7 @@ public class RcategoryConfigController {
             response.setContentType("application/vnd.ms-excel");
             response.setCharacterEncoding("utf-8");
             // 这里URLEncoder.encode可以防止中文乱码，所有通过后端的文件下载都可以如此处理
-            String fileName = URLEncoder.encode("资产品类管理导入模板", "UTF-8");
+            String fileName = URLEncoder.encode("资产品类管理导入模板", StandardCharsets.UTF_8);
             response.setHeader("Access-Control-Expose-Headers", "Content-Disposition");
             response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
             response.flushBuffer();
@@ -179,8 +180,6 @@ public class RcategoryConfigController {
                 throw new RuntimeException("文件是空");
             }
             //创建、更新用户和时间
-            RcategoryConfigDO device = new RcategoryConfigDO();
-            //查询设备编号
             RcategoryConfigPageReqVO pageReqVO=new RcategoryConfigPageReqVO();
             List<String> deviceCodeList = rcategoryConfigService.getRcategoryConfigList(pageReqVO).stream().map(RcategoryConfigDO::getRcategoryCode).collect(Collectors.toList());
             EasyExcel.read(file.getInputStream(),

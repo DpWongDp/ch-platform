@@ -18,7 +18,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 -资产模块 - 巡更工单流转管理")
 @RestController
-@RequestMapping("/property/patrol-order-flowPath")
+@RequestMapping("/building/property/patrol-order-flowPath")
 @Validated
 public class PatrolOrderFlowPathController {
 
