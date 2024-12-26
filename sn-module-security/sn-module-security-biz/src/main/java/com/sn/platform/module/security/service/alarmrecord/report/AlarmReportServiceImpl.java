@@ -766,4 +766,55 @@ public class AlarmReportServiceImpl {
         );
         return resultVO;
     }
+
+    /**
+     * 首页(驾驶舱)-告警记录统计
+     * @return 统计数据
+     */
+    public HomeRecordStatisticRespVO statisticsAlarmRecordHome(){
+        HomeRecordStatisticRespVO result = HomeRecordStatisticRespVO.of();
+        // 当天
+        LocalDateTime[] todayTimes = LocalDateTimeUtils.today();
+        long totalToday = alarmRecordService.count(
+                Wrappers.<AlarmRecordDO>lambdaQuery()
+                        .between(AlarmRecordDO::getCreateTime,
+                                formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
+        );
+        result.setTotalToday(BigDecimal.valueOf(totalToday));
+        // 昨天
+        LocalDateTime[] yesterdayTimes = LocalDateTimeUtils.yesterday();
+        long totalYesterday = alarmRecordService.count(
+                Wrappers.<AlarmRecordDO>lambdaQuery()
+                        .between(AlarmRecordDO::getCreateTime,
+                                formatNormal(yesterdayTimes[0]), formatNormal(yesterdayTimes[1]))
+        );
+        result.setTotalYesterday(BigDecimal.valueOf(totalYesterday));
+        result.setRingRateToday(getRingRate(BigDecimal.valueOf(totalToday), BigDecimal.valueOf(totalYesterday)));
+        return result;
+    }
+
+    /**
+     * 首页(驾驶舱)-告警工单统计
+     * @return 统计数据
+     */
+    public HomeOrderStatisticRespVO statisticsAlarmOrder(){
+        HomeOrderStatisticRespVO result = HomeOrderStatisticRespVO.of();
+        LocalDateTime[] todayTimes = LocalDateTimeUtils.today();
+        //今日告警工单总数
+        long totalToday = alarmOrderService.count(
+                Wrappers.<AlarmOrderDO>lambdaQuery()
+                        .between(AlarmOrderDO::getCreateTime,
+                                formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
+        );
+        result.setTotal(BigDecimal.valueOf(totalToday));
+        //今日待处理工单总数
+        long unconfirmedBeforeToday = alarmOrderService.count(
+                Wrappers.<AlarmOrderDO>lambdaQuery()
+                        .between(AlarmOrderDO::getCreateTime,
+                                formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
+                        .ne(AlarmOrderDO::getState, AlarmOrderStateEnum.HANDLED.getCode())
+        );
+        result.setUnconfirmedTotal(BigDecimal.valueOf(unconfirmedBeforeToday));
+        return result;
+    }
 }

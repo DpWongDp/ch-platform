@@ -180,4 +180,16 @@ public class AlarmRecordReportController {
     ) {
         return success(alarmReportService.analysisAlarmOrderCockpitByFinishSituationByGroup(reqVO));
     }
+
+    @GetMapping("/home/record/statistic")
+    @Operation(summary = "首页(驾驶舱)-告警记录统计")
+    public CommonResult<HomeRecordStatisticRespVO> statisticAlarmRecordHome() {
+        return success(alarmReportService.statisticsAlarmRecordHome());
+    }
+
+    @GetMapping("/home/order/statistic")
+    @Operation(summary = "首页(驾驶舱)-告警工单统计")
+    public CommonResult<HomeOrderStatisticRespVO> statisticAlarmOrderHome() {
+        return success(alarmReportService.statisticsAlarmOrder());
+    }
 }
