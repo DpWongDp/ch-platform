@@ -1,0 +1,21 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="sn-energy" type="docker-deploy" factoryName="dockerfile" server-name="Docker244">
+    <deployment type="dockerfile">
+      <settings>
+        <option name="imageTag" value="sn-energy:241227" />
+        <option name="containerName" value="sn-energy" />
+        <option name="portBindings">
+          <list>
+            <DockerPortBindingImpl>
+              <option name="containerPort" value="48098" />
+              <option name="hostPort" value="48098" />
+            </DockerPortBindingImpl>
+          </list>
+        </option>
+        <option name="commandLineOptions" value="--net=host --restart always --privileged=true --memory=2G -e TZ=Asia/Shanghai" />
+        <option name="sourceFilePath" value="sn-module-energy/sn-module-energy-biz/Dockerfile" />
+      </settings>
+    </deployment>
+    <method v="2" />
+  </configuration>
+</component>

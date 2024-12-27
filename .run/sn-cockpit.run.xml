@@ -1,0 +1,21 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="sn-cockpit" type="docker-deploy" factoryName="dockerfile" server-name="Docker216">
+    <deployment type="dockerfile">
+      <settings>
+        <option name="imageTag" value="sn-cockpit:240822" />
+        <option name="containerName" value="sn-cockpit" />
+        <option name="portBindings">
+          <list>
+            <DockerPortBindingImpl>
+              <option name="containerPort" value="48092" />
+              <option name="hostPort" value="48092" />
+            </DockerPortBindingImpl>
+          </list>
+        </option>
+        <option name="commandLineOptions" value="--net=host --restart always --privileged=true --memory=2G -e TZ=Asia/Shanghai" />
+        <option name="sourceFilePath" value="sn-module-cockpit/sn-module-cockpit-biz/Dockerfile" />
+      </settings>
+    </deployment>
+    <method v="2" />
+  </configuration>
+</component>
