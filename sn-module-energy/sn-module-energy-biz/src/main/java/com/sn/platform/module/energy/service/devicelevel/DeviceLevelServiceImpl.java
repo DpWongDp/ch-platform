@@ -2,6 +2,7 @@ package com.sn.platform.module.energy.service.devicelevel;
 
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -174,10 +175,15 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
     public PageResult<DeviceRespDTO> getDevicePage(DevicePageReqVO pageVO) {
         PageResult<DeviceRespDTO> pageResult = new PageResult<>();
         SpaceDevicePageReqDTO spaceDevicePageReqDTO = new SpaceDevicePageReqDTO();
-        spaceDevicePageReqDTO.setProductCodes(pageVO.getProductCodes());
+        Optional.ofNullable(pageVO.getProductCodes())
+                .filter(StrUtil::isNotBlank)
+                .ifPresent(spaceDevicePageReqDTO::setProductCodes);
+        Optional.ofNullable(pageVO.getProductCategoryCode())
+                .filter(StrUtil::isNotBlank)
+                .ifPresent(spaceDevicePageReqDTO::setProductCategory);
         spaceDevicePageReqDTO.setDeviceName(pageVO.getDeviceName());
         spaceDevicePageReqDTO.setSpaceName(pageVO.getSpaceName());
-        List<DeviceRespDTO> deviceTreeList = deviceApi.getDeviceTreeList(spaceDevicePageReqDTO).getData();
+        List<DeviceRespDTO> deviceTreeList = deviceApi.getDeviceTreeList(spaceDevicePageReqDTO).getUncheckedData();
         List<DeviceRespDTO> removeList = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(deviceTreeList)) {
             deviceTreeList.stream()
