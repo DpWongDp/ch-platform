@@ -1,6 +1,8 @@
 package com.sn.platform.module.energy.service.cockpit;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -11,9 +13,11 @@ import com.sn.platform.framework.es.mapper.WaterMeterMapper;
 import com.sn.platform.framework.es.utils.EsUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceProductInfoDTO;
+import com.sn.platform.module.energy.controller.admin.cockpit.homecockpit.vo.ElectricityStatisticsVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.homecockpit.vo.HomeEnergyStatisticsRespVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
+import com.sn.platform.module.energy.enums.carbondataconfiguration.EnergyDeviceTypeEnum;
 import com.sn.platform.module.energy.enums.metering.EnergyTypeEnum;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
@@ -34,10 +38,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -64,6 +65,93 @@ public class HomeCockpitReportServiceImpl {
 
     @Resource
     private ElectricMeterMapper electricMeterMapper;
+
+    /**
+     * 统计能耗用量（水、电）
+     * @param energyType 能源类型
+     * @return 结果
+     */
+    public ElectricityStatisticsVO statisticsDosage(Integer energyType){
+        ElectricityStatisticsVO vo = new ElectricityStatisticsVO();
+        Date date = new Date();
+        if (EnergyTypeEnum.ELECTRICITY.getValue().equals(energyType)){
+            //电
+            vo.setDayTotal(countElectricityDosage(DateUtil.beginOfDay(date), DateUtil.endOfDay(date)));
+            vo.setMonthTotal(countElectricityDosage(DateUtil.beginOfMonth(date), DateUtil.endOfMonth(date)));
+            vo.setYearTotal(countElectricityDosage(DateUtil.beginOfYear(date), DateUtil.endOfYear(date)));
+        }else if (EnergyTypeEnum.WATER.getValue().equals(energyType)){
+            //水
+            vo.setDayTotal(countWaterDosage(DateUtil.beginOfDay(date), DateUtil.endOfDay(date)));
+            vo.setMonthTotal(countWaterDosage(DateUtil.beginOfMonth(date), DateUtil.endOfMonth(date)));
+            vo.setYearTotal(countWaterDosage(DateUtil.beginOfYear(date), DateUtil.endOfYear(date)));
+        }else {
+            throw exception("未知能源类型");
+        }
+        return vo;
+    }
+
+    public BigDecimal countElectricityDosage(DateTime startTime, DateTime endTime){
+        // 本月用电量
+        List<DeviceLevelDO> deviceList = deviceLevelMapper.selectList(Wrappers.<DeviceLevelDO>lambdaQuery()
+                // 获取仪表层级一级所有电表
+                .eq(DeviceLevelDO::getParentId, 0L)
+                .eq(DeviceLevelDO::getType, EnergyDeviceTypeEnum.ELECTRICITY.getValue()));
+
+        List<DeviceProductInfoDTO> productList;
+        Set<String> indexNames;
+
+        if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(deviceList)){
+            productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
+                    .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
+
+            indexNames = esUtils.indexNames(productList.stream()
+                    .map(dto -> String.valueOf(dto.getId()))
+                    .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
+            // 如果没有索引则全部赋0
+            if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(indexNames)){
+                SearchResponse thisMonth = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
+                        .indexName(indexNames.toArray(new String[0]))
+                        .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
+                                .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
+                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime),
+                                LocalDateTimeUtils.getTimestamp(endTime))
+                        .sum(ElectricMeterDocument::getValue));
+                return BigDecimal.valueOf(((ParsedSum) thisMonth.getAggregations().get("valueSum")).getValue());
+            }
+        }
+        return BigDecimal.ZERO;
+    }
+
+    public BigDecimal countWaterDosage(DateTime startTime, DateTime endTime){
+        // 本月用水量
+        List<DeviceLevelDO> deviceList = deviceLevelMapper.selectList(Wrappers.<DeviceLevelDO>lambdaQuery()
+                // 获取仪表层级一级所有水表
+                .eq(DeviceLevelDO::getParentId, 0L)
+                .eq(DeviceLevelDO::getType, EnergyDeviceTypeEnum.WATER.getValue()));
+
+        List<DeviceProductInfoDTO> productList;
+        Set<String> indexNames;
+        if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(deviceList)){
+            productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
+                    .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
+
+            indexNames = esUtils.indexNames(productList.stream()
+                    .map(dto -> String.valueOf(dto.getId()))
+                    .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
+            // 如果没有索引则全部赋0
+            if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(indexNames)){
+                SearchResponse thisMonthWater = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
+                        .indexName(indexNames.toArray(new String[0]))
+                        .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
+                                .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
+                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime.toLocalDateTime()),
+                                LocalDateTimeUtils.getTimestamp(endTime))
+                        .sum(ElectricMeterDocument::getValue));
+                return BigDecimal.valueOf(((ParsedSum) thisMonthWater.getAggregations().get("valueSum")).getValue());
+            }
+        }
+        return BigDecimal.ZERO;
+    }
 
     public List<HomeEnergyStatisticsRespVO> statisticsYearValue(Integer energyType){
         //数据准备

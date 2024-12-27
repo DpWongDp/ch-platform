@@ -1,5 +1,7 @@
 package com.sn.platform.module.energy.controller.admin.cockpit.homecockpit;
 
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.energy.controller.admin.cockpit.homecockpit.vo.ElectricityStatisticsVO;
 import com.sn.platform.module.energy.controller.admin.cockpit.homecockpit.vo.HomeEnergyStatisticsRespVO;
 import com.sn.platform.module.energy.service.cockpit.HomeCockpitReportServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,9 +32,14 @@ public class HomeCockpitReportController {
 
     @GetMapping("/statistics/year")
     @Operation(summary = "统计近12个月的能耗信息")
-    public List<HomeEnergyStatisticsRespVO> statisticsYearValue(@RequestParam("energyType") Integer energyType){
-        return homeCockpitReportService.statisticsYearValue(energyType);
+    public CommonResult<List<HomeEnergyStatisticsRespVO>> statisticsYearValue(@RequestParam("energyType") Integer energyType){
+        return CommonResult.success(homeCockpitReportService.statisticsYearValue(energyType));
     }
 
+    @GetMapping("/statistics/dosage")
+    @Operation(summary = "统计能耗用量（水、电）")
+    public CommonResult<ElectricityStatisticsVO> statisticsDosage(@RequestParam("energyType") Integer energyType){
+        return CommonResult.success(homeCockpitReportService.statisticsDosage(energyType));
+    }
 
 }
