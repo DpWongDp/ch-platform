@@ -2,8 +2,6 @@ package com.sn.platform.module.energy.service.devicelevel;
 
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -15,15 +13,13 @@ import com.sn.platform.module.energy.controller.admin.devicelevel.vo.*;
 import com.sn.platform.module.energy.convert.devicelevel.DeviceLevelConvert;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
+import jakarta.annotation.Resource;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -67,6 +63,8 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         validateDeviceLevelExists(id);
         // 删除
         deviceLevelMapper.deleteById(id);
+        // 递归删除子类
+        deleteSubDeviceLevelDOS(Collections.singleton(id));
     }
 
     @SuppressWarnings("ALL")
@@ -80,25 +78,48 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
 
     @Override
     public void deleteBatchDeviceLevel(Set<Long> ids) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return;
+        }
         // 校验存在
-        validateDeviceLevelExists(ids);
+        List<DeviceLevelDO> deviceLevelDOS = validateDeviceLevelExists(ids);
+        if (CollectionUtils.isEmpty(deviceLevelDOS)) {
+            return;
+        }
         // 删除
-        deviceLevelMapper.deleteBatchIds(ids);
+        deviceLevelMapper.deleteByIds(ids);
+        // 递归删除子类
+        deleteSubDeviceLevelDOS(ids);
+    }
+
+    private void deleteSubDeviceLevelDOS(Set<Long> ids) {
+        List<DeviceLevelDO> subDeviceLevelDOS = deviceLevelMapper.selectList(
+                Wrappers.<DeviceLevelDO>lambdaQuery()
+                        .in(DeviceLevelDO::getParentId, ids)
+                        .eq(DeviceLevelDO::getDeleted, 0)
+        );
+        // 删除
+        deviceLevelMapper.deleteByIds(ids);
+        if (CollectionUtils.isEmpty(subDeviceLevelDOS)) {
+            return;
+        }
+        // 递归删除子类
+        deleteSubDeviceLevelDOS(subDeviceLevelDOS.stream().map(DeviceLevelDO::getId).collect(Collectors.toSet()));
     }
 
     @SuppressWarnings("ALL")
     private List<DeviceLevelDO> validateDeviceLevelExists(Set<Long> ids) {
         List<DeviceLevelDO> resultList = deviceLevelMapper
-            .selectList(DeviceLevelDO::getId, ids);
+                .selectList(DeviceLevelDO::getId, ids);
         Set<Long> idResult = resultList
-            .stream()
-            .map(DeviceLevelDO::getId)
-            .collect(Collectors.toSet());
+                .stream()
+                .map(DeviceLevelDO::getId)
+                .collect(Collectors.toSet());
         if (!SetUtils.isEqualSet(idResult, ids)) {
             ErrorCode checkTypeNotExists = new ErrorCode(
-            DEVICE_LEVEL_NOT_EXISTS.getCode(),
-            DEVICE_LEVEL_NOT_EXISTS.getMsg()
-            .concat(SetUtils.disjunction(ids, idResult).toString()));
+                    DEVICE_LEVEL_NOT_EXISTS.getCode(),
+                    DEVICE_LEVEL_NOT_EXISTS.getMsg()
+                            .concat(SetUtils.disjunction(ids, idResult).toString()));
             throw exception(checkTypeNotExists);
         }
         return resultList;
@@ -139,12 +160,11 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
 
     @Override
     public Boolean createDeviceLevelList(List<DeviceLevelCreateReqVO> createReqVO) {
-        for (DeviceLevelCreateReqVO create: createReqVO ) {
+        for (DeviceLevelCreateReqVO create : createReqVO) {
             DeviceLevelDO deviceLevelDO = deviceLevelMapper.selectById(create.getParentId());
-            if (ObjectUtil.isNotEmpty(deviceLevelDO)){
+            if (ObjectUtil.isNotEmpty(deviceLevelDO)) {
                 create.setParentName(deviceLevelDO.getDeviceName());
             }
-
             this.createDeviceLevel(create);
         }
         return true;
@@ -152,63 +172,61 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
 
     @Override
     public PageResult<DeviceRespDTO> getDevicePage(DevicePageReqVO pageVO) {
-        PageResult<DeviceRespDTO> pageResult=new PageResult<>();
-        SpaceDevicePageReqDTO spaceDevicePageReqDTO=new SpaceDevicePageReqDTO();
+        PageResult<DeviceRespDTO> pageResult = new PageResult<>();
+        SpaceDevicePageReqDTO spaceDevicePageReqDTO = new SpaceDevicePageReqDTO();
         spaceDevicePageReqDTO.setProductCodes(pageVO.getProductCodes());
         spaceDevicePageReqDTO.setDeviceName(pageVO.getDeviceName());
         spaceDevicePageReqDTO.setSpaceName(pageVO.getSpaceName());
         List<DeviceRespDTO> deviceTreeList = deviceApi.getDeviceTreeList(spaceDevicePageReqDTO).getData();
-        List<DeviceRespDTO> removeList=new ArrayList<>();
-        deviceTreeList.forEach(e->{
-            LambdaQueryWrapper<DeviceLevelDO> lqw=Wrappers.lambdaQuery();
-            lqw.eq(true,DeviceLevelDO::getDeviceCode,e.getDeviceCode());
-            Long aLong = deviceLevelMapper.selectCount(lqw);
-            if (aLong>0){
-                removeList.add(e);
-            }
-        });
+        List<DeviceRespDTO> removeList = new ArrayList<>();
+        if (CollectionUtils.isNotEmpty(deviceTreeList)) {
+            deviceTreeList.stream()
+                    .filter(e -> deviceLevelMapper.exists(
+                            Wrappers.<DeviceLevelDO>lambdaQuery()
+                                    .eq(DeviceLevelDO::getDeviceCode, e.getDeviceCode())
+                                    .eq(DeviceLevelDO::getDeleted, 0)
+                    )).forEach(removeList::add);
+        }
         deviceTreeList.removeAll(removeList);
-        if (StringUtils.isNotEmpty(pageVO.getDeviceName())){
-
-        }
-        if (StringUtils.isNotEmpty(pageVO.getSpaceName())){
-
-        }
-        pageResult.setTotal(Long.valueOf(deviceTreeList.size()));
-        pageResult.setList(deviceTreeList.stream().skip(pageVO.getPageSize()*(pageVO.getPageNo()-1)).limit(pageVO.getPageSize()).collect(Collectors.toList()));
+        pageResult.setTotal((long) CollectionUtils.size(deviceTreeList));
+        pageResult.setList(
+                deviceTreeList.stream()
+                        .skip((long) pageVO.getPageSize() * (pageVO.getPageNo() - 1))
+                        .limit(pageVO.getPageSize()).toList()
+        );
         return pageResult;
     }
 
     @Override
     public List<DeviceRespDTO> getListBySpaceId(DevicePageReqVO pageVO) {
-        List<DeviceRespDTO> respDTOList=new ArrayList<>();
+        List<DeviceRespDTO> respDTOList = new ArrayList<>();
         //如果区域为根目录.则查询全部
-         List<DeviceLevelDO> list=deviceLevelMapper.getListBySpaceId(pageVO.getType(),pageVO.getSpaceId());
-        if (list!=null&&list.size()>0){
-            list.stream().forEach(e-> {
+        List<DeviceLevelDO> list = deviceLevelMapper.getListBySpaceId(pageVO.getType(), pageVO.getSpaceId());
+        if (CollectionUtils.isNotEmpty(list)) {
+            list.forEach(e -> {
                 DeviceRespDTO data = deviceApi.getDevice(e.getDeviceId()).getData();
-               if (ObjectUtil.isNotEmpty(data)){
-                   respDTOList.add(data);
-               }
+                if (ObjectUtil.isNotEmpty(data)) {
+                    respDTOList.add(data);
+                }
             });
         }
-         return respDTOList;
+        return respDTOList;
     }
-    
+
     @Override
     public BaseMapperX<DeviceLevelDO> getBaseMapper() {
         return deviceLevelMapper;
     }
-    
-    private List<DeviceLevelTreeRepVO> getSubDeviceLevelList(List<DeviceLevelTreeRepVO> list, Long pantId){
+
+    private List<DeviceLevelTreeRepVO> getSubDeviceLevelList(List<DeviceLevelTreeRepVO> list, Long pantId) {
         List<DeviceLevelTreeRepVO> result = new ArrayList<>();
-        if(ArrayUtil.isNotEmpty(list)){
-            for (DeviceLevelTreeRepVO vo: list){
-                if(null != pantId && pantId.equals(vo.getParentId())){
+        if (ArrayUtil.isNotEmpty(list)) {
+            for (DeviceLevelTreeRepVO vo : list) {
+                if (null != pantId && pantId.equals(vo.getParentId())) {
                     vo.setDeviceRespDTO(deviceApi.getDevice(vo.getDeviceId()).getData());
-                    if(vo.getTreeCount() > 0 ){
+                    if (vo.getTreeCount() > 0) {
                         vo.setSubList(getSubDeviceLevelList(list, vo.getId()));
-                    }else {
+                    } else {
                         vo.setSubList(new ArrayList<>());
                     }
                     result.add(vo);
