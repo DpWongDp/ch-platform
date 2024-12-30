@@ -101,6 +101,19 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception(TENANT_NOT_EXISTS);
         }
+        //根据当前租户查设备,通过设备过滤出当前租户的人员通行记录
+        CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(reqVO.getCategoryCode());
+        if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
+            log.error("[分页查询人员通行记录]-当前租户无有效设备，不处理！");
+            pageResult.setList(personnelAccessRespList);
+            pageResult.setTotal((long) 0);
+            return pageResult;
+        }
+        List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
+        List<String> deviceIdList = deviceList.stream()
+                .map(DeviceRespDTO::getId)
+                .toList();
+
         //获取索引（使用alias）
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
@@ -114,6 +127,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo;
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
         wrapper.indexName(indexName);
+        wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
         Optional.ofNullable(reqVO.getId())
                 .filter(StrUtil::isNotBlank)
                 .ifPresent(id -> wrapper.eq(PersonnelAccessRecordDocument::getLogId,id));
