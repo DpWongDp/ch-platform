@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,14 +37,12 @@ public class CheckPlanController {
 
     @PostMapping("/create")
     @Operation(summary = "创建盘点计划")
-    @PreAuthorize("@ss.hasPermission('property:check-plan:create')")
     public CommonResult<Long> createCheckPlan(@Valid @RequestBody CheckPlanSaveReqVO createReqVO) {
         return success(checkPlanService.createCheckPlanAndProperty(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新盘点计划")
-    @PreAuthorize("@ss.hasPermission('property:check-plan:update')")
     public CommonResult<Boolean> updateCheckPlan(@Valid @RequestBody CheckPlanSaveReqVO updateReqVO) {
         checkPlanService.updateCheckPlan(updateReqVO);
         return success(true);
@@ -54,7 +51,6 @@ public class CheckPlanController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除盘点计划")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:check-plan:delete')")
     public CommonResult<Boolean> deleteCheckPlan(@RequestParam("id") Long id) {
         checkPlanService.deleteCheckPlan(id);
         return success(true);
@@ -63,7 +59,6 @@ public class CheckPlanController {
     @GetMapping("/get")
     @Operation(summary = "获得盘点计划")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:check-plan:query')")
     public CommonResult<CheckPlanRespVO> getCheckPlan(@RequestParam("id") Long id) {
         CheckPlanDO checkPlan = checkPlanService.getCheckPlan(id);
         return success(BeanUtils.toBean(checkPlan, CheckPlanRespVO.class));
@@ -71,7 +66,6 @@ public class CheckPlanController {
 
     @GetMapping("/page")
     @Operation(summary = "获得盘点计划分页")
-    @PreAuthorize("@ss.hasPermission('property:check-plan:query')")
     public CommonResult<PageResult<CheckPlanRespVO>> getCheckPlanPage(@Valid CheckPlanPageReqVO pageReqVO) {
         PageResult<CheckPlanDO> pageResult = checkPlanService.getCheckPlanPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CheckPlanRespVO.class));
@@ -79,7 +73,6 @@ public class CheckPlanController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出盘点计划 Excel")
-    @PreAuthorize("@ss.hasPermission('property:check-plan:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCheckPlanExcel(@Valid CheckPlanPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
@@ -92,7 +85,6 @@ public class CheckPlanController {
     @GetMapping("/update-status")
     @Operation(summary = "修改资产巡更计划-状态")
     @Parameter(name = "id", description = "状态", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:check-plan:query')")
     public CommonResult<Boolean> updatePatrolPlanStatus(@RequestParam("id") Long id,@RequestParam("status") Long status) {
         checkPlanService.updatePatrolPlanStatus(id,status);
         return success(true);

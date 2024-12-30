@@ -28,7 +28,6 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -57,16 +56,15 @@ public class RfidConfigController {
     private RfidConfigService rfidConfigService;
     @Resource
     private SpaceApi spaceApi;
+
     @PostMapping("/create")
     @Operation(summary = "创建RFID信息管理")
-    @PreAuthorize("@ss.hasPermission('property:rfid-config:create')")
     public CommonResult<Long> createRfidConfig(@Valid @RequestBody RfidConfigSaveReqVO createReqVO) {
         return success(rfidConfigService.createRfidConfig(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新RFID信息管理")
-    @PreAuthorize("@ss.hasPermission('property:rfid-config:update')")
     public CommonResult<Boolean> updateRfidConfig(@Valid @RequestBody RfidConfigSaveReqVO updateReqVO) {
         rfidConfigService.updateRfidConfig(updateReqVO);
         return success(true);
@@ -75,7 +73,6 @@ public class RfidConfigController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除RFID信息管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:rfid-config:delete')")
     public CommonResult<Boolean> deleteRfidConfig(@RequestParam("id") Long id) {
         rfidConfigService.deleteRfidConfig(id);
         return success(true);
@@ -84,7 +81,6 @@ public class RfidConfigController {
     @GetMapping("/get")
     @Operation(summary = "获得RFID信息管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:rfid-config:query')")
     public CommonResult<RfidConfigRespVO> getRfidConfig(@RequestParam("id") Long id) {
         RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(id);
         return success(BeanUtils.toBean(rfidConfig, RfidConfigRespVO.class));
@@ -92,7 +88,6 @@ public class RfidConfigController {
 
     @GetMapping("/page")
     @Operation(summary = "获得RFID信息管理分页")
-    @PreAuthorize("@ss.hasPermission('property:rfid-config:query')")
     public CommonResult<PageResult<RfidConfigRespVO>> getRfidConfigPage(@Valid RfidConfigPageReqVO pageReqVO) {
         PageResult<RfidConfigDO> pageResult = rfidConfigService.getRfidConfigPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, RfidConfigRespVO.class));
@@ -100,16 +95,16 @@ public class RfidConfigController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出RFID信息管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:rfid-config:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportRfidConfigExcel(@Valid RfidConfigPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                      HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<RfidConfigDO> list = rfidConfigService.getRfidConfigPage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "RFID信息管理.xls", "数据", RfidConfigRespVO.class,
-                        BeanUtils.toBean(list, RfidConfigRespVO.class));
+                BeanUtils.toBean(list, RfidConfigRespVO.class));
     }
+
     @Operation(summary = "下载导入模板")
     @GetMapping("/dropDownTemplate")
     public void downTemplate(HttpServletResponse response) {
@@ -140,6 +135,7 @@ public class RfidConfigController {
             //log.error("设备管理导入模板出错，原因：{}", e.getMessage());
         }
     }
+
     @Operation(summary = "数据导入")
     @PostMapping("/importExcel")
     public CommonResult<Object> upload(MultipartFile file, HttpServletRequest servletRequest) {
@@ -148,12 +144,12 @@ public class RfidConfigController {
                 throw new RuntimeException("文件是空");
             }
             //创建、更新用户和时间
-            RfidConfigDO rfidConfigDO=new RfidConfigDO();
+            RfidConfigDO rfidConfigDO = new RfidConfigDO();
             List<String> rfidConfigCodeList = rfidConfigService.getRfidConfigList(rfidConfigDO).stream().map(RfidConfigDO::getRfidCode).collect(Collectors.toList());
             //查询设备编号
             EasyExcel.read(file.getInputStream(),
                     RfidConfigImportVO.class,
-                    new RfidImportListener(rfidConfigService,spaceApi,rfidConfigCodeList)
+                    new RfidImportListener(rfidConfigService, spaceApi, rfidConfigCodeList)
             ).sheet().doRead();
             return CommonResult.success("数据导入成功！");
         } catch (ServiceException e) {

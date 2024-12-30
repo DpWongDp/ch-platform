@@ -18,7 +18,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,14 +38,12 @@ public class ScrapBillController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产报废报丢转移管理")
-    @PreAuthorize("@ss.hasPermission('property:scrap-bill:create')")
     public CommonResult<Long> createScrapBill(@Valid @RequestBody ScrapBillSaveReqVO createReqVO) {
         return success(scrapBillService.createCurrencyScrapBill(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产报废报丢转移管理")
-    @PreAuthorize("@ss.hasPermission('property:scrap-bill:update')")
     public CommonResult<Boolean> updateScrapBill(@Valid @RequestBody ScrapBillSaveReqVO updateReqVO) {
         scrapBillService.updateScrapBill(updateReqVO);
         return success(true);
@@ -55,7 +52,6 @@ public class ScrapBillController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产报废报丢转移管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:scrap-bill:delete')")
     public CommonResult<Boolean> deleteScrapBill(@RequestParam("id") Long id) {
         scrapBillService.deleteScrapBill(id);
         return success(true);
@@ -64,7 +60,6 @@ public class ScrapBillController {
     @GetMapping("/get")
     @Operation(summary = "获得资产报废报丢转移管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:scrap-bill:query')")
     public CommonResult<ScrapBillRespVO> getScrapBill(@RequestParam("id") Long id) {
         ScrapBillDO scrapBill = scrapBillService.getScrapBill(id);
         return success(BeanUtils.toBean(scrapBill, ScrapBillRespVO.class));
@@ -72,7 +67,6 @@ public class ScrapBillController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产报废报丢转移管理分页")
-    @PreAuthorize("@ss.hasPermission('property:scrap-bill:query')")
     public CommonResult<PageResult<ScrapBillRespVO>> getScrapBillPage(@Valid ScrapBillPageReqVO pageReqVO) {
         PageResult<ScrapBillDO> pageResult = scrapBillService.getScrapBillPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, ScrapBillRespVO.class));
@@ -80,24 +74,24 @@ public class ScrapBillController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产报废报丢转移管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:scrap-bill:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportScrapBillExcel(@Valid ScrapBillPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                     HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<ScrapBillDO> list = scrapBillService.getScrapBillList(pageReqVO);
-        if (ObjectUtil.isNotEmpty(pageReqVO.getType())&& DictTypeConstants.ZY_STATUS.toString().equals(pageReqVO.getType().toString())){
+        if (ObjectUtil.isNotEmpty(pageReqVO.getType()) && DictTypeConstants.ZY_STATUS.toString().equals(pageReqVO.getType().toString())) {
             //导出转移
             // 导出 Excel
             ExcelUtils.write(response, "转移管理.xls", "数据", ScrapBillTransferRespVO.class,
                     BeanUtils.toBean(list, ScrapBillTransferRespVO.class));
-        }else{
+        } else {
             // 导出 Excel
             ExcelUtils.write(response, "报废报丢管理.xls", "数据", ScrapBillOrderRespVO.class,
                     BeanUtils.toBean(list, ScrapBillOrderRespVO.class));
         }
 
     }
+
     @GetMapping("/process-order")
     @Operation(summary = "处理报废报丢接口-审核")
     public CommonResult<Boolean> handleProcessOrder(@Valid UseBillHandleReqVO pageReqVO) {

@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,14 +37,12 @@ public class PatrolPlanController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产巡更计划")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan:create')")
     public CommonResult<Long> createPatrolPlan(@Valid @RequestBody PatrolPlanSaveReqVO createReqVO) {
         return success(patrolPlanService.createPatrolPlanAndProperty(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产巡更计划")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan:update')")
     public CommonResult<Boolean> updatePatrolPlan(@Valid @RequestBody PatrolPlanSaveReqVO updateReqVO) {
         patrolPlanService.updatePatrolPlan(updateReqVO);
         return success(true);
@@ -54,7 +51,6 @@ public class PatrolPlanController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产巡更计划")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan:delete')")
     public CommonResult<Boolean> deletePatrolPlan(@RequestParam("id") Long id) {
         patrolPlanService.deletePatrolPlan(id);
         return success(true);
@@ -63,7 +59,6 @@ public class PatrolPlanController {
     @GetMapping("/get")
     @Operation(summary = "获得资产巡更计划")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan:query')")
     public CommonResult<PatrolPlanRespVO> getPatrolPlan(@RequestParam("id") Long id) {
         PatrolPlanDO patrolPlan = patrolPlanService.getPatrolPlan(id);
         return success(BeanUtils.toBean(patrolPlan, PatrolPlanRespVO.class));
@@ -71,7 +66,6 @@ public class PatrolPlanController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产巡更计划分页")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan:query')")
     public CommonResult<PageResult<PatrolPlanRespVO>> getPatrolPlanPage(@Valid PatrolPlanPageReqVO pageReqVO) {
         PageResult<PatrolPlanDO> pageResult = patrolPlanService.getPatrolPlanPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, PatrolPlanRespVO.class));
@@ -79,42 +73,45 @@ public class PatrolPlanController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产巡更计划 Excel")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportPatrolPlanExcel(@Valid PatrolPlanPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                      HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<PatrolPlanDO> list = patrolPlanService.getPatrolPlanPage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "资产巡更计划.xls", "数据", PatrolPlanRespVO.class,
-                        BeanUtils.toBean(list, PatrolPlanRespVO.class));
+                BeanUtils.toBean(list, PatrolPlanRespVO.class));
     }
+
     @GetMapping("/update-status")
     @Operation(summary = "修改资产巡更计划-状态")
     @Parameter(name = "id", description = "状态", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan:query')")
-    public CommonResult<Boolean> updatePatrolPlanStatus(@RequestParam("id") Long id,@RequestParam("status") Long status) {
-        patrolPlanService.updatePatrolPlanStatus(id,status);
+    public CommonResult<Boolean> updatePatrolPlanStatus(@RequestParam("id") Long id, @RequestParam("status") Long status) {
+        patrolPlanService.updatePatrolPlanStatus(id, status);
         return success(true);
     }
+
     @GetMapping("/test")
     @Operation(summary = "test资产巡更计划-生成工单")
     public CommonResult<Boolean> updatePatrolPlanTest() {
         patrolPlanService.createPatrolOrder();
         return success(true);
     }
+
     @GetMapping("/test-pend")
     @Operation(summary = "test资产巡更计划-生成待处理工单")
     public CommonResult<Boolean> updatePatrolPendPlanTest() {
         patrolPlanService.updatePatrolOrderStatus();
         return success(true);
     }
+
     @GetMapping("/test-no")
     @Operation(summary = "test资产巡更计划-生成取消工单")
     public CommonResult<Boolean> updatePatrolNoPlanTest() {
         patrolPlanService.updatePatrolNoPlanTest();
         return success(true);
     }
+
     @GetMapping("/test-timeout")
     @Operation(summary = "test资产巡更计划-超时已失效")
     public CommonResult<Boolean> timeoutTest() {

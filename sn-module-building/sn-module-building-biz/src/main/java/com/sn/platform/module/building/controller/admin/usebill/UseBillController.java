@@ -16,7 +16,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,14 +36,12 @@ public class UseBillController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产领用退库管理")
-    @PreAuthorize("@ss.hasPermission('property:use-bill:create')")
     public CommonResult<Long> createUseBill(@Valid @RequestBody UseBillSaveReqVO createReqVO) {
         return success(useBillService.createCurrencyUseBill(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产领用退库管理")
-    @PreAuthorize("@ss.hasPermission('property:use-bill:update')")
     public CommonResult<Boolean> updateUseBill(@Valid @RequestBody UseBillSaveReqVO updateReqVO) {
         useBillService.updateUseBill(updateReqVO);
         return success(true);
@@ -53,7 +50,6 @@ public class UseBillController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产领用退库管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:use-bill:delete')")
     public CommonResult<Boolean> deleteUseBill(@RequestParam("id") Long id) {
         useBillService.deleteUseBill(id);
         return success(true);
@@ -62,7 +58,6 @@ public class UseBillController {
     @GetMapping("/get")
     @Operation(summary = "获得资产领用退库管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:use-bill:query')")
     public CommonResult<UseBillRespVO> getUseBill(@RequestParam("id") Long id) {
         UseBillDO useBill = useBillService.getUseBill(id);
         return success(BeanUtils.toBean(useBill, UseBillRespVO.class));
@@ -70,7 +65,6 @@ public class UseBillController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产领用退库管理分页")
-    @PreAuthorize("@ss.hasPermission('property:use-bill:query')")
     public CommonResult<PageResult<UseBillRespVO>> getUseBillPage(@Valid UseBillPageReqVO pageReqVO) {
         PageResult<UseBillDO> pageResult = useBillService.getUseBillPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, UseBillRespVO.class));
@@ -78,23 +72,23 @@ public class UseBillController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产领用退库管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:use-bill:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportUseBillExcel(@Valid UseBillPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                   HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<UseBillDO> list = useBillService.getUseBillList(pageReqVO);
-        if (DictTypeConstants.LY_STATUS.toString().equals(pageReqVO.getType().toString())){
+        if (DictTypeConstants.LY_STATUS.toString().equals(pageReqVO.getType().toString())) {
             // 导出 Excel
             ExcelUtils.write(response, "资产领用管理.xls", "数据", UseBillCollectExcelReqVO.class,
                     BeanUtils.toBean(list, UseBillCollectExcelReqVO.class));
-        }else{
+        } else {
             // 导出 Excel
             ExcelUtils.write(response, "资产退库管理.xls", "数据", UseBillUnCollectExcelReqVO.class,
                     BeanUtils.toBean(list, UseBillUnCollectExcelReqVO.class));
         }
 
     }
+
     @GetMapping("/process-order")
     @Operation(summary = "处理领用退库接口-审核")
     public CommonResult<Boolean> handleProcessOrder(@Valid UseBillHandleReqVO pageReqVO) {

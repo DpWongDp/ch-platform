@@ -38,14 +38,12 @@ public class CheckOrderController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产盘点工单")
-    @PreAuthorize("@ss.hasPermission('property:check-order:create')")
     public CommonResult<Long> createCheckOrder(@Valid @RequestBody CheckOrderSaveReqVO createReqVO) {
         return success(checkOrderService.createCheckOrder(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产盘点工单")
-    @PreAuthorize("@ss.hasPermission('property:check-order:update')")
     public CommonResult<Boolean> updateCheckOrder(@Valid @RequestBody CheckOrderSaveReqVO updateReqVO) {
         checkOrderService.updateCheckOrder(updateReqVO);
         return success(true);
@@ -54,7 +52,6 @@ public class CheckOrderController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产盘点工单")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:check-order:delete')")
     public CommonResult<Boolean> deleteCheckOrder(@RequestParam("id") Long id) {
         checkOrderService.deleteCheckOrder(id);
         return success(true);
@@ -63,7 +60,6 @@ public class CheckOrderController {
     @GetMapping("/get")
     @Operation(summary = "获得资产盘点工单")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:check-order:query')")
     public CommonResult<CheckOrderRespVO> getCheckOrder(@RequestParam("id") Long id) {
         CheckOrderDO checkOrder = checkOrderService.getCheckOrder(id);
         return success(BeanUtils.toBean(checkOrder, CheckOrderRespVO.class));
@@ -71,7 +67,6 @@ public class CheckOrderController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产盘点工单分页")
-    @PreAuthorize("@ss.hasPermission('property:check-order:query')")
     public CommonResult<PageResult<CheckOrderRespVO>> getCheckOrderPage(@Valid CheckOrderPageReqVO pageReqVO) {
         PageResult<CheckOrderDO> pageResult = checkOrderService.getCheckOrderPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CheckOrderRespVO.class));
@@ -79,7 +74,6 @@ public class CheckOrderController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产盘点工单 Excel")
-    @PreAuthorize("@ss.hasPermission('property:check-order:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCheckOrderExcel(@Valid CheckOrderPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
@@ -97,14 +91,12 @@ public class CheckOrderController {
     }
     @GetMapping("/my-page")
     @Operation(summary = "获得资产盘点工单分页-我的工单")
-    @PreAuthorize("@ss.hasPermission('property:check-order:query')")
     public CommonResult<PageResult<CheckOrderRespVO>> getMyCheckOrderPage(@Valid CheckOrderPageReqVO pageReqVO) {
         PageResult<CheckOrderDO> pageResult = checkOrderService.getMyCheckOrderPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CheckOrderRespVO.class));
     }
     @GetMapping("/account-page")
     @Operation(summary = "获得盘点记录分页-根据资产编号")
-    @PreAuthorize("@ss.hasPermission('property:check-order:query')")
     public CommonResult<PageResult<CheckOrderRespVO>> getPatrolOrderAccountPage(@Valid CheckOrderPageReqVO pageReqVO) {
         PageResult<CheckOrderDO> pageResult = checkOrderService.getPatrolOrderAccountPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CheckOrderRespVO.class));

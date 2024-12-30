@@ -26,7 +26,6 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -58,14 +57,12 @@ public class RcategoryConfigController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产品类管理")
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:create')")
     public CommonResult<Long> createRcategoryConfig(@Valid @RequestBody RcategoryConfigSaveReqVO createReqVO) {
         return success(rcategoryConfigService.createRcategoryConfig(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产品类管理")
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:update')")
     public CommonResult<Boolean> updateRcategoryConfig(@Valid @RequestBody RcategoryConfigSaveReqVO updateReqVO) {
         rcategoryConfigService.updateRcategoryConfig(updateReqVO);
         return success(true);
@@ -74,7 +71,6 @@ public class RcategoryConfigController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产品类管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:delete')")
     public CommonResult<Boolean> deleteRcategoryConfig(@RequestParam("id") Long id) {
         rcategoryConfigService.deleteRcategoryConfig(id);
         return success(true);
@@ -83,7 +79,6 @@ public class RcategoryConfigController {
     @GetMapping("/get")
     @Operation(summary = "获得资产品类管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:query')")
     public CommonResult<RcategoryConfigRespVO> getRcategoryConfig(@RequestParam("id") Long id) {
         RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(id);
         return success(BeanUtils.toBean(rcategoryConfig, RcategoryConfigRespVO.class));
@@ -91,7 +86,6 @@ public class RcategoryConfigController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产品类管理分页")
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:query')")
     public CommonResult<PageResult<RcategoryConfigRespVO>> getRcategoryConfigPage(@Valid RcategoryConfigPageReqVO pageReqVO) {
         PageResult<RcategoryConfigDO> pageResult = rcategoryConfigService.getRcategoryConfigPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, RcategoryConfigRespVO.class));
@@ -99,48 +93,48 @@ public class RcategoryConfigController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产品类管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportRcategoryConfigExcel(@Valid RcategoryConfigPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                           HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<RcategoryConfigDO> list = rcategoryConfigService.getRcategoryConfigPage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "资产品类管理.xls", "数据", RcategoryConfigRespVO.class,
-                        BeanUtils.toBean(list, RcategoryConfigRespVO.class));
+                BeanUtils.toBean(list, RcategoryConfigRespVO.class));
     }
+
     @PutMapping("/update-status")
     @Operation(summary = "更新资产品类管理状态")
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:update')")
     public CommonResult<Boolean> updateRcategoryConfigStatus(@Valid @RequestBody RcategoryConfigSaveReqVO updateReqVO) {
         rcategoryConfigService.updateRcategoryConfigStatus(updateReqVO);
         return success(true);
     }
+
     @GetMapping("/real-time-page")
     @Operation(summary = "获得实时入库管理分页")
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:query')")
     public CommonResult<PageResult<RcategoryConfigRealTimeRespVO>> getRcategoryRealTimeConfigPage(@Valid RcategoryConfigPageReqVO pageReqVO) {
         PageResult<RcategoryConfigRealTimeRespVO> pageResult = rcategoryConfigService.getRcategoryRealTimeConfigPage(pageReqVO);
         return success(pageResult);
     }
+
     @GetMapping("/real-time-get")
     @Operation(summary = "获得实时入库管理详情")
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:query')")
     public CommonResult<RcategoryConfigRealTimeRespVO> getRcategoryRealTimeConfigInfo(@RequestParam("id") Long id) {
         RcategoryConfigRealTimeRespVO pageResult = rcategoryConfigService.getRcategoryReadTimeConfig(id);
         return success(pageResult);
     }
+
     @GetMapping("/real-time-export-excel")
     @Operation(summary = "获得实时入库管理导出")
-    @PreAuthorize("@ss.hasPermission('property:rcategory-config:export')")
     @ApiAccessLog(operateType = EXPORT)
-    public void exportRcategoryRealTimeConfigPage(@Valid RcategoryConfigPageReqVO pageReqVO,HttpServletResponse response) throws IOException {
+    public void exportRcategoryRealTimeConfigPage(@Valid RcategoryConfigPageReqVO pageReqVO, HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<RcategoryConfigRealTimeRespVO> list = rcategoryConfigService.getRcategoryRealTimeConfigList(pageReqVO);
         // 导出 Excel
         ExcelUtils.write(response, "实时入库管理.xls", "数据", RcategoryConfigExcelRespVO.class,
                 BeanUtils.toBean(list, RcategoryConfigExcelRespVO.class));
     }
+
     @Operation(summary = "下载导入模板")
     @GetMapping("/dropDownTemplate")
     public void downTemplate(HttpServletResponse response) {
@@ -180,11 +174,11 @@ public class RcategoryConfigController {
                 throw new RuntimeException("文件是空");
             }
             //创建、更新用户和时间
-            RcategoryConfigPageReqVO pageReqVO=new RcategoryConfigPageReqVO();
+            RcategoryConfigPageReqVO pageReqVO = new RcategoryConfigPageReqVO();
             List<String> deviceCodeList = rcategoryConfigService.getRcategoryConfigList(pageReqVO).stream().map(RcategoryConfigDO::getRcategoryCode).collect(Collectors.toList());
             EasyExcel.read(file.getInputStream(),
                     RcategoryConfigImportVO.class,
-                    new RcategoryImportListener(rcategoryConfigService,typeConfigMapper,deviceCodeList)
+                    new RcategoryImportListener(rcategoryConfigService, typeConfigMapper, deviceCodeList)
             ).sheet().doRead();
             return CommonResult.success("数据导入成功！");
         } catch (ServiceException e) {

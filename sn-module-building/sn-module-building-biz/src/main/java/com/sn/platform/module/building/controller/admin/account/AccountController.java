@@ -36,7 +36,6 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -76,14 +75,12 @@ public class AccountController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产台账管理")
-    @PreAuthorize("@ss.hasPermission('property:account:create')")
     public CommonResult<Long> createAccount(@Valid @RequestBody AccountSaveReqVO createReqVO) {
         return success(accountService.createAccountData(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产台账管理")
-    @PreAuthorize("@ss.hasPermission('property:account:update')")
     public CommonResult<Boolean> updateAccount(@Valid @RequestBody AccountSaveReqVO updateReqVO) {
         accountService.updateAccount(updateReqVO);
         return success(true);
@@ -92,7 +89,6 @@ public class AccountController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产台账管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:account:delete')")
     public CommonResult<Boolean> deleteAccount(@RequestParam("id") Long id) {
         accountService.deleteAccount(id);
         return success(true);
@@ -101,7 +97,6 @@ public class AccountController {
     @DeleteMapping("/delete-all")
     @Operation(summary = "批量删除资产台账管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:account:delete')")
     public CommonResult<Boolean> deleteAllAccount(@RequestParam("ids") Set<Long> ids) {
         accountService.deleteBatchAccount(ids);
         return success(true);
@@ -110,7 +105,6 @@ public class AccountController {
     @GetMapping("/get")
     @Operation(summary = "获得资产台账管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:account:query')")
     public CommonResult<AccountRespVO> getAccount(@RequestParam("id") Long id) {
         AccountDO account = accountService.getAccount(id);
         return success(BeanUtils.toBean(account, AccountRespVO.class));
@@ -118,7 +112,6 @@ public class AccountController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产台账管理分页")
-    @PreAuthorize("@ss.hasPermission('property:account:query')")
     public CommonResult<PageResult<AccountRespVO>> getAccountPage(@Valid AccountPageReqVO pageReqVO) {
         PageResult<AccountDO> pageResult = accountService.getAccountPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, AccountRespVO.class));
@@ -126,7 +119,6 @@ public class AccountController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产台账管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:account:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportAccountExcel(@Valid AccountPageReqVO pageReqVO,
                                    HttpServletResponse response) throws IOException {
@@ -165,7 +157,6 @@ public class AccountController {
     @GetMapping("/getAccountInfo")
     @Operation(summary = "获得资产台账轨迹详情")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:account:query')")
     public CommonResult<List<StoreResourceDO>> getAccountInfo(@RequestParam("id") Long id) {
         List<StoreResourceDO> account = accountService.getAccountInfo(id);
         return success(account);
@@ -174,7 +165,6 @@ public class AccountController {
     @GetMapping("/get-device")
     @Operation(summary = "获得资产设备中资产关联的摄像头设备管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:event-alarm:query')")
     public CommonResult<List<DeviceRespDTO>> getDeviceInfo(@RequestParam("id") Long id) {
         List<DeviceRespDTO> deviceInfo = accountService.getDeviceInfo(id);
         return success(deviceInfo);

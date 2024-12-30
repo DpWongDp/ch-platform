@@ -19,7 +19,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,14 +39,12 @@ public class CheckEventAlarmController {
 
     @PostMapping("/create")
     @Operation(summary = "创建盘点告警信息管理")
-    @PreAuthorize("@ss.hasPermission('property:check-event-alarm:create')")
     public CommonResult<Long> createCheckEventAlarm(@Valid @RequestBody CheckEventAlarmSaveReqVO createReqVO) {
         return success(checkEventAlarmService.createCheckEventAlarm(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新盘点告警信息管理")
-    @PreAuthorize("@ss.hasPermission('property:check-event-alarm:update')")
     public CommonResult<Boolean> updateCheckEventAlarm(@Valid @RequestBody CheckEventAlarmSaveReqVO updateReqVO) {
         checkEventAlarmService.updateCheckEventAlarm(updateReqVO);
         return success(true);
@@ -56,7 +53,6 @@ public class CheckEventAlarmController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除盘点告警信息管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:check-event-alarm:delete')")
     public CommonResult<Boolean> deleteCheckEventAlarm(@RequestParam("id") Long id) {
         checkEventAlarmService.deleteCheckEventAlarm(id);
         return success(true);
@@ -65,7 +61,6 @@ public class CheckEventAlarmController {
     @GetMapping("/get")
     @Operation(summary = "获得盘点告警信息管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:check-event-alarm:query')")
     public CommonResult<CheckEventAlarmRespVO> getCheckEventAlarm(@RequestParam("id") Long id) {
         CheckEventAlarmDO checkEventAlarm = checkEventAlarmService.getCheckEventAlarm(id);
         return success(BeanUtils.toBean(checkEventAlarm, CheckEventAlarmRespVO.class));
@@ -73,7 +68,6 @@ public class CheckEventAlarmController {
 
     @GetMapping("/page")
     @Operation(summary = "获得盘点告警信息管理分页")
-    @PreAuthorize("@ss.hasPermission('property:check-event-alarm:query')")
     public CommonResult<PageResult<CheckEventAlarmRespVO>> getCheckEventAlarmPage(@Valid CheckEventAlarmPageReqVO pageReqVO) {
         PageResult<CheckEventAlarmDO> pageResult = checkEventAlarmService.getCheckEventAlarmPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CheckEventAlarmRespVO.class));
@@ -81,7 +75,6 @@ public class CheckEventAlarmController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出盘点告警信息管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:check-event-alarm:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCheckEventAlarmExcel(@Valid CheckEventAlarmPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
@@ -93,7 +86,6 @@ public class CheckEventAlarmController {
     }
     @PutMapping("/update-status")
     @Operation(summary = "盘点告警信息管理-处理按钮")
-    @PreAuthorize("@ss.hasPermission('property:check-event-alarm:update')")
     public CommonResult<Boolean> updateEventAlarmStatus(@Valid @RequestBody EventAlarmSaveReqVO updateReqVO) {
         checkEventAlarmService.updateCheckEventAlarmStatus(updateReqVO);
         return success(true);

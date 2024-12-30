@@ -36,14 +36,12 @@ public class StoreBillController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产入库出库管理")
-    @PreAuthorize("@ss.hasPermission('property:store-bill:create')")
     public CommonResult<Long> createStoreBill(@Valid @RequestBody StoreBillSaveReqVO createReqVO) {
         return success(storeBillService.createStoreBill(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产入库出库管理")
-    @PreAuthorize("@ss.hasPermission('property:store-bill:update')")
     public CommonResult<Boolean> updateStoreBill(@Valid @RequestBody StoreBillSaveReqVO updateReqVO) {
         storeBillService.updateStoreBill(updateReqVO);
         return success(true);
@@ -52,7 +50,6 @@ public class StoreBillController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产入库出库管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:store-bill:delete')")
     public CommonResult<Boolean> deleteStoreBill(@RequestParam("id") Long id) {
         storeBillService.deleteStoreBill(id);
         return success(true);
@@ -61,7 +58,6 @@ public class StoreBillController {
     @GetMapping("/get")
     @Operation(summary = "获得资产入库出库管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:store-bill:query')")
     public CommonResult<StoreBillRespVO> getStoreBill(@RequestParam("id") Long id) {
         StoreBillDO storeBill = storeBillService.getStoreBill(id);
         return success(BeanUtils.toBean(storeBill, StoreBillRespVO.class));
@@ -69,7 +65,6 @@ public class StoreBillController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产入库出库管理分页")
-    @PreAuthorize("@ss.hasPermission('property:store-bill:query')")
     public CommonResult<PageResult<StoreBillRespVO>> getStoreBillPage(@Valid StoreBillPageReqVO pageReqVO) {
         PageResult<StoreBillDO> pageResult = storeBillService.getStoreBillPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, StoreBillRespVO.class));
@@ -77,17 +72,16 @@ public class StoreBillController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产入库出库管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:store-bill:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportStoreBillExcel(@Valid StoreBillPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                     HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<StoreBillDO> list = storeBillService.getStoreBillList(pageReqVO);
-        if (pageReqVO.getType()==1){
+        if (pageReqVO.getType() == 1) {
             // 导出 Excel
             ExcelUtils.write(response, "资产入库管理.xls", "数据", StoreBillExcelRespVO.class,
                     BeanUtils.toBean(list, StoreBillExcelRespVO.class));
-        }else{
+        } else {
             // 导出 Excel
             ExcelUtils.write(response, "资产出库管理.xls", "数据", StoreBillOutExcelRespVO.class,
                     BeanUtils.toBean(list, StoreBillOutExcelRespVO.class));

@@ -38,14 +38,12 @@ public class StoreResourceController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产仓库台账信息中间")
-    @PreAuthorize("@ss.hasPermission('property:store-resource:create')")
     public CommonResult<Long> createStoreResource(@Valid @RequestBody StoreResourceSaveReqVO createReqVO) {
         return success(storeResourceService.createStoreResource(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产仓库台账信息中间")
-    @PreAuthorize("@ss.hasPermission('property:store-resource:update')")
     public CommonResult<Boolean> updateStoreResource(@Valid @RequestBody StoreResourceSaveReqVO updateReqVO) {
         storeResourceService.updateStoreResource(updateReqVO);
         return success(true);
@@ -54,7 +52,6 @@ public class StoreResourceController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产仓库台账信息中间")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:store-resource:delete')")
     public CommonResult<Boolean> deleteStoreResource(@RequestParam("id") Long id) {
         storeResourceService.deleteStoreResource(id);
         return success(true);
@@ -63,7 +60,6 @@ public class StoreResourceController {
     @GetMapping("/get")
     @Operation(summary = "获得资产仓库台账信息中间")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:store-resource:query')")
     public CommonResult<StoreResourceRespVO> getStoreResource(@RequestParam("id") Long id) {
         StoreResourceDO storeResource = storeResourceService.getStoreResource(id);
         return success(BeanUtils.toBean(storeResource, StoreResourceRespVO.class));
@@ -71,7 +67,6 @@ public class StoreResourceController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产仓库台账信息中间分页")
-    @PreAuthorize("@ss.hasPermission('property:store-resource:query')")
     public CommonResult<PageResult<StoreResourceRespVO>> getStoreResourcePage(@Valid StoreResourcePageReqVO pageReqVO) {
         PageResult<StoreResourceDO> pageResult = storeResourceService.getStoreResourcePage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, StoreResourceRespVO.class));
@@ -79,15 +74,14 @@ public class StoreResourceController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产仓库台账信息中间 Excel")
-    @PreAuthorize("@ss.hasPermission('property:store-resource:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportStoreResourceExcel(@Valid StoreResourcePageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                         HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<StoreResourceDO> list = storeResourceService.getStoreResourcePage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "资产仓库台账信息中间.xls", "数据", StoreResourceRespVO.class,
-                        BeanUtils.toBean(list, StoreResourceRespVO.class));
+                BeanUtils.toBean(list, StoreResourceRespVO.class));
     }
 
 }

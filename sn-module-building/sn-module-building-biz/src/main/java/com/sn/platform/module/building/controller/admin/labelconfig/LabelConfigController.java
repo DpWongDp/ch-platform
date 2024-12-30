@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,14 +37,12 @@ public class LabelConfigController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产标签管理")
-    @PreAuthorize("@ss.hasPermission('property:label-config:create')")
     public CommonResult<Long> createLabelConfig(@Valid @RequestBody LabelConfigSaveReqVO createReqVO) {
         return success(labelConfigService.createLabelConfig(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产标签管理")
-    @PreAuthorize("@ss.hasPermission('property:label-config:update')")
     public CommonResult<Boolean> updateLabelConfig(@Valid @RequestBody LabelConfigSaveReqVO updateReqVO) {
         labelConfigService.updateLabelConfig(updateReqVO);
         return success(true);
@@ -54,7 +51,6 @@ public class LabelConfigController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产标签管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:label-config:delete')")
     public CommonResult<Boolean> deleteLabelConfig(@RequestParam("id") Long id) {
         labelConfigService.deleteLabelConfig(id);
         return success(true);
@@ -63,7 +59,6 @@ public class LabelConfigController {
     @GetMapping("/get")
     @Operation(summary = "获得资产标签管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:label-config:query')")
     public CommonResult<LabelConfigRespVO> getLabelConfig(@RequestParam("id") Long id) {
         LabelConfigDO labelConfig = labelConfigService.getLabelConfig(id);
         return success(BeanUtils.toBean(labelConfig, LabelConfigRespVO.class));
@@ -71,7 +66,6 @@ public class LabelConfigController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产标签管理分页")
-    @PreAuthorize("@ss.hasPermission('property:label-config:query')")
     public CommonResult<PageResult<LabelConfigRespVO>> getLabelConfigPage(@Valid LabelConfigPageReqVO pageReqVO) {
         PageResult<LabelConfigDO> pageResult = labelConfigService.getLabelConfigPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, LabelConfigRespVO.class));
@@ -79,7 +73,6 @@ public class LabelConfigController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产标签管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:label-config:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportLabelConfigExcel(@Valid LabelConfigPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {

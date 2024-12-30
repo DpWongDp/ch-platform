@@ -19,7 +19,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,14 +39,12 @@ public class TypeConfigController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产类型信息管理")
-    @PreAuthorize("@ss.hasPermission('property:type-config:create')")
     public CommonResult<Long> createTypeConfig(@Valid @RequestBody TypeConfigSaveReqVO createReqVO) {
         return success(typeConfigService.createTypeConfig(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产类型信息管理")
-    @PreAuthorize("@ss.hasPermission('property:type-config:update')")
     public CommonResult<Boolean> updateTypeConfig(@Valid @RequestBody TypeConfigSaveReqVO updateReqVO) {
         typeConfigService.updateTypeConfig(updateReqVO);
         return success(true);
@@ -56,7 +53,6 @@ public class TypeConfigController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产类型信息管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:type-config:delete')")
     public CommonResult<Boolean> deleteTypeConfig(@RequestParam("id") Long id) {
         typeConfigService.deleteTypeConfig(id);
         return success(true);
@@ -65,7 +61,6 @@ public class TypeConfigController {
     @GetMapping("/get")
     @Operation(summary = "获得资产类型信息管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:type-config:query')")
     public CommonResult<TypeConfigRespVO> getTypeConfig(@RequestParam("id") Long id) {
         TypeConfigDO typeConfig = typeConfigService.getTypeConfig(id);
         return success(BeanUtils.toBean(typeConfig, TypeConfigRespVO.class));
@@ -73,7 +68,6 @@ public class TypeConfigController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产类型信息管理分页")
-    @PreAuthorize("@ss.hasPermission('property:type-config:query')")
     public CommonResult<PageResult<TypeConfigRespVO>> getTypeConfigPage(@Valid TypeConfigPageReqVO pageReqVO) {
         PageResult<TypeConfigDO> pageResult = typeConfigService.getTypeConfigPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, TypeConfigRespVO.class));
@@ -81,20 +75,19 @@ public class TypeConfigController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产类型信息管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:type-config:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportTypeConfigExcel(@Valid TypeConfigPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                      HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<TypeConfigDO> list = typeConfigService.getTypeConfigPage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "资产类型信息管理.xls", "数据", TypeConfigRespVO.class,
-                        BeanUtils.toBean(list, TypeConfigRespVO.class));
+                BeanUtils.toBean(list, TypeConfigRespVO.class));
     }
+
     @GetMapping("/tree")
     @Operation(summary = "获得空间树信息")
     @Parameter(name = "id", description = "编号", required = true, example = "0")
-    @PreAuthorize("@ss.hasPermission('property:type-config:query')")
     public CommonResult<List<TypeConfigTreeRespVO>> getTypeTree(@RequestParam("id") Long id) {
         List<TypeConfigDO> list = typeConfigService.getTypeConfigList(id);
         return success(TypeConvert.INSTANCE.buildTypeTree(id, list));

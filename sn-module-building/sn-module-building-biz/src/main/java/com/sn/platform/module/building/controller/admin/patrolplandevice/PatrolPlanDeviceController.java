@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,14 +37,12 @@ public class PatrolPlanDeviceController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产计划设备")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan-device:create')")
     public CommonResult<Long> createPatrolPlanDevice(@Valid @RequestBody PatrolPlanDeviceSaveReqVO createReqVO) {
         return success(patrolPlanDeviceService.createPatrolPlanDevice(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产计划设备")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan-device:update')")
     public CommonResult<Boolean> updatePatrolPlanDevice(@Valid @RequestBody PatrolPlanDeviceSaveReqVO updateReqVO) {
         patrolPlanDeviceService.updatePatrolPlanDevice(updateReqVO);
         return success(true);
@@ -54,7 +51,6 @@ public class PatrolPlanDeviceController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产计划设备")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan-device:delete')")
     public CommonResult<Boolean> deletePatrolPlanDevice(@RequestParam("id") Long id) {
         patrolPlanDeviceService.deletePatrolPlanDevice(id);
         return success(true);
@@ -63,7 +59,6 @@ public class PatrolPlanDeviceController {
     @GetMapping("/get")
     @Operation(summary = "获得资产计划设备")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan-device:query')")
     public CommonResult<PatrolPlanDeviceRespVO> getPatrolPlanDevice(@RequestParam("id") Long id) {
         PatrolPlanDeviceDO patrolPlanDevice = patrolPlanDeviceService.getPatrolPlanDevice(id);
         return success(BeanUtils.toBean(patrolPlanDevice, PatrolPlanDeviceRespVO.class));
@@ -71,7 +66,6 @@ public class PatrolPlanDeviceController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产计划设备分页")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan-device:query')")
     public CommonResult<PageResult<PatrolPlanDeviceRespVO>> getPatrolPlanDevicePage(@Valid PatrolPlanDevicePageReqVO pageReqVO) {
         PageResult<PatrolPlanDeviceDO> pageResult = patrolPlanDeviceService.getPatrolPlanDevicePage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, PatrolPlanDeviceRespVO.class));
@@ -79,7 +73,6 @@ public class PatrolPlanDeviceController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产计划设备 Excel")
-    @PreAuthorize("@ss.hasPermission('property:patrol-plan-device:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportPatrolPlanDeviceExcel(@Valid PatrolPlanDevicePageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {

@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,14 +37,12 @@ public class CheckPlanDeviceController {
 
     @PostMapping("/create")
     @Operation(summary = "创建盘点计划设备")
-    @PreAuthorize("@ss.hasPermission('property:check-plan-device:create')")
     public CommonResult<Long> createCheckPlanDevice(@Valid @RequestBody CheckPlanDeviceSaveReqVO createReqVO) {
         return success(checkPlanDeviceService.createCheckPlanDevice(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新盘点计划设备")
-    @PreAuthorize("@ss.hasPermission('property:check-plan-device:update')")
     public CommonResult<Boolean> updateCheckPlanDevice(@Valid @RequestBody CheckPlanDeviceSaveReqVO updateReqVO) {
         checkPlanDeviceService.updateCheckPlanDevice(updateReqVO);
         return success(true);
@@ -54,7 +51,6 @@ public class CheckPlanDeviceController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除盘点计划设备")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:check-plan-device:delete')")
     public CommonResult<Boolean> deleteCheckPlanDevice(@RequestParam("id") Long id) {
         checkPlanDeviceService.deleteCheckPlanDevice(id);
         return success(true);
@@ -63,7 +59,6 @@ public class CheckPlanDeviceController {
     @GetMapping("/get")
     @Operation(summary = "获得盘点计划设备")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:check-plan-device:query')")
     public CommonResult<CheckPlanDeviceRespVO> getCheckPlanDevice(@RequestParam("id") Long id) {
         CheckPlanDeviceDO checkPlanDevice = checkPlanDeviceService.getCheckPlanDevice(id);
         return success(BeanUtils.toBean(checkPlanDevice, CheckPlanDeviceRespVO.class));
@@ -71,7 +66,6 @@ public class CheckPlanDeviceController {
 
     @GetMapping("/page")
     @Operation(summary = "获得盘点计划设备分页")
-    @PreAuthorize("@ss.hasPermission('property:check-plan-device:query')")
     public CommonResult<PageResult<CheckPlanDeviceRespVO>> getCheckPlanDevicePage(@Valid CheckPlanDevicePageReqVO pageReqVO) {
         PageResult<CheckPlanDeviceDO> pageResult = checkPlanDeviceService.getCheckPlanDevicePage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CheckPlanDeviceRespVO.class));
@@ -79,7 +73,6 @@ public class CheckPlanDeviceController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出盘点计划设备 Excel")
-    @PreAuthorize("@ss.hasPermission('property:check-plan-device:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCheckPlanDeviceExcel(@Valid CheckPlanDevicePageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {

@@ -16,7 +16,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,14 +36,12 @@ public class DetachBillController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产安装拆卸管理")
-    @PreAuthorize("@ss.hasPermission('property:detach-bill:create')")
     public CommonResult<Long> createDetachBill(@Valid @RequestBody DetachBillSaveReqVO createReqVO) {
         return success(detachBillService.createDetachBill(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产安装拆卸管理")
-    @PreAuthorize("@ss.hasPermission('property:detach-bill:update')")
     public CommonResult<Boolean> updateDetachBill(@Valid @RequestBody DetachBillSaveReqVO updateReqVO) {
         detachBillService.updateDetachBill(updateReqVO);
         return success(true);
@@ -53,7 +50,6 @@ public class DetachBillController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产安装拆卸管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:detach-bill:delete')")
     public CommonResult<Boolean> deleteDetachBill(@RequestParam("id") Long id) {
         detachBillService.deleteDetachBill(id);
         return success(true);
@@ -62,7 +58,6 @@ public class DetachBillController {
     @GetMapping("/get")
     @Operation(summary = "获得资产安装拆卸管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:detach-bill:query')")
     public CommonResult<DetachBillRespVO> getDetachBill(@RequestParam("id") Long id) {
         DetachBillDO detachBill = detachBillService.getDetachBill(id);
         return success(BeanUtils.toBean(detachBill, DetachBillRespVO.class));
@@ -70,7 +65,6 @@ public class DetachBillController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产安装拆卸管理分页")
-    @PreAuthorize("@ss.hasPermission('property:detach-bill:query')")
     public CommonResult<PageResult<DetachBillRespVO>> getDetachBillPage(@Valid DetachBillPageReqVO pageReqVO) {
         PageResult<DetachBillDO> pageResult = detachBillService.getDetachBillPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, DetachBillRespVO.class));
@@ -78,7 +72,6 @@ public class DetachBillController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产安装拆卸管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:detach-bill:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportDetachBillExcel(@Valid DetachBillPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {

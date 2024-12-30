@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,14 +37,12 @@ public class EventAlarmController {
 
     @PostMapping("/create")
     @Operation(summary = "创建资产类型告警信息管理")
-    @PreAuthorize("@ss.hasPermission('property:event-alarm:create')")
     public CommonResult<Long> createEventAlarm(@Valid @RequestBody EventAlarmSaveReqVO createReqVO) {
         return success(eventAlarmService.createEventAlarm(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新资产类型告警信息管理")
-    @PreAuthorize("@ss.hasPermission('property:event-alarm:update')")
     public CommonResult<Boolean> updateEventAlarm(@Valid @RequestBody EventAlarmSaveReqVO updateReqVO) {
         eventAlarmService.updateEventAlarm(updateReqVO);
         return success(true);
@@ -54,7 +51,6 @@ public class EventAlarmController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产类型告警信息管理")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('property:event-alarm:delete')")
     public CommonResult<Boolean> deleteEventAlarm(@RequestParam("id") Long id) {
         eventAlarmService.deleteEventAlarm(id);
         return success(true);
@@ -63,7 +59,6 @@ public class EventAlarmController {
     @GetMapping("/get")
     @Operation(summary = "获得资产类型告警信息管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:event-alarm:query')")
     public CommonResult<EventAlarmRespVO> getEventAlarm(@RequestParam("id") Long id) {
         EventAlarmDO eventAlarm = eventAlarmService.getEventAlarm(id);
         return success(BeanUtils.toBean(eventAlarm, EventAlarmRespVO.class));
@@ -71,7 +66,6 @@ public class EventAlarmController {
 
     @GetMapping("/page")
     @Operation(summary = "获得资产类型告警信息管理分页")
-    @PreAuthorize("@ss.hasPermission('property:event-alarm:query')")
     public CommonResult<PageResult<EventAlarmRespVO>> getEventAlarmPage(@Valid EventAlarmPageReqVO pageReqVO) {
         PageResult<EventAlarmDO> pageResult = eventAlarmService.getEventAlarmPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, EventAlarmRespVO.class));
@@ -79,27 +73,26 @@ public class EventAlarmController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产类型告警信息管理 Excel")
-    @PreAuthorize("@ss.hasPermission('property:event-alarm:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportEventAlarmExcel(@Valid EventAlarmPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                      HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<EventAlarmDO> list = eventAlarmService.getEventAlarmPage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "资产类型告警信息管理.xls", "数据", EventAlarmRespVO.class,
-                        BeanUtils.toBean(list, EventAlarmRespVO.class));
+                BeanUtils.toBean(list, EventAlarmRespVO.class));
     }
+
     @GetMapping("/get-device")
     @Operation(summary = "获得资产类型告警信息中资产关联的摄像头设备管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('property:event-alarm:query')")
     public CommonResult<EventAlarmRespVO> getDeviceEventAlarm(@RequestParam("id") Long id) {
         EventAlarmDO eventAlarm = eventAlarmService.getDeviceEventAlarm(id);
         return success(BeanUtils.toBean(eventAlarm, EventAlarmRespVO.class));
     }
+
     @PutMapping("/update-status")
     @Operation(summary = "资产类型告警信息管理-处理按钮")
-    @PreAuthorize("@ss.hasPermission('property:event-alarm:update')")
     public CommonResult<Boolean> updateEventAlarmStatus(@Valid @RequestBody EventAlarmSaveReqVO updateReqVO) {
         eventAlarmService.updateEventAlarmStatus(updateReqVO);
         return success(true);
