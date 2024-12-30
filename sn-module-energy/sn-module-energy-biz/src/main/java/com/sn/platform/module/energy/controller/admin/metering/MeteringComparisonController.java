@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.annotation.Resource;
+
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR;
@@ -35,32 +36,34 @@ public class MeteringComparisonController {
             return CommonResult.success(result);
         } catch (Exception e) {
             log.error("统计区域(电,水,气)对比-饼图,排名异常", e);
-            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),e.getMessage());
+            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(), e.getMessage());
         }
     }
+
     @PostMapping("/metering-type-region/trend")
     @Operation(summary = "区域(电,水,气)对比-能耗趋势")
-    public CommonResult<List<MeteringTypeOrderlyRespVO>> meteringTypeRegionTrend(@RequestBody  MeteringComparisonReqVO reqVO) {
+    public CommonResult<List<MeteringTypeOrderlyRespVO>> meteringTypeRegionTrend(@RequestBody MeteringComparisonReqVO reqVO) {
         try {
-           List<MeteringTypeOrderlyRespVO> result = meteringService.meteringTypeComparisonTrend(reqVO);
+            List<MeteringTypeOrderlyRespVO> result = meteringService.meteringTypeComparisonTrend(reqVO);
             return CommonResult.success(result);
         } catch (Exception e) {
             log.error("统计区域(电,水,气)对比-能耗趋势异常", e);
-            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),e.getMessage());
+            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(), e.getMessage());
         }
     }
 
     @PostMapping("/metering-type-device/orderly")
     @Operation(summary = "设备(电,水,气)对比-饼图,排名")
-    public CommonResult<List<MeteringTypeOrderlyRespVO>> meteringTypeDeviceOrderly(@RequestBody  MeteringComparisonReqVO reqVO) {
+    public CommonResult<List<MeteringTypeOrderlyRespVO>> meteringTypeDeviceOrderly(@RequestBody MeteringComparisonReqVO reqVO) {
         try {
             List<MeteringTypeOrderlyRespVO> result = meteringService.meteringTypeDeviceOrderly(reqVO);
             return CommonResult.success(result);
         } catch (Exception e) {
             log.error("统计设备(电,水,气)对比-饼图,排名异常", e);
-            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),e.getMessage());
+            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(), e.getMessage());
         }
     }
+
     @PostMapping("/metering-type-device/trend")
     @Operation(summary = "设备(电,水,气)对比-能耗趋势")
     public CommonResult<List<MeteringTypeOrderlyRespVO>> meteringTypeDeviceTrend(@RequestBody MeteringComparisonReqVO reqVO) {
@@ -69,7 +72,7 @@ public class MeteringComparisonController {
             return CommonResult.success(result);
         } catch (Exception e) {
             log.error("统计设备(电,水,气)对比-能耗趋势异常", e);
-            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),e.getMessage());
+            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(), e.getMessage());
         }
     }
 }

@@ -17,6 +17,7 @@ import com.alibaba.excel.write.style.HorizontalCellStyleStrategy;
 import com.alibaba.excel.write.style.column.LongestMatchColumnWidthStyleStrategy;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
@@ -522,7 +523,7 @@ public class MeteringServiceImpl implements MeteringService {
             StringBuilder stringBuffer = new StringBuilder();
             for (int i = 0; i < ids.size(); i++) {
                 SpaceRespDTO result = spaceApi.getSpaceById(ids.get(i)).getCheckedData();
-                if (StringUtils.isNotBlank(result.getSpaceName())) {
+                if (ObjectUtils.isNotNull(result) && StringUtils.isNotBlank(result.getSpaceName())) {
                     stringBuffer.append(result.getSpaceName());
                     if (i < ids.size() - 1) {
                         stringBuffer.append("+");
