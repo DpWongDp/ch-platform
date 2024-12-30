@@ -29,6 +29,9 @@ public class SpaceTreeRespVO extends SpaceBaseVO {
     @Schema(description = "第三方ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private String thirdId;
 
+    @Schema(description = "设备状态", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String state;
+
     @Schema(description = "空间结构树", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<SpaceTreeRespVO> children;
 
