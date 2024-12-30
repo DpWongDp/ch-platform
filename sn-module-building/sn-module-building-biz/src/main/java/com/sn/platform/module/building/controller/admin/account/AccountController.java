@@ -30,7 +30,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +43,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -131,13 +131,11 @@ public class AccountController {
 
     @PostMapping("/importExcel")
     @Operation(summary = "导入资产台账管理 Excel")
-    public CommonResult<Object> upload(MultipartFile file, HttpServletRequest servletRequest) {
+    public CommonResult<Object> upload(MultipartFile file) {
         try {
             if (file == null) {
                 throw new RuntimeException("文件是空");
             }
-            //创建、更新用户和时间
-            AccountDO device = new AccountDO();
             //查询设备编号
             AccountPageReqVO exportReqVO = new AccountPageReqVO();
             List<String> deviceCodeList = accountService.getAccountList(exportReqVO).stream().map(AccountExcelRespVO::getPropertyCode).collect(Collectors.toList());
@@ -176,24 +174,16 @@ public class AccountController {
             @Parameter(name = "fileName", description = "文件名", required = true),
     })
     @GetMapping(value = "/downloadByFileName")
-    public void downloadByFileName(HttpServletRequest request, HttpServletResponse response, String fileName) {
-        OutputStream outputStream = null;
-        try {
-            response.setHeader("content-disposition", "attachement;filename=" + URLEncoder.encode(fileName, "utf-8"));
-            response.setContentType("application/octet-stream;charset=UTF-8");
-            byte[] bytes = fileApi.getByteByName(fileName).getData();
-            outputStream = new BufferedOutputStream(response.getOutputStream());
+    public void downloadByFileName(HttpServletResponse response, String fileName) throws Exception {
+        response.setHeader("content-disposition", "attachement;filename=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8));
+        response.setContentType("application/octet-stream;charset=UTF-8");
+        byte[] bytes = fileApi.getByteByName(fileName).getData();
+        try (OutputStream outputStream = new BufferedOutputStream(response.getOutputStream())) {
             outputStream.write(bytes);
             //写图片
             outputStream.flush();
         } catch (Exception e) {
-            //log.error("根据文件名下载时异常",e);
-        } finally {
-            try {
-                Objects.requireNonNull(outputStream).close();
-            } catch (IOException e) {
-                //  log.error("根据文件名下载时异常",e);
-            }
+            log.error("根据文件名下载时异常: [{}]", e.getLocalizedMessage());
         }
     }
 
@@ -205,7 +195,6 @@ public class AccountController {
     public CommonResult<Object> createQRCodeById(String id) {
         try {
             InputStream pngInStream = QR.getInputStream();
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] bytes = IOUtils.toByteArray(pngInStream);
             AccountDO device = accountService.getAccountById(Long.valueOf(id));
             fileApi.deleteByName(device.getId() + ".png");
@@ -231,11 +220,11 @@ public class AccountController {
             // 响应字段对应的下拉集合
             Map<Integer, String[]> map = new HashMap<>();
             //文件以流形式返回前端下载
-            OutputStream fileOutputStream = null;
+            OutputStream fileOutputStream;
             response.setContentType("application/vnd.ms-excel");
             response.setCharacterEncoding("utf-8");
             // 这里URLEncoder.encode可以防止中文乱码，所有通过后端的文件下载都可以如此处理
-            String fileName = URLEncoder.encode("资产台账导入模板", "UTF-8");
+            String fileName = URLEncoder.encode("资产台账导入模板", StandardCharsets.UTF_8);
             response.setHeader("Access-Control-Expose-Headers", "Content-Disposition");
             response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
             response.flushBuffer();
@@ -251,7 +240,7 @@ public class AccountController {
             fileOutputStream.flush();
             fileOutputStream.close();
         } catch (Exception e) {
-            //log.error("设备管理导入模板出错，原因：{}", e.getMessage());
+            log.error("设备管理导入模板出错，原因：[{}]", e.getMessage());
         }
     }
 

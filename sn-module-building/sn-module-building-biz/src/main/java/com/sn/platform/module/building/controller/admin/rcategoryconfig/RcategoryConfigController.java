@@ -23,7 +23,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
@@ -38,7 +37,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.sn.platform.framework.common.pojo.CommonResult.error;
@@ -142,7 +140,7 @@ public class RcategoryConfigController {
             // 响应字段对应的下拉集合
             Map<Integer, String[]> map = new HashMap<>();
             //文件以流形式返回前端下载
-            OutputStream fileOutputStream = null;
+            OutputStream fileOutputStream;
             response.setContentType("application/vnd.ms-excel");
             response.setCharacterEncoding("utf-8");
             // 这里URLEncoder.encode可以防止中文乱码，所有通过后端的文件下载都可以如此处理
@@ -168,14 +166,16 @@ public class RcategoryConfigController {
 
     @Operation(summary = "数据导入")
     @PostMapping("/importExcel")
-    public CommonResult<Object> upload(MultipartFile file, HttpServletRequest servletRequest) {
+    public CommonResult<Object> upload(MultipartFile file) {
         try {
             if (file == null) {
                 throw new RuntimeException("文件是空");
             }
             //创建、更新用户和时间
             RcategoryConfigPageReqVO pageReqVO = new RcategoryConfigPageReqVO();
-            List<String> deviceCodeList = rcategoryConfigService.getRcategoryConfigList(pageReqVO).stream().map(RcategoryConfigDO::getRcategoryCode).collect(Collectors.toList());
+            List<String> deviceCodeList = rcategoryConfigService.getRcategoryConfigList(pageReqVO).stream()
+                    .map(RcategoryConfigDO::getRcategoryCode)
+                    .toList();
             EasyExcel.read(file.getInputStream(),
                     RcategoryConfigImportVO.class,
                     new RcategoryImportListener(rcategoryConfigService, typeConfigMapper, deviceCodeList)

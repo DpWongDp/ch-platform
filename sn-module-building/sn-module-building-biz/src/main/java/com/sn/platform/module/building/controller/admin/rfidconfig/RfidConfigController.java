@@ -25,7 +25,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
@@ -112,7 +111,7 @@ public class RfidConfigController {
             // 响应字段对应的下拉集合
             Map<Integer, String[]> map = new HashMap<>();
             //文件以流形式返回前端下载
-            OutputStream fileOutputStream = null;
+            OutputStream fileOutputStream;
             response.setContentType("application/vnd.ms-excel");
             response.setCharacterEncoding("utf-8");
             // 这里URLEncoder.encode可以防止中文乱码，所有通过后端的文件下载都可以如此处理
@@ -138,7 +137,7 @@ public class RfidConfigController {
 
     @Operation(summary = "数据导入")
     @PostMapping("/importExcel")
-    public CommonResult<Object> upload(MultipartFile file, HttpServletRequest servletRequest) {
+    public CommonResult<Object> upload(MultipartFile file) {
         try {
             if (file == null) {
                 throw new RuntimeException("文件是空");
