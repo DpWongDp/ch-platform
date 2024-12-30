@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.account;
 
+import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
@@ -137,7 +138,7 @@ public class AccountServiceImpl implements AccountService {
         if (createReqVO.getPropertyLabelId() != null) {
             LabelConfigDO labelConfigDO = labelConfigMapper.selectById(createReqVO.getPropertyLabelId());
             if (ObjectUtil.isNotEmpty(labelConfigDO)) {
-                this.createQRCodeById(createReqVO.getId(), labelConfigDO.getLabelType().intValue());
+                this.createQRCodeById(accountId, labelConfigDO.getLabelType().intValue());
             }
 
         }
@@ -391,9 +392,10 @@ public class AccountServiceImpl implements AccountService {
 //            InputStream pngInStream = QR.getInputStream();
 //            ByteArrayOutputStream out = new ByteArrayOutputStream();
 //            byte[] bytes = IOUtils.toByteArray(pngInStream);
-            AccountDO device = this.getAccountById(Long.valueOf(id));
+            AccountDO device = this.getAccountById(id);
             fileApi.deleteByName(device.getId() + ".png");
-            BufferedImage imageBuff = QRcodeImageFont.convert(device, bytes, resourceFile_PingFangSCRegular.getInputStream());
+            InputStream pingfangFontInputStream = ResourceUtil.getStreamSafe("classpath:PingFangSCRegular.ttf");
+            BufferedImage imageBuff = QRcodeImageFont.convert(device, bytes, pingfangFontInputStream);
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
             ImageIO.write(imageBuff, "png", outputStream);
             InputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
@@ -401,7 +403,10 @@ public class AccountServiceImpl implements AccountService {
             createReqDTO.setName(device.getId() + ".png");
             createReqDTO.setPath(device.getId() + ".png");
             createReqDTO.setContent(IOUtils.toByteArray(inputStream));
-            fileApi.createFilesOrigin(createReqDTO);
+//            String file = fileApi.createFile(IOUtils.toByteArray(inputStream));
+            CommonResult<String> fileCommonResult = fileApi.createFile(createReqDTO);
+            String path = fileCommonResult.getCheckedData();
+            
         } catch (Exception e) {
             e.printStackTrace();
         }

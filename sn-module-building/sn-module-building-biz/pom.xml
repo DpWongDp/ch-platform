@@ -222,6 +222,18 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <artifactId>maven-resources-plugin</artifactId>
+                <configuration>
+                    <encoding>utf-8</encoding>
+                    <useDefaultDelimiters>true</useDefaultDelimiters>
+                    <nonFilteredFileExtensions>
+                        <nonFilteredFileExtension>ttf</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>woff</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>woff2</nonFilteredFileExtension>
+                    </nonFilteredFileExtensions>
+                </configuration>
+            </plugin>
         </plugins>
         <resources>
             <resource>
@@ -232,9 +244,12 @@
                     <!-- 能让配置文件中@profiles.active@生效 -->
                     <include>**/*.*</include>
                 </includes>
-                <excludes>
-                    <exclude>**/*.ttf</exclude>
-                </excludes>
+<!--                <excludes>-->
+<!--                    <exclude>**/*.woff</exclude>-->
+<!--                    <exclude>**/*.ttf</exclude>-->
+<!--                    <exclude>**/*.eot</exclude>-->
+<!--                    <exclude>**/*.svg</exclude>-->
+<!--                </excludes>-->
             </resource>
         </resources>
     </build>
