@@ -19,10 +19,7 @@ import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -129,7 +126,10 @@ public class LocationDeviceRelationServiceImpl extends ServiceImpl<LocationDevic
         PageResult<LocationRelationRespVO> pageResult = PageResult.empty();
         List<LocationRelationRespVO> list = new ArrayList<>();
         LocationPageReqVO reqDTO = new LocationPageReqVO();
-        reqDTO.setParentId(LocationIdEnum.ROOT.getId());
+        // 父级ID为空则查询所有
+        Optional.ofNullable(reqDTO.getParentId())
+                .ifPresentOrElse(str -> {
+                }, () -> reqDTO.setParentId(LocationIdEnum.ROOT.getId()));
         if (pageReqVO.getLocationId() != null) {
             reqDTO.setParentId(pageReqVO.getLocationId());
         }
@@ -138,7 +138,11 @@ public class LocationDeviceRelationServiceImpl extends ServiceImpl<LocationDevic
         }
         reqDTO.setPageNo(pageReqVO.getPageNo());
         reqDTO.setPageSize(pageReqVO.getPageSize());
-        List<LocationDO> result = locationService.getAllLocationList(reqDTO);
+        PageResult<LocationDO> locationPage = locationService.getLocationPage(reqDTO);
+        List<LocationDO> result = null;
+        if (CollectionUtil.isNotEmpty(locationPage.getList())) {
+            result = locationPage.getList();
+        }
         if (CollectionUtil.isNotEmpty(result)) {
             result.forEach(e -> {
                 LocationRelationRespVO locationDeviceRelationRespVO = new LocationRelationRespVO();
@@ -150,7 +154,7 @@ public class LocationDeviceRelationServiceImpl extends ServiceImpl<LocationDevic
                 locationDeviceRelationRespVO.setDeviceNum(locationDeviceRelationMapper.selectCount(lqw));
                 list.add(locationDeviceRelationRespVO);
             });
-            pageResult.setTotal((long) CollectionUtil.size(result));
+            pageResult.setTotal(locationPage.getTotal());
             pageResult.setList(list);
         }
         return pageResult;

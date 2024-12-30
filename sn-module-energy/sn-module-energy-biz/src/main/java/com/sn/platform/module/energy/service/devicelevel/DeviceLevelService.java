@@ -108,11 +108,17 @@ public interface DeviceLevelService {
     PageResult<DeviceRespDTO> getDevicePage(@Valid DevicePageReqVO pageVO);
     /**
      * 通过区域和设备类型获取关联设备
-     *
-     * @param
-     * @return
      */
     List<DeviceRespDTO>  getListBySpaceId(DevicePageReqVO pageVO);
     
     BaseMapperX<DeviceLevelDO> getBaseMapper();
+
+    /**
+     * 获得仪表层级配置管理列表, 并过滤掉已经存在绑定关系的设备
+     * @param parentId 父级ID
+     * @param type 类型（0水表，1电表）
+     * @param spaceId 区域ID
+     * @return 仪表层级配置管理列表
+     */
+    List<DeviceLevelDO> getAllDeviceLevelFilterLocationRelation(Long parentId, Integer type, String spaceId);
 }
