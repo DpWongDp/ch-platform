@@ -13,15 +13,15 @@ public enum EnergyProductCategoryCodeEnum {
     /**
      * 电
      */
-    electricity,
+    electricityMeter,
     /**
      * 水
      */
-    water,
+    waterMeter,
     /**
      * 气
      */
-    gas
+    gasMeter
     ;
 
     /**
