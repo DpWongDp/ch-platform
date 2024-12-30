@@ -42,23 +42,24 @@ public class LocationDeviceRelationServiceImpl extends ServiceImpl<LocationDevic
     private LocationDeviceRelationMapper locationDeviceRelationMapper;
     @Resource
     private LocationService locationService;
-    
+
     @Override
     public Boolean createLocationDeviceRelation(LocationDeviceCreateReqVO createReqVO) {
-        LambdaQueryWrapper<LocationDeviceRelationDO> lqw = Wrappers.lambdaQuery();
-        lqw.eq(true, LocationDeviceRelationDO::getLocationId, createReqVO.getLocationId());
-        lqw.eq(true, LocationDeviceRelationDO::getType, createReqVO.getType());
+        LambdaQueryWrapper<LocationDeviceRelationDO> lqw = Wrappers.<LocationDeviceRelationDO>lambdaQuery()
+                .eq(LocationDeviceRelationDO::getLocationId, createReqVO.getLocationId())
+                .eq(LocationDeviceRelationDO::getType, createReqVO.getType());
         locationDeviceRelationMapper.delete(lqw);
         // 插入
         if (CollectionUtil.isNotEmpty(createReqVO.getList())) {
-            List<LocationDeviceRelationDO> locationDeviceRelation = LocationDeviceRelationConvert.INSTANCE.convertCreateList(createReqVO.getList());
+            List<LocationDeviceRelationDO> locationDeviceRelation
+                    = LocationDeviceRelationConvert.INSTANCE.convertCreateList(createReqVO.getList());
             for (LocationDeviceRelationDO relationDO : locationDeviceRelation) {
                 relationDO.setLocationId(createReqVO.getLocationId());
                 relationDO.setType(createReqVO.getType());
                 locationDeviceRelationMapper.insert(relationDO);
             }
         }
-        
+
         // 返回
         return true;
     }

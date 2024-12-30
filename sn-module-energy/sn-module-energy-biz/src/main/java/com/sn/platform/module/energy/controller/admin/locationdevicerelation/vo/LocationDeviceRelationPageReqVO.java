@@ -26,6 +26,9 @@ public class LocationDeviceRelationPageReqVO extends PageParam {
     @Schema(description = "设备ID", example = "21833")
     private Long deviceId;
 
+    @Schema(description = "设备名称")
+    private String deviceName;
+
     @Schema(description = "设备类型(1水表,2电表)", example = "1")
     private Integer type;
 

@@ -21,6 +21,9 @@ public class LocationDeviceRelationExportReqVO {
     @Schema(description = "设备类型(1水表,2电表)", example = "1")
     private Integer type;
 
+    @Schema(description = "设备名称")
+    private String deviceName;
+
     @Schema(description = "创建时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;

@@ -35,6 +35,10 @@ public class LocationDeviceRelationDO extends TenantBaseDO {
      */
     private String deviceId;
     /**
+     * 设备名称
+     */
+    private String deviceName;
+    /**
      * 设备类型(1水表,2电表)
      */
     private int type;

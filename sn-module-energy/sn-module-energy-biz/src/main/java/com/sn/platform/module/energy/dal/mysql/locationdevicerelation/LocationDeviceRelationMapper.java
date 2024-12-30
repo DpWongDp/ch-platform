@@ -24,6 +24,7 @@ public interface LocationDeviceRelationMapper extends BaseMapperX<LocationDevice
                 .eqIfPresent(LocationDeviceRelationDO::getLocationId, reqVO.getLocationId())
                 .eqIfPresent(LocationDeviceRelationDO::getDeviceId, reqVO.getDeviceId())
                 .eqIfPresent(LocationDeviceRelationDO::getType, reqVO.getType())
+                .likeIfPresent(LocationDeviceRelationDO::getDeviceName, reqVO.getDeviceName())
                 .betweenIfPresent(LocationDeviceRelationDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(LocationDeviceRelationDO::getId));
     }
@@ -33,6 +34,7 @@ public interface LocationDeviceRelationMapper extends BaseMapperX<LocationDevice
                 .eqIfPresent(LocationDeviceRelationDO::getLocationId, reqVO.getLocationId())
                 .eqIfPresent(LocationDeviceRelationDO::getDeviceId, reqVO.getDeviceId())
                 .eqIfPresent(LocationDeviceRelationDO::getType, reqVO.getType())
+                .likeIfPresent(LocationDeviceRelationDO::getDeviceName, reqVO.getDeviceName())
                 .betweenIfPresent(LocationDeviceRelationDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(LocationDeviceRelationDO::getId));
     }

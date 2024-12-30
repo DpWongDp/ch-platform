@@ -22,6 +22,9 @@ public class LocationDeviceRelationExcelVO {
     @ExcelProperty("设备ID")
     private Long deviceId;
 
+    @ExcelProperty("设备名称")
+    private String deviceName;
+
     @ExcelProperty("设备类型(1水表,2电表)")
     private int type;
 
