@@ -55,4 +55,26 @@
         GROUP BY tenant_id
     </select>
 
+    <select id="countByMonth" resultType="com.sn.platform.framework.common.core.KeyValue">
+        SELECT
+            MONTH (create_time) as `key`, COUNT (*) as `value`
+        FROM maintenance_repair_order
+        WHERE YEAR (create_time) = YEAR (CURDATE())
+        GROUP BY MONTH (create_time)
+        ORDER BY `key`
+    </select>
+
+    <select id="countByDay" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO">
+        SELECT
+        DATE_FORMAT(create_time, '%d') as `date`,
+        COUNT(*) as `count`
+        FROM maintenance_repair_order
+        WHERE create_time BETWEEN #{startTime} AND #{endTime}
+        <if test="tenantId != null and tenantId != ''">
+            AND tenant_id = #{tenantId}
+        </if>
+        GROUP BY DATE_FORMAT(create_time, '%d')
+        ORDER BY `date`
+    </select>
+
 </mapper>

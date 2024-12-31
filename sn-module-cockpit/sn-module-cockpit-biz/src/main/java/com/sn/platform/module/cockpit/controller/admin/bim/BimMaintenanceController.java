@@ -8,18 +8,21 @@ import com.sn.platform.framework.common.pojo.echarts.Echarts;
 import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
 import com.sn.platform.framework.common.pojo.echarts.YAxis;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.product.ProductCategoryApi;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.maintenance.api.patrolorder.PatrolOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.templateorder.TemplateOrderApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -139,7 +142,7 @@ public class BimMaintenanceController {
         return JSONUtil.toJsonStr(echarts);
     }
 
-    @GetMapping("/repairAnalysis/countByMonth")
+    @PostMapping("/repairAnalysis/countByMonth")
     @Operation(summary = "总维修工单统计", description = "统计每年中每个月的维修工单数")
     @PermitAll
     public String repairCountByMonth() {
@@ -152,26 +155,26 @@ public class BimMaintenanceController {
         return JSONUtil.toJsonStr(EchartsUtils.createMonth(result));
     }
 
-    @GetMapping("/repairAnalysis/countByDay")
+    @PostMapping("/repairAnalysis/countByDay")
     @Operation(summary = "本月维修工单统计", description = "统计某月每一天的维修工单数，并且可用区域编码筛选区域统计")
-    @PermitAll
     public String repairCountByDay(BaseCountDTO countDTO) {
-        List<Map<String, Object>> list = Lists.newArrayList();
-        Map<String, Object> map = new HashMap<>();
-        map.put("total", 1096.0);
-        map.put("data", 7);
-        list.add(map);
+        // 1. 调用服务获取统计数据
+        List<RepairOrderDayCountRespDTO> countData = repairOrderApi.countByDay(countDTO).getCheckedData();
 
-        Map<String, Object> map1 = new HashMap<>();
-        map1.put("total", 1516.0);
-        map1.put("data", 8);
-        list.add(map1);
+        // 2. 转换为 ECharts 所需格式
+        List<Map<String, Object>> chartData = countData.stream()
+                .map(item -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("total", item.getCount());
+                    map.put("data", Integer.parseInt(item.getDate()));
+                    return map;
+                })
+                .collect(Collectors.toList());
 
-        Map<String, Object> map2 = new HashMap<>();
-        map2.put("total", 4085.0);
-        map2.put("data", 9);
-        list.add(map2);
-        return JSONUtil.toJsonStr(EchartsUtils.createDay(JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class), list));
+        // 3. 使用工具类生成图表数据
+        return JSONUtil.toJsonStr(EchartsUtils.createDay(
+                JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class),
+                chartData));
     }
 
     @GetMapping("/maintenanceAnalysis/countByMonth")

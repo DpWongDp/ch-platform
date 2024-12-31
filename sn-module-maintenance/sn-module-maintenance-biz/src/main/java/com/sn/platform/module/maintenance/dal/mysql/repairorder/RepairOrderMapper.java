@@ -7,6 +7,7 @@ import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderPageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
@@ -15,9 +16,7 @@ import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
 import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsQueryDTO;
 import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -127,15 +126,21 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
 
     /**
      * 按月份统计维修工单数量
-     * 
+     *
      * @return 月度统计数据
      */
-    @Select("""
-            SELECT MONTH(create_time) as key, COUNT(*) as value 
-            FROM maintenance_repair_order 
-            WHERE YEAR(create_time) = YEAR(CURDATE())            
-            GROUP BY MONTH(create_time)
-            ORDER BY month
-            """)
     List<KeyValue<Integer, Object>> countByMonth();
+
+
+    /**
+     * 按天统计工单数量
+     *
+     * @param startTime 开始时间
+     * @param endTime   结束时间
+     * @param tenantId  租户ID
+     * @return 每天的工单数量统计
+     */
+    List<RepairOrderDayCountRespDTO> countByDay(@Param("startTime") LocalDateTime startTime,
+                                                @Param("endTime") LocalDateTime endTime,
+                                                @Param("tenantId") String tenantId);
 }

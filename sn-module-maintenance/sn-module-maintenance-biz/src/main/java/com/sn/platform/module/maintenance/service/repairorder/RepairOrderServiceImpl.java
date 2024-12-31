@@ -29,6 +29,8 @@ import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
+import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.convert.repairorder.RepairOrderConvert;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
@@ -53,6 +55,7 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -490,6 +493,40 @@ public class RepairOrderServiceImpl implements RepairOrderService {
 
         return statsResult.stream().sorted(Comparator.comparingInt(KeyValue::getKey)).toList();
 
+    }
+
+    @Override
+    public List<RepairOrderDayCountRespDTO> countByDay(BaseCountDTO countDTO) {
+        // 1. 参数校验
+        if (StringUtils.isEmpty(countDTO.getStartTime()) || StringUtils.isEmpty(countDTO.getEndTime())) {
+            throw exception("统计某月每一天的维修工单数时,时间为空");
+        }
+
+        // 2. 解析时间范围
+        LocalDateTime startTime = LocalDateTime.parse(countDTO.getStartTime(),
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        LocalDateTime endTime = LocalDateTime.parse(countDTO.getEndTime(),
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+
+        // 3. 查询统计数据
+        List<RepairOrderDayCountRespDTO> dailyStats = repairOrderMapper.countByDay(
+                startTime,
+                endTime,
+                countDTO.getDeviceLocationCode()
+        );
+
+        // 4. 填充没有工单的天数据(补0)
+        Map<String, RepairOrderDayCountRespDTO> dailyMap = dailyStats.stream()
+                .collect(Collectors.toMap(RepairOrderDayCountRespDTO::getDate, dto -> dto));
+
+        List<RepairOrderDayCountRespDTO> result = new ArrayList<>();
+        for (int i = 1; i <= endTime.getDayOfMonth(); i++) {
+            String day = String.format("%02d", i);
+            result.add(dailyMap.getOrDefault(day,
+                    RepairOrderDayCountRespDTO.of(day, 0)));
+        }
+
+        return result;
     }
 
 }

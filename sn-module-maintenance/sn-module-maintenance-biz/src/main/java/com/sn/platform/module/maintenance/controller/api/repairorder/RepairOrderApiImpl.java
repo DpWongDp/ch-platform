@@ -6,13 +6,13 @@ import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.dal.mysql.repairorder.RepairOrderMapper;
 import com.sn.platform.module.maintenance.service.repairorder.RepairOrderService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * 报修工单 RPC 实现类
@@ -43,4 +43,10 @@ public class RepairOrderApiImpl implements RepairOrderApi {
     public CommonResult<List<KeyValue<Integer, Object>>> countByMonth() {
         return CommonResult.success(repairOrderService.countByMonth());
     }
+
+    @Override
+    public CommonResult<List<RepairOrderDayCountRespDTO>> countByDay(BaseCountDTO countDTO) {
+        return CommonResult.success(repairOrderService.countByDay(countDTO));
+    }
+
 }
