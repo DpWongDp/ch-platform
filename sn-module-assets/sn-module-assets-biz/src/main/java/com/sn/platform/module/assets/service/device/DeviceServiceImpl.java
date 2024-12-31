@@ -1331,7 +1331,7 @@ public class DeviceServiceImpl implements DeviceService {
         } else {
             deviceList = getDeviceList(new DeviceExportReqVO());
         }
-        if (deviceList != null && deviceList.size() > 0) {
+        if (CollUtil.isNotEmpty(deviceList)) {
             for (DeviceDO device : deviceList) {
                 fileApi.deleteByName(device.getId() + ".png");
                 BufferedImage imageBuff = QRcodeImageFont.drawString(device, bytes, resourceFile_PingFangSCRegular.getInputStream());

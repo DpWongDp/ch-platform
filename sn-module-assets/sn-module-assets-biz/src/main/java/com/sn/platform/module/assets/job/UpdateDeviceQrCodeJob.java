@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.job;
 
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.service.device.DeviceService;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -19,13 +20,16 @@ public class UpdateDeviceQrCodeJob {
     @Resource
     private DeviceService deviceService;
 
+    /**
+     * 批量更新设备二维码
+     */
     @XxlJob("upDateDeviceQrCodeJob")
+    @TenantIgnore
     public void updateDeviceQrCodeJob(){
         try {
             deviceService.updateQrCode(null);
         }catch (Exception e){
-            e.printStackTrace();
-            log.error("根据第三方标识更新设备名称失败！！");
+            log.error("[updateDeviceQrCodeJob]-更新设备二维码失败！异常信息:[{}]",e.getMessage());
         }
     }
 }
