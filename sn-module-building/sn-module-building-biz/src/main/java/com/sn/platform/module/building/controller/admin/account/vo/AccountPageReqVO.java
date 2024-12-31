@@ -99,4 +99,7 @@ public class AccountPageReqVO extends PageParam {
     private Boolean isReportLoss;
     @Schema(description = "是否转移", example = "9462")
     private Boolean isTransfer;
+
+    @Schema(description = "资产分类ID")
+    private Long typeId;
 }

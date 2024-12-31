@@ -1,15 +1,16 @@
 package com.sn.platform.module.building.service.account;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.esotericsoftware.minlog.Log;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
-import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountExcelRespVO;
@@ -20,17 +21,14 @@ import com.sn.platform.module.building.dal.dataobject.labelconfig.LabelConfigDO;
 import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
-import com.sn.platform.module.building.dal.dataobject.typeconfig.TypeConfigDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.labelconfig.LabelConfigMapper;
 import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
 import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
-import com.sn.platform.module.building.dal.mysql.typeconfig.TypeConfigMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.enums.PropertyEnum;
 import com.sn.platform.module.building.service.rcategoryconfig.RcategoryConfigService;
 import com.sn.platform.module.building.service.rfidconfig.RfidConfigService;
-import com.sn.platform.module.building.service.storebill.StoreBillService;
 import com.sn.platform.module.building.util.qrcode.QRcodeImageFont;
 import com.sn.platform.module.infra.api.file.FileApi;
 import com.sn.platform.module.infra.api.file.dto.FileCreateReqDTO;
@@ -76,32 +74,20 @@ public class AccountServiceImpl implements AccountService {
     @Resource
     private DeviceApi deviceApi;
     @Resource
-    private StoreBillService storeBillService;
-    @Resource
     private StoreResourceMapper storeResourceMapper;
-    @Resource
-    private RedisUtil redisUtil;
-    @Resource
-    private StoreResourceMapper resourceMapper;
     @Resource
     private DictDataApi dictDataApi;
     @Resource
     private AdminUserApi adminUserApi;
     @Resource
-    private TypeConfigMapper typeConfigMapper;
-    @Resource
     private RcategoryConfigMapper rcategoryConfigMapper;
     private final String PROPERTY_USE_TYPE = "property_use_status";
     @Resource
     private LabelConfigMapper labelConfigMapper;
-    @Value("classpath:QR.png")
-    org.springframework.core.io.Resource QR;
     @Value("classpath:QG.png")
     org.springframework.core.io.Resource QG;
     @Value("classpath:QF.png")
     org.springframework.core.io.Resource QF;
-    @Value("classpath:PingFangSCRegular.ttf")
-    org.springframework.core.io.Resource resourceFile_PingFangSCRegular;
     @Resource
     private FileApi fileApi;
 
@@ -140,7 +126,6 @@ public class AccountServiceImpl implements AccountService {
             if (ObjectUtil.isNotEmpty(labelConfigDO)) {
                 this.createQRCodeById(accountId, labelConfigDO.getLabelType().intValue());
             }
-
         }
         return accountId;
     }
@@ -243,29 +228,19 @@ public class AccountServiceImpl implements AccountService {
         if (ObjectUtil.isEmpty(pageReqVO.getIsTransfer())) {
             pageReqVO.setIsTransfer(false);
         }
-        List<Long> list = new ArrayList<>();
-        if (StringUtils.isNotEmpty(pageReqVO.getPropertyTypeCodeList())) {
-            String[] split = pageReqVO.getPropertyTypeCodeList().split(",");
-            for (String info : split) {
-                LambdaQueryWrapper<TypeConfigDO> lqw = Wrappers.lambdaQuery();
-                lqw.eq(true, TypeConfigDO::getTypeCode, info);
-                TypeConfigDO typeConfigDO = typeConfigMapper.selectOne(lqw);
-                if (ObjectUtil.isNotEmpty(typeConfigDO)) {
-                    list.addAll(rcategoryConfigMapper.selectListByTypeParentId(typeConfigDO.getId()));
-                }
+        if (ObjectUtil.isNotNull(pageReqVO.getTypeId())) {
+            List<Long> typeIds = rcategoryConfigMapper.selectListByTypeParentId(pageReqVO.getTypeId());
+            if (CollectionUtil.isNotEmpty(typeIds)) {
+                pageReqVO.setPropertyTypeIdList(typeIds);
             }
         }
-        pageReqVO.setPropertyTypeIdList(list);
         PageResult<AccountDO> accountDOPageResult = accountMapper.selectPage(pageReqVO);
-        if (ObjectUtil.isNotEmpty(accountDOPageResult.getList()) && accountDOPageResult.getList().size() > 0) {
-            accountDOPageResult.getList().stream().forEach(e -> {
+        if (ObjectUtil.isNotEmpty(accountDOPageResult) && CollectionUtil.isNotEmpty(accountDOPageResult.getList())) {
+            accountDOPageResult.getList().forEach(e -> {
                 RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(e.getPropertyTypeId());
                 e.setRcategoryConfigDO(rcategoryConfig);
             });
-
         }
-
-
         return accountDOPageResult;
     }
 
@@ -276,8 +251,8 @@ public class AccountServiceImpl implements AccountService {
         lqw.eq(true, StoreResourceDO::getIsDisplay, 1);
         lqw.orderByAsc(true, StoreResourceDO::getUpdateTime);
         List<StoreResourceDO> list = storeResourceMapper.selectList(lqw);
-        if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
-            list.stream().forEach(e -> {
+        if (CollectionUtil.isNotEmpty(list)) {
+            list.forEach(e -> {
                 CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(e.getUpdater()));
                 if (user.isSuccess()) {
                     e.setUpdaterName(user.getData().getNickname());
@@ -291,8 +266,8 @@ public class AccountServiceImpl implements AccountService {
     public List<AccountExcelRespVO> getAccountList(AccountPageReqVO pageReqVO) {
         List<AccountExcelRespVO> respVOList = new ArrayList<>();
         List<AccountDO> list = accountMapper.selectListByReqVO(pageReqVO);
-        if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
-            list.stream().forEach(e -> {
+        if (CollectionUtil.isNotEmpty(list)) {
+            list.forEach(e -> {
                 AccountExcelRespVO accountExcelRespVO = new AccountExcelRespVO();
                 accountExcelRespVO.setPropertyCode(e.getPropertyCode());
                 accountExcelRespVO.setPropertyName(e.getPropertyName());
@@ -381,7 +356,7 @@ public class AccountServiceImpl implements AccountService {
     public void createQRCodeById(Long id, Integer type) {
         try {
             //标签类型(0:二维码,1:条形码)
-            byte[] bytes = null;
+            byte[] bytes;
             if (type == 0) {
                 InputStream pngInStream = QF.getInputStream();
                 bytes = IOUtils.toByteArray(pngInStream);
@@ -389,9 +364,6 @@ public class AccountServiceImpl implements AccountService {
                 InputStream pngInStream = QG.getInputStream();
                 bytes = IOUtils.toByteArray(pngInStream);
             }
-//            InputStream pngInStream = QR.getInputStream();
-//            ByteArrayOutputStream out = new ByteArrayOutputStream();
-//            byte[] bytes = IOUtils.toByteArray(pngInStream);
             AccountDO device = this.getAccountById(id);
             fileApi.deleteByName(device.getId() + ".png");
             InputStream pingfangFontInputStream = ResourceUtil.getStreamSafe("classpath:PingFangSCRegular.ttf");
@@ -403,23 +375,20 @@ public class AccountServiceImpl implements AccountService {
             createReqDTO.setName(device.getId() + ".png");
             createReqDTO.setPath(device.getId() + ".png");
             createReqDTO.setContent(IOUtils.toByteArray(inputStream));
-//            String file = fileApi.createFile(IOUtils.toByteArray(inputStream));
             CommonResult<String> fileCommonResult = fileApi.createFile(createReqDTO);
-            String path = fileCommonResult.getCheckedData();
-            
+            fileCommonResult.getCheckedData();
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.error("[createQRCodeById] 创建二维码失败: [{}]", e.getLocalizedMessage(), e);
         }
     }
 
     @Override
     public Boolean insertBatch(List<AccountSaveReqVO> devices) {
-        if (ObjectUtil.isNotEmpty(devices) && devices.size() > 0) {
+        if (ObjectUtil.isNotEmpty(devices)) {
             for (AccountSaveReqVO accountDO : devices) {
                 this.createAccountData(accountDO);
             }
         }
-
         return true;
     }
 
