@@ -11,13 +11,17 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.integration.mqtt.inbound.MqttPahoMessageDrivenChannelAdapter;
 import org.springframework.messaging.Message;
-import org.springframework.messaging.MessageHandler;
 import org.springframework.messaging.MessageHeaders;
 import org.springframework.messaging.MessagingException;
+import org.springframework.messaging.ReactiveMessageHandler;
+import org.springframework.stereotype.Component;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Scheduler;
+import reactor.core.scheduler.Schedulers;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 消费者消息处理类
@@ -26,15 +30,18 @@ import java.util.Optional;
  * @date 2024/10/28
  */
 @Slf4j
-public class ConsumerMessageHandle implements MessageHandler, ApplicationContextAware {
-    
+@Component
+public class CustomReactiveMessageHandler implements ReactiveMessageHandler, ApplicationContextAware {
+
     private final MqttPahoMessageDrivenChannelAdapter adapter;
-    private final Map<String, ConsumerMessage> consumerMessageMap = new HashMap<>();
-    
-    public ConsumerMessageHandle(MqttPahoMessageDrivenChannelAdapter adapter) {
+    private final Map<String, ConsumerMessage> consumerMessageMap = new ConcurrentHashMap<>();
+    private final Scheduler scheduler;
+
+    public CustomReactiveMessageHandler(MqttPahoMessageDrivenChannelAdapter adapter) {
         this.adapter = adapter;
+        this.scheduler = Schedulers.boundedElastic();
     }
-    
+
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         // 初始化扫描订阅的topic
@@ -45,20 +52,28 @@ public class ConsumerMessageHandle implements MessageHandler, ApplicationContext
             consumerMessageMap.put(message.subscribeTopic(), message);
         }
     }
-    
+
     @Override
-    public void handleMessage(Message<?> message) throws MessagingException {
+    public Mono<Void> handleMessage(Message<?> message) throws MessagingException {
+        if (ObjectUtil.isEmpty(message)) {
+            return Mono.empty();
+        }
         String topic = String.valueOf(message.getHeaders().get("mqtt_receivedTopic"));
+        if (StrUtil.isBlank(topic)) {
+            return Mono.empty();
+        }
         ConsumerMessage consumerMessage = consumerMessageMap.get(topic);
         BaseMessage baseMessage = buildMessage(consumerMessage, message);
         if (ObjectUtil.isNull(baseMessage)) {
             log.warn("[handleMessage] MQTT解析原始数据失败，数据丢弃，topic:[{}],原始数据:[{}]", topic, message.getPayload());
-            return;
+            return Mono.empty();
         }
-        consumerMessage.onMessage(topic, baseMessage);
+        return Mono.fromRunnable(() -> consumerMessage.onMessage(topic, baseMessage))
+                .subscribeOn(scheduler)
+                .then();
     }
-    
-    /**
+
+     /**
      * 构建统一消息
      *
      * @param consumerMessage 消费者信息
@@ -69,13 +84,13 @@ public class ConsumerMessageHandle implements MessageHandler, ApplicationContext
         boolean isJson = JSONUtil.isTypeJSON(JSONUtil.toJsonStr(message.getPayload()));
         if (!isJson) {
             // 不是json格式消息，丢弃
-            log.warn("[buildMessage]不是json格式消息，丢弃:[{}]",JSONUtil.toJsonStr(message));
+            log.warn("[buildMessage]不是json格式消息，丢弃:[{}]", JSONUtil.toJsonStr(message));
             return null;
         }
         BaseMessage baseMessage = JSONUtil.toBean(JSONUtil.toJsonStr(message.getPayload()), BaseMessage.class);
         if (ObjectUtil.isNull(baseMessage) || ObjectUtil.isNull(baseMessage.getPayload())) {
             // 内容为空，丢弃
-            log.warn("[buildMessage]内容为空，丢弃:[{}]",JSONUtil.toJsonStr(message));
+            log.warn("[buildMessage]内容为空，丢弃:[{}]", JSONUtil.toJsonStr(message));
             return null;
         }
         Optional.of(message.getHeaders())
@@ -91,7 +106,7 @@ public class ConsumerMessageHandle implements MessageHandler, ApplicationContext
             BaseMessage userInfo = consumerMessage.getUserInfo(baseMessage.getThingId());
             if (ObjectUtil.isNull(userInfo)) {
                 // 有三方标识，但是查不到用户信息，丢弃
-                log.warn("[buildMessage]有三方标识，但是查不到用户信息，丢弃:[{}]",JSONUtil.toJsonStr(message));
+                log.warn("[buildMessage]有三方标识，但是查不到用户信息，丢弃:[{}]", JSONUtil.toJsonStr(message));
                 return null;
             }
             baseMessage.setUserInfo(userInfo.getUserInfo());
@@ -99,5 +114,5 @@ public class ConsumerMessageHandle implements MessageHandler, ApplicationContext
         }
         return baseMessage;
     }
-    
+
 }
