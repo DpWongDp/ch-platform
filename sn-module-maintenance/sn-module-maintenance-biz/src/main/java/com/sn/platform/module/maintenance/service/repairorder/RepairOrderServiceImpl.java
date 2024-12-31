@@ -11,12 +11,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
-import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
@@ -481,35 +481,15 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     }
 
 
-
     @Override
     @TenantIgnore
-    public Map<Integer, Integer> countByMonth() {
+    public List<KeyValue<Integer, Object>> countByMonth() {
 
-        String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        try {
+        // 查询并按当年月份分组统计
+        List<KeyValue<Integer, Object>> statsResult = repairOrderMapper.countByMonth();
 
-            // 查询并按当年月份分组统计
-            List<Map<String, Object>> statsResult = repairOrderMapper.countByMonth();
+        return statsResult.stream().sorted(Comparator.comparingInt(KeyValue::getKey)).toList();
 
-            // 初始化12个月的数据(默认值为0)
-            Map<Integer, Integer> monthlyStats = new LinkedHashMap<>();
-            for (int i = 1; i <= 12; i++) {
-                monthlyStats.put(i, 0);
-            }
-
-            // 填充统计数据
-            statsResult.forEach(stat -> {
-                int month = Integer.parseInt(String.valueOf(stat.get("month")));
-                int count = Integer.parseInt(String.valueOf(stat.get("count")));
-                monthlyStats.put(month, count);
-            });
-
-            return monthlyStats;
-        } catch (Exception e) {
-            log.error("[{}]：统计统计每年中每个月的维修工单数失败",methodName, e);
-            throw exception("[{}]：统计每年中每个月的维修工单数失败",methodName);
-        }
     }
 
 }

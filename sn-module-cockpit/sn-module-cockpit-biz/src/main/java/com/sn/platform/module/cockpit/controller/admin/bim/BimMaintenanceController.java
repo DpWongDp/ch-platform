@@ -3,6 +3,7 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.echarts.Echarts;
 import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
@@ -142,20 +143,13 @@ public class BimMaintenanceController {
     @Operation(summary = "总维修工单统计", description = "统计每年中每个月的维修工单数")
     @PermitAll
     public String repairCountByMonth() {
-        // 1. 获取统计数据
-        Map<Integer, Integer> monthlyStats = repairOrderApi.countByMonth().getCheckedData();
-        
-        // 2. 转换成工具类需要的格式
-        List<Map<String, Object>> list = new ArrayList<>();
-        monthlyStats.forEach((month, count) -> {
-            Map<String, Object> item = new HashMap<>();
-            item.put("total", count.doubleValue()); // 数量
-            item.put("data", month); // 月份
-            list.add(item);
-        });
-        
-        // 3. 使用工具类生成echarts数据
-        return JSONUtil.toJsonStr(EchartsUtils.createMonth(list));
+        List<KeyValue<Integer, Object>> resultList = repairOrderApi.countByMonth().getCheckedData();
+
+
+        List<Map<String, Object>> result = resultList.stream()
+                .map(r -> Map.of("total", r.getValue(), "data", r.getKey())).toList();
+
+        return JSONUtil.toJsonStr(EchartsUtils.createMonth(result));
     }
 
     @GetMapping("/repairAnalysis/countByDay")

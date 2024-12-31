@@ -1,5 +1,6 @@
 package com.sn.platform.module.maintenance.controller.api.repairorder;
 
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
@@ -10,6 +11,7 @@ import com.sn.platform.module.maintenance.service.repairorder.RepairOrderService
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -38,7 +40,7 @@ public class RepairOrderApiImpl implements RepairOrderApi {
 
     @Override
     @TenantIgnore
-    public CommonResult<Map<Integer, Integer>> countByMonth() {
+    public CommonResult<List<KeyValue<Integer, Object>>> countByMonth() {
         return CommonResult.success(repairOrderService.countByMonth());
     }
 }

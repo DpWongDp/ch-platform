@@ -1,6 +1,7 @@
 package com.sn.platform.module.maintenance.dal.mysql.repairorder;
 
 import cn.hutool.core.collection.CollUtil;
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -130,11 +131,11 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
      * @return 月度统计数据
      */
     @Select("""
-            SELECT MONTH(create_time) as month, COUNT(*) as count 
+            SELECT MONTH(create_time) as key, COUNT(*) as value 
             FROM maintenance_repair_order 
             WHERE YEAR(create_time) = YEAR(CURDATE())            
             GROUP BY MONTH(create_time)
             ORDER BY month
             """)
-    List<Map<String, Object>> countByMonth();
+    List<KeyValue<Integer, Object>> countByMonth();
 }

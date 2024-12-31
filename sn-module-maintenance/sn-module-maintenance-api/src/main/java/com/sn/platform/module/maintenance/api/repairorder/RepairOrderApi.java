@@ -1,5 +1,6 @@
 package com.sn.platform.module.maintenance.api.repairorder;
 
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
@@ -10,6 +11,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -38,5 +40,5 @@ public interface RepairOrderApi {
      */
     @PostMapping(PREFIX + "/repairAnalysis/countByMonth")
     @Operation(summary = "统计每年中每个月的维修工单数")
-    CommonResult<Map<Integer, Integer>> countByMonth();
+    CommonResult<List<KeyValue<Integer, Object>>> countByMonth();
 }

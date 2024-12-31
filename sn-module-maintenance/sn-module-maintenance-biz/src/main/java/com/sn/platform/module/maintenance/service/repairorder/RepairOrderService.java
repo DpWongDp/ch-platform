@@ -1,8 +1,8 @@
 package com.sn.platform.module.maintenance.service.repairorder;
 
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
-import com.sn.platform.module.maintenance.api.repairorder.vo.EchartsVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
 import jakarta.validation.Valid;
@@ -81,7 +81,7 @@ public interface RepairOrderService {
     /**
      *
      *报修工单统计(根据工单状态)
-     * @param startTime 开启时间，endTime 关闭时间
+//     * @param startTime 开启时间，endTime 关闭时间
      * @return 保修工单管理列表
      */
     List countFinishRate(String type);
@@ -137,5 +137,5 @@ public interface RepairOrderService {
      *
      * @return 各月份维修工单数统计
      */
-    Map<Integer, Integer> countByMonth();
+    List<KeyValue<Integer, Object>> countByMonth();
 }
