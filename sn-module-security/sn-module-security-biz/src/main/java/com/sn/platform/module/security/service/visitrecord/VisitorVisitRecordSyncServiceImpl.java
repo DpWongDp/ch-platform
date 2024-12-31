@@ -15,24 +15,21 @@ import com.sn.platform.module.security.dal.mysql.appointment.VisitorAppointmentM
 import com.sn.platform.module.security.dal.mysql.visitrecord.VisitorVisitRecordMapper;
 import com.sn.platform.module.security.enums.appointment.VisitorAppointmentStateEnum;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
-import com.sn.platform.module.security.utils.DateUtils;
 import com.sn.platform.module.security.utils.IdGenerateUtil;
-import groovyjarjarpicocli.CommandLine;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.dromara.easyes.core.biz.EsPageInfo;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author 鱼丝
@@ -58,6 +55,8 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
 
     @Resource
     private PlatformTransactionManager transactionManager;
+
+    private final static Integer PAGE_SIZE = 10000;
 
     @Override
     public void synchronizeByTenant(Long tenantId) {
@@ -86,14 +85,34 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
             indexNames.add(lastMonthIndex);
         }
         if (CollUtil.isNotEmpty(indexNames)) {
+            //es一次查询的最大结果数限制为10000条，使用分页查询可以保证把库中符合条件的所有匹配文档全部查出来
+            List<PersonnelAccessRecordDocument> recordList = new ArrayList<>();
             //构建查询条件
             //人员类型为外部访客
             LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
                     .indexName(indexNames.toArray(new String[0]))
                     .in(PersonnelAccessRecordDocument::getDeviceId, deviceIdList)
                     .eq(PersonnelAccessRecordDocument::getPersonnelType, PersonnelTypeEnum.VISITOR.getCode());
-            //执行查询
-            List<PersonnelAccessRecordDocument> recordList = personnelAccessRecordMapper.selectList(queryWrapper);
+            //执行查询(第一次)
+            EsPageInfo<PersonnelAccessRecordDocument> firstDocument
+                    = personnelAccessRecordMapper.pageQuery(queryWrapper, 1, PAGE_SIZE);
+            List<PersonnelAccessRecordDocument> firstList = firstDocument.getList();
+            if (CollUtil.isNotEmpty(firstList)) {
+                recordList.addAll(firstList);
+            }
+            //总页数
+            int pages = firstDocument.getPages();
+            if (ObjectUtil.isNotNull(pages) && pages > 1) {
+                //存在多页->多次查询
+                for (int i = 2; i <= pages; i++) {
+                    EsPageInfo<PersonnelAccessRecordDocument> tempDocument
+                            = personnelAccessRecordMapper.pageQuery(queryWrapper, i, PAGE_SIZE);
+                    List<PersonnelAccessRecordDocument> tempList = tempDocument.getList();
+                    if (CollUtil.isNotEmpty(tempList)) {
+                        recordList.addAll(tempList);
+                    }
+                }
+            }
             //同步到访客表中
             synchronizeToVisitRecord(recordList);
         }
