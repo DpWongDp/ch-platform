@@ -5,6 +5,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
@@ -42,6 +43,8 @@ public class DeviceStateMessageHandler {
     @Async("taskExecutor")
     @EventListener
     public void deviceMessageHandler(DeviceStateMessageEvent event){
+        // 忽略租户
+        TenantContextHolder.setIgnore(true);
         BaseMessage message = event.getMessage();
         // FIXME: 这里需要每次都对设备进行一个查询，可以考虑将设备信息缓存到Redis
         // 根据第三方标识去查到平台对应的设备数据

@@ -85,6 +85,8 @@ public class DeviceMessageHandler {
      */
     @EventListener
     public void deviceMessageHandler(DeviceMessageEvent event){
+        // 忽略租户
+        TenantContextHolder.setIgnore(true);
         DeviceDataChangeVO payload = event.getPayload();
         // FIXME: 这里需要每次都对设备进行一个查询，可以考虑将设备信息缓存到Redis
         // 根据第三方标识去查到平台对应的设备数据
