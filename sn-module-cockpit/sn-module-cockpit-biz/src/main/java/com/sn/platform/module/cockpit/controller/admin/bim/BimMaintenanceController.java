@@ -7,6 +7,7 @@ import com.sn.platform.framework.common.pojo.echarts.Echarts;
 import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
 import com.sn.platform.framework.common.pojo.echarts.YAxis;
+import com.sn.platform.module.assets.api.product.ProductCategoryApi;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.maintenance.api.patrolorder.PatrolOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 运营维保分析BIM接口
@@ -40,11 +42,17 @@ public class BimMaintenanceController {
     private final RepairOrderApi repairOrderApi;
     private final PatrolOrderApi patrolOrderApi;
     private final TemplateOrderApi templateOrderApi;
+    private final ProductCategoryApi productCategoryApi;
 
-    public BimMaintenanceController(RepairOrderApi repairOrderApi, PatrolOrderApi patrolOrderApi, TemplateOrderApi templateOrderApi) {
+    public BimMaintenanceController(
+            RepairOrderApi repairOrderApi,
+            PatrolOrderApi patrolOrderApi,
+            TemplateOrderApi templateOrderApi,
+            ProductCategoryApi productCategoryApi) {
         this.repairOrderApi = repairOrderApi;
         this.patrolOrderApi = patrolOrderApi;
         this.templateOrderApi = templateOrderApi;
+        this.productCategoryApi = productCategoryApi;
     }
 
     @GetMapping("/repairAnalysis/countFinishRate")
@@ -134,21 +142,19 @@ public class BimMaintenanceController {
     @Operation(summary = "总维修工单统计", description = "统计每年中每个月的维修工单数")
     @PermitAll
     public String repairCountByMonth() {
-        List<Map<String, Object>> list = Lists.newArrayList();
-        Map<String, Object> map = new HashMap<>();
-        map.put("total", 9);
-        map.put("data", 7);
-        list.add(map);
-
-        Map<String, Object> map1 = new HashMap<>();
-        map1.put("total", 8);
-        map1.put("data", 8);
-        list.add(map1);
-
-        Map<String, Object> map2 = new HashMap<>();
-        map2.put("total", 10);
-        map2.put("data", 9);
-        list.add(map2);
+        // 1. 获取统计数据
+        Map<Integer, Integer> monthlyStats = repairOrderApi.countByMonth().getCheckedData();
+        
+        // 2. 转换成工具类需要的格式
+        List<Map<String, Object>> list = new ArrayList<>();
+        monthlyStats.forEach((month, count) -> {
+            Map<String, Object> item = new HashMap<>();
+            item.put("total", count.doubleValue()); // 数量
+            item.put("data", month); // 月份
+            list.add(item);
+        });
+        
+        // 3. 使用工具类生成echarts数据
         return JSONUtil.toJsonStr(EchartsUtils.createMonth(list));
     }
 

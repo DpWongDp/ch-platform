@@ -6,10 +6,15 @@ import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.dal.mysql.repairorder.RepairOrderMapper;
+import com.sn.platform.module.maintenance.service.repairorder.RepairOrderService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 /**
+ * 报修工单 RPC 实现类
+ *
  * @author LLD
  * @date 2024/12/2
  */
@@ -18,14 +23,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class RepairOrderApiImpl implements RepairOrderApi {
 
     private final RepairOrderMapper repairOrderMapper;
+    private final RepairOrderService repairOrderService;
 
-    public RepairOrderApiImpl(RepairOrderMapper repairOrderMapper) {
+    public RepairOrderApiImpl(RepairOrderMapper repairOrderMapper, RepairOrderService repairOrderService) {
         this.repairOrderMapper = repairOrderMapper;
+        this.repairOrderService = repairOrderService;
     }
 
     @Override
     @TenantIgnore
     public CommonResult<OrderCountDTO> countFinishRate(BaseCountDTO countDTO) {
         return CommonResult.success(repairOrderMapper.countFinishRate(countDTO));
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<Map<Integer, Integer>> countByMonth() {
+        return CommonResult.success(repairOrderService.countByMonth());
     }
 }

@@ -10,12 +10,14 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.Map;
+
 /**
  * @author LLD
  * @date 2024/12/2
  */
 @FeignClient(name = ApiConstants.NAME)
-@Tag(name = "RPC 服务 -报修工单管理")
+@Tag(name = "RPC 服务 - 报修工单管理")
 public interface RepairOrderApi {
 
     String PREFIX = ApiConstants.PREFIX + "/repair-order";
@@ -28,4 +30,13 @@ public interface RepairOrderApi {
     @PostMapping(PREFIX + "/repairAnalysis/countFinishRate")
     @Operation(summary = "维修任务量统计")
     CommonResult<OrderCountDTO> countFinishRate(@RequestBody BaseCountDTO countDTO);
+
+    /**
+     * 统计每年中每个月的维修工单数
+     *
+     * @return 各月份维修工单数统计
+     */
+    @PostMapping(PREFIX + "/repairAnalysis/countByMonth")
+    @Operation(summary = "统计每年中每个月的维修工单数")
+    CommonResult<Map<Integer, Integer>> countByMonth();
 }

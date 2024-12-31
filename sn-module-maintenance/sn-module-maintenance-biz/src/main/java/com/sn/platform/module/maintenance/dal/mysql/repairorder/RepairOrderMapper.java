@@ -16,9 +16,11 @@ import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatistic
 import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -121,4 +123,18 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
      * @return 统计结果
      */
     List<OrderStatisticsResultDTO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryDTO reqVO);
+
+    /**
+     * 按月份统计维修工单数量
+     * 
+     * @return 月度统计数据
+     */
+    @Select("""
+            SELECT MONTH(create_time) as month, COUNT(*) as count 
+            FROM maintenance_repair_order 
+            WHERE YEAR(create_time) = YEAR(CURDATE())            
+            GROUP BY MONTH(create_time)
+            ORDER BY month
+            """)
+    List<Map<String, Object>> countByMonth();
 }

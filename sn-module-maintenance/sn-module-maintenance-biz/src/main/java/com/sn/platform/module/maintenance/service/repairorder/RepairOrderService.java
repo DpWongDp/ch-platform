@@ -2,6 +2,7 @@ package com.sn.platform.module.maintenance.service.repairorder;
 
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
+import com.sn.platform.module.maintenance.api.repairorder.vo.EchartsVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
 import jakarta.validation.Valid;
@@ -129,4 +130,12 @@ public interface RepairOrderService {
      * @return 编号
      */
     List<CountrepairOrderRespVO>  workOrderTrends(String type);
+
+
+    /**
+     * 统计每年中每个月的维修工单数
+     *
+     * @return 各月份维修工单数统计
+     */
+    Map<Integer, Integer> countByMonth();
 }
