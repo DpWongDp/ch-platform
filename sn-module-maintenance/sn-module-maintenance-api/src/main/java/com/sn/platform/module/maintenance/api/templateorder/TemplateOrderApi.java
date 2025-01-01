@@ -3,6 +3,7 @@ package com.sn.platform.module.maintenance.api.templateorder;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,6 +35,10 @@ public interface TemplateOrderApi {
 
 
     @PostMapping(PREFIX + "/maintenanceAnalysis/countByMonth")
-    @Operation(summary = "统计每月保养工单数")
+    @Operation(summary = "统计某年下每月保养工单数")
     CommonResult<List<OrderMonthCountRespDTO>> countByMonth(@RequestBody BaseCountDTO countDTO);
+
+    @PostMapping(PREFIX + "/maintenanceAnalysis/countByDay")
+    @Operation(summary = "统计某月下每天保养工单数")
+    CommonResult<List<OrderDayCountRespDTO>> countByDay(@RequestBody BaseCountDTO countDTO);
 }
