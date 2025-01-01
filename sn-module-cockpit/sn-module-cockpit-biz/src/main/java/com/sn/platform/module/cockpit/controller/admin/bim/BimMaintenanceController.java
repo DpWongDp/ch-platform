@@ -195,26 +195,23 @@ public class BimMaintenanceController {
         return JSONUtil.toJsonStr(EchartsUtils.createMonth(result));
     }
 
-    @GetMapping("/inspectionAnalysis/countByMonth")
+    @PostMapping("/inspectionAnalysis/countByMonth")
     @Operation(summary = "每月巡检任务量统计", description = "根据时间统计每月巡检任务量")
     @PermitAll
     public String inspectionCountByMonth(BaseCountDTO countDTO) {
-        List<Map<String, Object>> list = Lists.newArrayList();
-        Map<String, Object> map = new HashMap<>();
-        map.put("total", 9);
-        map.put("data", 7);
-        list.add(map);
 
-        Map<String, Object> map1 = new HashMap<>();
-        map1.put("total", 8);
-        map1.put("data", 8);
-        list.add(map1);
+        List<OrderMonthCountRespDTO> countData = patrolOrderApi.countByMonth(countDTO).getCheckedData();
 
-        Map<String, Object> map2 = new HashMap<>();
-        map2.put("total", 10);
-        map2.put("data", 9);
-        list.add(map2);
-        return JSONUtil.toJsonStr(EchartsUtils.createMonth(list));
+        List<Map<String, Object>> result = countData.stream()
+                .map(item -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("total", item.getCount());
+                    map.put("data", item.getMonth());
+                    return map;
+                })
+                .collect(Collectors.toList());
+
+        return JSONUtil.toJsonStr(EchartsUtils.createMonth(result));
     }
 
     @GetMapping("/inspectionAnalysis/countByDay")

@@ -10,6 +10,7 @@ import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolAnalysisOrderRespVO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.patrolorder.vo.PatrolOrderPageReqVO;
@@ -153,4 +154,6 @@ public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
      * @return 统计结果
      */
     List<OrderStatisticsResultDTO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryDTO reqVO);
+
+    List<OrderMonthCountRespDTO> countByMonth(BaseCountDTO countDTO);
 }

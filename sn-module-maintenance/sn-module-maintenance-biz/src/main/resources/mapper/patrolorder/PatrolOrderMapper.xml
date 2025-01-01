@@ -50,4 +50,21 @@
             </if>
         </where>
     </select>
+    <select id="countByMonth"
+            resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO">
+        SELECT
+        MONTH(create_time) as month,
+        COUNT(*) as count
+        FROM maintenance_patrol_order
+        <where>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.deviceLocationCode != null and dto.deviceLocationCode != ''">
+                AND tenant_id = #{dto.deviceLocationCode}
+            </if>
+        </where>
+        GROUP BY month
+        ORDER BY month
+    </select>
 </mapper>
