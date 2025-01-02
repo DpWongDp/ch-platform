@@ -1,18 +1,31 @@
 package com.sn.platform.module.security.service.personnel;
 
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.test.core.ut.BaseDbUnitTest;
+import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
+import com.sn.platform.framework.es.mapper.PersonnelAccessRecordMapper;
 import com.sn.platform.module.security.controller.admin.personnel.vo.PersonnelCreateReqVO;
 import com.sn.platform.module.security.controller.admin.personnel.vo.PersonnelExportReqVO;
 import com.sn.platform.module.security.controller.admin.personnel.vo.PersonnelPageReqVO;
 import com.sn.platform.module.security.controller.admin.personnel.vo.PersonnelUpdateReqVO;
 import com.sn.platform.module.security.dal.dataobject.personnel.PersonnelDO;
 import com.sn.platform.module.security.dal.mysql.personnel.PersonnelMapper;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
+import org.elasticsearch.action.search.SearchRequest;
+import org.elasticsearch.action.search.SearchResponse;
+import org.elasticsearch.action.search.SearchScrollRequest;
+import org.elasticsearch.client.RequestOptions;
+import org.elasticsearch.core.TimeValue;
+import org.elasticsearch.search.SearchHit;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.context.SpringBootTest;
 
-import jakarta.annotation.Resource;
+import java.io.IOException;
 import java.util.List;
 
 import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.buildBetweenTime;
@@ -29,14 +42,59 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author ZhangHH
  */
-@Import(PersonnelServiceImpl.class)
-public class PersonnelServiceImplTest extends BaseDbUnitTest {
+@Slf4j
+@SpringBootTest
+public class PersonnelServiceImplTest {
 
     @Resource
     private PersonnelServiceImpl personnelService;
-
     @Resource
     private PersonnelMapper personnelMapper;
+    @Resource
+    private PersonnelAccessRecordMapper personnelAccessRecordMapper;
+
+    @Test
+    void test_searchPersonnelByScroll() throws IOException {
+        LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
+        wrapper.indexName("biz_personnel_access_logs_2024_12");
+        wrapper.match(PersonnelAccessRecordDocument::getPersonnelName, "鱼丝");
+        SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(wrapper);
+
+        // 初始化 SearchRequest
+        SearchRequest searchRequest = new SearchRequest();
+//        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+//        searchSourceBuilder.query(QueryBuilders.matchAllQuery()); // 查询所有文档
+        int size = 2;
+        int pageNum = 1;
+        searchSourceBuilder.size(size); // 每批获取 100 条数据
+//        searchRequest.source(searchSourceBuilder);
+        searchRequest.scroll(TimeValue.timeValueMinutes(1L)); // 设置 scroll 上下文存活时间为 1 分钟
+        searchRequest.source(searchSourceBuilder);
+//        wrapper.setSearchSourceBuilder(searchSourceBuilder);
+//        searchRequest.indices("biz_personnel_access_logs_2024_12");
+//        wrapper.indexName("biz_personnel_access_logs_2024_12");
+//        SearchResponse searchResponse = personnelAccessRecordMapper.search(wrapper);
+        SearchResponse searchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
+
+        // 执行初始搜索请求
+        String scrollId = searchResponse.getScrollId(); // 获取 scrollId
+        SearchHit[] hits = searchResponse.getHits().getHits(); // 获取第一批数据
+
+        log.info("[test_searchPersonnelByScroll] hits: [{}]", JSON.toJSONString(hits));
+        long value = searchResponse.getHits().getTotalHits().value;
+        // 使用 scrollId 循环获取后续数据
+        while (StrUtil.isNotBlank(scrollId) && (long) pageNum * size < value) {
+            SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
+            scrollRequest.scroll(TimeValue.timeValueMinutes(1L)); // 设置 scroll 上下文存活时间为 1 分钟
+
+            SearchResponse scrollResponse = personnelAccessRecordMapper.scroll(scrollRequest, RequestOptions.DEFAULT);
+            scrollId = scrollResponse.getScrollId(); // 更新 scrollId
+            hits = scrollResponse.getHits().getHits(); // 获取下一批数据
+            log.info("[test_searchPersonnelByScroll]: [{}]", JSON.toJSONString(hits));
+            ++pageNum;
+        }
+    }
+
 
     @Test
     public void testCreatePersonnel_success() throws Exception {
