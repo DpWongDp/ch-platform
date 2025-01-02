@@ -171,4 +171,7 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
     List<DeviceStatisticsResultDTO> countStatusTotal();
 
     List<DeviceDO> getDeviceListBySpaceAndProductCategory(@Param("spaceId") Long spaceId, @Param("code") String categoryCode);
+
+    Long updateDeviceStateByCategoryCode(@Param(value = "state") String state,
+                                         @Param(value = "categoryCodeList") List<String> categoryCodeList);
 }

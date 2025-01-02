@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.mqtt.config.MqttProperties;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlRespMessageDTO;
+import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -54,13 +55,14 @@ public class FunctionInvokeConfiguration {
     @ServiceActivator(inputChannel = "mqttInputChannel2")
     public ReactiveMessageHandler handler2(MessageProducer inbound2) {
         // 设置监听 topic
-        ((MqttPahoMessageDrivenChannelAdapter) inbound2).addTopic("/iot/function/invoke/reply", 1);
+        ((MqttPahoMessageDrivenChannelAdapter) inbound2).addTopic(
+                SubscribeTopicEnum.IOT_FUNCTION_INVOKE_REPLY_TOPIC.getSubscribeTopic(), 1);
         // 消息处理
         return message -> Mono.defer(() -> {
                     String response = (String) message.getPayload();
                     String topic = message.getHeaders().get("mqtt_receivedTopic", String.class);
 
-                    if (!StrUtil.equals("/iot/function/invoke/reply", topic)) {
+                    if (!StrUtil.equals(SubscribeTopicEnum.IOT_FUNCTION_INVOKE_REPLY_TOPIC.getSubscribeTopic(), topic)) {
                         log.debug("不处理当前 topic: [{}]", topic);
                         return Mono.empty(); // 无需处理，返回空信号
                     }

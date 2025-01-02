@@ -1,7 +1,12 @@
 package com.sn.platform.module.security.service.job;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.text.NamingCase;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
@@ -18,14 +23,21 @@ import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
 import com.sn.platform.module.security.utils.IdGenerateUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.easyes.core.biz.EsPageInfo;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
+import org.elasticsearch.action.search.SearchRequest;
+import org.elasticsearch.action.search.SearchResponse;
+import org.elasticsearch.action.search.SearchScrollRequest;
+import org.elasticsearch.client.RequestOptions;
+import org.elasticsearch.core.TimeValue;
+import org.elasticsearch.search.SearchHit;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -56,7 +68,8 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
     @Resource
     private PlatformTransactionManager transactionManager;
 
-    private final static Integer PAGE_SIZE = 10000;
+    //滚动查询：一次查询的size
+    private final static Integer SCROLL_SIZE = 1000;
 
     @Override
     public void synchronizeByTenant(Long tenantId) {
@@ -65,14 +78,10 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
         TenantContextHolder.setIgnore(false);
         //查询设备列表
         CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList("doorSystem");
-        if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
+        if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())) {
             log.info("[synchronizeByTenant]-同步访客记录job-当前租户无设备信息！不处理！租户id为:[{}]", tenantId);
             return;
         }
-        List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
-        List<String> deviceIdList = deviceList.stream()
-                .map(DeviceRespDTO::getId)
-                .toList();
         //es查询：只查当月和上一个月
         //索引获取
         Set<String> indexNames = new HashSet<>();
@@ -85,37 +94,64 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
             indexNames.add(lastMonthIndex);
         }
         if (CollUtil.isNotEmpty(indexNames)) {
-            //es一次查询的最大结果数限制为10000条，使用分页查询可以保证把库中符合条件的所有匹配文档全部查出来
             List<PersonnelAccessRecordDocument> recordList = new ArrayList<>();
-            //构建查询条件
-            //人员类型为外部访客
-            LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
-                    .indexName(indexNames.toArray(new String[0]))
-                    .in(PersonnelAccessRecordDocument::getDeviceId, deviceIdList)
-                    .eq(PersonnelAccessRecordDocument::getPersonnelType, PersonnelTypeEnum.VISITOR.getCode());
-            //执行查询(第一次)
-            EsPageInfo<PersonnelAccessRecordDocument> firstDocument
-                    = personnelAccessRecordMapper.pageQuery(queryWrapper, 1, PAGE_SIZE);
-            List<PersonnelAccessRecordDocument> firstList = firstDocument.getList();
-            if (CollUtil.isNotEmpty(firstList)) {
-                recordList.addAll(firstList);
-            }
-            //总页数
-            int pages = firstDocument.getPages();
-            if (ObjectUtil.isNotNull(pages) && pages > 1) {
-                //存在多页->多次查询
-                for (int i = 2; i <= pages; i++) {
-                    EsPageInfo<PersonnelAccessRecordDocument> tempDocument
-                            = personnelAccessRecordMapper.pageQuery(queryWrapper, i, PAGE_SIZE);
-                    List<PersonnelAccessRecordDocument> tempList = tempDocument.getList();
-                    if (CollUtil.isNotEmpty(tempList)) {
-                        recordList.addAll(tempList);
+            try {
+                //构建查询条件
+                //人员类型为外部访客
+                //执行第一次滚动查询
+                LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
+                        .indexName(indexNames.toArray(new String[0]))
+                        .eq(PersonnelAccessRecordDocument::getTenantId, tenantId)
+                        .eq(PersonnelAccessRecordDocument::getPersonnelType, PersonnelTypeEnum.VISITOR.getCode());
+                //滚动查询
+                SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(queryWrapper);
+                searchSourceBuilder.size(SCROLL_SIZE);
+                SearchRequest searchRequest = new SearchRequest();
+                searchRequest.scroll(TimeValue.timeValueSeconds(5L));
+                searchRequest.source(searchSourceBuilder);
+                SearchResponse searchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
+                //结果处理
+                //获取scrollId
+                String scrollId = searchResponse.getScrollId();
+                SearchHit[] hits = searchResponse.getHits().getHits();
+                //数据转换
+                generateDocument(recordList, hits);
+                //循环进行后续查询
+                while (StrUtil.isNotBlank(scrollId)) {
+                    SearchScrollRequest tempScrollRequest = new SearchScrollRequest(scrollId);
+                    tempScrollRequest.scroll(TimeValue.timeValueMinutes(5L));
+                    SearchResponse tempSearchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
+                    // 更新 scrollId
+                    scrollId = tempSearchResponse.getScrollId();
+                    // 获取下一批数据
+                    SearchHit[] searchHits = tempSearchResponse.getHits().getHits();
+                    if (ArrayUtil.isEmpty(searchHits)) {
+                        //没有数据
+                        break;
                     }
+                    generateDocument(recordList, searchHits);
+                    log.info("[test_searchPersonnelByScroll]: [{}]", JSON.toJSONString(hits));
                 }
+            } catch (IOException e) {
+                log.error("[synchronizeByTenant]-es滚动查询异常，异常信息:[{}]", e.getMessage());
+                return;
             }
             //同步到访客表中
             synchronizeToVisitRecord(recordList);
         }
+    }
+
+    private void generateDocument(List<PersonnelAccessRecordDocument> recordList, SearchHit[] hits) {
+        Arrays.stream(hits).forEach(hit -> {
+            Map<String, Object> camelMap = new HashMap<>();
+            hit.getSourceAsMap().forEach((key, value) -> {
+                //转成小驼峰命名
+                camelMap.put(NamingCase.toCamelCase(key), value);
+            });
+            //对象转换
+            PersonnelAccessRecordDocument document = BeanUtil.toBean(camelMap, PersonnelAccessRecordDocument.class);
+            recordList.add(document);
+        });
     }
 
     /**

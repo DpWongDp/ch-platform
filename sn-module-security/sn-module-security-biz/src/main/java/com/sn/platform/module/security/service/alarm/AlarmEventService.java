@@ -131,10 +131,8 @@ public interface AlarmEventService extends IService<AlarmEventDO> {
 
     /**
      * 通过设备code和时间段统计告警工单数量
-     * @param startTime
-     * @param endTime
-     * @param deviceCode
-     * @return
+     * @param securityDeviceAlarmDTO 条件类
+     * @return 告警工单数量
      */
     Long getAlarmByTimeAndDeviceCode(SecurityDeviceAlarmDTO securityDeviceAlarmDTO);
     /**
