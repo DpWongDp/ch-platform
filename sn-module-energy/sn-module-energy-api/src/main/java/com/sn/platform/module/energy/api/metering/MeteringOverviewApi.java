@@ -7,7 +7,7 @@ import com.sn.platform.module.energy.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ public interface MeteringOverviewApi {
 
     String PREFIX = ApiConstants.PREFIX + "/metering-overview";
 
-    @GetMapping("/energy-overview")
+    @PostMapping(PREFIX + "/energy-overview")
     @Operation(summary = "用水用电概况")
     CommonResult<List<EnergyUsageOverViewDTO>> getBuildingEnergyUsage(EnergyGroupCountReqDTO reqDTO);
 }

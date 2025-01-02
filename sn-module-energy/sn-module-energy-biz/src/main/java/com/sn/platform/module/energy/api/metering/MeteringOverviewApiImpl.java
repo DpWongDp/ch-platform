@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyGroupCountReqDTO;
@@ -49,6 +50,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi{
     }
 
     @Override
+    @TenantIgnore
     public CommonResult<List<EnergyUsageOverViewDTO>> getBuildingEnergyUsage(EnergyGroupCountReqDTO reqDTO) {
         //1. 根据当前租户Id 获取到园区下的父级区域List
         List<LocationDO> parentLocations = locationMapper.selectList(
