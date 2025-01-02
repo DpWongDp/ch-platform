@@ -95,10 +95,6 @@ public class CockpitReportOperator {
                     String index = GasMeterMapper.getAndFormatIndexNameAlias.get(device.getProductId());
                     yield gasMeterMapper.existsIndex(index) ? index : null;
                 }
-                default -> {
-                    log.warn("不支持的设备类型: {}, deviceCode: {}", device.getDeviceType(), deviceCode);
-                    yield null;
-                }
             };
 
             if (StrUtil.isBlank(indexName)) {
@@ -128,7 +124,9 @@ public class CockpitReportOperator {
         try {
             LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
             queryWrapper.indexName(indexName);
-            queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
+            if(ObjectUtil.isNotNull(startTime) && ObjectUtil.isNotNull(endTime)){
+                queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
+            }
             queryWrapper.in(ElectricMeterDocument::getDeviceCode, deviceCodes);
 
 
@@ -165,7 +163,9 @@ public class CockpitReportOperator {
         try {
             LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
             queryWrapper.indexName(indexName);
-            queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
+            if(ObjectUtil.isNotNull(startTime) && ObjectUtil.isNotNull(endTime)){
+                queryWrapper.between(ElectricMeterDocument::getCollectionTime, startTime, endTime);
+            }
             queryWrapper.in(ElectricMeterDocument::getDeviceCode, deviceCodes);
 
             List<ElectricMeterDocument> documents = switch (EnergyTypeConstants.ofKey(energyType)) {
