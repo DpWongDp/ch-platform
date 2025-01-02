@@ -54,7 +54,7 @@
     <select id="countByMonth"
             resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO">
         SELECT
-        MONTH(create_time) as month,
+        DATE_FORMAT(create_time,'%m') as month,
         COUNT(*) as count
         FROM maintenance_template_order
         <where>
@@ -71,7 +71,7 @@
     <select id="countByDay"
             resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO">
         SELECT
-        DAY(create_time) as day,
+        DATE_FORMAT(create_time,'%d') as day,
         COUNT(*) as count
         FROM maintenance_template_order
         <where>

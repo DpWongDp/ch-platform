@@ -156,7 +156,7 @@ public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
      */
     List<OrderStatisticsResultDTO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryDTO reqVO);
 
-    List<OrderMonthCountRespDTO> countByMonth(BaseCountDTO countDTO);
+    List<OrderMonthCountRespDTO> countByMonth(@Param("dto") BaseCountDTO countDTO);
 
-    List<OrderDayCountRespDTO> countByDay(BaseCountDTO countDTO);
+    List<OrderDayCountRespDTO> countByDay(@Param("dto") BaseCountDTO dto);
 }

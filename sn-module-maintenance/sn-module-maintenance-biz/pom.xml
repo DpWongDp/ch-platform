@@ -139,6 +139,12 @@
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-job</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-cockpit-api</artifactId>
+            <version>2.1.0-snapshot</version>
+            <scope>compile</scope>
+        </dependency>
 
     </dependencies>
 

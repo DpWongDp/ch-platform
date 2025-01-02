@@ -413,4 +413,69 @@ public class EchartsUtils {
 			return null;
 		}
 	}
+
+
+    /**
+     * 创建环比统计图表
+     *
+     * @param param 查询参数
+     * @param list 环比数据列表
+     * @return Echarts图表对象
+     */
+    public static Echarts createDayChainRatio(Map<String, Object> param, List<Map<String, Object>> list) {
+        try {
+            // 1. 获取当月天数
+            Calendar calendar = Calendar.getInstance();
+            if (param.containsKey("startTime")) {
+                calendar.setTime(sf.parse(String.valueOf(param.get("startTime"))));
+            } else {
+                calendar.setTime(new Date());
+            }
+            int maxDay = calendar.getMaximum(Calendar.DAY_OF_MONTH);
+
+            // 2. 构建X轴数据(1-31天)
+            String[] days = new String[maxDay];
+            for (int i = 1; i <= maxDay; i++) {
+                days[i - 1] = i < 10 ? "0" + i : String.valueOf(i);
+            }
+
+            // 3. 构建Y轴数据(环比数据,默认为0)
+            Double[] data = new Double[maxDay];
+            Arrays.fill(data, 0.0);
+
+            // 4. 填充实际环比数据
+            for (Map<String, Object> row : list) {
+                Double ratio = Double.valueOf(String.valueOf(row.get("total")));
+                Integer day = Integer.valueOf(String.valueOf(row.get("data")));
+                data[day - 1] = ratio;
+            }
+
+            // 5. 构建Echarts对象
+            Echarts echarts = new Echarts();
+
+            // 设置X轴
+            XAxis xAxis = new XAxis();
+            xAxis.setType("category");
+            xAxis.setData(Arrays.asList(days));
+            echarts.setxAxis(xAxis);
+
+            // 设置Y轴
+            YAxis yAxis = new YAxis();
+            yAxis.setType("value");
+            echarts.setyAxis(yAxis);
+
+            // 设置数据系列
+            List<Series> series = Lists.newArrayList();
+            Series serie = new Series();
+            serie.setType("bar");
+            serie.setData(Arrays.asList(data));
+            series.add(serie);
+            echarts.setSeries(series);
+
+            return echarts;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 }

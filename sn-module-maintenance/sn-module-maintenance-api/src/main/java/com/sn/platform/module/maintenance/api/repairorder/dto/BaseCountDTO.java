@@ -5,6 +5,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 入参统计维度基础DTO
@@ -28,4 +29,7 @@ public class BaseCountDTO implements Serializable {
 
     @Schema(description = "能源类型（1电2水）")
     private Integer energyType;
+
+    @Schema(description = "deviceLocationCode转换后的租户ID列表")
+    private List<String> tenantIds;
 }

@@ -38,4 +38,20 @@ public enum ChPlatformTenantEnum {
         }
         return null;
     }
+
+    /**
+     * 获取租户ID
+     * @return 租户ID
+     */
+    public String getTenantId() {
+        return this.tenantId;
+    }
+
+    /**
+     * 获取编码
+     * @return 编码
+     */
+    public String getCode() {
+        return this.code;
+    }
 }

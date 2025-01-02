@@ -53,7 +53,7 @@
     <select id="countByMonth"
             resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO">
         SELECT
-        MONTH(create_time) as month,
+        DATE_FORMAT(create_time,'%m') as month,
         COUNT(*) as count
         FROM maintenance_patrol_order
         <where>
@@ -70,15 +70,18 @@
     <select id="countByDay"
             resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO">
         SELECT
-        DAY(create_time) as day,
+        DATE_FORMAT(create_time,'%d') as day,
         COUNT(*) as count
         FROM maintenance_patrol_order
         <where>
             <if test="dto.startTime != null and dto.endTime != null">
                 AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
-            <if test="dto.deviceLocationCode != null and dto.deviceLocationCode != ''">
-                AND tenant_id = #{dto.deviceLocationCode}
+            <if test="dto.tenantIds != null and !dto.tenantIds.isEmpty()">
+                AND tenant_id IN
+                <foreach collection="dto.tenantIds" item="tenantId" open="(" separator="," close=")">
+                    #{tenantId}
+                </foreach>
             </if>
         </where>
         GROUP BY day

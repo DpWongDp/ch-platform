@@ -180,12 +180,12 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
      *
      * @return 月度统计数据
      */
-    List<OrderMonthCountRespDTO> countByMonth(BaseCountDTO countDTO);
+    List<OrderMonthCountRespDTO> countByMonth(@Param("dto") BaseCountDTO countDTO);
 
     /**
      * 按日统计保养工单数量
      *
      * @return 每日统计数据
      */
-    List<OrderDayCountRespDTO> countByDay(BaseCountDTO countDTO);
+    List<OrderDayCountRespDTO> countByDay(@Param("dto") BaseCountDTO countDTO);
 }

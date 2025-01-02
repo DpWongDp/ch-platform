@@ -8,6 +8,7 @@ import com.sn.platform.framework.common.pojo.echarts.Echarts;
 import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
 import com.sn.platform.framework.common.pojo.echarts.YAxis;
+import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.product.ProductCategoryApi;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
@@ -15,7 +16,6 @@ import com.sn.platform.module.maintenance.api.patrolorder.PatrolOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.dto.*;
 import com.sn.platform.module.maintenance.api.templateorder.TemplateOrderApi;
-import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
@@ -26,7 +26,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -292,35 +296,73 @@ public class BimMaintenanceController {
         }
     }
 
-    @GetMapping("/inspectionAnalysis/countByHxDay")
+    @PostMapping("/inspectionAnalysis/countByHxDay")
     @Operation(summary = "本月巡检任务环比", description = "根据时间统计巡检任务环比")
     @PermitAll
     public String inspectionCountByHxDay(BaseCountDTO countDTO) {
-        try {
-            // 查询本月巡检任务环比统计
-            Date now = new Date();
-            List<Map<String, Object>> list = Lists.newArrayList();
-            Map<String, Object> map = new HashMap<>();
-            map.put("total", 1096.0);
-            map.put("data", 7);
-            list.add(map);
+        // 1. 获取当月数据
+        List<OrderDayCountRespDTO> currentMonthData = patrolOrderApi.countByDay(countDTO).getCheckedData();
 
-            Map<String, Object> map1 = new HashMap<>();
-            map1.put("total", 1516.0);
-            map1.put("data", 8);
-            list.add(map1);
+        // 2. 获取上月数据
+        LocalDateTime currentStartTime = LocalDateTime.parse(countDTO.getStartTime(), DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
+        LocalDateTime currentEndTime = LocalDateTime.parse(countDTO.getEndTime(), DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
 
-            Map<String, Object> map2 = new HashMap<>();
-            map2.put("total", 4085.0);
-            map2.put("data", 9);
-            list.add(map2);
+        // 计算上月的开始和结束时间
+        LocalDateTime lastMonthStart = currentStartTime.minusMonths(1);
+        LocalDateTime lastMonthEnd = currentEndTime.minusMonths(1);
 
-            Echarts thisMonth = EchartsUtils.createDay(JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class), list);
-            return JSONUtil.toJsonStr(thisMonth);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+        BaseCountDTO lastMonthDTO = new BaseCountDTO();
+        lastMonthDTO.setStartTime(lastMonthStart.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
+        lastMonthDTO.setEndTime(lastMonthEnd.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
+        lastMonthDTO.setDeviceLocationCode(countDTO.getDeviceLocationCode());
+
+        List<OrderDayCountRespDTO> lastMonthData = patrolOrderApi.countByDay(lastMonthDTO).getCheckedData();
+
+        // 3. 计算环比数据
+        Map<String, Integer> lastMonthMap = lastMonthData.stream()
+                .collect(Collectors.toMap(
+                        item -> String.format("%02d", item.getDay()),
+                        OrderDayCountRespDTO::getCount,
+                        (a, b) -> a));
+
+        // 4. 确保当月每天都有数据
+        List<Map<String, Object>> result = new ArrayList<>();
+        YearMonth currentMonth = YearMonth.from(currentStartTime);
+        int daysInMonth = currentMonth.lengthOfMonth();
+
+        for (int day = 1; day <= daysInMonth; day++) {
+            Map<String, Object> dayData = new HashMap<>();
+            String dayStr = String.format("%02d", day);
+
+            // 获取当月数据
+            int currentCount = currentMonthData.stream()
+                    .filter(item -> String.format("%02d", item.getDay()).equals(dayStr))
+                    .findFirst()
+                    .map(OrderDayCountRespDTO::getCount)
+                    .orElse(0);
+
+            // 获取上月同期数据
+            int lastCount = lastMonthMap.getOrDefault(dayStr, 0);
+
+            // 计算环比变化率
+            double rate;
+            if (lastCount == 0) {
+                rate = currentCount > 0 ? currentCount * 100.0 : 0.0;
+            } else {
+                rate = (currentCount - lastCount) * 100.0 / lastCount;
+            }
+
+            // 保留两位小数
+            BigDecimal bd = new BigDecimal(rate).setScale(2, RoundingMode.HALF_UP);
+            rate = bd.doubleValue();
+
+            dayData.put("total", rate);
+            dayData.put("data", day);
+            result.add(dayData);
         }
-    }
 
+        return JSONUtil.toJsonStr(EchartsUtils.createDayChainRatio(
+                JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class),
+                result));
+    }
 }
