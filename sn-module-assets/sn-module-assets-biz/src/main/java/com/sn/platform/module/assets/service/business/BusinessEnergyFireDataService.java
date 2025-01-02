@@ -13,6 +13,7 @@ import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * BusinessEnergyFireDataService 服务类，负责处理能源消防信息上报的消息。
@@ -48,8 +49,8 @@ public class BusinessEnergyFireDataService {
             return;
         }
 
-        String tenantCode = ChPlatformTenantEnum.findByCode(jsonObject.getStr("tenantCode"));
-        if (StringUtils.isBlank(tenantCode)) {
+        Long tenantCode = ChPlatformTenantEnum.findByCode(jsonObject.getStr("tenantCode"));
+        if (Objects.isNull(tenantCode)) {
             log.warn("[BusinessEnergyFireDataService]-能源消防信息上报tenantCode参数有误，消息丢弃:[{}]", JSONUtil.toJsonStr(message));
             return;
         }

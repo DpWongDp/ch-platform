@@ -23,6 +23,7 @@ import com.sn.platform.module.maintenance.api.templateorder.TemplateOrderApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
+import jakarta.validation.Valid;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -269,40 +270,54 @@ public class BimMaintenanceController {
     @Operation(summary = "保养工单同比（年）", description = "根据时间统计保养工单的同比情况")
     @PermitAll
     public String maintenanceCountByHxMonth(BaseCountDTO countDTO) {
-        // TODO 时间一定要传
-        try {
-            Map<String, Object> params = new HashMap<>();
-            List<Map<String, Object>> list = Lists.newArrayList();
-            Map<String, Object> map = new HashMap<>();
-            map.put("year", 2023);
-            map.put("month", 1);
-            map.put("value", 100);
-            list.add(map);
+        // 1. 获取当年数据
+        List<OrderMonthCountRespDTO> currentYearData = templateOrderApi.countByMonth(countDTO).getCheckedData();
 
-            Map<String, Object> map1 = new HashMap<>();
-            map1.put("year", 2024);
-            map1.put("month", 2);
-            map1.put("value", 200);
-            list.add(map1);
+        // 2. 获取上年数据
+        LocalDateTime currentStartTime = LocalDateTime.parse(countDTO.getStartTime(),
+                DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
+        LocalDateTime currentEndTime = LocalDateTime.parse(countDTO.getEndTime(),
+                DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
 
-            SimpleDateFormat sf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            String startTimeStr = String.valueOf(countDTO.getStartTime());
-            String endTimeStr = String.valueOf(countDTO.getEndTime());
-            Date startTime = sf.parse(startTimeStr);
-            Date endTime = sf.parse(endTimeStr);
-            Calendar cal = Calendar.getInstance();
-            cal.setTime(startTime);
-            int last = cal.get(Calendar.YEAR);
-            cal.setTime(endTime);
-            int current = cal.get(Calendar.YEAR);
-            params.put("last", last);
-            params.put("current", current);
-            return JSONUtil.toJsonStr(EchartsUtils.createHxMonth(params, list));
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+        // 计算上年的开始和结束时间
+        LocalDateTime lastYearStart = currentStartTime.minusYears(1);
+        LocalDateTime lastYearEnd = currentEndTime.minusYears(1);
+
+        BaseCountDTO lastYearDTO = new BaseCountDTO();
+        lastYearDTO.setStartTime(lastYearStart.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
+        lastYearDTO.setEndTime(lastYearEnd.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
+        lastYearDTO.setDeviceLocationCode(countDTO.getDeviceLocationCode());
+
+        List<OrderMonthCountRespDTO> lastYearData = templateOrderApi.countByMonth(lastYearDTO).getCheckedData();
+
+        // 3. 构建参数
+        Map<String, Object> params = new HashMap<>();
+        params.put("last", lastYearStart.getYear());
+        params.put("current", currentStartTime.getYear());
+
+        // 4. 构建数据列表
+        List<Map<String, Object>> list = new ArrayList<>();
+
+        // 处理上年数据
+        for (OrderMonthCountRespDTO lastYear : lastYearData) {
+            Map<String, Object> data = new HashMap<>();
+            data.put("year", lastYearStart.getYear());
+            data.put("month", lastYear.getMonth());
+            data.put("value", lastYear.getCount());
+            list.add(data);
         }
-    }
+
+        // 处理当年数据
+        for (OrderMonthCountRespDTO currentYear : currentYearData) {
+            Map<String, Object> data = new HashMap<>();
+            data.put("year", currentStartTime.getYear());
+            data.put("month", currentYear.getMonth());
+            data.put("value", currentYear.getCount());
+            list.add(data);
+        }
+
+        return JSONUtil.toJsonStr(EchartsUtils.createHxMonth(params, list));
+}
 
     @PostMapping("/inspectionAnalysis/countByHxDay")
     @Operation(summary = "本月巡检任务环比", description = "根据时间统计巡检任务环比")
