@@ -13,6 +13,7 @@ import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.dto.*;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
@@ -732,4 +733,18 @@ public class DeviceApiImpl implements DeviceApi {
         return isSuccess ? success(true) : error(DEVICE_FUNCTION_INVOKE_EXCEPTION);
     }
 
+    @Override
+    @TenantIgnore
+    public CommonResult<List<DeviceTenantRespDTO>> getDeviceIgnoreTenant(String categoryCode) {
+        List<DeviceDO> deviceDOList = deviceService.getDeviceListByCategoryCode(categoryCode);
+        return success(
+                deviceDOList.stream().map(
+                        deviceDO -> {
+                            DeviceTenantRespDTO respDTO = new DeviceTenantRespDTO();
+                            BeanUtil.copyProperties(deviceDO, respDTO);
+                            return respDTO;
+                        }
+                ).toList()
+        );
+    }
 }

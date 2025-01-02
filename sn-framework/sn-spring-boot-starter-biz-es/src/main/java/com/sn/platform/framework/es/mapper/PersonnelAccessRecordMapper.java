@@ -89,7 +89,8 @@ public interface PersonnelAccessRecordMapper extends BaseEsMapper<PersonnelAcces
                         .mapping(PersonnelAccessRecordDocument::getPictureUrl,FieldType.TEXT)
                         .mapping(PersonnelAccessRecordDocument::getAccessType,FieldType.KEYWORD_TEXT)
                         .mapping(PersonnelAccessRecordDocument::getTimestamp,FieldType.DATE,dateFormat)
-                        .mapping(PersonnelAccessRecordDocument::getCreateTime,FieldType.DATE,dateFormat);
+                        .mapping(PersonnelAccessRecordDocument::getCreateTime,FieldType.DATE,dateFormat)
+                        .mapping(PersonnelAccessRecordDocument::getTenantId,FieldType.KEYWORD_TEXT);
                 createIndex.apply(indexWrapper);
             }
         }

@@ -116,10 +116,7 @@ sn:
     enable: true
     ignore-urls:
       - /admin-api/energy/analysis-process-show/workmanship-energy-statistics # 查询统计不需要租户id
-      - /rpc-api/energy/metering-overview/metering-overview-analysis #能耗趋势去除租户信息
-      - /rpc-api/energy/metering-overview/carbon-overview
-      - /rpc-api/energy/metering-overview/energy-overview
-      - /rpc-api/energy/metering-overview/get-rank-by-type
+      - /rpc-api/energy/metering-overview/** #能耗趋势去除租户信息
       - /rpc-api/energy/metering/insert
     ignore-tables:
       - energy_analysis_process

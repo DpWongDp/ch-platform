@@ -69,4 +69,9 @@ public class PersonnelAccessDataRecordBO {
      */
     private Integer accessType;
 
+    /**
+     * 租户id
+     */
+    private String tenantId;
+
 }

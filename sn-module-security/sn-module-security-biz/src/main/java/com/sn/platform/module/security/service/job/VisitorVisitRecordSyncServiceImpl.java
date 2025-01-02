@@ -1,4 +1,4 @@
-package com.sn.platform.module.security.service.visitrecord;
+package com.sn.platform.module.security.service.job;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
