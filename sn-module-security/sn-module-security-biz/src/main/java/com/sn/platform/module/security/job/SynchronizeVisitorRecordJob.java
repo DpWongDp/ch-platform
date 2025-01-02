@@ -1,8 +1,7 @@
 package com.sn.platform.module.security.job;
 
 import cn.hutool.core.collection.CollUtil;
-import com.sn.platform.module.security.service.visitrecord.VisitorVisitRecordSyncService;
-import com.sn.platform.module.security.service.visitrecord.VisitorVisitRecordSyncServiceImpl;
+import com.sn.platform.module.security.service.job.VisitorVisitRecordSyncService;
 import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -37,6 +36,7 @@ public class SynchronizeVisitorRecordJob {
     @XxlJob("synchronizeVisitorRecord")
     public void synchronizeVisitorRecord(){
         log.info("-->开始同步访客记录,当前时间:[{}]", LocalDateTime.now());
+
         //分租户查
         //查所有租户
         List<TenantSimpleRespDTO> tenantList = tenantApi.getTenantList().getCheckedData();
