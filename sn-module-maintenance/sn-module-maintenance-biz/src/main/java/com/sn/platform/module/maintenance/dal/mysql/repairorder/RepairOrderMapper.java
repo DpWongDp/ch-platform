@@ -1,13 +1,10 @@
 package com.sn.platform.module.maintenance.dal.mysql.repairorder;
 
 import cn.hutool.core.collection.CollUtil;
-import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.*;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderPageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
@@ -20,7 +17,6 @@ import org.apache.ibatis.annotations.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -129,18 +125,12 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
      *
      * @return 月度统计数据
      */
-    List<KeyValue<Integer, Object>> countByMonth();
+    List<OrderMonthCountRespDTO> countByMonth(@Param("dto") BaseCountDTO countDTO);
 
 
     /**
      * 按天统计工单数量
-     *
-     * @param startTime 开始时间
-     * @param endTime   结束时间
-     * @param tenantId  租户ID
      * @return 每天的工单数量统计
      */
-    List<RepairOrderDayCountRespDTO> countByDay(@Param("startTime") LocalDateTime startTime,
-                                                @Param("endTime") LocalDateTime endTime,
-                                                @Param("tenantId") String tenantId);
+    List<OrderDayCountRespDTO> countByDay(@Param("dto") BaseCountDTO countDTO);
 }

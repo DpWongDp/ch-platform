@@ -29,7 +29,4 @@ public class BaseCountDTO implements Serializable {
 
     @Schema(description = "能源类型（1电2水）")
     private Integer energyType;
-
-    @Schema(description = "deviceLocationCode转换后的租户ID列表")
-    private List<String> tenantIds;
 }

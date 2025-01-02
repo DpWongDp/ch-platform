@@ -11,13 +11,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
-import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -29,8 +28,10 @@ import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
+import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.convert.repairorder.RepairOrderConvert;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
@@ -55,7 +56,6 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -485,48 +485,30 @@ public class RepairOrderServiceImpl implements RepairOrderService {
 
 
     @Override
-    @TenantIgnore
-    public List<KeyValue<Integer, Object>> countByMonth() {
-
-        // 查询并按当年月份分组统计
-        List<KeyValue<Integer, Object>> statsResult = repairOrderMapper.countByMonth();
-
-        return statsResult.stream().sorted(Comparator.comparingInt(KeyValue::getKey)).toList();
-
+    public List<OrderMonthCountRespDTO> countByMonth(BaseCountDTO countDTO) {
+        if ("1".equals(countDTO.getDeviceLocationCode()) || org.apache.commons.lang3.StringUtils.isBlank(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(true);
+        } else if (ChPlatformTenantEnum.F.getCode().equals(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
+        } else if (ChPlatformTenantEnum.D.getCode().equals(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.D.getTenantId());
+        }
+        return repairOrderMapper.countByMonth(countDTO);
     }
 
     @Override
-    public List<RepairOrderDayCountRespDTO> countByDay(BaseCountDTO countDTO) {
-        // 1. 参数校验
-        if (StringUtils.isEmpty(countDTO.getStartTime()) || StringUtils.isEmpty(countDTO.getEndTime())) {
-            throw exception("统计某月每一天的维修工单数时,时间为空");
+    public List<OrderDayCountRespDTO> countByDay(BaseCountDTO countDTO) {
+        if ("1".equals(countDTO.getDeviceLocationCode()) || org.apache.commons.lang3.StringUtils.isBlank(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(true);
+        } else if (ChPlatformTenantEnum.F.getCode().equals(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
+        } else if (ChPlatformTenantEnum.D.getCode().equals(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.D.getTenantId());
         }
-
-        // 2. 解析时间范围
-        LocalDateTime startTime = LocalDateTime.parse(countDTO.getStartTime(),
-                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        LocalDateTime endTime = LocalDateTime.parse(countDTO.getEndTime(),
-                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-
-        // 3. 查询统计数据
-        List<RepairOrderDayCountRespDTO> dailyStats = repairOrderMapper.countByDay(
-                startTime,
-                endTime,
-                countDTO.getDeviceLocationCode()
-        );
-
-        // 4. 填充没有工单的天数据(补0)
-        Map<String, RepairOrderDayCountRespDTO> dailyMap = dailyStats.stream()
-                .collect(Collectors.toMap(RepairOrderDayCountRespDTO::getDate, dto -> dto));
-
-        List<RepairOrderDayCountRespDTO> result = new ArrayList<>();
-        for (int i = 1; i <= endTime.getDayOfMonth(); i++) {
-            String day = String.format("%02d", i);
-            result.add(dailyMap.getOrDefault(day,
-                    RepairOrderDayCountRespDTO.of(day, 0)));
-        }
-
-        return result;
+        return repairOrderMapper.countByDay(countDTO);
     }
-
 }

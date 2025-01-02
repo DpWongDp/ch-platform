@@ -55,26 +55,32 @@
         GROUP BY tenant_id
     </select>
 
-    <select id="countByMonth" resultType="com.sn.platform.framework.common.core.KeyValue">
+    <select id="countByMonth" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO">
         SELECT
-            MONTH (create_time) as `key`, COUNT (*) as `value`
+        DATE_FORMAT(create_time,'%m') as month,
+        COUNT(*) as count
         FROM maintenance_repair_order
-        WHERE YEAR (create_time) = YEAR (CURDATE())
-        GROUP BY MONTH (create_time)
-        ORDER BY `key`
+        <where>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+        GROUP BY month
+        ORDER BY month
     </select>
 
-    <select id="countByDay" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO">
+    <select id="countByDay" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO">
         SELECT
-        DATE_FORMAT(create_time, '%d') as `date`,
-        COUNT(*) as `count`
+        DATE_FORMAT(create_time, '%d') as day,
+        COUNT(*) as count
         FROM maintenance_repair_order
-        WHERE create_time BETWEEN #{startTime} AND #{endTime}
-        <if test="tenantId != null and tenantId != ''">
-            AND tenant_id = #{tenantId}
-        </if>
-        GROUP BY DATE_FORMAT(create_time, '%d')
-        ORDER BY `date`
+        <where>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+        GROUP BY day
+        ORDER BY day
     </select>
 
 </mapper>

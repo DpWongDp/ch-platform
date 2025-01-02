@@ -1,10 +1,11 @@
 package com.sn.platform.module.maintenance.service.repairorder;
 
-import com.sn.platform.framework.common.core.KeyValue;
+import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
 import jakarta.validation.Valid;
@@ -139,7 +140,7 @@ public interface RepairOrderService {
      *
      * @return 各月份维修工单数统计
      */
-    List<KeyValue<Integer, Object>> countByMonth();
+    List<OrderMonthCountRespDTO> countByMonth(BaseCountDTO countDTO);
 
 
     /**
@@ -148,6 +149,6 @@ public interface RepairOrderService {
      * @param countDTO 统计条件
      * @return 本月各天维修工单数统计
      */
-    List<RepairOrderDayCountRespDTO> countByDay(BaseCountDTO countDTO);
+    List<OrderDayCountRespDTO> countByDay(BaseCountDTO countDTO);
 
 }

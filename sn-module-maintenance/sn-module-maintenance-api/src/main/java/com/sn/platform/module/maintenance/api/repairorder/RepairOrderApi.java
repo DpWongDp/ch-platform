@@ -2,9 +2,7 @@ package com.sn.platform.module.maintenance.api.repairorder;
 
 import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.RepairOrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.*;
 import com.sn.platform.module.maintenance.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,9 +40,9 @@ public interface RepairOrderApi {
      */
     @PostMapping(PREFIX + "/repairAnalysis/countByMonth")
     @Operation(summary = "统计每年中每个月的维修工单数")
-    CommonResult<List<KeyValue<Integer, Object>>> countByMonth();
+    CommonResult<List<OrderMonthCountRespDTO>> countByMonth(@RequestBody BaseCountDTO countDTO);
 
     @PostMapping(PREFIX + "/repairAnalysis/countByDay")
     @Operation(summary = "统计某月每一天的维修工单数")
-    CommonResult<List<RepairOrderDayCountRespDTO>> countByDay(@RequestBody BaseCountDTO countDTO);
+    CommonResult<List<OrderDayCountRespDTO>> countByDay(@RequestBody BaseCountDTO countDTO);
 }

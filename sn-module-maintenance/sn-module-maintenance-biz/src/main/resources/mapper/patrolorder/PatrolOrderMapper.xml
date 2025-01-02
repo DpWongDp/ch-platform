@@ -60,9 +60,6 @@
             <if test="dto.startTime != null and dto.endTime != null">
                 AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
-            <if test="dto.deviceLocationCode != null and dto.deviceLocationCode != ''">
-                AND tenant_id = #{dto.deviceLocationCode}
-            </if>
         </where>
         GROUP BY month
         ORDER BY month
@@ -76,12 +73,6 @@
         <where>
             <if test="dto.startTime != null and dto.endTime != null">
                 AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
-            </if>
-            <if test="dto.tenantIds != null and !dto.tenantIds.isEmpty()">
-                AND tenant_id IN
-                <foreach collection="dto.tenantIds" item="tenantId" open="(" separator="," close=")">
-                    #{tenantId}
-                </foreach>
             </if>
         </where>
         GROUP BY day

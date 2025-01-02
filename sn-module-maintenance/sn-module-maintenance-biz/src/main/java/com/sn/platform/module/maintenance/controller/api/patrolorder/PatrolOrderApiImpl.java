@@ -2,6 +2,7 @@ package com.sn.platform.module.maintenance.controller.api.patrolorder;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
 import com.sn.platform.module.maintenance.api.patrolorder.PatrolOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
@@ -41,31 +42,28 @@ public class PatrolOrderApiImpl implements PatrolOrderApi {
 
     @Override
     public CommonResult<List<OrderMonthCountRespDTO>> countByMonth(BaseCountDTO countDTO) {
+        if ("1".equals(countDTO.getDeviceLocationCode()) || StringUtils.isBlank(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(true);
+        }else if(ChPlatformTenantEnum.F.getCode().equals(countDTO.getDeviceLocationCode())){
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
+        }else if (ChPlatformTenantEnum.D.getCode().equals(countDTO.getDeviceLocationCode())){
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.D.getTenantId());
+        }
         return CommonResult.success(patrolOrderMapper.countByMonth(countDTO));
     }
 
     @Override
-    @TenantIgnore
     public CommonResult<List<OrderDayCountRespDTO>> countByDay(BaseCountDTO countDTO) {
-        //转换租户ID
-        String locationCode = countDTO.getDeviceLocationCode();
-        if (StringUtils.isBlank(locationCode) || "1".equals(locationCode)) {
-            // 为1或为空则set所有租户
-            List<String> tenantIds = Arrays.stream(ChPlatformTenantEnum.values())
-                    .map(ChPlatformTenantEnum::getTenantId)
-                    .filter(StringUtils::isNotBlank)
-                    .collect(Collectors.toList());
-
-            if (tenantIds.isEmpty()) {
-                return CommonResult.success(Collections.emptyList());
-            }
-
-            countDTO.setTenantIds(tenantIds);
-        } else {
-            String tenantId = ChPlatformTenantEnum.findByCode(locationCode);
-            if (StringUtils.isNotBlank(tenantId)) {
-                countDTO.setTenantIds(Collections.singletonList(tenantId));
-            }
+        if ("1".equals(countDTO.getDeviceLocationCode()) || StringUtils.isBlank(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(true);
+        }else if(ChPlatformTenantEnum.F.getCode().equals(countDTO.getDeviceLocationCode())){
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
+        }else if (ChPlatformTenantEnum.D.getCode().equals(countDTO.getDeviceLocationCode())){
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.D.getTenantId());
         }
         return CommonResult.success(patrolOrderMapper.countByDay(countDTO));
     }

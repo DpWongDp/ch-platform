@@ -1,5 +1,6 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -9,9 +10,12 @@ import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
 import com.sn.platform.framework.common.pojo.echarts.YAxis;
 import com.sn.platform.framework.common.util.date.DateUtils;
+import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.product.ProductCategoryApi;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
+import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
 import com.sn.platform.module.maintenance.api.patrolorder.PatrolOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.dto.*;
@@ -19,6 +23,7 @@ import com.sn.platform.module.maintenance.api.templateorder.TemplateOrderApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -148,11 +153,17 @@ public class BimMaintenanceController {
     @PostMapping("/repairAnalysis/countByMonth")
     @Operation(summary = "总维修工单统计", description = "统计每年中每个月的维修工单数")
     @PermitAll
-    public String repairCountByMonth() {
-        List<KeyValue<Integer, Object>> resultList = repairOrderApi.countByMonth().getCheckedData();
+    public String repairCountByMonth(BaseCountDTO countDTO) {
+        List<OrderMonthCountRespDTO> resultList = repairOrderApi.countByMonth(countDTO).getCheckedData();
 
         List<Map<String, Object>> result = resultList.stream()
-                .map(r -> Map.of("total", r.getValue(), "data", r.getKey())).toList();
+                .map(item -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("total", item.getCount());
+                    map.put("data", item.getMonth());
+                    return map;
+                })
+                .collect(Collectors.toList());
 
         return JSONUtil.toJsonStr(EchartsUtils.createMonth(result));
     }
@@ -161,27 +172,24 @@ public class BimMaintenanceController {
     @Operation(summary = "本月维修工单统计", description = "统计某月每一天的维修工单数，并且可用区域编码筛选区域统计")
     public String repairCountByDay(BaseCountDTO countDTO) {
         // 1. 调用服务获取统计数据
-        List<RepairOrderDayCountRespDTO> countData = repairOrderApi.countByDay(countDTO).getCheckedData();
-
-        // 2. 转换为 ECharts 所需格式
-        List<Map<String, Object>> chartData = countData.stream()
+        List<OrderDayCountRespDTO> resultList = repairOrderApi.countByDay(countDTO).getCheckedData();
+        List<Map<String, Object>> chartData = resultList.stream()
                 .map(item -> {
                     Map<String, Object> map = new HashMap<>();
                     map.put("total", item.getCount());
-                    map.put("data", Integer.parseInt(item.getDate()));
+                    map.put("data", item.getDay());
                     return map;
                 })
                 .collect(Collectors.toList());
 
-        // 3. 使用工具类生成图表数据
         return JSONUtil.toJsonStr(EchartsUtils.createDay(
                 JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class),
                 chartData));
+
     }
 
     @PostMapping("/maintenanceAnalysis/countByMonth")
     @Operation(summary = "每月保养量统计", description = "根据时间统计每月保养量")
-    @TenantIgnore
     public String maintenanceCountByMonth(BaseCountDTO countDTO) {
         List<OrderMonthCountRespDTO> countData = templateOrderApi.countByMonth(countDTO).getCheckedData();
 
@@ -237,7 +245,7 @@ public class BimMaintenanceController {
     }
 
 
-    @GetMapping("/maintenanceAnalysis/countByDay")
+    @PostMapping("/maintenanceAnalysis/countByDay")
     @Operation(summary = "本月保养量统计", description = "根据时间统计某月保养任务")
     @PermitAll
     public String maintenanceCountByDay(BaseCountDTO countDTO) {
@@ -257,7 +265,7 @@ public class BimMaintenanceController {
                 chartData));
     }
 
-    @GetMapping("/maintenanceAnalysis/countByHxMonth")
+    @PostMapping("/maintenanceAnalysis/countByHxMonth")
     @Operation(summary = "保养工单同比（年）", description = "根据时间统计保养工单的同比情况")
     @PermitAll
     public String maintenanceCountByHxMonth(BaseCountDTO countDTO) {
