@@ -2,10 +2,7 @@ package com.sn.platform.module.security.service.alarm;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.security.api.security.dto.EventAlarmBusinessCreateDTO;
-import com.sn.platform.module.security.api.security.dto.EventAlarmChildTypeRespDTO;
-import com.sn.platform.module.security.api.security.dto.EventAlarmPointCountDTO;
-import com.sn.platform.module.security.api.security.dto.SecurityDeviceAlarmDTO;
+import com.sn.platform.module.security.api.security.dto.*;
 import com.sn.platform.module.security.controller.admin.alarm.vo.*;
 import com.sn.platform.module.security.dal.dataobject.alarm.AlarmEventDO;
 import com.sn.platform.module.security.mq.message.event.EventAlarmSendMessage;
@@ -156,4 +153,11 @@ public interface AlarmEventService extends IService<AlarmEventDO> {
     List<Map<String, Object>> analysisThisYearAlarm(Integer alarmType, String time, String endTime);
 
     EventAlarmPointCountDTO  countroomAlarmStatistics(SecurityDeviceAlarmDTO securityDeviceAlarmDTO);
+
+    /**
+     * 根据时间参数和区域类型统计告警记录
+     * @param reqDTO 查询条件类
+     * @return 告警记录统计
+     */
+    List<Map<String, Object>>  analysisAlarmOrder(BimAlarmQueryReqDTO reqDTO);
 }

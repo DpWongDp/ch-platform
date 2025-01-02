@@ -25,10 +25,7 @@ import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
-import com.sn.platform.module.security.api.security.dto.EventAlarmBusinessCreateDTO;
-import com.sn.platform.module.security.api.security.dto.EventAlarmChildTypeRespDTO;
-import com.sn.platform.module.security.api.security.dto.EventAlarmPointCountDTO;
-import com.sn.platform.module.security.api.security.dto.SecurityDeviceAlarmDTO;
+import com.sn.platform.module.security.api.security.dto.*;
 import com.sn.platform.module.security.controller.admin.alarm.vo.*;
 import com.sn.platform.module.security.convert.alarm.AlarmEventConvert;
 import com.sn.platform.module.security.dal.dataobject.alarm.AlarmEventDO;
@@ -655,5 +652,12 @@ public class AlarmEventServiceImpl extends ServiceImpl<AlarmEventMapper, AlarmEv
         }
         return alarmEventMapper.getAlarmByTypeAndTime(null, LocalDateTime.parse(time, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")), LocalDateTime.parse(endTime, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")), alarmType);
     }
-    
+
+    @Override
+    public List<Map<String, Object>> analysisAlarmOrder(BimAlarmQueryReqDTO reqDTO) {
+        if (StringUtils.isNotBlank(reqDTO.getDeviceLocationCode())) {
+            reqDTO.setDeviceLocationCode(TenantMeanEnum.getTenantIdByCode(reqDTO.getDeviceLocationCode()));
+        }
+        return alarmEventMapper.analysisAlarmOrder(reqDTO.getStartTime(), reqDTO.getEndTime(), reqDTO.getDeviceLocationCode(), reqDTO.getAlarmType());
+    }
 }
