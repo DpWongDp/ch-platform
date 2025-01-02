@@ -6,11 +6,15 @@ import com.sn.platform.framework.common.pojo.echarts.Echarts;
 import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
 import com.sn.platform.framework.common.pojo.echarts.YAxis;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EnergyRankingVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EnergyRealTimeVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EnergyTendencyVO;
+import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
+import com.sn.platform.module.energy.api.metering.dto.EnergyGroupCountReqDTO;
+import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,15 +40,70 @@ import java.util.Map;
 @Validated
 public class BimEnergyController {
 
+    private final MeteringOverviewApi meteringOverviewApi;
+
+    public BimEnergyController(MeteringOverviewApi meteringOverviewApi) {
+        this.meteringOverviewApi = meteringOverviewApi;
+    }
+
     @GetMapping("/energyLocationAnalysis/countRateByBuilding")
     @Operation(summary = "能耗排名", description = "能源类型获取房建、洞库下各区域的用电量，排名及其占比")
     @PermitAll
     public String countCarportStateList(BaseCountDTO countDTO) {
         BimResultVO vo = new BimResultVO();
-        List<EnergyRankingVO> list = Lists.newArrayList();
-        // TODO 待开发
+        List<EnergyRankingVO> result = Lists.newArrayList();
+        // total
+        EnergyGroupCountReqDTO reqDTO = EnergyGroupCountReqDTO.of();
+        reqDTO.setEnergyType(countDTO.getEnergyType());
+        List<EnergyUsageOverViewDTO> totalList = meteringOverviewApi.getBuildingEnergyUsage(reqDTO).getCheckedData();
+        totalList.forEach(item -> {
+            EnergyRankingVO energyRankingVO = new EnergyRankingVO();
+            energyRankingVO.setName(item.getName());
+            energyRankingVO.setTotal(item.getUsage());
+            result.add(energyRankingVO);
+        });
+        // currentYear
+        LocalDateTime[] thisYear = LocalDateTimeUtils.thisYear();
+        reqDTO.setStartTime(thisYear[0]);
+        reqDTO.setEndTime(thisYear[1]);
+        List<EnergyUsageOverViewDTO> currentYearList = meteringOverviewApi.getBuildingEnergyUsage(reqDTO).getCheckedData();
+        result.forEach(item -> currentYearList.forEach(li -> {
+            if(item.getName().equals(li.getName())){
+                item.setCurrentMonth(li.getUsage());
+            }
+        }));
+        // lastYear
+        LocalDateTime[] lastYear = LocalDateTimeUtils.lastYear();
+        reqDTO.setStartTime(lastYear[0]);
+        reqDTO.setEndTime(lastYear[1]);
+        List<EnergyUsageOverViewDTO> lastYearList = meteringOverviewApi.getBuildingEnergyUsage(reqDTO).getCheckedData();
+        result.forEach(item -> lastYearList.forEach(li -> {
+            if(item.getName().equals(li.getName())){
+                item.setLastYear(li.getUsage());
+            }
+        }));
+        // thisMonth
+        LocalDateTime[] thisMonth = LocalDateTimeUtils.thisMonth();
+        reqDTO.setStartTime(thisMonth[0]);
+        reqDTO.setEndTime(thisMonth[1]);
+        List<EnergyUsageOverViewDTO> thisMonthList = meteringOverviewApi.getBuildingEnergyUsage(reqDTO).getCheckedData();
+        result.forEach(item -> thisMonthList.forEach(li -> {
+            if(item.getName().equals(li.getName())){
+                item.setCurrentMonth(li.getUsage());
+            }
+        }));
+        // lastMonth
+        LocalDateTime[] lastMonth = LocalDateTimeUtils.lastMonth();
+        reqDTO.setStartTime(lastMonth[0]);
+        reqDTO.setEndTime(lastMonth[1]);
+        List<EnergyUsageOverViewDTO> lastMonthList = meteringOverviewApi.getBuildingEnergyUsage(reqDTO).getCheckedData();
+        result.forEach(item -> lastMonthList.forEach(li -> {
+            if(item.getName().equals(li.getName())){
+                item.setLastMonth(li.getUsage());
+            }
+        }));
         vo.setCode("200");
-        vo.setMsg(list);
+        vo.setMsg(result);
         return JSONUtil.toJsonStr(vo);
     }
 
