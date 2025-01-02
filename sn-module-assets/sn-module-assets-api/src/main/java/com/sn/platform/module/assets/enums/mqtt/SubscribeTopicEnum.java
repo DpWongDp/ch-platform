@@ -30,12 +30,21 @@ public enum SubscribeTopicEnum {
      * （业务数据）车辆通行Topic
      */
     BUSINESS_CAR_PASSAGE_DATA_TOPIC("/iot/business_data/car_passage"),
+    /**
+     * （能源、消防数据）车辆通行Topic
+     */
+    BUSINESS_ENERGY_FIRE_DATA_TOPIC("/iot/business_data/energy_fire_data"),
 
 
     /**
      * （告警数据）安全告警Topic
      */
     ALARM_SECURITY_DATA_TOPIC("/iot/alarm_data/security"),
+
+    /**
+     *  反控恢复Topic
+     */
+    IOT_FUNCTION_INVOKE_REPLY_TOPIC("/iot/function/invoke/reply")
     ;
 
 
