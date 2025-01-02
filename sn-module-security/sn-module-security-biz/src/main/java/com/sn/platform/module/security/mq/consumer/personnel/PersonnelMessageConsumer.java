@@ -83,6 +83,8 @@ public class PersonnelMessageConsumer implements Consumer<PersonnelAccessMessage
         if (ObjectUtil.isNull(record.getAccessLocation())){
             Optional.ofNullable(deviceRespDTO.getSpaceName()).ifPresent(record::setAccessLocation);
         }
+        //租户设置
+        record.setTenantId(deviceRespDTO.getTenantId());
         //判断当前记录是否已存在
         String aliasIndex = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         if (personnelAccessRecordMapper.existsIndex(aliasIndex)){
