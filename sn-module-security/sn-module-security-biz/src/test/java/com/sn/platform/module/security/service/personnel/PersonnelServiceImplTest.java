@@ -1,5 +1,8 @@
 package com.sn.platform.module.security.service.personnel;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.text.NamingCase;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -26,7 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.*;
 
 import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.buildBetweenTime;
 import static com.sn.platform.framework.common.util.object.ObjectUtils.cloneIgnoreId;
@@ -55,6 +58,9 @@ public class PersonnelServiceImplTest {
 
     @Test
     void test_searchPersonnelByScroll() throws IOException {
+        //数据准备
+        List<PersonnelAccessRecordDocument> resultList = new ArrayList<>();
+
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
         wrapper.indexName("biz_personnel_access_logs_2024_12");
         wrapper.match(PersonnelAccessRecordDocument::getPersonnelName, "鱼丝");
@@ -62,37 +68,52 @@ public class PersonnelServiceImplTest {
 
         // 初始化 SearchRequest
         SearchRequest searchRequest = new SearchRequest();
-//        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-//        searchSourceBuilder.query(QueryBuilders.matchAllQuery()); // 查询所有文档
         int size = 2;
-        int pageNum = 1;
-        searchSourceBuilder.size(size); // 每批获取 100 条数据
-//        searchRequest.source(searchSourceBuilder);
+        searchSourceBuilder.size(size); // 每批获取 2 条数据
         searchRequest.scroll(TimeValue.timeValueMinutes(1L)); // 设置 scroll 上下文存活时间为 1 分钟
         searchRequest.source(searchSourceBuilder);
-//        wrapper.setSearchSourceBuilder(searchSourceBuilder);
-//        searchRequest.indices("biz_personnel_access_logs_2024_12");
-//        wrapper.indexName("biz_personnel_access_logs_2024_12");
-//        SearchResponse searchResponse = personnelAccessRecordMapper.search(wrapper);
         SearchResponse searchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
 
         // 执行初始搜索请求
         String scrollId = searchResponse.getScrollId(); // 获取 scrollId
         SearchHit[] hits = searchResponse.getHits().getHits(); // 获取第一批数据
+        Arrays.stream(hits).forEach(hit -> {
+            Map<String,Object> camelMap = new HashMap<>();
+            hit.getSourceAsMap().forEach((key, value) -> {
+                //转成小驼峰命名
+                camelMap.put(NamingCase.toCamelCase(key), value);
+            });
+            //对象转换
+            PersonnelAccessRecordDocument document = BeanUtil.toBean(camelMap, PersonnelAccessRecordDocument.class);
+            resultList.add(document);
+        });
 
         log.info("[test_searchPersonnelByScroll] hits: [{}]", JSON.toJSONString(hits));
-        long value = searchResponse.getHits().getTotalHits().value;
         // 使用 scrollId 循环获取后续数据
-        while (StrUtil.isNotBlank(scrollId) && (long) pageNum * size < value) {
+        while (StrUtil.isNotBlank(scrollId) ) {
             SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
             scrollRequest.scroll(TimeValue.timeValueMinutes(1L)); // 设置 scroll 上下文存活时间为 1 分钟
 
             SearchResponse scrollResponse = personnelAccessRecordMapper.scroll(scrollRequest, RequestOptions.DEFAULT);
             scrollId = scrollResponse.getScrollId(); // 更新 scrollId
-            hits = scrollResponse.getHits().getHits(); // 获取下一批数据
+            SearchHit[] searchHits = scrollResponse.getHits().getHits(); // 获取下一批数据
+            if (ArrayUtil.isEmpty(searchHits)) {
+                //没有数据
+                break;
+            }
+            Arrays.stream(searchHits).forEach(hit -> {
+                Map<String,Object> camelMap = new HashMap<>();
+                hit.getSourceAsMap().forEach((key, value) -> {
+                    //转成小驼峰命名
+                    camelMap.put(NamingCase.toCamelCase(key), value);
+                });
+                //对象转换
+                PersonnelAccessRecordDocument document = BeanUtil.toBean(camelMap, PersonnelAccessRecordDocument.class);
+                resultList.add(document);
+            });
             log.info("[test_searchPersonnelByScroll]: [{}]", JSON.toJSONString(hits));
-            ++pageNum;
         }
+        log.info("[test_searchPersonnelByScroll]-resultSize:[{}]", resultList.size());
     }
 
 
