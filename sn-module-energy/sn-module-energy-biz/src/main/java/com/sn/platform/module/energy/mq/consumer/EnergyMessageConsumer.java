@@ -93,7 +93,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
                 .map(CommonResult::getData)
                 .orElse(null);
         if (ObjectUtil.isNull(deviceRespDTO)) {
-            log.warn("当前设备(deviceCode:{})不存在", message.getThingId());
+            log.warn("当前设备(thingId:{})不存在", message.getThingId());
             return;
         }
         
@@ -181,7 +181,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
                 .map(CommonResult::getData)
                 .orElse(null);
         if (ObjectUtil.isNull(deviceRespDTO)) {
-            log.warn("当前设备(deviceCode:{})不存在", message.getThingId());
+            log.warn("当前设备(thingId:{})不存在", message.getThingId());
             return;
         }
         ZoneId zoneId = ZoneId.of("Asia/Shanghai");
@@ -267,7 +267,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
                 .map(CommonResult::getData)
                 .orElse(null);
         if (ObjectUtil.isNull(deviceRespDTO)) {
-            log.warn("当前设备(deviceCode:{})不存在", message.getThingId());
+            log.warn("当前设备(thingId:{})不存在", message.getThingId());
             return;
         }
         ZoneId zoneId = ZoneId.of("Asia/Shanghai");
