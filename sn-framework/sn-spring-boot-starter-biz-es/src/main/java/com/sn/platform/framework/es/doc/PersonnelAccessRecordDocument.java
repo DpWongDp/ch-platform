@@ -106,4 +106,9 @@ public class PersonnelAccessRecordDocument implements IDocument{
     @DateTimeFormat(pattern = DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime createTime;
 
+    /**
+     * 租户id
+     */
+    private String tenantId;
+
 }

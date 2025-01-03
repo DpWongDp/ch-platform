@@ -1,8 +1,4 @@
-package com.sn.platform.module.security.service.visitrecord;
-
-import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
-
-import java.util.List;
+package com.sn.platform.module.security.service.job;
 
 /**
  * @author 鱼丝

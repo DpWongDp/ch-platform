@@ -11,13 +11,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
-import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -29,6 +28,10 @@ import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
+import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
+import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.convert.repairorder.RepairOrderConvert;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
@@ -482,14 +485,30 @@ public class RepairOrderServiceImpl implements RepairOrderService {
 
 
     @Override
-    @TenantIgnore
-    public List<KeyValue<Integer, Object>> countByMonth() {
-
-        // 查询并按当年月份分组统计
-        List<KeyValue<Integer, Object>> statsResult = repairOrderMapper.countByMonth();
-
-        return statsResult.stream().sorted(Comparator.comparingInt(KeyValue::getKey)).toList();
-
+    public List<OrderMonthCountRespDTO> countByMonth(BaseCountDTO countDTO) {
+        if ("1".equals(countDTO.getDeviceLocationCode()) || org.apache.commons.lang3.StringUtils.isBlank(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(true);
+        } else if (ChPlatformTenantEnum.F.getCode().equals(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
+        } else if (ChPlatformTenantEnum.D.getCode().equals(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.D.getTenantId());
+        }
+        return repairOrderMapper.countByMonth(countDTO);
     }
 
+    @Override
+    public List<OrderDayCountRespDTO> countByDay(BaseCountDTO countDTO) {
+        if ("1".equals(countDTO.getDeviceLocationCode()) || org.apache.commons.lang3.StringUtils.isBlank(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(true);
+        } else if (ChPlatformTenantEnum.F.getCode().equals(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
+        } else if (ChPlatformTenantEnum.D.getCode().equals(countDTO.getDeviceLocationCode())) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(ChPlatformTenantEnum.D.getTenantId());
+        }
+        return repairOrderMapper.countByDay(countDTO);
+    }
 }

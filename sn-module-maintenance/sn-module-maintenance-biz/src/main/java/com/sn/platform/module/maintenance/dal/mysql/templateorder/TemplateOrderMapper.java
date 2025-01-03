@@ -10,6 +10,8 @@ import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateAnalysisRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderExportReqVO;
@@ -172,4 +174,18 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
         }
         return selectJoinList(TemplateOrderDO.class, mpjLambdaWrapper);
     }
+
+    /**
+     * 按月份统计保养工单数量
+     *
+     * @return 月度统计数据
+     */
+    List<OrderMonthCountRespDTO> countByMonth(@Param("dto") BaseCountDTO countDTO);
+
+    /**
+     * 按日统计保养工单数量
+     *
+     * @return 每日统计数据
+     */
+    List<OrderDayCountRespDTO> countByDay(@Param("dto") BaseCountDTO countDTO);
 }

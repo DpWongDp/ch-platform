@@ -3,24 +3,25 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.sn.platform.framework.common.pojo.echarts.Echarts;
-import com.sn.platform.framework.common.pojo.echarts.Series;
-import com.sn.platform.framework.common.pojo.echarts.XAxis;
-import com.sn.platform.framework.common.pojo.echarts.YAxis;
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.AlarmStatisticsVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.OfficerOnDutyVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.ProductTypeDeviceVO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.security.api.security.SecurityApi;
+import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
+import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
+import lombok.AllArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,54 +34,21 @@ import java.util.Map;
 @RequestMapping("/cockpit/bim")
 @RestController
 @Validated
+@AllArgsConstructor
 public class BimFireSafetyController {
+
+    private SecurityApi securityApi;
 
     @GetMapping("/alarm/countByLocationParentCode")
     @Operation(summary = "统计异常报警多发地点", description = "根据区域编号和时间统计异常报警多发地点")
     @PermitAll
     public String countByLocationParentCode(BaseCountDTO countDTO) {
-        // TODO 待开发
-        Echarts echarts = new Echarts();
-        XAxis xAxis = new XAxis();
-        List<String> xAxisList = Lists.newArrayList();
-        xAxis.setType("category");
-        List<BigDecimal> data = Lists.newArrayList();
-        List<Series> seriesList = Lists.newArrayList();
-        Series series = new Series();
-        series.setType("bar");
-
-        xAxisList.add("一楼");
-        xAxisList.add("二楼");
-        xAxisList.add("三楼");
-        xAxisList.add("四楼");
-        xAxisList.add("五楼");
-        xAxisList.add("六楼");
-        xAxisList.add("七楼");
-        xAxisList.add("八楼");
-        xAxisList.add("九楼");
-        xAxisList.add("十楼");
-        xAxisList.add("十一楼");
-        data.add(BigDecimal.valueOf(9));
-        data.add(BigDecimal.valueOf(7));
-        data.add(BigDecimal.valueOf(7));
-        data.add(BigDecimal.valueOf(2));
-        data.add(BigDecimal.valueOf(1));
-        data.add(BigDecimal.valueOf(1));
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-
-        xAxis.setData(xAxisList);
-        series.setData(data);
-        seriesList.add(series);
-        YAxis yAxis = new YAxis();
-        yAxis.setType("value");
-        echarts.setyAxis(yAxis);
-        echarts.setxAxis(xAxis);
-        echarts.setSeries(seriesList);
-        return JSONUtil.toJsonStr(echarts);
+        BimAlarmQueryReqDTO bimAlarmQueryReqDTO = BeanUtils.toBean(countDTO, BimAlarmQueryReqDTO.class);
+        CommonResult<AlarmChartRespDTO> result = securityApi.countByLocationParentCode(bimAlarmQueryReqDTO);
+        if (result != null && 0 == result.getCode()){
+            return JSONUtil.toJsonStr(result.getData());
+        }
+        return "查询异常";
     }
 
     @GetMapping("/team/findGroupsPersonList")

@@ -211,4 +211,9 @@ public interface DeviceApi {
     @Parameter(name = "thirdId", description = "设备三方标识", required = true)
     CommonResult<Boolean> deviceControlAsync(@PathVariable("thirdId") String thirdId,
                                              DeviceControlReqMessageDTO controlMessage);
+
+    @GetMapping(PREFIX + "/list/ignore-tenant")
+    @Operation(summary = "根据产品分类code获取设备列表(忽略租户)")
+    @Parameter(name = "categoryCode", description = "产品分类code",required = true)
+    CommonResult<List<DeviceTenantRespDTO>> getDeviceIgnoreTenant(@RequestParam("categoryCode") String categoryCode);
 }

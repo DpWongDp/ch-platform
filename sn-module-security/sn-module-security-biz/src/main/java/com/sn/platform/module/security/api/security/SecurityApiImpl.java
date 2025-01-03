@@ -12,6 +12,7 @@ import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonProportionDataRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
 import com.sn.platform.module.security.api.security.dto.*;
+import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmCountRespVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventExportReqVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventGroupShowVO;
@@ -38,10 +39,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -342,4 +340,29 @@ public class SecurityApiImpl implements SecurityApi {
         return result;
     }
 
+    @Override
+    public CommonResult<AlarmChartRespDTO> countByLocationParentCode(BimAlarmQueryReqDTO bimAlarmQueryReqDTO) {
+        AlarmChartRespDTO alarmChartRespDTO = new AlarmChartRespDTO();
+        List<Map<String, Object>> map = alarmEventService.analysisAlarmOrder(bimAlarmQueryReqDTO);
+        AlarmChartRespDTO.Axis xAxis = new AlarmChartRespDTO.Axis();
+        List<AlarmChartRespDTO.Series> seriesList = new ArrayList<>();
+        List<String> xDataList = new ArrayList<>();
+
+        AlarmChartRespDTO.Series series = new AlarmChartRespDTO.Series();
+        List<Long> dataList = new ArrayList<>();
+
+        map.forEach(record -> {
+            String spaceName = (String) record.get("spaceName");
+            Object numObj = record.get("num");
+            xDataList.add(spaceName);
+            dataList.add(numObj != null ? ((Number) numObj).longValue() : 0L);
+        });
+
+        series.setData(dataList);
+        seriesList.add(series);
+        xAxis.setData(xDataList);
+        alarmChartRespDTO.setXAxis(xAxis);
+        alarmChartRespDTO.setSeries(seriesList);
+        return CommonResult.success(alarmChartRespDTO);
+    }
 }

@@ -1,14 +1,15 @@
 package com.sn.platform.module.maintenance.api.patrolorder;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.*;
 import com.sn.platform.module.maintenance.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
 
 /**
  * @author LLD
@@ -28,4 +29,13 @@ public interface PatrolOrderApi {
     @PostMapping(PREFIX + "/inspectionAnalysis/countFinishRate")
     @Operation(summary = "巡检任务量统计")
     CommonResult<OrderCountDTO> countFinishRate(@RequestBody BaseCountDTO countDTO);
+
+    @PostMapping(PREFIX + "/inspectionAnalysis/countByMonth")
+    @Operation(summary = "统计某年下每月巡检工单数")
+    CommonResult<List<OrderMonthCountRespDTO>> countByMonth(@RequestBody BaseCountDTO countDTO);
+
+    @PostMapping(PREFIX + "/inspectionAnalysis/countByDay")
+    @Operation(summary = "统计某月下每天巡检工单数")
+    CommonResult<List<OrderDayCountRespDTO>> countByDay(@RequestBody BaseCountDTO countDTO);
+
 }

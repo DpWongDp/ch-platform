@@ -126,4 +126,13 @@ public interface SecurityApi {
     @Operation(summary = "根据时间获取告警数量")
     CommonResult<BigDecimal> countAlarmByTime(@RequestParam("startTime") String startTime, @RequestParam("endTime") String endTime);
 
+    /**
+     * 通过时间和区域去统计异常报警多发地点
+     * @param bimAlarmQueryReqDTO 统计异常报警查询对象
+     * @return AI 告警数量
+     */
+    @PostMapping(PREFIX + "/alarm/countByLocationParentCode")
+    @Operation(summary = "根据时间获取告警数量")
+    CommonResult<AlarmChartRespDTO> countByLocationParentCode(@RequestBody BimAlarmQueryReqDTO bimAlarmQueryReqDTO);
+
 }

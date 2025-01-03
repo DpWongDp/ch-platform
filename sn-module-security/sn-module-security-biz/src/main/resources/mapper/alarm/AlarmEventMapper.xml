@@ -310,4 +310,26 @@
             and  DATE_FORMAT(e.alarm_time,'%Y-%m-%d') >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 29 DAY) ,'%Y-%m-%d')
         </where>
     </select>
+
+    <select id="analysisAlarmOrder" resultType="java.util.Map">
+        SELECT
+            device_space AS spaceName,
+            COUNT(1) AS num
+        FROM
+            security_alarm_record
+        <where>
+            <if test="startTime != null  and startTime != '' and endTime != null and endTime != ''">
+                create_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+            <if test="deviceLocationCode != null and deviceLocationCode != ''">
+                AND tenant_id = #{deviceLocationCode}
+            </if>
+            <if test="alarmType != null and alarmType != ''">
+                AND alarm_type = #{alarmType}
+            </if>
+            AND deleted = 0
+        </where>
+        GROUP BY
+            device_space
+    </select>
 </mapper>

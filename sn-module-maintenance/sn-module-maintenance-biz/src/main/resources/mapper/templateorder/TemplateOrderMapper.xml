@@ -51,5 +51,33 @@
             </if>
         </where>
     </select>
+    <select id="countByMonth"
+            resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO">
+        SELECT
+        DATE_FORMAT(create_time,'%m') as month,
+        COUNT(*) as count
+        FROM maintenance_template_order
+        <where>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+        GROUP BY month
+        ORDER BY month
+    </select>
+    <select id="countByDay"
+            resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO">
+        SELECT
+        DATE_FORMAT(create_time,'%d') as day,
+        COUNT(*) as count
+        FROM maintenance_template_order
+        <where>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+        GROUP BY day
+        ORDER BY day
+    </select>
 
 </mapper>
