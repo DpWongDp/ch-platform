@@ -17,10 +17,12 @@ import com.sn.platform.module.security.dal.mysql.personnel.PersonnelMapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
+import org.elasticsearch.action.search.ClearScrollRequest;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.action.search.SearchScrollRequest;
 import org.elasticsearch.client.RequestOptions;
+import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.core.TimeValue;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -51,69 +53,79 @@ public class PersonnelServiceImplTest {
 
     @Resource
     private PersonnelServiceImpl personnelService;
+
     @Resource
     private PersonnelMapper personnelMapper;
+
     @Resource
     private PersonnelAccessRecordMapper personnelAccessRecordMapper;
 
+    @Resource
+    private RestHighLevelClient client;
+
     @Test
-    void test_searchPersonnelByScroll() throws IOException {
+    void test_searchPersonnelByScroll(){
         //数据准备
         List<PersonnelAccessRecordDocument> resultList = new ArrayList<>();
+        String scrollId = null;
+        try {
+            LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
+            wrapper.indexName("biz_personnel_access_logs_2024_12");
+            wrapper.match(PersonnelAccessRecordDocument::getPersonnelName, "鱼丝");
+            SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(wrapper);
 
-        LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
-        wrapper.indexName("biz_personnel_access_logs_2024_12");
-        wrapper.match(PersonnelAccessRecordDocument::getPersonnelName, "鱼丝");
-        SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(wrapper);
+            // 初始化 SearchRequest
+            SearchRequest searchRequest = new SearchRequest();
+            int size = 2;
+            searchSourceBuilder.size(size); // 每批获取 2 条数据
+            searchRequest.scroll(TimeValue.timeValueMinutes(1L)); // 设置 scroll 上下文存活时间为 1 分钟
+            searchRequest.source(searchSourceBuilder);
+            SearchResponse searchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
 
-        // 初始化 SearchRequest
-        SearchRequest searchRequest = new SearchRequest();
-        int size = 2;
-        searchSourceBuilder.size(size); // 每批获取 2 条数据
-        searchRequest.scroll(TimeValue.timeValueMinutes(1L)); // 设置 scroll 上下文存活时间为 1 分钟
-        searchRequest.source(searchSourceBuilder);
-        SearchResponse searchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
-
-        // 执行初始搜索请求
-        String scrollId = searchResponse.getScrollId(); // 获取 scrollId
-        SearchHit[] hits = searchResponse.getHits().getHits(); // 获取第一批数据
-        Arrays.stream(hits).forEach(hit -> {
-            Map<String,Object> camelMap = new HashMap<>();
-            hit.getSourceAsMap().forEach((key, value) -> {
-                //转成小驼峰命名
-                camelMap.put(NamingCase.toCamelCase(key), value);
-            });
-            //对象转换
-            PersonnelAccessRecordDocument document = BeanUtil.toBean(camelMap, PersonnelAccessRecordDocument.class);
-            resultList.add(document);
-        });
-
-        log.info("[test_searchPersonnelByScroll] hits: [{}]", JSON.toJSONString(hits));
-        // 使用 scrollId 循环获取后续数据
-        while (StrUtil.isNotBlank(scrollId) ) {
-            SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
-            scrollRequest.scroll(TimeValue.timeValueMinutes(1L)); // 设置 scroll 上下文存活时间为 1 分钟
-
-            SearchResponse scrollResponse = personnelAccessRecordMapper.scroll(scrollRequest, RequestOptions.DEFAULT);
-            scrollId = scrollResponse.getScrollId(); // 更新 scrollId
-            SearchHit[] searchHits = scrollResponse.getHits().getHits(); // 获取下一批数据
-            if (ArrayUtil.isEmpty(searchHits)) {
-                //没有数据
-                break;
-            }
-            Arrays.stream(searchHits).forEach(hit -> {
-                Map<String,Object> camelMap = new HashMap<>();
-                hit.getSourceAsMap().forEach((key, value) -> {
-                    //转成小驼峰命名
-                    camelMap.put(NamingCase.toCamelCase(key), value);
+            // 执行初始搜索请求
+            scrollId = searchResponse.getScrollId(); // 获取 scrollId
+            SearchHit[] hits = searchResponse.getHits().getHits(); // 获取第一批数据
+            log.info("[test_searchPersonnelByScroll] hits: [{}]", JSON.toJSONString(hits));
+            // 使用 scrollId 循环获取后续数据
+            while (StrUtil.isNotBlank(scrollId) && ArrayUtil.isNotEmpty(hits)) {
+                //数据转换
+                Arrays.stream(hits).forEach(hit -> {
+                    Map<String,Object> camelMap = new HashMap<>();
+                    hit.getSourceAsMap().forEach((key, value) -> {
+                        //转成小驼峰命名
+                        camelMap.put(NamingCase.toCamelCase(key), value);
+                    });
+                    //对象转换
+                    PersonnelAccessRecordDocument document = BeanUtil.toBean(camelMap, PersonnelAccessRecordDocument.class);
+                    resultList.add(document);
                 });
-                //对象转换
-                PersonnelAccessRecordDocument document = BeanUtil.toBean(camelMap, PersonnelAccessRecordDocument.class);
-                resultList.add(document);
-            });
-            log.info("[test_searchPersonnelByScroll]: [{}]", JSON.toJSONString(hits));
+                //构建请求对象
+                SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
+                scrollRequest.scroll(TimeValue.timeValueMinutes(1L)); // 设置 scroll 上下文存活时间为 1 分钟
+                //滚动查询
+                searchResponse = personnelAccessRecordMapper.scroll(scrollRequest, RequestOptions.DEFAULT);
+                //更新scrollId
+                scrollId = searchResponse.getScrollId();
+                // 获取下一批数据
+                hits = searchResponse.getHits().getHits();
+                log.info("[test_searchPersonnelByScroll]: [{}]", JSON.toJSONString(hits));
+            }
+            log.info("[test_searchPersonnelByScroll]-resultSize:[{}]", resultList.size());
+        }catch (IOException e){
+            log.error("[synchronizeByTenant]-es滚动查询异常，异常信息:[{}]", e.getMessage());
+        }finally {
+            // 清理滚动上下文
+            if (StrUtil.isNotBlank(scrollId)) {
+                try {
+                    ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
+                    clearScrollRequest.addScrollId(scrollId);
+                    client.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
+                    log.info("[synchronizeByTenant]-滚动上下文已清理，scrollId:[{}]", scrollId);
+                } catch (IOException e) {
+                    log.error("[synchronizeByTenant]-清理滚动上下文失败，scrollId:[{}], 异常信息:[{}]", scrollId, e.getMessage());
+                }
+            }
         }
-        log.info("[test_searchPersonnelByScroll]-resultSize:[{}]", resultList.size());
     }
 
 
