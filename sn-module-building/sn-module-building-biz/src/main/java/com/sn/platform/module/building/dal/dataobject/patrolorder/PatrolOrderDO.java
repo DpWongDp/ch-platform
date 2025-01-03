@@ -5,9 +5,11 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import com.sn.platform.module.building.dal.dataobject.patrolorderdevice.PatrolOrderDeviceDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
+import org.apache.poi.ss.formula.functions.T;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -25,7 +27,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PatrolOrderDO extends BaseDO {
+public class PatrolOrderDO extends TenantBaseDO {
 
     /**
      * 主键

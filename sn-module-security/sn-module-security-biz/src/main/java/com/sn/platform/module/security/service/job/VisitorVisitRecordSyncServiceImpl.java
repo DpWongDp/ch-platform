@@ -190,7 +190,7 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                             VisitorAppointmentDO::getName, record.getPersonnelName(),
                             VisitorAppointmentDO::getPassivityTime, accessTime
                     );
-                    if (CollUtil.isNotEmpty(oldRecordList)) {
+                    if (CollUtil.isEmpty(oldRecordList)) {
                         newRecordList.add(record);
                     }
                 });

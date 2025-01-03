@@ -20,6 +20,7 @@ public interface CheckPlanService {
      * @return 编号
      */
     Long createCheckPlan(@Valid CheckPlanSaveReqVO createReqVO);
+
     /**
      * 创建资产巡更计划-关联资产
      *
@@ -57,12 +58,14 @@ public interface CheckPlanService {
      * @return 盘点计划分页
      */
     PageResult<CheckPlanDO> getCheckPlanPage(CheckPlanPageReqVO pageReqVO);
-    public void createPatrolOrder();
+
+    void createPatrolOrder();
 
     /**
      * 修改资产盘点计划-状态
      */
-    void  updatePatrolPlanStatus( Long id,Long status);
+    void updatePatrolPlanStatus(Long id, Long status);
+
     //将资产盘点工单超时已失效
     void timeoutTest();
 }

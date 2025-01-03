@@ -12,6 +12,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
@@ -132,9 +133,7 @@ public class CheckOrderServiceImpl implements CheckOrderService {
         if (ObjectUtil.isNotEmpty(checkOrderDO)) {
             CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(checkOrderDO.getUserId());
             if (user.isSuccess()) {
-                Optional.ofNullable(user.getData())
-                        .map(AdminUserRespDTO::getNickname)
-                        .ifPresent(checkOrderDO::setUserName);
+                Optional.ofNullable(user.getData()).map(AdminUserRespDTO::getNickname).ifPresent(checkOrderDO::setUserName);
             }
         }
         return checkOrderDO;
@@ -217,9 +216,7 @@ public class CheckOrderServiceImpl implements CheckOrderService {
         reqDTO.setResult(1);
         reqDTO.setReason("同意");
         reqDTO.setBusinessId(createReqVO.getId().toString());
-        reqDTO.setVariables(
-                MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", createReqVO.getUserId()))
-        );
+        reqDTO.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", createReqVO.getUserId())));
         reqDTO.setId(createReqVO.getProcTaskId());
         CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
         if (commonResult.isError()) {
@@ -243,9 +240,7 @@ public class CheckOrderServiceImpl implements CheckOrderService {
                 reqDTOs.setResult(1);
                 reqDTOs.setReason("同意");
                 reqDTOs.setBusinessId(createReqVO.getId().toString());
-                reqDTOs.setVariables(
-                        MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", createReqVO.getUserId()))
-                );
+                reqDTOs.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", createReqVO.getUserId())));
                 // 通过审批操作
                 CommonResult<TaskRespResultDTO> commonResults = bpmTaskApi.approveResult(reqDTOs);
             }
@@ -270,9 +265,7 @@ public class CheckOrderServiceImpl implements CheckOrderService {
         BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
         reqDTO.setResult(1);
         reqDTO.setReason("同意");
-        reqDTO.setVariables(
-                MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", createReqVO.getUserId()))
-        );
+        reqDTO.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", createReqVO.getUserId())));
         CommonResult<Boolean> commonResult = bpmTaskApi.transferTask(createReqVO.getProcTaskId(), "同意转单", createReqVO.getUserId(), loginUser.getId());
         if (commonResult.isError()) {
             log.error("盘点工单事件: [{}] 转单异常: [{}]", JSONObject.toJSON(reqDTO), commonResult.getMsg());
@@ -329,9 +322,7 @@ public class CheckOrderServiceImpl implements CheckOrderService {
                 reqDTO.setResult(1);
                 reqDTO.setReason("同意");
                 reqDTO.setBusinessId(checkOrderDO1.getId().toString());
-                reqDTO.setVariables(
-                        MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", checkOrderDO1.getUserId()))
-                );
+                reqDTO.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", checkOrderDO1.getUserId())));
                 reqDTO.setId(handleReqVO.getProcTaskId());
                 CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
                 if (commonResult.isError()) {
@@ -480,9 +471,7 @@ public class CheckOrderServiceImpl implements CheckOrderService {
                 reqDTO.setResult(1);
                 reqDTO.setReason("同意");
                 reqDTO.setBusinessId(checkOrderDO.getId().toString());
-                reqDTO.setVariables(
-                        MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", checkOrderDO.getUserId()))
-                );
+                reqDTO.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", checkOrderDO.getUserId())));
                 reqDTO.setId(handleReqVO.getProcTaskId());
                 CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
                 if (commonResult.isError()) {
@@ -497,91 +486,111 @@ public class CheckOrderServiceImpl implements CheckOrderService {
         return null;
     }
 
+    @Override
     public void updatePatrolOrderStatus() {
-        LoginUser loginUser = new LoginUser();
-        loginUser.setId(Long.valueOf(1));
-        loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
-        SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
-        //当前时间
-        LocalDateTime now = LocalDateTime.now();
-        LambdaQueryWrapper<CheckOrderDO> lqw = Wrappers.lambdaQuery();
-        lqw.lt(true, CheckOrderDO::getCompleteStartTime, now);
-        lqw.eq(true, CheckOrderDO::getStatus, DictTypeConstants.NOT_START_STATUS);
-        List<CheckOrderDO> list = checkOrderMapper.selectList(lqw);
+        log.info("开始执行盘点工单状态更新");
+
+        // 忽略租户查询所有数据
+        TenantContextHolder.setIgnore(true);
+
+        List<CheckOrderDO> list = checkOrderMapper.selectList(Wrappers.<CheckOrderDO>lambdaQuery().lt(CheckOrderDO::getCompleteStartTime, LocalDateTime.now()).eq(CheckOrderDO::getStatus, DictTypeConstants.NOT_START_STATUS));
+
         if (ObjectUtil.isNotEmpty(list)) {
-            list.stream().forEach(e -> {
+            list.forEach(order -> {
+                // 设置租户上下文
+                TenantContextHolder.setTenantId(order.getTenantId());
+
+                // 获取默认流程发起人
+                AdminUserRespDTO processUser = adminUserApi.getProcessUser().getUncheckedData();
+                SecurityFrameworkUtils.setLoginUserNoRequest(new LoginUser().setId(processUser.getId()).setUserType(UserTypeEnum.ADMIN.getValue()));
+
+                // 获取任务信息
                 BpmTaskTodoPageReqDTO dto = new BpmTaskTodoPageReqDTO();
-                dto.setUserId(e.getUserId());
-                dto.setProcessInstanceId(e.getInstanceId());
-                dto.setUserCurrentId(e.getUserId());
+                dto.setUserId(order.getUserId());
+                dto.setProcessInstanceId(order.getInstanceId());
+                dto.setUserCurrentId(order.getUserId());
+
                 CommonResult<BpmTaskTodoPageItemRespDTO> taskApi = bpmTaskApi.getTaskApi(dto);
                 if (taskApi.isSuccess()) {
+                    log.info("工单[{}]获取到任务信息", order.getId());
+
                     BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
-                    System.out.println(taskApi.getData());
-                    reqDTO.setUserId(e.getUserId());
+                    reqDTO.setUserId(order.getUserId());
                     reqDTO.setId(taskApi.getData().getId());
                     reqDTO.setResult(1);
                     reqDTO.setReason("同意");
-                    reqDTO.setBusinessId(e.getId().toString());
-                    reqDTO.setVariables(
-                            MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", e.getUserId()))
-                    );
+                    reqDTO.setBusinessId(order.getId().toString());
+                    reqDTO.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", order.getUserId())));
+
                     // 通过审批操作
-                    CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
-                    System.out.println(commonResult.getData());
-                    if (commonResult.isSuccess()) {
-                        //如果工作流修改成功,则同步业务状态
-                        e.setStatus(DictTypeConstants.PENDING_PROCESS_STATUS);
-                        checkOrderMapper.updateById(e);
+                    CommonResult<TaskRespResultDTO> approveResult = bpmTaskApi.approveResult(reqDTO);
+                    if (approveResult.isSuccess()) {
+                        // 如果工作流修改成功,则同步业务状态
+                        order.setStatus(DictTypeConstants.PENDING_PROCESS_STATUS);
+                        checkOrderMapper.updateById(order);
+                        log.info("工单[{}]状态更新成功", order.getId());
+                    } else {
+                        log.warn("工单[{}]审批失败", order.getId());
                     }
-
-
                 }
-
             });
         }
 
+        log.info("盘点工单状态更新完成,处理数量:{}", list.size());
     }
 
     @Override
     public void handlerCompleted() {
-        LoginUser loginUser = new LoginUser();
-        loginUser.setId(Long.valueOf(1));
-        loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
-        SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
-        //查询待处理和处理中的工单
-        LambdaQueryWrapper<CheckOrderDO> lqw = Wrappers.lambdaQuery();
-        lqw.eq(true, CheckOrderDO::getStatus, DictTypeConstants.PENDING_PROCESS_STATUS);
-        lqw.or().eq(true, CheckOrderDO::getStatus, DictTypeConstants.PROCESS_PROGRESS_STATUS);
-        List<CheckOrderDO> list = checkOrderMapper.selectList(lqw);
-        LocalDateTime now = LocalDateTime.now();
-        if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
-            list.stream().forEach(e -> {
-                if (!e.getCompleteEndTime().plusHours(48).isBefore(now)) {
-                    //则证明是超时未完成的
+        log.info("开始执行盘点工单完成状态处理");
+
+        // 忽略租户查询所有数据
+        TenantContextHolder.setIgnore(true);
+
+        // 查询待处理和处理中的工单
+        List<CheckOrderDO> list = checkOrderMapper.selectList(Wrappers.<CheckOrderDO>lambdaQuery().eq(CheckOrderDO::getStatus, DictTypeConstants.PENDING_PROCESS_STATUS).or().eq(CheckOrderDO::getStatus, DictTypeConstants.PROCESS_PROGRESS_STATUS));
+
+        if (ObjectUtil.isNotEmpty(list)) {
+            LocalDateTime now = LocalDateTime.now();
+
+            list.forEach(order -> {
+                // 设置租户上下文
+                TenantContextHolder.setTenantId(order.getTenantId());
+
+                // 获取默认流程发起人
+                AdminUserRespDTO processUser = adminUserApi.getProcessUser().getUncheckedData();
+                SecurityFrameworkUtils.setLoginUserNoRequest(new LoginUser().setId(processUser.getId()).setUserType(UserTypeEnum.ADMIN.getValue()));
+
+                // 检查是否超时未完成
+                if (!order.getCompleteEndTime().plusHours(48).isBefore(now)) {
+                    // 获取任务信息
                     BpmTaskTodoPageReqDTO dto = new BpmTaskTodoPageReqDTO();
-                    dto.setUserId(e.getUserId());
-                    dto.setProcessInstanceId(e.getInstanceId());
-                    dto.setUserCurrentId(e.getUserId());
+                    dto.setUserId(order.getUserId());
+                    dto.setProcessInstanceId(order.getInstanceId());
+                    dto.setUserCurrentId(order.getUserId());
+
                     CommonResult<BpmTaskTodoPageItemRespDTO> taskApi = bpmTaskApi.getTaskApi(dto);
                     if (taskApi.isSuccess()) {
+                        log.info("盘点工单[{}]获取到任务信息", order.getId());
+
                         BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
-                        System.out.println(taskApi.getData());
-                        reqDTO.setUserId(e.getUserId());
+                        reqDTO.setUserId(order.getUserId());
                         reqDTO.setId(taskApi.getData().getId());
-                        reqDTO.setResult(3);
+                        reqDTO.setResult(3);  // 超时结果
                         reqDTO.setReason("同意");
-                        reqDTO.setBusinessId(e.getId().toString());
-                        reqDTO.setVariables(
-                                MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", e.getUserId()))
-                        );
+                        reqDTO.setBusinessId(order.getId().toString());
+                        reqDTO.setVariables(MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", order.getUserId())));
+
                         // 通过审批操作
-                        CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
+                        bpmTaskApi.approveResult(reqDTO);
+
+                        // 更新工单状态为超时未完成
+                        order.setStatus(DictTypeConstants.TIMEOUT_NOT_COMPLETED_STATUS);
+                        checkOrderMapper.updateById(order);
                     }
-                    e.setStatus(DictTypeConstants.TIMEOUT_NOT_COMPLETED_STATUS);
-                    checkOrderMapper.updateById(e);
                 }
             });
         }
+
+        log.info("盘点工单完成状态处理完成,处理数量:{}", list.size());
     }
 }

@@ -181,7 +181,10 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
             }
         }
         TenantContextHolder.setIgnore(true);
-        ProductSimpleInfoDTO data = deviceApi.getProductInfo(Long.parseLong(productId)).getCheckedData();
+        ProductSimpleInfoDTO data = deviceApi.getProductInfo(Long.parseLong(productId)).getUncheckedData();
+        if (ObjectUtil.isEmpty(data)) {
+            return null;
+        }
         redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
         return data;
     }
@@ -200,7 +203,10 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
         TenantContextHolder.setIgnore(true);
         CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(DeviceQueryRespDTO.of().setDeviceCode(deviceCode));
         log.info("getDevice: [{}]", JSONUtil.toJsonStr(byDeviceCode));
-        DeviceRespDTO data = byDeviceCode.getCheckedData();
+        DeviceRespDTO data = byDeviceCode.getUncheckedData();
+        if (ObjectUtil.isEmpty(data)) {
+            return null;
+        }
         redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
         return data;
     }

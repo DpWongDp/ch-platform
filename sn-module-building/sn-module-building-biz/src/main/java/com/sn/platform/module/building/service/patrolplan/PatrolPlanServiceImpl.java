@@ -13,6 +13,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.BpmTaskTodoPageItemRespDTO;
@@ -34,7 +35,10 @@ import com.sn.platform.module.building.dal.mysql.patrolplandevice.PatrolPlanDevi
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.service.account.AccountService;
 import com.sn.platform.module.building.service.patrolorder.PatrolOrderService;
+import com.sn.platform.module.system.api.user.AdminUserApi;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,6 +61,7 @@ import static com.sn.platform.module.building.enums.ErrorCodeConstants.PATROL_PL
  */
 @Service
 @Validated
+@Slf4j
 public class PatrolPlanServiceImpl implements PatrolPlanService {
 
     @Resource
@@ -74,6 +79,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
     @Resource
     private BpmTaskApi bpmTaskApi;
     private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private AdminUserApi adminUserApi;
 
     @Override
     public Long createPatrolPlan(PatrolPlanSaveReqVO createReqVO) {
@@ -231,12 +237,15 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
 
     @Override
     public void createPatrolOrder() {
-        LambdaQueryWrapper<PatrolPlanDO> lqw = Wrappers.lambdaQuery();
-        lqw.eq(true, PatrolPlanDO::getStatus, 1);
-        //排除不在有限时期的计划
-        lqw.le(true, PatrolPlanDO::getPeriodStartTime, LocalDateTime.now());
-        lqw.ge(true, PatrolPlanDO::getPeriodEndTime, LocalDateTime.now());
-        List<PatrolPlanDO> list = patrolPlanMapper.selectList(lqw);
+        // 忽略租户查询所有数据
+        TenantContextHolder.setIgnore(true);
+        List<PatrolPlanDO> list = patrolPlanMapper.selectList(
+                Wrappers.<PatrolPlanDO>lambdaQuery()
+                        .eq(PatrolPlanDO::getStatus, 1)
+                        // 排除不在有限时期的计划
+                        .le(PatrolPlanDO::getPeriodStartTime, LocalDateTime.now())
+                        .ge(PatrolPlanDO::getPeriodEndTime, LocalDateTime.now())
+        );
         //获取本日的开始时间和结束时间
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime startTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MIN);
@@ -246,6 +255,18 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
         // 转换为毫秒级时间戳
         long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
         list.forEach(e -> {
+            //重新设置租户
+            Long tenantId = e.getTenantId();
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(tenantId);
+
+            //获取默认流程发起人
+            AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
+            LoginUser loginUser = new LoginUser();
+            loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
+            loginUser.setId(userRespDTO.getId());
+            SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
+
             //获取cron
             CronPattern cronPattern = CronPattern.of(e.getCronString());
             Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC+8")));
@@ -301,46 +322,55 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
         }
     }
 
+    @Override
     public void updatePatrolOrderStatus() {
-        //当前时间
-        LoginUser loginUser = new LoginUser();
-        loginUser.setId(Long.valueOf(1));
-        loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
-        SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
-        //登录账号
-        LocalDateTime now = LocalDateTime.now();
-        LambdaQueryWrapper<PatrolOrderDO> lqw = Wrappers.lambdaQuery();
-        lqw.lt(true, PatrolOrderDO::getCompleteStartTime, now);
-        lqw.eq(true, PatrolOrderDO::getStatus, DictTypeConstants.NOT_START_STATUS);
-        List<PatrolOrderDO> list = patrolOrderMapper.selectList(lqw);
+        log.info("开始执行工单状态更新");
+
+        // 忽略租户查询所有数据
+        TenantContextHolder.setIgnore(true);
+
+        List<PatrolOrderDO> list = patrolOrderMapper.selectList(
+                Wrappers.<PatrolOrderDO>lambdaQuery()
+                        .lt(PatrolOrderDO::getCompleteStartTime, LocalDateTime.now())
+                        .eq(PatrolOrderDO::getStatus, DictTypeConstants.NOT_START_STATUS)
+        );
+
         if (ObjectUtil.isNotEmpty(list)) {
-            list.stream().forEach(e -> {
+            list.forEach(order -> {
+                // 设置租户上下文
+                TenantContextHolder.setTenantId(order.getTenantId());
+
+                // 获取任务信息
                 BpmTaskTodoPageReqDTO dto = new BpmTaskTodoPageReqDTO();
-                dto.setUserId(e.getUserId());
-                dto.setProcessInstanceId(e.getInstanceId());
-                dto.setUserCurrentId(e.getUserId());
+                dto.setUserId(order.getUserId());
+                dto.setProcessInstanceId(order.getInstanceId());
+                dto.setUserCurrentId(order.getUserId());
+
                 CommonResult<BpmTaskTodoPageItemRespDTO> taskApi = bpmTaskApi.getTaskApi(dto);
                 if (taskApi.isSuccess()) {
                     BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
-                    System.out.println(taskApi.getData());
-                    reqDTO.setUserId(e.getUserId());
+                    reqDTO.setUserId(order.getUserId());
                     reqDTO.setId(taskApi.getData().getId());
                     reqDTO.setResult(1);
                     reqDTO.setReason("同意");
-                    reqDTO.setBusinessId(e.getId().toString());
+                    reqDTO.setBusinessId(order.getId().toString());
                     reqDTO.setVariables(
-                            MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(), String.format("[%s]", e.getUserId()))
+                            MapUtil.of(TaskVariableEnum.ASSIGNS.getKey(),
+                                    String.format("[%s]", order.getUserId()))
                     );
+
                     // 通过审批操作
-                    CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
-                    System.out.println(commonResult.getData());
-                    e.setStatus(DictTypeConstants.PENDING_PROCESS_STATUS);
-                    e.setTaskStartTime(LocalDateTime.now());
-                    patrolOrderMapper.updateById(e);
+                    bpmTaskApi.approveResult(reqDTO);
+
+                    // 更新状态
+                    order.setStatus(DictTypeConstants.PENDING_PROCESS_STATUS);
+                    order.setTaskStartTime(LocalDateTime.now());
+                    patrolOrderMapper.updateById(order);
                 }
             });
         }
 
+        log.info("工单状态更新完成");
     }
 
     public void updatePatrolNoPlanTest() {
