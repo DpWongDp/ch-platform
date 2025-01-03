@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
@@ -25,7 +26,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CheckPlanDO extends BaseDO {
+public class CheckPlanDO extends TenantBaseDO {
 
     /**
      * 主键
