@@ -1,18 +1,20 @@
 package com.sn.platform.module.assets.service.business;
 
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.json.JSONUtil;
 import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
+import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
+import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
+import com.sn.platform.module.assets.enums.device.DeviceStatusEnum;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * BusinessEnergyFireDataService 服务类，负责处理能源消防信息上报的消息。
@@ -23,6 +25,8 @@ public class BusinessEnergyFireDataService {
 
     @Resource
     private DeviceMapper deviceMapper;
+    @Resource
+    private RedisUtil redisUtil;
 
     /**
      * 处理接收到的能源消防信息上报消息。
@@ -61,8 +65,21 @@ public class BusinessEnergyFireDataService {
 
         List<String> categoryCodeList = jsonObject.getBeanList("categoryCodeList", String.class);
         String state = jsonObject.getStr("state");
+        TenantContextHolder.setIgnore(false);
         TenantContextHolder.setTenantId(Long.valueOf(tenantCode));
-        Long rows = deviceMapper.updateDeviceStateByCategoryCode(state, categoryCodeList);
-        log.info("[BusinessEnergyFireDataService]-批量更新设备状态完成，更新设备类别:[{}], 本次更新条数:[{}]", categoryCodeList, rows);
+
+        List<String> deviceIds = deviceMapper.getDeviceIdsByCategoryCode(categoryCodeList);
+        if(null != deviceIds && !deviceIds.isEmpty()){
+            Long rows = deviceMapper.updateDeviceStateByCategoryCode(state, categoryCodeList);
+            log.info("[BusinessEnergyFireDataService]-批量更新设备状态完成，更新设备类别:[{}], 本次更新条数:[{}]", categoryCodeList, rows);
+
+            //刷新redis
+            if(DeviceStatusEnum.ONLINE.getValue().equals(state)){
+                deviceIds.forEach(deviceId -> redisUtil.set(RedisKeyConstants.DEVICE_STATUS + ":" + deviceId,
+                        DeviceStatusEnum.ONLINE.getValue(),
+                        3600
+                ));
+            }
+        }
     }
 }

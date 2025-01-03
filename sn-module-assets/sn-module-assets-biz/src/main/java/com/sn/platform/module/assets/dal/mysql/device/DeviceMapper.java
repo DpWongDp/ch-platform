@@ -172,6 +172,19 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
 
     List<DeviceDO> getDeviceListBySpaceAndProductCategory(@Param("spaceId") Long spaceId, @Param("code") String categoryCode);
 
+    /**
+     * 根据产品类型编号更新状态
+     * @param state 状态
+     * @param categoryCodeList 产品类型编号
+     * @return 结果
+     */
     Long updateDeviceStateByCategoryCode(@Param(value = "state") String state,
                                          @Param(value = "categoryCodeList") List<String> categoryCodeList);
+
+    /**
+     * 根据产品类型编号查询
+     * @param categoryCodeList 产品类型编号
+     * @return 结果
+     */
+    List<String> getDeviceIdsByCategoryCode(@Param(value = "categoryCodeList") List<String> categoryCodeList);
 }

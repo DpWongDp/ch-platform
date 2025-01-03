@@ -57,7 +57,7 @@ public class DeviceStateMessageHandler {
         //只要有设备上报，就更新缓存
         boolean result = redisUtil.set(RedisKeyConstants.DEVICE_STATUS + ":" + deviceDO.getId(),
                 deviceDO.getState(),
-                600
+                3600
         );
         if (!result){
             log.warn("redis异常，Key新增失败，设备id：[{}]，上报信息为：[{}]",deviceDO.getId(),message);

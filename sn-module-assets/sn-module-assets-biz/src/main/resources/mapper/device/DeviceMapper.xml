@@ -593,6 +593,17 @@
         where apc.category_code = #{code} and d.space_id = #{spaceId}
     </select>
 
+    <select id="getDeviceIdsByCategoryCode" resultType="java.lang.String">
+        SELECT d.id
+        FROM assets_device d
+        INNER JOIN assets_product ap ON d.product_id = ap.id
+        INNER JOIN assets_product_category apc ON ap.classified_id = apc.id
+        WHERE apc.category_code IN
+        <foreach collection="categoryCodeList" open="(" close=")" separator="," item="categoryCode">
+            #{categoryCode}
+        </foreach>
+    </select>
+
     <update id="updateDeviceStateByCategoryCode" parameterType="java.lang.String">
         UPDATE
             assets_device d
