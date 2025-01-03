@@ -8,7 +8,7 @@
         代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
-    <select id="countFinishRate" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO">
+    <select id="countFinishRate" resultType="com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO">
         SELECT COUNT(*) total,
                COUNT(IF(order_status = 2,1,NULL)) complete,
                COUNT(IF(order_status != 2,1,NULL)) uncompleted
@@ -55,7 +55,7 @@
         GROUP BY tenant_id
     </select>
 
-    <select id="countByMonth" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO">
+    <select id="countByMonth" resultType="com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO">
         SELECT
         DATE_FORMAT(create_time,'%m') as month,
         COUNT(*) as count
@@ -69,7 +69,7 @@
         ORDER BY month
     </select>
 
-    <select id="countByDay" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO">
+    <select id="countByDay" resultType="com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO">
         SELECT
         DATE_FORMAT(create_time, '%d') as day,
         COUNT(*) as count
@@ -81,6 +81,29 @@
         </where>
         GROUP BY day
         ORDER BY day
+    </select>
+    <select id="countBySystemCatoryName"
+            resultType="com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO">
+        SELECT
+        cate.category_name AS deviceTypeName,
+        COUNT(ro.id) AS count
+        FROM `ch-maintenance`.maintenance_repair_order ro
+        LEFT JOIN `ch-assets`.assets_device dev ON ro.device_id = dev.id
+        LEFT JOIN `ch-assets`.assets_product prod ON dev.product_id = prod.id
+        LEFT JOIN `ch-assets`.assets_product_category cate ON prod.classified_id = cate.id
+        <where>
+<!--            <if test="dto.startTime != null and dto.endTime != null">-->
+<!--                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}-->
+<!--            </if>-->
+            <if test="dto.systemCategoryName != null and dto.systemCategoryName.size() > 0">
+                AND cate.category_name IN
+                <foreach collection="dto.systemCategoryName" item="name" open="(" separator="," close=")">
+                    #{name}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY cate.category_name
+        ORDER BY count DESC
     </select>
 
 </mapper>

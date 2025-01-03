@@ -1,11 +1,10 @@
 package com.sn.platform.module.maintenance.service.repairorder;
 
-import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
 import jakarta.validation.Valid;
@@ -133,22 +132,5 @@ public interface RepairOrderService {
      * @return 编号
      */
     List<CountrepairOrderRespVO>  workOrderTrends(String type);
-
-
-    /**
-     * 统计每年中每个月的维修工单数
-     *
-     * @return 各月份维修工单数统计
-     */
-    List<OrderMonthCountRespDTO> countByMonth(BaseCountDTO countDTO);
-
-
-    /**
-     * 统计某月每一天的维修工单数
-     *
-     * @param countDTO 统计条件
-     * @return 本月各天维修工单数统计
-     */
-    List<OrderDayCountRespDTO> countByDay(BaseCountDTO countDTO);
 
 }

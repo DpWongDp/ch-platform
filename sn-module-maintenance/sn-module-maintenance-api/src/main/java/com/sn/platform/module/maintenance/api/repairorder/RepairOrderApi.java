@@ -1,18 +1,19 @@
 package com.sn.platform.module.maintenance.api.repairorder;
 
-import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.*;
 import com.sn.platform.module.maintenance.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author LLD
@@ -45,4 +46,8 @@ public interface RepairOrderApi {
     @PostMapping(PREFIX + "/repairAnalysis/countByDay")
     @Operation(summary = "统计某月每一天的维修工单数")
     CommonResult<List<OrderDayCountRespDTO>> countByDay(@RequestBody BaseCountDTO countDTO);
+
+    @PostMapping(PREFIX + "/repairAnalysis/countByDeviceType")
+    @Operation(summary = "统计各系统维修工单数量")
+    CommonResult<List<DeviceTypeOrderCountRespDTO>> countByDeviceType(@RequestBody BaseCountDTO countDTO);
 }

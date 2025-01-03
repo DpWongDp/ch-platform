@@ -6,7 +6,6 @@ import cn.hutool.core.text.NamingCase;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSON;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
@@ -24,10 +23,12 @@ import com.sn.platform.module.security.utils.IdGenerateUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
+import org.elasticsearch.action.search.ClearScrollRequest;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.action.search.SearchScrollRequest;
 import org.elasticsearch.client.RequestOptions;
+import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.core.TimeValue;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -68,6 +69,9 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
     @Resource
     private PlatformTransactionManager transactionManager;
 
+    @Resource
+    private RestHighLevelClient client;
+
     //滚动查询：一次查询的size
     private final static Integer SCROLL_SIZE = 1000;
 
@@ -95,6 +99,7 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
         }
         if (CollUtil.isNotEmpty(indexNames)) {
             List<PersonnelAccessRecordDocument> recordList = new ArrayList<>();
+            String scrollId = null;
             try {
                 //构建查询条件
                 //人员类型为外部访客
@@ -107,34 +112,46 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                 SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(queryWrapper);
                 searchSourceBuilder.size(SCROLL_SIZE);
                 SearchRequest searchRequest = new SearchRequest();
-                searchRequest.scroll(TimeValue.timeValueSeconds(5L));
+                searchRequest.scroll(TimeValue.timeValueSeconds(1L));
                 searchRequest.source(searchSourceBuilder);
                 SearchResponse searchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
                 //结果处理
                 //获取scrollId
-                String scrollId = searchResponse.getScrollId();
+                scrollId = searchResponse.getScrollId();
                 SearchHit[] hits = searchResponse.getHits().getHits();
-                //数据转换
-                generateDocument(recordList, hits);
+                log.info("[synchronizeByTenant]-滚动查询首次获取数据，总数据条数:[{}],当次获取数据条数:[{}]",
+                        Objects.requireNonNull(searchResponse.getHits().getTotalHits()).value,
+                        hits.length
+                );
                 //循环进行后续查询
-                while (StrUtil.isNotBlank(scrollId)) {
+                while (StrUtil.isNotBlank(scrollId) && ArrayUtil.isNotEmpty(hits)) {
+                    //数据转换
+                    generateDocument(recordList, hits);
                     SearchScrollRequest tempScrollRequest = new SearchScrollRequest(scrollId);
-                    tempScrollRequest.scroll(TimeValue.timeValueMinutes(5L));
-                    SearchResponse tempSearchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
+                    tempScrollRequest.scroll(TimeValue.timeValueMinutes(1L));
+                    //循环滚动查询
+                    searchResponse = personnelAccessRecordMapper.scroll(tempScrollRequest, RequestOptions.DEFAULT);
                     // 更新 scrollId
-                    scrollId = tempSearchResponse.getScrollId();
+                    scrollId = searchResponse.getScrollId();
                     // 获取下一批数据
-                    SearchHit[] searchHits = tempSearchResponse.getHits().getHits();
-                    if (ArrayUtil.isEmpty(searchHits)) {
-                        //没有数据
-                        break;
-                    }
-                    generateDocument(recordList, searchHits);
-                    log.info("[test_searchPersonnelByScroll]: [{}]", JSON.toJSONString(hits));
+                    hits = searchResponse.getHits().getHits();
+                    log.info("[synchronizeByTenant]-滚动查询循环获取数据，当次获取数据条数:[{}]",hits.length);
                 }
             } catch (IOException e) {
                 log.error("[synchronizeByTenant]-es滚动查询异常，异常信息:[{}]", e.getMessage());
                 return;
+            }finally {
+                // 清理滚动上下文
+                if (StrUtil.isNotBlank(scrollId)) {
+                    try {
+                        ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
+                        clearScrollRequest.addScrollId(scrollId);
+                        client.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
+                        log.info("[synchronizeByTenant]-滚动上下文已清理，scrollId:[{}]", scrollId);
+                    } catch (IOException e) {
+                        log.error("[synchronizeByTenant]-清理滚动上下文失败，scrollId:[{}], 异常信息:[{}]", scrollId, e.getMessage());
+                    }
+                }
             }
             //同步到访客表中
             synchronizeToVisitRecord(recordList);
