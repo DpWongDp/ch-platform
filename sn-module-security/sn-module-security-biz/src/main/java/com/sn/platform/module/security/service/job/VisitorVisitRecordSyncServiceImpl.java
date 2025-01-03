@@ -129,7 +129,8 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                     generateDocument(recordList, hits);
                     SearchScrollRequest tempScrollRequest = new SearchScrollRequest(scrollId);
                     tempScrollRequest.scroll(TimeValue.timeValueMinutes(1L));
-                    searchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
+                    //循环滚动查询
+                    personnelAccessRecordMapper.scroll(tempScrollRequest, RequestOptions.DEFAULT);
                     // 更新 scrollId
                     scrollId = searchResponse.getScrollId();
                     // 获取下一批数据
