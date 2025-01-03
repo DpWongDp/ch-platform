@@ -37,18 +37,38 @@ public interface RcategoryConfigMapper extends BaseMapperX<RcategoryConfigDO> {
                 .betweenIfPresent(RcategoryConfigDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(RcategoryConfigDO::getId));
     }
+
     default List<RcategoryConfigDO> selectListByReqVO(RcategoryConfigPageReqVO reqVO) {
-        LambdaQueryWrapper<RcategoryConfigDO> lqw= Wrappers.lambdaQuery();
-        if (StringUtils.isNotEmpty(reqVO.getRcategoryCode())){
-            lqw.eq(true,RcategoryConfigDO::getRcategoryCode,reqVO.getRcategoryCode());
+        LambdaQueryWrapper<RcategoryConfigDO> lqw = Wrappers.lambdaQuery();
+        if (StringUtils.isNotEmpty(reqVO.getRcategoryCode())) {
+            lqw.eq(true, RcategoryConfigDO::getRcategoryCode, reqVO.getRcategoryCode());
         }
-        if (StringUtils.isNotEmpty(reqVO.getPropertyName())){
-            lqw.eq(true,RcategoryConfigDO::getPropertyName,reqVO.getPropertyName());
+        if (StringUtils.isNotEmpty(reqVO.getPropertyName())) {
+            lqw.eq(true, RcategoryConfigDO::getPropertyName, reqVO.getPropertyName());
         }
-        if (reqVO.getTypeId()!=null){
-            lqw.eq(true,RcategoryConfigDO::getTypeId,reqVO.getTypeId());
+        if (reqVO.getTypeId() != null) {
+            lqw.eq(true, RcategoryConfigDO::getTypeId, reqVO.getTypeId());
         }
         return selectList(lqw);
     }
+
+    default List<RcategoryConfigDO> selectAllList(RcategoryConfigPageReqVO reqVO) {
+        return selectList(new LambdaQueryWrapperX<RcategoryConfigDO>()
+                .eqIfPresent(RcategoryConfigDO::getRcategoryCode, reqVO.getRcategoryCode())
+                .likeIfPresent(RcategoryConfigDO::getRcategoryName, reqVO.getRcategoryName())
+                .likeIfPresent(RcategoryConfigDO::getPropertyName, reqVO.getPropertyName())
+                .eqIfPresent(RcategoryConfigDO::getTypeId, reqVO.getTypeId())
+                .likeIfPresent(RcategoryConfigDO::getTypeName, reqVO.getTypeName())
+                .eqIfPresent(RcategoryConfigDO::getBrand, reqVO.getBrand())
+                .eqIfPresent(RcategoryConfigDO::getSpecificationModel, reqVO.getSpecificationModel())
+                .eqIfPresent(RcategoryConfigDO::getInventoryUpLimit, reqVO.getInventoryUpLimit())
+                .eqIfPresent(RcategoryConfigDO::getInventoryLowerLimit, reqVO.getInventoryLowerLimit())
+                .eqIfPresent(RcategoryConfigDO::getUnit, reqVO.getUnit())
+                .eqIfPresent(RcategoryConfigDO::getRemarks, reqVO.getRemarks())
+                .eqIfPresent(RcategoryConfigDO::getStatus, reqVO.getStatus())
+                .betweenIfPresent(RcategoryConfigDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(RcategoryConfigDO::getId));
+    }
+
     List<Long> selectListByTypeParentId(@Param("parentId") Long parentId);
 }

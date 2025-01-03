@@ -6,7 +6,6 @@ import cn.hutool.json.JSONObject;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
-import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -49,8 +48,8 @@ public class BusinessEnergyFireDataService {
             return;
         }
 
-        Long tenantCode = ChPlatformTenantEnum.findByCode(jsonObject.getStr("tenantCode"));
-        if (Objects.isNull(tenantCode)) {
+        String tenantCode = jsonObject.getStr("tenantCode");
+        if (StringUtils.isBlank(tenantCode)) {
             log.warn("[BusinessEnergyFireDataService]-能源消防信息上报tenantCode参数有误，消息丢弃:[{}]", JSONUtil.toJsonStr(message));
             return;
         }

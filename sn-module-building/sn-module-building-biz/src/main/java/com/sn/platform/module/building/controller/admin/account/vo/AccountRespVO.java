@@ -7,6 +7,7 @@ import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -67,6 +68,14 @@ public class AccountRespVO {
     @Schema(description = "保修期(月)")
     @ExcelProperty("保修期(月)")
     private Integer warrantyTime;
+
+    @Schema(description = "最小残值(保留两位小数)")
+    @ExcelProperty("最小残值")
+    private BigDecimal lowerSalvageValue;
+
+    @Schema(description = "摊销时间(月)")
+    @ExcelProperty("摊销时间(月)")
+    private Integer amortizationTime;
 
     @Schema(description = "资产标签", requiredMode = Schema.RequiredMode.REQUIRED, example = "16461")
     @ExcelProperty("资产标签")

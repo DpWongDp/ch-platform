@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - 资产台账管理新增/修改 Request VO")
@@ -49,6 +50,12 @@ public class AccountSaveReqVO {
 
     @Schema(description = "保修期(月)")
     private Integer warrantyTime;
+
+    @Schema(description = "最小残值(保留两位小数)")
+    private BigDecimal lowerSalvageValue;
+
+    @Schema(description = "摊销时间(月)")
+    private Integer amortizationTime;
 
     @Schema(description = "资产标签", requiredMode = Schema.RequiredMode.REQUIRED, example = "16461")
     private Long propertyLabelId;

@@ -82,6 +82,20 @@ public class RcategoryConfigController {
         return success(BeanUtils.toBean(rcategoryConfig, RcategoryConfigRespVO.class));
     }
 
+    @GetMapping("/list/no-paging")
+    @Operation(summary = "获得全部资产品类管理列表")
+    public CommonResult<List<RcategoryConfigRespVO>> getAllRcategoryConfigList(@Valid RcategoryConfigPageReqVO pageReqVO) {
+        List<RcategoryConfigDO> result = rcategoryConfigService.getAllRcategoryConfigList(pageReqVO);
+        return success(BeanUtils.toBean(result, RcategoryConfigRespVO.class));
+    }
+
+    @GetMapping("/list/no-depreciation")
+    @Operation(summary = "获得全部资产品类管理列表(除折旧方案外)")
+    public CommonResult<List<RcategoryConfigRespVO>> getAllRcategoryConfigWithDepreciationList(@Valid RcategoryConfigPageReqVO pageReqVO) {
+        List<RcategoryConfigDO> result = rcategoryConfigService.getAllRcategoryConfigWithDepreciationList(pageReqVO);
+        return success(BeanUtils.toBean(result, RcategoryConfigRespVO.class));
+    }
+
     @GetMapping("/page")
     @Operation(summary = "获得资产品类管理分页")
     public CommonResult<PageResult<RcategoryConfigRespVO>> getRcategoryConfigPage(@Valid RcategoryConfigPageReqVO pageReqVO) {

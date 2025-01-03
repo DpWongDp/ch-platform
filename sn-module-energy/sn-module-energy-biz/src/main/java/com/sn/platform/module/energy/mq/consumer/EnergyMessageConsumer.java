@@ -86,10 +86,11 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      */
     private void gasToEs(BaseMessage message) {
         DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
-        respDTO.setDeviceCode(message.getThingId());
+        respDTO.setThirdId(message.getThingId());
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByDeviceCode(respDTO);
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
-                .map(CommonResult::getCheckedData)
+                .filter(CommonResult::isSuccess)
+                .map(CommonResult::getData)
                 .orElse(null);
         if (ObjectUtil.isNull(deviceRespDTO)) {
             log.warn("当前设备(deviceCode:{})不存在", message.getThingId());
@@ -173,10 +174,11 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      */
     private void waterToEs(BaseMessage message) {
         DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
-        respDTO.setDeviceCode(message.getThingId());
+        respDTO.setThirdId(message.getThingId());
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByDeviceCode(respDTO);
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
-                .map(CommonResult::getCheckedData)
+                .filter(CommonResult::isSuccess)
+                .map(CommonResult::getData)
                 .orElse(null);
         if (ObjectUtil.isNull(deviceRespDTO)) {
             log.warn("当前设备(deviceCode:{})不存在", message.getThingId());
@@ -258,10 +260,11 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      */
     private void electToEs(BaseMessage message) {
         DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
-        respDTO.setDeviceCode(message.getThingId());
+        respDTO.setThirdId(message.getThingId());
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByDeviceCode(respDTO);
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
-                .map(CommonResult::getCheckedData)
+                .filter(CommonResult::isSuccess)
+                .map(CommonResult::getData)
                 .orElse(null);
         if (ObjectUtil.isNull(deviceRespDTO)) {
             log.warn("当前设备(deviceCode:{})不存在", message.getThingId());

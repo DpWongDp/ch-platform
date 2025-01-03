@@ -60,6 +60,13 @@ public interface RcategoryConfigService {
      */
     RcategoryConfigRealTimeRespVO getRcategoryReadTimeConfig(Long id);
     /**
+     * 获得所有资产品类管理列表
+     *
+     * @param pageReqVO 查询参数
+     * @return 所有资产品类管理列表
+     */
+    List<RcategoryConfigDO> getAllRcategoryConfigList(RcategoryConfigPageReqVO pageReqVO);
+    /**
      * 获得资产品类管理分页
      *
      * @param pageReqVO 分页查询
@@ -93,4 +100,9 @@ public interface RcategoryConfigService {
      * 批量新增
      * */
     Boolean insertBatch(List<RcategoryConfigDO> devices);
+
+    /**
+     * 获得实时库存管理列表(没有折旧方案已经使用的资产品类)
+     */
+    List<RcategoryConfigDO> getAllRcategoryConfigWithDepreciationList(@Valid RcategoryConfigPageReqVO pageReqVO);
 }
