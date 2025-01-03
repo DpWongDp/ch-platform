@@ -16,7 +16,6 @@ import com.sn.platform.framework.es.mapper.WaterMeterMapper;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
-import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
 import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
@@ -85,9 +84,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      * @param message 原始数据
      */
     private void gasToEs(BaseMessage message) {
-        DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
-        respDTO.setThirdId(message.getThingId());
-        CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByDeviceCode(respDTO);
+        CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByThirdId(message.getThingId());
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
                 .filter(CommonResult::isSuccess)
                 .map(CommonResult::getData)
@@ -173,9 +170,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      * @param message 原始数据
      */
     private void waterToEs(BaseMessage message) {
-        DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
-        respDTO.setThirdId(message.getThingId());
-        CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByDeviceCode(respDTO);
+        CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByThirdId(message.getThingId());
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
                 .filter(CommonResult::isSuccess)
                 .map(CommonResult::getData)
@@ -259,9 +254,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      * @param message 原始数据
      */
     private void electToEs(BaseMessage message) {
-        DeviceQueryRespDTO respDTO = new DeviceQueryRespDTO();
-        respDTO.setThirdId(message.getThingId());
-        CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByDeviceCode(respDTO);
+        CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByThirdId(message.getThingId());
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
                 .filter(CommonResult::isSuccess)
                 .map(CommonResult::getData)
