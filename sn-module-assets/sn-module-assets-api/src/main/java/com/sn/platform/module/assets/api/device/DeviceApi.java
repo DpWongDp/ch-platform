@@ -54,6 +54,10 @@ public interface DeviceApi {
     @Operation(summary = "获得设备信息设备编码")
     CommonResult<DeviceRespDTO> getByDeviceCode(@RequestBody DeviceQueryRespDTO queryRespDTO);
 
+    @GetMapping(PREFIX + "/getByThirdId")
+    @Operation(summary = "获得设备信息设备第三方标识")
+    CommonResult<DeviceRespDTO> getByThirdId(@RequestParam("thirdId") String thirdId);
+
     @PostMapping(PREFIX + "/get-device-page")
     @Operation(summary = "根据空间id和产品id查询设备分页列表")
     CommonResult<PageResult<DeviceRespDTO>> getDeviceTreePage(@RequestBody SpaceDevicePageReqDTO spaceDevicePageReqDTO);
