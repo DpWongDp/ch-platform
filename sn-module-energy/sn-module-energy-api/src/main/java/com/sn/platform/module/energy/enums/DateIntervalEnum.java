@@ -68,6 +68,14 @@ public enum DateIntervalEnum {
         return DateTimeFormatter.ofPattern(this.getFormat(), Locale.SIMPLIFIED_CHINESE)
                 .withZone(ZoneId.of("Asia/Shanghai"));
     }
+
+    /**
+     * 获取自定义日期格式器
+     */
+    public static DateTimeFormatter getCustomFormatter(String format) {
+        return DateTimeFormatter.ofPattern(format, Locale.SIMPLIFIED_CHINESE)
+                .withZone(ZoneId.of("Asia/Shanghai"));
+    }
     
     /**
      * 获取相邻上一个周期的时间

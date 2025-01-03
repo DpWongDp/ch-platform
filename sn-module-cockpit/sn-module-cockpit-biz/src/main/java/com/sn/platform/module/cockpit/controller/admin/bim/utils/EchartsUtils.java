@@ -69,13 +69,13 @@ public class EchartsUtils {
 			XAxis xAxis = new XAxis();
 			xAxis.setType("category");
 			xAxis.setData(Arrays.asList(month));
-			Double[] data = new Double[maxDay];
+			BigDecimal[] data = new BigDecimal[maxDay];
 			for(int i = 0 ; i < maxDay ; i++){
-				data[i] = 0.0;
+				data[i] = BigDecimal.ZERO;
 			}
 			for(int i = 0 ; i < list.size() ; i++){
 				Map<String,Object> row = list.get(i);
-				Double total = Double.valueOf(String.valueOf(row.get("total")));
+				BigDecimal total = new BigDecimal(String.valueOf(row.get("total")));
 				Integer num = Integer.valueOf(String.valueOf(row.get("data")));
 				data[num-1] = total;
 			}

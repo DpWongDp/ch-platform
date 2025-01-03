@@ -1,6 +1,7 @@
 package com.sn.platform.module.energy.api.metering.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -38,6 +39,7 @@ public class EnergyGroupCountReqDTO implements Serializable {
     private Integer interval;
 
     @Schema(description = "能源类型 - 1:电 2:水 3:气")
+    @NotNull(message = "能源类型不能为空")
     private Integer energyType;
 
     @Schema(description = "租户ID")
