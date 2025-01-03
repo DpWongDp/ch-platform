@@ -127,6 +127,8 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
     @Override
     public PageResult<ParkingRecordStandardPageRespVO> getParkingRecordStandardPage(ParkingRecordStandardPageReqVO pageReqVO) {
         ParkingRecordPageReqVO queryReqVO = new ParkingRecordPageReqVO();
+        queryReqVO.setPageNo(pageReqVO.getPageNo());
+        queryReqVO.setPageSize(pageReqVO.getPageSize());
         Optional.ofNullable(pageReqVO.getParkName()).ifPresent(queryReqVO::setParkName);
         Optional.ofNullable(pageReqVO.getParkCode()).ifPresent(queryReqVO::setParkCode);
         Optional.ofNullable(pageReqVO.getCarNumber()).ifPresent(queryReqVO::setCarNumber);
