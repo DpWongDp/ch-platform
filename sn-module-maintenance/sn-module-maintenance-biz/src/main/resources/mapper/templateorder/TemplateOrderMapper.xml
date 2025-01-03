@@ -40,7 +40,7 @@
             GROUP BY tenant_id
     </select>
 
-    <select id="countFinishRate" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderCountDTO">
+    <select id="countFinishRate" resultType="com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO">
         SELECT COUNT(*) total,
         COUNT(IF(status = 3,1,NULL)) complete,
         COUNT(IF(status != 3,1,NULL)) uncompleted
@@ -52,7 +52,7 @@
         </where>
     </select>
     <select id="countByMonth"
-            resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderMonthCountRespDTO">
+            resultType="com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO">
         SELECT
         DATE_FORMAT(create_time,'%m') as month,
         COUNT(*) as count
@@ -66,7 +66,7 @@
         ORDER BY month
     </select>
     <select id="countByDay"
-            resultType="com.sn.platform.module.maintenance.api.repairorder.dto.OrderDayCountRespDTO">
+            resultType="com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO">
         SELECT
         DATE_FORMAT(create_time,'%d') as day,
         COUNT(*) as count

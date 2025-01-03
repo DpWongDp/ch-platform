@@ -1,39 +1,37 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.echarts.Echarts;
 import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
 import com.sn.platform.framework.common.pojo.echarts.YAxis;
 import com.sn.platform.framework.common.util.date.DateUtils;
-import com.sn.platform.framework.tenant.core.aop.MultiTenant;
-import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
-import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.product.ProductCategoryApi;
+import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.BaseCountReqVO;
 import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
+import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.api.patrolorder.PatrolOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
-import com.sn.platform.module.maintenance.api.repairorder.dto.*;
+import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.templateorder.TemplateOrderApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
-import jakarta.validation.Valid;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
@@ -68,7 +66,7 @@ public class BimMaintenanceController {
         this.productCategoryApi = productCategoryApi;
     }
 
-    @GetMapping("/repairAnalysis/countFinishRate")
+    @PostMapping("/repairAnalysis/countFinishRate")
     @Operation(summary = "维修任务量统计", description = "获取维修任务总数，完成数以及完成率")
     @PermitAll
     public String repairCountFinishRate(BaseCountDTO countDTO) {
@@ -80,7 +78,7 @@ public class BimMaintenanceController {
         return JSONUtil.toJsonStr(result);
     }
 
-    @GetMapping("/inspectionAnalysis/countFinishRate")
+    @PostMapping("/inspectionAnalysis/countFinishRate")
     @Operation(summary = "巡检任务量统计", description = "获取巡检任务总数，完成数以及完成率")
     @PermitAll
     public String inspectionCountFinishRate(BaseCountDTO countDTO) {
@@ -92,7 +90,7 @@ public class BimMaintenanceController {
         return JSONUtil.toJsonStr(result);
     }
 
-    @GetMapping("/maintenanceAnalysis/countFinishRate")
+    @PostMapping("/maintenanceAnalysis/countFinishRate")
     @Operation(summary = "保养任务量统计", description = "获取保养任务总数，完成数以及完成率")
     @PermitAll
     public String maintenanceCountFinishRate(BaseCountDTO countDTO) {
@@ -104,57 +102,70 @@ public class BimMaintenanceController {
         return JSONUtil.toJsonStr(result);
     }
 
-    @GetMapping("/repairAnalysis/countByDeviceType")
+    @PostMapping("/repairAnalysis/countByDeviceType")
     @Operation(summary = "总维修系统排名", description = "获取各系统根据数量进行的排名情况")
     @PermitAll
-    public String repairCountByDeviceType(BaseCountDTO countDTO) {
+    public String repairCountByDeviceType(BaseCountReqVO countVO) {
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
+
+        //  获取所有系统类型
+        List<ProductCategoryRespDTO> productCategories = productCategoryApi.getTree(0L).getCheckedData();
+
+        List<String> topSystemName = productCategories.stream().map(ProductCategoryRespDTO::getCategoryName).toList();
+
+        countDTO.setSystemCategoryName(topSystemName);
+        // 1. 获取设备类型统计数据
+        List<DeviceTypeOrderCountRespDTO> deviceTypeCounts = repairOrderApi.countByDeviceType(countDTO).getCheckedData();
+
+        // 2. 构建图表数据
         Echarts echarts = new Echarts();
+
+        // 3. 设置X轴
         XAxis xAxis = new XAxis();
-        List<String> xAxisList = Lists.newArrayList();
         xAxis.setType("category");
-        List<BigDecimal> data = Lists.newArrayList();
-        List<Series> seriesList = Lists.newArrayList();
+        List<String> xAxisList = deviceTypeCounts.stream()
+                .map(DeviceTypeOrderCountRespDTO::getDeviceTypeName)
+                .collect(Collectors.toList());
+        xAxis.setData(xAxisList);
+
+        // 4. 设置Y轴
+        YAxis yAxis = new YAxis();
+        yAxis.setType("value");
+
+        // 5. 设置数据系列
+        List<Series> seriesList = new ArrayList<>();
         Series series = new Series();
         series.setType("bar");
 
-        xAxisList.add("门禁系统");
-        xAxisList.add("视频安防监控系统");
-        xAxisList.add("火灾报警系统");
-        xAxisList.add("停车场管理系统");
-        xAxisList.add("巡更");
-        xAxisList.add("电梯检测");
-        xAxisList.add("一卡通");
-        xAxisList.add("建筑设备监控系统");
-        xAxisList.add("智能照明");
-        xAxisList.add("泛光照明");
-        xAxisList.add("公共应急广播系统");
-        data.add(BigDecimal.valueOf(9));
-        data.add(BigDecimal.valueOf(7));
-        data.add(BigDecimal.valueOf(7));
-        data.add(BigDecimal.valueOf(2));
-        data.add(BigDecimal.valueOf(1));
-        data.add(BigDecimal.valueOf(1));
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-
-        xAxis.setData(xAxisList);
+        // 获取统计数据
+        List<Integer> data = deviceTypeCounts.stream()
+                .map(DeviceTypeOrderCountRespDTO::getCount)
+                .collect(Collectors.toList());
         series.setData(data);
         seriesList.add(series);
-        YAxis yAxis = new YAxis();
-        yAxis.setType("value");
-        echarts.setyAxis(yAxis);
+
+        // 6. 组装图表
         echarts.setxAxis(xAxis);
+        echarts.setyAxis(yAxis);
         echarts.setSeries(seriesList);
+
         return JSONUtil.toJsonStr(echarts);
     }
 
     @PostMapping("/repairAnalysis/countByMonth")
     @Operation(summary = "总维修工单统计", description = "统计每年中每个月的维修工单数")
     @PermitAll
-    public String repairCountByMonth(BaseCountDTO countDTO) {
+    public String repairCountByMonth(BaseCountReqVO countVO) {
+
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
         List<OrderMonthCountRespDTO> resultList = repairOrderApi.countByMonth(countDTO).getCheckedData();
 
         List<Map<String, Object>> result = resultList.stream()
@@ -171,7 +182,12 @@ public class BimMaintenanceController {
 
     @PostMapping("/repairAnalysis/countByDay")
     @Operation(summary = "本月维修工单统计", description = "统计某月每一天的维修工单数，并且可用区域编码筛选区域统计")
-    public String repairCountByDay(BaseCountDTO countDTO) {
+    public String repairCountByDay(BaseCountReqVO countVO) {
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
         // 1. 调用服务获取统计数据
         List<OrderDayCountRespDTO> resultList = repairOrderApi.countByDay(countDTO).getCheckedData();
         List<Map<String, Object>> chartData = resultList.stream()
@@ -191,7 +207,12 @@ public class BimMaintenanceController {
 
     @PostMapping("/maintenanceAnalysis/countByMonth")
     @Operation(summary = "每月保养量统计", description = "根据时间统计每月保养量")
-    public String maintenanceCountByMonth(BaseCountDTO countDTO) {
+    public String maintenanceCountByMonth(BaseCountReqVO countVO) {
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
         List<OrderMonthCountRespDTO> countData = templateOrderApi.countByMonth(countDTO).getCheckedData();
 
         List<Map<String, Object>> result = countData.stream()
@@ -209,7 +230,12 @@ public class BimMaintenanceController {
     @PostMapping("/inspectionAnalysis/countByMonth")
     @Operation(summary = "每月巡检任务量统计", description = "根据时间统计每月巡检任务量")
     @PermitAll
-    public String inspectionCountByMonth(BaseCountDTO countDTO) {
+    public String inspectionCountByMonth(BaseCountReqVO countVO) {
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
 
         List<OrderMonthCountRespDTO> countData = patrolOrderApi.countByMonth(countDTO).getCheckedData();
 
@@ -228,7 +254,12 @@ public class BimMaintenanceController {
     @PostMapping("/inspectionAnalysis/countByDay")
     @Operation(summary = "本月巡检任务统计", description = "根据时间统计本月每天巡检任务量")
     @PermitAll
-    public String inspectionCountByDay(BaseCountDTO countDTO) {
+    public String inspectionCountByDay(BaseCountReqVO countVO) {
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
         List<OrderDayCountRespDTO> patrolOrderByDay = patrolOrderApi.countByDay(countDTO).getCheckedData();
 
         List<Map<String, Object>> chartData = patrolOrderByDay.stream()
@@ -249,7 +280,12 @@ public class BimMaintenanceController {
     @PostMapping("/maintenanceAnalysis/countByDay")
     @Operation(summary = "本月保养量统计", description = "根据时间统计某月保养任务")
     @PermitAll
-    public String maintenanceCountByDay(BaseCountDTO countDTO) {
+    public String maintenanceCountByDay(BaseCountReqVO countVO) {
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
         List<OrderDayCountRespDTO> patrolOrderByDay = templateOrderApi.countByDay(countDTO).getCheckedData();
 
         List<Map<String, Object>> chartData = patrolOrderByDay.stream()
@@ -269,7 +305,13 @@ public class BimMaintenanceController {
     @PostMapping("/maintenanceAnalysis/countByHxMonth")
     @Operation(summary = "保养工单同比（年）", description = "根据时间统计保养工单的同比情况")
     @PermitAll
-    public String maintenanceCountByHxMonth(BaseCountDTO countDTO) {
+    public String maintenanceCountByHxMonth(BaseCountReqVO countVO) {
+
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
         // 1. 获取当年数据
         List<OrderMonthCountRespDTO> currentYearData = templateOrderApi.countByMonth(countDTO).getCheckedData();
 
@@ -286,7 +328,7 @@ public class BimMaintenanceController {
         BaseCountDTO lastYearDTO = new BaseCountDTO();
         lastYearDTO.setStartTime(lastYearStart.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
         lastYearDTO.setEndTime(lastYearEnd.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
-        lastYearDTO.setDeviceLocationCode(countDTO.getDeviceLocationCode());
+//        lastYearDTO.setDeviceLocationCode(countDTO.getDeviceLocationCode());
 
         List<OrderMonthCountRespDTO> lastYearData = templateOrderApi.countByMonth(lastYearDTO).getCheckedData();
 
@@ -317,12 +359,18 @@ public class BimMaintenanceController {
         }
 
         return JSONUtil.toJsonStr(EchartsUtils.createHxMonth(params, list));
-}
+    }
 
     @PostMapping("/inspectionAnalysis/countByHxDay")
     @Operation(summary = "本月巡检任务环比", description = "根据时间统计巡检任务环比")
     @PermitAll
-    public String inspectionCountByHxDay(BaseCountDTO countDTO) {
+    public String inspectionCountByHxDay(BaseCountReqVO countVO) {
+
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
         // 1. 获取当月数据
         List<OrderDayCountRespDTO> currentMonthData = patrolOrderApi.countByDay(countDTO).getCheckedData();
 
@@ -337,7 +385,7 @@ public class BimMaintenanceController {
         BaseCountDTO lastMonthDTO = new BaseCountDTO();
         lastMonthDTO.setStartTime(lastMonthStart.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
         lastMonthDTO.setEndTime(lastMonthEnd.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
-        lastMonthDTO.setDeviceLocationCode(countDTO.getDeviceLocationCode());
+//        lastMonthDTO.setDeviceLocationCode(countDTO.getDeviceLocationCode());
 
         List<OrderDayCountRespDTO> lastMonthData = patrolOrderApi.countByDay(lastMonthDTO).getCheckedData();
 

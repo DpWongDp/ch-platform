@@ -24,9 +24,12 @@ public class BaseCountDTO implements Serializable {
     @Schema(description = "结束时间")
     private String endTime;
 
-    @Schema(description = "1园区，F房建，D洞库")
-    private String deviceLocationCode;
+    @Schema(description = "租户Id")
+    private Long tenantId;
 
     @Schema(description = "能源类型（1电2水）")
     private Integer energyType;
+
+    @Schema(description = "系统名称")
+    private List<String> systemCategoryName;
 }

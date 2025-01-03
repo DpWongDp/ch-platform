@@ -1,4 +1,4 @@
-package com.sn.platform.module.maintenance.api.repairorder.dto;
+package com.sn.platform.module.maintenance.api.order.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

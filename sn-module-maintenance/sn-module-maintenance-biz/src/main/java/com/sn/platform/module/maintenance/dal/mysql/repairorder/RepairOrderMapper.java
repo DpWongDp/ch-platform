@@ -4,6 +4,10 @@ import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.*;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderPageReqVO;
@@ -133,4 +137,6 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
      * @return 每天的工单数量统计
      */
     List<OrderDayCountRespDTO> countByDay(@Param("dto") BaseCountDTO countDTO);
+
+    List<DeviceTypeOrderCountRespDTO> countBySystemCatoryName(@Param("dto") BaseCountDTO countDTO);
 }

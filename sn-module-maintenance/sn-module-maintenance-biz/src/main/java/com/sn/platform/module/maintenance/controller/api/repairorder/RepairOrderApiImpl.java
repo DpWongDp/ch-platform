@@ -1,15 +1,17 @@
 package com.sn.platform.module.maintenance.controller.api.repairorder;
 
-import com.sn.platform.framework.common.core.KeyValue;
+import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
-import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
+import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
+import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.dto.*;
 import com.sn.platform.module.maintenance.dal.mysql.repairorder.RepairOrderMapper;
 import com.sn.platform.module.maintenance.service.repairorder.RepairOrderService;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,30 +43,35 @@ public class RepairOrderApiImpl implements RepairOrderApi {
 
     @Override
     public CommonResult<List<OrderMonthCountRespDTO>> countByMonth(BaseCountDTO countDTO) {
-        if ("1".equals(countDTO.getDeviceLocationCode()) || StringUtils.isBlank(countDTO.getDeviceLocationCode())) {
+        if(ObjectUtil.isNotNull(countDTO.getTenantId())){
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(countDTO.getTenantId());
+        }else {
             TenantContextHolder.setIgnore(true);
-        }else if(ChPlatformTenantEnum.F.getCode().equals(countDTO.getDeviceLocationCode())){
-            TenantContextHolder.setIgnore(false);
-            TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
-        }else if (ChPlatformTenantEnum.D.getCode().equals(countDTO.getDeviceLocationCode())){
-            TenantContextHolder.setIgnore(false);
-            TenantContextHolder.setTenantId(ChPlatformTenantEnum.D.getTenantId());
         }
-        return CommonResult.success(repairOrderService.countByMonth(countDTO));
+        return CommonResult.success(repairOrderMapper.countByMonth(countDTO));
     }
 
     @Override
     public CommonResult<List<OrderDayCountRespDTO>> countByDay(BaseCountDTO countDTO) {
-        if ("1".equals(countDTO.getDeviceLocationCode()) || StringUtils.isBlank(countDTO.getDeviceLocationCode())) {
+        if(ObjectUtil.isNotNull(countDTO.getTenantId())){
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(countDTO.getTenantId());
+        }else {
             TenantContextHolder.setIgnore(true);
-        }else if(ChPlatformTenantEnum.F.getCode().equals(countDTO.getDeviceLocationCode())){
-            TenantContextHolder.setIgnore(false);
-            TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
-        }else if (ChPlatformTenantEnum.D.getCode().equals(countDTO.getDeviceLocationCode())){
-            TenantContextHolder.setIgnore(false);
-            TenantContextHolder.setTenantId(ChPlatformTenantEnum.D.getTenantId());
         }
-        return CommonResult.success(repairOrderService.countByDay(countDTO));
+        return CommonResult.success(repairOrderMapper.countByDay(countDTO));
+    }
+
+    @Override
+    public CommonResult<List<DeviceTypeOrderCountRespDTO>> countByDeviceType(BaseCountDTO countDTO) {
+        if(ObjectUtil.isNotNull(countDTO.getTenantId())){
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(countDTO.getTenantId());
+        }else {
+            TenantContextHolder.setIgnore(true);
+        }
+        return CommonResult.success(repairOrderMapper.countBySystemCatoryName(countDTO));
     }
 
 }
