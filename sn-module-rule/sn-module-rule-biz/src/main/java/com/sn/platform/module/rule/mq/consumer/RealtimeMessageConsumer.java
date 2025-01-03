@@ -203,8 +203,12 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
         TenantContextHolder.setIgnore(true);
         CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(DeviceQueryRespDTO.of().setDeviceCode(deviceCode));
         log.info("getDevice: [{}]", JSONUtil.toJsonStr(byDeviceCode));
-        DeviceRespDTO data = byDeviceCode.getUncheckedData();
+        DeviceRespDTO data = Optional.ofNullable(byDeviceCode)
+                .filter(CommonResult::isSuccess)
+                .map(CommonResult::getData)
+                .orElse(null);
         if (ObjectUtil.isEmpty(data)) {
+            log.warn("[getDevice]获取设备信息失败:[{}]", JSONUtil.toJsonStr(data));
             return null;
         }
         redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
