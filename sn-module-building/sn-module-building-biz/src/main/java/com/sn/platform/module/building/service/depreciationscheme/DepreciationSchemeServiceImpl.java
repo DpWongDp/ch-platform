@@ -1,0 +1,104 @@
+package com.sn.platform.module.building.service.depreciationscheme;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemePageReqVO;
+import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemeSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
+import com.sn.platform.module.building.dal.mysql.depreciationscheme.DepreciationSchemeMapper;
+import jakarta.annotation.Resource;
+import jodd.util.StringUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
+
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.DEPRECIATION_SCHEME_NOT_EXISTS;
+
+/**
+ * 资产折旧方案 Service 实现类
+ *
+ * @author 超级管理员
+ */
+@Service
+@Validated
+public class DepreciationSchemeServiceImpl extends ServiceImpl<DepreciationSchemeMapper, DepreciationSchemeDO> implements DepreciationSchemeService {
+
+    @Resource
+    private DepreciationSchemeMapper depreciationSchemeMapper;
+
+    @Override
+    public String createDepreciationScheme(DepreciationSchemeSaveReqVO createReqVO) {
+        // 插入
+        DepreciationSchemeDO depreciationScheme = BeanUtils.toBean(createReqVO, DepreciationSchemeDO.class);
+        // 检查资产品类方案
+        existsLegalSchemeOnCategory(depreciationScheme.getCategory());
+        depreciationSchemeMapper.insert(depreciationScheme);
+        // 返回
+        return depreciationScheme.getId();
+    }
+
+    /**
+     * 判断是否存在生效的资产品类的方案
+     */
+    void existsLegalSchemeOnCategory(String category) {
+        if (StringUtil.isBlank(category)) {
+            throw exception("资产分类不能为空!");
+        }
+        boolean exists = depreciationSchemeMapper.exists(
+                Wrappers.lambdaQuery(DepreciationSchemeDO.class)
+                        .like(DepreciationSchemeDO::getCategory, category)
+                        .eq(DepreciationSchemeDO::getEnabled, 1)
+                        .eq(DepreciationSchemeDO::getDeleted, 0)
+        );
+        if (exists) {
+            throw exception("存在正在生效的资产分类!");
+        }
+    }
+
+    @Override
+    public void updateDepreciationScheme(DepreciationSchemeSaveReqVO updateReqVO) {
+        // 校验存在
+        validateDepreciationSchemeExists(updateReqVO.getId());
+        // 检查资产品类方案
+        existsLegalSchemeOnCategory(updateReqVO.getCategory());
+        // 更新
+        DepreciationSchemeDO updateObj = BeanUtils.toBean(updateReqVO, DepreciationSchemeDO.class);
+        depreciationSchemeMapper.updateById(updateObj);
+    }
+
+    @Override
+    public void deleteDepreciationScheme(String id) {
+        // 校验存在
+        validateDepreciationSchemeExists(id);
+        // 删除
+        depreciationSchemeMapper.deleteById(id);
+    }
+
+    private DepreciationSchemeDO validateDepreciationSchemeExists(String id) {
+        var entity = depreciationSchemeMapper.selectById(id);
+        if (entity == null) {
+            throw exception(DEPRECIATION_SCHEME_NOT_EXISTS);
+        }
+        return entity;
+    }
+
+    @Override
+    public DepreciationSchemeDO getDepreciationScheme(String id) {
+        return depreciationSchemeMapper.selectById(id);
+    }
+
+    @Override
+    public PageResult<DepreciationSchemeDO> getDepreciationSchemePage(DepreciationSchemePageReqVO pageReqVO) {
+        return depreciationSchemeMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public List<DepreciationSchemeDO> getAllDepreciationSchemeList(DepreciationSchemePageReqVO pageReqVO) {
+        return depreciationSchemeMapper.selectAllList(pageReqVO);
+    }
+
+}

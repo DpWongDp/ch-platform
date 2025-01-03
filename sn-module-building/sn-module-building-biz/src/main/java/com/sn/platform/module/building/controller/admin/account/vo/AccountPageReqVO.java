@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -54,6 +55,12 @@ public class AccountPageReqVO extends PageParam {
     @Schema(description = "保修期(月)")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private Integer warrantyTime;
+
+    @Schema(description = "最小残值(保留两位小数)")
+    private BigDecimal lowerSalvageValue;
+
+    @Schema(description = "摊销时间(月)")
+    private Integer amortizationTime;
 
     @Schema(description = "资产标签", example = "16461")
     private Long propertyLabelId;

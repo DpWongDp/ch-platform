@@ -8,14 +8,20 @@ import com.sn.platform.module.building.controller.admin.rcategoryconfig.vo.Rcate
 import com.sn.platform.module.building.controller.admin.rcategoryconfig.vo.RcategoryConfigRealTimeRespVO;
 import com.sn.platform.module.building.controller.admin.rcategoryconfig.vo.RcategoryConfigSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
+import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
 import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
+import com.sn.platform.module.building.dal.mysql.depreciationscheme.DepreciationSchemeMapper;
 import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.stream.Streams;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.RCATEGORY_CONFIG_NOT_EXISTS;
@@ -33,6 +39,8 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
     private RcategoryConfigMapper rcategoryConfigMapper;
     @Resource
     private AccountMapper accountMapper;
+    @Resource
+    private DepreciationSchemeMapper depreciationSchemeMapper;
 
     @Override
     public Long createRcategoryConfig(RcategoryConfigSaveReqVO createReqVO) {
@@ -58,9 +66,9 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
         validateRcategoryConfigExists(updateReqVO.getId());
         // 更新
         RcategoryConfigDO updateObj = BeanUtils.toBean(updateReqVO, RcategoryConfigDO.class);
-        LambdaQueryWrapper<RcategoryConfigDO> wrapper= Wrappers.lambdaQuery();
-        wrapper.eq(true,RcategoryConfigDO::getId,updateReqVO.getStatus());
-        rcategoryConfigMapper.update(updateObj,wrapper);
+        LambdaQueryWrapper<RcategoryConfigDO> wrapper = Wrappers.lambdaQuery();
+        wrapper.eq(true, RcategoryConfigDO::getId, updateReqVO.getStatus());
+        rcategoryConfigMapper.update(updateObj, wrapper);
     }
 
     @Override
@@ -87,31 +95,37 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
         RcategoryConfigDO rcategoryConfigDO = rcategoryConfigMapper.selectById(id);
         RcategoryConfigRealTimeRespVO respVO = BeanUtils.toBean(rcategoryConfigDO, RcategoryConfigRealTimeRespVO.class);
         //资产数据的列表
-        LambdaQueryWrapper<AccountDO> lqw=Wrappers.lambdaQuery();
-        lqw.eq(true,AccountDO::getPropertyTypeId,id);
+        LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
+        lqw.eq(true, AccountDO::getPropertyTypeId, id);
         List<AccountDO> accountDOS = accountMapper.selectList(lqw);
-        accountDOS.stream().forEach(e->{
+        accountDOS.stream().forEach(e -> {
             e.setRcategoryConfigDO(rcategoryConfigMapper.selectById(e.getPropertyTypeId()));
         });
         respVO.setList(accountDOS);
         respVO.setCurrentInventory(accountDOS.size());
         return respVO;
     }
+
     @Override
     public PageResult<RcategoryConfigDO> getRcategoryConfigPage(RcategoryConfigPageReqVO pageReqVO) {
         return rcategoryConfigMapper.selectPage(pageReqVO);
     }
 
     @Override
+    public List<RcategoryConfigDO> getAllRcategoryConfigList(RcategoryConfigPageReqVO pageReqVO) {
+        return rcategoryConfigMapper.selectAllList(pageReqVO);
+    }
+
+    @Override
     public PageResult<RcategoryConfigRealTimeRespVO> getRcategoryRealTimeConfigPage(RcategoryConfigPageReqVO pageReqVO) {
-        PageResult<RcategoryConfigDO> page=rcategoryConfigMapper.selectPage(pageReqVO);
+        PageResult<RcategoryConfigDO> page = rcategoryConfigMapper.selectPage(pageReqVO);
         PageResult<RcategoryConfigRealTimeRespVO> pageResult = BeanUtils.toBean(page, RcategoryConfigRealTimeRespVO.class);
 
-        if (pageResult.getList()!=null&&pageResult.getList().size()>0){
-            pageResult.getList().stream().forEach(e->{
+        if (pageResult.getList() != null && pageResult.getList().size() > 0) {
+            pageResult.getList().stream().forEach(e -> {
                 //获取当前的库存
-                LambdaQueryWrapper<AccountDO> lqw=Wrappers.lambdaQuery();
-                lqw.eq(true,AccountDO::getPropertyTypeId,e.getId());
+                LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
+                lqw.eq(true, AccountDO::getPropertyTypeId, e.getId());
                 Long total = accountMapper.selectCount(lqw);
                 e.setCurrentInventory(total.intValue());
             });
@@ -121,13 +135,13 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
 
     @Override
     public List<RcategoryConfigRealTimeRespVO> getRcategoryRealTimeConfigList(RcategoryConfigPageReqVO pageReqVO) {
-        List<RcategoryConfigDO> list=rcategoryConfigMapper.selectListByReqVO(pageReqVO);
+        List<RcategoryConfigDO> list = rcategoryConfigMapper.selectListByReqVO(pageReqVO);
         List<RcategoryConfigRealTimeRespVO> pageResult = BeanUtils.toBean(list, RcategoryConfigRealTimeRespVO.class);
-        if (pageResult!=null&&pageResult.size()>0){
-            pageResult.stream().forEach(e->{
+        if (pageResult != null && pageResult.size() > 0) {
+            pageResult.stream().forEach(e -> {
                 //获取当前的库存
-                LambdaQueryWrapper<AccountDO> lqw=Wrappers.lambdaQuery();
-                lqw.eq(true,AccountDO::getPropertyTypeId,e.getId());
+                LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
+                lqw.eq(true, AccountDO::getPropertyTypeId, e.getId());
                 Long total = accountMapper.selectCount(lqw);
                 e.setCurrentInventory(total.intValue());
             });
@@ -137,13 +151,38 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
 
     @Override
     public List<RcategoryConfigDO> getRcategoryConfigList(RcategoryConfigPageReqVO pageReqVO) {
-        List<RcategoryConfigDO> list=rcategoryConfigMapper.selectListByReqVO(pageReqVO);
+        List<RcategoryConfigDO> list = rcategoryConfigMapper.selectListByReqVO(pageReqVO);
         return list;
     }
 
     @Override
     public Boolean insertBatch(List<RcategoryConfigDO> devices) {
         return rcategoryConfigMapper.insertBatch(devices);
+    }
+
+    @Override
+    public List<RcategoryConfigDO> getAllRcategoryConfigWithDepreciationList(RcategoryConfigPageReqVO pageReqVO) {
+        List<RcategoryConfigDO> resultList = rcategoryConfigMapper.selectListByReqVO(pageReqVO);
+        if (CollectionUtils.isEmpty(resultList)) {
+            return List.of();
+        }
+        List<DepreciationSchemeDO> schemeDOList = depreciationSchemeMapper.selectList(
+                Wrappers.<DepreciationSchemeDO>lambdaQuery()
+                        .eq(DepreciationSchemeDO::getEnabled, 1)
+        );
+        if (CollectionUtils.isEmpty(schemeDOList)) {
+            return resultList;
+        }
+        Set<String> categorySet = schemeDOList.stream()
+                .flatMap(sche -> {
+                    String category = sche.getCategory();
+                    String[] categories = category.split(",");
+                    return Streams.of(categories);
+                })
+                .collect(Collectors.toSet());
+        return resultList.stream()
+                .filter(sche -> categorySet.contains(sche.getRcategoryCode()))
+                .toList();
     }
 
 }
