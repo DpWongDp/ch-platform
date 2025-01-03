@@ -5,14 +5,15 @@ import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
+import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.ComeGoStatisticsDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.List;
@@ -27,6 +28,9 @@ import java.util.Map;
 @RestController
 @Validated
 public class BimConvenientPassageController {
+
+    @Resource
+    private BimConvenientPassageService bimConvenientPassageService;
 
     @GetMapping("/carport/countCarportState")
     @Operation(summary = "停车场使用情况", description = "根据区域编码统计园区内的车位数量")
@@ -45,24 +49,14 @@ public class BimConvenientPassageController {
         return JSONUtil.toJsonStr(vo);
     }
 
-    @GetMapping("/accessControl/countComeGoStatistics")
+    @PostMapping("/accessControl/countComeGoStatistics")
     @Operation(summary = "东，西侧出口人员出入统计", description = "根据区域编码统计园区内访客和内部人员的出入人数")
     @PermitAll
-    public String countComeGoStatistics(BaseCountDTO countDTO){
+    public String countComeGoStatistics(@RequestParam("deviceLocationCode") String deviceLocationCode){
         BimResultVO vo = new BimResultVO();
-        Map<String, Object> map = new HashMap<>(5);
-        //访客出园人数
-        map.put("visitorGo", 3);
-        //内部人员出园人数
-        map.put("insiderGo", 7);
-        //总出入人数
-        map.put("total", 10);
-        //访客入园人数
-        map.put("visitorCome", 10);
-        //内部人员入园人数
-        map.put("insiderCome", 10);
+        ComeGoStatisticsDTO data = bimConvenientPassageService.countComeGoStatistics(deviceLocationCode);
         vo.setCode("200");
-        vo.setMsg(map);
+        vo.setMsg(data);
         return JSONUtil.toJsonStr(vo);
     }
 
@@ -70,6 +64,7 @@ public class BimConvenientPassageController {
     @Operation(summary = "园区访客出入情况", description = "可根据区域编码统计一个月内园区内访客的出入情况")
     @PermitAll
     public String countComeGoSevenDay(BaseCountDTO countDTO){
+
         List<Map<String, Object>> list = Lists.newArrayList();
         Map<String, Object> map = new HashMap<>();
         map.put("total", 1096.0);
