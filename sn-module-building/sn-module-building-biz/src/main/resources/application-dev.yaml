@@ -165,6 +165,9 @@ spring:
 
 # 芋道配置项，设置当前项目所有自定义的配置
 sn:
+  security:
+    mock-enable: true
+    mock-secret: test
   xss:
     enable: false
     exclude-urls: # 如下两个 url，仅仅是为了演示，去掉配置也没关系
