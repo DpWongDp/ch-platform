@@ -185,11 +185,12 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                     Instant instant = Instant.ofEpochMilli(accessTimestamp);
                     ZoneId zoneId = ZoneId.of("Asia/Shanghai");
                     LocalDateTime accessTime = LocalDateTime.ofInstant(instant, zoneId);
-                    VisitorAppointmentDO oldRecord = visitorAppointmentMapper.selectOne(
+                    //FIXME:待排查人员通行记录为什么会有重复(同一人员、同一通行时间)
+                    List<VisitorAppointmentDO> oldRecordList = visitorAppointmentMapper.selectList(
                             VisitorAppointmentDO::getName, record.getPersonnelName(),
                             VisitorAppointmentDO::getPassivityTime, accessTime
                     );
-                    if (ObjectUtil.isNull(oldRecord)) {
+                    if (CollUtil.isNotEmpty(oldRecordList)) {
                         newRecordList.add(record);
                     }
                 });
