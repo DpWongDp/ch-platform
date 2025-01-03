@@ -103,4 +103,14 @@ public interface ErrorCodeConstants {
     ErrorCode PATROL_DEVICE_TYPE_CODE_EXISTS = new ErrorCode(1_017_000_029, "此设备类型巡检标准配置已存在,请勿重复新增!");
 
     ErrorCode TEMPLATE_DEVICE_TYPE_EXISTS = new ErrorCode(1_017_000_030, "此设备类型保养标准配置已存在,请勿重复新增!");
+
+    // ========== 资产折旧明细记录 1_017_000_031 ==========
+    ErrorCode DEPRECIATION_DETAIL_NOT_EXISTS = new ErrorCode(1_017_000_031, "资产折旧明细记录不存在");
+
+    // ========== 资产折旧处置记录 1_017_000_032 ==========
+    ErrorCode DEPRECIATION_RECORD_NOT_EXISTS = new ErrorCode(1_017_000_032, "资产折旧处置记录不存在");
+
+    // ========== 资产折旧方案 1_017_000_033 ==========
+    ErrorCode DEPRECIATION_SCHEME_NOT_EXISTS = new ErrorCode(1_017_000_033, "资产折旧方案不存在");
+
 }

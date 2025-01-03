@@ -11,6 +11,7 @@ import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryC
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -83,6 +84,14 @@ public class AccountDO extends BaseDO {
      * 保修期(月)
      */
     private Integer warrantyTime;
+    /**
+     * 最小残值(保留两位小数)
+     */
+    private BigDecimal lowerSalvageValue;
+    /**
+     * 摊销时间(月)
+     */
+    private Integer amortizationTime;
     /**
      * 资产标签
      */
