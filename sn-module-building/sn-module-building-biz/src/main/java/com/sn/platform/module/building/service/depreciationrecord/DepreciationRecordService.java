@@ -1,12 +1,13 @@
 package com.sn.platform.module.building.service.depreciationrecord;
 
-import java.util.*;
-import jakarta.validation.*;
-import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.*;
-import com.sn.platform.module.building.dal.dataobject.depreciationrecord.DepreciationRecordDO;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordPageReqVO;
+import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.depreciationrecord.DepreciationRecordDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 资产折旧处置记录 Service 接口
@@ -61,4 +62,8 @@ public interface DepreciationRecordService extends IService<DepreciationRecordDO
      */
     PageResult<DepreciationRecordDO> getDepreciationRecordPage(DepreciationRecordPageReqVO pageReqVO);
 
+    /**
+     * 审核资产折旧处置记录
+     */
+    Boolean approveDepreciationRecord(@Valid DepreciationRecordSaveReqVO createReqVO);
 }
