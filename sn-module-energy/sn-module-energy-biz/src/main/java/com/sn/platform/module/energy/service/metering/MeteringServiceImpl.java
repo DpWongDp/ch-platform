@@ -42,6 +42,7 @@ import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
 import com.sn.platform.module.energy.controller.admin.devicelevel.vo.*;
+import com.sn.platform.module.energy.controller.admin.location.vo.LocationRespVO;
 import com.sn.platform.module.energy.controller.admin.metering.vo.*;
 import com.sn.platform.module.energy.convert.devicelevel.DeviceLevelConvert;
 import com.sn.platform.module.energy.convert.metering.MeteringConvert;
@@ -61,7 +62,6 @@ import com.sn.platform.module.energy.enums.DictTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
 import com.sn.platform.module.energy.service.location.LocationService;
-import com.sn.platform.module.energy.service.locationdevicerelation.LocationDeviceRelationOperator;
 import com.sn.platform.module.energy.service.productdevicerelation.ProductDeviceRelationService;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
@@ -156,8 +156,6 @@ public class MeteringServiceImpl implements MeteringService {
     private CarbonDataConfigurationMapper carbonDataConfigurationMapper;
     @Resource
     private UnitPriceService unitPriceService;
-    @Resource
-    private LocationDeviceRelationOperator relationOperator;
     @Resource
     @Lazy
     private LocationService locationService;
@@ -303,8 +301,8 @@ public class MeteringServiceImpl implements MeteringService {
             DeviceQueryRespDTO dto = new DeviceQueryRespDTO();
             dto.setDeviceCode(deviceCode);
             DeviceRespDTO data = this.deviceApi.getByDeviceCode(dto).getData();
-            respVO.setTotal(convent(data.getId(),firstDate,lastDate));
-            respVO.setYesterTotal(convent(data.getId(),firstYesterDate,lastYesterDate));
+            respVO.setTotal(convent(data.getId(), firstDate, lastDate));
+            respVO.setYesterTotal(convent(data.getId(), firstYesterDate, lastYesterDate));
             mapList.add(respVO);
 
         }
@@ -383,14 +381,14 @@ public class MeteringServiceImpl implements MeteringService {
             if (DateTypeEnum.WEEK.equals(countType) || DateTypeEnum.MONTH.equals(countType)) {
                 start = dateTimeFormatter.format(firstTime.plusDays(d));
                 end = dateTimeFormatter.format(firstTime.plusDays(d + 1));
-                total=convent(data.getId(),firstTime.plusDays(d),firstTime.plusDays(d + 1));
+                total = convent(data.getId(), firstTime.plusDays(d), firstTime.plusDays(d + 1));
             } else {
                 start = dateTimeFormatter.format(firstTime.plusMonths(d));
                 end = dateTimeFormatter.format(firstTime.plusMonths(d + 1));
-                total=convent(data.getId(),firstTime.plusMonths(d),firstTime.plusMonths(d + 1));
+                total = convent(data.getId(), firstTime.plusMonths(d), firstTime.plusMonths(d + 1));
             }
             //统计电表
-            MeteringDeviceRespVO maintenanceDeviceVO=new MeteringDeviceRespVO();
+            MeteringDeviceRespVO maintenanceDeviceVO = new MeteringDeviceRespVO();
             maintenanceDeviceVO.setDimension(DateUtil.parse(start).toDateStr());
             maintenanceDeviceVO.setSpaceName(start);
             maintenanceDeviceVO.setEndTime(end);
@@ -444,7 +442,7 @@ public class MeteringServiceImpl implements MeteringService {
                 SearchResponse searchResponse = null;
                 String deviceIdAggregationName = "deviceIdAggregation";
                 String realTimeTopHitsName = "realTimeTopHits";
-                try{
+                try {
                     LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
                             .indexName(indexNameSet.toArray(new String[0]))
                             .in(ElectricMeterDocument::getDeviceId, deviceIdSet);
@@ -459,9 +457,9 @@ public class MeteringServiceImpl implements MeteringService {
                     searchSourceBuilder.aggregation(deviceIdTermAggregation);
                     queryWrapper.setSearchSourceBuilder(searchSourceBuilder);
                     searchResponse = electricMeterMapper.search(queryWrapper);
-                }catch (Exception e){
+                } catch (Exception e) {
                     //聚合查询异常
-                    log.error("设备实时抄表失败！",e);
+                    log.error("设备实时抄表失败！", e);
                     throw exception("设备实时抄表失败");
                 }
                 Map<String, Aggregation> aggregationMap = searchResponse.getAggregations().asMap();
@@ -480,7 +478,7 @@ public class MeteringServiceImpl implements MeteringService {
                         .filter(Objects::nonNull)
                         .collect(Collectors.toList());
                 //匹配并填入
-                if(CollUtil.isNotEmpty(electricMeterDocumentList)){
+                if (CollUtil.isNotEmpty(electricMeterDocumentList)) {
                     for (DeviceLevelRespVO deviceLevelResp : deviceLevelRespVOPageResult.getList()) {
                         //遍历并找到deviceId相同的
                         for (ElectricMeterDocument currentElectric : electricMeterDocumentList) {
@@ -509,7 +507,7 @@ public class MeteringServiceImpl implements MeteringService {
     public List<MeteringTypeOrderlyRespVO> meteringTypeComparisonOrderly(MeteringComparisonReqVO reqVO) {
         List<MeteringTypeOrderlyRespVO> mapList = new ArrayList<>();
         // 没有数据不处理
-        if(null == reqVO.getLocalIds()){
+        if (null == reqVO.getLocalIds()) {
             return mapList;
         }
         for (List<String> ids : reqVO.getLocalIds()) {
@@ -537,7 +535,7 @@ public class MeteringServiceImpl implements MeteringService {
                     .in(LocationDeviceRelationDO::getLocationId, ids));
             Set<String> deviceIds = list.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
             // 没有设备则赋值0
-            if(deviceIds.size() <= 0){
+            if (deviceIds.size() <= 0) {
                 respVO.setName(stringBuffer.toString());
                 respVO.setValue(value);
                 mapList.add(respVO);
@@ -545,7 +543,7 @@ public class MeteringServiceImpl implements MeteringService {
             }
             List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIds).getCheckedData();
             Set<String> indexNames;
-            if(EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())){
+            if (EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())) {
                 // 电
                 indexNames = esUtils.indexNames(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
@@ -562,7 +560,7 @@ public class MeteringServiceImpl implements MeteringService {
                         .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
             }
             // 如果没有索引则全部赋0
-            if(null != indexNames && indexNames.size() > 0) {
+            if (null != indexNames && indexNames.size() > 0) {
                 SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceId, deviceIds)
@@ -700,9 +698,9 @@ public class MeteringServiceImpl implements MeteringService {
                 new DeviceLevelPageReqVO().setParentId(reqVO.getId()).setType(reqVO.getType()));
         if (CollUtil.isEmpty(deviceLevelDOList)) {
             //当前父节点下没有设备，不处理
-            log.info("当前父节点没有设备,{}",reqVO);
+            log.info("当前父节点没有设备,{}", reqVO);
             pageResult.setList(deviceLevelRespList);
-            pageResult.setTotal((long)deviceLevelRespList.size());
+            pageResult.setTotal((long) deviceLevelRespList.size());
             return pageResult;
         }
         Set<String> deviceIdSet = deviceLevelDOList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
@@ -710,16 +708,16 @@ public class MeteringServiceImpl implements MeteringService {
         List<DeviceRespDTO> deviceRespDTOList = deviceApi.getDeviceListByIds(deviceIdSet).getCheckedData();
         if (CollUtil.isEmpty(deviceRespDTOList)) {
             //当前父节点下没有设备，不处理
-            log.info("当前父节点没有设备,{}",reqVO);
+            log.info("当前父节点没有设备,{}", reqVO);
             pageResult.setList(deviceLevelRespList);
-            pageResult.setTotal((long)deviceLevelRespList.size());
+            pageResult.setTotal((long) deviceLevelRespList.size());
             return pageResult;
         }
         //拿到所有设备的产品id
         List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdSet).getCheckedData();
-        if(CollUtil.isEmpty(productList)){
+        if (CollUtil.isEmpty(productList)) {
             pageResult.setList(deviceLevelRespList);
-            pageResult.setTotal((long)deviceLevelRespList.size());
+            pageResult.setTotal((long) deviceLevelRespList.size());
             return pageResult;
         }
         Set<String> indexNameSet;
@@ -742,7 +740,7 @@ public class MeteringServiceImpl implements MeteringService {
         }
         //执行查询
         EsPageInfo<ElectricMeterDocument> meterDocumentEsPageInfo = null;
-        if(CollUtil.isNotEmpty(indexNameSet)){
+        if (CollUtil.isNotEmpty(indexNameSet)) {
             LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
                     .indexName(indexNameSet.toArray(new String[0]))
                     .in(ElectricMeterDocument::getDeviceId, deviceIdSet)
@@ -753,13 +751,13 @@ public class MeteringServiceImpl implements MeteringService {
                     .pageQuery(queryWrapper, reqVO.getPageNo(), reqVO.getPageSize());
             List<ElectricMeterDocument> meterDocuments = meterDocumentEsPageInfo.getList();
             //将查询结果包装
-            if(CollUtil.isNotEmpty(meterDocuments)){
+            if (CollUtil.isNotEmpty(meterDocuments)) {
                 deviceLevelRespList = meterDocuments.stream()
                         .map(meterDocument -> {
                             DeviceLevelRespVO deviceLevelResp = new DeviceLevelRespVO();
                             deviceLevelResp.setRespVO(meterDocument);
                             DeviceLevelDO deviceLevel = deviceLevelDOList.stream()
-                                    .filter(deviceLevelDO -> StrUtil.equals(meterDocument.getDeviceCode(),deviceLevelDO.getDeviceCode()))
+                                    .filter(deviceLevelDO -> StrUtil.equals(meterDocument.getDeviceCode(), deviceLevelDO.getDeviceCode()))
                                     .findFirst()
                                     .orElse(null);
                             BeanUtil.copyProperties(deviceLevel, deviceLevelResp);
@@ -917,74 +915,31 @@ public class MeteringServiceImpl implements MeteringService {
     @Override
     public MeteringEnergyRespVO meteringEnergyFlow(MeteringEnergyFlowReqVO reqVO) {
         //查出每个区域用能总数
-        CommonResult<List<SpaceRespDTO>> tree = spaceApi.getTree(0L);
+        List<LocationRespVO> locationTree = locationService.getLocationTree();
         List<MeteringEnergyFlowRespVO> meteringEnergyFlowResp = new ArrayList<>();
         //扁平化
-        List<SpaceRespDTO> spaceRespDTOList = flattenLists(tree.getData());
         List<String> stringList = new ArrayList<>();
-        //遍历所有空间
-        for (SpaceRespDTO space : spaceRespDTOList) {
-            stringList.add(space.getSpaceName());
-            if (!space.getParentId().equals("0")) {
-                MeteringEnergyFlowRespVO meteringEnergyFlowRespVO = new MeteringEnergyFlowRespVO();
-                BigDecimal value = BigDecimal.ZERO.setScale(2,RoundingMode.HALF_UP);
-                //属性预设
-                SpaceRespDTO result = spaceApi.getSpaceById(space.getParentId()).getCheckedData();
-                meteringEnergyFlowRespVO.setHeadKeys(result != null ? result.getSpaceName() : null);
-                meteringEnergyFlowRespVO.setTailKeys(space.getSpaceName());
-                meteringEnergyFlowRespVO.setValue(value);
-                //获取设备信息
-                List<LocationDeviceRelationDO> locationDeviceRelationList = locationDeviceRelationMapper.selectList(new LambdaQueryWrapper<LocationDeviceRelationDO>()
-                        .eq(LocationDeviceRelationDO::getLocationId, space.getId())
-                        .eq(LocationDeviceRelationDO::getType, reqVO.getType()));
-                if (CollUtil.isEmpty(locationDeviceRelationList)){
-                    log.info("当前区域无有效设备信息，区域名为：{}",space.getSpaceName());
+        //遍历所有区域
+        for (LocationRespVO location : locationTree) {
+            stringList.add(location.getName());
+            // ===========设置二级========
+            List<LocationRespVO> children = location.getChildren();
+            if (ObjectUtil.isNotNull(children) && !children.isEmpty()) {
+                for (LocationRespVO child : children) {
+                    BigDecimal value = getEnergyUsage(reqVO.getType(),
+                            child.getId(), reqVO.getStartTime(), reqVO.getEndTime());
+                    if(BigDecimal.ZERO.compareTo(value) == 0) {
+                        continue;
+                    }
+                    stringList.add(location.getName() +"_"+ child.getName());
+                    MeteringEnergyFlowRespVO meteringEnergyFlowRespVO = new MeteringEnergyFlowRespVO();
+                    //属性预设
+                    meteringEnergyFlowRespVO.setHeadKeys(location.getName());
+                    meteringEnergyFlowRespVO.setTailKeys(location.getName() +"_"+ child.getName());
+                    //计算用能
+                    meteringEnergyFlowRespVO.setValue(value);
                     meteringEnergyFlowResp.add(meteringEnergyFlowRespVO);
-                    continue;
                 }
-                List<String> deviceIdList = locationDeviceRelationList.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toList());
-                //获取产品信息
-                List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getCheckedData();
-                if (CollUtil.isEmpty(productList)){
-                    log.info("当前区域无有效产品信息，区域名为：{}",space.getSpaceName());
-                    meteringEnergyFlowResp.add(meteringEnergyFlowRespVO);
-                    continue;
-                }
-                //拼接索引
-                Set<String> indexNames;
-                if(EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())){
-                    // 电
-                    indexNames = esUtils.indexNames(productList.stream()
-                            .map(dto -> String.valueOf(dto.getId()))
-                            .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
-                } else if (EnergyTypeConstants.WATER.getKey().equals(reqVO.getType())) {
-                    // 水
-                    indexNames = esUtils.indexNames(productList.stream()
-                            .map(dto -> String.valueOf(dto.getId()))
-                            .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
-                } else {
-                    // 气
-                    indexNames = esUtils.indexNames(productList.stream()
-                            .map(dto -> String.valueOf(dto.getId()))
-                            .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
-                }
-                // 如果没有索引则全部赋0
-                if(null != indexNames && indexNames.size() > 0) {
-                    SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
-                            .indexName(indexNames.toArray(new String[0]))
-                            .in(ElectricMeterDocument::getDeviceId, deviceIdList)
-                            .between(ElectricMeterDocument::getTimestamp,
-                                    //传入起始时间有可能为null
-                                    Optional.ofNullable(reqVO.getStartTime())
-                                            .map(startTime -> getTimestamp(DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss")))
-                                            .orElse(0L),
-                                    getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")))
-                            .sum(ElectricMeterDocument::getValue));
-                    value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue())
-                            .setScale(2,RoundingMode.HALF_UP);
-                }
-                meteringEnergyFlowRespVO.setValue(value);
-                meteringEnergyFlowResp.add(meteringEnergyFlowRespVO);
             }
         }
         MeteringEnergyRespVO meteringEnergyRespVO = new MeteringEnergyRespVO();
@@ -993,14 +948,108 @@ public class MeteringServiceImpl implements MeteringService {
         return meteringEnergyRespVO;
     }
 
+    /**
+     * 根据能源类型获取能源使用量
+     *
+     * @param type       类型
+     * @param locationId 区域Id
+     * @param startTime  开始时间
+     * @param endTime    结束时间
+     * @return 结果
+     */
+    private BigDecimal getEnergyUsage(Integer type, String locationId, String startTime, String endTime) {
+        //获取设备信息
+        List<LocationDeviceRelationDO> locationDeviceRelationList = locationDeviceRelationMapper
+                .selectList(new LambdaQueryWrapper<LocationDeviceRelationDO>()
+                        .eq(LocationDeviceRelationDO::getLocationId, locationId)
+                        .eq(LocationDeviceRelationDO::getType, type));
+        if (CollUtil.isEmpty(locationDeviceRelationList)) {
+            log.info("当前区域无有效设备信息，区域id为：{}", locationId);
+            return BigDecimal.ZERO;
+        }
+        List<String> deviceIdList = locationDeviceRelationList.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toList());
+        //获取产品信息
+        List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getCheckedData();
+        if (CollUtil.isEmpty(productList)) {
+            log.info("当前区域无有效产品信息，区域id为：{}", locationId);
+            return BigDecimal.ZERO;
+        }
+
+        //拼接索引
+        Set<String> indexNames;
+        if (EnergyTypeConstants.ELECT.getKey().equals(type)) {
+            // 电
+            indexNames = esUtils.indexNamesToElectric(productList.stream()
+                    .map(dto -> String.valueOf(dto.getId()))
+                    .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
+        } else if (EnergyTypeConstants.WATER.getKey().equals(type)) {
+            // 水
+            indexNames = esUtils.indexNamesToWater(productList.stream()
+                    .map(dto -> String.valueOf(dto.getId()))
+                    .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
+        } else {
+            // 气
+            indexNames = esUtils.indexNamesToGas(productList.stream()
+                    .map(dto -> String.valueOf(dto.getId()))
+                    .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
+        }
+        // 如果没有索引则全部赋0
+        if (null != indexNames && !indexNames.isEmpty()) {
+            if (EnergyTypeConstants.ELECT.getKey().equals(type)) {
+                // 电
+                SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
+                        .indexName(indexNames.toArray(new String[0]))
+                        .in(ElectricMeterDocument::getDeviceId, deviceIdList)
+                        .between(ElectricMeterDocument::getTimestamp,
+                                //传入起始时间有可能为null
+                                Optional.ofNullable(startTime)
+                                        .map(time -> getTimestamp(DateUtil.parse(time, "yyyy-MM-dd HH:mm:ss")))
+                                        .orElse(0L),
+                                getTimestamp(DateUtil.parse(endTime, "yyyy-MM-dd HH:mm:ss")))
+                        .sum(ElectricMeterDocument::getValue));
+                return BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue())
+                        .setScale(2, RoundingMode.HALF_UP);
+            } else if (EnergyTypeConstants.WATER.getKey().equals(type)) {
+                // 水
+                SearchResponse response = waterMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
+                        .indexName(indexNames.toArray(new String[0]))
+                        .in(ElectricMeterDocument::getDeviceId, deviceIdList)
+                        .between(ElectricMeterDocument::getTimestamp,
+                                //传入起始时间有可能为null
+                                Optional.ofNullable(startTime)
+                                        .map(time -> getTimestamp(DateUtil.parse(time, "yyyy-MM-dd HH:mm:ss")))
+                                        .orElse(0L),
+                                getTimestamp(DateUtil.parse(endTime, "yyyy-MM-dd HH:mm:ss")))
+                        .sum(ElectricMeterDocument::getValue));
+                return BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue())
+                        .setScale(2, RoundingMode.HALF_UP);
+            } else {
+                // 气
+                SearchResponse response = gasMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
+                        .indexName(indexNames.toArray(new String[0]))
+                        .in(ElectricMeterDocument::getDeviceId, deviceIdList)
+                        .between(ElectricMeterDocument::getTimestamp,
+                                //传入起始时间有可能为null
+                                Optional.ofNullable(startTime)
+                                        .map(time -> getTimestamp(DateUtil.parse(time, "yyyy-MM-dd HH:mm:ss")))
+                                        .orElse(0L),
+                                getTimestamp(DateUtil.parse(endTime, "yyyy-MM-dd HH:mm:ss")))
+                        .sum(ElectricMeterDocument::getValue));
+                return BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue())
+                        .setScale(2, RoundingMode.HALF_UP);
+            }
+        }
+        return BigDecimal.ZERO;
+    }
+
     @Override
     public MeteringEnergyRespVO meteringCarbonDecomposition(MeteringEnergyFlowReqVO reqVO) {
         //获取区域能耗总量
         MeteringEnergyRespVO meteringEnergyRespVO = meteringEnergyFlow(reqVO);
         //获取碳排因子(二氧化碳)
         CarbonDataConfigurationDO carbonDataConfigurationDO = carbonDataConfigurationMapper.selectOne(CarbonDataConfigurationDO::getType, reqVO.getType());
-        if (ObjectUtil.isEmpty(carbonDataConfigurationDO)){
-            log.info("非法类型，请求对象：{}",reqVO);
+        if (ObjectUtil.isEmpty(carbonDataConfigurationDO)) {
+            log.info("非法类型，请求对象：{}", reqVO);
             return meteringEnergyRespVO;
         }
         //数据处理
@@ -1008,7 +1057,7 @@ public class MeteringServiceImpl implements MeteringService {
                 .forEach(m -> {
                     m.setValue(
                             m.getValue().multiply(new BigDecimal(carbonDataConfigurationDO.getCarbonDioxide()))
-                                    .divide(new BigDecimal(1000),2,RoundingMode.HALF_UP)
+                                    .divide(new BigDecimal(1000), 2, RoundingMode.HALF_UP)
                     );
                 });
         return meteringEnergyRespVO;
@@ -1017,7 +1066,7 @@ public class MeteringServiceImpl implements MeteringService {
     @Override
     public List<MeteringTypeOrderlyRespVO> meteringTypeDeviceOrderly(MeteringComparisonReqVO reqVO) {
         List<MeteringTypeOrderlyRespVO> mapList = new ArrayList<>();
-        if (null == reqVO.getLocalIds()){
+        if (null == reqVO.getLocalIds()) {
             return mapList;
         }
         for (List<String> deviceIdList : reqVO.getLocalIds()) {
@@ -1031,7 +1080,7 @@ public class MeteringServiceImpl implements MeteringService {
                 throw exception("最多支持10个查询");
             }
             StringBuilder stringBuilder = new StringBuilder();
-            for(int i = 0; i < deviceIdList.size(); i++){
+            for (int i = 0; i < deviceIdList.size(); i++) {
                 //即使deviceId是非法的 也不会告知前端
                 CommonResult<DeviceRespDTO> device = deviceApi.getDevice(deviceIdList.get(i));
                 if (ObjectUtil.isNotEmpty(device.getData())) {
@@ -1042,15 +1091,15 @@ public class MeteringServiceImpl implements MeteringService {
                             stringBuilder.append("+");
                         }
                     }
-                }else {
-                    log.info("当前设备id不存在，deviceId：{}",deviceIdList.get(i));
+                } else {
+                    log.info("当前设备id不存在，deviceId：{}", deviceIdList.get(i));
                 }
             }
             //根据deviceId获取productId
             List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getCheckedData();
             BigDecimal value = BigDecimal.ZERO;
             Set<String> indexNames;
-            if(EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())){
+            if (EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())) {
                 // 电
                 indexNames = esUtils.indexNames(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
@@ -1067,7 +1116,7 @@ public class MeteringServiceImpl implements MeteringService {
                         .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
             }
             // 如果没有索引则全部赋0
-            if(null != indexNames && indexNames.size() > 0) {
+            if (null != indexNames && indexNames.size() > 0) {
                 SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceId, deviceIdList)
@@ -1089,7 +1138,7 @@ public class MeteringServiceImpl implements MeteringService {
     public List<MeteringTypeOrderlyRespVO> meteringTypeDeviceTrend(MeteringComparisonReqVO reqVO) {
         List<MeteringTypeOrderlyRespVO> mapList = new ArrayList<>();
         //没有数据不处理
-        if (null == reqVO.getLocalIds()){
+        if (null == reqVO.getLocalIds()) {
             return mapList;
         }
         //实际上是传设备id list
@@ -1102,7 +1151,7 @@ public class MeteringServiceImpl implements MeteringService {
                 throw exception("最多支持10个查询");
             }
             StringBuilder stringBuilder = new StringBuilder();
-            for(int i = 0; i < deviceIdList.size(); i++){
+            for (int i = 0; i < deviceIdList.size(); i++) {
                 //即使deviceId是非法的 也不会告知前端
                 CommonResult<DeviceRespDTO> device = deviceApi.getDevice(deviceIdList.get(i));
                 if (ObjectUtil.isNotEmpty(device.getData())) {
@@ -1113,8 +1162,8 @@ public class MeteringServiceImpl implements MeteringService {
                             stringBuilder.append("+");
                         }
                     }
-                }else {
-                    log.info("当前设备id不存在，deviceId：{}",deviceIdList.get(i));
+                } else {
+                    log.info("当前设备id不存在，deviceId：{}", deviceIdList.get(i));
                 }
             }
             //准备index
@@ -1123,17 +1172,17 @@ public class MeteringServiceImpl implements MeteringService {
             BigDecimal value = BigDecimal.ZERO;
             //获取产品id
             List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getCheckedData();
-            if (EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())){
+            if (EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())) {
                 //电
                 indexNames = esUtils.indexNames(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
                         .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
-            }else if (EnergyTypeConstants.WATER.getKey().equals(reqVO.getType())){
+            } else if (EnergyTypeConstants.WATER.getKey().equals(reqVO.getType())) {
                 //水
                 indexNames = esUtils.indexNames(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
                         .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
-            }else{
+            } else {
                 //气
                 indexNames = esUtils.indexNames(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
@@ -1146,9 +1195,9 @@ public class MeteringServiceImpl implements MeteringService {
             Duration duration = Duration.between(LocalDateTime.parse(reqVO.getStartTime(), dateTimeFormatter)
                     , LocalDateTime.parse(reqVO.getEndTime(), dateTimeFormatter));
             long daysBetween = 1;
-            if(DateTypeEnum.DAY.equals(countType)){
+            if (DateTypeEnum.DAY.equals(countType)) {
                 daysBetween = duration.toDays();
-            }else if(DateTypeEnum.HOUR.equals(countType)){
+            } else if (DateTypeEnum.HOUR.equals(countType)) {
                 daysBetween = duration.toHours();
             }
 
@@ -1165,16 +1214,16 @@ public class MeteringServiceImpl implements MeteringService {
                 }
                 // 初始化MeteringDeviceRespVO
                 MeteringDeviceRespVO meteringDeviceRespVO = new MeteringDeviceRespVO();
-                if(DateTypeEnum.DAY.equals(countType)){
+                if (DateTypeEnum.DAY.equals(countType)) {
                     //如果维度是天，只要前10位
-                    meteringDeviceRespVO.setDimension(dateTimeFormatter.format(startTime).substring(0,10));
-                }else{
+                    meteringDeviceRespVO.setDimension(dateTimeFormatter.format(startTime).substring(0, 10));
+                } else {
                     meteringDeviceRespVO.setDimension(dateTimeFormatter.format(startTime));
                 }
                 meteringDeviceRespVO.setStartTime(dateTimeFormatter.format(startTime));
                 meteringDeviceRespVO.setEndTime(dateTimeFormatter.format(endTime));
                 meteringDeviceRespVO.setValue(value);
-                if(null != indexNames && indexNames.size() > 0 ) {
+                if (null != indexNames && indexNames.size() > 0) {
                     SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                             .indexName(indexNames.toArray(new String[0]))
                             .in(ElectricMeterDocument::getDeviceId, deviceIdList)
@@ -1469,7 +1518,7 @@ public class MeteringServiceImpl implements MeteringService {
         respVO.setList(resultList);
         return respVO;
     }
-    
+
     @Override
     public void meteringDeviceExport(DeviceLevelPageReqVO reqVO, HttpServletResponse response) {
         // 2024年6月26日: fix#1003763 https://www.tapd.cn/35323954/bugtrace/bugs/view?bug_id=1135323954001003763
@@ -1480,7 +1529,7 @@ public class MeteringServiceImpl implements MeteringService {
                 .orElse(PageResult.empty())
                 .getList();
         List<MeterDeviceExcelVO> list = new ArrayList<>();
-        if(CollUtil.isNotEmpty(deviceLevelRespVOList)){
+        if (CollUtil.isNotEmpty(deviceLevelRespVOList)) {
             list = deviceLevelRespVOList.stream()
                     .map(dl -> {
                         MeterDeviceExcelVO excelVO = new MeterDeviceExcelVO();
@@ -1497,7 +1546,7 @@ public class MeteringServiceImpl implements MeteringService {
         }
         // 获取导出 excel 类型
         Class<?> excelClass = null;
-        switch (reqVO.getType()){
+        switch (reqVO.getType()) {
             case DataTypeConstants.ELECTRICITY_METER:
                 excelClass = MeterDeviceExcelVO.class;
                 break;
@@ -1534,7 +1583,7 @@ public class MeteringServiceImpl implements MeteringService {
                 .getList();
         //对象转换
         List<MeterDeviceHistoryExcelVO> excelList = new ArrayList<>();
-        if(CollUtil.isNotEmpty(deviceLevelRespVOList)){
+        if (CollUtil.isNotEmpty(deviceLevelRespVOList)) {
             excelList = deviceLevelRespVOList.stream()
                     .map(dl -> {
                         MeterDeviceHistoryExcelVO historyExcelVO = new MeterDeviceHistoryExcelVO();
@@ -1555,7 +1604,7 @@ public class MeteringServiceImpl implements MeteringService {
         }
         //分成三种情况
         Class<?> excelClass = null;
-        switch (reqVO.getType()){
+        switch (reqVO.getType()) {
             case DataTypeConstants.ELECTRICITY_METER:
                 excelClass = MeterDeviceHistoryExcelVO.class;
                 break;
@@ -1569,15 +1618,15 @@ public class MeteringServiceImpl implements MeteringService {
                 log.error("【历史抄表】设备类型不匹配");
                 throw exception("【历史抄表】传入父节点类型异常！");
         }
-        try(
-                ExcelWriter excelWriter = EasyExcel.write(response.getOutputStream(),excelClass)
-                        .registerWriteHandler(this.getHorizontalCellStyleStrategy((short)12))
+        try (
+                ExcelWriter excelWriter = EasyExcel.write(response.getOutputStream(), excelClass)
+                        .registerWriteHandler(this.getHorizontalCellStyleStrategy((short) 12))
                         .build()
-        ){
-            WriteSheet sheet = EasyExcel.writerSheet(0,"历史抄表").build();
+        ) {
+            WriteSheet sheet = EasyExcel.writerSheet(0, "历史抄表").build();
             excelWriter.write(excelList, sheet);
-        }catch (Exception e){
-            log.error("[meteringHistoryExportExcel] 导出 excel 失败：[{}]",e.getLocalizedMessage(),e);
+        } catch (Exception e) {
+            log.error("[meteringHistoryExportExcel] 导出 excel 失败：[{}]", e.getLocalizedMessage(), e);
             throw exception("导出历史抄表数据失败！");
         }
     }
@@ -1809,7 +1858,7 @@ public class MeteringServiceImpl implements MeteringService {
                                 .map(device -> new AbstractMap.SimpleEntry<>(deviceCode, device))
                                 .orElse(null);
                     } catch (Exception e) {
-                        log.info("【历史抄表】导入数据保存至ES时查询到该设备不存在,已跳过:{}",deviceCode,e);
+                        log.info("【历史抄表】导入数据保存至ES时查询到该设备不存在,已跳过:{}", deviceCode, e);
                         return null;
                     }
                 })
@@ -1890,25 +1939,25 @@ public class MeteringServiceImpl implements MeteringService {
      * 获取索引名称
      */
     private String getIndexName(String type, DeviceRespDTO device, LocalDateTime collectionTime) {
-            return Optional.ofNullable(EnergyTypeConstants.ofKey(Integer.parseInt(type)))
-                    .map(energyType -> switch (energyType) {
-                        case ELECT -> ElectricMeterMapper.getAndFormatIndexNameSupplier2.get(
-                                String.valueOf(device.getProductId()),
-                                collectionTime
-                        );
-                        case WATER -> WaterMeterMapper.getAndFormatIndexNameSupplier2.get(
-                                String.valueOf(device.getProductId()),
-                                collectionTime
-                        );
-                        case GAS -> GasMeterMapper.getAndFormatIndexNameSupplier2.get(
-                                String.valueOf(device.getProductId()),
-                                collectionTime
-                        );
-                    })
-                    .orElseGet(() -> {
-                        log.warn("不支持的能源类型: {}", type);
-                        return null;
-                    });
+        return Optional.ofNullable(EnergyTypeConstants.ofKey(Integer.parseInt(type)))
+                .map(energyType -> switch (energyType) {
+                    case ELECT -> ElectricMeterMapper.getAndFormatIndexNameSupplier2.get(
+                            String.valueOf(device.getProductId()),
+                            collectionTime
+                    );
+                    case WATER -> WaterMeterMapper.getAndFormatIndexNameSupplier2.get(
+                            String.valueOf(device.getProductId()),
+                            collectionTime
+                    );
+                    case GAS -> GasMeterMapper.getAndFormatIndexNameSupplier2.get(
+                            String.valueOf(device.getProductId()),
+                            collectionTime
+                    );
+                })
+                .orElseGet(() -> {
+                    log.warn("不支持的能源类型: {}", type);
+                    return null;
+                });
     }
 
     @Override
@@ -2054,7 +2103,7 @@ public class MeteringServiceImpl implements MeteringService {
         entity.setLastTotal(lastRecordTotal);
         entity.setLastCollectionTime(lastRecord.getCollectionTime());
     }
-    
+
     @Override
     public PageResult<MeteringHistoryRespVO> getEnergyMeteringHistoryPage(MeteringHistoryReqVO reqVO) {
         if (StrUtil.isBlank(reqVO.getDeviceCode())) {
@@ -2192,8 +2241,8 @@ public class MeteringServiceImpl implements MeteringService {
         return new HorizontalCellStyleStrategy(null, contentWriteCellStyle);
     }
 
-    public BigDecimal convent(String id,LocalDateTime startTime,LocalDateTime endTime) {
-        Set<String> list=new HashSet<>();
+    public BigDecimal convent(String id, LocalDateTime startTime, LocalDateTime endTime) {
+        Set<String> list = new HashSet<>();
         //查询全部关联的设备
         List<ProductDeviceRelationDO> productDeviceRelationDOList = productDeviceRelationService.getBaseMapper()
                 .selectList(
@@ -2221,7 +2270,6 @@ public class MeteringServiceImpl implements MeteringService {
         }
         return allValue;
     }
-
 
 
 }

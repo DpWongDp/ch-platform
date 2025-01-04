@@ -9,10 +9,13 @@ import lombok.Data;
  */
 @Data
 public class MeteringEnergyFlowReqVO {
+
     @Schema(description = "开始时间")
     private String startTime;
+
     @Schema(description = "结束时间")
     private String endTime;
+
     @Schema(description = "类型")
-    private int type;
+    private Integer type;
 }

@@ -10,6 +10,8 @@ import java.util.List;
 @Data
 @ToString(callSuper = true)
 public class MeteringEnergyRespVO {
+
     private List<String>  data;
+
     private List<MeteringEnergyFlowRespVO> links;
 }
