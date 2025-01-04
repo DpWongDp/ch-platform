@@ -13,6 +13,9 @@ spring:
       - optional:classpath:application-${spring.profiles.active}.yaml # 加载【本地】配置
       - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml # 加载【Nacos】的配置
 
+  codec:
+    max-in-memory-size: 100MB
+
   cloud:
     # Spring Cloud Gateway 配置项，对应 GatewayProperties 类
     gateway:
