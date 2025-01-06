@@ -62,10 +62,10 @@ public class BimConvenientPassageController {
         return JSONUtil.toJsonStr(vo);
     }
 
-    @GetMapping("/accessControl/countComeGoByDay")
+    @PostMapping("/accessControl/countComeGoByDay")
     @Operation(summary = "园区访客出入情况", description = "可根据区域编码统计一个月内园区内访客的出入情况")
     @PermitAll
-    public String countComeGoByDay(ComGoByDayReqVO reqVO){
+    public String countComeGoByDay(@RequestBody ComGoByDayReqVO reqVO){
         //根据起止时间 按天统计访客数量(分类型的)
         List<Map<String, Object>> list = bimConvenientPassageService.countComeGoByDay(reqVO);
         return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO), list));
