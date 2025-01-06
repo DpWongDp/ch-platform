@@ -1,4 +1,4 @@
-package com.sn.platform.module.security.api.personnelaccess.dto;
+package com.sn.platform.module.security.api.personnelaccess.dto.resp;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
@@ -12,7 +12,7 @@ import lombok.Data;
  */
 @Data
 @Builder
-public class ComeGoStatisticsDTO {
+public class ComeGoStatisticsRespDTO {
 
     @Schema(description = "访客出园人数")
     private Long visitorGo;
@@ -29,8 +29,8 @@ public class ComeGoStatisticsDTO {
     @Schema(description = "内部人员入园人数")
     private Long insiderCome;
 
-    public static ComeGoStatisticsDTO of(){
-        return ComeGoStatisticsDTO.builder()
+    public static ComeGoStatisticsRespDTO of(){
+        return ComeGoStatisticsRespDTO.builder()
                 .visitorGo(0L)
                 .insiderGo(0L)
                 .total(0L)
