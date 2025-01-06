@@ -2,6 +2,7 @@ package com.sn.platform.module.assets.service.device;
 
 import com.sn.platform.module.assets.controller.admin.device.vo.HomeDeviceCountBySpaceRespVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.HomeDeviceStatusCountRespVO;
+import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
 
 import java.util.List;
@@ -33,4 +34,5 @@ public interface DeviceReportService {
      */
     HomeDeviceCountBySpaceRespVO countBySpace();
 
+    List<DeviceBimStatusDTO> countDeviceStateByLocation(String tenantId, List<String> deviceTypeCodes);
 }

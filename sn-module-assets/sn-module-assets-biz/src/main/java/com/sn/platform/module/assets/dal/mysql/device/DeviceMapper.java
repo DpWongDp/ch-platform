@@ -7,6 +7,7 @@ import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -187,4 +188,7 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @return 结果
      */
     List<String> getDeviceIdsByCategoryCode(@Param(value = "categoryCodeList") List<String> categoryCodeList);
+
+    List<DeviceBimStatusDTO> countDeviceStateByTenantIdAndCategoryCode(@Param(value = "tenantId") String tenantId,
+                                                                       @Param(value = "productCodes") List<String> productCodes);
 }

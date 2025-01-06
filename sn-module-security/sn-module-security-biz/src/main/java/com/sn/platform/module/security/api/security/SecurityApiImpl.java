@@ -8,6 +8,7 @@ import com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.DateStrUtil;
 import com.sn.platform.framework.common.util.json.JsonUtils;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonProportionDataRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
@@ -340,6 +341,7 @@ public class SecurityApiImpl implements SecurityApi {
         return result;
     }
 
+    @TenantIgnore
     @Override
     public CommonResult<AlarmChartRespDTO> countByLocationParentCode(BimAlarmQueryReqDTO bimAlarmQueryReqDTO) {
         AlarmChartRespDTO alarmChartRespDTO = new AlarmChartRespDTO();

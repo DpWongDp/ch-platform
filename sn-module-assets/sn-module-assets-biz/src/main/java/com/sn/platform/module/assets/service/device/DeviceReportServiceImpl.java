@@ -3,6 +3,7 @@ package com.sn.platform.module.assets.service.device;
 import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.HomeDeviceCountBySpaceRespVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.HomeDeviceStatusCountRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -92,5 +94,54 @@ public class DeviceReportServiceImpl implements DeviceReportService{
                 }
         );
         return result;
+    }
+
+    @Override
+    /**
+     * 统计设备状态，并确保所有指定的 deviceTypeCodes 都出现在结果中
+     *
+     * @param tenantId        租户ID
+     * @param deviceTypeCodes 设备类型代码列表
+     * @return 设备状态统计列表
+     */
+    public List<DeviceBimStatusDTO> countDeviceStateByLocation(String tenantId, List<String> deviceTypeCodes) {
+        // 执行原有的 SQL 查询
+        List<DeviceBimStatusDTO> queryResult;
+        if (deviceTypeCodes != null && !deviceTypeCodes.isEmpty()) {
+            queryResult = deviceMapper.countDeviceStateByTenantIdAndCategoryCode(tenantId, deviceTypeCodes);
+        } else {
+            queryResult = deviceMapper.countDeviceStateByTenantIdAndCategoryCode(tenantId, null);
+        }
+
+        // 将查询结果映射为 Map，以 deviceType 为键
+        Map<String, DeviceBimStatusDTO> resultMap = queryResult.stream()
+                .collect(Collectors.toMap(DeviceBimStatusDTO::getDeviceType, dto -> dto));
+
+        // 准备最终的结果列表
+        List<DeviceBimStatusDTO> finalResult = new ArrayList<>();
+
+        // 如果 deviceTypeCodes 不为 null，则确保所有指定的 code 都在最终结果中
+        if (deviceTypeCodes != null && !deviceTypeCodes.isEmpty()) {
+            for (String code : deviceTypeCodes) {
+                if (resultMap.containsKey(code)) {
+                    // 如果查询结果中存在该 code，直接添加
+                    finalResult.add(resultMap.get(code));
+                } else {
+                    // 如果查询结果中不存在该 code，创建一个默认的 DTO
+                    DeviceBimStatusDTO defaultDto = new DeviceBimStatusDTO();
+                    defaultDto.setDeviceType(code);
+                    defaultDto.setOnline(0);
+                    defaultDto.setOffline(0);
+                    defaultDto.setTotal(0);
+                    defaultDto.setOnlineRate("0.0%");
+                    finalResult.add(defaultDto);
+                }
+            }
+        } else {
+            // 如果 deviceTypeCodes 为 null，直接返回查询结果
+            finalResult = queryResult;
+        }
+
+        return finalResult;
     }
 }

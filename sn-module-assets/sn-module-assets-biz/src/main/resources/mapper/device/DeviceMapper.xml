@@ -618,4 +618,33 @@
             </foreach>
     </update>
 
+    <select id="countDeviceStateByTenantIdAndCategoryCode" parameterType="java.lang.String" resultType="com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO">
+        SELECT
+            ap.product_code AS deviceType,
+            SUM(IF(d.state = 'online', 1, 0)) AS online,
+            SUM(IF(d.state = 'offline', 1, 0)) AS offline,
+            COUNT(*) AS total,
+            CONCAT(ROUND(SUM(IF(d.state = 'online', 1, 0)) / COUNT(*) * 100, 1), '%') AS onlineRate
+        FROM
+            assets_device d
+        INNER JOIN
+            assets_product ap ON d.product_id = ap.id
+        <where>
+            d.deleted = 0
+            <if test="productCodes != null">
+            AND
+                ap.product_code IN
+                <foreach collection="productCodes" item="code" open="(" close=")" separator=",">
+                    #{code}
+                </foreach>
+            </if>
+            <if test="tenantId != null and tenantId != ''">
+            AND
+                ap.tenant_id = #{tenantId}
+            </if>
+        </where>
+        GROUP BY
+            ap.product_code;
+    </select>
+
 </mapper>

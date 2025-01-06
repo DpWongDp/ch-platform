@@ -1,6 +1,7 @@
 package com.sn.platform.module.cockpit.framework.rpc.config;
 
 import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.DeviceOverviewApi;
 import com.sn.platform.module.assets.api.product.ProductCategoryApi;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
@@ -15,7 +16,8 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 @EnableFeignClients(clients = {
         RepairOrderApi.class, PatrolOrderApi.class, TemplateOrderApi.class, ProductCategoryApi.class,
-        MeteringOverviewApi.class, SecurityApi.class, DeviceApi.class, SpaceApi.class, PersonnelAccessReportApi.class
+        MeteringOverviewApi.class, SecurityApi.class, DeviceApi.class, SpaceApi.class, PersonnelAccessReportApi.class,
+        DeviceOverviewApi.class
 })
 public class RpcConfiguration {
 }

@@ -3,18 +3,26 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.assets.api.device.DeviceOverviewApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
+import com.sn.platform.module.cockpit.enums.DeviceTypeEnum;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.security.enums.security.TenantMeanEnum;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +36,9 @@ import java.util.Map;
 @RestController
 @Validated
 public class BimPropertyManageController {
+
+    @Resource
+    private DeviceOverviewApi deviceOverviewApi;
 
     @GetMapping("/comeGo/countComeGoByDay")
     @Operation(summary = "车辆出入情况", description = "车辆出入按天的月统计")
@@ -235,10 +246,30 @@ public class BimPropertyManageController {
     @Operation(summary = "设备在线状况查询", description = "根据设备类型编号,区域编号统计所有子系统下设备在线状况")
     @Parameter(name = "deviceTypeCodes", description = "默认为1(所有设备),支持多种类型用逗号分割，如HZ-FHM-CB,HZ-FHM-CK,HZ-YT（常闭防火门，常开防火门，烟感设备）")
     @PermitAll
-    public String countDeviceOnlineRate(String deviceTypeCodes,BaseCountDTO countDTO) {
-        // TODO 待开发
-        List<DeviceStateVO> list = Lists.newArrayList();
-        return JSONUtil.toJsonStr(list);
+    public String countDeviceOnlineRate(@RequestParam(value = "deviceTypeCodes", required = false) String deviceTypeCodes,
+                                        @RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode) {
+        BimResultVO vo = new BimResultVO();
+        deviceLocationCode = TenantMeanEnum.getTenantIdByCode(deviceLocationCode);
+        List<String> deviceTypeCodeList = new ArrayList<>();
+        if (StringUtils.isNotBlank(deviceTypeCodes)){
+            String[] typeCodeArray = deviceTypeCodes.split(",");
+            for (String typeCode : typeCodeArray) {
+                String nameByCode = DeviceTypeEnum.getNameByCode(typeCode);
+                if (StringUtils.isNotBlank(nameByCode)){
+                    deviceTypeCodeList.add(nameByCode);
+                }
+            }
+        }
+        CommonResult<List<DeviceBimStatusDTO>> result = deviceOverviewApi.countDeviceRunStatusByDeviceTypes(deviceLocationCode, deviceTypeCodeList);
+        if (result != null && 0 == result.getCode()){
+            String msg = JSONUtil.toJsonStr(result.getData());
+            vo.setCode("200");
+            vo.setMsg(msg);
+            return msg;
+        }
+        vo.setCode("300");
+        vo.setMsg("查询异常");
+        return JSONUtil.toJsonStr(vo);
     }
 
     @GetMapping("/deviceAnalysis/countChildrenDevice")

@@ -2,6 +2,7 @@ package com.sn.platform.module.assets.api.device;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.device.dto.DeviceBimSpaceStatisticsRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceBimStatisticsRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceProductCountRespDTO;
@@ -9,7 +10,9 @@ import com.sn.platform.module.assets.controller.admin.device.vo.DeviceProductCou
 import com.sn.platform.module.assets.controller.admin.device.vo.ProductDeviceAlarmAnalysisRespVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.ProductDeviceRunBimRespVO;
 import com.sn.platform.module.assets.convert.device.DeviceOverviewConvert;
+import com.sn.platform.module.assets.service.device.DeviceReportService;
 import com.sn.platform.module.assets.service.device.DeviceService;
+import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,6 +35,9 @@ public class DeviceOverviewApiImpl implements DeviceOverviewApi{
 
     @Resource
     private DeviceService deviceService;
+
+    @Resource
+    private DeviceReportService deviceReportService;
 
     @Resource
     private RedisUtil redisUtil;
@@ -119,6 +125,14 @@ public class DeviceOverviewApiImpl implements DeviceOverviewApi{
         list.add(dto3);
         return CommonResult.success(list);
     }
+
+    @TenantIgnore
+    @Override
+    public CommonResult<List<DeviceBimStatusDTO>> countDeviceRunStatusByDeviceTypes(String tenantId, List<String> deviceTypeCodes) {
+        List<DeviceBimStatusDTO> statuList = deviceReportService.countDeviceStateByLocation(tenantId, deviceTypeCodes);
+        return CommonResult.success(statuList);
+    }
+
     private BigDecimal rate(BigDecimal current, BigDecimal previous) {
         if (BigDecimal.ZERO.equals(previous)) {
             if (current.compareTo(BigDecimal.ZERO) > 0) {
