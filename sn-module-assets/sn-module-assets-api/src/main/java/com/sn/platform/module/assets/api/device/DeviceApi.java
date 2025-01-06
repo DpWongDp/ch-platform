@@ -220,4 +220,15 @@ public interface DeviceApi {
     @Operation(summary = "根据产品分类code获取设备列表(忽略租户)")
     @Parameter(name = "categoryCode", description = "产品分类code",required = true)
     CommonResult<List<DeviceTenantRespDTO>> getDeviceIgnoreTenant(@RequestParam("categoryCode") String categoryCode);
+
+    /**
+     * 根据产品分类code和空间code获取设备列表(忽略租户)
+     * @param categoryCode 产品分类code，不为null
+     * @param spaceCode 空间code，不为null
+     * @return 设备列表
+     */
+    @GetMapping(PREFIX + "/list/space-and-category")
+    @Operation(summary = "根据产品分类code和空间code获取设备列表(忽略租户)")
+    CommonResult<List<DeviceTenantRespDTO>> getDeviceListBySpaceAndCategory(@RequestParam("categoryCode") String categoryCode,
+                                                                            @RequestParam("spaceCode") String spaceCode);
 }
