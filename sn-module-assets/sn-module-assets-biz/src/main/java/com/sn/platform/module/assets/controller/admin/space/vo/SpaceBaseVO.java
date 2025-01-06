@@ -25,7 +25,7 @@ public class SpaceBaseVO {
 
     @Schema(description = "父id", requiredMode = Schema.RequiredMode.REQUIRED, example = "15594")
     @NotNull(message = "父id不能为空")
-    private Long parentId;
+    private String parentId;
 
     @Schema(description = "空间面积", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "空间面积不能为空")

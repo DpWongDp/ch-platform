@@ -37,7 +37,7 @@ public class SpaceDO extends BaseDO {
     /**
      * 父id
      */
-    private Long parentId;
+    private String parentId;
     /**
      * 空间面积
      */

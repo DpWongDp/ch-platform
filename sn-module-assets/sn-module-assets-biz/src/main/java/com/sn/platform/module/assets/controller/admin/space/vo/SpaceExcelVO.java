@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 public class SpaceExcelVO {
 
     @ExcelProperty("主键")
-    private Long id;
+    private String id;
 
     @ExcelProperty("空间名称")
     private String spaceName;
@@ -24,7 +24,7 @@ public class SpaceExcelVO {
     private String spaceCode;
 
     @ExcelProperty("父id")
-    private Long parentId;
+    private String parentId;
 
     @ExcelProperty("空间面积")
     private Integer areaSize;

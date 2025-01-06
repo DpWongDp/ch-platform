@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 public class SpaceSimpleRespVO {
 
     @Schema(description = "空间ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    private Long id;
+    private String id;
 
     @Schema(description = "空间名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道")
     private String spaceName;
@@ -21,6 +21,6 @@ public class SpaceSimpleRespVO {
     private String spaceCode;
 
     @Schema(description = "父空间ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    private Long parentId;
+    private String parentId;
 
 }

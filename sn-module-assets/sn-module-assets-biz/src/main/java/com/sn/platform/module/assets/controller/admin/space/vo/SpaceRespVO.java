@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 public class SpaceRespVO extends SpaceBaseVO {
 
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "24767")
-    private Long id;
+    private String id;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime createTime;

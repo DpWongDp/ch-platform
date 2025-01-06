@@ -288,12 +288,12 @@ public class SpaceServiceImpl implements SpaceService {
         List<DeviceDO> devices = deviceService.getBaseMapper().selectList(deviceWrapper);
 
         // 按 spaceId 分组设备
-        Map<Long, List<DeviceDO>> deviceMap = devices.stream()
+        Map<String, List<DeviceDO>> deviceMap = devices.stream()
                 .filter(device -> device.getSpaceId() != null)
-                .collect(Collectors.groupingBy(device -> Long.parseLong(device.getSpaceId())));
+                .collect(Collectors.groupingBy(DeviceDO::getSpaceId));
 
         // 5. 构建空间树
-        Map<Long, SpaceTreeRespVO> nodeMap = spaces.stream()
+        Map<String, SpaceTreeRespVO> nodeMap = spaces.stream()
                 .map(space -> {
                     SpaceTreeRespVO respVO = new SpaceTreeRespVO();
                     BeanUtils.copyProperties(space, respVO);
@@ -304,8 +304,7 @@ public class SpaceServiceImpl implements SpaceService {
 
         List<SpaceTreeRespVO> rootNodes = new ArrayList<>();
         for (SpaceTreeRespVO node : nodeMap.values()) {
-//            if (node.getParentId() == null || node.getParentId() == 0) {
-            if (node.getParentId() == 0) {
+            if ("0".equals(node.getParentId())) {
                 rootNodes.add(node);
             } else {
                 SpaceTreeRespVO parent = nodeMap.get(node.getParentId());
