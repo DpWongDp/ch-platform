@@ -45,13 +45,13 @@ public interface DeviceService {
      *
      * @param id 编号
      */
-    void deleteDevice(Long id);
+    void deleteDevice(String id);
 
     /**
     * 批量删除设备信息
     * @param ids ids
     */
-    void deleteBatchDevice(Set<Long> ids);
+    void deleteBatchDevice(Set<String> ids);
 
     /**
      * 获得设备信息
