@@ -12,7 +12,6 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
-import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.ProductSimpleInfoDTO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleInfoRespVO;
@@ -70,25 +69,26 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
             return;
         }
         // mock tenant id
+        TenantContextHolder.setIgnore(false);
         TenantContextHolder.setTenantId(message.getTenantId());
         // 设备信息
-        String deviceCode = message.getThingId();
-        DeviceRespDTO deviceInfo = getDevice(deviceCode);
+        String thingId = message.getThingId();
+        DeviceRespDTO deviceInfo = getDevice(thingId);
         if (ObjectUtil.isNull(deviceInfo)) {
-            log.warn("[RealTimeMessageConsumer] 设备不存在, deviceCode: [{}] ", deviceCode);
+            log.warn("[RealTimeMessageConsumer] 设备不存在, deviceCode: [{}] ", thingId);
             return;
         }
         // 产品信息
         String productId = deviceInfo.getProductId();
         ProductSimpleInfoDTO productInfo = getProductInfo(productId);
         if (ObjectUtil.isNull(productInfo)) {
-            log.warn("[RealTimeMessageConsumer] 产品不存在, deviceCode: [{}], productId: [{}]", deviceCode, productId);
+            log.warn("[RealTimeMessageConsumer] 产品不存在, deviceCode: [{}], productId: [{}]", thingId, productId);
             return;
         }
         // 生效规则
-        List<RuleInfoRespVO> ruleInfoList = getRuleInfoList(productInfo.getId(), deviceCode);
+        List<RuleInfoRespVO> ruleInfoList = getRuleInfoList(productInfo.getId(), thingId);
         if (CollectionUtil.isEmpty(ruleInfoList)) {
-            log.warn("[RealTimeMessageConsumer] 没有生效的规则, deviceCode: [{}], productId: [{}]", deviceCode, productId);
+            log.warn("[RealTimeMessageConsumer] 没有生效的规则, deviceCode: [{}], productId: [{}]", thingId, productId);
             return;
         }
 
@@ -192,18 +192,17 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
     /**
      * 通过设备编号获取设备信息
      */
-    private DeviceRespDTO getDevice(@NonNull String deviceCode) {
-        String redisKey = CACHE_PREFIX + "DEVICE:" + deviceCode;
+    private DeviceRespDTO getDevice(@NonNull String thingId) {
+        String redisKey = CACHE_PREFIX + "DEVICE:" + thingId;
         if (redisUtil.hasKey(redisKey)) {
             DeviceRespDTO result = JSONUtil.toBean(redisUtil.getStr(redisKey), DeviceRespDTO.class);
             if (ObjectUtil.isNotNull(result)) {
                 return result;
             }
         }
-        TenantContextHolder.setIgnore(true);
-        CommonResult<DeviceRespDTO> byDeviceCode = deviceApi.getByDeviceCode(DeviceQueryRespDTO.of().setDeviceCode(deviceCode));
-        log.info("getDevice: [{}]", JSONUtil.toJsonStr(byDeviceCode));
-        DeviceRespDTO data = Optional.ofNullable(byDeviceCode)
+        CommonResult<DeviceRespDTO> byThirdId = deviceApi.getByThirdId(thingId);
+        log.info("getDevice: [{}]", JSONUtil.toJsonStr(byThirdId));
+        DeviceRespDTO data = Optional.ofNullable(byThirdId)
                 .filter(CommonResult::isSuccess)
                 .map(CommonResult::getData)
                 .orElse(null);
