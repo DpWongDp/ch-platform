@@ -9,6 +9,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.AlarmStatisticsVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.OfficerOnDutyVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.ProductTypeDeviceVO;
+import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
@@ -42,9 +43,9 @@ public class BimFireSafetyController {
     @GetMapping("/alarm/countByLocationParentCode")
     @Operation(summary = "统计异常报警多发地点", description = "根据区域编号和时间统计异常报警多发地点")
     @PermitAll
-    public String countByLocationParentCode(BaseCountDTO countDTO) {
-        BimAlarmQueryReqDTO bimAlarmQueryReqDTO = BeanUtils.toBean(countDTO, BimAlarmQueryReqDTO.class);
-        CommonResult<AlarmChartRespDTO> result = securityApi.countByLocationParentCode(bimAlarmQueryReqDTO);
+    public String countByLocationParentCode(BimAlarmQueryReqDTO reqDTO) {
+        reqDTO.setAlarmType(AlarmTypeEnum.getValueByCode(reqDTO.getAlarmType()));
+        CommonResult<AlarmChartRespDTO> result = securityApi.countByLocationParentCode(reqDTO);
         if (result != null && 0 == result.getCode()){
             return JSONUtil.toJsonStr(result.getData());
         }

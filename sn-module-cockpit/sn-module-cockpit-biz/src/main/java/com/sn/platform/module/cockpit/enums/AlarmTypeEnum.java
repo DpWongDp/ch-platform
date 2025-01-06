@@ -1,4 +1,4 @@
-package com.sn.platform.module.security.enums.security;
+package com.sn.platform.module.cockpit.enums;
 
 /**
  * 枚举类表示不同类型的警报。

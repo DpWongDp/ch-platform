@@ -3,7 +3,6 @@ package com.sn.platform.module.security.service.alarm;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -14,7 +13,6 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateStrUtil;
 import com.sn.platform.framework.common.util.number.IdGenerator;
 import com.sn.platform.framework.common.util.object.BeanUtils;
-import com.sn.platform.framework.common.util.object.ObjectUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
@@ -659,10 +657,6 @@ public class AlarmEventServiceImpl extends ServiceImpl<AlarmEventMapper, AlarmEv
     public List<Map<String, Object>> analysisAlarmOrder(BimAlarmQueryReqDTO reqDTO) {
         if (StringUtils.isNotBlank(reqDTO.getDeviceLocationCode())) {
             reqDTO.setDeviceLocationCode(TenantMeanEnum.getTenantIdByCode(reqDTO.getDeviceLocationCode()));
-        }
-        String alarmType = AlarmTypeEnum.getValueByCode(reqDTO.getAlarmType());
-        if (StringUtils.isNotBlank(alarmType)){
-            reqDTO.setAlarmType(alarmType);
         }
         return alarmEventMapper.analysisAlarmOrder(reqDTO.getStartTime(), reqDTO.getEndTime(), reqDTO.getDeviceLocationCode(), reqDTO.getAlarmType());
     }
