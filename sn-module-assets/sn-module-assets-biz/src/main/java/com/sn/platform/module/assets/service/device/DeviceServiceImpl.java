@@ -234,28 +234,28 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public void deleteDevice(Long id) {
+    public void deleteDevice(String id) {
         // 校验存在
         validateDeviceExists(id);
         // 删除
         deviceMapper.deleteById(id);
     }
 
-    private void validateDeviceExists(Long id) {
+    private void validateDeviceExists(String id) {
         if (deviceMapper.selectById(id) == null) {
             throw exception(DEVICE_NOT_EXISTS);
         }
     }
 
     @Override
-    public void deleteBatchDevice(Set<Long> ids) {
+    public void deleteBatchDevice(Set<String> ids) {
         // 校验存在
         validateDeviceExists(ids);
         // 删除
         deviceMapper.deleteBatchIds(ids);
     }
 
-    private void validateDeviceExists(Set<Long> ids) {
+    private void validateDeviceExists(Set<String> ids) {
         Set<String> idResult = deviceMapper
                 .selectList(DeviceDO::getId, ids)
                 .stream()

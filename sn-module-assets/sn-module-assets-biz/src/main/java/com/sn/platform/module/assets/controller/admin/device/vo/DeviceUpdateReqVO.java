@@ -14,6 +14,6 @@ public class DeviceUpdateReqVO extends DeviceBaseVO {
 
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "7771")
     @NotNull(message = "主键不能为空")
-    private Long id;
+    private String id;
 
 }

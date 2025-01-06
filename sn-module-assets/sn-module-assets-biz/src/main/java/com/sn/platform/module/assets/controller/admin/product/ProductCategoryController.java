@@ -78,7 +78,7 @@ public class ProductCategoryController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('assets:product-category:query')")
     public CommonResult<ProductCategoryRespVO> getProductCategory(@RequestParam("id") String id) {
-        ProductCategoryDO productCategory = productCategoryService.getProductCategory(id);
+        ProductCategoryDO productCategory = productCategoryService.getProductCategoryById(id);
         return success(ProductCategoryConvert.INSTANCE.convert(productCategory));
     }
 

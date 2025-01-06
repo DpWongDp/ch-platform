@@ -118,7 +118,7 @@ public class DeviceController {
     @Operation(summary = "删除设备信息")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('assets:device:delete')")
-    public CommonResult<Boolean> deleteDevice(@RequestParam("id") Long id) {
+    public CommonResult<Boolean> deleteDevice(@RequestParam("id") String id) {
         deviceService.deleteDevice(id);
         return success(true);
     }
@@ -127,7 +127,7 @@ public class DeviceController {
     @Operation(summary = "批量设备信息")
     @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('assets:device:delete')")
-    public CommonResult<Boolean> deleteBatchDevice(@RequestParam("ids") Set<Long> ids) {
+    public CommonResult<Boolean> deleteBatchDevice(@RequestParam("ids") Set<String> ids) {
         deviceService.deleteBatchDevice(ids);
         return success(true);
     }
