@@ -2,6 +2,7 @@ package com.sn.platform.module.assets.service.space;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.common.collect.Lists;
@@ -337,7 +338,33 @@ public class SpaceServiceImpl implements SpaceService {
             }
         });
 
+        // 7. 格式化将所有区域没有挂设备的进行去除
+        this.delNullNode(rootNodes);
+
         return rootNodes;
+    }
+
+    /**
+     * 格式化将所有区域没有挂设备的进行去除
+     * @param rootNodes 所有节点列表
+     */
+    private void delNullNode(List<SpaceTreeRespVO> rootNodes){
+        Iterator<SpaceTreeRespVO> rootIterator = rootNodes.iterator();
+        while (rootIterator.hasNext()) {
+            SpaceTreeRespVO next = rootIterator.next();
+            if(StrUtil.isBlank(next.getDeviceCode())){
+                // 区域节点,如果没有任何子节点说明是空的则直接删除
+                if(next.getChildren() == null || next.getChildren().isEmpty()){
+                    rootIterator.remove();
+                }else {
+                    // 有子节点往下遍历
+                    this.delNullNode(next.getChildren());
+                }
+            }else {
+                // 设备节点,直接退出，因为不会在往下挂
+                break;
+            }
+        }
     }
 
     /**
