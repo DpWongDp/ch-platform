@@ -31,7 +31,7 @@ public interface ProductCategoryApi {
     @GetMapping(PREFIX + "/tree")
     @Operation(summary = "获得产品分类树")
     @Parameter(name = "id", description = "分类id", example = "1024")
-    CommonResult<List<ProductCategoryRespDTO>> getTree(@RequestParam("id") Long id);
+    CommonResult<List<ProductCategoryRespDTO>> getTree(@RequestParam("id") String id);
     
     @PostMapping(PREFIX + "/tree-List-page")
     @Operation(summary = "获取产品设备树的List")

@@ -327,7 +327,7 @@ public class EventAlarmServiceImpl implements EventAlarmService {
     public EventAlarmPointCountRespVO pointRoomEventAlarmStatistics(String spaceId) {
         EventAlarmPointCountRespVO respVO=new EventAlarmPointCountRespVO();
         SecurityDeviceAlarmDTO securityDeviceAlarmDTO=new SecurityDeviceAlarmDTO();
-        securityDeviceAlarmDTO.setDeviceSpaceId(Long.valueOf(spaceId));
+        securityDeviceAlarmDTO.setDeviceSpaceId(spaceId);
         CommonResult<EventAlarmPointCountDTO> result = securityApi.countroomAlarmStatistics(securityDeviceAlarmDTO);
         //转换
             BeanUtils.copyProperties(result.getData(),respVO);

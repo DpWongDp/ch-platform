@@ -37,7 +37,7 @@ public class ProductCategoryApiImpl implements ProductCategoryApi {
     private DeviceService deviceService;
 
     @Override
-    public CommonResult<List<ProductCategoryRespDTO>> getTree(Long id) {
+    public CommonResult<List<ProductCategoryRespDTO>> getTree(String id) {
         List<ProductCategoryTreeDO> list = productCategoryService.getProductCategoryTree(id, null);
         return success(ProductCategoryConvert.INSTANCE.
                 convertListDto(

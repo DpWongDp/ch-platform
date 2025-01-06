@@ -30,7 +30,7 @@ public interface StoreConvert {
      * @param instanceList 实例列表
      * @return 树
      */
-    default List<StoreConfigTreeRespVO> buildSpaceTree(Long id, List<StoreConfigDO> instanceList) {
+    default List<StoreConfigTreeRespVO> buildSpaceTree(String id, List<StoreConfigDO> instanceList) {
         if (CollUtil.isEmpty(instanceList)) {
             return Collections.emptyList();
         }

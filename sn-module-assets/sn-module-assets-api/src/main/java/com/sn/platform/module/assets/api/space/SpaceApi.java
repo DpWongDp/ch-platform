@@ -31,7 +31,7 @@ public interface SpaceApi {
     @GetMapping(PREFIX + "/tree")
     @Operation(summary = "获得空间树")
     @Parameter(name = "id", description = "空间id", example = "1024")
-    CommonResult<List<SpaceRespDTO>> getTree(@RequestParam("id") Long id);
+    CommonResult<List<SpaceRespDTO>> getTree(@RequestParam("id") String id);
 
     @GetMapping(PREFIX + "/tree-device")
     @Operation(summary = "获得空间设备树")

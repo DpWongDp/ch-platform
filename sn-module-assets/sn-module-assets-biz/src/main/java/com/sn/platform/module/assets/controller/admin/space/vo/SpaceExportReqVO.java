@@ -19,7 +19,7 @@ public class SpaceExportReqVO {
     private String spaceCode;
 
     @Schema(description = "父id", example = "15594")
-    private Long parentId;
+    private String parentId;
 
     @Schema(description = "空间面积")
     private Integer areaSize;

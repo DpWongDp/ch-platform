@@ -53,11 +53,11 @@ public interface SpaceMapper extends BaseMapperX<SpaceDO> {
                 .orderByDesc(SpaceDO::getId));
     }
 
-    default List<SpaceDO> selectListByParentId(Collection<Long> parentIds) {
+    default List<SpaceDO> selectListByParentId(Collection<String> parentIds) {
         return selectList(SpaceDO::getParentId, parentIds);
     }
 
-    default List<SpaceDeviceDO> selectSpaceDeviceListByParentId(Collection<Long> parentIds) {
+    default List<SpaceDeviceDO> selectSpaceDeviceListByParentId(Collection<String> parentIds) {
         return SpaceConvert.INSTANCE.convertList05(selectList(SpaceDO::getParentId, parentIds));
     }
 }

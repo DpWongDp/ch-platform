@@ -42,7 +42,7 @@ public class SpaceApiImpl implements SpaceApi {
     private SpaceMapper spaceMapper;
 
     @Override
-    public CommonResult<List<SpaceRespDTO>> getTree(Long id) {
+    public CommonResult<List<SpaceRespDTO>> getTree(String id) {
         List<SpaceDO> list = spaceService.getSpaceList(id);
         return success(
                 SpaceConvert.INSTANCE.

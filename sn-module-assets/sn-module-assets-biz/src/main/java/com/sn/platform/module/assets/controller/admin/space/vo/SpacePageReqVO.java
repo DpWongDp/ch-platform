@@ -27,7 +27,7 @@ public class SpacePageReqVO extends PageParam {
     private String spaceCode;
 
     @Schema(description = "父id", example = "0")
-    private Long parentId;
+    private String parentId;
 
     @Schema(description = "空间面积")
     private Integer areaSize;

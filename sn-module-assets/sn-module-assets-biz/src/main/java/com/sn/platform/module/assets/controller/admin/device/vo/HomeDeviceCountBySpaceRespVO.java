@@ -26,7 +26,7 @@ public class HomeDeviceCountBySpaceRespVO {
     public static class DeviceSpaceData {
 
         @Schema(description = "区域id")
-        private Long spaceId;
+        private String spaceId;
 
         @Schema(description = "区域名称")
         private String spaceName;

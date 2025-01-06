@@ -58,7 +58,7 @@ public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
         return selectOne(ProductCategoryDO::getCategoryCode, categoryCode);
     }
     
-    default List<ProductCategoryTreeDO> selectTreeListByParentId(Collection<Long> parentIds) {
+    default List<ProductCategoryTreeDO> selectTreeListByParentId(Collection<String> parentIds) {
         return ProductCategoryConvert.INSTANCE.convertList05(selectList(new LambdaQueryWrapperX<ProductCategoryDO>().inIfPresent(ProductCategoryDO::getParentId, parentIds)
                 .eqIfPresent(ProductCategoryDO::getStatus, ProductStatusEnum.ON.getStatus())));
     }

@@ -77,11 +77,11 @@ public class StoreConfigServiceImpl implements StoreConfigService {
     }
 
     @Override
-    public List<StoreConfigDO> getStoreList(Long id) {
+    public List<StoreConfigDO> getStoreList(String id) {
         if(ObjectUtil.isNull(id)){
             id = SpaceIdEnum.ROOT.getId();
         }
-        return this.getChildSpaceList(id);
+        return this.getChildSpaceList(Long.valueOf(id));
     }
 
     public List<StoreConfigDO> getChildSpaceList(Long id) {

@@ -17,7 +17,7 @@ import lombok.ToString;
 public class SpaceDevicePageReqDTO extends PageParam {
 
     @Schema(description = "空间id", example = "1024")
-    private Long id;
+    private String id;
 
     @Schema(description = "产品类别编码", required = true, example = "SmartCity")
     @NotNull(message = "产品类别编码不能为空")

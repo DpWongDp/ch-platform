@@ -109,7 +109,7 @@ public interface DeviceService {
      * @param productIds 产品id
      * @return 设备信息列表
      */
-    List<DeviceDO> getDeviceList(Long Id, String productCategory, String productIds);
+    List<DeviceDO> getDeviceList(String Id, String productCategory, String productIds);
 
     /**
      * 根据空间ID获取所有设备

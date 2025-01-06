@@ -28,7 +28,7 @@ public class SpaceDeviceDO extends BaseDO {
      * 主键
      */
     @TableId
-    private Long id;
+    private String id;
     /**
      * 空间名称
      */

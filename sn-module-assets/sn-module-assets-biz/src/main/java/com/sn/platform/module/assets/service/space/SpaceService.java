@@ -23,7 +23,7 @@ public interface SpaceService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createSpace(@Valid SpaceCreateReqVO createReqVO);
+    String createSpace(@Valid SpaceCreateReqVO createReqVO);
 
     /**
      * 更新空间信息
@@ -37,13 +37,13 @@ public interface SpaceService {
      *
      * @param id 编号
      */
-    void deleteSpace(Long id);
+    void deleteSpace(String id);
 
     /**
      * 批量删除空间信息
      * @param ids ids
      */
-    void deleteBatchSpace(Set<Long> ids);
+    void deleteBatchSpace(Set<String> ids);
 
     /**
      * 获得空间信息
@@ -91,14 +91,14 @@ public interface SpaceService {
      * @param id 空间id
      * @return 子空间列表
      */
-    public List<SpaceDO> getChildSpaceList(Long id);
+    public List<SpaceDO> getChildSpaceList(String id);
 
     /**
      * 获取空间列表
      * @param id 空间id
      * @return 空间列表
      */
-    List<SpaceDO> getSpaceList(Long id);
+    List<SpaceDO> getSpaceList(String id);
 
     /**
      * 获取带设备的空间位置树
@@ -106,7 +106,7 @@ public interface SpaceService {
      * @param productCategoryCode 产品类别编码
      * @return 带设备的空间列表
      */
-    List<SpaceDeviceDO> getSpaceDeviceTree(Long id,String productCategoryCode);
+    List<SpaceDeviceDO> getSpaceDeviceTree(String id,String productCategoryCode);
 
     /**
      * 获得指定空间的所有子空间设备
@@ -115,7 +115,7 @@ public interface SpaceService {
      * @param productCategoryCode 产品类别编码
      * @return 子空间列表
      */
-    public List<SpaceDeviceDO> getChildSpaceDeviceList(Long id, String productCategoryCode);
+    public List<SpaceDeviceDO> getChildSpaceDeviceList(String id, String productCategoryCode);
 
     /**
      * 获取空间列表
@@ -130,7 +130,7 @@ public interface SpaceService {
      * @param productCategoryCode 产品类别编码
      * @return 带设备的空间列表
      */
-    List<SpaceDeviceDO> getSpaceFullDeviceTree(Long spaceId,String productCategoryCode);
+    List<SpaceDeviceDO> getSpaceFullDeviceTree(String spaceId,String productCategoryCode);
 
     /**
      * 获得指定空间的所有子空间设备
@@ -139,7 +139,7 @@ public interface SpaceService {
      * @param productCategoryCode 产品类别编码
      * @return 子空间列表
      */
-    public List<SpaceDeviceDO> getChildSpaceFullDeviceList(Long id, String productCategoryCode);
+    public List<SpaceDeviceDO> getChildSpaceFullDeviceList(String id, String productCategoryCode);
 
     /**
      * 按产品分类获取区域树（带设备）

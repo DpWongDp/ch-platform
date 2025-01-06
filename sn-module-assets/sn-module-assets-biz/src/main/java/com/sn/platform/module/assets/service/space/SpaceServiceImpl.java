@@ -61,7 +61,7 @@ public class SpaceServiceImpl implements SpaceService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long createSpace(SpaceCreateReqVO createReqVO) {
+    public String createSpace(SpaceCreateReqVO createReqVO) {
         // 插入
         SpaceDO space = SpaceConvert.INSTANCE.convert(createReqVO);
         validateSpaceRepeat(space);
@@ -82,29 +82,29 @@ public class SpaceServiceImpl implements SpaceService {
     }
 
     @Override
-    public void deleteSpace(Long id) {
+    public void deleteSpace(String id) {
         // 校验存在
         validateSpaceExists(id);
         // 删除
         spaceMapper.deleteById(id);
     }
 
-    private void validateSpaceExists(Long id) {
+    private void validateSpaceExists(String id) {
         if (spaceMapper.selectById(id) == null) {
             throw exception(SPACE_NOT_EXISTS);
         }
     }
 
     @Override
-    public void deleteBatchSpace(Set<Long> ids) {
+    public void deleteBatchSpace(Set<String> ids) {
         // 校验存在
         validateSpaceExists(ids);
         // 删除
         spaceMapper.deleteBatchIds(ids);
     }
 
-    private void validateSpaceExists(Set<Long> ids) {
-        Set<Long> idResult = spaceMapper
+    private void validateSpaceExists(Set<String> ids) {
+        Set<String> idResult = spaceMapper
                 .selectList(SpaceDO::getId, ids)
                 .stream()
                 .map(SpaceDO::getId)
@@ -147,7 +147,7 @@ public class SpaceServiceImpl implements SpaceService {
     }
 
     @Override
-    public List<SpaceDO> getSpaceList(Long id) {
+    public List<SpaceDO> getSpaceList(String id) {
         if(ObjectUtil.isNull(id)){
             id = ROOT.getId();
         }
@@ -155,10 +155,10 @@ public class SpaceServiceImpl implements SpaceService {
     }
 
     @Override
-    public List<SpaceDO> getChildSpaceList(Long id) {
+    public List<SpaceDO> getChildSpaceList(String id) {
         List<SpaceDO> children = new LinkedList<>();
         // 遍历每一层
-        Collection<Long> parentIds = Collections.singleton(id);
+        Collection<String> parentIds = Collections.singleton(id);
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             // 查询当前层，所有的子项
             List<SpaceDO> spaces = spaceMapper.selectListByParentId(parentIds);
@@ -174,7 +174,7 @@ public class SpaceServiceImpl implements SpaceService {
     }
 
     @Override
-    public List<SpaceDeviceDO> getSpaceDeviceTree(Long id,String productCategoryCode) {
+    public List<SpaceDeviceDO> getSpaceDeviceTree(String id,String productCategoryCode) {
         if(ObjectUtil.isNull(id)){
             id = ROOT.getId();
         }
@@ -201,10 +201,10 @@ public class SpaceServiceImpl implements SpaceService {
     }
 
     @Override
-    public List<SpaceDeviceDO> getChildSpaceDeviceList(Long id, String productCategoryCode) {
+    public List<SpaceDeviceDO> getChildSpaceDeviceList(String id, String productCategoryCode) {
         List<SpaceDeviceDO> children = new LinkedList<>();
         // 遍历每一层
-        Collection<Long> parentIds = Collections.singleton(id);
+        Collection<String> parentIds = Collections.singleton(id);
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             // 查询当前层，所有的子项
             List<SpaceDeviceDO> spaces = spaceMapper.selectSpaceDeviceListByParentId(parentIds);
@@ -239,7 +239,7 @@ public class SpaceServiceImpl implements SpaceService {
         }
     }
     @Override
-    public List<SpaceDeviceDO> getSpaceFullDeviceTree(Long spaceId, String productCategoryCode) {
+    public List<SpaceDeviceDO> getSpaceFullDeviceTree(String spaceId, String productCategoryCode) {
         if(ObjectUtil.isNull(spaceId)){
             spaceId = ROOT.getId();
         }
@@ -247,7 +247,7 @@ public class SpaceServiceImpl implements SpaceService {
     }
 
     @Override
-    public List<SpaceDeviceDO> getChildSpaceFullDeviceList(Long spaceId, String productCategoryCode) {
+    public List<SpaceDeviceDO> getChildSpaceFullDeviceList(String spaceId, String productCategoryCode) {
         List<SpaceDeviceDO> children = new LinkedList<>();
         return dealData(spaceId, productCategoryCode,children, 0);
     }
@@ -397,13 +397,13 @@ public class SpaceServiceImpl implements SpaceService {
         return null;
     }
 
-    private List<SpaceDeviceDO>  dealData(Long spaceId, String productCategoryCode, List<SpaceDeviceDO> children, int countChange) {
-        Collection<Long> parentIds = Collections.singleton(spaceId);
+    private List<SpaceDeviceDO>  dealData(String spaceId, String productCategoryCode, List<SpaceDeviceDO> children, int countChange) {
+        Collection<String> parentIds = Collections.singleton(spaceId);
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             // 查询当前层，所有的子项
             List<SpaceDeviceDO> spaces = new ArrayList<>();
             if (children.size() > 0 && parentIds.size() == 1 && parentIds.contains(spaceId)) {
-                Collection<Long> finalParentIds = parentIds;
+                Collection<String> finalParentIds = parentIds;
                 spaces = children.stream().filter(a-> finalParentIds.contains(a.getParentId())).collect(Collectors.toList());
             }else {
                 spaces =  spaceMapper.selectSpaceDeviceListByParentId(parentIds);

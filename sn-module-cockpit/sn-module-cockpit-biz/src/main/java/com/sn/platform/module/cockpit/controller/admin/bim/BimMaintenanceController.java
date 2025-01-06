@@ -113,7 +113,7 @@ public class BimMaintenanceController {
         }
 
         //  获取所有系统类型
-        List<ProductCategoryRespDTO> productCategories = productCategoryApi.getTree(0L).getCheckedData();
+        List<ProductCategoryRespDTO> productCategories = productCategoryApi.getTree("0").getCheckedData();
 
         List<String> topSystemName = productCategories.stream().map(ProductCategoryRespDTO::getCategoryName).toList();
 

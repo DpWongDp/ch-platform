@@ -29,7 +29,7 @@ public class ProductCategoryTreeDO extends BaseDO {
      * 主键
      */
     @TableId
-    private Long id;
+    private String id;
     /**
      * 类别编码
      */

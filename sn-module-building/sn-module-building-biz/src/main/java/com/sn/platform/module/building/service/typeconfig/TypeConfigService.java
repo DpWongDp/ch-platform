@@ -57,6 +57,6 @@ public interface TypeConfigService {
      * @param id 空间id
      * @return 空间列表
      */
-    List<TypeConfigDO> getTypeConfigList(Long id);
+    List<TypeConfigDO> getTypeConfigList(String id);
 
 }

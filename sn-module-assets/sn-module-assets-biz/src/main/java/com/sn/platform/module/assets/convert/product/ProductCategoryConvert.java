@@ -64,7 +64,7 @@ public interface ProductCategoryConvert {
      * @param isProduct 是否带出产品信息
      * @return 树
      */
-    default List<ProductCategoryTreeRespVO> buildProductTree(Long id, List<ProductCategoryTreeDO> instanceList, boolean isProduct) {
+    default List<ProductCategoryTreeRespVO> buildProductTree(String id, List<ProductCategoryTreeDO> instanceList, boolean isProduct) {
         if (CollUtil.isEmpty(instanceList)) {
             return Collections.emptyList();
         }
@@ -75,7 +75,7 @@ public interface ProductCategoryConvert {
 
         // 构建菜单树
         // 使用 LinkedHashMap 的原因，是为了排序 。实际也可以用 Stream API ，就是太丑了。
-        Map<Long, ProductCategoryTreeRespVO> treeNodeMap = new LinkedHashMap<>();
+        Map<String, ProductCategoryTreeRespVO> treeNodeMap = new LinkedHashMap<>();
         if (isProduct) {
             instanceList.forEach(instance -> treeNodeMap.put(instance.getId(), ProductCategoryConvert.INSTANCE.convertTreeProductNodeData(instance)));
         }else {
@@ -162,7 +162,7 @@ public interface ProductCategoryConvert {
 
         // 构建菜单树
         // 使用 LinkedHashMap 的原因，是为了排序 。实际也可以用 Stream API ，就是太丑了。
-        Map<Long, ProductCategoryDeviceTreeRespVO> treeNodeMap = new LinkedHashMap<>();
+        Map<String, ProductCategoryDeviceTreeRespVO> treeNodeMap = new LinkedHashMap<>();
             instanceList.forEach(instance -> treeNodeMap.put(instance.getId(), ProductCategoryConvert.INSTANCE.convertTreeProductDeviceNodeData(instance)));
 
         // 处理父子关系

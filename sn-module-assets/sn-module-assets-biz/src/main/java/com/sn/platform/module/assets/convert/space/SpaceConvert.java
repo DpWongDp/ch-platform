@@ -69,7 +69,7 @@ public interface SpaceConvert {
      * @param instanceList 实例列表
      * @return 树
      */
-    default List<SpaceTreeRespVO> buildSpaceTree(Long id, List<SpaceDO> instanceList) {
+    default List<SpaceTreeRespVO> buildSpaceTree(String id, List<SpaceDO> instanceList) {
         if (CollUtil.isEmpty(instanceList)) {
             return Collections.emptyList();
         }
@@ -80,7 +80,7 @@ public interface SpaceConvert {
 
         // 构建菜单树
         // 使用 LinkedHashMap 的原因，是为了排序 。实际也可以用 Stream API ，就是太丑了。
-        Map<Long, SpaceTreeRespVO> treeNodeMap = new LinkedHashMap<>();
+        Map<String, SpaceTreeRespVO> treeNodeMap = new LinkedHashMap<>();
         instanceList.forEach(instance -> treeNodeMap.put(instance.getId(), SpaceConvert.INSTANCE.convertTreeNode(instance)));
         // 处理父子关系
         treeNodeMap.values().stream().filter(node -> !node.getParentId().equals(SpaceIdEnum.ROOT.getId())).forEach(childNode -> {
@@ -107,7 +107,7 @@ public interface SpaceConvert {
      * @param instanceList 实例列表
      * @return 树
      */
-    default List<SpaceTreeRespVO> buildSpaceDeviceTree(Long id, List<SpaceDeviceDO> instanceList) {
+    default List<SpaceTreeRespVO> buildSpaceDeviceTree(String id, List<SpaceDeviceDO> instanceList) {
         if (CollUtil.isEmpty(instanceList)) {
             return Collections.emptyList();
         }
@@ -118,7 +118,7 @@ public interface SpaceConvert {
 
         // 构建菜单树
         // 使用 LinkedHashMap 的原因，是为了排序 。实际也可以用 Stream API ，就是太丑了。
-        Map<Long, SpaceTreeRespVO> treeNodeMap = new LinkedHashMap<>();
+        Map<String, SpaceTreeRespVO> treeNodeMap = new LinkedHashMap<>();
         instanceList.forEach(instance -> treeNodeMap.put(instance.getId(), convertTreeDeviceNodeData(instance)));
         // 处理父子关系
         treeNodeMap.values().stream().filter(node -> !node.getParentId().equals(SpaceIdEnum.ROOT.getId())).forEach(childNode -> {
@@ -172,7 +172,7 @@ public interface SpaceConvert {
 
         // 构建菜单树
         // 使用 LinkedHashMap 的原因，是为了排序 。实际也可以用 Stream API ，就是太丑了。
-        Map<Long, SpaceTreeRespVO> treeNodeMap = new LinkedHashMap<>();
+        Map<String, SpaceTreeRespVO> treeNodeMap = new LinkedHashMap<>();
         instanceList.forEach(instance -> treeNodeMap.put(instance.getId(), convertTreeDeviceNodeData(instance)));
         // 处理父子关系
         treeNodeMap.values().stream().filter(node -> !node.getParentId().equals(SpaceIdEnum.ROOT.getId())).forEach(childNode -> {

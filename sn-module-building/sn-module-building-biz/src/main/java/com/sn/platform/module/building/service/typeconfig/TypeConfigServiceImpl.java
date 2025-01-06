@@ -77,11 +77,11 @@ public class TypeConfigServiceImpl implements TypeConfigService {
     }
 
     @Override
-    public List<TypeConfigDO> getTypeConfigList(Long id) {
+    public List<TypeConfigDO> getTypeConfigList(String id) {
         if(ObjectUtil.isNull(id)){
             id = SpaceIdEnum.ROOT.getId();
         }
-        return this.getChildSpaceList(id);
+        return this.getChildSpaceList(Long.valueOf(id));
     }
 
     public List<TypeConfigDO> getChildSpaceList(Long id) {

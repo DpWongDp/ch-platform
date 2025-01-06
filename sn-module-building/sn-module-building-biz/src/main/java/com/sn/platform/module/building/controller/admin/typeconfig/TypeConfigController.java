@@ -88,7 +88,7 @@ public class TypeConfigController {
     @GetMapping("/tree")
     @Operation(summary = "获得空间树信息")
     @Parameter(name = "id", description = "编号", required = true, example = "0")
-    public CommonResult<List<TypeConfigTreeRespVO>> getTypeTree(@RequestParam("id") Long id) {
+    public CommonResult<List<TypeConfigTreeRespVO>> getTypeTree(@RequestParam("id") String id) {
         List<TypeConfigDO> list = typeConfigService.getTypeConfigList(id);
         return success(TypeConvert.INSTANCE.buildTypeTree(id, list));
     }

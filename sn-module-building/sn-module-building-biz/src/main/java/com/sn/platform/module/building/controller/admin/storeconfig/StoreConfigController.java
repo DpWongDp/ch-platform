@@ -88,7 +88,7 @@ public class StoreConfigController {
     @GetMapping("/tree")
     @Operation(summary = "获得空间树信息")
     @Parameter(name = "id", description = "编号", required = true, example = "0")
-    public CommonResult<List<StoreConfigTreeRespVO>> getStoreTree(@RequestParam("id") Long id) {
+    public CommonResult<List<StoreConfigTreeRespVO>> getStoreTree(@RequestParam("id") String id) {
         List<StoreConfigDO> list = storeConfigService.getStoreList(id);
         return success(StoreConvert.INSTANCE.buildSpaceTree(id, list));
     }

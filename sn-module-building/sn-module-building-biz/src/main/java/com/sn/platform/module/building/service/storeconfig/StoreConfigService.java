@@ -57,6 +57,6 @@ public interface StoreConfigService {
      * @param id 空间id
      * @return 空间列表
      */
-    List<StoreConfigDO> getStoreList(Long id);
+    List<StoreConfigDO> getStoreList(String id);
 
 }

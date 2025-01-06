@@ -97,7 +97,7 @@ public class ProductCategoryController {
             @Parameter(name = "id", description = "分类id", required = true, example = "1024")
     })
     @PreAuthorize("@ss.hasPermission('assets:product-category:query')")
-    public CommonResult<List<ProductCategoryTreeRespVO>> getProductCategoryTree(@RequestParam("id") Long id) {
+    public CommonResult<List<ProductCategoryTreeRespVO>> getProductCategoryTree(@RequestParam("id") String id) {
         List<ProductCategoryTreeDO> list = productCategoryService.getProductCategoryTree(id, null);
         return success(ProductCategoryConvert.INSTANCE.buildProductTree(id, list, false));
     }
@@ -147,7 +147,7 @@ public class ProductCategoryController {
             @Parameter(name = "deviceType", description = "产品类型", example = "1024")
     })
     @PreAuthorize("@ss.hasPermission('assets:product-category:query')")
-    public CommonResult<List<ProductCategoryTreeRespVO>> getProductTree(@RequestParam("id") Long id, @RequestParam(required = false, name = "deviceType") String deviceType) {
+    public CommonResult<List<ProductCategoryTreeRespVO>> getProductTree(@RequestParam("id") String id, @RequestParam(required = false, name = "deviceType") String deviceType) {
         List<ProductCategoryTreeDO> list = productCategoryService.getProductCategoryTree(id, deviceType);
         return success(ProductCategoryConvert.INSTANCE.buildProductTree(id, list, true));
     }
@@ -155,7 +155,7 @@ public class ProductCategoryController {
     @Operation(summary = "根据父id获得产品分类下全部设备列表")
     @Parameter(name = "id", description = "分类id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('assets:product-category:query')")
-    public CommonResult<List<DeviceDO>> getProductDeviceList(@RequestParam("id") Long id) {
+    public CommonResult<List<DeviceDO>> getProductDeviceList(@RequestParam("id") String id) {
         List<DeviceDO> list = productCategoryService.getProductDeviceList(id);
         return success(list);
     }

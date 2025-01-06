@@ -107,13 +107,13 @@ public interface ProductCategoryService {
      * @param type 设备类型
      * @return 分类列表
      */
-    List<ProductCategoryTreeDO> getProductCategoryTree(Long id, String type);
+    List<ProductCategoryTreeDO> getProductCategoryTree(String id, String type);
     /**
      * 根据父id获得产品分类下全部设备列表
      * @param id 分类父id
      * @return 分类列表
      */
-    List<DeviceDO> getProductDeviceList( Long id);
+    List<DeviceDO> getProductDeviceList(String id);
     /**
      * 根据产品code获得产品分类下全部设备列表
      * @param categoryCode 分类父id

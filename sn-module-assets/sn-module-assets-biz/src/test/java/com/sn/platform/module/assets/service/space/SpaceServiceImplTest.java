@@ -44,7 +44,7 @@ public class SpaceServiceImplTest extends BaseDbUnitTest {
         SpaceCreateReqVO reqVO = randomPojo(SpaceCreateReqVO.class);
 
         // 调用
-        Long spaceId = spaceService.createSpace(reqVO);
+        String spaceId = spaceService.createSpace(reqVO);
         // 断言
         assertNotNull(spaceId);
         // 校验记录的属性是否正确
@@ -84,7 +84,7 @@ public class SpaceServiceImplTest extends BaseDbUnitTest {
         SpaceDO dbSpace = randomPojo(SpaceDO.class);
         spaceMapper.insert(dbSpace);// @Sql: 先插入出一条存在的数据
         // 准备参数
-        Long id = dbSpace.getId();
+        String id = dbSpace.getId();
 
         // 调用
         spaceService.deleteSpace(id);
@@ -95,7 +95,7 @@ public class SpaceServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testDeleteSpace_notExists() {
         // 准备参数
-        Long id = randomLongId();
+        String id = String.valueOf(randomLongId());
 
         // 调用, 并断言异常
         assertServiceException(() -> spaceService.deleteSpace(id), SPACE_NOT_EXISTS);

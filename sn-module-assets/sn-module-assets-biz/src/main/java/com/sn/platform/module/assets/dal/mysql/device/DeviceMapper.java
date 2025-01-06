@@ -62,7 +62,7 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @param spaceId 空间ID
      * @return 设备信息列表
      */
-    List<DeviceDO> getDeviceListBySpaceAndProduct(@Param("spaceId") Long spaceId, @Param("categoryCode") String categoryCode, @Param("productIds") String productIds);
+    List<DeviceDO> getDeviceListBySpaceAndProduct(@Param("spaceId") String spaceId, @Param("categoryCode") String categoryCode, @Param("productIds") String productIds);
     /**
      * 分页查询设备
      * @param page 分页参数

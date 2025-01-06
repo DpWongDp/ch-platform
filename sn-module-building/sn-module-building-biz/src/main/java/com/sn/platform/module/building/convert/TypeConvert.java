@@ -30,7 +30,7 @@ public interface TypeConvert {
      * @param instanceList 实例列表
      * @return 树
      */
-    default List<TypeConfigTreeRespVO> buildTypeTree(Long id, List<TypeConfigDO> instanceList) {
+    default List<TypeConfigTreeRespVO> buildTypeTree(String id, List<TypeConfigDO> instanceList) {
         if (CollUtil.isEmpty(instanceList)) {
             return Collections.emptyList();
         }

@@ -21,7 +21,7 @@ public class ProductCategoryBaseVO {
 
     @Schema(description = "父id", requiredMode = Schema.RequiredMode.REQUIRED, example = "17089")
     @NotNull(message = "父id不能为空")
-    private Long parentId;
+    private String parentId;
 
     @Schema(description = "排序序号", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "排序序号不能为空")

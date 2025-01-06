@@ -9,7 +9,7 @@ import lombok.ToString;
 @ToString(callSuper = true)
 public class DevicePointRoomRespVO {
     @Schema(description = "区域id", requiredMode = Schema.RequiredMode.REQUIRED)
-    private Long spaceId;
+    private String spaceId;
     @Schema(description = "区域名字", requiredMode = Schema.RequiredMode.REQUIRED)
     private String spaceName;
     @Schema(description = "当前状态", requiredMode = Schema.RequiredMode.REQUIRED)

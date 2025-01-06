@@ -67,9 +67,9 @@ public class DeviceReportServiceImpl implements DeviceReportService{
     @Override
     public HomeDeviceCountBySpaceRespVO countBySpace() {
         //获取第三次的区域id
-        List<Long> parentIdList = new ArrayList<>();
+        List<String> parentIdList = new ArrayList<>();
         List<SpaceDO> spaceList = new ArrayList<>();
-        parentIdList.add(0L);
+        parentIdList.add("0");
         for (int i = 1; i <= 3; i++) {
             spaceList = spaceMapper.selectListByParentId(parentIdList);
             parentIdList = spaceList.stream().map(SpaceDO::getId).toList();

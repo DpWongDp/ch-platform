@@ -338,7 +338,7 @@ public class DeviceServiceImpl implements DeviceService {
             //传空间id，说明是区域页签
             List<String> spaceIdList = new ArrayList<>();
             spaceIdList.add(pageReqVO.getSpaceId());
-            List<SpaceDO> spaceList = spaceService.getSpaceList(Long.parseLong(pageReqVO.getSpaceId()));
+            List<SpaceDO> spaceList = spaceService.getSpaceList(pageReqVO.getSpaceId());
             if (CollUtil.isNotEmpty(spaceList)) {
                 spaceList.forEach(spaceDO -> spaceIdList.add(String.valueOf(spaceDO.getId())));
             }
@@ -361,7 +361,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public List<DeviceDO> getDeviceList(Long id, String productCategory, String productIds) {
+    public List<DeviceDO> getDeviceList(String id, String productCategory, String productIds) {
         return deviceMapper.getDeviceListBySpaceAndProduct(id, productCategory, productIds);
     }
 
@@ -1523,7 +1523,7 @@ public class DeviceServiceImpl implements DeviceService {
             //传空间id，说明是区域页签
             List<String> spaceIdList = new ArrayList<>();
             spaceIdList.add(pageReqVO.getSpaceId());
-            List<SpaceDO> spaceList = spaceService.getSpaceList(Long.parseLong(pageReqVO.getSpaceId()));
+            List<SpaceDO> spaceList = spaceService.getSpaceList(pageReqVO.getSpaceId());
             if (CollUtil.isNotEmpty(spaceList)){
                 spaceList.forEach(spaceDO -> spaceIdList.add(String.valueOf(spaceDO.getId())));
             }

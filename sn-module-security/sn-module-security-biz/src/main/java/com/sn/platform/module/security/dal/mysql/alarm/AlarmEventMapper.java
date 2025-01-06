@@ -151,7 +151,7 @@ public interface AlarmEventMapper extends BaseMapperX<AlarmEventDO> {
      * 获取低碳工厂-环境监测-重点设备房-近一月告警概览
      * @return
      */
-    EventAlarmPointCountDTO recentThirtyAlarmNum(@Param("spaceId") Long spaceId);
+    EventAlarmPointCountDTO recentThirtyAlarmNum(@Param("spaceId") String spaceId);
 
     /**
      * 根据时间参数、区域和告警类型统计告警记录

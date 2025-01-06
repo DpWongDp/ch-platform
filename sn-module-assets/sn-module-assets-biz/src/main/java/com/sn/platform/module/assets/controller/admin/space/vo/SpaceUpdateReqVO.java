@@ -14,6 +14,6 @@ public class SpaceUpdateReqVO extends SpaceBaseVO {
 
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "24767")
     @NotNull(message = "主键不能为空")
-    private Long id;
+    private String id;
 
 }

@@ -146,12 +146,12 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     }
 
     @Override
-    public List<ProductCategoryTreeDO> getProductCategoryTree(Long id, String type) {
+    public List<ProductCategoryTreeDO> getProductCategoryTree(String id, String type) {
         return this.getChildProductCategoryList(id, type);
     }
     
     @Override
-    public List<DeviceDO> getProductDeviceList(Long id) {
+    public List<DeviceDO> getProductDeviceList(String id) {
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectById(id);
         List<String> codeList = ListUtils.newArrayList(productCategoryDO.getCategoryCode());
         List<ProductCategoryDO> productCategoryDOS
@@ -180,16 +180,16 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         wrapper.eq(true, ProductCategoryDO::getCategoryCode, code);
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectOne(wrapper);
         if (ObjectUtil.isNotEmpty(productCategoryDO)) {
-            List<ProductCategoryTreeDO> list = this.getChildProductDeviceCategoryList(Long.valueOf(productCategoryDO.getId()));
+            List<ProductCategoryTreeDO> list = this.getChildProductDeviceCategoryList(productCategoryDO.getId());
             return ProductCategoryConvert.INSTANCE.buildProductTreeOnCode(list, true, productCategoryDO.getId());
         }
         return Collections.emptyList();
     }
 
-    public List<ProductCategoryTreeDO> getChildProductCategoryList(Long id, String type) {
+    public List<ProductCategoryTreeDO> getChildProductCategoryList(String id, String type) {
         List<ProductCategoryTreeDO> children = new LinkedList<>();
         // 遍历每一层
-        Collection<Long> parentIds = Collections.singleton(id);
+        Collection<String> parentIds = Collections.singleton(id);
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             // 查询当前层，所有的子项
             List<ProductCategoryTreeDO> productCategoryDO = productCategoryMapper.selectTreeListByParentId(parentIds);
@@ -213,10 +213,10 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         }
         return children;
     }
-    public List<ProductCategoryTreeDO> getChildProductDeviceCategoryList(Long id) {
+    public List<ProductCategoryTreeDO> getChildProductDeviceCategoryList(String id) {
         List<ProductCategoryTreeDO> children = new LinkedList<>();
         // 遍历每一层
-        Collection<Long> parentIds = Collections.singleton(id);
+        Collection<String> parentIds = Collections.singleton(id);
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             // 查询当前层，所有的子项
             List<ProductCategoryTreeDO> productCategoryDO = productCategoryMapper.selectTreeListByParentId(parentIds);

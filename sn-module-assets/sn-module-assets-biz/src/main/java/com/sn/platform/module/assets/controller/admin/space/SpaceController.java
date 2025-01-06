@@ -41,7 +41,7 @@ public class SpaceController {
     @PostMapping("/create")
     @Operation(summary = "创建空间信息")
     @PreAuthorize("@ss.hasPermission('assets:space:create')")
-    public CommonResult<Long> createSpace(@Valid @RequestBody SpaceCreateReqVO createReqVO) {
+    public CommonResult<String> createSpace(@Valid @RequestBody SpaceCreateReqVO createReqVO) {
         return success(spaceService.createSpace(createReqVO));
     }
 
@@ -57,7 +57,7 @@ public class SpaceController {
     @Operation(summary = "删除空间信息")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('assets:space:delete')")
-    public CommonResult<Boolean> deleteSpace(@RequestParam("id") Long id) {
+    public CommonResult<Boolean> deleteSpace(@RequestParam("id") String id) {
         spaceService.deleteSpace(id);
         return success(true);
     }
@@ -66,7 +66,7 @@ public class SpaceController {
     @Operation(summary = "批量空间信息")
     @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('assets:space:delete')")
-    public CommonResult<Boolean> deleteBatchSpace(@RequestParam("ids") Set<Long> ids) {
+    public CommonResult<Boolean> deleteBatchSpace(@RequestParam("ids") Set<String> ids) {
         spaceService.deleteBatchSpace(ids);
         return success(true);
     }
@@ -92,7 +92,7 @@ public class SpaceController {
     @Operation(summary = "获得空间树信息")
     @Parameter(name = "id", description = "编号", required = true, example = "0")
     @PreAuthorize("@ss.hasPermission('assets:space:query')")
-    public CommonResult<List<SpaceTreeRespVO>> getSpaceTree(@RequestParam("id") Long id) {
+    public CommonResult<List<SpaceTreeRespVO>> getSpaceTree(@RequestParam("id") String id) {
         List<SpaceDO> list = spaceService.getSpaceList(id);
         list.sort(Comparator.comparing(SpaceDO::getSort));
         return success(SpaceConvert.INSTANCE.buildSpaceTree(id, list));
@@ -110,7 +110,7 @@ public class SpaceController {
     @GetMapping("/list-all-simple")
     @Operation(summary = "获取空间精简信息列表", description = "只包含被开启的空间，主要用于前端的下拉选项")
     @PreAuthorize("@ss.hasPermission('assets:space:query')")
-    public CommonResult<List<SpaceSimpleTreeRespVO>> getSimpleSpaceList(@RequestParam("id") Long id) {
+    public CommonResult<List<SpaceSimpleTreeRespVO>> getSimpleSpaceList(@RequestParam("id") String id) {
         // 获得空间列表，只要开启状态的
         List<SpaceDO> list = spaceService.getSpaceList(id);
         // 排序后，返回给前端
@@ -148,7 +148,7 @@ public class SpaceController {
     @Parameter(name = "id", description = "编号", required = true, example = "0")
     @Parameter(name = "productCategory", description = "产品类别编码", required = true, example = "0")
     @PreAuthorize("@ss.hasPermission('assets:space:query')")
-    public CommonResult<List<SpaceTreeRespVO>> getSpaceTreeDevice(@RequestParam("id") Long id, @RequestParam("productCategory") String productCategory) {
+    public CommonResult<List<SpaceTreeRespVO>> getSpaceTreeDevice(@RequestParam("id") String id, @RequestParam("productCategory") String productCategory) {
         List<SpaceDeviceDO> spaceList = spaceService.getSpaceDeviceTree(id, productCategory);
         spaceList.sort(Comparator.comparing(SpaceDeviceDO::getId));
         return success(SpaceConvert.INSTANCE.buildSpaceDeviceTree(id, spaceList));

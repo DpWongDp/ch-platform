@@ -24,5 +24,5 @@ public class SecurityDeviceAlarmDTO {
     @Schema(description = "设备产品列表")
     private List<Long> deviceProductList;
     @Schema(description = "设备位置")
-    private Long deviceSpaceId;
+    private String deviceSpaceId;
 }
