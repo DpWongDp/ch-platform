@@ -2,7 +2,7 @@
   <configuration default="false" name="sn-security" type="docker-deploy" factoryName="dockerfile" server-name="Docker244">
     <deployment type="dockerfile">
       <settings>
-        <option name="imageTag" value="sn-security:241226" />
+        <option name="imageTag" value="sn-security:250106" />
         <option name="containerName" value="sn-security" />
         <option name="portBindings">
           <list>

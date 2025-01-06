@@ -367,7 +367,7 @@
             <when test="vo.categoryCode != null and vo.categoryCode  !=''">
                 inner JOIN (SELECT t3.*
                 FROM (
-                SELECT t1.*, IF ( FIND_IN_SET( parent_id, @pids ) > 0, @pids := CONCAT( @pids, ',', id ), '0' ) AS is_child
+                SELECT t1.*, IF ( FIND_IN_SET(parent_id COLLATE utf8mb4_unicode_ci, @pids COLLATE utf8mb4_unicode_ci) > 0, @pids := CONCAT( @pids, ',', id ), '0' ) AS is_child
                 FROM assets_product_category AS t1,
                 ( SELECT @pids := (SELECT id FROM assets_product_category WHERE category_code = #{vo.categoryCode} LIMIT 1) ) AS t2
                 ORDER BY t1.id ASC
@@ -520,7 +520,7 @@
                 inner JOIN assets_product_category t4 ON (t4.category_code = #{categoryCode})
                 inner JOIN (SELECT t3.*
                             FROM (
-                                     SELECT t1.*, IF ( FIND_IN_SET( parent_id, @pids ) > 0, @pids := CONCAT( @pids, ',', id ), '0' ) AS is_child
+                                     SELECT t1.*, IF ( FIND_IN_SET(parent_id COLLATE utf8mb4_unicode_ci, @pids COLLATE utf8mb4_unicode_ci) > 0, @pids := CONCAT( @pids, ',', id ), '0' ) AS is_child
                                      FROM assets_product_category AS t1,
                                           ( SELECT @pids := (SELECT id FROM assets_product_category WHERE category_code = #{categoryCode} LIMIT 1) ) AS t2
                                      ORDER BY t1.id ASC

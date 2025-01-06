@@ -11,7 +11,7 @@
     <select id="selectListByTypeParentId" resultType="java.lang.Long">
         select prc.id from building_rcategory_config as prc where prc.type_id in(SELECT t3.id
            FROM(SELECT t1.*,
-             IF (FIND_IN_SET(parent_id, @pids) > 0,@pids := CONCAT(@pids, ',', id),'0') AS ischild
+             IF (FIND_IN_SET(parent_id COLLATE utf8mb4_unicode_ci, @pids COLLATE utf8mb4_unicode_ci) > 0,@pids := CONCAT(@pids, ',', id),'0') AS ischild
              FROM(SELECT t.id,t.parent_id,t.type_name
                  FROM building_type_config AS t
                     ORDER BY t.id ASC) t1,

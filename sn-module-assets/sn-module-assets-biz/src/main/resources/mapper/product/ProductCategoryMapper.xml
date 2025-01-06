@@ -5,7 +5,7 @@
     <select id="selectAllChildCategoryCodeByParentId"
             resultType="com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO">
         SELECT t3.*
-        FROM (SELECT t1.*, IF(FIND_IN_SET(parent_id, @pids) > 0, @pids := CONCAT(@pids, ',', id), '0') AS is_child
+        FROM (SELECT t1.*, IF(FIND_IN_SET(parent_id COLLATE utf8mb4_unicode_ci, @pids COLLATE utf8mb4_unicode_ci) > 0, @pids := CONCAT(@pids, ',', id), '0') AS is_child
               FROM assets_product_category AS t1,
                    (SELECT @pids := #{parentId}) AS t2
               ORDER BY t1.id ASC) t3
