@@ -660,4 +660,10 @@ public class AlarmEventServiceImpl extends ServiceImpl<AlarmEventMapper, AlarmEv
         }
         return alarmEventMapper.analysisAlarmOrder(reqDTO.getStartTime(), reqDTO.getEndTime(), reqDTO.getDeviceLocationCode(), reqDTO.getAlarmType());
     }
+
+    @Override
+    public Map<String, Object> countAlarmStatistics(BimAlarmQueryReqDTO reqDTO) {
+        return alarmEventMapper.countAlarmStatistics(reqDTO.getStartTime(), reqDTO.getEndTime(),
+                reqDTO.getDeviceLocationCode(), reqDTO.getAlarmType());
+    }
 }

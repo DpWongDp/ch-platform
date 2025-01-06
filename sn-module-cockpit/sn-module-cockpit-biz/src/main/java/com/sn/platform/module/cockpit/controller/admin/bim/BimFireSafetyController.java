@@ -14,6 +14,7 @@ import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
+import com.sn.platform.module.security.enums.security.TenantMeanEnum;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
@@ -101,11 +102,16 @@ public class BimFireSafetyController {
     @GetMapping("/alarm/countAlarmStatistics")
     @Operation(summary = "根据区域统计报警记录", description = "根据区域编号统计报警记录占比")
     @PermitAll
-    public String countAlarmStatistics(BaseCountDTO countDTO) {
-        // TODO 待开发
+    public String countAlarmStatistics(BimAlarmQueryReqDTO reqDTO) {
         BimResultVO vo = new BimResultVO();
-        vo.setCode("200");
-        vo.setMsg(new AlarmStatisticsVO());
+        reqDTO.setAlarmType(AlarmTypeEnum.getValueByCode(reqDTO.getAlarmType()));
+        reqDTO.setDeviceLocationCode(TenantMeanEnum.getTenantIdByCode(reqDTO.getDeviceLocationCode()));
+        CommonResult<Map<String, Object>> result = securityApi.countAlarmStatistics(reqDTO);
+        if (result != null && 0 == result.getCode()){
+            vo.setMsg(result.getData());
+            vo.setCode("200");
+            return JSONUtil.toJsonStr(vo);
+        }
         return JSONUtil.toJsonStr(vo);
     }
 

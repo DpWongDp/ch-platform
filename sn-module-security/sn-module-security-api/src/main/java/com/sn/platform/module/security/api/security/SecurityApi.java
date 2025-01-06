@@ -129,10 +129,19 @@ public interface SecurityApi {
     /**
      * 通过时间和区域去统计异常报警多发地点
      * @param bimAlarmQueryReqDTO 统计异常报警查询对象
-     * @return AI 告警数量
+     * @return 告警数量
      */
     @PostMapping(PREFIX + "/alarm/countByLocationParentCode")
     @Operation(summary = "根据时间获取告警数量")
     CommonResult<AlarmChartRespDTO> countByLocationParentCode(@RequestBody BimAlarmQueryReqDTO bimAlarmQueryReqDTO);
+
+    /**
+     * 根据区域统计报警记录
+     * @param bimAlarmQueryReqDTO 统计异常报警查询对象
+     * @return 各个时间区间的报警数量
+     */
+    @PostMapping(PREFIX + "/alarm/countAlarmStatistics")
+    @Operation(summary = "根据区域统计报警记录")
+    CommonResult<Map<String, Object>> countAlarmStatistics(@RequestBody BimAlarmQueryReqDTO bimAlarmQueryReqDTO);
 
 }

@@ -367,4 +367,11 @@ public class SecurityApiImpl implements SecurityApi {
         alarmChartRespDTO.setSeries(seriesList);
         return CommonResult.success(alarmChartRespDTO);
     }
+
+    @TenantIgnore
+    @Override
+    public CommonResult<Map<String, Object>> countAlarmStatistics(BimAlarmQueryReqDTO bimAlarmQueryReqDTO) {
+        Map<String, Object> map = alarmEventService.countAlarmStatistics(bimAlarmQueryReqDTO);
+        return CommonResult.success(map);
+    }
 }

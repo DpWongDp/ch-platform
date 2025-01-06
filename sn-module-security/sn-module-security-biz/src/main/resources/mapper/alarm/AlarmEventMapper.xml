@@ -332,4 +332,47 @@
         GROUP BY
             device_space
     </select>
+
+    <select id="countAlarmStatistics" resultType="java.util.Map">
+        SELECT
+        COUNT(*) AS total,
+        IFNULL(SUM(CASE
+        WHEN alarm_time &gt;= CURDATE()
+        AND alarm_time &lt; CURDATE() + INTERVAL 1 DAY
+        THEN 1
+        ELSE 0
+        END), 0) AS currentDay,
+        IFNULL(SUM(CASE
+        WHEN YEARWEEK(alarm_time, 1) = YEARWEEK(CURDATE(), 1)
+        THEN 1
+        ELSE 0
+        END), 0) AS currentWeek,
+        IFNULL(SUM(CASE
+        WHEN alarm_time &gt;= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+        AND alarm_time &lt; DATE_FORMAT(CURDATE() + INTERVAL 1 MONTH, '%Y-%m-01')
+        THEN 1
+        ELSE 0
+        END), 0) AS currentMonth,
+        IFNULL(SUM(CASE
+        WHEN alarm_time &gt;= DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01')
+        AND alarm_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+        THEN 1
+        ELSE 0
+        END), 0) AS lastMonth
+        FROM
+        security_alarm_record
+        <where>
+            deleted = 0
+            <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+                AND alarm_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+            <if test="alarmType != null and alarmType != ''">
+                AND alarm_type = #{alarmType}
+            </if>
+            <if test="deviceLocationCode != null and deviceLocationCode != ''">
+                AND tenant_id = #{deviceLocationCode}
+            </if>
+        </where>
+    </select>
+
 </mapper>

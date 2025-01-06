@@ -158,4 +158,6 @@ public interface AlarmEventService extends IService<AlarmEventDO> {
      * @return 告警记录统计
      */
     List<Map<String, Object>>  analysisAlarmOrder(BimAlarmQueryReqDTO reqDTO);
+
+    Map<String, Object> countAlarmStatistics(BimAlarmQueryReqDTO reqDTO);
 }

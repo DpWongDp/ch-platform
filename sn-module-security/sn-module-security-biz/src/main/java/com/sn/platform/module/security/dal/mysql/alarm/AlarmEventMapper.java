@@ -165,4 +165,17 @@ public interface AlarmEventMapper extends BaseMapperX<AlarmEventDO> {
                                            @Param(value = "endTime") String endTime,
                                            @Param(value = "deviceLocationCode") String deviceLocationCode,
                                            @Param(value = "alarmType") String alarmType);
+
+    /**
+     * 根据时间参数、区域和告警类型统计各个时间段的告警记录
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @param deviceLocationCode 区域编号
+     * @param alarmType 告警类型
+     * @return 告警记录统计结果
+     */
+    Map<String, Object> countAlarmStatistics(@Param(value = "startTime") String startTime,
+                                                 @Param(value = "endTime") String endTime,
+                                                 @Param(value = "deviceLocationCode") String deviceLocationCode,
+                                                 @Param(value = "alarmType") String alarmType);
 }
