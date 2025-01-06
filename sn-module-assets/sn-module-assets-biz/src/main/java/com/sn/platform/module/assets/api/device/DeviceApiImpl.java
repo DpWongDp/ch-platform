@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -755,5 +756,24 @@ public class DeviceApiImpl implements DeviceApi {
                         }
                 ).toList()
         );
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<List<DeviceTenantRespDTO>> getDeviceListBySpaceAndCategory(String categoryCode, String spaceCode) {
+        List<DeviceDO> deviceDOList = deviceService.getDeviceListByCategoryCode(categoryCode);
+        SpaceDO space = spaceService.getSpaceByCode(spaceCode);
+        List<DeviceTenantRespDTO> resultList = deviceDOList.stream()
+                .filter(deviceDO -> ObjectUtil.isNotNull(space)
+                        && deviceDO.getSpaceId().equals(String.valueOf(space.getId()))
+                )
+                .map(
+                        deviceDO -> {
+                            DeviceTenantRespDTO respDTO = new DeviceTenantRespDTO();
+                            BeanUtil.copyProperties(deviceDO, respDTO);
+                            return respDTO;
+                        }
+                ).toList();
+        return success(resultList);
     }
 }

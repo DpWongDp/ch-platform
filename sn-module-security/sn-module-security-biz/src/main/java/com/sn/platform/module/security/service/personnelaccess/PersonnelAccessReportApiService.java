@@ -1,6 +1,8 @@
 package com.sn.platform.module.security.service.personnelaccess;
 
-import com.sn.platform.module.security.api.personnelaccess.dto.ComeGoStatisticsDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoByDayReqDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoByDayRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 
 import java.util.List;
 
@@ -12,5 +14,17 @@ import java.util.List;
  */
 public interface PersonnelAccessReportApiService {
 
-    ComeGoStatisticsDTO getComeGoStatisticsByDeviceIdList(List<String> deviceIdList);
+    /**
+     * 根据设备列表统计各类通行记录
+     * @param deviceIdList 设备id集合
+     * @return 统计数据
+     */
+    ComeGoStatisticsRespDTO getComeGoStatisticsByDeviceIdList(List<String> deviceIdList);
+
+    /**
+     * 按日统计人员通行数量
+     * @param reqDTO 参数，包括:开始时间、结束时间、通行类型、人员类型、设备id集合
+     * @return 统计数据
+     */
+    List<ComeGoByDayRespDTO> countComeGoByDay(ComeGoByDayReqDTO reqDTO);
 }
