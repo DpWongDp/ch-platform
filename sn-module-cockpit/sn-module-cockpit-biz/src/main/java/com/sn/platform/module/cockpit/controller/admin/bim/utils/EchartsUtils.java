@@ -1,5 +1,6 @@
 package com.sn.platform.module.cockpit.controller.admin.bim.utils;
 
+import cn.hutool.core.collection.CollUtil;
 import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.pojo.echarts.*;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EchartsComeGoVO;
@@ -73,12 +74,14 @@ public class EchartsUtils {
 			for(int i = 0 ; i < maxDay ; i++){
 				data[i] = BigDecimal.ZERO;
 			}
-			for(int i = 0 ; i < list.size() ; i++){
-				Map<String,Object> row = list.get(i);
-				BigDecimal total = new BigDecimal(String.valueOf(row.get("total")));
-				Integer num = Integer.valueOf(String.valueOf(row.get("data")));
-				data[num-1] = total;
-			}
+            if (CollUtil.isNotEmpty(list)){
+                for(int i = 0 ; i < list.size() ; i++){
+                    Map<String,Object> row = list.get(i);
+                    BigDecimal total = new BigDecimal(String.valueOf(row.get("total")));
+                    Integer num = Integer.valueOf(String.valueOf(row.get("data")));
+                    data[num-1] = total;
+                }
+            }
 			List<Series> series = Lists.newArrayList();
 			Series serie = new Series();
 			serie.setType("bar");
