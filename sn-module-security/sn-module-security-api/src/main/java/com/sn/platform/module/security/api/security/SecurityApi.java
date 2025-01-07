@@ -1,5 +1,6 @@
 package com.sn.platform.module.security.api.security;
 
+import com.sn.platform.framework.common.pojo.BimPageResult;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
@@ -144,4 +145,12 @@ public interface SecurityApi {
     @Operation(summary = "根据区域统计报警记录")
     CommonResult<Map<String, Object>> countAlarmStatistics(@RequestBody BimAlarmQueryReqDTO bimAlarmQueryReqDTO);
 
+    /**
+     * 获取告警记录分页
+     * @param pageReqVO 分页查询对象
+     * @return 告警记录
+     */
+    @PostMapping(PREFIX + "/alarm/recordPage")
+    @Operation(summary = "获得告警记录分页")
+    CommonResult<BimPageResult<AlarmBimRecordRtspDTO>> getAlarmRecordPage(@RequestBody DeviceAlarmReqDTO pageReqVO);
 }
