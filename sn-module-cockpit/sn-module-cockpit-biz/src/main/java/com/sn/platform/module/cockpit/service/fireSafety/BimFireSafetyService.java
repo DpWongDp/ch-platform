@@ -1,0 +1,62 @@
+package com.sn.platform.module.cockpit.service.fireSafety;
+
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
+
+/**
+ * BimFireSafetyService 接口定义了BIM驾驶舱-消防安全分析模块的业务逻辑方法。
+ * 该接口提供了统计异常报警多发地点、获取值班人员信息、区域设备在线/离线状况统计、
+ * 报警事件处理占比统计、报警记录占比统计以及子系统设备运行状态统计等功能。
+ *
+ */
+public interface BimFireSafetyService {
+
+    /**
+     * 统计异常报警多发地点，根据区域编号和时间统计异常报警多发地点。
+     *
+     * @param reqDTO 包含统计条件的请求对象
+     * @return 包含统计结果的 BimResultVO 对象
+     */
+    BimResultVO countByLocationParentCode(BimAlarmQueryReqDTO reqDTO);
+
+    /**
+     * 获取值班人员信息。
+     *
+     * @param countDTO 包含查询条件的参数对象
+     * @return 包含值班人员信息的 BimResultVO 对象
+     */
+    BimResultVO findGroupsPersonList(BaseCountDTO countDTO);
+
+    /**
+     * 统计区域编码设备在线/离线状况，根据区域编号和报警类型统计消防报警情况。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return 包含设备运行状态统计结果的 BimResultVO 对象
+     */
+    BimResultVO countDeviceRunStatusByDeviceTypes(BaseCountDTO countDTO);
+
+    /**
+     * 根据区域统计报警事件处理占比。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return 包含报警事件处理占比统计结果的 BimResultVO 对象
+     */
+    BimResultVO countAlarmHandleRate(BaseCountDTO countDTO);
+
+    /**
+     * 根据区域编号统计报警记录占比。
+     *
+     * @param reqDTO 包含统计条件的请求对象
+     * @return 包含报警记录占比统计结果的 BimResultVO 对象
+     */
+    BimResultVO countAlarmStatistics(BimAlarmQueryReqDTO reqDTO);
+
+    /**
+     * 统计子系统设备运行状态，根据区域编码统计各个子系统下设备运行状态。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return 包含子系统设备运行状态统计结果的 BimResultVO 对象
+     */
+    BimResultVO countRunStatus(BaseCountDTO countDTO);
+}
