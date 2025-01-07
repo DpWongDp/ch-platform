@@ -5,7 +5,9 @@ import cn.hutool.http.HttpRequest;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants;
+import com.sn.platform.framework.common.pojo.BimPageResult;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateStrUtil;
 import com.sn.platform.framework.common.util.json.JsonUtils;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
@@ -13,22 +15,25 @@ import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonProportionDataRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
 import com.sn.platform.module.security.api.security.dto.*;
-import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmCountRespVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventExportReqVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventGroupShowVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
 import com.sn.platform.module.security.convert.alarm.AlarmEventConvert;
 import com.sn.platform.module.security.convert.weatherstation.WeatherStationConvert;
 import com.sn.platform.module.security.dal.dataobject.alarm.AlarmEventDO;
+import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
 import com.sn.platform.module.security.dal.dataobject.weatherstation.WeatherStationDO;
 import com.sn.platform.module.security.dal.mysql.weatherstation.WeatherStationMapper;
 import com.sn.platform.module.security.enums.DictTypeConstants;
 import com.sn.platform.module.security.enums.security.DictTypeEnum;
 import com.sn.platform.module.security.service.alarm.AlarmEventService;
+import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
@@ -40,7 +45,10 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -52,6 +60,9 @@ public class SecurityApiImpl implements SecurityApi {
 
     @Resource
     private AlarmEventService alarmEventService;
+
+    @Resource
+    private AlarmRecordService alarmRecordService;
 
     @Resource
     private WeatherStationMapper weatherStationMapper;
@@ -373,5 +384,48 @@ public class SecurityApiImpl implements SecurityApi {
     public CommonResult<Map<String, Object>> countAlarmStatistics(BimAlarmQueryReqDTO bimAlarmQueryReqDTO) {
         Map<String, Object> map = alarmEventService.countAlarmStatistics(bimAlarmQueryReqDTO);
         return CommonResult.success(map);
+    }
+
+    @TenantIgnore
+    @Override
+    public CommonResult<BimPageResult<AlarmBimRecordRtspDTO>> getAlarmRecordPage(DeviceAlarmReqDTO pageReqVO) {
+        AlarmRecordPageReqVO reqVO = new AlarmRecordPageReqVO();
+        if (StringUtils.isNotBlank(pageReqVO.getAlarmType())){
+            reqVO.setAlarmType(Integer.valueOf(pageReqVO.getAlarmType()));
+        }
+        if (StringUtils.isNotBlank(pageReqVO.getStartTime())
+                && StringUtils.isNotBlank(pageReqVO.getEndTime())){
+            LocalDateTime[] localDateTimes = new LocalDateTime[]{
+                    LocalDateTime.parse(pageReqVO.getStartTime()),
+                    LocalDateTime.parse(pageReqVO.getEndTime())
+            };
+            reqVO.setAlarmTime(localDateTimes);
+        }
+        reqVO.setPageNo(pageReqVO.getPageNum());
+        reqVO.setPageSize(pageReqVO.getPageSize());
+        // 查库
+        PageResult<AlarmRecordDO> alarmRecordPage = alarmRecordService.getAlarmRecordPage(reqVO);
+        // 拆分类，组装成BIM需要的类后，返回
+        List<AlarmRecordDO> list = alarmRecordPage.getList();
+        List<AlarmBimRecordRtspDTO> rtspList = new ArrayList<>();
+        for (AlarmRecordDO recordDO : list) {
+            AlarmBimRecordRtspDTO rtspDTO = new AlarmBimRecordRtspDTO();
+            rtspDTO.setEventCode(recordDO.getId());
+            rtspDTO.setAlarmType(String.valueOf(recordDO.getAlarmType()));
+            rtspDTO.setAlarmTime(recordDO.getAlarmTime());
+            rtspDTO.setAlarmLevel(String.valueOf(recordDO.getAlarmLevel()));
+            rtspDTO.setAlarmLocation(recordDO.getDeviceSpace());
+            rtspDTO.setAlarmDesc(recordDO.getAlarmDesc());
+            rtspDTO.setDeviceName(recordDO.getDeviceName());
+            rtspDTO.setHandler(recordDO.getHandlerName());
+            rtspDTO.setHandleTime(recordDO.getHandleTime());
+            rtspList.add(rtspDTO);
+        }
+        BimPageResult<AlarmBimRecordRtspDTO> pageResult = new BimPageResult<>();
+        pageResult.setData(rtspList);
+        pageResult.setPageNum(pageReqVO.getPageNum());
+        pageResult.setPageSize(pageReqVO.getPageSize());
+        pageResult.setRecordsTotal(alarmRecordPage.getTotal());
+        return CommonResult.success(pageResult);
     }
 }

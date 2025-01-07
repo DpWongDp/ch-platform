@@ -4,8 +4,6 @@ import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.framework.common.util.object.BeanUtils;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.AlarmStatisticsVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.OfficerOnDutyVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.ProductTypeDeviceVO;
@@ -21,6 +19,7 @@ import jakarta.annotation.security.PermitAll;
 import lombok.AllArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -99,7 +98,7 @@ public class BimFireSafetyController {
         return JSONUtil.toJsonStr(vo);
     }
 
-    @GetMapping("/alarm/countAlarmStatistics")
+    @PostMapping("/alarm/countAlarmStatistics")
     @Operation(summary = "根据区域统计报警记录", description = "根据区域编号统计报警记录占比")
     @PermitAll
     public String countAlarmStatistics(BimAlarmQueryReqDTO reqDTO) {
