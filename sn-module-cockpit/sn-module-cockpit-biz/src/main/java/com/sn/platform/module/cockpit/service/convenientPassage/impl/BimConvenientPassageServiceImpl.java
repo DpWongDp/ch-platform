@@ -3,14 +3,25 @@ package com.sn.platform.module.cockpit.service.convenientPassage.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceTenantRespDTO;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComGoByDayReqVO;
+import com.sn.platform.module.assets.api.space.SpaceApi;
+import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByDayReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CarportStateRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
+import com.sn.platform.module.security.api.parking.ParkingReportApi;
+import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.ParkingSpaceRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReportApi;
-import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoByDayReqDTO;
-import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoByDayRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.visitrecord.VisitRecordReportApi;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessTypeEnum;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
 import jakarta.annotation.Resource;
@@ -18,10 +29,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author 鱼丝
@@ -36,7 +44,16 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
     private DeviceApi deviceApi;
 
     @Resource
+    private SpaceApi spaceApi;
+
+    @Resource
     private PersonnelAccessReportApi personnelAccessReportApi;
+
+    @Resource
+    private VisitRecordReportApi visitRecordReportApi;
+
+    @Resource
+    private ParkingReportApi parkingReportApi;
 
     @Override
     public ComeGoStatisticsRespDTO countComeGoStatistics(String deviceLocationCode) {
@@ -47,13 +64,17 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
     }
 
     @Override
-    public List<Map<String, Object>> countComeGoByDay(ComGoByDayReqVO reqVO) {
+    public List<Map<String, Object>> countComeGoByDay(ComeGoByDayReqVO reqVO) {
         List<Map<String, Object>> resultList = CollUtil.newArrayList();
         //根据区域code过滤设备列表
+        List<String> deviceIdList = new ArrayList<>();
         if (ObjectUtil.isNotNull(reqVO)){
-            List<String> deviceIdList = getDeviceIdList(reqVO.getDeviceLocationCode());
+            if (ObjectUtil.isNotNull(reqVO.getDeviceLocationCode())){
+                //根据区域编码查询设备集合
+                deviceIdList = getDeviceIdList(reqVO.getDeviceLocationCode());
+            }
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            Integer accessType = Integer.valueOf(reqVO.getType());
+            Integer accessType = null;
             if ("1".equals(reqVO.getType())){
                 //进
                 accessType = PersonnelAccessTypeEnum.ENTER.getCode();
@@ -61,23 +82,108 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
                 //出
                 accessType = PersonnelAccessTypeEnum.EXIT.getCode();
             }
+            //构建查询条件
+            ComeGoIntervalReqDTO reqDTO = ComeGoIntervalReqDTO.builder()
+                    .startTime(LocalDateTime.parse(reqVO.getStartTime(), formatter))
+                    .endTime(LocalDateTime.parse(reqVO.getEndTime(), formatter))
+                    .personnelType(PersonnelTypeEnum.VISITOR.getCode())
+                    .interval(DateIntervalEnum.DAY.getInterval()).build();
+            //通行类型
+            if (ObjectUtil.isNotNull(accessType)){
+                reqDTO.setAccessType(accessType);
+            }
+            //设备id列表
             if (CollUtil.isNotEmpty(deviceIdList)){
-                ComeGoByDayReqDTO reqDTO = ComeGoByDayReqDTO.builder()
-                        .startTime(LocalDateTime.parse(reqVO.getStartTime(), formatter))
-                        .endTime(LocalDateTime.parse(reqVO.getEndTime(), formatter))
-                        .accessType(accessType)
-                        .personnelType(PersonnelTypeEnum.VISITOR.getCode())
-                        .deviceIdList(deviceIdList).build();
-                List<ComeGoByDayRespDTO> countList = personnelAccessReportApi.countComeGoByDay(reqDTO).getCheckedData();
-                //数据处理
-                if (CollUtil.isNotEmpty(countList)){
-                    for (int i = 0; i < countList.size(); i++) {
-                        Map<String, Object> countData = new HashMap<>();
-                        countData.put("data",i+1);
-                        countData.put("total",countList.get(i).getValue());
-                        resultList.add(countData);
-                    }
+                reqDTO.setDeviceIdList(deviceIdList);
+            }
+            List<ComeGoIntervalRespDTO> countList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
+            //数据处理
+            if (CollUtil.isNotEmpty(countList)){
+                for (int i = 0; i < countList.size(); i++) {
+                    Map<String, Object> countData = new HashMap<>();
+                    countData.put("data",i+1);
+                    countData.put("total",countList.get(i).getValue());
+                    resultList.add(countData);
                 }
+            }
+        }
+        return resultList;
+    }
+
+    @Override
+    public CountByPassTypeRespVO countByPassType(String deviceLocationCode) {
+        CountByPassTypeRespVO result = CountByPassTypeRespVO.of();
+        //根据区域code获取空间名称
+        String spaceName = null;
+        if (ObjectUtil.isNotNull(deviceLocationCode)){
+            SpaceRespDTO space = spaceApi.getSpaceByCodeIgnoreTenant(deviceLocationCode).getCheckedData();
+            if (ObjectUtil.isNotNull(space)){
+                spaceName = space.getSpaceName();
+            }
+        }
+        //统计访客数量(目前所有访客记录都属于预约来访)
+        Long count = visitRecordReportApi.countRecord(spaceName).getCheckedData();
+        result.setApply(count);
+        return result;
+    }
+
+    @Override
+    public CarportStateRespVO countCarportState() {
+        CarportStateRespVO result = CarportStateRespVO.of();
+        ParkingSpaceRespDTO parkingInfo = parkingReportApi.getParkInfo().getCheckedData();
+        if (ObjectUtil.isNotNull(parkingInfo)){
+            result.setUsing(parkingInfo.getUsed());
+            result.setIdle(parkingInfo.getRemain());
+            result.setTotal(parkingInfo.getTotal());
+        }
+        return result;
+    }
+
+    @Override
+    public ParkingComeGoStatisticsRespVO countParkComeGoStatistics() {
+        ParkingComeGoStatisticsRespVO respVO = ParkingComeGoStatisticsRespVO.of();
+        ParkingRecordTypeStatisticsRespDTO respDTO = parkingReportApi.countRecordByType().getCheckedData();
+        if (ObjectUtil.isNotNull(respDTO)){
+            respVO.setVisitorGo(respDTO.getTempGo());
+            respVO.setInsiderGo(respDTO.getMonthlyGo());
+            respVO.setGo(respDTO.getTotalGo());
+            respVO.setVisitorCome(respDTO.getTempCome());
+            respVO.setInsiderCome(respDTO.getMonthlyCome());
+            respVO.setCome(respDTO.getTotalCome());
+            respVO.setTotal(respDTO.getTotal());
+        }
+        return respVO;
+    }
+
+    @Override
+    public List<Map<String, Object>> accessCountComeGoByHour(ComeGoByHourReqVO reqVO) {
+        List<Map<String, Object>> resultList = CollUtil.newArrayList();
+        Integer accessType = null;
+        if ("1".equals(reqVO.getType())){
+            //进
+            accessType = PersonnelAccessTypeEnum.ENTER.getCode();
+        }else if ("2".equals(reqVO.getType())){
+            //出
+            accessType = PersonnelAccessTypeEnum.EXIT.getCode();
+        }
+        //执行查询
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        ComeGoIntervalReqDTO reqDTO = ComeGoIntervalReqDTO.builder()
+                .startTime(LocalDateTime.parse(reqVO.getStartTime(), formatter))
+                .endTime(LocalDateTime.parse(reqVO.getEndTime(), formatter))
+                .interval(DateIntervalEnum.HOUR.getInterval()).build();
+        //通行类型
+        if (ObjectUtil.isNotNull(accessType)){
+            reqDTO.setAccessType(accessType);
+        }
+        List<ComeGoIntervalRespDTO> countList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
+        //数据处理
+        if (CollUtil.isNotEmpty(countList)){
+            for (int i = 0; i < countList.size(); i++) {
+                Map<String, Object> countData = new HashMap<>();
+                countData.put("data",i);
+                countData.put("total",countList.get(i).getValue());
+                resultList.add(countData);
             }
         }
         return resultList;

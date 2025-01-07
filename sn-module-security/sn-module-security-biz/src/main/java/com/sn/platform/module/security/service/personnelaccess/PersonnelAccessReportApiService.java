@@ -1,7 +1,7 @@
 package com.sn.platform.module.security.service.personnelaccess;
 
-import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoByDayReqDTO;
-import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoByDayRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 
 import java.util.List;
@@ -26,5 +26,6 @@ public interface PersonnelAccessReportApiService {
      * @param reqDTO 参数，包括:开始时间、结束时间、通行类型、人员类型、设备id集合
      * @return 统计数据
      */
-    List<ComeGoByDayRespDTO> countComeGoByDay(ComeGoByDayReqDTO reqDTO);
+    List<ComeGoIntervalRespDTO> countComeGoByHour(ComeGoIntervalReqDTO reqDTO);
+
 }

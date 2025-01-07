@@ -6,7 +6,11 @@ import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComGoByDayReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByDayReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CarportStateRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
@@ -39,15 +43,9 @@ public class BimConvenientPassageController {
     @PermitAll
     public String countCarportState(){
         BimResultVO vo = new BimResultVO();
-        Map<String, Object> map = new HashMap<>(5);
-        //空闲中的车位总数
-        map.put("idle", 3);
-        //使用中的车位总数
-        map.put("using", 7);
-        //所有的车位总数
-        map.put("total", 10);
+        CarportStateRespVO respVO = bimConvenientPassageService.countCarportState();
         vo.setCode("200");
-        vo.setMsg(map);
+        vo.setMsg(respVO);
         return JSONUtil.toJsonStr(vo);
     }
 
@@ -65,24 +63,21 @@ public class BimConvenientPassageController {
     @PostMapping("/accessControl/countComeGoByDay")
     @Operation(summary = "园区访客出入情况", description = "可根据区域编码统计一个月内园区内访客的出入情况")
     @PermitAll
-    public String countComeGoByDay(@RequestBody ComGoByDayReqVO reqVO){
+    public String countComeGoByDay(@RequestBody ComeGoByDayReqVO reqVO){
         //根据起止时间 按天统计访客数量(分类型的)
         List<Map<String, Object>> list = bimConvenientPassageService.countComeGoByDay(reqVO);
         return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO), list));
     }
 
-    @GetMapping("/accessControl/countByPassType")
+    @PostMapping("/accessControl/countByPassType")
     @Operation(summary = "园区来访人员分析", description = "根据区域编码统计前台放行与预约来访的人数")
     @PermitAll
-    public String countByPassType(BaseCountDTO countDTO){
+    public String countByPassType(@RequestParam(value = "deviceLocationCode",required = false) String deviceLocationCode){
+        //目前所有的访客记录都是预约来访，没有前台放行的数据
         BimResultVO vo = new BimResultVO();
-        Map<String, Object> map = new HashMap<>(5);
-        //预约来访人数
-        map.put("apply", 10);
-        //前台放行人数
-        map.put("release", 10);
+        CountByPassTypeRespVO respVO = bimConvenientPassageService.countByPassType(deviceLocationCode);
         vo.setCode("200");
-        vo.setMsg(map);
+        vo.setMsg(respVO);
         return JSONUtil.toJsonStr(vo);
     }
 
@@ -91,23 +86,9 @@ public class BimConvenientPassageController {
     @PermitAll
     public String countComeGoStatistics(){
         BimResultVO vo = new BimResultVO();
-        Map<String, Object> map = new HashMap<>(5);
-        //访客出园车次
-        map.put("visitorGo", 9);
-        //总出入车次
-        map.put("total", 23);
-        //内部人员出园车次
-        map.put("insiderGo", 2);
-        //访客入园车次
-        map.put("visitorCome", 9);
-        //内部人员入园车次
-        map.put("insiderCome", 2);
-        //总出园车次
-        map.put("go", 11);
-        //总入园车次
-        map.put("come", 12);
+        ParkingComeGoStatisticsRespVO respVO = bimConvenientPassageService.countParkComeGoStatistics();
         vo.setCode("200");
-        vo.setMsg(map);
+        vo.setMsg(respVO);
         return JSONUtil.toJsonStr(vo);
     }
 
@@ -136,22 +117,8 @@ public class BimConvenientPassageController {
     @GetMapping("/accessControl/countComeGoByHour")
     @Operation(summary = "人员进出统计", description = "查询一天24小时内的人员出入统计")
     @PermitAll
-    public String accessCountComeGoByHour(BaseCountDTO countDTO){
-        List<Map<String, Object>> list = Lists.newArrayList();
-        Map<String, Object> map = new HashMap<>();
-        map.put("total", 9);
-        map.put("data", 7);
-        list.add(map);
-
-        Map<String, Object> map1 = new HashMap<>();
-        map1.put("total", 8);
-        map1.put("data", 8);
-        list.add(map1);
-
-        Map<String, Object> map2 = new HashMap<>();
-        map2.put("total", 10);
-        map2.put("data", 9);
-        list.add(map2);
+    public String accessCountComeGoByHour(ComeGoByHourReqVO reqVO){
+        List<Map<String, Object>> list = bimConvenientPassageService.accessCountComeGoByHour(reqVO);
         return JSONUtil.toJsonStr(EchartsUtils.createHourComeGo(list));
     }
 

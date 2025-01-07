@@ -1,7 +1,6 @@
 package com.sn.platform.module.security.service.visitrecord;
 
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.util.date.DateIosUtils;
@@ -143,6 +142,14 @@ public class VisitorVisitReportServiceImpl implements VisitorVisitReportService{
         );
         result.setRingRateToday(ringRate);
         return result;
+    }
+
+    @Override
+    public Long countRecord(String passAddress) {
+        return visitorVisitRecordMapper.selectCount(
+                new LambdaQueryWrapperX<VisitorVisitRecordDO>()
+                        .eqIfPresent(VisitorVisitRecordDO::getPassAddress, passAddress)
+        );
     }
 
     /**

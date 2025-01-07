@@ -12,7 +12,7 @@ import lombok.Data;
  */
 @Data
 @Builder
-public class ComeGoByDayRespDTO {
+public class ComeGoIntervalRespDTO {
 
     @Schema(description = "标签")
     private String label;

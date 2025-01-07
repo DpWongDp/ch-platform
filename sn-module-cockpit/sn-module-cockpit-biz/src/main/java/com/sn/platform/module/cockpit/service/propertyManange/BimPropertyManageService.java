@@ -1,0 +1,129 @@
+package com.sn.platform.module.cockpit.service.propertyManange;
+
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
+import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+
+/**
+ * BimPropertyManageService 接口定义了BIM驾驶舱-物业管理运营分析模块的业务逻辑方法。
+ * 该接口提供了车辆出入统计、访客出入统计、资产出入库查询、人员通行记录查询、
+ * 能耗统计、会议室使用情况分析、设备维修任务查询、设备在线趋势分析、
+ * 设备故障率统计、设备运行状态统计、警报列表查询、设备在线状况查询
+ * 以及子区域设备总数查询等功能。
+ *
+ */
+public interface BimPropertyManageService {
+
+    /**
+     * 统计车辆出入情况，按天进行月度统计。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return JSON格式的统计结果字符串
+     */
+    String countComeGoByDay(BaseCountDTO countDTO);
+
+    /**
+     * 统计访客出入情况，按天进行月度统计。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return JSON格式的统计结果字符串
+     */
+    String personnelCountComeGoByDay(BaseCountDTO countDTO);
+
+    /**
+     * 根据条件查询资产出入库情况。
+     *
+     * @param countDTO 包含查询条件的参数对象
+     * @return JSON格式的资产出入库列表字符串
+     */
+    String findMixStorageList(BaseCountDTO countDTO);
+
+    /**
+     * 查询实时人员信息，按通行时间排序返回人员通行记录。
+     *
+     * @param pageModel 分页参数模型
+     * @return JSON格式的分页人员通行记录字符串
+     */
+    String accessControlList(PageModel<?> pageModel);
+
+    /**
+     * 根据区域编号按月统计能耗，返回某一年每月的电或水能耗总数。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return JSON格式的能耗统计结果字符串
+     */
+    String countLocationByMonth(BaseCountDTO countDTO);
+
+    /**
+     * 根据条件查询会议室使用情况列表。
+     *
+     * @param pageModel 分页参数模型
+     * @return JSON格式的会议室使用情况列表字符串
+     */
+    String meetingRoomList(PageModel<?> pageModel);
+
+    /**
+     * 查询会议室使用占比，根据条件返回会议室使用的比例信息。
+     *
+     * @return JSON格式的会议室使用占比结果字符串
+     */
+    String findRoomProportion();
+
+    /**
+     * 查询设备维修任务，针对园区、房建、洞库的设备维修任务进行统计。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return JSON格式的设备维修任务统计结果字符串
+     */
+    String finishRateByDeviceLocationId(BaseCountDTO countDTO);
+
+    /**
+     * 查询设备在线趋势，统计某月内园区、房建、洞库的设备在线情况。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return JSON格式的设备在线趋势图数据字符串
+     */
+    String countDeviceStatusRate(BaseCountDTO countDTO);
+
+    /**
+     * 查询设备修复完成率，统计某月内园区、房建、洞库的设备工单修复完成情况。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return JSON格式的设备修复完成率统计结果字符串
+     */
+    String countFinishRateByDay(BaseCountDTO countDTO);
+
+    /**
+     * 根据区域编码统计所有子系统下设备的运行状态，包括在线、离线、运行、停止、故障、报警等状态。
+     *
+     * @param countDTO 包含统计条件的参数对象
+     * @return JSON格式的设备运行状态统计结果字符串
+     */
+    String countAllRunStatus(BaseCountDTO countDTO);
+
+    /**
+     * 根据条件查询设备故障警报列表，并按照最新时间降序排序。
+     *
+     * @param vo 包含警报查询条件的视图对象
+     * @param pageModel 分页参数模型
+     * @return JSON格式的警报列表分页结果字符串
+     */
+    String alarmList(DeviceAlarmVO vo, PageModel<DeviceAlarmVO> pageModel);
+
+    /**
+     * 根据设备类型编号和区域编号统计所有子系统下设备的在线状况。
+     *
+     * @param deviceTypeCodes 设备类型编码，多个类型用逗号分隔
+     * @param deviceLocationCode 设备所在区域编码
+     * @return JSON格式的设备在线状况统计结果字符串
+     */
+    String countDeviceOnlineRate(String deviceTypeCodes, String deviceLocationCode);
+
+    /**
+     * 查询父级区域下一级各区域的设备总数，根据区域编码统计所有其下一层子区域下的设备总数。
+     *
+     * @param countDTO 包含查询条件的参数对象
+     * @return JSON格式的子区域设备总数统计结果字符串
+     */
+    String countChildrenDevice(BaseCountDTO countDTO);
+}

@@ -57,5 +57,5 @@ public class DepreciationRecordRespVO {
 
     @Schema(description = "资产列表")
     @ExcelProperty("资产列表")
-    private List<AccountRespVO> accounts;
+    private List<AccountRespVO> accountList;
 }

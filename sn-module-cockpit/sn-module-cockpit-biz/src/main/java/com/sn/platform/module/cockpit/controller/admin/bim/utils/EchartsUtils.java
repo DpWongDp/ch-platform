@@ -189,15 +189,17 @@ public class EchartsUtils {
 			for(int i = 0 ; i < 24 ; i++){
 				data[i] = 0.0;
 			}
-			for(int i = 0 ; i < list.size() ; i++){
-				Map<String,Object> row = list.get(i);
-				Double total = Double.valueOf(String.valueOf(row.get("total")));
-				Integer num = Integer.valueOf(String.valueOf(row.get("data")));
-				BigDecimal bignum = new BigDecimal(total);
-				bignum = bignum.setScale(2, BigDecimal.ROUND_HALF_UP);
-				data[num] = bignum.doubleValue();
-				doubleEcharts += total;
-			}
+            if (CollUtil.isNotEmpty(list)){
+                for(int i = 0 ; i < list.size() ; i++){
+                    Map<String,Object> row = list.get(i);
+                    Double total = Double.valueOf(String.valueOf(row.get("total")));
+                    Integer num = Integer.valueOf(String.valueOf(row.get("data")));
+                    BigDecimal bignum = new BigDecimal(total);
+                    bignum = bignum.setScale(2, BigDecimal.ROUND_HALF_UP);
+                    data[num] = bignum.doubleValue();
+                    doubleEcharts += total;
+                }
+            }
 			echarts.setTotal(doubleEcharts);
 			List<Series> series = Lists.newArrayList();
 			Series serie = new Series();

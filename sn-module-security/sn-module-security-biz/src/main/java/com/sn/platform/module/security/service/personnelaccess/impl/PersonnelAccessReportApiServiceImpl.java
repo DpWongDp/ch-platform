@@ -7,8 +7,8 @@ import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.json.JsonUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
 import com.sn.platform.framework.es.mapper.PersonnelAccessRecordMapper;
-import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoByDayReqDTO;
-import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoByDayRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessTypeEnum;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
@@ -85,25 +85,63 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
     }
 
     @Override
-    public List<ComeGoByDayRespDTO> countComeGoByDay(ComeGoByDayReqDTO reqDTO) {
+    public List<ComeGoIntervalRespDTO> countComeGoByHour(ComeGoIntervalReqDTO reqDTO) {
+        //入参数据校验(起止时间和间隔类型)
+        if (ObjectUtil.isNull(reqDTO)
+                || ObjectUtil.isNull(reqDTO.getStartTime())
+                || ObjectUtil.isNull(reqDTO.getEndTime())
+                || ObjectUtil.isNull(reqDTO.getInterval())) {
+            return null;
+        }
         //使用日期直方图统计
-        List<ComeGoByDayRespDTO> result = new ArrayList<>();
+        List<ComeGoIntervalRespDTO> result = new ArrayList<>();
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         if (personnelAccessRecordMapper.existsIndex(indexName)){
             //过滤条件
             LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
                     .indexName(indexName)
-                    .eq(PersonnelAccessRecordDocument::getAccessType, reqDTO.getAccessType())
-                    .eq(PersonnelAccessRecordDocument::getPersonnelType, reqDTO.getPersonnelType())
                     .between(PersonnelAccessRecordDocument::getAccessTime,
                             LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
                             LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime()));
+
+            //进出类型
+            if (ObjectUtil.isNotNull(reqDTO.getAccessType())){
+                queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, reqDTO.getAccessType());
+            }
+            //人员类型
+            if (ObjectUtil.isNotNull(reqDTO.getPersonnelType())){
+                queryWrapper.eq(PersonnelAccessRecordDocument::getPersonnelType, reqDTO.getPersonnelType());
+            }
+            //设备id集合
+            if (CollUtil.isNotEmpty(reqDTO.getDeviceIdList())){
+                queryWrapper.in(PersonnelAccessRecordDocument::getDeviceId, reqDTO.getDeviceIdList());
+            }
+            //间隔
+            Integer interval = reqDTO.getInterval();
+            DateHistogramInterval dateHistogramInterval = null;
+            if (0 == interval){
+                //时
+                dateHistogramInterval = DateHistogramInterval.HOUR;
+            }else if (1 == interval){
+                dateHistogramInterval = DateHistogramInterval.DAY;
+            }else if (2 == interval){
+                dateHistogramInterval = DateHistogramInterval.WEEK;
+            }else if (3 == interval){
+                dateHistogramInterval = DateHistogramInterval.MONTH;
+            }else if (4 == interval){
+                dateHistogramInterval = DateHistogramInterval.QUARTER;
+            }else if (5 == interval){
+                dateHistogramInterval = DateHistogramInterval.YEAR;
+            }else {
+                //需要指定，不指定或者指定的不匹配则按日为间隔
+                dateHistogramInterval = DateHistogramInterval.DAY;
+            }
             //构建聚合条件
             SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(queryWrapper);
             searchSourceBuilder.aggregation(
                     AggregationBuilders.dateHistogram("dateHistogram")
                             .field(StrUtil.toUnderlineCase(FieldUtils.val(PersonnelAccessRecordDocument::getAccessTime)))
-                            .calendarInterval(DateHistogramInterval.DAY)
+                            .calendarInterval(dateHistogramInterval)
                             .minDocCount(0)
                             .timeZone(ZoneId.of("Asia/Shanghai"))
                             .extendedBounds(
@@ -121,7 +159,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
                 if (ObjectUtil.isNotEmpty(dateHistogram)){
                     dateHistogram.getBuckets().forEach(
                             bucket -> {
-                                ComeGoByDayRespDTO groupResp = ComeGoByDayRespDTO.builder()
+                                ComeGoIntervalRespDTO groupResp = ComeGoIntervalRespDTO.builder()
                                         .label(bucket.getKeyAsString())
                                         .value(bucket.getDocCount()).build();
                                 result.add(groupResp);
@@ -129,10 +167,10 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
                     );
                 }
             }catch (Exception e){
-                log.error("[countComeGoByDay]-人员通行数量日期直方图(日)获取失败，异常信息为：[{}],请求对象[{}]",
+                log.error("[countComeGoInterval]-人员通行数量日期直方图获取失败，异常信息为：[{}],请求对象[{}]",
                         e.getMessage(),
                         JsonUtils.toJsonString(reqDTO));
-                throw exception("人员通行按日统计获取失败");
+                throw exception("人员通行数量日期直方图获取失败!");
             }
         }
         return result;

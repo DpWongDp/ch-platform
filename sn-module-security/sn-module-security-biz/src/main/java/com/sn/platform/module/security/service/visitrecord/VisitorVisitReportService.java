@@ -36,4 +36,11 @@ public interface VisitorVisitReportService {
      * @return 统计信息
      */
     HomeVisitRecordDayRespVO statisticsVisitRecordHome();
+
+    /**
+     * 根据通行位置统计访客记录数
+     * @param passAddress 通行位置
+     * @return 统计信息
+     */
+    Long countRecord(String passAddress);
 }

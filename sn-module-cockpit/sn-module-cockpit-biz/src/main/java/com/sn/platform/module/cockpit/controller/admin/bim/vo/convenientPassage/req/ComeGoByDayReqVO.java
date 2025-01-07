@@ -11,7 +11,7 @@ import lombok.Data;
  * @date 2025/1/6
  */
 @Data
-public class ComGoByDayReqVO {
+public class ComeGoByDayReqVO {
 
     @Schema(description = "区域编码")
     private String deviceLocationCode;

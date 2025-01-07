@@ -1,0 +1,54 @@
+package com.sn.platform.module.building.controller.admin.accountlend.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Schema(description = "管理后台 - 资产借调新增/修改 Request VO")
+@Data
+public class AccountLendSaveReqVO {
+
+    @Schema(description = "主键ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "19618")
+    private String id;
+
+    @Schema(description = "编号")
+    private String code;
+
+    @Schema(description = "登记人ID")
+    private Long registrant;
+
+    @Schema(description = "登记人姓名", example = "王五")
+    private String registrantName;
+
+    @Schema(description = "资产数量")
+    private Long total;
+
+    @Schema(description = "借出人ID")
+    private Long lender;
+
+    @Schema(description = "借出人", example = "赵六")
+    private String lenderName;
+
+    @Schema(description = "情况说明(500字)")
+    private String remarks;
+
+    @Schema(description = "审核人ID")
+    private Long auditor;
+
+    @Schema(description = "审核人", example = "李四")
+    private String auditName;
+
+    @Schema(description = "登记时间")
+    private LocalDateTime registrationTime;
+
+    @Schema(description = "预计归还时间")
+    private LocalDateTime expectedTime;
+
+    @Schema(description = "资产列表")
+    private String accounts;
+
+    @Schema(description = "创建人", example = "张三")
+    private LocalDateTime createName;
+
+}
