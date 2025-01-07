@@ -57,4 +57,9 @@ public interface SpaceApi {
     @Operation(summary = "获得子集空间设备信息")
     @Parameter(name = "parentId", description = "父级空间id")
     CommonResult<List<SpaceRespDTO>> getSpacesByParentId(@RequestParam("parentId") Long parentId);
+
+    @GetMapping(PREFIX + "/getSpaceByCode/ignoreTenant")
+    @Operation(summary = "获得空间详细信息(忽略租户)")
+    @Parameter(name = "id", description = "空间Code", example = "1024")
+    CommonResult<SpaceRespDTO> getSpaceByCodeIgnoreTenant(@RequestParam("code") String code);
 }

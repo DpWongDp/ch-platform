@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDeviceReqDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDeviceRespDTO;
@@ -110,5 +111,11 @@ public class SpaceApiImpl implements SpaceApi {
                 .map(SpaceConvert.INSTANCE::convert03)
                 .collect(Collectors.toList());
         return success(speceRespDTOList);
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<SpaceRespDTO> getSpaceByCodeIgnoreTenant(String code) {
+        return getSpaceByCode(code);
     }
 }
