@@ -3,6 +3,7 @@ package com.sn.platform.module.security.dal.mysql.parkingrecord;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordPageReqVO;
 import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import org.apache.ibatis.annotations.Mapper;
@@ -49,5 +50,11 @@ public interface ParkingRecordMapper extends BaseMapperX<ParkingRecordDO> {
                 .betweenIfPresent(ParkingRecordDO::getCreateTime, reqVO.getCreateTime())
             .orderByDesc(ParkingRecordDO::getId));
     }
+
+    /**
+     * 按车辆类型和通行类型统计车辆通行记录数
+     * @return 统计结果
+     */
+    ParkingRecordTypeStatisticsRespDTO selectCountByType();
 
 }

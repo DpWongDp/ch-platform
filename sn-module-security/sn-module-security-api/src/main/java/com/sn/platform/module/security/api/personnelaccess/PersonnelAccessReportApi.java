@@ -1,8 +1,9 @@
 package com.sn.platform.module.security.api.personnelaccess;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoByDayReqDTO;
-import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoByDayRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.req.CountRecordReqDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,7 +25,7 @@ import java.util.List;
 @Tag(name = "RPC服务-人员通行")
 public interface PersonnelAccessReportApi {
 
-    String PREFIX = ApiConstants.NAME + "/personnel";
+    String PREFIX = ApiConstants.PREFIX + "/personnel";
 
     @PermitAll
     @PostMapping("/statistics/com-go/device")
@@ -32,8 +33,13 @@ public interface PersonnelAccessReportApi {
     CommonResult<ComeGoStatisticsRespDTO> getComeGoStatisticsByDeviceIdList(@RequestBody List<String> deviceIdList);
 
     @PermitAll
-    @PostMapping("/count/com-go/day")
-    @Operation(summary = "按日统计人员通行数量")
-    CommonResult<List<ComeGoByDayRespDTO>> countComeGoByDay(@RequestBody ComeGoByDayReqDTO reqDTO);
+    @PostMapping("/count/com-go/interval")
+    @Operation(summary = "按时间间隔统计人员通行记录")
+    CommonResult<List<ComeGoIntervalRespDTO>> countComeGoInterval(@RequestBody ComeGoIntervalReqDTO reqDTO);
+
+    @PermitAll
+    @PostMapping("/count/record")
+    @Operation(summary = "根据设备id和人员类别统计人员通行记录数")
+    CommonResult<Long> countRecord(@RequestBody CountRecordReqDTO reqDTO);
 
 }

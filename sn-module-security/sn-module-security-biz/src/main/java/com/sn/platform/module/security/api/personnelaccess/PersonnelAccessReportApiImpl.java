@@ -1,8 +1,10 @@
 package com.sn.platform.module.security.api.personnelaccess;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoByDayReqDTO;
-import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoByDayRespDTO;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
+import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.req.CountRecordReqDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.service.personnelaccess.PersonnelAccessReportApiService;
 import jakarta.annotation.Resource;
@@ -27,12 +29,20 @@ public class PersonnelAccessReportApiImpl implements PersonnelAccessReportApi {
     private PersonnelAccessReportApiService personnelAccessReportApiService;
 
     @Override
+    @TenantIgnore
     public CommonResult<ComeGoStatisticsRespDTO> getComeGoStatisticsByDeviceIdList(List<String> deviceIdList) {
         return success(personnelAccessReportApiService.getComeGoStatisticsByDeviceIdList(deviceIdList));
     }
 
     @Override
-    public CommonResult<List<ComeGoByDayRespDTO>> countComeGoByDay(ComeGoByDayReqDTO reqDTO) {
-        return success(personnelAccessReportApiService.countComeGoByDay(reqDTO));
+    @TenantIgnore
+    public CommonResult<List<ComeGoIntervalRespDTO>> countComeGoInterval(ComeGoIntervalReqDTO reqDTO) {
+        return success(personnelAccessReportApiService.countComeGoByHour(reqDTO));
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<Long> countRecord(CountRecordReqDTO reqDTO) {
+        return null;
     }
 }
