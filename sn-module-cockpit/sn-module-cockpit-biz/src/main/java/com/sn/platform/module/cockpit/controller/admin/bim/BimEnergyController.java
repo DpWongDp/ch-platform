@@ -9,10 +9,14 @@ import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
 import com.sn.platform.framework.common.pojo.echarts.YAxis;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.EnergyRankingVO;
 import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
 import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
+import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
+import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -104,7 +108,7 @@ public class BimEnergyController {
     @GetMapping("/energyLocationAnalysis/countLocationByDay")
     @Operation(summary = "本月能源用量", description = "根据时间，能源类型和区域类型统计本月每天能源用量")
     @PermitAll
-    public String countLocationByDay(@RequestParam("deviceLocationCode") String deviceLocationCode,
+    public String countLocationByDay(@RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode,
                                      @RequestParam("energyType") Integer energyType) {
         // 只查询本月
         LocalDateTime[] thisMonth = LocalDateTimeUtils.thisMonth();
@@ -113,7 +117,7 @@ public class BimEnergyController {
             tenantId = ChPlatformTenantEnum.findByCode(deviceLocationCode);
         }
         List<EnergyUsageOverViewDTO> result = meteringOverviewApi.getTimeEnergyUsage(energyType,
-                thisMonth[0],thisMonth[1], tenantId).getCheckedData();
+                thisMonth[0],thisMonth[1], tenantId, "1d", "dd").getCheckedData();
 
         List<Map<String, Object>> list = Lists.newArrayList();
         result.forEach(item -> {
@@ -131,39 +135,23 @@ public class BimEnergyController {
     @GetMapping("/energyLocationAnalysis/countByLocationParentCode")
     @Operation(summary = "各楼栋用水量", description = "根据能源类型和区域类型统计各楼栋的用水量")
     @PermitAll
-    public String countByLocationParentCode(BaseCountReqVO reqVO) {
-        // TODO 待开发
+    public String countByLocationParentCode(@RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode,
+                                            @RequestParam("energyType") Integer energyType) {
+        Long tenantId = null;
+        if(StrUtil.isNotBlank(deviceLocationCode)){
+            tenantId = ChPlatformTenantEnum.findByCode(deviceLocationCode);
+        }
         Echarts echarts = new Echarts();
         XAxis xAxis = new XAxis();
-        List<String> xAxisList = Lists.newArrayList();
         xAxis.setType("category");
-        List<BigDecimal> data = Lists.newArrayList();
         List<Series> seriesList = Lists.newArrayList();
         Series series = new Series();
         series.setType("bar");
 
-        xAxisList.add("一楼");
-        xAxisList.add("二楼");
-        xAxisList.add("三楼");
-        xAxisList.add("四楼");
-        xAxisList.add("五楼");
-        xAxisList.add("六楼");
-        xAxisList.add("七楼");
-        xAxisList.add("八楼");
-        xAxisList.add("九楼");
-        xAxisList.add("十楼");
-        xAxisList.add("十一楼");
-        data.add(BigDecimal.valueOf(9));
-        data.add(BigDecimal.valueOf(7));
-        data.add(BigDecimal.valueOf(7));
-        data.add(BigDecimal.valueOf(2));
-        data.add(BigDecimal.valueOf(1));
-        data.add(BigDecimal.valueOf(1));
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
-        data.add(BigDecimal.ZERO);
+        EnergyUsageCountDTO countDTO = meteringOverviewApi.countByLocationParentCode(energyType,tenantId)
+                .getCheckedData();
+        List<BigDecimal> data = countDTO.getData();
+        List<String> xAxisList = countDTO.getXAxisList();
 
         xAxis.setData(xAxisList);
         series.setData(data);
@@ -179,67 +167,79 @@ public class BimEnergyController {
     @GetMapping("/energyLocationAnalysis/countAnalysisByLocation")
     @Operation(summary = "能耗趋势同比", description = "根据区域编号统计能耗总数，成本，同比")
     @PermitAll
-    public String countAnalysisByLocation(BaseCountReqVO reqVO) {
-        // TODO 待开发
-        EnergyTendencyVO vo = new EnergyTendencyVO();
+    public String countAnalysisByLocation(@RequestParam(value = "deviceLocationCode",required = false) String deviceLocationCode,
+                                          @RequestParam("energyType") Integer energyType) {
+        Long tenantId = null;
+        if(StrUtil.isNotBlank(deviceLocationCode)){
+            tenantId = ChPlatformTenantEnum.findByCode(deviceLocationCode);
+        }
+        EnergyTendencyDTO vo = meteringOverviewApi.countAnalysisByLocation(tenantId, energyType).getCheckedData();
         return JSONUtil.toJsonStr(vo);
     }
 
     @GetMapping("/energyLocationAnalysis/countByLocation")
     @Operation(summary = "根据区域编号统计能耗总数", description = "根据区域编号和能耗类型统计电或水的能耗总数")
     @PermitAll
-    public String countByLocation(BaseCountReqVO reqVO) {
-        // TODO 待开发
+    public String countByLocation(@RequestParam(value = "deviceLocationCode",required = false) String deviceLocationCode,
+                                  @RequestParam("energyType") Integer energyType) {
+        BigDecimal usage = meteringOverviewApi.countByLocation(deviceLocationCode, energyType,null,null)
+                .getCheckedData();
         BimResultVO vo = new BimResultVO();
         vo.setCode("200");
-        vo.setMsg("3710.00");
+        vo.setMsg(String.valueOf(usage));
         return JSONUtil.toJsonStr(vo);
     }
 
     @GetMapping("/energyLocationAnalysis/countMonthByLocation")
     @Operation(summary = "根据区域编号统计本月能耗总数", description = "根据区域编号和能耗类型统计本月电或水的能耗总数")
     @PermitAll
-    public String countMonthByLocation(BaseCountReqVO reqVO) {
-        // TODO 待开发
+    public String countMonthByLocation(@RequestParam(value = "deviceLocationCode",required = false) String deviceLocationCode,
+                                       @RequestParam("energyType") Integer energyType) {
+        LocalDateTime[] thisMonth = LocalDateTimeUtils.thisMonth();
+        BigDecimal usage = meteringOverviewApi.countByLocation(deviceLocationCode, energyType,thisMonth[0],thisMonth[1])
+                .getCheckedData();
         BimResultVO vo = new BimResultVO();
         vo.setCode("200");
         //当前区域下的能耗值
-        vo.setMsg("3710.00");
+        vo.setMsg(String.valueOf(usage));
         return JSONUtil.toJsonStr(vo);
     }
 
     @GetMapping("/energyLocationAnalysis/countLocationByHour")
     @Operation(summary = "用水用电一日能耗", description = "根据时间和能源类型统计一天的用水用电量")
     @PermitAll
-    public String countLocationByHour(BaseCountReqVO reqVO) {
-        // TODO 待开发
+    public String countLocationByHour(@RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode,
+                                      @RequestParam("energyType") Integer energyType) {
+
+        // 只查询本月
+        LocalDateTime[] today = LocalDateTimeUtils.today();
+        Long tenantId = null;
+        if(StrUtil.isNotBlank(deviceLocationCode)){
+            tenantId = ChPlatformTenantEnum.findByCode(deviceLocationCode);
+        }
+        List<EnergyUsageOverViewDTO> result = meteringOverviewApi.getTimeEnergyUsage(energyType,
+                today[0],today[1], tenantId, "1h", "HH").getCheckedData();
+
         List<Map<String, Object>> list = Lists.newArrayList();
-        Map<String, Object> map = new HashMap<>();
-        map.put("total", 1096.0);
-        map.put("data", 7);
-        list.add(map);
-
-        Map<String, Object> map1 = new HashMap<>();
-        map1.put("total", 1516.0);
-        map1.put("data", 8);
-        list.add(map1);
-
-        Map<String, Object> map2 = new HashMap<>();
-        map2.put("total", 4085.0);
-        map2.put("data", 9);
-        list.add(map2);
+        result.forEach(item -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("total", item.getUsage());
+            map.put("data", item.getName());
+            list.add(map);
+        });
         return JSONUtil.toJsonStr(EchartsUtils.createHour(list));
     }
 
     @GetMapping("/energyLocationAnalysis/findMixEnergyList")
     @Operation(summary = "水表/电表实时能耗数据", description = "获取所有区域的水电表数据信息")
     @PermitAll
-    public String findMixEnergyList(BaseCountReqVO reqVO) {
-        // TODO 待开发，需要返回水电表的实时数据
+    public String findMixEnergyList(@RequestParam("energyType") Integer energyType) {
+        Long tenantId = ChPlatformTenantEnum.F.getTenantId();
+        TenantContextHolder.setTenantId(tenantId);
+        TenantContextHolder.setIgnore(false);
         BimResultVO vo = new BimResultVO();
         vo.setCode("200");
-        List<EnergyRealTimeVO> list = Lists.newArrayList();
-        vo.setMsg(list);
+        vo.setMsg(meteringOverviewApi.meteringDeviceReport(energyType).getCheckedData());
         return JSONUtil.toJsonStr(vo);
     }
 

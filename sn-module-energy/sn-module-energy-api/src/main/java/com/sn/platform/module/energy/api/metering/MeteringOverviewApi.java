@@ -1,6 +1,9 @@
 package com.sn.platform.module.energy.api.metering;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
+import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
+import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
 import com.sn.platform.module.energy.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,6 +12,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -24,7 +28,7 @@ public interface MeteringOverviewApi {
     String PREFIX = ApiConstants.PREFIX + "/metering-overview";
 
     @GetMapping(PREFIX + "/energy-overview")
-    @Operation(summary = "区域-用水用电概况")
+    @Operation(summary = "区域-用水用电总概况")
     CommonResult<List<EnergyUsageOverViewDTO>> getBuildingEnergyUsage(@RequestParam("energyType") Integer energyType,
                                                                       @RequestParam(value = "startTime", required = false) LocalDateTime startTime,
                                                                       @RequestParam(value = "endTime", required = false) LocalDateTime endTime);
@@ -34,5 +38,30 @@ public interface MeteringOverviewApi {
     CommonResult<List<EnergyUsageOverViewDTO>> getTimeEnergyUsage(@RequestParam("energyType") Integer energyType,
                                                                   @RequestParam(value = "startTime", required = false) LocalDateTime startTime,
                                                                   @RequestParam(value = "endTime", required = false) LocalDateTime endTime,
-                                                                  @RequestParam(value = "tenantId", required = false) Long tenantId);
+                                                                  @RequestParam(value = "tenantId", required = false) Long tenantId,
+                                                                  @RequestParam("interval") String interval,
+                                                                  @RequestParam("dateformat") String dateformat);
+
+    @GetMapping(value = PREFIX + "/count-locations-usage")
+    @Operation(summary = "各区域-用水用电概况", description = "区域类型统计各楼栋的用电量")
+    CommonResult<EnergyUsageCountDTO> countByLocationParentCode(@RequestParam("energyType") Integer energyType,
+                                                                @RequestParam(value = "tenantId", required = false) Long tenantId);
+
+
+    @GetMapping(value = PREFIX + "/count-location")
+    @Operation(summary = "当前区域-用水用电概况", description = "区域类型统计当前楼栋的用电量")
+    CommonResult<BigDecimal> countByLocation(@RequestParam(value = "deviceLocationCode",required = false) String deviceLocationCode,
+                                             @RequestParam("energyType") Integer energyType,
+                                             @RequestParam(value = "startTime", required = false) LocalDateTime startTime,
+                                             @RequestParam(value = "endTime", required = false) LocalDateTime endTime);
+
+
+    @GetMapping(PREFIX + "/metering-device-report")
+    @Operation(summary = "实时抄表")
+    CommonResult<List<EnergyRealTimeDTO>> meteringDeviceReport(@RequestParam("energyType") Integer energyType);
+
+    @GetMapping(PREFIX + "/count-energy-scale")
+    @Operation(summary = "能耗成本占比")
+    CommonResult<EnergyTendencyDTO> countAnalysisByLocation(@RequestParam(value = "tenantId", required = false) Long tenantId,
+                                                            @RequestParam("energyType") Integer energyType);
 }

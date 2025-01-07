@@ -412,9 +412,12 @@ public class MeteringServiceImpl implements MeteringService {
         PageResult<DeviceLevelDO> listPageResult = deviceLevelMapper.selectPage1(reqVO);
         //转换成响应对象
         PageResult<DeviceLevelRespVO> deviceLevelRespVOPageResult = DeviceLevelConvert.INSTANCE.convertPage(listPageResult);
-        if (deviceLevelRespVOPageResult.getList().size() > 0) {
+        if (!deviceLevelRespVOPageResult.getList().isEmpty()) {
             //拿到所有设备的产品id
-            Set<String> deviceIdSet = deviceLevelRespVOPageResult.getList().stream().map(DeviceLevelRespVO::getDeviceId).collect(Collectors.toSet());
+            Set<String> deviceIdSet = deviceLevelRespVOPageResult.getList()
+                    .stream().map(DeviceLevelRespVO::getDeviceId)
+                    .filter(StrUtil::isNotBlank)
+                    .collect(Collectors.toSet());
             List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdSet).getCheckedData();
             if (CollUtil.isEmpty(productList)) {
                 //产品不存在
@@ -424,17 +427,17 @@ public class MeteringServiceImpl implements MeteringService {
             //组装index
             if (EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())) {
                 // 电
-                indexNameSet = esUtils.indexNames(productList.stream()
+                indexNameSet = esUtils.indexNamesToElectric(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
                         .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
             } else if (EnergyTypeConstants.WATER.getKey().equals(reqVO.getType())) {
                 // 水
-                indexNameSet = esUtils.indexNames(productList.stream()
+                indexNameSet = esUtils.indexNamesToWater(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
                         .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
             } else {
                 // 气
-                indexNameSet = esUtils.indexNames(productList.stream()
+                indexNameSet = esUtils.indexNamesToGas(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
                         .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
             }
@@ -482,7 +485,7 @@ public class MeteringServiceImpl implements MeteringService {
                     for (DeviceLevelRespVO deviceLevelResp : deviceLevelRespVOPageResult.getList()) {
                         //遍历并找到deviceId相同的
                         for (ElectricMeterDocument currentElectric : electricMeterDocumentList) {
-                            if (!StrUtil.equals(deviceLevelResp.getDeviceId().toString(), currentElectric.getDeviceId())) {
+                            if (!StrUtil.equals(deviceLevelResp.getDeviceId(), currentElectric.getDeviceId())) {
                                 continue;
                             }
                             deviceLevelResp.setRespVO(currentElectric);

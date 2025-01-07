@@ -1,11 +1,13 @@
 package com.sn.platform.module.energy.api.metering;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
@@ -16,7 +18,12 @@ import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
+import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
+import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
+import com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevelPageReqVO;
+import com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevelRespVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
@@ -26,6 +33,7 @@ import com.sn.platform.module.energy.dal.mysql.locationdevicerelation.LocationDe
 import com.sn.platform.module.energy.enums.DateIntervalEnum;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.service.cockpit.CockpitReportOperator;
+import com.sn.platform.module.energy.service.metering.MeteringService;
 import com.sn.platform.module.energy.utils.CalUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
@@ -72,10 +80,11 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
     private final ElectricMeterMapper electricMeterMapper;
     private final WaterMeterMapper waterMeterMapper;
     private final GasMeterMapper gasMeterMapper;
+    private final MeteringService meteringService;
 
     public MeteringOverviewApiImpl(LocationMapper locationMapper, LocationDeviceRelationMapper locationDeviceRelationMapper,
                                    DeviceApi deviceApi, CockpitReportOperator cockpitReportOperator, DeviceLevelMapper deviceLevelMapper,
-                                   EsUtils esUtils, ElectricMeterMapper electricMeterMapper, WaterMeterMapper waterMeterMapper, GasMeterMapper gasMeterMapper) {
+                                   EsUtils esUtils, ElectricMeterMapper electricMeterMapper, WaterMeterMapper waterMeterMapper, GasMeterMapper gasMeterMapper, MeteringService meteringService) {
         this.locationMapper = locationMapper;
         this.locationDeviceRelationMapper = locationDeviceRelationMapper;
         this.deviceApi = deviceApi;
@@ -85,13 +94,239 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
         this.electricMeterMapper = electricMeterMapper;
         this.waterMeterMapper = waterMeterMapper;
         this.gasMeterMapper = gasMeterMapper;
+        this.meteringService = meteringService;
     }
 
     @Override
-    public CommonResult<List<EnergyUsageOverViewDTO>> getTimeEnergyUsage(Integer energyType,
-                                                                         LocalDateTime startTime,
+    public CommonResult<EnergyTendencyDTO> countAnalysisByLocation(Long tenantId, Integer energyType) {
+        if (ObjectUtil.isNotNull(tenantId)) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(tenantId);
+        } else {
+            TenantContextHolder.setIgnore(true);
+        }
+        EnergyTendencyDTO dto = EnergyTendencyDTO.of();
+        //1. 根据当前租户Id 获取到园区下的父级区域List
+        List<LocationDO> parentLocations = locationMapper.selectList(
+                new LambdaQueryWrapper<LocationDO>()
+                        .eq(LocationDO::getParentId, 0L)
+        );
+
+        // 2. 遍历园区下计算用量
+        BigDecimal total = BigDecimal.ZERO;
+        BigDecimal cost = BigDecimal.ZERO;
+        BigDecimal currentYear = BigDecimal.ZERO;
+        BigDecimal lastYear = BigDecimal.ZERO;
+        BigDecimal currentMonth = BigDecimal.ZERO;
+        BigDecimal lastMonth = BigDecimal.ZERO;
+        for (LocationDO parentLocation : parentLocations) {
+            // 2.1 获取该园区下的区域用能配置关联关系
+            List<String> deviceIds = locationDeviceRelationMapper.selectList(
+                            new LambdaQueryWrapper<LocationDeviceRelationDO>()
+                                    .eq(LocationDeviceRelationDO::getType, energyType)
+                                    .eq(LocationDeviceRelationDO::getLocationId, parentLocation.getId())
+                    ).stream()
+                    .map(LocationDeviceRelationDO::getDeviceId)
+                    .collect(Collectors.toList());
+
+            if (CollUtil.isEmpty(deviceIds)) {
+                continue;
+            }
+
+            List<DeviceRespDTO> deviceRespList = deviceApi.getDeviceListByIds(deviceIds).getCheckedData();
+
+            // 转换为设备编码
+            List<String> deviceCodes = CollUtil.isEmpty(deviceRespList) ? Collections.emptyList() :
+                    deviceRespList.stream()
+                            .map(DeviceRespDTO::getDeviceCode)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
+            String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+
+            // 2.2 获取索引名称
+            String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, energyType);
+            if (StrUtil.isBlank(indexName)) {
+                continue;
+            }
+
+            // 2.3 计算园区用能量并累加总量
+            total = total.add(cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName,
+                    null, null, energyType));
+
+            cost = cost.add(cockpitReportOperator.calculatePeriodCost(deviceCodes, indexName,
+                    null, null,null, energyType));
+
+            // 本年
+            LocalDateTime[] thisYearTime = LocalDateTimeUtils.thisYear();
+            LocalDateTime[] lastYearTime = LocalDateTimeUtils.lastYear();
+            currentYear = currentYear.add(cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName,
+                    LocalDateTimeUtils.getTimestamp(thisYearTime[0]), LocalDateTimeUtils.getTimestamp(thisYearTime[1]), energyType));
+            lastYear = lastYear.add(cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName,
+                    LocalDateTimeUtils.getTimestamp(lastYearTime[0]), LocalDateTimeUtils.getTimestamp(lastYearTime[1]), energyType));
+
+            // 本月
+            LocalDateTime[] thisMonthTime = LocalDateTimeUtils.thisMonth();
+            LocalDateTime[] lastMonthTime = LocalDateTimeUtils.lastMonth();
+            currentMonth = currentMonth.add(cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName,
+                    LocalDateTimeUtils.getTimestamp(thisMonthTime[0]), LocalDateTimeUtils.getTimestamp(thisMonthTime[1]), energyType));
+            lastMonth = lastMonth.add(cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName,
+                    LocalDateTimeUtils.getTimestamp(lastMonthTime[0]), LocalDateTimeUtils.getTimestamp(lastMonthTime[1]), energyType));
+        }
+        dto.setTotal(String.valueOf(total));
+        dto.setCost(String.valueOf(cost));
+        dto.setCurrentYear(String.valueOf(currentYear));
+        dto.setLastYear(String.valueOf(lastYear));
+        dto.setCurrentMonth(String.valueOf(currentMonth));
+        dto.setLastMonth(String.valueOf(lastMonth));
+        dto.setTotalY2y(String.valueOf(lastYear.compareTo(BigDecimal.ZERO) <= 0 ? BigDecimal.ZERO :
+                currentYear.subtract(lastYear).multiply(BigDecimal.valueOf(100))
+                        .divide(lastYear, 4, RoundingMode.HALF_UP)));
+        dto.setTotalM2m(String.valueOf(lastMonth.compareTo(BigDecimal.ZERO) <= 0 ? BigDecimal.ZERO :
+                currentMonth.subtract(lastMonth).multiply(BigDecimal.valueOf(100))
+                        .divide(lastMonth, 4, RoundingMode.HALF_UP)));
+        return CommonResult.success(dto);
+    }
+
+    @Override
+    public CommonResult<List<EnergyRealTimeDTO>> meteringDeviceReport(Integer energyType) {
+        DeviceLevelPageReqVO reqVO = new DeviceLevelPageReqVO();
+        reqVO.setPageNo(1);
+        reqVO.setPageSize(1000);
+        reqVO.setType(energyType);
+        PageResult<DeviceLevelRespVO> pageResult = meteringService.meteringDeviceReport(reqVO);
+        List<DeviceLevelRespVO> list = pageResult.getList();
+        List<EnergyRealTimeDTO> result = new ArrayList<>();
+        list.forEach(item -> {
+            EnergyRealTimeDTO dto = new EnergyRealTimeDTO();
+            dto.setTotal(String.valueOf(Optional.ofNullable(item.getTotal()).orElse(BigDecimal.ZERO)));
+            dto.setDeviceCode(item.getDeviceCode());
+            dto.setDeviceName(item.getDeviceName());
+            dto.setCreateTime(LocalDateTimeUtil.formatNormal(item.getCreateTime()));
+            result.add(dto);
+        });
+        return CommonResult.success(result);
+    }
+
+    @Override
+    public CommonResult<BigDecimal> countByLocation(String deviceLocationCode, Integer energyType,
+                                                    LocalDateTime startTime, LocalDateTime endTime) {
+        TenantContextHolder.setIgnore(true);
+        //1. 根据当前租户Id 获取到园区下的父级区域List
+        List<LocationDO> parentLocations = locationMapper.selectList(
+                new LambdaQueryWrapper<LocationDO>()
+                        .eq(LocationDO::getCode, deviceLocationCode)
+        );
+
+        if(CollUtil.isEmpty(parentLocations)){
+            return CommonResult.success(BigDecimal.ZERO);
+        }
+
+        // 2 获取该园区下的区域用能配置关联关系
+        List<String> deviceIds = locationDeviceRelationMapper.selectList(
+                        new LambdaQueryWrapper<LocationDeviceRelationDO>()
+                                .eq(LocationDeviceRelationDO::getType, energyType)
+                                .eq(LocationDeviceRelationDO::getLocationId, parentLocations.get(0).getId())
+                ).stream()
+                .map(LocationDeviceRelationDO::getDeviceId)
+                .collect(Collectors.toList());
+
+        if (CollUtil.isEmpty(deviceIds)) {
+            return CommonResult.success(BigDecimal.ZERO);
+        }
+
+        List<DeviceRespDTO> deviceRespList = deviceApi.getDeviceListByIds(deviceIds).getCheckedData();
+
+        // 转换为设备编码
+        List<String> deviceCodes = CollUtil.isEmpty(deviceRespList) ? Collections.emptyList() :
+                deviceRespList.stream()
+                        .map(DeviceRespDTO::getDeviceCode)
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toList());
+        String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+
+        // 2.2 获取索引名称
+        String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, energyType);
+        if (StrUtil.isBlank(indexName)) {
+            return CommonResult.success(BigDecimal.ZERO);
+        }
+
+        // 2.3 计算园区用能量并累加总量
+        BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName,
+                LocalDateTimeUtils.getTimestamp(startTime),
+                LocalDateTimeUtils.getTimestamp(endTime), energyType);
+
+        return CommonResult.success(usage);
+    }
+
+    @Override
+    public CommonResult<EnergyUsageCountDTO> countByLocationParentCode(Integer energyType,Long tenantId) {
+        if (ObjectUtil.isNotNull(tenantId)) {
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(tenantId);
+        } else {
+            TenantContextHolder.setIgnore(true);
+        }
+        //1. 根据当前租户Id 获取到园区下的父级区域List
+        List<LocationDO> parentLocations = locationMapper.selectList(
+                new LambdaQueryWrapper<LocationDO>()
+                        .eq(LocationDO::getParentId, 0L)
+        );
+
+        EnergyUsageCountDTO dto = new EnergyUsageCountDTO();
+        // 2. 遍历园区下计算用量
+        List<String> xAxisList = new ArrayList<>();
+        List<BigDecimal> data = new ArrayList<>();
+
+        for (LocationDO parentLocation : parentLocations) {
+            xAxisList.add(parentLocation.getName());
+
+            // 2.1 获取该园区下的区域用能配置关联关系
+            List<String> deviceIds = locationDeviceRelationMapper.selectList(
+                            new LambdaQueryWrapper<LocationDeviceRelationDO>()
+                                    .eq(LocationDeviceRelationDO::getType, energyType)
+                                    .eq(LocationDeviceRelationDO::getLocationId, parentLocation.getId())
+                    ).stream()
+                    .map(LocationDeviceRelationDO::getDeviceId)
+                    .collect(Collectors.toList());
+
+            if (CollUtil.isEmpty(deviceIds)) {
+                data.add(BigDecimal.ZERO);
+                continue;
+            }
+
+            List<DeviceRespDTO> deviceRespList = deviceApi.getDeviceListByIds(deviceIds).getCheckedData();
+
+            // 转换为设备编码
+            List<String> deviceCodes = CollUtil.isEmpty(deviceRespList) ? Collections.emptyList() :
+                    deviceRespList.stream()
+                            .map(DeviceRespDTO::getDeviceCode)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
+            String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+
+            // 2.2 获取索引名称
+            String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, energyType);
+            if (StrUtil.isBlank(indexName)) {
+                data.add(BigDecimal.ZERO);
+                continue;
+            }
+
+            // 2.3 计算园区用能量并累加总量
+            BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName,
+                    null, null, energyType);
+
+            data.add(usage);
+        }
+        dto.setData(data);
+        dto.setXAxisList(xAxisList);
+
+        return CommonResult.success(dto);
+    }
+
+    @Override
+    public CommonResult<List<EnergyUsageOverViewDTO>> getTimeEnergyUsage(Integer energyType, LocalDateTime startTime,
                                                                          LocalDateTime endTime,
-                                                                         Long tenantId) {
+                                                                         Long tenantId, String interval, String dateformat) {
         if (ObjectUtil.isNotNull(tenantId)) {
             TenantContextHolder.setIgnore(false);
             TenantContextHolder.setTenantId(tenantId);
@@ -130,7 +365,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
 
         return CommonResult.success(countEnergyUsage(deviceRespList.stream().map(DeviceRespDTO::getId).collect(Collectors.toSet()),
                 indexNames.toArray(String[]::new), LocalDateTimeUtils.getTimestamp(startTime),
-                LocalDateTimeUtils.getTimestamp(endTime), energyType));
+                LocalDateTimeUtils.getTimestamp(endTime), energyType, interval, dateformat));
     }
 
     /**
@@ -140,10 +375,11 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
      * @param startTime 开始时间
      * @param endTime 结束时间
      * @param energyType 能源类型
+     * @param interval 维度
      * @return 结果
      */
     private List<EnergyUsageOverViewDTO> countEnergyUsage(Set<String> deviceIds, String[] indexNames, Long startTime,
-                                  Long endTime, Integer energyType) {
+                                  Long endTime, Integer energyType, String interval, String dateformat) {
         LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
         queryWrapper.indexName(indexNames);
         queryWrapper.in(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)), deviceIds);
@@ -171,7 +407,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
                 DateHistogramAggregationBuilder dateHistogramAggregationBuilder = AggregationBuilders.dateHistogram(dateHist)
                         .field(FieldUtils.val(ElectricMeterDocument::getTimestamp))
                         .order(BucketOrder.key(true))
-                        .calendarInterval(CalUtils.getDateHistogramInterval("1d"))
+                        .calendarInterval(CalUtils.getDateHistogramInterval(interval))
                         .timeZone(ZoneId.of("Asia/Shanghai"))
                         .subAggregations(subAggregations)
                         .extendedBounds(new LongBounds(startTime, endTime));
@@ -197,7 +433,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
                 DateHistogramAggregationBuilder dateHistogramAggregationBuilder = AggregationBuilders.dateHistogram(dateHist)
                         .field(FieldUtils.val(ElectricMeterDocument::getTimestamp))
                         .order(BucketOrder.key(true))
-                        .calendarInterval(CalUtils.getDateHistogramInterval("1d"))
+                        .calendarInterval(CalUtils.getDateHistogramInterval(interval))
                         .timeZone(ZoneId.of("Asia/Shanghai"))
                         .subAggregations(subAggregations)
                         .extendedBounds(new LongBounds(startTime, endTime));
@@ -223,7 +459,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
                 DateHistogramAggregationBuilder dateHistogramAggregationBuilder = AggregationBuilders.dateHistogram(dateHist)
                         .field(FieldUtils.val(ElectricMeterDocument::getTimestamp))
                         .order(BucketOrder.key(true))
-                        .calendarInterval(CalUtils.getDateHistogramInterval("1d"))
+                        .calendarInterval(CalUtils.getDateHistogramInterval(interval))
                         .timeZone(ZoneId.of("Asia/Shanghai"))
                         .subAggregations(subAggregations)
                         .extendedBounds(new LongBounds(startTime, endTime));
@@ -236,7 +472,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
             }
             default -> log.debug("default");
         }
-        DateTimeFormatter formatter = DateIntervalEnum.getCustomFormatter("dd");
+        DateTimeFormatter formatter = DateIntervalEnum.getCustomFormatter(dateformat);
         return dateHistogram.getBuckets().stream()
                 .map(dh -> {
                     String _time = ((ZonedDateTime) dh.getKey())

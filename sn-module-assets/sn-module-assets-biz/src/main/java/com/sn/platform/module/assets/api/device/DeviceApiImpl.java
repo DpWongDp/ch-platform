@@ -663,6 +663,7 @@ public class DeviceApiImpl implements DeviceApi {
     }
 
     @Override
+    @TenantIgnore
     public CommonResult<List<DeviceRespDTO>> getDeviceListByIds(Collection<String> deviceIds) {
         List<DeviceDO> deviceList = deviceService.getDeviceList(deviceIds);
         return success(DeviceConvert.INSTANCE.convertDeviceDTO(deviceList));

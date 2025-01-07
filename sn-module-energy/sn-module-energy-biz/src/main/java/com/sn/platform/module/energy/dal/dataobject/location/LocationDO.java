@@ -35,6 +35,10 @@ public class LocationDO extends TenantBaseDO {
      */
     private String name;
     /**
+     * 区域编码
+     */
+    private String code;
+    /**
      * 排序号
      */
     private Long sort;
