@@ -1,11 +1,9 @@
 package com.sn.platform.module.building.controller.admin.depreciationdetail.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
-import jakarta.validation.constraints.*;
+import lombok.Data;
+
 import java.math.BigDecimal;
-import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - 资产折旧明细记录新增/修改 Request VO")
@@ -76,7 +74,7 @@ public class DepreciationDetailSaveReqVO {
     private BigDecimal originalValue;
 
     @Schema(description = "上次残值")
-    private BigDecimal lastValue;
+    private BigDecimal latestValue;
 
     @Schema(description = "剩余使用时长(月)")
     private Integer remainingMonths;

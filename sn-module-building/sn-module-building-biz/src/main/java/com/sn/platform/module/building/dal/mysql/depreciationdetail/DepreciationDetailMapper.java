@@ -39,7 +39,7 @@ public interface DepreciationDetailMapper extends BaseMapperX<DepreciationDetail
                 .eqIfPresent(DepreciationDetailDO::getUsageMonth, reqVO.getUsageMonth())
                 .betweenIfPresent(DepreciationDetailDO::getDepreciationTime, reqVO.getDepreciationTime())
                 .eqIfPresent(DepreciationDetailDO::getOriginalValue, reqVO.getOriginalValue())
-                .eqIfPresent(DepreciationDetailDO::getLastValue, reqVO.getLastValue())
+                .eqIfPresent(DepreciationDetailDO::getLatestValue, reqVO.getLatestValue())
                 .betweenIfPresent(DepreciationDetailDO::getCreateTime, reqVO.getCreateTime())
                 .eqIfPresent(DepreciationDetailDO::getRemainingMonths, reqVO.getRemainingMonths())
                 .orderByDesc(DepreciationDetailDO::getId));
@@ -67,7 +67,7 @@ public interface DepreciationDetailMapper extends BaseMapperX<DepreciationDetail
                 .eqIfPresent(DepreciationDetailDO::getUsageMonth, reqVO.getUsageMonth())
                 .betweenIfPresent(DepreciationDetailDO::getDepreciationTime, reqVO.getDepreciationTime())
                 .eqIfPresent(DepreciationDetailDO::getOriginalValue, reqVO.getOriginalValue())
-                .eqIfPresent(DepreciationDetailDO::getLastValue, reqVO.getLastValue())
+                .eqIfPresent(DepreciationDetailDO::getLatestValue, reqVO.getLatestValue())
                 .betweenIfPresent(DepreciationDetailDO::getCreateTime, reqVO.getCreateTime())
                 .eqIfPresent(DepreciationDetailDO::getRemainingMonths, reqVO.getRemainingMonths())
             .orderByDesc(DepreciationDetailDO::getId));

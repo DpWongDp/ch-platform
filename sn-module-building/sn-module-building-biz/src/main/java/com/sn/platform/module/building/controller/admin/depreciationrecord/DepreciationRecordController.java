@@ -64,7 +64,7 @@ public class DepreciationRecordController {
         DepreciationRecordDO depreciationRecord = depreciationRecordService.getDepreciationRecord(id);
         DepreciationRecordRespVO recordRespVO = BeanUtils.toBean(depreciationRecord, DepreciationRecordRespVO.class);
         Optional.ofNullable(recordRespVO)
-                .ifPresent(respVO -> respVO.setAccounts(
+                .ifPresent(respVO -> respVO.setAccountList(
                         depreciationRecordService.getAccountsByRecordCode(recordRespVO.getCode())));
         return success(recordRespVO);
     }
@@ -85,7 +85,7 @@ public class DepreciationRecordController {
         if (CollectionUtil.isNotEmpty(recordRespVOList)) {
             List<DepreciationRecordRespVO> datas = new LinkedList<>();
             for (DepreciationRecordRespVO recordRespVO : recordRespVOList) {
-                recordRespVO.setAccounts(depreciationRecordService.getAccountsByRecordCode(recordRespVO.getCode()));
+                recordRespVO.setAccountList(depreciationRecordService.getAccountsByRecordCode(recordRespVO.getCode()));
                 datas.add(recordRespVO);
             }
             result.setList(datas);

@@ -109,7 +109,7 @@ public class DepreciationDetailDO {
     /**
      * 上次残值
      */
-    private BigDecimal lastValue;
+    private BigDecimal latestValue;
     /**
      * 剩余使用时长(月)
      */
