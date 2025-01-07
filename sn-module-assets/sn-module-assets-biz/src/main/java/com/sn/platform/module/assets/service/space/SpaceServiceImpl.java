@@ -337,7 +337,7 @@ public class SpaceServiceImpl implements SpaceService {
             }
         });
 
-        // 7. 格式化将所有区域没有挂设备的进行去除
+        // 7. 重新排序并格式化将所有区域没有挂设备的进行去除
         this.delNullNode(rootNodes);
 
         return rootNodes;
@@ -356,6 +356,11 @@ public class SpaceServiceImpl implements SpaceService {
                 if(next.getChildren() == null || next.getChildren().isEmpty()){
                     rootIterator.remove();
                 }else {
+                    rootNodes.sort((s1, s2) -> {
+                        Integer sort1 = Optional.ofNullable(s1.getSort()).orElse(999);
+                        Integer sort2 = Optional.ofNullable(s2.getSort()).orElse(999);
+                        return sort1.compareTo(sort2);
+                    });
                     // 有子节点往下遍历
                     this.delNullNode(next.getChildren());
                 }

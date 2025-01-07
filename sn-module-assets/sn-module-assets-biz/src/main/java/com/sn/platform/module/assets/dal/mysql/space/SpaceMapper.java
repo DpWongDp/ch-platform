@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.dal.mysql.space;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -34,7 +35,7 @@ public interface SpaceMapper extends BaseMapperX<SpaceDO> {
                 .eqIfPresent(SpaceDO::getSort, reqVO.getSort())
                 .eqIfPresent(SpaceDO::getSpaceType, reqVO.getSpaceType())
                 .betweenIfPresent(SpaceDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(SpaceDO::getId));
+                .orderByAsc(SpaceDO::getSort));
     }
 
     default List<SpaceDO> selectList(SpaceExportReqVO reqVO) {
@@ -50,11 +51,12 @@ public interface SpaceMapper extends BaseMapperX<SpaceDO> {
                 .eqIfPresent(SpaceDO::getSort, reqVO.getSort())
                 .eqIfPresent(SpaceDO::getSpaceType, reqVO.getSpaceType())
                 .betweenIfPresent(SpaceDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(SpaceDO::getId));
+                .orderByAsc(SpaceDO::getSort));
     }
 
     default List<SpaceDO> selectListByParentId(Collection<String> parentIds) {
-        return selectList(SpaceDO::getParentId, parentIds);
+        return selectList(Wrappers.<SpaceDO>lambdaQuery()
+                .in(SpaceDO::getParentId, parentIds).orderByAsc(SpaceDO::getSort));
     }
 
     default List<SpaceDeviceDO> selectSpaceDeviceListByParentId(Collection<String> parentIds) {

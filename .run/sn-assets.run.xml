@@ -2,7 +2,7 @@
   <configuration default="false" name="sn-assets" type="docker-deploy" factoryName="dockerfile" server-name="Docker244">
     <deployment type="dockerfile">
       <settings>
-        <option name="imageTag" value="sn-assets:240106" />
+        <option name="imageTag" value="sn-assets:240107" />
         <option name="containerName" value="sn-assets" />
         <option name="portBindings">
           <list>
