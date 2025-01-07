@@ -2,7 +2,6 @@ package com.sn.platform.module.building.service.accountback;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
 
 import jakarta.annotation.Resource;
 
@@ -13,20 +12,14 @@ import com.sn.platform.module.building.dal.dataobject.accountback.AccountBackDO;
 import com.sn.platform.module.building.dal.mysql.accountback.AccountBackMapper;
 import com.sn.platform.framework.common.pojo.PageResult;
 
-import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Import;
-import java.util.*;
-import java.time.LocalDateTime;
 
-import static cn.hutool.core.util.RandomUtil.*;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.*;
 import static com.sn.platform.framework.test.core.util.AssertUtils.*;
 import static com.sn.platform.framework.test.core.util.RandomUtils.*;
 import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.*;
 import static com.sn.platform.framework.common.util.object.ObjectUtils.*;
-import static com.sn.platform.framework.common.util.date.DateUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 /**
  * {@link AccountBackServiceImpl} 的单元测试类

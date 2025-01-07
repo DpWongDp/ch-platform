@@ -2,10 +2,12 @@ package com.sn.platform.module.building.controller.admin.accountback.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Schema(description = "管理后台 - 资产归还 Response VO")
 @Data
@@ -56,4 +58,6 @@ public class AccountBackRespVO {
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 
+    @Schema(description = "资产列表")
+    List<AccountRespVO> accountList;
 }

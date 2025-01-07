@@ -1,12 +1,14 @@
 package com.sn.platform.module.building.service.accountback;
 
-import java.util.*;
-import jakarta.validation.*;
-import com.sn.platform.module.building.controller.admin.accountback.vo.*;
-import com.sn.platform.module.building.dal.dataobject.accountback.AccountBackDO;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
+import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackPageReqVO;
+import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.accountback.AccountBackDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 资产归还 Service 接口
@@ -60,5 +62,10 @@ public interface AccountBackService extends IService<AccountBackDO> {
      * @return 资产归还分页
      */
     PageResult<AccountBackDO> getAccountBackPage(AccountBackPageReqVO pageReqVO);
+
+    /**
+     * 通过借调记录编码查询资产列表
+     */
+    List<AccountRespVO> getAccountListByLendCode(String lendCode);
 
 }

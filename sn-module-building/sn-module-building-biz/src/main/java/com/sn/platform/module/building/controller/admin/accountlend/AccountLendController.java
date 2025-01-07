@@ -1,7 +1,6 @@
 package com.sn.platform.module.building.controller.admin.accountlend;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.CommonResult;
@@ -27,9 +26,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
@@ -72,20 +69,17 @@ public class AccountLendController {
         AccountLendDO accountLend = accountLendService.getAccountLend(id);
         AccountLendRespVO respVO = BeanUtils.toBean(accountLend, AccountLendRespVO.class);
         if (StrUtil.isNotBlank(respVO.getAccounts())) {
-            String[] accountIdArr = respVO.getAccounts().split(StrUtil.COMMA);
-            if (ArrayUtil.isNotEmpty(accountIdArr)) {
+            List<String> accountIds = StrUtil.split(respVO.getAccounts(), StrUtil.COMMA, true, true);
+            if (CollectionUtil.isEmpty(accountIds)) {
                 return success(respVO);
             }
-            List<Long> accountIds = Arrays.stream(accountIdArr)
-                    .mapToLong(Long::parseLong)
-                    .boxed()
-                    .collect(Collectors.toList());
-            if (CollectionUtil.isEmpty(accountIds)) {
+            List<Long> ids = accountIds.stream().mapToLong(Long::parseLong).boxed().toList();
+            if (CollectionUtil.isEmpty(ids)) {
                 return success(respVO);
             }
             List<AccountDO> accountDOList = accountMapper.selectList(
                     Wrappers.<AccountDO>lambdaQuery()
-                            .in(AccountDO::getId, accountIds)
+                            .in(AccountDO::getId, ids)
             );
             if (CollectionUtil.isNotEmpty(accountDOList)) {
                 respVO.setAccountList(BeanUtils.toBean(accountDOList, AccountRespVO.class));
