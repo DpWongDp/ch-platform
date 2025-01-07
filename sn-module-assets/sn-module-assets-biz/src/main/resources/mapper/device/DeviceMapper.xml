@@ -550,6 +550,7 @@
         inner join assets_product pro on pro.id = d.product_id
         inner join assets_product_category ca on pro.classified_id = ca.id
         <where>
+            AND d.deleted = 0 AND pro.deleted = 0 AND ca.deleted = 0
             <if test="reqVO.categoryCode != null and reqVO.categoryCode != ''">
                 and ca.category_code in
                 <foreach item="categoryCode" index="index" collection="reqVO.categoryCode.split(',')" open="(" separator="," close=")">
