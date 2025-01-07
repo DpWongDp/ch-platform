@@ -1,0 +1,122 @@
+package com.sn.platform.module.building.controller.admin.accountlend;
+
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageParam;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.framework.excel.core.util.ExcelUtils;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
+import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendPageReqVO;
+import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendRespVO;
+import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
+import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
+import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
+import com.sn.platform.module.building.service.accountlend.AccountLendService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static com.sn.platform.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - 资产借调")
+@RestController
+@RequestMapping("/building/account-lend")
+@Validated
+public class AccountLendController {
+
+    @Resource
+    private AccountLendService accountLendService;
+    @Resource
+    private AccountMapper accountMapper;
+
+    @PostMapping("/create")
+    @Operation(summary = "创建资产借调")
+    public CommonResult<String> createAccountLend(@Valid @RequestBody AccountLendSaveReqVO createReqVO) {
+        return success(accountLendService.createAccountLend(createReqVO));
+    }
+
+    @PutMapping("/update")
+    @Operation(summary = "更新资产借调")
+    public CommonResult<Boolean> updateAccountLend(@Valid @RequestBody AccountLendSaveReqVO updateReqVO) {
+        accountLendService.updateAccountLend(updateReqVO);
+        return success(true);
+    }
+
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除资产借调")
+    @Parameter(name = "id", description = "编号", required = true)
+    public CommonResult<Boolean> deleteAccountLend(@RequestParam("id") String id) {
+        accountLendService.deleteAccountLend(id);
+        return success(true);
+    }
+
+    @GetMapping("/get")
+    @Operation(summary = "获得资产借调")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    public CommonResult<AccountLendRespVO> getAccountLend(@RequestParam("id") String id) {
+        AccountLendDO accountLend = accountLendService.getAccountLend(id);
+        AccountLendRespVO respVO = BeanUtils.toBean(accountLend, AccountLendRespVO.class);
+        if (StrUtil.isNotBlank(respVO.getAccounts())) {
+            String[] accountIdArr = respVO.getAccounts().split(StrUtil.COMMA);
+            if (ArrayUtil.isNotEmpty(accountIdArr)) {
+                return success(respVO);
+            }
+            List<Long> accountIds = Arrays.stream(accountIdArr)
+                    .mapToLong(Long::parseLong)
+                    .boxed()
+                    .collect(Collectors.toList());
+            if (CollectionUtil.isEmpty(accountIds)) {
+                return success(respVO);
+            }
+            List<AccountDO> accountDOList = accountMapper.selectList(
+                    Wrappers.<AccountDO>lambdaQuery()
+                            .in(AccountDO::getId, accountIds)
+            );
+            if (CollectionUtil.isNotEmpty(accountDOList)) {
+                respVO.setAccountList(BeanUtils.toBean(accountDOList, AccountRespVO.class));
+            }
+        }
+        return success(respVO);
+    }
+
+    @GetMapping("/list/no-paging")
+    @Operation(summary = "获得全部资产借调列表")
+    public CommonResult<List<AccountLendRespVO>> getAllAccountLendList(@Valid AccountLendPageReqVO pageReqVO) {
+    List<AccountLendDO> result = accountLendService.getAllAccountLendList(pageReqVO);
+        return success(BeanUtils.toBean(result, AccountLendRespVO.class));
+    }
+
+    @GetMapping("/page")
+    @Operation(summary = "获得资产借调分页")
+    public CommonResult<PageResult<AccountLendRespVO>> getAccountLendPage(@Valid AccountLendPageReqVO pageReqVO) {
+        PageResult<AccountLendDO> pageResult = accountLendService.getAccountLendPage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, AccountLendRespVO.class));
+    }
+
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出资产借调 Excel")
+    public void exportAccountLendExcel(@Valid AccountLendPageReqVO pageReqVO,
+              HttpServletResponse response) throws IOException {
+        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        List<AccountLendDO> list = accountLendService.getAccountLendPage(pageReqVO).getList();
+        // 导出 Excel
+        ExcelUtils.write(response, "资产借调.xls", "数据", AccountLendRespVO.class,
+                        BeanUtils.toBean(list, AccountLendRespVO.class));
+    }
+
+}

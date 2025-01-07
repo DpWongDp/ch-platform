@@ -105,12 +105,19 @@ public interface ErrorCodeConstants {
     ErrorCode TEMPLATE_DEVICE_TYPE_EXISTS = new ErrorCode(1_017_000_030, "此设备类型保养标准配置已存在,请勿重复新增!");
 
     // ========== 资产折旧明细记录 1_017_000_031 ==========
-    ErrorCode DEPRECIATION_DETAIL_NOT_EXISTS = new ErrorCode(1_017_000_031, "资产折旧明细记录不存在");
+    ErrorCode DEPRECIATION_DETAIL_NOT_EXISTS = new ErrorCode(1_017_001_031, "资产折旧明细记录不存在");
 
     // ========== 资产折旧处置记录 1_017_000_032 ==========
-    ErrorCode DEPRECIATION_RECORD_NOT_EXISTS = new ErrorCode(1_017_000_032, "资产折旧处置记录不存在");
+    ErrorCode DEPRECIATION_RECORD_NOT_EXISTS = new ErrorCode(1_017_002_032, "资产折旧处置记录不存在");
 
     // ========== 资产折旧方案 1_017_000_033 ==========
-    ErrorCode DEPRECIATION_SCHEME_NOT_EXISTS = new ErrorCode(1_017_000_033, "资产折旧方案不存在");
+    ErrorCode DEPRECIATION_SCHEME_NOT_EXISTS = new ErrorCode(1_017_003_033, "资产折旧方案不存在");
+
+    // ========== 资产归还 1_017_000_033 ==========
+    ErrorCode ACCOUNT_BACK_NOT_EXISTS = new ErrorCode(1_017_004_033, "资产归还不存在");
+
+    // ========== 资产借调 1_017_005_033==========
+    ErrorCode ACCOUNT_LEND_NOT_EXISTS = new ErrorCode(1_017_005_033, "资产借调不存在");
+
 
 }
