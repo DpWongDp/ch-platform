@@ -337,10 +337,37 @@ public class SpaceServiceImpl implements SpaceService {
             }
         });
 
-        // 7. 重新排序并格式化将所有区域没有挂设备的进行去除
+        // 7. 格式化将所有区域没有挂设备的进行去除
         this.delNullNode(rootNodes);
 
+        // 8. 排序
+        this.sortNode(rootNodes);
+
         return rootNodes;
+    }
+
+    /**
+     * 重新排序
+     * @param rootNodes 排序节点
+     */
+    private void sortNode(List<SpaceTreeRespVO> rootNodes){
+        for (SpaceTreeRespVO next : rootNodes) {
+            if (StrUtil.isBlank(next.getDeviceCode())) {
+                // 区域节点,有节点说明是区域节点
+                if (next.getChildren() != null && !next.getChildren().isEmpty()) {
+                    rootNodes.sort((s1, s2) -> {
+                        Integer sort1 = Optional.ofNullable(s1.getSort()).orElse(999);
+                        Integer sort2 = Optional.ofNullable(s2.getSort()).orElse(999);
+                        return sort1.compareTo(sort2);
+                    });
+                    // 有子节点往下遍历
+                    this.sortNode(next.getChildren());
+                }
+            } else {
+                // 设备节点,直接退出，因为不会继续排序
+                break;
+            }
+        }
     }
 
     /**
@@ -356,11 +383,6 @@ public class SpaceServiceImpl implements SpaceService {
                 if(next.getChildren() == null || next.getChildren().isEmpty()){
                     rootIterator.remove();
                 }else {
-                    rootNodes.sort((s1, s2) -> {
-                        Integer sort1 = Optional.ofNullable(s1.getSort()).orElse(999);
-                        Integer sort2 = Optional.ofNullable(s2.getSort()).orElse(999);
-                        return sort1.compareTo(sort2);
-                    });
                     // 有子节点往下遍历
                     this.delNullNode(next.getChildren());
                 }

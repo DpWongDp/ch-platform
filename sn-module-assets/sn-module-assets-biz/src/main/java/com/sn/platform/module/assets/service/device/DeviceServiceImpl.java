@@ -1387,30 +1387,31 @@ public class DeviceServiceImpl implements DeviceService {
                     property -> propertyCodeList.add(property.getPropertyCode())
             );
         }
+        // 无论存不存在都先设置默认值
+        propertyCodeList.forEach(
+                propertyCode -> {
+                    try {
+                        PropertyTemplateParamVO propertySingle = proMe.getPropertySingle(propertyCode);
+                        DeviceMetaVO deviceMetaVO = new DeviceMetaVO();
+                        deviceMetaVO.setDeviceId(deviceMetaReqVO.getDeviceId());
+                        deviceMetaVO.setProperty(propertySingle.getPropertyCode());
+                        deviceMetaVO.setValue(propertySingle.getDefaultValue());
+                        deviceMetaVO.setStrValue(String.valueOf(
+                                proMe.getPropertyValue(propertyCode,propertySingle.getDefaultValue())
+                        ));
+                        deviceMetaVO.setPropertyName(propertySingle.getPropertyName());
+                        deviceMetaVO.setUnit(propertySingle.getUnit());
+                        deviceMetaVOList.add(deviceMetaVO);
+                    } catch (Exception e) {
+                        log.error("查询设备物模型失败！",e);
+                        throw exception("设备物模型信息查询失败!失败日志[{}]", e.getMessage());
+                    }
+                }
+        );
         //2、拼index
         String index = PropertyDocumentMapper.getAndFormatIndexNameAlias.get(device.getProductId());
         if (StringUtils.isBlank(index) || !propertyDocumentMapper.existsIndex(index)){
-            // 索引不存在返回默认值
-            propertyCodeList.forEach(
-                    propertyCode -> {
-                        try {
-                            PropertyTemplateParamVO propertySingle = proMe.getPropertySingle(propertyCode);
-                            DeviceMetaVO deviceMetaVO = new DeviceMetaVO();
-                            deviceMetaVO.setDeviceId(deviceMetaReqVO.getDeviceId());
-                            deviceMetaVO.setProperty(propertySingle.getPropertyCode());
-                            deviceMetaVO.setValue(propertySingle.getDefaultValue());
-                            deviceMetaVO.setStrValue(String.valueOf(
-                                    proMe.getPropertyValue(propertyCode,propertySingle.getDefaultValue())
-                            ));
-                            deviceMetaVO.setPropertyName(propertySingle.getPropertyName());
-                            deviceMetaVO.setUnit(propertySingle.getUnit());
-                            deviceMetaVOList.add(deviceMetaVO);
-                        } catch (Exception e) {
-                            log.error("查询设备物模型失败！",e);
-                            throw exception("设备物模型信息查询失败!失败日志[{}]", e.getMessage());
-                        }
-                    }
-            );
+            //索引不存在则直接返回
             return deviceMetaVOList;
         }
         //3、根据deviceCode和property查设备物模型信息，返回最新信息
@@ -1475,7 +1476,19 @@ public class DeviceServiceImpl implements DeviceService {
                 deviceMetaVO.setPropertyName(propertySingle.getPropertyName());
                 // 设置物模型单位
                 deviceMetaVO.setUnit(propertySingle.getUnit());
-                deviceMetaVOList.add(deviceMetaVO);
+
+                // 有值覆盖，无值返回默认值
+                boolean falg = false;
+                for(DeviceMetaVO mete: deviceMetaVOList){
+                    if(mete.getDeviceId().equals(deviceId) && mete.getProperty().equals(propertyCode)){
+                        BeanUtils.copyProperties(deviceMetaVO, mete);
+                        falg = true;
+                        break;
+                    }
+                }
+                if(!falg){
+                    deviceMetaVOList.add(deviceMetaVO);
+                }
             }
         }catch (Exception e){
             log.error("查询设备物模型失败！",e);
