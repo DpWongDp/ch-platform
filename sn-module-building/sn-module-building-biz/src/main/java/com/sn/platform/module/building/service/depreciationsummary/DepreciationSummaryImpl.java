@@ -281,7 +281,7 @@ public class DepreciationSummaryImpl {
                     List<DepreciationDetailDO> depreciationDetailDOList = depreciationDetailMapper.selectList(
                             Wrappers.<DepreciationDetailDO>lambdaQuery()
                                     .in(DepreciationDetailDO::getAccountId,
-                                            accountDOS.stream().map(AccountDO::getId).collect(Collectors.toSet()))
+                                            accountDOS.stream().map(AccountDO::getId).toList())
                     );
                     if (CollectionUtil.isEmpty(depreciationDetailDOList)) {
                         return result;

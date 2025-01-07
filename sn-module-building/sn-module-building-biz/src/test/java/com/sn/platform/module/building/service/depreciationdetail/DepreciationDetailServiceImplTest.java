@@ -125,7 +125,7 @@ public class DepreciationDetailServiceImplTest extends BaseDbUnitTest {
            o.setUsageMonth(null);
            o.setDepreciationTime(null);
            o.setOriginalValue(null);
-           o.setLastValue(null);
+           o.setLatestValue(null);
            o.setCreateTime(null);
            o.setRemainingMonths(null);
        });
@@ -171,7 +171,7 @@ public class DepreciationDetailServiceImplTest extends BaseDbUnitTest {
        // 测试 originalValue 不匹配
        depreciationDetailMapper.insert(cloneIgnoreId(dbDepreciationDetail, o -> o.setOriginalValue(null)));
        // 测试 lastValue 不匹配
-       depreciationDetailMapper.insert(cloneIgnoreId(dbDepreciationDetail, o -> o.setLastValue(null)));
+       depreciationDetailMapper.insert(cloneIgnoreId(dbDepreciationDetail, o -> o.setLatestValue(null)));
        // 测试 createTime 不匹配
        depreciationDetailMapper.insert(cloneIgnoreId(dbDepreciationDetail, o -> o.setCreateTime(null)));
        // 测试 remainingMonths 不匹配
@@ -198,7 +198,7 @@ public class DepreciationDetailServiceImplTest extends BaseDbUnitTest {
        reqVO.setUsageMonth(null);
        reqVO.setDepreciationTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
        reqVO.setOriginalValue(null);
-       reqVO.setLastValue(null);
+       reqVO.setLatestValue(null);
        reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
        reqVO.setRemainingMonths(null);
 

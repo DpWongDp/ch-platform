@@ -109,7 +109,7 @@ public class DepreciationDetailCreateEventListener {
                             createReqVO.setUsageMonth(latestOne.getUsageMonth() + 1);
                             Optional.ofNullable(latestOne.getUsageMonth())
                                     .ifPresent(usageMonth -> createReqVO.setUsageMonth(usageMonth + 1));
-                            createReqVO.setLastValue(latestOne.getResidualValue());
+                            createReqVO.setLatestValue(latestOne.getResidualValue());
                             createReqVO.setDepreciationValue(BigDecimal.ZERO);
                             createReqVO.setRate(BigDecimal.ZERO);
                             createReqVO.setResidualValue(BigDecimal.ZERO);
@@ -118,7 +118,7 @@ public class DepreciationDetailCreateEventListener {
                             BigDecimal lastValue = Optional.ofNullable(latestOne.getResidualValue()).orElse(BigDecimal.ZERO);
                             if (ObjectUtil.isNotNull(lastValue)) {
                                 // 上次残值
-                                createReqVO.setLastValue(lastValue);
+                                createReqVO.setLatestValue(lastValue);
                                 // 计算折旧率 >= 0 的残值
                                 if (BigDecimal.ZERO.compareTo(schemeDO.getRate()) >= 0) {
                                     // 比较最低残值
@@ -145,7 +145,7 @@ public class DepreciationDetailCreateEventListener {
                                         .filter(StrUtil::isNotBlank)
                                         .map(Double::parseDouble)
                                         .map(BigDecimal::valueOf)
-                                        .ifPresent(createReqVO::setLastValue);
+                                        .ifPresent(createReqVO::setLatestValue);
                                 createReqVO.setDepreciationValue(BigDecimal.ZERO);
                             }
                         }
@@ -155,10 +155,10 @@ public class DepreciationDetailCreateEventListener {
                         // 设置残值 + 原总值
                         String originalValue = accountDO.getOriginalValue();
                         if (StrUtil.isNotBlank(originalValue)) {
-                            createReqVO.setLastValue(BigDecimal.valueOf(Double.parseDouble(originalValue)));
+                            createReqVO.setLatestValue(BigDecimal.valueOf(Double.parseDouble(originalValue)));
                             createReqVO.setOriginalValue(BigDecimal.valueOf(Double.parseDouble(originalValue)));
                         } else {
-                            createReqVO.setLastValue(BigDecimal.ZERO);
+                            createReqVO.setLatestValue(BigDecimal.ZERO);
                             createReqVO.setOriginalValue(BigDecimal.ZERO);
                         }
                         // 使用月份
@@ -167,10 +167,10 @@ public class DepreciationDetailCreateEventListener {
                         if (accountDO.getAmortizationTime() > 0) {
                             createReqVO.setRemainingMonths(accountDO.getAmortizationTime() - createReqVO.getUsageMonth());
                             // 判断残值
-                            BigDecimal lastValue = createReqVO.getLastValue();
+                            BigDecimal lastValue = createReqVO.getLatestValue();
                             if (ObjectUtil.isNotNull(lastValue)) {
                                 // 上次残值
-                                createReqVO.setLastValue(lastValue);
+                                createReqVO.setLatestValue(lastValue);
                                 // 计算折旧率 >= 0 的残值
                                 if (BigDecimal.ZERO.compareTo(schemeDO.getRate()) >= 0) {
                                     // 比较最低残值
@@ -197,7 +197,7 @@ public class DepreciationDetailCreateEventListener {
                                         .filter(StrUtil::isNotBlank)
                                         .map(Double::parseDouble)
                                         .map(BigDecimal::valueOf)
-                                        .ifPresent(createReqVO::setLastValue);
+                                        .ifPresent(createReqVO::setLatestValue);
                                 createReqVO.setDepreciationValue(BigDecimal.ZERO);
                             }
                         } else {
@@ -205,7 +205,7 @@ public class DepreciationDetailCreateEventListener {
                             createReqVO.setUsageMonth(1);
                             Optional.ofNullable(latestOne.getUsageMonth())
                                     .ifPresent(usageMonth -> createReqVO.setUsageMonth(usageMonth + 1));
-                            createReqVO.setLastValue(latestOne.getResidualValue());
+                            createReqVO.setLatestValue(latestOne.getResidualValue());
                             createReqVO.setDepreciationValue(BigDecimal.ZERO);
                             createReqVO.setRate(BigDecimal.ZERO);
                             createReqVO.setResidualValue(BigDecimal.ZERO);
@@ -295,7 +295,7 @@ public class DepreciationDetailCreateEventListener {
                     if (lastValue.subtract(deductResidualValue).compareTo(accountDO.getLowerSalvageValue()) > 0) {
                         // 残值足够 + 扣减月份足够，则扣减
                         if (latestOne.getRemainingMonths() > 0) {
-                            createReqVO.setLastValue(lastValue);
+                            createReqVO.setLatestValue(lastValue);
                             createReqVO.setResidualValue(lastValue.subtract(deductResidualValue));
                         } else {
                             createReqVO.setRemainingMonths(0);
@@ -303,9 +303,9 @@ public class DepreciationDetailCreateEventListener {
                     } else {
                         // 不够扣减
                         if (latestOne.getRemainingMonths() > 0) {
-                            createReqVO.setLastValue(lastValue);
+                            createReqVO.setLatestValue(lastValue);
                             createReqVO.setResidualValue(accountDO.getLowerSalvageValue());
-                            createReqVO.setDepreciationValue(createReqVO.getLastValue().subtract(createReqVO.getResidualValue()));
+                            createReqVO.setDepreciationValue(createReqVO.getLatestValue().subtract(createReqVO.getResidualValue()));
                         } else {
                             createReqVO.setRemainingMonths(latestOne.getRemainingMonths());
                             createReqVO.setResidualValue(latestOne.getResidualValue());
@@ -314,13 +314,13 @@ public class DepreciationDetailCreateEventListener {
                     }
                 } else {
                     // 扣除剩余月份
-                    createReqVO.setLastValue(originalValue);
+                    createReqVO.setLatestValue(originalValue);
                     if (latestOne.getRemainingMonths() > 0) {
                         createReqVO.setRemainingMonths(accountDO.getAmortizationTime() - 1);
                         createReqVO.setUsageMonth(1);
                         // 需要扣除的金额
                         BigDecimal deductResidualValue = recordDO.getTotal();
-                        BigDecimal lastValue = createReqVO.getLastValue();
+                        BigDecimal lastValue = createReqVO.getLatestValue();
                         if (lastValue.subtract(deductResidualValue).compareTo(accountDO.getLowerSalvageValue()) > 0) {
                             // 足够扣减则进行扣减
                             createReqVO.setResidualValue(lastValue.subtract(deductResidualValue));
