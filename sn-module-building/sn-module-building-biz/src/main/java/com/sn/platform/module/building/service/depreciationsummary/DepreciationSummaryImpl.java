@@ -244,7 +244,7 @@ public class DepreciationSummaryImpl {
     /**
      * 数据列表查询
      */
-    public List<DepreciationSummaryPageRespVO> statisticsPage(DepreciationSummaryPageReqVO pageReqVO) {
+    public PageResult<DepreciationSummaryPageRespVO> statisticsPage(DepreciationSummaryPageReqVO pageReqVO) {
         RcategoryConfigPageReqVO categoryConfigPageReqVO = new RcategoryConfigPageReqVO();
         categoryConfigPageReqVO.setPageNo(pageReqVO.getPageNo());
         categoryConfigPageReqVO.setPageSize(pageReqVO.getPageSize());
@@ -252,10 +252,10 @@ public class DepreciationSummaryImpl {
         PageResult<RcategoryConfigDO> rcategoryConfigDOPageResult
                 = rcategoryConfigService.getRcategoryConfigPage(categoryConfigPageReqVO);
         if (ObjectUtil.isNull(rcategoryConfigDOPageResult) || rcategoryConfigDOPageResult.getTotal() == 0) {
-            return List.of();
+            return PageResult.empty();
         }
         // 按维度统计资产
-        return rcategoryConfigDOPageResult.getList()
+        List<DepreciationSummaryPageRespVO> dataList = rcategoryConfigDOPageResult.getList()
                 .stream()
                 .map(rc -> Tuples.of(rc, getAccountByCategory(rc.getId())))
                 .map(tp2 -> {
@@ -304,6 +304,7 @@ public class DepreciationSummaryImpl {
                     return result;
                 })
                 .toList();
+        return new PageResult<>(dataList, (long) CollectionUtil.size(dataList));
     }
 
     private List<AccountDO> getAccountByCategory(Long id) {
