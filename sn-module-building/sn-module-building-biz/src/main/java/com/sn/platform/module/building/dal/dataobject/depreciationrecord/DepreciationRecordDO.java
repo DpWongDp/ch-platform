@@ -62,5 +62,8 @@ public class DepreciationRecordDO extends BaseDO {
      * 审批人姓名
      */
     private String approverName;
-
+    /**
+     * 资产ID(逗号分隔)
+     */
+    private String accounts;
 }

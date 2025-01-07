@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.controller.admin.depreciationrecord;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -20,7 +21,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
@@ -59,7 +62,11 @@ public class DepreciationRecordController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<DepreciationRecordRespVO> getDepreciationRecord(@RequestParam("id") String id) {
         DepreciationRecordDO depreciationRecord = depreciationRecordService.getDepreciationRecord(id);
-        return success(BeanUtils.toBean(depreciationRecord, DepreciationRecordRespVO.class));
+        DepreciationRecordRespVO recordRespVO = BeanUtils.toBean(depreciationRecord, DepreciationRecordRespVO.class);
+        Optional.ofNullable(recordRespVO)
+                .ifPresent(respVO -> respVO.setAccounts(
+                        depreciationRecordService.getAccountsByRecordCode(recordRespVO.getCode())));
+        return success(recordRespVO);
     }
 
     @GetMapping("/list/no-paging")
@@ -73,7 +80,17 @@ public class DepreciationRecordController {
     @Operation(summary = "获得资产折旧处置记录分页")
     public CommonResult<PageResult<DepreciationRecordRespVO>> getDepreciationRecordPage(@Valid DepreciationRecordPageReqVO pageReqVO) {
         PageResult<DepreciationRecordDO> pageResult = depreciationRecordService.getDepreciationRecordPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, DepreciationRecordRespVO.class));
+        PageResult<DepreciationRecordRespVO> result = new PageResult<>(pageResult.getTotal());
+        List<DepreciationRecordRespVO> recordRespVOList = BeanUtils.toBean(pageResult.getList(), DepreciationRecordRespVO.class);
+        if (CollectionUtil.isNotEmpty(recordRespVOList)) {
+            List<DepreciationRecordRespVO> datas = new LinkedList<>();
+            for (DepreciationRecordRespVO recordRespVO : recordRespVOList) {
+                recordRespVO.setAccounts(depreciationRecordService.getAccountsByRecordCode(recordRespVO.getCode()));
+                datas.add(recordRespVO);
+            }
+            result.setList(datas);
+        }
+        return success(result);
     }
 
     @GetMapping("/export-excel")

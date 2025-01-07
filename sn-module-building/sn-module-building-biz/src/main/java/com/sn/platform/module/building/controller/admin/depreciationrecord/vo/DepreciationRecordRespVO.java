@@ -2,11 +2,13 @@ package com.sn.platform.module.building.controller.admin.depreciationrecord.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Schema(description = "管理后台 - 资产折旧处置记录 Response VO")
 @Data
@@ -53,4 +55,7 @@ public class DepreciationRecordRespVO {
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 
+    @Schema(description = "资产列表")
+    @ExcelProperty("资产列表")
+    private List<AccountRespVO> accounts;
 }

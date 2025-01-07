@@ -1,16 +1,19 @@
 package com.sn.platform.module.building.service.depreciationscheme;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemePageReqVO;
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemeSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
 import com.sn.platform.module.building.dal.mysql.depreciationscheme.DepreciationSchemeMapper;
+import com.sn.platform.module.building.event.DepreciationDetailCreateEvent;
 import jakarta.annotation.Resource;
 import jodd.util.StringUtil;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
@@ -25,10 +28,13 @@ import static com.sn.platform.module.building.enums.ErrorCodeConstants.DEPRECIAT
  */
 @Service
 @Validated
-public class DepreciationSchemeServiceImpl extends ServiceImpl<DepreciationSchemeMapper, DepreciationSchemeDO> implements DepreciationSchemeService {
+@Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW)
+public class DepreciationSchemeServiceImpl implements DepreciationSchemeService {
 
     @Resource
     private DepreciationSchemeMapper depreciationSchemeMapper;
+    @Resource
+    private ApplicationEventPublisher eventPublisher;
 
     @Override
     public String createDepreciationScheme(DepreciationSchemeSaveReqVO createReqVO) {
@@ -37,6 +43,12 @@ public class DepreciationSchemeServiceImpl extends ServiceImpl<DepreciationSchem
         // 检查资产品类方案
         existsLegalSchemeOnCategory(depreciationScheme.getCategory());
         depreciationSchemeMapper.insert(depreciationScheme);
+
+        // 推送创建折旧明细事件
+        if (depreciationScheme.getEnabled() == 1) {
+            eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(depreciationScheme));
+        }
+
         // 返回
         return depreciationScheme.getId();
     }
@@ -68,6 +80,11 @@ public class DepreciationSchemeServiceImpl extends ServiceImpl<DepreciationSchem
         // 更新
         DepreciationSchemeDO updateObj = BeanUtils.toBean(updateReqVO, DepreciationSchemeDO.class);
         depreciationSchemeMapper.updateById(updateObj);
+
+        // 推送创建折旧明细事件
+        if (updateObj.getEnabled() == 1) {
+            eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(updateObj));
+        }
     }
 
     @Override

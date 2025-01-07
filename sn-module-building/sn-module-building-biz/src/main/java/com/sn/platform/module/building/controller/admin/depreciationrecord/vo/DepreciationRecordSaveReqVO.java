@@ -1,7 +1,7 @@
 package com.sn.platform.module.building.controller.admin.depreciationrecord.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
+import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -37,4 +37,6 @@ public class DepreciationRecordSaveReqVO {
     @Schema(description = "审批人姓名", example = "芋艿")
     private String approverName;
 
+    @Schema(description = "资产ID(逗号分隔)")
+    private String accounts;
 }

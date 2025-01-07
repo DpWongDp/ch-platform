@@ -1,19 +1,19 @@
 package com.sn.platform.module.building.service.depreciationscheme;
 
-import java.util.*;
-import jakarta.validation.*;
-import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.*;
-import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemePageReqVO;
+import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemeSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 资产折旧方案 Service 接口
  *
  * @author 超级管理员
  */
-public interface DepreciationSchemeService extends IService<DepreciationSchemeDO> {
+public interface DepreciationSchemeService {
 
     /**
      * 创建资产折旧方案

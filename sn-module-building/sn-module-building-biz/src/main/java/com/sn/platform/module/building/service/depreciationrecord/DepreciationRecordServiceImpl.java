@@ -2,18 +2,27 @@ package com.sn.platform.module.building.service.depreciationrecord;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordPageReqVO;
 import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.depreciationdetail.DepreciationDetailDO;
 import com.sn.platform.module.building.dal.dataobject.depreciationrecord.DepreciationRecordDO;
 import com.sn.platform.module.building.dal.mysql.depreciationrecord.DepreciationRecordMapper;
+import com.sn.platform.module.building.event.DepreciationDetailCreateEvent;
+import com.sn.platform.module.building.service.account.AccountService;
+import com.sn.platform.module.building.service.depreciationdetail.DepreciationDetailService;
 import jakarta.annotation.Resource;
+import org.apache.commons.collections4.CollectionUtils;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -26,10 +35,16 @@ import static com.sn.platform.module.building.enums.ErrorCodeConstants.DEPRECIAT
  */
 @Service
 @Validated
-public class DepreciationRecordServiceImpl extends ServiceImpl<DepreciationRecordMapper, DepreciationRecordDO> implements DepreciationRecordService {
+public class DepreciationRecordServiceImpl implements DepreciationRecordService {
 
     @Resource
     private DepreciationRecordMapper depreciationRecordMapper;
+    @Resource
+    private DepreciationDetailService depreciationDetailService;
+    @Resource
+    private AccountService accountService;
+    @Resource
+    private ApplicationEventPublisher eventPublisher;
 
     @Override
     public String createDepreciationRecord(DepreciationRecordSaveReqVO createReqVO) {
@@ -37,8 +52,23 @@ public class DepreciationRecordServiceImpl extends ServiceImpl<DepreciationRecor
         DepreciationRecordDO depreciationRecord = BeanUtils.toBean(createReqVO, DepreciationRecordDO.class);
         depreciationRecord.setCode("CZ" + StrUtil.subSufByLength("" + System.currentTimeMillis(), 8));
         depreciationRecordMapper.insert(depreciationRecord);
+
+        // 审批通过则进行推送事件
+        if (depreciationRecord.getStatus() == 1) {
+            List<Long> accounts = convertToListByComma(depreciationRecord);
+            eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(depreciationRecord, accounts));
+        }
+
         // 返回
         return depreciationRecord.getId();
+    }
+
+    @NotNull
+    private static List<Long> convertToListByComma(DepreciationRecordDO depreciationRecord) {
+        return Arrays.stream(depreciationRecord.getAccounts().split(StrUtil.COMMA))
+                .filter(StrUtil::isNotBlank)
+                .map(Long::parseLong)
+                .toList();
     }
 
     @Override
@@ -48,6 +78,11 @@ public class DepreciationRecordServiceImpl extends ServiceImpl<DepreciationRecor
         // 更新
         DepreciationRecordDO updateObj = BeanUtils.toBean(updateReqVO, DepreciationRecordDO.class);
         depreciationRecordMapper.updateById(updateObj);
+
+        // 审批通过则进行推送事件
+        if (updateObj.getStatus() == 1) {
+            eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(updateObj));
+        }
     }
 
     @Override
@@ -93,6 +128,25 @@ public class DepreciationRecordServiceImpl extends ServiceImpl<DepreciationRecor
         recordDO.setStatus(createReqVO.getStatus());
         depreciationRecordMapper.updateById(recordDO);
         return true;
+    }
+
+    @Override
+    public List<AccountRespVO> getAccountsByRecordCode(String code) {
+        if (StrUtil.isEmpty(code)) {
+            throw exception("外键编码不能为空");
+        }
+        List<DepreciationDetailDO> detailDOList = depreciationDetailService.list(
+                Wrappers.<DepreciationDetailDO>lambdaQuery()
+                        .eq(DepreciationDetailDO::getCode, code)
+        );
+        if (CollectionUtils.isEmpty(detailDOList)) {
+            return List.of();
+        }
+        return detailDOList.stream()
+                .mapToLong(DepreciationDetailDO::getAccountId)
+                .mapToObj(id -> accountService.getAccount(id))
+                .map(account -> BeanUtils.toBean(account, AccountRespVO.class))
+                .toList();
     }
 
     @Override

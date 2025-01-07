@@ -1,7 +1,7 @@
 package com.sn.platform.module.building.service.depreciationrecord;
 
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordPageReqVO;
 import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.depreciationrecord.DepreciationRecordDO;
@@ -14,7 +14,7 @@ import java.util.List;
  *
  * @author 超级管理员
  */
-public interface DepreciationRecordService extends IService<DepreciationRecordDO> {
+public interface DepreciationRecordService {
 
     /**
      * 创建资产折旧处置记录
@@ -66,4 +66,11 @@ public interface DepreciationRecordService extends IService<DepreciationRecordDO
      * 审核资产折旧处置记录
      */
     Boolean approveDepreciationRecord(@Valid DepreciationRecordSaveReqVO createReqVO);
+
+    /**
+     * 通过资产处置记录编码获取资产列表
+     * @param code 资产处置记录编码
+     * @return 资产列表
+     */
+    List<AccountRespVO> getAccountsByRecordCode(String code);
 }
