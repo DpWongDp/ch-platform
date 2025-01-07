@@ -85,11 +85,6 @@ public class CheckOrderServiceImpl implements CheckOrderService {
         Long patrolOrder = this.createCheckOrder(createReqVO);
         //将数据关联到设备
         BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
-        // 工作流派单人参数赋值
-        Set<Long> longs = new HashSet<>();
-        longs.add(1L);
-        Map<String, Object> processVariables = new HashMap<>();
-        processVariables.put(TaskVariableEnum.ASSIGNS.getKey(), longs);
         processInstanceCreateReqDTO.setBusinessKey(patrolOrder.toString());
         processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.PROPERTY_CHECK_PLAN_FLOW.getKey());
         CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);

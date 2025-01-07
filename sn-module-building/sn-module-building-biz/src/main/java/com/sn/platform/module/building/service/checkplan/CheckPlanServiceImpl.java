@@ -304,10 +304,6 @@ public class CheckPlanServiceImpl implements CheckPlanService {
     }
 
     public void createPatrolOrderInfo(CheckOrderSaveReqVO patrolOrderCreateReqVO) {
-        // LoginUser loginUser = new LoginUser();
-        // loginUser.setId(Long.valueOf(1));
-        // loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
-        // SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
         // 查找一条盘点计划
         CheckPlanDO patrolPlanDO = checkPlanMapper.selectById(patrolOrderCreateReqVO.getPlanId());
         if (ObjectUtil.isNotEmpty(patrolPlanDO)) {
