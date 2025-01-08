@@ -4,7 +4,6 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.security.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.security.PermitAll;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,8 +20,7 @@ public interface VisitRecordReportApi {
 
     String PREFIX = ApiConstants.PREFIX + "/visit";
 
-    @PermitAll
-    @GetMapping("/count/record")
+    @GetMapping(value = PREFIX + "/count/record")
     @Operation(summary = "根据通行位置统计访客记录数")
     CommonResult<Long> countRecord(@RequestParam(required = false) String passAddress);
 

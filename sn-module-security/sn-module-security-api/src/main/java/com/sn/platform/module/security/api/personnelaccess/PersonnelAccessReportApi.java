@@ -8,7 +8,6 @@ import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatis
 import com.sn.platform.module.security.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.security.PermitAll;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,18 +26,15 @@ public interface PersonnelAccessReportApi {
 
     String PREFIX = ApiConstants.PREFIX + "/personnel";
 
-    @PermitAll
-    @PostMapping("/statistics/com-go/device")
+    @PostMapping(value = PREFIX + "/statistics/com-go/device")
     @Operation(summary = "根据设备id集合统计通行记录信息")
     CommonResult<ComeGoStatisticsRespDTO> getComeGoStatisticsByDeviceIdList(@RequestBody List<String> deviceIdList);
 
-    @PermitAll
-    @PostMapping("/count/com-go/interval")
+    @PostMapping(value = PREFIX + "/count/com-go/interval")
     @Operation(summary = "按时间间隔统计人员通行记录")
     CommonResult<List<ComeGoIntervalRespDTO>> countComeGoInterval(@RequestBody ComeGoIntervalReqDTO reqDTO);
 
-    @PermitAll
-    @PostMapping("/count/record")
+    @PostMapping(PREFIX + "/count/record")
     @Operation(summary = "根据设备id和人员类别统计人员通行记录数")
     CommonResult<Long> countRecord(@RequestBody CountRecordReqDTO reqDTO);
 

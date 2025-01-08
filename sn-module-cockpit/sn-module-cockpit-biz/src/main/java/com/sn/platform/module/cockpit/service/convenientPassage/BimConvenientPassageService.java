@@ -1,10 +1,14 @@
 package com.sn.platform.module.cockpit.service.convenientPassage;
 
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.ComeGo;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateVisitorRegisterRecord;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CarportStateRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
+import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 
 import java.util.List;
@@ -56,8 +60,38 @@ public interface BimConvenientPassageService {
     /**
      * 人员通行记录出入情况统计(24小时)
      * @param reqVO 请求对象(包括:开始时间、结束时间、通行类型)
-     * @return
+     * @return 统计结果
      */
     List<Map<String,Object>> accessCountComeGoByHour(ComeGoByHourReqVO reqVO);
+
+    /**
+     * 车辆通行记录出入情况统计(24小时)
+     * @param reqVO 请求对象(包括:开始时间、结束时间、通行类型)
+     * @return 统计结果
+     */
+    List<Map<String,Object>> parkingCountComeGoByHour(ComeGoByHourReqVO reqVO);
+
+    /**
+     * 分页获取访客信息
+     * @param estateVisitorRegisterRecord 过滤信息(开始时间、结束时间、状态、手机号码、来访者姓名)
+     * @param pageModel 分页信息(当前页码、记录条数)
+     * @return 分页信息
+     */
+    PageModel<EstateVisitorRegisterRecord> visitorList(
+            EstateVisitorRegisterRecord estateVisitorRegisterRecord, PageModel pageModel);
+
+    /**
+     * 分页查询车辆出入列表
+     * @param comeGo 过滤信息(车辆唯一id、车牌号、记录条数、入场道闸设备编码、出场道闸设备编码)
+     * @param pageModel 分页信息(当前页码、记录条数)
+     * @return 分页信息
+     */
+    PageModel<ComeGo> comeGoList(ComeGo comeGo, PageModel pageModel);
+
+    /**
+     * 获取停车场使用情况列表
+     * @return 停车场信息列表
+     */
+    List<ParkingInfoListRespDTO> countCarportStateList();
 
 }

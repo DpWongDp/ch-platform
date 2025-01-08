@@ -9,4 +9,18 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="selectCountByType"
+            resultType="com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO">
+        select
+            sum(case when car_type = 0 and access_type = 0 then 1 else 0 end) as monthlyGo,
+            sum(case when car_type = 0 and access_type = 1 then 1 else 0 end) as monthlyCome,
+            sum(case when car_type = 1 and access_type = 0 then 1 else 0 end) as tempGo,
+            sum(case when car_type = 1 and access_type = 1 then 1 else 0 end) as tempCome,
+            sum(case when access_type = 0 then 1 else 0 end) as totalGo,
+            sum(case when access_type = 1 then 1 else 0 end) as totalCome,
+            count(*) as total
+        from security_parking_record
+        where deleted = 0
+    </select>
+
 </mapper>

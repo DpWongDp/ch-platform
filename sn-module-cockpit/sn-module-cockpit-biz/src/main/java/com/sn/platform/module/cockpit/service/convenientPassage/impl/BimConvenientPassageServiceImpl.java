@@ -4,17 +4,30 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.DateUtils;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceTenantRespDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.ComeGo;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateVisitorRegisterRecord;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CarportStateRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
+import com.sn.platform.module.security.api.appointment.VisitorAppointmentReportApi;
+import com.sn.platform.module.security.api.appointment.req.VisitorAppointmentPageReqDTO;
+import com.sn.platform.module.security.api.appointment.resp.VisitorAppointmentPageRespDTO;
 import com.sn.platform.module.security.api.parking.ParkingReportApi;
+import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
+import com.sn.platform.module.security.api.parking.dto.req.ParkingRecordPageReqDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordPageRespDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingSpaceRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReportApi;
@@ -54,6 +67,9 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
 
     @Resource
     private ParkingReportApi parkingReportApi;
+
+    @Resource
+    private VisitorAppointmentReportApi visitorAppointmentReportApi;
 
     @Override
     public ComeGoStatisticsRespDTO countComeGoStatistics(String deviceLocationCode) {
@@ -187,6 +203,135 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
             }
         }
         return resultList;
+    }
+
+    @Override
+    public List<Map<String, Object>> parkingCountComeGoByHour(ComeGoByHourReqVO reqVO) {
+        List<Map<String, Object>> resultList = CollUtil.newArrayList();
+        //日期数据处理
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
+        LocalDateTime endTime = LocalDateTime.parse(reqVO.getEndTime(), formatter);
+        //获取时间范围
+        List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.HOUR);
+        //处理进出类型
+        Integer accessType = null;
+        if ("1".equals(reqVO.getType())){
+            //进
+            accessType = PersonnelAccessTypeEnum.ENTER.getCode();
+        }else if ("2".equals(reqVO.getType())){
+            //出
+            accessType = PersonnelAccessTypeEnum.EXIT.getCode();
+        }
+        CountParkIntervalReqDTO reqDTO = CountParkIntervalReqDTO.builder()
+                .dateRangeList(dateRangeList).build();
+        if (ObjectUtil.isNotNull(accessType)){
+            reqDTO.setAccessType(accessType);
+        }
+        List<ComeGoIntervalRespDTO> countList = parkingReportApi.countParkInterval(reqDTO).getCheckedData();
+        //数据处理
+        if (CollUtil.isNotEmpty(countList)){
+            for (int i = 0; i < countList.size(); i++) {
+                Map<String, Object> countData = new HashMap<>();
+                countData.put("data",i);
+                countData.put("total",countList.get(i).getValue());
+                resultList.add(countData);
+            }
+        }
+        return resultList;
+    }
+
+    @Override
+    public PageModel<EstateVisitorRegisterRecord> visitorList(
+            EstateVisitorRegisterRecord estateVisitorRegisterRecord,
+            PageModel pageModel)
+    {
+        //组装请求对象
+        VisitorAppointmentPageReqDTO reqDTO = VisitorAppointmentPageReqDTO.builder()
+                .pageNo(pageModel.getPageNum())
+                .pageSize(pageModel.getPageSize()).build();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
+        //开始时间
+        Optional.ofNullable(estateVisitorRegisterRecord.getStartTime())
+                .ifPresent(startTimeStr -> {
+                    LocalDateTime startTime = LocalDateTime.parse(startTimeStr, formatter);
+                    reqDTO.setStartTime(startTime);
+                });
+        //结束时间
+        Optional.ofNullable(estateVisitorRegisterRecord.getEndTime())
+                .ifPresent(endTimeStr -> {
+                    LocalDateTime endTime = LocalDateTime.parse(endTimeStr, formatter);
+                    reqDTO.setEndTime(endTime);
+                });
+        //状态
+        Optional.ofNullable(estateVisitorRegisterRecord.getPassStatus()).ifPresent(reqDTO::setState);
+        //手机号码
+        Optional.ofNullable(estateVisitorRegisterRecord.getPhone()).ifPresent(reqDTO::setPhone);
+        //来访者姓名
+        Optional.ofNullable(estateVisitorRegisterRecord.getName()).ifPresent(reqDTO::setName);
+        //分页查询
+        PageResult<VisitorAppointmentPageRespDTO> pageData = visitorAppointmentReportApi
+                .getAppointmentPage(reqDTO).getCheckedData();
+        //数据转换
+        PageModel<EstateVisitorRegisterRecord> recordPageModel = new PageModel<>();
+        List<VisitorAppointmentPageRespDTO> appointmentList = pageData.getList();
+        List<EstateVisitorRegisterRecord> resultList = appointmentList.stream().map(
+                appointment -> {
+                    EstateVisitorRegisterRecord estate = new EstateVisitorRegisterRecord();
+                    estate.setId(appointment.getId());
+                    estate.setName(appointment.getName());
+                    estate.setPhone(appointment.getPhone());
+                    estate.setIdentifyNum(appointment.getCertificateCode());
+                    estate.setVisitType(appointment.getState());
+                    estate.setVisitName(appointment.getPassivityName());
+                    estate.setVisitPhone(appointment.getPassivityPhone());
+                    estate.setIsBook(1);
+                    estate.setPassStatus(appointment.getState());
+                    estate.setLocation(appointment.getAddress());
+                    estate.setStartTime(appointment.getPassivityTime().toString());
+                    estate.setEndTime(appointment.getPassivityTime().toString());
+                    return estate;
+                }
+        ).toList();
+        recordPageModel.setData(resultList);
+        recordPageModel.setRecordsTotal(resultList.size());
+        return recordPageModel;
+    }
+
+    @Override
+    public PageModel<ComeGo> comeGoList(ComeGo comeGo, PageModel pageModel) {
+        //组装请求对象
+        ParkingRecordPageReqDTO pageReqDTO = ParkingRecordPageReqDTO.builder()
+                .pageNo(pageModel.getPageNum())
+                .pageSize(pageModel.getPageSize()).build();
+        Optional.ofNullable(comeGo.getCarNum()).ifPresent(pageReqDTO::setCarNumber);
+        Optional.ofNullable(comeGo.getCarType()).ifPresent(pageReqDTO::setCarType);
+        //执行分页查询
+        PageResult<ParkingRecordPageRespDTO> parkingPage = parkingReportApi.getParkingRecordPage(pageReqDTO).getCheckedData();
+        //数据转换
+        PageModel<ComeGo> recordPageModel = new PageModel<>();
+        List<ParkingRecordPageRespDTO> parkingList = parkingPage.getList();
+        List<ComeGo> resultList = parkingList.stream().map(
+                parking -> {
+                    ComeGo record = new ComeGo();
+                    record.setCarType(parking.getCarType());
+                    record.setCarNum(parking.getCarNumber());
+                    record.setComeTime(parking.getInTime());
+                    record.setGoTime(parking.getOutTime());
+                    record.setOriginalPicPathEnter(parking.getInCarPhoto());
+                    record.setOriginalPicPathExit(parking.getOutCarPhoto());
+                    record.setParkingLot(parking.getParkName());
+                    return record;
+                }
+        ).toList();
+        recordPageModel.setData(resultList);
+        recordPageModel.setRecordsTotal(resultList.size());
+        return recordPageModel;
+    }
+
+    @Override
+    public List<ParkingInfoListRespDTO> countCarportStateList() {
+        return parkingReportApi.getParkingInfoList().getCheckedData();
     }
 
     /**
