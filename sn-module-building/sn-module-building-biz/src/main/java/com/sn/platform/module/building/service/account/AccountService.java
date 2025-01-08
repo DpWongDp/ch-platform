@@ -105,4 +105,10 @@ public interface AccountService {
      * */
     Boolean insertBatch(List<AccountSaveReqVO> devices);
 
+    /**
+     * 获取所有资产列表
+     * @param pageReqVO 请求参数
+     * @return 资产列表
+     */
+    List<AccountDO> getAllAccounts(@Valid AccountPageReqVO pageReqVO);
 }
