@@ -109,6 +109,8 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
                 .getPersonnelPageDESC(pageModel.getPageNum(), pageModel.getPageSize()).getCheckedData();
         //响应数据处理
         PageModel<EstateAccessControl> result = new PageModel<>();
+        result.setPageNum(pageModel.getPageNum());
+        result.setPageSize(pageModel.getPageSize());
         result.setData(Lists.newArrayList());
         result.setRecordsTotal(0);
         if (CollUtil.isNotEmpty(pageResult.getList())){

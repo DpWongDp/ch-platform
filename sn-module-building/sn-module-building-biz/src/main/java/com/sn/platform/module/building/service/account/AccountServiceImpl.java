@@ -392,4 +392,9 @@ public class AccountServiceImpl implements AccountService {
         return true;
     }
 
+    @Override
+    public List<AccountDO> getAllAccounts(AccountPageReqVO pageReqVO) {
+        return accountMapper.selectListByReqVO(pageReqVO);
+    }
+
 }

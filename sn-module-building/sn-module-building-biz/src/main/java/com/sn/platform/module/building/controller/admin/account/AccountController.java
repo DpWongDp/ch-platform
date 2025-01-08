@@ -117,6 +117,13 @@ public class AccountController {
         return success(BeanUtils.toBean(pageResult, AccountRespVO.class));
     }
 
+    @GetMapping("/no-paging")
+    @Operation(summary = "获得所有资产台账管理")
+    public CommonResult<List<AccountRespVO>> getAllAccounts(@Valid AccountPageReqVO pageReqVO) {
+        List<AccountDO> pageResult = accountService.getAllAccounts(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, AccountRespVO.class));
+    }
+
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产台账管理 Excel")
     @ApiAccessLog(operateType = EXPORT)
@@ -136,9 +143,11 @@ public class AccountController {
             if (file == null) {
                 throw new RuntimeException("文件是空");
             }
-            //查询设备编号
+            // 查询设备编号
             AccountPageReqVO exportReqVO = new AccountPageReqVO();
-            List<String> deviceCodeList = accountService.getAccountList(exportReqVO).stream().map(AccountExcelRespVO::getPropertyCode).collect(Collectors.toList());
+            List<String> deviceCodeList = accountService.getAccountList(exportReqVO).stream()
+                    .map(AccountExcelRespVO::getPropertyCode)
+                    .collect(Collectors.toList());
             EasyExcel.read(file.getInputStream(),
                     AccountTemplateExcelRespVO.class,
                     new AccountImportListener(accountService, deviceCodeList, rcategoryConfigMapper, adminUserApi, deptApi)
@@ -168,7 +177,7 @@ public class AccountController {
         return success(deviceInfo);
     }
 
-    //获取根据资产id去资产标签
+    // 获取根据资产id去资产标签
     @Operation(summary = "根据文件名下载图片")
     @Parameters({
             @Parameter(name = "fileName", description = "文件名", required = true),
@@ -180,7 +189,7 @@ public class AccountController {
         byte[] bytes = fileApi.getByteByName(fileName).getData();
         try (OutputStream outputStream = new BufferedOutputStream(response.getOutputStream())) {
             outputStream.write(bytes);
-            //写图片
+            // 写图片
             outputStream.flush();
         } catch (Exception e) {
             log.error("根据文件名下载时异常: [{}]", e.getLocalizedMessage());
@@ -219,7 +228,7 @@ public class AccountController {
         try {
             // 响应字段对应的下拉集合
             Map<Integer, String[]> map = new HashMap<>();
-            //文件以流形式返回前端下载
+            // 文件以流形式返回前端下载
             OutputStream fileOutputStream;
             response.setContentType("application/vnd.ms-excel");
             response.setCharacterEncoding("utf-8");
