@@ -1,10 +1,12 @@
 package com.sn.platform.module.building.service.accountlend;
 
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendPageReqVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
@@ -75,6 +77,18 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
     @Override
     public PageResult<AccountLendDO> getAccountLendPage(AccountLendPageReqVO pageReqVO) {
         return accountLendMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public void approveAccountLend(AccountLendSaveReqVO updateReqVO) {
+        AccountLendDO accountLendDO = validateAccountLendExists(updateReqVO.getId());
+        Long loginUserId = SecurityFrameworkUtils.getLoginUserId();
+        if (!NumberUtil.equals(loginUserId, accountLendDO.getAuditor())) {
+            throw exception("您不是审批人");
+        }
+        // 更新
+        AccountLendDO updateObj = BeanUtils.toBean(updateReqVO, AccountLendDO.class);
+        accountLendMapper.updateById(updateObj);
     }
 
     @Override

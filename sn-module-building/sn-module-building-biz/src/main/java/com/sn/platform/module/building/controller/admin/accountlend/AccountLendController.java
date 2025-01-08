@@ -54,6 +54,13 @@ public class AccountLendController {
         return success(true);
     }
 
+    @PutMapping("/approve")
+    @Operation(summary = "审批资产借调")
+    public CommonResult<Boolean> approveAccountLend(@Valid @RequestBody AccountLendSaveReqVO updateReqVO) {
+        accountLendService.approveAccountLend(updateReqVO);
+        return success(true);
+    }
+
     @DeleteMapping("/delete")
     @Operation(summary = "删除资产借调")
     @Parameter(name = "id", description = "编号", required = true)

@@ -62,4 +62,8 @@ public interface AccountLendService extends IService<AccountLendDO> {
      */
     PageResult<AccountLendDO> getAccountLendPage(AccountLendPageReqVO pageReqVO);
 
+    /**
+     * 审批资产借调
+     */
+    void approveAccountLend(@Valid AccountLendSaveReqVO updateReqVO);
 }
