@@ -122,10 +122,11 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
         PageResult<RcategoryConfigRealTimeRespVO> pageResult = BeanUtils.toBean(page, RcategoryConfigRealTimeRespVO.class);
 
         if (pageResult.getList() != null && pageResult.getList().size() > 0) {
-            pageResult.getList().stream().forEach(e -> {
+            pageResult.getList().forEach(e -> {
                 //获取当前的库存
                 LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
-                lqw.eq(true, AccountDO::getPropertyTypeId, e.getId());
+                lqw.eq(true, AccountDO::getPropertyTypeId, e.getId()).
+                        eq(true, AccountDO::getStoreStatus, 1);
                 Long total = accountMapper.selectCount(lqw);
                 e.setCurrentInventory(total.intValue());
             });
