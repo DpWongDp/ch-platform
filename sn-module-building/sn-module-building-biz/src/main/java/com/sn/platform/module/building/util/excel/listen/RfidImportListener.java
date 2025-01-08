@@ -35,8 +35,6 @@ public class RfidImportListener extends AnalysisEventListener<RfidConfigImportVO
 
     private List<String> execlDeviceCodeList = new ArrayList<>();
 
-    private RcategoryConfigDO rcategoryConfigDO;
-
     private List<RfidConfigDO> list = new ArrayList<>();
     /**
      * 批处理阈值500
@@ -46,7 +44,7 @@ public class RfidImportListener extends AnalysisEventListener<RfidConfigImportVO
     private static boolean unImport = true;
     private static StringBuffer exceptionStringBuffer = new StringBuffer();
 
-    public RfidImportListener(RfidConfigService rcategoryConfigService, SpaceApi spaceApi, List<String> rfidConfigCodeList) {
+    public RfidImportListener(RfidConfigService rfidConfigService, SpaceApi spaceApi, List<String> rfidConfigCodeList) {
         this.rfidConfigService = rfidConfigService;
         this.spaceApi = spaceApi;
         this.execlDeviceCodeList = rfidConfigCodeList;
@@ -54,6 +52,7 @@ public class RfidImportListener extends AnalysisEventListener<RfidConfigImportVO
 
     @Override
     public void invoke(RfidConfigImportVO categoryVO, AnalysisContext analysisContext) {
+        RcategoryConfigDO rcategoryConfigDO = new RcategoryConfigDO();
         try {
             CheckParametersUtil.getInstance()
                     .put(categoryVO.getRfidCode(), "rfid编号")
