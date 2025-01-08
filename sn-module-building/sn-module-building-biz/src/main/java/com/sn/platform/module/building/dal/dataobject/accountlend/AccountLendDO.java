@@ -77,5 +77,8 @@ public class AccountLendDO extends BaseDO {
      * 资产列表
      */
     private String accounts;
-
+    /**
+     * 状态(0待审批,1审批驳回,2待借调,3已借调)
+     */
+    private Integer status;
 }

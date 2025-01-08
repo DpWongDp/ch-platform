@@ -16,7 +16,6 @@ import java.util.List;
  */
 @Mapper
 public interface AccountLendMapper extends BaseMapperX<AccountLendDO> {
-
     default PageResult<AccountLendDO> selectPage(AccountLendPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<AccountLendDO>()
                 .eqIfPresent(AccountLendDO::getCode, reqVO.getCode())
@@ -31,6 +30,8 @@ public interface AccountLendMapper extends BaseMapperX<AccountLendDO> {
                 .betweenIfPresent(AccountLendDO::getRegistrationTime, reqVO.getRegistrationTime())
                 .betweenIfPresent(AccountLendDO::getExpectedTime, reqVO.getExpectedTime())
                 .eqIfPresent(AccountLendDO::getAccounts, reqVO.getAccounts())
+                .betweenIfPresent(AccountLendDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(AccountLendDO::getStatus, reqVO.getStatus())
                 .orderByDesc(AccountLendDO::getId));
     }
 
@@ -48,7 +49,8 @@ public interface AccountLendMapper extends BaseMapperX<AccountLendDO> {
                 .betweenIfPresent(AccountLendDO::getRegistrationTime, reqVO.getRegistrationTime())
                 .betweenIfPresent(AccountLendDO::getExpectedTime, reqVO.getExpectedTime())
                 .eqIfPresent(AccountLendDO::getAccounts, reqVO.getAccounts())
-            .orderByDesc(AccountLendDO::getId));
+                .betweenIfPresent(AccountLendDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(AccountLendDO::getStatus, reqVO.getStatus())
+                .orderByDesc(AccountLendDO::getId));
     }
-
 }

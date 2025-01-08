@@ -55,4 +55,11 @@ public class AccountLendPageReqVO extends PageParam {
     @Schema(description = "资产列表")
     private String accounts;
 
+    @Schema(description = "状态(0待审批,1审批驳回,2待借调,3已借调)", example = "2")
+    private Integer status;
+
+    @Schema(description = "创建时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] createTime;
+
 }
