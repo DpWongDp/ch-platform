@@ -59,7 +59,7 @@ public interface StoreConvert {
             parentNode.getChildren().add(childNode);
         });
         // 获得到所有的根节点
-        return filterList(treeNodeMap.values(), node -> id.equals(node.getParentId()));
+        return filterList(treeNodeMap.values(), node -> id.equals(String.valueOf(node.getParentId())));
     }
 
 }
