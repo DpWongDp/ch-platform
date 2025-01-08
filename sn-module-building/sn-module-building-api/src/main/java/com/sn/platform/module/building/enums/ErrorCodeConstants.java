@@ -119,5 +119,10 @@ public interface ErrorCodeConstants {
     // ========== 资产借调 1_017_005_033==========
     ErrorCode ACCOUNT_LEND_NOT_EXISTS = new ErrorCode(1_017_005_033, "资产借调不存在");
 
+    // ========== 资产维保 1_017_006_033 ==========
+    ErrorCode ACCOUNT_MAINTENANCE_NOT_EXISTS = new ErrorCode(1_017_006_033, "资产维保不存在");
+    ErrorCode ACCOUNT_MAINTENANCER_NOT_EXISTS = new ErrorCode(1_017_006_034, "维修人信息不存在");
+    ErrorCode ACCOUNT_APPROVER_NOT_EXISTS = new ErrorCode(1_017_006_034, "审核人信息不存在");
+    ErrorCode ACCOUNT_MAINTENANCE_OPERATION_UNSUPPORTED = new ErrorCode(1_017_006_035, "当前订单不支持此操作");
 
 }
