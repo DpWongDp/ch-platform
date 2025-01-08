@@ -65,6 +65,7 @@ public class BimConvenientPassageController {
     @Operation(summary = "园区访客出入情况", description = "可根据区域编码统计一个月内园区内访客的出入情况")
     @PermitAll
     public String countComeGoByDay(@RequestBody ComeGoByDayReqVO reqVO){
+        //统计对象:人员通行中的访客记录
         //根据起止时间 按天统计访客数量(分类型的)
         List<Map<String, Object>> list = bimConvenientPassageService.countComeGoByDay(reqVO);
         return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO), list));
@@ -74,6 +75,7 @@ public class BimConvenientPassageController {
     @Operation(summary = "园区来访人员分析", description = "根据区域编码统计前台放行与预约来访的人数")
     @PermitAll
     public String countByPassType(@RequestParam(value = "deviceLocationCode",required = false) String deviceLocationCode){
+        //统计对象:访客记录表
         //目前所有的访客记录都是预约来访，没有前台放行的数据
         BimResultVO vo = new BimResultVO();
         CountByPassTypeRespVO respVO = bimConvenientPassageService.countByPassType(deviceLocationCode);
@@ -97,6 +99,7 @@ public class BimConvenientPassageController {
     @Operation(summary = "异常报警趋势", description = "按报警类型统计某年内的警报次数")
     @PermitAll
     public String countAlarmByDay(BaseCountDTO countDTO){
+        //TODO: 待开发
         List<Map<String, Object>> list = Lists.newArrayList();
         Map<String, Object> map = new HashMap<>();
         map.put("total", 9);
@@ -136,6 +139,7 @@ public class BimConvenientPassageController {
     @PermitAll
     public CommonResult<PageModel<EstateVisitorRegisterRecord>> visitorList(
             EstateVisitorRegisterRecord estateVisitorRegisterRecord, PageModel pageModel){
+        //统计对象:访客预约表
         return CommonResult.success(bimConvenientPassageService.visitorList(estateVisitorRegisterRecord, pageModel));
     }
 

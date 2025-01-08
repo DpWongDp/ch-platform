@@ -1,26 +1,46 @@
 package com.sn.platform.module.cockpit.service.propertyManange.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.json.JSONConfig;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.BimPageResult;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.DateUtils;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.assets.api.device.DeviceOverviewApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
+import com.sn.platform.module.cockpit.controller.admin.bim.utils.BimProcessDataUtil;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByDayReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.PersonnelComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
 import com.sn.platform.module.cockpit.enums.DeviceTypeEnum;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
+import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.cockpit.service.propertyManange.BimPropertyManageService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.security.api.parking.ParkingReportApi;
+import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
+import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReportApi;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessPageRespDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmBimRecordRtspDTO;
 import com.sn.platform.module.security.api.security.dto.DeviceAlarmReqDTO;
+import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
 import com.sn.platform.module.security.enums.security.TenantMeanEnum;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,21 +50,52 @@ import java.util.Map;
 public class BimPropertyManageServiceImpl implements BimPropertyManageService {
 
     @Resource
+    private BimProcessDataUtil bimProcessDataUtil;
+
+    @Resource
     private DeviceOverviewApi deviceOverviewApi;
 
     @Resource
     private SecurityApi securityApi;
 
+    @Resource
+    private ParkingReportApi parkingReportApi;
+
+    @Resource
+    private PersonnelAccessReportApi personnelAccessReportApi;
+
+    @Resource
+    private BimConvenientPassageService bimConvenientPassageService;
+
     @Override
-    public String countComeGoByDay(BaseCountDTO countDTO) {
-        List<Map<String, Object>> list = generateSampleData();
-        return JSONUtil.toJsonStr(EchartsUtils.createDay(mapToJson(countDTO), list));
+    public List<Map<String, Object>> countComeGoByDay(ComeGoByHourReqVO reqVO) {
+        //时间处理
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
+        LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
+        LocalDateTime endTime = LocalDateTime.parse(reqVO.getEndTime(), formatter);
+        //获取时间间隔
+        List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.DAY);
+        //通行类型处理
+        Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
+        //封装查询对象
+        CountParkIntervalReqDTO reqDTO = CountParkIntervalReqDTO.builder()
+                .dateRangeList(dateRangeList)
+                .accessType(accessType).build();
+        //查询
+        List<ComeGoIntervalRespDTO> countList = parkingReportApi.countParkInterval(reqDTO).getCheckedData();
+        //数据处理
+        return bimProcessDataUtil.processEchartsCreateDayData(countList);
     }
 
     @Override
-    public String personnelCountComeGoByDay(BaseCountDTO countDTO) {
-        List<Map<String, Object>> list = generateSampleData();
-        return JSONUtil.toJsonStr(EchartsUtils.createDay(mapToJson(countDTO), list));
+    public List<Map<String, Object>> personnelCountComeGoByDay(PersonnelComeGoByDayReqVO reqVO) {
+        //请求对象准备
+        ComeGoByDayReqVO comeGoByDayReqVO = ComeGoByDayReqVO.builder()
+                .startTime(reqVO.getStartTime())
+                .endTime(reqVO.getEndTime())
+                .type(reqVO.getType())
+                .deviceLocationCode(reqVO.getDeviceLocationCode()).build();
+        return bimConvenientPassageService.countComeGoByDay(comeGoByDayReqVO);
     }
 
     @Override
@@ -53,8 +104,38 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     }
 
     @Override
-    public String accessControlList(PageModel<?> pageModel) {
-        return generatePageResponse(Lists.newArrayList());
+    public PageModel<EstateAccessControl> accessControlList(PageModel<?> pageModel) {
+        PageResult<PersonnelAccessPageRespDTO> pageResult = personnelAccessReportApi
+                .getPersonnelPageDESC(pageModel.getPageNum(), pageModel.getPageSize()).getCheckedData();
+        //响应数据处理
+        PageModel<EstateAccessControl> result = new PageModel<>();
+        result.setData(Lists.newArrayList());
+        result.setRecordsTotal(0);
+        if (CollUtil.isNotEmpty(pageResult.getList())){
+            List<EstateAccessControl> resultList = pageResult.getList().stream().map(
+                    dto -> {
+                        EstateAccessControl resp = new EstateAccessControl();
+                        resp.setName(dto.getDeviceName());
+                        resp.setPassType(1);
+                        if (PersonnelTypeEnum.PARK_PERSONNEL.getCode().equals(dto.getPersonnelType())) {
+                            resp.setRecognitionType(1);
+                        } else if (PersonnelTypeEnum.VISITOR.getCode().equals(dto.getPersonnelType())) {
+                            resp.setRecognitionType(2);
+                        } else {
+                            resp.setRecognitionType(5);
+                        }
+                        //通行时间:时间戳->时间字符串
+                        Instant instant = Instant.ofEpochMilli(dto.getAccessTime());
+                        ZoneId zoneId = ZoneId.of("Asia/Shanghai");
+                        LocalDateTime accessTime = instant.atZone(zoneId).toLocalDateTime();
+                        resp.setPassTime(accessTime);
+                        return resp;
+                    }
+            ).toList();
+            result.setData(resultList);
+            result.setRecordsTotal(resultList.size());
+        }
+        return result;
     }
 
     @Override

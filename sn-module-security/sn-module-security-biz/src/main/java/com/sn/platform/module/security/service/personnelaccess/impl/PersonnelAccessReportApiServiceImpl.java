@@ -1,8 +1,10 @@
 package com.sn.platform.module.security.service.personnelaccess.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.json.JsonUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
@@ -10,11 +12,13 @@ import com.sn.platform.framework.es.mapper.PersonnelAccessRecordMapper;
 import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessPageRespDTO;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessTypeEnum;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
 import com.sn.platform.module.security.service.personnelaccess.PersonnelAccessReportApiService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.dromara.easyes.core.biz.EsPageInfo;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.dromara.easyes.core.toolkit.FieldUtils;
 import org.elasticsearch.action.search.SearchResponse;
@@ -28,6 +32,7 @@ import org.springframework.stereotype.Service;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 
@@ -174,6 +179,42 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             }
         }
         return result;
+    }
+
+    @Override
+    public PageResult<PersonnelAccessPageRespDTO> getPersonnelPageDESC(int pageNo, int pageSize) {
+        //响应数据准备
+        PageResult<PersonnelAccessPageRespDTO> pageResult = new PageResult<>();
+        pageResult.setList(List.of());
+        pageResult.setTotal(0L);
+        //获取索引
+        String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
+        //校验存在性
+        if (personnelAccessRecordMapper.existsIndex(indexName)){
+            //设置过滤条件(按时间降序)
+            LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper =
+                    new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
+                            .orderByDesc(PersonnelAccessRecordDocument::getAccessTime);
+            //执行分页查询
+            EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo =
+                    personnelAccessRecordMapper.pageQuery(queryWrapper, pageNo, pageSize);
+            //响应数据处理
+            if (ObjectUtil.isNotNull(personnelAccessEsPageInfo) && CollUtil.isNotEmpty(personnelAccessEsPageInfo.getList())){
+                List<PersonnelAccessRecordDocument> list = personnelAccessEsPageInfo.getList();
+                long total = personnelAccessEsPageInfo.getTotal();
+                //结果对象包装
+                List<PersonnelAccessPageRespDTO> result = list.stream()
+                        .map(document -> {
+                            PersonnelAccessPageRespDTO respVO = BeanUtil.toBean(document, PersonnelAccessPageRespDTO.class);
+                            respVO.setId(document.getLogId());
+                            return respVO;
+                        })
+                        .collect(Collectors.toList());
+                pageResult.setList(result);
+                pageResult.setTotal(total);
+            }
+        }
+        return pageResult;
     }
 
     /**

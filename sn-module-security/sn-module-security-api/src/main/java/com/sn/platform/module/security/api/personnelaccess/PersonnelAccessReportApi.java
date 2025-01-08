@@ -1,16 +1,19 @@
 package com.sn.platform.module.security.api.personnelaccess;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
-import com.sn.platform.module.security.api.personnelaccess.dto.req.CountRecordReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessPageRespDTO;
 import com.sn.platform.module.security.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -34,8 +37,9 @@ public interface PersonnelAccessReportApi {
     @Operation(summary = "按时间间隔统计人员通行记录")
     CommonResult<List<ComeGoIntervalRespDTO>> countComeGoInterval(@RequestBody ComeGoIntervalReqDTO reqDTO);
 
-    @PostMapping(PREFIX + "/count/record")
-    @Operation(summary = "根据设备id和人员类别统计人员通行记录数")
-    CommonResult<Long> countRecord(@RequestBody CountRecordReqDTO reqDTO);
+    @GetMapping(PREFIX + "/page/desc")
+    @Operation(description = "人员通行记录分页查询-根据通行时间降序")
+    CommonResult<PageResult<PersonnelAccessPageRespDTO>> getPersonnelPageDESC(
+            @RequestParam int pageNo, @RequestParam int pageSize);
 
 }

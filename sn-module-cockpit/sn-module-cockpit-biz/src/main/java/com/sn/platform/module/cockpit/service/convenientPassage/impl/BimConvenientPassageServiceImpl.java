@@ -11,6 +11,7 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceTenantRespDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
+import com.sn.platform.module.cockpit.controller.admin.bim.utils.BimProcessDataUtil;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.ComeGo;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateVisitorRegisterRecord;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
@@ -35,7 +36,6 @@ import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoInterva
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.api.visitrecord.VisitRecordReportApi;
-import com.sn.platform.module.security.enums.personnelaccess.PersonnelAccessTypeEnum;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -71,6 +71,9 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
     @Resource
     private VisitorAppointmentReportApi visitorAppointmentReportApi;
 
+    @Resource
+    private BimProcessDataUtil bimProcessDataUtil;
+
     @Override
     public ComeGoStatisticsRespDTO countComeGoStatistics(String deviceLocationCode) {
         // 根据 deviceLocationCode 是否为空，查询设备列表
@@ -90,14 +93,7 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
                 deviceIdList = getDeviceIdList(reqVO.getDeviceLocationCode());
             }
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            Integer accessType = null;
-            if ("1".equals(reqVO.getType())){
-                //进
-                accessType = PersonnelAccessTypeEnum.ENTER.getCode();
-            }else if ("2".equals(reqVO.getType())){
-                //出
-                accessType = PersonnelAccessTypeEnum.EXIT.getCode();
-            }
+            Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
             //构建查询条件
             ComeGoIntervalReqDTO reqDTO = ComeGoIntervalReqDTO.builder()
                     .startTime(LocalDateTime.parse(reqVO.getStartTime(), formatter))
@@ -114,14 +110,7 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
             }
             List<ComeGoIntervalRespDTO> countList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
             //数据处理
-            if (CollUtil.isNotEmpty(countList)){
-                for (int i = 0; i < countList.size(); i++) {
-                    Map<String, Object> countData = new HashMap<>();
-                    countData.put("data",i+1);
-                    countData.put("total",countList.get(i).getValue());
-                    resultList.add(countData);
-                }
-            }
+            resultList = bimProcessDataUtil.processEchartsCreateDayData(countList);
         }
         return resultList;
     }
@@ -173,15 +162,7 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
 
     @Override
     public List<Map<String, Object>> accessCountComeGoByHour(ComeGoByHourReqVO reqVO) {
-        List<Map<String, Object>> resultList = CollUtil.newArrayList();
-        Integer accessType = null;
-        if ("1".equals(reqVO.getType())){
-            //进
-            accessType = PersonnelAccessTypeEnum.ENTER.getCode();
-        }else if ("2".equals(reqVO.getType())){
-            //出
-            accessType = PersonnelAccessTypeEnum.EXIT.getCode();
-        }
+        Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
         //执行查询
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         ComeGoIntervalReqDTO reqDTO = ComeGoIntervalReqDTO.builder()
@@ -194,20 +175,11 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         }
         List<ComeGoIntervalRespDTO> countList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
         //数据处理
-        if (CollUtil.isNotEmpty(countList)){
-            for (int i = 0; i < countList.size(); i++) {
-                Map<String, Object> countData = new HashMap<>();
-                countData.put("data",i);
-                countData.put("total",countList.get(i).getValue());
-                resultList.add(countData);
-            }
-        }
-        return resultList;
+        return bimProcessDataUtil.processEchartsCreateHourComeGoData(countList);
     }
 
     @Override
     public List<Map<String, Object>> parkingCountComeGoByHour(ComeGoByHourReqVO reqVO) {
-        List<Map<String, Object>> resultList = CollUtil.newArrayList();
         //日期数据处理
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
@@ -215,14 +187,7 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         //获取时间范围
         List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.HOUR);
         //处理进出类型
-        Integer accessType = null;
-        if ("1".equals(reqVO.getType())){
-            //进
-            accessType = PersonnelAccessTypeEnum.ENTER.getCode();
-        }else if ("2".equals(reqVO.getType())){
-            //出
-            accessType = PersonnelAccessTypeEnum.EXIT.getCode();
-        }
+        Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
         CountParkIntervalReqDTO reqDTO = CountParkIntervalReqDTO.builder()
                 .dateRangeList(dateRangeList).build();
         if (ObjectUtil.isNotNull(accessType)){
@@ -230,15 +195,7 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         }
         List<ComeGoIntervalRespDTO> countList = parkingReportApi.countParkInterval(reqDTO).getCheckedData();
         //数据处理
-        if (CollUtil.isNotEmpty(countList)){
-            for (int i = 0; i < countList.size(); i++) {
-                Map<String, Object> countData = new HashMap<>();
-                countData.put("data",i);
-                countData.put("total",countList.get(i).getValue());
-                resultList.add(countData);
-            }
-        }
-        return resultList;
+        return bimProcessDataUtil.processEchartsCreateHourComeGoData(countList);
     }
 
     @Override

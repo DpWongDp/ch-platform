@@ -1,8 +1,14 @@
 package com.sn.platform.module.cockpit.service.propertyManange;
 
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateAccessControl;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.PersonnelComeGoByDayReqVO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * BimPropertyManageService 接口定义了BIM驾驶舱-物业管理运营分析模块的业务逻辑方法。
@@ -15,20 +21,18 @@ import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 public interface BimPropertyManageService {
 
     /**
-     * 统计车辆出入情况，按天进行月度统计。
-     *
-     * @param countDTO 包含统计条件的参数对象
-     * @return JSON格式的统计结果字符串
+     * 车辆出入按天的月统计
+     * @param reqVO 参数(包括:开始时间、结束时间、通行类型)
+     * @return 统计结果
      */
-    String countComeGoByDay(BaseCountDTO countDTO);
+    List<Map<String, Object>> countComeGoByDay(ComeGoByHourReqVO reqVO);
 
     /**
      * 统计访客出入情况，按天进行月度统计。
-     *
-     * @param countDTO 包含统计条件的参数对象
-     * @return JSON格式的统计结果字符串
+     * @param reqVO 参数(包括:开始时间、结束时间、通行类型、区域编码、通行方式)
+     * @return 统计结果
      */
-    String personnelCountComeGoByDay(BaseCountDTO countDTO);
+    List<Map<String, Object>> personnelCountComeGoByDay(PersonnelComeGoByDayReqVO reqVO);
 
     /**
      * 根据条件查询资产出入库情况。
@@ -44,7 +48,7 @@ public interface BimPropertyManageService {
      * @param pageModel 分页参数模型
      * @return JSON格式的分页人员通行记录字符串
      */
-    String accessControlList(PageModel<?> pageModel);
+    PageModel<EstateAccessControl> accessControlList(PageModel<?> pageModel);
 
     /**
      * 根据区域编号按月统计能耗，返回某一年每月的电或水能耗总数。

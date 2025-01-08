@@ -2,6 +2,7 @@ package com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Builder;
 import lombok.Data;
 
 /**
@@ -11,6 +12,7 @@ import lombok.Data;
  * @date 2025/1/6
  */
 @Data
+@Builder
 public class ComeGoByDayReqVO {
 
     @Schema(description = "区域编码")
