@@ -1,8 +1,10 @@
 package com.sn.platform.module.security.service.personnelaccess;
 
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessPageRespDTO;
 
 import java.util.List;
 
@@ -27,5 +29,13 @@ public interface PersonnelAccessReportApiService {
      * @return 统计数据
      */
     List<ComeGoIntervalRespDTO> countComeGoByHour(ComeGoIntervalReqDTO reqDTO);
+
+    /**
+     * 人员通行记录分页查询-根据通行时间降序
+     * @param pageNo 当前页码
+     * @param pageSize 条数
+     * @return 分页统计结果
+     */
+    PageResult<PersonnelAccessPageRespDTO> getPersonnelPageDESC(int pageNo, int pageSize);
 
 }

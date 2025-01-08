@@ -1,7 +1,12 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.json.JSONUtil;
+import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.PersonnelComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.service.propertyManange.BimPropertyManageService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,6 +15,9 @@ import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author LLD
@@ -26,21 +34,26 @@ public class BimPropertyManageController {
     @GetMapping("/comeGo/countComeGoByDay")
     @Operation(summary = "车辆出入情况", description = "车辆出入按天的月统计")
     @PermitAll
-    public String countComeGoByDay(BaseCountDTO countDTO) {
-        return bimPropertyManageService.countComeGoByDay(countDTO);
+    public String countComeGoByDay(ComeGoByHourReqVO reqVO) {
+        List<Map<String, Object>> list = bimPropertyManageService.countComeGoByDay(reqVO);
+        return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO),list));
     }
 
     @GetMapping("/personnelPass/countComeGoByDay")
     @Operation(summary = "访客出入情况", description = "人员访客出入按天的月统计")
     @PermitAll
-    public String personnelCountComeGoByDay(BaseCountDTO countDTO) {
-        return bimPropertyManageService.personnelCountComeGoByDay(countDTO);
+    public String personnelCountComeGoByDay(PersonnelComeGoByDayReqVO reqVO) {
+        //统计对象：人员通行中的访客记录
+        //passType目前未使用
+        List<Map<String, Object>> list = bimPropertyManageService.personnelCountComeGoByDay(reqVO);
+        return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO),list));
     }
 
     @GetMapping("/inStorage/findMixStorageList")
     @Operation(summary = "资产出入库情况", description = "根据条件查询资产出入库情况")
     @PermitAll
     public String findMixStorageList(BaseCountDTO countDTO) {
+        //TODO：待开发
         return bimPropertyManageService.findMixStorageList(countDTO);
     }
 
@@ -48,13 +61,15 @@ public class BimPropertyManageController {
     @Operation(summary = "实时人员信息", description = "按通行时间排序查询的人员通行记录")
     @PermitAll
     public String accessControlList(PageModel<?> pageModel) {
-        return bimPropertyManageService.accessControlList(pageModel);
+        //根据通行时间降序排
+        return JSONUtil.toJsonStr(bimPropertyManageService.accessControlList(pageModel));
     }
 
     @GetMapping("/energyLocationAnalysis/countLocationByMonth")
     @Operation(summary = "根据区域编号按月统计能耗", description = "根据区域编号和能耗类型统计并返回某一年每月的电或水能耗总数")
     @PermitAll
     public String countLocationByMonth(BaseCountDTO countDTO) {
+        //TODO:待开发
         return bimPropertyManageService.countLocationByMonth(countDTO);
     }
 
@@ -62,6 +77,7 @@ public class BimPropertyManageController {
     @Operation(summary = "会议室使用情况列表", description = "根据条件查询会议室使用情况列表")
     @PermitAll
     public String meetingRoomList(PageModel<?> pageModel) {
+        //TODO:待开发
         return bimPropertyManageService.meetingRoomList(pageModel);
     }
 
@@ -69,6 +85,7 @@ public class BimPropertyManageController {
     @Operation(summary = "会议室使用占比", description = "根据条件查询会议室使用占比")
     @PermitAll
     public String findRoomProportion() {
+        //TODO:待开发
         return bimPropertyManageService.findRoomProportion();
     }
 
