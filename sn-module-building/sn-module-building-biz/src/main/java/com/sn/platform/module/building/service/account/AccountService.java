@@ -4,6 +4,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountExcelRespVO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountPageReqVO;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
@@ -110,5 +111,5 @@ public interface AccountService {
      * @param pageReqVO 请求参数
      * @return 资产列表
      */
-    List<AccountDO> getAllAccounts(@Valid AccountPageReqVO pageReqVO);
+    List<AccountRespVO> getAllAccounts(@Valid AccountPageReqVO pageReqVO);
 }

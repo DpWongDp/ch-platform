@@ -15,6 +15,7 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountExcelRespVO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountPageReqVO;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.labelconfig.LabelConfigDO;
@@ -393,8 +394,15 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public List<AccountDO> getAllAccounts(AccountPageReqVO pageReqVO) {
-        return accountMapper.selectListByReqVO(pageReqVO);
+    public List<AccountRespVO> getAllAccounts(AccountPageReqVO pageReqVO) {
+        List<AccountDO> accountDOList = accountMapper.selectListByReqVO(pageReqVO);
+        List<AccountRespVO> resultList = BeanUtils.toBean(accountDOList, AccountRespVO.class);
+        if (CollectionUtil.isNotEmpty(resultList)) {
+            resultList.forEach(respVO ->
+                    respVO.setRcategoryConfigDO(rcategoryConfigService.getRcategoryConfig(respVO.getPropertyTypeId()))
+            );
+        }
+        return resultList;
     }
 
 }

@@ -120,8 +120,8 @@ public class AccountController {
     @GetMapping("/no-paging")
     @Operation(summary = "获得所有资产台账管理")
     public CommonResult<List<AccountRespVO>> getAllAccounts(@Valid AccountPageReqVO pageReqVO) {
-        List<AccountDO> pageResult = accountService.getAllAccounts(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, AccountRespVO.class));
+        List<AccountRespVO> pageResult = accountService.getAllAccounts(pageReqVO);
+        return success(pageResult);
     }
 
     @GetMapping("/export-excel")
