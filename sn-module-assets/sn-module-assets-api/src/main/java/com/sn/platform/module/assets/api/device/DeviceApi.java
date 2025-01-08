@@ -33,16 +33,6 @@ public interface DeviceApi {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     CommonResult<DeviceRespDTO> getDevice(@RequestParam("id") String id);
 
-    @GetMapping(PREFIX + "/changeParam")
-    @Operation(summary = "更新设备属性")
-    @Parameters({
-        @Parameter(name = "param", description = "code,attr,value", required = true, example = "1024"),
-        @Parameter(name = "deviceCode", description = "编号", required = true, example = "1024"),
-        @Parameter(name = "deviceId", description = "id", required = true, example = "1024"),
-        @Parameter(name = "productId", description = "产品id", required = true, example = "1024")
-    })
-    CommonResult<String> changeParam(@RequestParam("param") Map<String, Object> param, @RequestParam("deviceCode") String deviceCode, @RequestParam("deviceId") Long deviceId, @RequestParam("productId") Long productId);
-
     @GetMapping(PREFIX + "/analysisSecuritySituation")
     @Operation(summary = "统计各类设备在离线设备数")
     @Parameters({

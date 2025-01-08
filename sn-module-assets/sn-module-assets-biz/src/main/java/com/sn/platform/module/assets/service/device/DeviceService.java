@@ -11,6 +11,7 @@ import com.sn.platform.module.assets.controller.admin.product.vo.category.Produc
 import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
 import jakarta.validation.Valid;
 
 import java.util.Collection;
@@ -123,17 +124,6 @@ public interface DeviceService {
      * */
     int insertBatch(List<DeviceDO> devices);
 
-    /**
-    * 更改属性(传入map根据map与设备更新属性，不传模版与设备属性同步)
-    * @param param 属性名值 put("attr","属性code")，put("value","属性值")
-    * @param deviceCode 设备编号
-    * @param deviceId 设备id
-    * @param productId 产品id
-    * @param deviceDO 设备实体
-    * @return {@link boolean}
-    * @author ZHH
-    */
-    String changeParam(Map<String, Object> param,String deviceCode, Long deviceId, Long productId, DeviceDO deviceDO);
     /**
     * 查询分类在线离线情况
     * @param vo 入参

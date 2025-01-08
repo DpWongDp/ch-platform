@@ -1,7 +1,6 @@
 package com.sn.platform.module.assets.dal.dataobject.device;
 
 import com.baomidou.mybatisplus.annotation.KeySequence;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
@@ -58,11 +57,6 @@ public class DeviceDO extends TenantBaseDO {
      * 产品名称
      */
     private String productName;
-    /**
-     * 产品名称
-     */
-    @TableField(exist = false)
-    private String categoryName;
     /**
      * 父级设备ID
      */
