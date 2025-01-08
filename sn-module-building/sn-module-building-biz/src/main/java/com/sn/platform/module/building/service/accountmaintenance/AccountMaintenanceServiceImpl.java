@@ -1,10 +1,7 @@
 package com.sn.platform.module.building.service.accountmaintenance;
 
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.NumberUtil;
-import cn.hutool.core.util.ObjUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.*;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -47,6 +44,10 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
     public String createAccountMaintenance(AccountMaintenanceSaveReqVO createReqVO) {
         // 插入
         AccountMaintenanceDO accountMaintenance = BeanUtils.toBean(createReqVO, AccountMaintenanceDO.class);
+        if (StrUtil.isBlank(accountMaintenance.getCode())) {
+            accountMaintenance.setCode("BX" + StrUtil.subSufByLength(String.valueOf(System.currentTimeMillis()), 8));
+        }
+        accountMaintenance.setReportTime(LocalDateTimeUtils.now());
         accountMaintenanceMapper.insert(accountMaintenance);
         // 返回
         return accountMaintenance.getId();

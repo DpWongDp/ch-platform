@@ -141,4 +141,8 @@ public class AccountMaintenanceDO extends BaseDO {
      * 审批时间
      */
     private LocalDateTime approveTime;
+    /**
+     * 报修时间
+     */
+    private LocalDateTime reportTime;
 }

@@ -95,4 +95,9 @@ public class AccountMaintenanceSaveReqVO {
 
     @Schema(description = "审批时间")
     private LocalDateTime approveTime;
+    /**
+     * 报修时间
+     */
+    @Schema(description = "报修时间")
+    private LocalDateTime reportTime;
 }

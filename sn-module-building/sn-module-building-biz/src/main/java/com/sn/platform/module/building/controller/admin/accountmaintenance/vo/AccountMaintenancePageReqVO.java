@@ -113,4 +113,11 @@ public class AccountMaintenancePageReqVO extends PageParam {
     @Schema(description = "审批时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] approveTime;
+
+    /**
+     * 报修时间
+     */
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    @Schema(description = "报修时间")
+    private LocalDateTime[] reportTime;
 }

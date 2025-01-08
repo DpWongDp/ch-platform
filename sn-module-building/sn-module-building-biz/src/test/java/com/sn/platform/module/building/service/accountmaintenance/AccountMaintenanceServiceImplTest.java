@@ -133,6 +133,8 @@ public class AccountMaintenanceServiceImplTest extends BaseDbUnitTest {
             o.setApproveRemarks(null);
             o.setStatus(null);
             o.setApproveResult(null);
+            o.setApproveTime(null);
+            o.setReportTime(null);
         });
         accountMaintenanceMapper.insert(dbAccountMaintenance);
         // 测试 code 不匹配
@@ -191,6 +193,10 @@ public class AccountMaintenanceServiceImplTest extends BaseDbUnitTest {
         accountMaintenanceMapper.insert(cloneIgnoreId(dbAccountMaintenance, o -> o.setStatus(null)));
         // 测试 approveResult 不匹配
         accountMaintenanceMapper.insert(cloneIgnoreId(dbAccountMaintenance, o -> o.setApproveResult(null)));
+        // 测试 approveTime 不匹配
+        accountMaintenanceMapper.insert(cloneIgnoreId(dbAccountMaintenance, o -> o.setApproveTime(null)));
+        // 测试 reportTime 不匹配
+        accountMaintenanceMapper.insert(cloneIgnoreId(dbAccountMaintenance, o -> o.setReportTime(null)));
         // 准备参数
         AccountMaintenancePageReqVO reqVO = new AccountMaintenancePageReqVO();
         reqVO.setCode(null);
@@ -221,6 +227,8 @@ public class AccountMaintenanceServiceImplTest extends BaseDbUnitTest {
         reqVO.setApproveRemarks(null);
         reqVO.setStatus(null);
         reqVO.setApproveResult(null);
+        reqVO.setApproveTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
+        reqVO.setReportTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
 
         // 调用
         PageResult<AccountMaintenanceDO> pageResult = accountMaintenanceService.getAccountMaintenancePage(reqVO);
