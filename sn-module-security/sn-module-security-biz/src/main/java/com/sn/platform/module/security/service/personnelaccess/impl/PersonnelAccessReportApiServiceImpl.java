@@ -194,6 +194,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             //设置过滤条件(按时间降序)
             LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper =
                     new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
+                            .indexName(indexName)
                             .orderByDesc(PersonnelAccessRecordDocument::getAccessTime);
             //执行分页查询
             EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo =
