@@ -117,7 +117,6 @@ public class AccountLendServiceImplTest extends BaseDbUnitTest {
            o.setRegistrationTime(null);
            o.setExpectedTime(null);
            o.setAccounts(null);
-           o.setCreateName(null);
        });
        accountLendMapper.insert(dbAccountLend);
        // 测试 code 不匹配
@@ -145,7 +144,6 @@ public class AccountLendServiceImplTest extends BaseDbUnitTest {
        // 测试 accounts 不匹配
        accountLendMapper.insert(cloneIgnoreId(dbAccountLend, o -> o.setAccounts(null)));
        // 测试 createName 不匹配
-       accountLendMapper.insert(cloneIgnoreId(dbAccountLend, o -> o.setCreateName(null)));
        // 准备参数
        AccountLendPageReqVO reqVO = new AccountLendPageReqVO();
        reqVO.setCode(null);
