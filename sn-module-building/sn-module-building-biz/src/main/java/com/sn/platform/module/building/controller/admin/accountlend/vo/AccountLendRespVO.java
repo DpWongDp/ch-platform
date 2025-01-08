@@ -66,9 +66,6 @@ public class AccountLendRespVO {
     @ExcelProperty("资产列表")
     private String accounts;
 
-    @Schema(description = "创建人", example = "张三")
-    @ExcelProperty("创建人")
-    private LocalDateTime createName;
     /**
      * 资产列表
      */

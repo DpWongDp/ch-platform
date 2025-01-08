@@ -140,10 +140,6 @@ public class DeviceApiImpl implements DeviceApi {
         DeviceDO device = deviceService.getDeviceById(id.toString());
         return success(DeviceConvert.INSTANCE.convertDto(device));
     }
-    @Override
-    public CommonResult<String> changeParam(Map<String, Object> param, String deviceCode, Long deviceId, Long productId) {
-        return success(deviceService.changeParam(param, deviceCode,  deviceId,  productId,  null));
-    }
 
     @Override
     public CommonResult<List<DeviceProductCategoryRespDTO>> analysisSecuritySituation(String productCategory) {

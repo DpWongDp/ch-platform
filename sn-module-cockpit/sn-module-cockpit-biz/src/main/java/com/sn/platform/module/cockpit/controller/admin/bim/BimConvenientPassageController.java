@@ -13,6 +13,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -125,22 +126,8 @@ public class BimConvenientPassageController {
     @GetMapping("/comeGo/countComeGoByHour")
     @Operation(summary = "车辆进出统计", description = "查询一天24小时内的车辆出入统计")
     @PermitAll
-    public String countComeGoByHour(BaseCountDTO countDTO){
-        List<Map<String, Object>> list = Lists.newArrayList();
-        Map<String, Object> map = new HashMap<>();
-        map.put("total", 9);
-        map.put("data", 7);
-        list.add(map);
-
-        Map<String, Object> map1 = new HashMap<>();
-        map1.put("total", 8);
-        map1.put("data", 8);
-        list.add(map1);
-
-        Map<String, Object> map2 = new HashMap<>();
-        map2.put("total", 10);
-        map2.put("data", 9);
-        list.add(map2);
+    public String countComeGoByHour(ComeGoByHourReqVO reqVO){
+        List<Map<String, Object>> list = bimConvenientPassageService.parkingCountComeGoByHour(reqVO);
         return JSONUtil.toJsonStr(EchartsUtils.createHourComeGo(list));
     }
 
@@ -149,26 +136,14 @@ public class BimConvenientPassageController {
     @PermitAll
     public CommonResult<PageModel<EstateVisitorRegisterRecord>> visitorList(
             EstateVisitorRegisterRecord estateVisitorRegisterRecord, PageModel pageModel){
-        // TODO 待开发
-        List<EstateVisitorRegisterRecord> list = Lists.newArrayList();
-
-        PageModel<EstateVisitorRegisterRecord> pageModel1 = new PageModel<>();
-        pageModel1.setData(list);
-        pageModel1.setRecordsTotal(list.size());
-        return CommonResult.success(pageModel1);
+        return CommonResult.success(bimConvenientPassageService.visitorList(estateVisitorRegisterRecord, pageModel));
     }
 
     @GetMapping("/comeGo/findList")
     @Operation(summary = "分页查询车辆出入列表", description = "查询车辆出入列表")
     @PermitAll
     public CommonResult<PageModel<ComeGo>> comeGoList(ComeGo comeGo, PageModel pageModel){
-        // TODO 待开发
-        List<ComeGo> list = Lists.newArrayList();
-
-        PageModel<ComeGo> pageModel1 = new PageModel<>();
-        pageModel1.setData(list);
-        pageModel1.setRecordsTotal(list.size());
-        return CommonResult.success(pageModel1);
+        return CommonResult.success(bimConvenientPassageService.comeGoList(comeGo, pageModel));
     }
 
     @GetMapping("/carport/countCarportStateList")
@@ -176,12 +151,10 @@ public class BimConvenientPassageController {
     @PermitAll
     public String countCarportStateList(){
         BimResultVO vo = new BimResultVO();
-        List<Carport> list = Lists.newArrayList();
-        // TODO 待开发
+        List<ParkingInfoListRespDTO> list = bimConvenientPassageService.countCarportStateList();
         vo.setCode("200");
         vo.setMsg(list);
         return JSONUtil.toJsonStr(vo);
     }
-
 
 }

@@ -2,7 +2,7 @@ package com.sn.platform.module.cockpit.controller.admin.bim.vo;
 
 import lombok.Data;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 /**
  * 车辆出入记录
@@ -24,8 +24,8 @@ public class ComeGo {
     private String parkingTime;  //停车时长
     private String enterWayCode;    //入场车道编号
     private String exitWayCode;     //出场车道编号
-    private Date comeTime;   //入场时间
-    private Date goTime;     //出场时间
+    private LocalDateTime comeTime;   //入场时间
+    private LocalDateTime goTime;     //出场时间
     private String originalPicPathEnter;    //进场抓拍图片url
     private String originalPicPathExit; //出场抓拍图片url
     private String ownerType;   //车主用户类型 0-临时用户；1-储值用户；2-月卡用户；3-长期用户

@@ -1,11 +1,22 @@
 package com.sn.platform.module.security.service.parkingrecord.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
+import com.sn.platform.framework.common.util.date.DateUtils;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
+import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import com.sn.platform.module.security.dal.mysql.parkingrecord.ParkingRecordMapper;
+import com.sn.platform.module.security.enums.parking.ParkingRecordAccessTypeEnum;
 import com.sn.platform.module.security.service.parkingrecord.ParkingRecordReportService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 /**
  * @author 鱼丝
@@ -23,5 +34,44 @@ public class ParkingRecordReportServiceImpl implements ParkingRecordReportServic
     @Override
     public ParkingRecordTypeStatisticsRespDTO countRecordByType() {
         return parkingRecordMapper.selectCountByType();
+    }
+
+    @Override
+    public List<ComeGoIntervalRespDTO> countParkInterval(CountParkIntervalReqDTO reqDTO) {
+        //遍历时间段
+        if (CollUtil.isEmpty(reqDTO.getDateRangeList())){
+            return CollUtil.newArrayList();
+        }
+        return reqDTO.getDateRangeList().stream().map(
+                dateTimes -> {
+                    String label = dateTimes[0].format(
+                            DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+                    );
+                    ComeGoIntervalRespDTO respDTO = ComeGoIntervalRespDTO.builder().label(label).build();
+                    //统计进园数
+                    Long enter = parkingRecordMapper.selectCount(
+                            new LambdaQueryWrapperX<ParkingRecordDO>()
+                                    .between(ParkingRecordDO::getInTime, dateTimes[0], dateTimes[1])
+                                    .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode())
+                    );
+                    //统计出园数
+                    Long exit = parkingRecordMapper.selectCount(
+                            new LambdaQueryWrapperX<ParkingRecordDO>()
+                                    .between(ParkingRecordDO::getOutTime, dateTimes[0], dateTimes[1])
+                                    .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode())
+                    );
+                    //数据填充
+                    if (ObjectUtil.isNotNull(reqDTO.getAccessType())
+                            && reqDTO.getAccessType().equals(ParkingRecordAccessTypeEnum.ENTER.getCode())) {
+                        respDTO.setValue(enter);
+                    } else if (ObjectUtil.isNotNull(reqDTO.getAccessType())
+                            && reqDTO.getAccessType().equals(ParkingRecordAccessTypeEnum.EXIT.getCode())) {
+                        respDTO.setValue(exit);
+                    } else {
+                        respDTO.setValue(exit + enter);
+                    }
+                    return respDTO;
+                }
+        ).toList();
     }
 }

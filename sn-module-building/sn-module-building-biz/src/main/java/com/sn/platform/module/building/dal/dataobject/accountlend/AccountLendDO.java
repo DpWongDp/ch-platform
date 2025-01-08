@@ -77,9 +77,5 @@ public class AccountLendDO extends BaseDO {
      * 资产列表
      */
     private String accounts;
-    /**
-     * 创建人
-     */
-    private LocalDateTime createName;
 
 }

@@ -8,6 +8,7 @@ import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
 import com.sn.platform.module.maintenance.api.patrolorder.PatrolOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
 import com.sn.platform.module.maintenance.api.templateorder.TemplateOrderApi;
+import com.sn.platform.module.security.api.appointment.VisitorAppointmentReportApi;
 import com.sn.platform.module.security.api.parking.ParkingReportApi;
 import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReportApi;
 import com.sn.platform.module.security.api.security.SecurityApi;
@@ -19,7 +20,7 @@ import org.springframework.context.annotation.Configuration;
 @EnableFeignClients(clients = {
         RepairOrderApi.class, PatrolOrderApi.class, TemplateOrderApi.class, ProductCategoryApi.class,
         MeteringOverviewApi.class, SecurityApi.class, DeviceApi.class, SpaceApi.class, PersonnelAccessReportApi.class,
-        DeviceOverviewApi.class, VisitRecordReportApi.class, ParkingReportApi.class
+        DeviceOverviewApi.class, VisitRecordReportApi.class, ParkingReportApi.class, VisitorAppointmentReportApi.class
 })
 public class RpcConfiguration {
 }

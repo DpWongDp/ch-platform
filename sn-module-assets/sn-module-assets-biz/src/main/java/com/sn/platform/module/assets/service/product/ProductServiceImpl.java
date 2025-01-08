@@ -189,10 +189,9 @@ public class ProductServiceImpl implements ProductService {
     
     public boolean updateDeviceParam(ProductDO update){
         List<DeviceDO> updateDevice = deviceService.getDeviceList(null, null, String.valueOf(update.getId()));
-        if (updateDevice.size()>0) {
+        if (!updateDevice.isEmpty()) {
             updateDevice.forEach(up->{
-                String meta = deviceService.changeParam(null, null, null,  Long.valueOf(update.getId()), up);
-                up.setDeriveMetadata(meta);
+                up.setDeriveMetadata(update.getMetadata());
                 up.setPhotoUrl(update.getPhotoUrl());
             });
             deviceService.updateBatch(updateDevice);
@@ -204,7 +203,7 @@ public class ProductServiceImpl implements ProductService {
     private void validateProductRepeat(ProductDO productDO) {
         List<ProductDO> productDOS = productMapper.selectList(new LambdaQueryWrapperX<ProductDO>()
                 .eqIfPresent(ProductDO::getProductCode, productDO.getProductCode()));
-        if (productDOS.size() > 0) {
+        if (!productDOS.isEmpty()) {
             Optional<ProductDO> any = productDOS.stream().filter(a -> !a.getId().equals(productDO.getId())).findAny();
             if (any.isPresent()) {
                 throw exception(PRODUCT_REPEAT);

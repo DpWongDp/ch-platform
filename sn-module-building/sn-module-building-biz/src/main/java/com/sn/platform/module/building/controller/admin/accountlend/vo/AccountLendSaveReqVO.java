@@ -48,7 +48,4 @@ public class AccountLendSaveReqVO {
     @Schema(description = "资产列表")
     private String accounts;
 
-    @Schema(description = "创建人", example = "张三")
-    private LocalDateTime createName;
-
 }

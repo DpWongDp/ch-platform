@@ -185,7 +185,7 @@ public class HkMonitoringPointServiceImpl extends AbstractMonitoring {
                             Map<String, Object> param = new HashMap<>();
                             param.put(CommonMapEnum.ATTR.getCode(), CommonMapEnum.ONLINE.getCode());
                             param.put(CommonMapEnum.VALUE.getCode(), resourceInfo.getOnline());
-                            deviceApi.changeParam(param, device.getDeviceCode(), null, null);
+//                            deviceApi.changeParam(param, device.getDeviceCode(), null, null);
                         }
                     }
                 }
@@ -220,7 +220,7 @@ public class HkMonitoringPointServiceImpl extends AbstractMonitoring {
                             Map<String, Object> param = new HashMap<>();
                             param.put(CommonMapEnum.ATTR.getCode(), CommonMapEnum.ONLINE.getCode());
                             param.put(CommonMapEnum.VALUE.getCode(), resourceInfo.getOnline());
-                            deviceApi.changeParam(param, device.getDeviceCode(), null, null);
+//                            deviceApi.changeParam(param, device.getDeviceCode(), null, null);
                         }
                     }
                 }
