@@ -145,7 +145,7 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
         Assert.notBlank(updateReqVO.getResultPics(), "维修图片不能为空");
         accountMaintenanceDO.setResultPics(updateReqVO.getResultPics());
         accountMaintenanceDO.setResultDescription(updateReqVO.getResultDescription());
-        accountMaintenanceDO.setStatus(AccountMaintenanceStatusEnum.handing.getCode());
+        accountMaintenanceDO.setStatus(AccountMaintenanceStatusEnum.finished.getCode());
         accountMaintenanceMapper.updateById(accountMaintenanceDO);
     }
 
