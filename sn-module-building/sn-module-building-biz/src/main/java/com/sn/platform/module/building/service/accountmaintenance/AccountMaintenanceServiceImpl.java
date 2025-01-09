@@ -12,7 +12,7 @@ import com.sn.platform.module.building.controller.admin.accountmaintenance.vo.Ac
 import com.sn.platform.module.building.controller.admin.accountmaintenance.vo.AccountMaintenanceSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.accountmaintenance.AccountMaintenanceDO;
 import com.sn.platform.module.building.dal.mysql.accountmaintenance.AccountMaintenanceMapper;
-import com.sn.platform.module.building.enums.accountmaintenance.AccountMaintenanceStatusEnum;
+import com.sn.platform.module.building.enums.account.AccountMaintenanceStatusEnum;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
@@ -70,6 +70,7 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
         accountMaintenanceMapper.deleteById(id);
     }
 
+    @SuppressWarnings({"all"})
     private AccountMaintenanceDO validateAccountMaintenanceExists(String id) {
         var entity = accountMaintenanceMapper.selectById(id);
         if (entity == null) {
@@ -170,18 +171,17 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
                     accountMaintenanceDO.getId(), loginUserId, accountMaintenanceDO.getMaintainerId());
             throw exception(ACCOUNT_MAINTENANCE_OPERATION_UNSUPPORTED);
         }
-        if (NumberUtil.equals(updateReqVO.getStatus(), AccountMaintenanceStatusEnum.approved_failed.getCode())
-                && NumberUtil.equals(updateReqVO.getStatus(), AccountMaintenanceStatusEnum.approved_success.getCode())) {
-            throw exception("您不是审核人");
-        }
 
         accountMaintenanceDO.setApproveRemarks(updateReqVO.getApproveRemarks());
-        accountMaintenanceDO.setStatus(updateReqVO.getStatus());
-        if (NumberUtil.equals(AccountMaintenanceStatusEnum.approved_success.getCode(), accountMaintenanceDO.getStatus())) {
+        if (NumberUtil.equals(AccountMaintenanceStatusEnum.approved_success.getCode(), updateReqVO.getStatus())) {
             // 审批通过
             accountMaintenanceDO.setApproveResult(1);
-        } else {
+            accountMaintenanceDO.setStatus(AccountMaintenanceStatusEnum.approved_success.getCode());
+        } else if (NumberUtil.equals(AccountMaintenanceStatusEnum.approved_failed.getCode(), updateReqVO.getStatus())) {
             accountMaintenanceDO.setApproveResult(0);
+            accountMaintenanceDO.setStatus(AccountMaintenanceStatusEnum.approved_failed.getCode());
+        } else {
+            throw exception("未知状态类型");
         }
         accountMaintenanceDO.setApproveTime(LocalDateTimeUtils.now());
         accountMaintenanceMapper.updateById(accountMaintenanceDO);

@@ -1,4 +1,4 @@
-package com.sn.platform.module.building.enums.accountmaintenance;
+package com.sn.platform.module.building.enums.account;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
