@@ -159,6 +159,7 @@ public class ${table.className}ServiceImpl extends ServiceImpl<${table.className
 #end
     }
 
+    @SuppressWarnings({"all"})
     private ${table.className}DO validate${simpleClassName}Exists(${primaryColumn.javaType} id) {
         var entity = ${classNameVar}Mapper.selectById(id);
         if (entity == null) {
