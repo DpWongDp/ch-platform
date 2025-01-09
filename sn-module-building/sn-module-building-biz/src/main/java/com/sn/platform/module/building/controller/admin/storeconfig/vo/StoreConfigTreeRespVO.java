@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.ToString;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -44,5 +45,17 @@ public class StoreConfigTreeRespVO  {
 
     @Schema(description = "空间结构树", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<StoreConfigTreeRespVO> children;
+
+    /**
+     * 添加子节点。
+     *
+     * @param child 子节点
+     */
+    public void addChild(StoreConfigTreeRespVO child) {
+        if (this.children == null) {
+            this.children = new ArrayList<>();
+        }
+        this.children.add(child);
+    }
 
 }
