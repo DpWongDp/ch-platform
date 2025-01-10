@@ -1,7 +1,10 @@
 package com.sn.platform.module.building.service.accountmaintenance;
 
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.*;
+import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -33,7 +36,8 @@ import static com.sn.platform.module.building.enums.ErrorCodeConstants.*;
 @Slf4j
 @Service
 @Validated
-public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanceMapper, AccountMaintenanceDO> implements AccountMaintenanceService {
+public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanceMapper, AccountMaintenanceDO>
+        implements AccountMaintenanceService {
 
     @Resource
     private AccountMaintenanceMapper accountMaintenanceMapper;

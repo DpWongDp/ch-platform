@@ -11,11 +11,11 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum AccountTypeEnum {
 
-    ROOT(0)
+    ROOT(0L)
     ;
-    private final Integer code;
+    private final Long code;
 
-    public Integer getId() {
+    public Long getId() {
         return getCode();
     }
 }

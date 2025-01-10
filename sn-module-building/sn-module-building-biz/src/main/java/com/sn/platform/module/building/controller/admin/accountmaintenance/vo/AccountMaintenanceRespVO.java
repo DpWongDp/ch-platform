@@ -134,4 +134,12 @@ public class AccountMaintenanceRespVO {
     @ExcelProperty("报修时间")
     @Schema(description = "报修时间")
     private LocalDateTime reportTime;
+
+    @Schema(description = "资产品类ID", example = "3870")
+    @ExcelProperty("资产品类ID")
+    private Long accountConfigId;
+
+    @Schema(description = "资产品类名称", example = "王五")
+    @ExcelProperty("资产品类名称")
+    private String accountConfigName;
 }

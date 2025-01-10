@@ -120,4 +120,10 @@ public class AccountMaintenancePageReqVO extends PageParam {
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     @Schema(description = "报修时间")
     private LocalDateTime[] reportTime;
+
+    @Schema(description = "资产品类ID", example = "3870")
+    private Long accountConfigId;
+
+    @Schema(description = "资产品类名称", example = "王五")
+    private String accountConfigName;
 }

@@ -100,4 +100,10 @@ public class AccountMaintenanceSaveReqVO {
      */
     @Schema(description = "报修时间")
     private LocalDateTime reportTime;
+
+    @Schema(description = "资产品类ID", example = "3870")
+    private Long accountConfigId;
+
+    @Schema(description = "资产品类名称", example = "王五")
+    private String accountConfigName;
 }

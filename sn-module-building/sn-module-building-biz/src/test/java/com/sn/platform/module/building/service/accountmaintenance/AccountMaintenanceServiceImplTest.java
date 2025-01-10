@@ -101,7 +101,7 @@ public class AccountMaintenanceServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
-    @Disabled
+    @Disabled  // TODO 请修改 null 为需要的值，然后删除 @Disabled 注解
     public void testGetAccountMaintenancePage() {
         // mock 数据
         AccountMaintenanceDO dbAccountMaintenance = randomPojo(AccountMaintenanceDO.class, o -> { // 等会查询到
@@ -135,6 +135,8 @@ public class AccountMaintenanceServiceImplTest extends BaseDbUnitTest {
             o.setApproveResult(null);
             o.setApproveTime(null);
             o.setReportTime(null);
+            o.setAccountConfigId(null);
+            o.setAccountConfigName(null);
         });
         accountMaintenanceMapper.insert(dbAccountMaintenance);
         // 测试 code 不匹配
@@ -197,6 +199,10 @@ public class AccountMaintenanceServiceImplTest extends BaseDbUnitTest {
         accountMaintenanceMapper.insert(cloneIgnoreId(dbAccountMaintenance, o -> o.setApproveTime(null)));
         // 测试 reportTime 不匹配
         accountMaintenanceMapper.insert(cloneIgnoreId(dbAccountMaintenance, o -> o.setReportTime(null)));
+        // 测试 accountConfigId 不匹配
+        accountMaintenanceMapper.insert(cloneIgnoreId(dbAccountMaintenance, o -> o.setAccountConfigId(null)));
+        // 测试 accountConfigName 不匹配
+        accountMaintenanceMapper.insert(cloneIgnoreId(dbAccountMaintenance, o -> o.setAccountConfigName(null)));
         // 准备参数
         AccountMaintenancePageReqVO reqVO = new AccountMaintenancePageReqVO();
         reqVO.setCode(null);
@@ -229,6 +235,8 @@ public class AccountMaintenanceServiceImplTest extends BaseDbUnitTest {
         reqVO.setApproveResult(null);
         reqVO.setApproveTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
         reqVO.setReportTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
+        reqVO.setAccountConfigId(null);
+        reqVO.setAccountConfigName(null);
 
         // 调用
         PageResult<AccountMaintenanceDO> pageResult = accountMaintenanceService.getAccountMaintenancePage(reqVO);
@@ -237,5 +245,4 @@ public class AccountMaintenanceServiceImplTest extends BaseDbUnitTest {
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbAccountMaintenance, pageResult.getList().get(0));
     }
-
 }

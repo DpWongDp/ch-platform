@@ -49,6 +49,8 @@ public interface AccountMaintenanceMapper extends BaseMapperX<AccountMaintenance
                 .eqIfPresent(AccountMaintenanceDO::getApproveResult, reqVO.getApproveResult())
                 .betweenIfPresent(AccountMaintenanceDO::getApproveTime, reqVO.getApproveTime())
                 .betweenIfPresent(AccountMaintenanceDO::getReportTime, reqVO.getReportTime())
+                .eqIfPresent(AccountMaintenanceDO::getAccountConfigId, reqVO.getAccountConfigId())
+                .likeIfPresent(AccountMaintenanceDO::getAccountConfigName, reqVO.getAccountConfigName())
                 .orderByDesc(AccountMaintenanceDO::getId));
     }
 
@@ -84,6 +86,8 @@ public interface AccountMaintenanceMapper extends BaseMapperX<AccountMaintenance
                 .eqIfPresent(AccountMaintenanceDO::getApproveResult, reqVO.getApproveResult())
                 .betweenIfPresent(AccountMaintenanceDO::getApproveTime, reqVO.getApproveTime())
                 .betweenIfPresent(AccountMaintenanceDO::getReportTime, reqVO.getReportTime())
+                .eqIfPresent(AccountMaintenanceDO::getAccountConfigId, reqVO.getAccountConfigId())
+                .likeIfPresent(AccountMaintenanceDO::getAccountConfigName, reqVO.getAccountConfigName())
                 .orderByDesc(AccountMaintenanceDO::getId));
     }
 }

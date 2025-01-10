@@ -145,4 +145,12 @@ public class AccountMaintenanceDO extends BaseDO {
      * 报修时间
      */
     private LocalDateTime reportTime;
+    /**
+     * 资产品类ID
+     */
+    private Long accountConfigId;
+    /**
+     * 资产品类名称
+     */
+    private String accountConfigName;
 }

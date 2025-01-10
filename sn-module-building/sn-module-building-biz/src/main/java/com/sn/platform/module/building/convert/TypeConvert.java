@@ -1,9 +1,10 @@
 package com.sn.platform.module.building.convert;
 
 import cn.hutool.core.collection.CollUtil;
-import com.sn.platform.module.assets.enums.space.SpaceIdEnum;
+import cn.hutool.core.util.NumberUtil;
 import com.sn.platform.module.building.controller.admin.typeconfig.vo.TypeConfigTreeRespVO;
 import com.sn.platform.module.building.dal.dataobject.typeconfig.TypeConfigDO;
+import com.sn.platform.module.building.enums.account.AccountTypeEnum;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 import org.slf4j.LoggerFactory;
@@ -41,7 +42,7 @@ public interface TypeConvert {
         // 处理父子关系
         treeNodeMap.values()
                 .stream()
-                .filter(node -> !node.getParentId().equals(SpaceIdEnum.ROOT.getId()))
+                .filter(node -> NumberUtil.equals(AccountTypeEnum.ROOT.getId(), node.getId()))
                 .forEach(childNode -> {
                     // 获得父节点
                     TypeConfigTreeRespVO parentNode = treeNodeMap.get(childNode.getParentId());
