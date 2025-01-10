@@ -8,7 +8,7 @@ import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
@@ -21,8 +21,8 @@ import com.sn.platform.module.maintenance.dal.dataobject.templateorder.TemplateO
 import com.sn.platform.module.maintenance.dal.dataobject.templateorderdevice.TemplateOrderDeviceDO;
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
-import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsQueryDTO;
-import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
+import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsQueryBO;
+import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsResultBO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -155,7 +155,7 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
      * @param reqVO 请求对象(开始时间、结束时间、状态、租户id集合)
      * @return 统计结果
      */
-    List<OrderStatisticsResultDTO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryDTO reqVO);
+    List<OrderStatisticsResultBO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryBO reqVO);
 
     /**
      * 导出数据列表

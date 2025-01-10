@@ -1,7 +1,7 @@
 package com.sn.platform.module.maintenance.api.templateorder;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;

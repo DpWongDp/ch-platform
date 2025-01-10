@@ -1,6 +1,7 @@
 package com.sn.platform.module.cockpit.service.propertyManange.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONConfig;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
@@ -10,19 +11,32 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.DeviceOverviewApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
+import com.sn.platform.module.assets.api.space.SpaceApi;
+import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.BimProcessDataUtil;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.CountFinishRateByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.PersonnelComeGoByDayReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountChildrenDeviceRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountDeviceStatusRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.FinishRateRespVO;
 import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
 import com.sn.platform.module.cockpit.enums.DeviceTypeEnum;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.cockpit.service.propertyManange.BimPropertyManageService;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.CountOrderStatusRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
+import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
 import com.sn.platform.module.security.api.parking.ParkingReportApi;
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReportApi;
@@ -34,18 +48,18 @@ import com.sn.platform.module.security.api.security.dto.DeviceAlarmReqDTO;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
 import com.sn.platform.module.security.enums.security.TenantMeanEnum;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+@Slf4j
 @Service
 public class BimPropertyManageServiceImpl implements BimPropertyManageService {
 
@@ -63,6 +77,15 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
 
     @Resource
     private PersonnelAccessReportApi personnelAccessReportApi;
+
+    @Resource
+    private SpaceApi spaceApi;
+
+    @Resource
+    private RepairOrderApi repairOrderApi;
+
+    @Resource
+    private DeviceApi deviceApi;
 
     @Resource
     private BimConvenientPassageService bimConvenientPassageService;
@@ -84,7 +107,8 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
         //查询
         List<ComeGoIntervalRespDTO> countList = parkingReportApi.countParkInterval(reqDTO).getCheckedData();
         //数据处理
-        return bimProcessDataUtil.processEchartsCreateDayData(countList);
+        List<Long> valueList = countList.stream().map(ComeGoIntervalRespDTO::getValue).toList();
+        return bimProcessDataUtil.processEchartsCreateDayData(valueList);
     }
 
     @Override
@@ -157,9 +181,28 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     }
 
     @Override
-    public String finishRateByDeviceLocationId(BaseCountDTO countDTO) {
-        Map<String, DeviceRepairVO> map = generateRepairData();
-        return generateSuccessResponse(map);
+    public Map<String,FinishRateRespVO> finishRateByDeviceLocationId(String deviceLocationCode) {
+        Map<String,FinishRateRespVO> resultMap = new HashMap<>();
+        String fjCode = "F";
+        String dkCode = "D";
+        String allCode = "1";
+        //房建
+        FinishRateRespVO fjRespVO = getFinishRate(fjCode);
+        //洞库
+        FinishRateRespVO dkRespVO = getFinishRate(dkCode);
+        //全部
+        FinishRateRespVO allRespVO = getFinishRate(allCode);
+        //判断响应返回
+        if (allCode.equals(deviceLocationCode)) {
+            resultMap.put(allCode,allRespVO);
+            resultMap.put(fjCode,fjRespVO);
+            resultMap.put(dkCode,dkRespVO);
+        }else if (fjCode.equals(deviceLocationCode)) {
+            resultMap.put(fjCode,fjRespVO);
+        }else if (dkCode.equals(deviceLocationCode)) {
+            resultMap.put(dkCode,dkRespVO);
+        }
+        return resultMap;
     }
 
     @Override
@@ -169,14 +212,50 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     }
 
     @Override
-    public String countFinishRateByDay(BaseCountDTO countDTO) {
-        List<Map<String, Object>> list = generateSampleData();
-        return JSONUtil.toJsonStr(EchartsUtils.createDay(mapToJson(countDTO), list));
+    public List<Map<String, Object>> countFinishRateByDay(CountFinishRateByDayReqVO reqVO) {
+        //时间处理
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
+        LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
+        LocalDateTime endTime = LocalDateTime.parse(reqVO.getEndTime(), formatter);
+        //租户处理
+        Long tenantId = null;
+        if(! "1".equals(reqVO.getDeviceLocationCode())){
+            //查询
+            SpaceRespDTO space = spaceApi.getSpaceByCodeIgnoreTenant(reqVO.getDeviceLocationCode()).getCheckedData();
+            if (ObjectUtil.isNotNull(space)){
+                tenantId = space.getTenantId();
+            }
+        }
+        //封装请求对象
+        CountOrderStatusReqDTO reqDTO = CountOrderStatusReqDTO.builder()
+                .startTime(startTime)
+                .endTime(endTime)
+                .tenantId(tenantId).build();
+        //查询
+        List<OrderCompletedRateRespDTO> rateList = repairOrderApi.countRateByDay(reqDTO).getCheckedData();
+        //数据处理
+        List<BigDecimal> valueList = rateList.stream().map(OrderCompletedRateRespDTO::getRate).toList();
+        return bimProcessDataUtil.processEchartsCreateDayData(valueList);
     }
 
     @Override
-    public String countAllRunStatus(BaseCountDTO countDTO) {
-        return generateSuccessResponse(new DeviceAlarmStateVO());
+    public CountDeviceStatusRespVO countAllRunStatus(String deviceLocationCode) {
+        //租户处理
+        Long tenantId = null;
+        if(! "1".equals(deviceLocationCode)){
+            //查询
+            SpaceRespDTO space = spaceApi.getSpaceByCodeIgnoreTenant(deviceLocationCode).getCheckedData();
+            if (ObjectUtil.isNotNull(space)){
+                tenantId = space.getTenantId();
+            }
+        }
+        //执行查询
+        DeviceStatisticsRespDTO statisticsRespDTO = deviceApi.countDeviceStatusSpecifiedTenant(tenantId).getCheckedData();
+        CountDeviceStatusRespVO respVO = CountDeviceStatusRespVO.of();
+        Optional.ofNullable(statisticsRespDTO.getOnline()).ifPresent(respVO::setOnline);
+        Optional.ofNullable(statisticsRespDTO.getOffline()).ifPresent(respVO::setOffline);
+        Optional.ofNullable(statisticsRespDTO.getTotal()).ifPresent(respVO::setTotal);
+        return respVO;
     }
 
     @Override
@@ -192,8 +271,76 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     }
 
     @Override
-    public String countChildrenDevice(BaseCountDTO countDTO) {
-        return generateSuccessResponse(generateSampleData());
+    public List<CountChildrenDeviceRespVO> countChildrenDevice(String deviceLocationCode) {
+        //响应处理
+        List<CountChildrenDeviceRespVO> resultList = new ArrayList<>();
+        //房建
+        String fjCode = "F";
+        String dkCode = "D";
+        SpaceRespDTO fjSpace = spaceApi.getSpaceByCodeIgnoreTenant(fjCode).getCheckedData();
+        Long fjTenantId = null;
+        if (ObjectUtil.isNotNull(fjSpace)){
+            fjTenantId = fjSpace.getTenantId();
+        }
+        DeviceStatisticsRespDTO fjRespDTO = deviceApi.countDeviceStatusSpecifiedTenant(fjTenantId).getCheckedData();
+        //洞库
+        SpaceRespDTO dkSpace = spaceApi.getSpaceByCodeIgnoreTenant(dkCode).getCheckedData();
+        Long dkTenantId = null;
+        if (ObjectUtil.isNotNull(dkSpace)){
+            dkTenantId = dkSpace.getTenantId();
+        }
+        DeviceStatisticsRespDTO dkRespDTO = deviceApi.countDeviceStatusSpecifiedTenant(dkTenantId).getCheckedData();
+        //房建响应对象
+        CountChildrenDeviceRespVO fjRespVO = CountChildrenDeviceRespVO.of(fjCode);
+        if (ObjectUtil.isNotNull(fjRespDTO) && ObjectUtil.isNotNull(fjRespDTO.getTotal())){
+            fjRespVO.setCount(fjRespDTO.getTotal());
+        }
+        //洞库响应对象
+        CountChildrenDeviceRespVO dkRespVO = CountChildrenDeviceRespVO.of(dkCode);
+        if (ObjectUtil.isNotNull(dkRespDTO) && ObjectUtil.isNotNull(dkRespDTO.getTotal())){
+            dkRespVO.setCount(dkRespDTO.getTotal());
+        }
+        if (StringUtils.isBlank(deviceLocationCode) || "1".equals(deviceLocationCode)){
+            //查房建和洞库
+            resultList.add(fjRespVO);
+            resultList.add(dkRespVO);
+        }else if (fjCode.equals(deviceLocationCode)){
+            //房建
+            resultList.add(fjRespVO);
+        }else if (dkCode.equals(deviceLocationCode)){
+            //洞库
+            resultList.add(dkRespVO);
+        }
+        return resultList;
+    }
+
+    /**
+     * 获取报修工单总数、完成数、未完成数
+     * 如果传"1"则查全部;如果传"F"则查房建;如果传”D“则查洞库
+     * @param deviceLocationCode 空间编码
+     * @return 统计结果
+     */
+    private FinishRateRespVO getFinishRate(String deviceLocationCode){
+        Long tenantId = null;
+        if(! "1".equals(deviceLocationCode)){
+            //查询
+            SpaceRespDTO space = spaceApi.getSpaceByCodeIgnoreTenant(deviceLocationCode).getCheckedData();
+            if (ObjectUtil.isNotNull(space)){
+                tenantId = space.getTenantId();
+            }
+        }
+        //请求数据准备
+        CountOrderStatusReqDTO reqDTO = CountOrderStatusReqDTO.builder()
+                .tenantId(tenantId)
+                .type(MaintenanceTypeEnum.REPAIR.getCode()).build();
+        //执行查询
+        CountOrderStatusRespDTO statusRespDTO = repairOrderApi.countOderStatus(reqDTO).getCheckedData();
+        //响应数据处理
+        FinishRateRespVO result = FinishRateRespVO.of();
+        Optional.of(statusRespDTO.getProcessedTotal()).ifPresent(result::setFinished);
+        Optional.of(statusRespDTO.getPendingTotal()).ifPresent(result::setUnfinished);
+        Optional.of(statusRespDTO.getSumTotal()).ifPresent(result::setTotal);
+        return result;
     }
 
     // 假数据方法，用于生成未开发的接口数据

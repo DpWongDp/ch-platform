@@ -20,7 +20,8 @@ import org.springframework.context.annotation.Configuration;
 @EnableFeignClients(clients = {
         RepairOrderApi.class, PatrolOrderApi.class, TemplateOrderApi.class, ProductCategoryApi.class,
         MeteringOverviewApi.class, SecurityApi.class, DeviceApi.class, SpaceApi.class, PersonnelAccessReportApi.class,
-        DeviceOverviewApi.class, VisitRecordReportApi.class, ParkingReportApi.class, VisitorAppointmentReportApi.class
+        DeviceOverviewApi.class, VisitRecordReportApi.class, ParkingReportApi.class, VisitorAppointmentReportApi.class,
+        RepairOrderApi.class
 })
 public class RpcConfiguration {
 }

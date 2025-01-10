@@ -4,7 +4,7 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.*;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

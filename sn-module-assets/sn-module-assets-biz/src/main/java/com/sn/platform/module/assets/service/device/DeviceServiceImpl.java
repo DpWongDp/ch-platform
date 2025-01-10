@@ -1330,7 +1330,7 @@ public class DeviceServiceImpl implements DeviceService {
     @MultiTenant
     public DeviceStatisticsRespVO countDeviceState(DevicePageReqVO pageReqVO) {
         if (ObjectUtil.isNotEmpty(pageReqVO.getTenantId())){
-            //传空间id，说明是集团/运营公司侧根据租户id筛设备
+            //传租户id，说明是集团/运营公司侧根据租户id筛设备
             TenantContextHolder.setTenantId(pageReqVO.getTenantId());
             TenantContextHolder.setIgnore(false);
             TenantContextHolder.setMultiple(true);

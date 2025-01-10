@@ -110,7 +110,8 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
             }
             List<ComeGoIntervalRespDTO> countList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
             //数据处理
-            resultList = bimProcessDataUtil.processEchartsCreateDayData(countList);
+            List<Long> valueList = countList.stream().map(ComeGoIntervalRespDTO::getValue).toList();
+            resultList = bimProcessDataUtil.processEchartsCreateDayData(valueList);
         }
         return resultList;
     }

@@ -3,12 +3,17 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.CountFinishRateByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.PersonnelComeGoByDayReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountChildrenDeviceRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountDeviceStatusRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.FinishRateRespVO;
 import com.sn.platform.module.cockpit.service.propertyManange.BimPropertyManageService;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -92,35 +97,51 @@ public class BimPropertyManageController {
     @GetMapping("/repairAnalysis/finishRateByDeviceLocationId")
     @Operation(summary = "设备维修任务", description = "查询园区，房建，洞库的设备维修任务")
     @PermitAll
-    public String finishRateByDeviceLocationId(BaseCountDTO countDTO) {
-        return bimPropertyManageService.finishRateByDeviceLocationId(countDTO);
+    public String finishRateByDeviceLocationId(String deviceLocationCode) {
+        //传”1“则查[所有、房建、洞库]
+        //传"F"则只查房建
+        //传"D"则只查洞库
+        BimResultVO vo = new BimResultVO();
+        Map<String, FinishRateRespVO> map = bimPropertyManageService.finishRateByDeviceLocationId(deviceLocationCode);
+        vo.setCode("200");
+        vo.setMsg(JSONUtil.toJsonStr(map));
+        return JSONUtil.toJsonStr(vo);
     }
 
     @GetMapping("/deviceAnalysis/countDeviceStatusRate")
     @Operation(summary = "设备在线趋势图", description = "查询某月内园区，房建，洞库的在线趋势")
     @PermitAll
     public String countDeviceStatusRate(BaseCountDTO countDTO) {
+        //TODO:待开发
+        //目前平台设备在离线状态只保存当前值，无法统计
         return bimPropertyManageService.countDeviceStatusRate(countDTO);
     }
 
     @GetMapping("/repairAnalysis/countFinishRateByDay")
     @Operation(summary = "设备修复完成率", description = "查询某月内园区，房建，洞库的设备（工单）修复完成率")
     @PermitAll
-    public String countFinishRateByDay(BaseCountDTO countDTO) {
-        return bimPropertyManageService.countFinishRateByDay(countDTO);
+    public String countFinishRateByDay(CountFinishRateByDayReqVO reqVO) {
+        List<Map<String, Object>> list = bimPropertyManageService.countFinishRateByDay(reqVO);
+        return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO), list));
     }
 
     @GetMapping("/deviceAnalysis/countAllRunStatus")
     @Operation(summary = "设备故障情况", description = "根据区域编码统计所有子系统下设备运行状态(统计在线、离线、运行、停止、故障、报警)")
     @PermitAll
-    public String countAllRunStatus(BaseCountDTO countDTO) {
-        return bimPropertyManageService.countAllRunStatus(countDTO);
+    public String countAllRunStatus(String deviceLocationCode) {
+        //目前只统计在离线
+        BimResultVO vo = new BimResultVO();
+        CountDeviceStatusRespVO respVO = bimPropertyManageService.countAllRunStatus(deviceLocationCode);
+        vo.setCode("200");
+        vo.setMsg(respVO);
+        return JSONUtil.toJsonStr(vo);
     }
 
     @PostMapping("/alarm/findList")
     @Operation(summary = "设备故障列表", description = "根据条件查询警报列表，并按照最新时间降序排序")
     @PermitAll
     public String alarmList(DeviceAlarmVO vo, PageModel<DeviceAlarmVO> pageModel) {
+        //TODO:待开发
         return bimPropertyManageService.alarmList(vo, pageModel);
     }
 
@@ -135,7 +156,14 @@ public class BimPropertyManageController {
     @GetMapping("/deviceAnalysis/countChildrenDevice")
     @Operation(summary = "查询父级区域下一级各区域设备总数", description = "根据区域编码统计所有其下一层子区域下的设备总数")
     @PermitAll
-    public String countChildrenDevice(BaseCountDTO countDTO) {
-        return bimPropertyManageService.countChildrenDevice(countDTO);
+    public String countChildrenDevice(String deviceLocationCode) {
+        //如果是1或者没传，则返回洞库和房建的设备总数
+        //如果是F，则返回房建的设备总数
+        //如果是D，则返回洞库的设备总数
+        BimResultVO vo = new BimResultVO();
+        List<CountChildrenDeviceRespVO> list = bimPropertyManageService.countChildrenDevice(deviceLocationCode);
+        vo.setCode("200");
+        vo.setMsg(list);
+        return JSONUtil.toJsonStr(vo);
     }
 }

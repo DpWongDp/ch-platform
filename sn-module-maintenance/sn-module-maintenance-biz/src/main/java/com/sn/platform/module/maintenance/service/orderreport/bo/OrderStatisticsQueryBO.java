@@ -1,4 +1,4 @@
-package com.sn.platform.module.maintenance.service.orderreport.dto;
+package com.sn.platform.module.maintenance.service.orderreport.bo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -20,7 +20,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(description = "工单统计查询DTO类")
-public class OrderStatisticsQueryDTO {
+public class OrderStatisticsQueryBO {
 
     @Schema(description = "统计开始时间")
     private LocalDateTime startTime;

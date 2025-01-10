@@ -8,6 +8,7 @@ import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.number.NumberUtils;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.req.OrderStatisticsReqVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.req.ParkOrderTrendReqVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.HomeRepairDayCountRespVO;
@@ -22,8 +23,8 @@ import com.sn.platform.module.maintenance.dal.mysql.templateorder.TemplateOrderM
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
 import com.sn.platform.module.maintenance.service.orderreport.OrderReportService;
-import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsQueryDTO;
-import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
+import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsQueryBO;
+import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsResultBO;
 import com.sn.platform.module.system.api.tenant.TenantApi;
 import com.sn.platform.module.system.api.tenant.dto.TenantSimpleRespDTO;
 import jakarta.annotation.Resource;
@@ -66,7 +67,7 @@ public class OrderReportServiceImpl implements OrderReportService {
     private RepairOrderMapper repairOrderMapper;
 
     @Override
-    public List<OrderStatisticsResultDTO> getStatusTotal(OrderStatisticsReqVO reqVO) {
+    public List<OrderStatisticsResultBO> getStatusTotal(OrderStatisticsReqVO reqVO) {
         //1、查询园区租户列表
         if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
             throw exception(TENANT_NOT_EXISTS);
@@ -82,13 +83,13 @@ public class OrderReportServiceImpl implements OrderReportService {
         //3、忽略租户
         TenantContextHolder.setIgnore(true);
         //4、执行查询
-        OrderStatisticsQueryDTO queryVO = OrderStatisticsQueryDTO.builder()
+        OrderStatisticsQueryBO queryVO = OrderStatisticsQueryBO.builder()
                 .startTime(reqVO.getStartTime())
                 .endTime(reqVO.getEndTime())
                 .status(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue())
                 .tenantIdList(tenantIdList).build();
         //根据类型处理查询
-        List<OrderStatisticsResultDTO> statisticsList = null;
+        List<OrderStatisticsResultBO> statisticsList = null;
         if (MaintenanceTypeEnum.TEMPLATE.getCode().equals(reqVO.getType())){
             //保养
             queryVO.setStatus(MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue());
@@ -104,8 +105,8 @@ public class OrderReportServiceImpl implements OrderReportService {
         }
         //5、结果处理
         //5.1 默认返回(数据均为0)
-        List<OrderStatisticsResultDTO> templateList = tenantList.stream().map(
-                tenant -> OrderStatisticsResultDTO.builder()
+        List<OrderStatisticsResultBO> templateList = tenantList.stream().map(
+                tenant -> OrderStatisticsResultBO.builder()
                         .tenantId(tenant.getId())
                         .tenantName(tenant.getName())
                         .processed(0)
@@ -117,11 +118,11 @@ public class OrderReportServiceImpl implements OrderReportService {
             return templateList;
         }
         //5.2 统计数据填充
-        Map<Long, OrderStatisticsResultDTO> statisticsMap = statisticsList.stream()
-                .collect(Collectors.toMap(OrderStatisticsResultDTO::getTenantId, vo -> vo));
+        Map<Long, OrderStatisticsResultBO> statisticsMap = statisticsList.stream()
+                .collect(Collectors.toMap(OrderStatisticsResultBO::getTenantId, vo -> vo));
         templateList.forEach(
                 template -> {
-                    OrderStatisticsResultDTO match = statisticsMap.get(template.getTenantId());
+                    OrderStatisticsResultBO match = statisticsMap.get(template.getTenantId());
                     if (ObjectUtil.isNotNull(match)){
                         template.setProcessed(match.getProcessed());
                         template.setPending(match.getPending());
@@ -232,5 +233,30 @@ public class OrderReportServiceImpl implements OrderReportService {
         );
         result.setRingRateToday(ringRate);
         return result;
+    }
+
+    @Override
+    public ParkOrderStatisticsRespVO countOderStatus(CountOrderStatusReqDTO reqDTO) {
+        //设置租户信息
+        if (ObjectUtil.isNotNull(reqDTO.getTenantId())){
+            TenantContextHolder.setTenantId(reqDTO.getTenantId());
+            TenantContextHolder.setIgnore(false);
+        }else{
+            TenantContextHolder.setIgnore(true);
+        }
+        //根据工单类型执行对应查询
+        if (MaintenanceTypeEnum.TEMPLATE.getCode().equals(reqDTO.getType())){
+            //保养工单统计
+            return templateOrderMapper.countOrderTotal(reqDTO.getStartTime(), reqDTO.getEndTime());
+        }
+        if (MaintenanceTypeEnum.PATROL.getCode().equals(reqDTO.getType())){
+            //巡检工单统计
+            return patrolOrderMapper.countOrderTotal(reqDTO.getStartTime(), reqDTO.getEndTime());
+        }
+        if (MaintenanceTypeEnum.REPAIR.getCode().equals(reqDTO.getType())){
+            //报修工单统计
+            return repairOrderMapper.countOrderTotal(reqDTO.getStartTime(), reqDTO.getEndTime());
+        }
+        return null;
     }
 }
