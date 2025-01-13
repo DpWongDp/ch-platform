@@ -89,7 +89,12 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         baseMessage.setUserInfo(userInfo);
         Map<String, Object> extension = new HashMap<>();
         extension.put("deviceId", deviceUser.getDeviceId());
+        extension.put("deviceCode", deviceUser.getDeviceCode());
+        extension.put("deviceName", deviceUser.getDeviceName());
         extension.put("productId", deviceUser.getProductId());
+        extension.put("productName", deviceUser.getProductName());
+        extension.put("spaceId", deviceUser.getSpaceId());
+        extension.put("spaceName", deviceUser.getSpaceName());
         baseMessage.setExtension(extension);
         return baseMessage;
     }

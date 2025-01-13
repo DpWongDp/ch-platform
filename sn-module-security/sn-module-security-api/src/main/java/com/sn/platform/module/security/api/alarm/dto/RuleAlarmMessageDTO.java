@@ -77,7 +77,7 @@ public class RuleAlarmMessageDTO implements Serializable {
     private String alarmDesc;
     /**
      * 是否为消警消息
-     * true: 告警消息，false 消警信息
+     * false: 告警消息，true 消警信息
      */
     private Boolean autoCancel;
     /**

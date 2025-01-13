@@ -16,9 +16,34 @@ public class DeviceUserRespVO {
     private String deviceId;
 
     /**
+     * 设备编号
+     */
+    private String deviceCode;
+
+    /**
+     * 设备名称
+     */
+    private String deviceName;
+
+    /**
+     * 区域Id
+     */
+    private String spaceId;
+
+    /**
+     * 区域名称
+     */
+    private String spaceName;
+
+    /**
      * 产品ID
      */
     private String productId;
+
+    /**
+     * 产品名称
+     */
+    private String productName;
 
     /**
      * 用户ID

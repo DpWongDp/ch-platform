@@ -1358,19 +1358,24 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     @TenantIgnore
-    public DeviceUserRespVO getDeviceUser(String deviceCode) {
+    public DeviceUserRespVO getDeviceUser(String thingId) {
         DeviceDO deviceDO = deviceMapper.selectOne(
-                Wrappers.<DeviceDO>lambdaQuery().eq(DeviceDO::getThirdId, deviceCode)
+                Wrappers.<DeviceDO>lambdaQuery().eq(DeviceDO::getThirdId, thingId)
         );
         if (ObjectUtil.isNull(deviceDO)) {
-            log.warn("[getDeviceUser]当前第三方标识(thirdId)未录入:[{}]", deviceCode);
+            log.warn("[getDeviceUser]当前第三方标识(thirdId)未录入:[{}]", thingId);
             return null;
         }
         TenantContextHolder.setTenantId(deviceDO.getTenantId());
         AdminUserRespDTO userInfo = adminUserApi.getProcessUser().getCheckedData();
         DeviceUserRespVO vo = new DeviceUserRespVO();
         vo.setProductId(deviceDO.getProductId());
-        vo.setDeviceId(String.valueOf(deviceDO.getId()));
+        vo.setProductName(deviceDO.getProductName());
+        vo.setDeviceId(deviceDO.getId());
+        vo.setDeviceCode(deviceDO.getDeviceCode());
+        vo.setDeviceName(deviceDO.getDeviceName());
+        vo.setSpaceId(deviceDO.getSpaceId());
+        vo.setSpaceName(deviceDO.getSpaceName());
         vo.setUserId(String.valueOf(userInfo.getId()));
         vo.setNickname(userInfo.getNickname());
         vo.setTenantId(String.valueOf(deviceDO.getTenantId()));

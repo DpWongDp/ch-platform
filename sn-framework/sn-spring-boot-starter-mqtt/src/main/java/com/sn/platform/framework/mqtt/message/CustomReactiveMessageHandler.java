@@ -107,10 +107,10 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
             if (ObjectUtil.isNull(userInfo)) {
                 // 有三方标识，但是查不到用户信息，丢弃
                 log.warn("[buildMessage]有三方标识，但是查不到用户信息，丢弃:[{}]", JSONUtil.toJsonStr(message));
-                return null;
+            }else {
+                baseMessage.setUserInfo(userInfo.getUserInfo());
+                baseMessage.setExtension(userInfo.getExtension());
             }
-            baseMessage.setUserInfo(userInfo.getUserInfo());
-            baseMessage.setExtension(userInfo.getExtension());
         }
         return baseMessage;
     }
