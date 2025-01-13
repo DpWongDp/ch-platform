@@ -2,9 +2,8 @@ package com.sn.platform.module.maintenance.service.repairorder;
 
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
-import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
-import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
 import jakarta.validation.Valid;
@@ -132,5 +131,12 @@ public interface RepairOrderService {
      * @return 编号
      */
     List<CountrepairOrderRespVO>  workOrderTrends(String type);
+
+    /**
+     * 统计某月每一天的维修完成率
+     * @param reqDTO 请求参数(包括：租户id、开始时间、结束时间)
+     * @return 统计结果
+     */
+    List<OrderCompletedRateRespDTO> countRateByDay(CountOrderStatusReqDTO reqDTO);
 
 }

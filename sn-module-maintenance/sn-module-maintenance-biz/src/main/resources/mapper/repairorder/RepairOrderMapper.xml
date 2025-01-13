@@ -35,7 +35,7 @@
         </where>
     </select>
 
-    <select id="countStatusTotal" resultType="com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO">
+    <select id="countStatusTotal" resultType="com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsResultBO">
         SELECT
         tenant_id,
         IFNULL(SUM(IF(order_status = #{reqVO.status} , 1, 0)),0) AS processed,
@@ -104,6 +104,20 @@
         </where>
         GROUP BY cate.category_name
         ORDER BY count DESC
+    </select>
+
+    <select id="countRateByDay" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO">
+        select
+            DATE_FORMAT(create_time, '%d') as label,
+            ROUND(IFNULL(SUM(CASE WHEN order_status = #{reqBO.status} THEN 1 ELSE 0 END) / NULLIF(COUNT(*) ,0),0 ),4) as rate
+        from maintenance_repair_order
+        <where>
+            <if test="reqBO.startTime != null and reqBO.endTime != null">
+                AND create_time BETWEEN #{reqBO.startTime} AND #{reqBO.endTime}
+            </if>
+        </where>
+        GROUP BY label
+        ORDER BY label
     </select>
 
 </mapper>

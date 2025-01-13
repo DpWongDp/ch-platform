@@ -1,7 +1,7 @@
 package com.sn.platform.module.cockpit.service.fireSafety;
 
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 
 /**

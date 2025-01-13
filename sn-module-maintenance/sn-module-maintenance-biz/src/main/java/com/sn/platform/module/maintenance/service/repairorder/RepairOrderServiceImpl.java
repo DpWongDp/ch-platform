@@ -28,9 +28,8 @@ import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
-import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
-import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.*;
 import com.sn.platform.module.maintenance.convert.repairorder.RepairOrderConvert;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
@@ -39,6 +38,7 @@ import com.sn.platform.module.maintenance.dal.mysql.repairorder.RepairOrderMappe
 import com.sn.platform.module.maintenance.enums.DataTypeConstants;
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.enums.RepairOrderStateEnum;
+import com.sn.platform.module.maintenance.service.repairorder.bo.RepairOrderCountReqBO;
 import com.sn.platform.module.system.api.dept.DeptApi;
 import com.sn.platform.module.system.api.dept.dto.DeptRespDTO;
 import com.sn.platform.module.system.api.dict.DictDataApi;
@@ -46,13 +46,12 @@ import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
-
-import jakarta.annotation.Resource;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -482,5 +481,21 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         return respVOList;
     }
 
-
+    @Override
+    public List<OrderCompletedRateRespDTO> countRateByDay(CountOrderStatusReqDTO reqDTO) {
+        //设置租户信息
+        if (ObjectUtils.isNotEmpty(reqDTO.getTenantId())) {
+            TenantContextHolder.setTenantId(reqDTO.getTenantId());
+            TenantContextHolder.setIgnore(false);
+        }else {
+            TenantContextHolder.setIgnore(true);
+        }
+        //构建请求对象
+        String value = MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue();
+        RepairOrderCountReqBO reqBO = RepairOrderCountReqBO.builder().status(value).build();
+        Optional.of(reqDTO.getStartTime()).ifPresent(reqBO::setStartTime);
+        Optional.of(reqDTO.getEndTime()).ifPresent(reqBO::setEndTime);
+        //调用查询
+        return repairOrderMapper.countRateByDay(reqBO);
+    }
 }

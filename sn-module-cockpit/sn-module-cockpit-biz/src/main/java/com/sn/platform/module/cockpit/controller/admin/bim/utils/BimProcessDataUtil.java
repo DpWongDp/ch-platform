@@ -40,12 +40,13 @@ public class BimProcessDataUtil {
 
     // ========================================  响应数据处理 =============================================
 
+
     /**
-     * EchartsUtils.createDay()方法数据处理
-     * @param countList 业务统计数据
+     * EchartsUtils.createDay()通用的数据处理方法
+     * @param countList 数据集合
      * @return 响应数据格式
      */
-    public List<Map<String, Object>> processEchartsCreateDayData(List<ComeGoIntervalRespDTO> countList){
+    public List<Map<String, Object>> processEchartsCreateDayData(List< ? extends Object> countList){
         List<Map<String, Object>> resultList = CollUtil.newArrayList();
         if (CollUtil.isEmpty(countList)){
             return resultList;
@@ -53,7 +54,7 @@ public class BimProcessDataUtil {
         for (int i = 0; i < countList.size(); i++) {
             Map<String, Object> countData = new HashMap<>();
             countData.put("data",i+1);
-            countData.put("total",countList.get(i).getValue());
+            countData.put("total",countList.get(i));
             resultList.add(countData);
         }
         return resultList;

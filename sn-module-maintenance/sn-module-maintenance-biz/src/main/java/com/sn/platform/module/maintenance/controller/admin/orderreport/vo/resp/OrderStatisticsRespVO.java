@@ -1,6 +1,6 @@
 package com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp;
 
-import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
+import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsResultBO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,7 +23,7 @@ import java.util.List;
 public class OrderStatisticsRespVO {
 
     @Schema(description = "统计细则")
-    private List<OrderStatisticsResultDTO> statistics;
+    private List<OrderStatisticsResultBO> statistics;
 
     @Schema(description = "已处理总数")
     private Integer processedTotal;

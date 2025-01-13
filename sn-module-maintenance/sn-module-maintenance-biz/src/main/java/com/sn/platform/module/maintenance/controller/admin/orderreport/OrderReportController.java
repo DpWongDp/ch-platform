@@ -10,7 +10,7 @@ import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.O
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderTrendRespVO;
 import com.sn.platform.module.maintenance.service.orderreport.OrderReportService;
-import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
+import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsResultBO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -49,13 +49,13 @@ public class OrderReportController {
                 .processedTotal(0)
                 .pendingTotal(0)
                 .sumTotal(0).build();
-        List<OrderStatisticsResultDTO> statusTotal = reportService.getStatusTotal(reqVO);
+        List<OrderStatisticsResultBO> statusTotal = reportService.getStatusTotal(reqVO);
         if (CollUtil.isEmpty(statusTotal)){
             return success(result);
         }
-        int processedTotal = statusTotal.stream().mapToInt(OrderStatisticsResultDTO::getProcessed).sum();
-        int pendingTotal = statusTotal.stream().mapToInt(OrderStatisticsResultDTO::getPending).sum();
-        int sumTotal = statusTotal.stream().mapToInt(OrderStatisticsResultDTO::getSummation).sum();
+        int processedTotal = statusTotal.stream().mapToInt(OrderStatisticsResultBO::getProcessed).sum();
+        int pendingTotal = statusTotal.stream().mapToInt(OrderStatisticsResultBO::getPending).sum();
+        int sumTotal = statusTotal.stream().mapToInt(OrderStatisticsResultBO::getSummation).sum();
         result.setStatistics(statusTotal);
         result.setProcessedTotal(processedTotal);
         result.setPendingTotal(pendingTotal);

@@ -4,8 +4,12 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateAccessControl;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.CountFinishRateByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.PersonnelComeGoByDayReqVO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountChildrenDeviceRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountDeviceStatusRespVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.FinishRateRespVO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 
 import java.util.List;
 import java.util.Map;
@@ -46,7 +50,7 @@ public interface BimPropertyManageService {
      * 查询实时人员信息，按通行时间排序返回人员通行记录。
      *
      * @param pageModel 分页参数模型
-     * @return JSON格式的分页人员通行记录字符串
+     * @return 分页结果
      */
     PageModel<EstateAccessControl> accessControlList(PageModel<?> pageModel);
 
@@ -75,11 +79,10 @@ public interface BimPropertyManageService {
 
     /**
      * 查询设备维修任务，针对园区、房建、洞库的设备维修任务进行统计。
-     *
-     * @param countDTO 包含统计条件的参数对象
-     * @return JSON格式的设备维修任务统计结果字符串
+     * @param deviceLocationCode 区域编码(1为园区根区域编码;F是房建;D是洞库)
+     * @return 统计结果
      */
-    String finishRateByDeviceLocationId(BaseCountDTO countDTO);
+    Map<String,FinishRateRespVO> finishRateByDeviceLocationId(String deviceLocationCode);
 
     /**
      * 查询设备在线趋势，统计某月内园区、房建、洞库的设备在线情况。
@@ -91,19 +94,18 @@ public interface BimPropertyManageService {
 
     /**
      * 查询设备修复完成率，统计某月内园区、房建、洞库的设备工单修复完成情况。
-     *
-     * @param countDTO 包含统计条件的参数对象
-     * @return JSON格式的设备修复完成率统计结果字符串
+     * @param reqVO 请求参数(包括：区域编码、开始时间、结束时间)
+     * @return 统计结果
      */
-    String countFinishRateByDay(BaseCountDTO countDTO);
+    List<Map<String, Object>> countFinishRateByDay(CountFinishRateByDayReqVO reqVO);
 
     /**
      * 根据区域编码统计所有子系统下设备的运行状态，包括在线、离线、运行、停止、故障、报警等状态。
      *
-     * @param countDTO 包含统计条件的参数对象
-     * @return JSON格式的设备运行状态统计结果字符串
+     * @param deviceLocationCode 区域编码
+     * @return 统计结果
      */
-    String countAllRunStatus(BaseCountDTO countDTO);
+    CountDeviceStatusRespVO countAllRunStatus(String deviceLocationCode);
 
     /**
      * 根据条件查询设备故障警报列表，并按照最新时间降序排序。
@@ -125,9 +127,8 @@ public interface BimPropertyManageService {
 
     /**
      * 查询父级区域下一级各区域的设备总数，根据区域编码统计所有其下一层子区域下的设备总数。
-     *
-     * @param countDTO 包含查询条件的参数对象
-     * @return JSON格式的子区域设备总数统计结果字符串
+     * @param deviceLocationCode 区域编码
+     * @return 统计结果list
      */
-    String countChildrenDevice(BaseCountDTO countDTO);
+     List<CountChildrenDeviceRespVO> countChildrenDevice(String deviceLocationCode);
 }

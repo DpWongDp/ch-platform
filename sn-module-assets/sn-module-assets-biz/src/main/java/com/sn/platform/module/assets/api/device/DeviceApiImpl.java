@@ -41,6 +41,7 @@ import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
 import com.sn.platform.module.assets.dal.dataobject.productplan.ProductPlanDO;
 import com.sn.platform.module.assets.dal.dataobject.quantitytype.QuantityTypeDO;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceDO;
+import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.mysql.processdetailtype.ProcessDetailTypeMapper;
 import com.sn.platform.module.assets.dal.mysql.processtype.ProcessTypeMapper;
 import com.sn.platform.module.assets.dal.mysql.processtypelink.ProcessTypeLinkMapper;
@@ -115,6 +116,9 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Resource
     private ProcessDetailTypeMapper processDetailTypeMapper;
+
+    @Resource
+    private DeviceMapper deviceMapper;
     
     @Resource
     private UniversityPlatformUtils universityPlatformUtils;
@@ -772,5 +776,20 @@ public class DeviceApiImpl implements DeviceApi {
                         }
                 ).toList();
         return success(resultList);
+    }
+
+    @Override
+    public CommonResult<DeviceStatisticsRespDTO> countDeviceStatusSpecifiedTenant(Long tenantId) {
+        //租户处理
+        if (ObjectUtils.isEmpty(tenantId)) {
+            TenantContextHolder.setIgnore(true);
+        }else{
+            TenantContextHolder.setTenantId(tenantId);
+            TenantContextHolder.setIgnore(false);
+        }
+        DeviceBatchPageReqVO reqVO = new DeviceBatchPageReqVO();
+        DeviceStatisticsRespVO statusResult = deviceMapper.countDeviceState(reqVO);
+        return success(BeanUtil.copyProperties(statusResult, DeviceStatisticsRespDTO.class));
+
     }
 }

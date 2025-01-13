@@ -221,4 +221,10 @@ public interface DeviceApi {
     @Operation(summary = "根据产品分类code和空间code获取设备列表(忽略租户)")
     CommonResult<List<DeviceTenantRespDTO>> getDeviceListBySpaceAndCategory(@RequestParam("categoryCode") String categoryCode,
                                                                             @RequestParam("spaceCode") String spaceCode);
+
+    @GetMapping(PREFIX + "/count/status/specified/tenant")
+    @Operation(summary = "统计设备状态(租户id从入参获取)")
+    CommonResult<DeviceStatisticsRespDTO> countDeviceStatusSpecifiedTenant(
+            @RequestParam(value = "tenantId" ,required = false) Long tenantId);
+
 }

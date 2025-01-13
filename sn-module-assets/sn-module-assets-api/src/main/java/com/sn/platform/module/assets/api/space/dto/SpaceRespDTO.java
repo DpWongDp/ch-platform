@@ -33,5 +33,10 @@ public class SpaceRespDTO {
      */
     private String parentId;
 
+    /**
+     * 租户id
+     */
+    private Long tenantId;
+
     private List<SpaceRespDTO> children;
 }

@@ -8,7 +8,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.OfficerOnDutyVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.ProductTypeDeviceVO;
 import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
-import com.sn.platform.module.maintenance.api.repairorder.dto.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;

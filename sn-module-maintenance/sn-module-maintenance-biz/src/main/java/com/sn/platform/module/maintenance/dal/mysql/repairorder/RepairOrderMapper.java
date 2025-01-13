@@ -8,15 +8,17 @@ import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountResp
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.*;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderPageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
-import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsQueryDTO;
-import com.sn.platform.module.maintenance.service.orderreport.dto.OrderStatisticsResultDTO;
+import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsQueryBO;
+import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsResultBO;
+import com.sn.platform.module.maintenance.service.repairorder.bo.RepairOrderCountReqBO;
 import org.apache.ibatis.annotations.*;
 
 import java.time.LocalDateTime;
@@ -122,7 +124,7 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
      * @param reqVO 请求对象(开始时间、结束时间、状态、租户id集合)
      * @return 统计结果
      */
-    List<OrderStatisticsResultDTO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryDTO reqVO);
+    List<OrderStatisticsResultBO> countStatusTotal(@Param("reqVO") OrderStatisticsQueryBO reqVO);
 
     /**
      * 按月份统计维修工单数量
@@ -139,4 +141,11 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
     List<OrderDayCountRespDTO> countByDay(@Param("dto") BaseCountDTO countDTO);
 
     List<DeviceTypeOrderCountRespDTO> countBySystemCatoryName(@Param("dto") BaseCountDTO countDTO);
+
+    /**
+     * 统计某月每一天的维修完成率
+     * @param reqBO 请求参数(包括：开始时间、结束时间、统计标准状态)
+     * @return 统计结果
+     */
+    List<OrderCompletedRateRespDTO> countRateByDay(@Param("reqBO") RepairOrderCountReqBO reqBO);
 }

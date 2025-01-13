@@ -1,4 +1,4 @@
-package com.sn.platform.module.maintenance.service.orderreport.dto;
+package com.sn.platform.module.maintenance.service.orderreport.bo;
 
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "工单统计结果 DTO类")
-public class OrderStatisticsResultDTO {
+public class OrderStatisticsResultBO {
 
     @Schema(description = "租户编号")
     private Long tenantId;
