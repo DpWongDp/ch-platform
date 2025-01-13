@@ -160,4 +160,11 @@ public interface AlarmEventService extends IService<AlarmEventDO> {
     List<Map<String, Object>>  analysisAlarmOrder(BimAlarmQueryReqDTO reqDTO);
 
     Map<String, Object> countAlarmStatistics(BimAlarmQueryReqDTO reqDTO);
+
+    /**
+     * 统计该年的告警趋势
+     * @param reqDTO 查询条件类
+     * @return 告警趋势
+     */
+    List<Map<String, Object>>  abnormalAlarmTrend(BimAlarmQueryReqDTO reqDTO);
 }

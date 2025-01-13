@@ -10,6 +10,8 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
+import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 
 import java.util.List;
 import java.util.Map;
@@ -94,4 +96,10 @@ public interface BimConvenientPassageService {
      */
     List<ParkingInfoListRespDTO> countCarportStateList();
 
+    /**
+     * 按报警类型统计某年内的警报次数Echarts图表
+     * @param reqDTO 查询条件类（开始时间、结束时间、警报类型以及租户编号）
+     * @return 某年内的警报次数
+     */
+    AlarmChartRespDTO abnormalAlarmTrend(BimAlarmQueryReqDTO reqDTO);
 }

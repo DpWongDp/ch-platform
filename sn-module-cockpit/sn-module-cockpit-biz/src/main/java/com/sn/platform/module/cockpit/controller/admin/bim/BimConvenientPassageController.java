@@ -2,27 +2,30 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
-import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.ComeGo;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateVisitorRegisterRecord;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CarportStateRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
-import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
+import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
+import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -95,27 +98,12 @@ public class BimConvenientPassageController {
         return JSONUtil.toJsonStr(vo);
     }
 
-    @GetMapping("/alarm/countAlarmByDay")
+    @PostMapping("/alarm/countAlarmByDay")
     @Operation(summary = "异常报警趋势", description = "按报警类型统计某年内的警报次数")
     @PermitAll
-    public String countAlarmByDay(BaseCountDTO countDTO){
-        //TODO: 待开发
-        List<Map<String, Object>> list = Lists.newArrayList();
-        Map<String, Object> map = new HashMap<>();
-        map.put("total", 9);
-        map.put("data", 7);
-        list.add(map);
-
-        Map<String, Object> map1 = new HashMap<>();
-        map1.put("total", 8);
-        map1.put("data", 8);
-        list.add(map1);
-
-        Map<String, Object> map2 = new HashMap<>();
-        map2.put("total", 10);
-        map2.put("data", 9);
-        list.add(map2);
-        return JSONUtil.toJsonStr(EchartsUtils.createMonth(list));
+    public String countAlarmByDay(@RequestBody @Valid BimAlarmQueryReqDTO queryReqDTO){
+        AlarmChartRespDTO alarmChartRespDTO = bimConvenientPassageService.abnormalAlarmTrend(queryReqDTO);
+        return JSONUtil.toJsonStr(alarmChartRespDTO);
     }
 
     @GetMapping("/accessControl/countComeGoByHour")
