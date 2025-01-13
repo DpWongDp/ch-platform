@@ -313,27 +313,26 @@
 
     <select id="analysisAlarmOrder" resultType="java.util.Map">
         WITH RECURSIVE space_hierarchy AS (
-            -- 选择 parentId 下的楼栋级空间
-            SELECT
-                id AS building_id,
-                id AS space_id,
-                space_name
-            FROM
-                `ch-assets`.assets_space
-            WHERE
-                parent_id = #{parentId}
+        -- 选择 parentId 下的楼栋级空间
+        SELECT
+            id AS building_id,
+            id AS space_id,
+            space_name
+        FROM
+            `ch-assets`.assets_space
+        WHERE
+            parent_id = #{parentId}
 
-            UNION ALL
+        UNION ALL
 
-            -- 递归选择所有子空间
-            SELECT
-                sh.building_id,
-                a.id AS space_id,
-                a.space_name
-            FROM
-                `ch-assets`.assets_space a
-                    INNER JOIN
-                space_hierarchy sh ON a.parent_id = sh.space_id
+        -- 递归选择所有子空间
+        SELECT
+            sh.building_id,
+            a.id AS space_id,
+            a.space_name
+        FROM
+            `ch-assets`.assets_space a
+        INNER JOIN space_hierarchy sh ON a.parent_id = sh.space_id
         )
         SELECT
             sh.building_id AS buildingId,
@@ -341,24 +340,22 @@
             COUNT(a.id) AS num
         FROM
             space_hierarchy sh
-                JOIN
-            `ch-assets`.assets_space b ON sh.building_id = b.id
-                LEFT JOIN
-            `ch-security`.security_alarm_record a ON a.device_space_id = sh.space_id
-        <where>
-            <if test="startTime != null  and startTime != '' and endTime != null and endTime != ''">
-                a.create_time BETWEEN #{startTime} AND #{endTime}
-            </if>
-            <if test="alarmType != null and alarmType != ''">
-                AND a.alarm_type = #{alarmType}
-            </if>
-            AND a.deleted = 0
-        </where>
+        JOIN `ch-assets`.assets_space b ON sh.building_id = b.id
+        LEFT JOIN `ch-security`.security_alarm_record a
+        ON a.device_space_id = sh.space_id
+        AND a.deleted = 0
+        <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+            AND a.create_time BETWEEN #{startTime} AND #{endTime}
+        </if>
+        <if test="alarmType != null and alarmType != ''">
+            AND a.alarm_type = #{alarmType}
+        </if>
         GROUP BY
-            sh.building_id, b.space_name
+        sh.building_id, b.space_name
         ORDER BY
-            sh.building_id;
+        sh.building_id;
     </select>
+
 
     <select id="countAlarmStatistics" resultType="java.util.Map">
         SELECT
