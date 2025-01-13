@@ -428,4 +428,31 @@ public class SecurityApiImpl implements SecurityApi {
         pageResult.setRecordsTotal(alarmRecordPage.getTotal());
         return CommonResult.success(pageResult);
     }
+
+    @TenantIgnore
+    @Override
+    public CommonResult<AlarmChartRespDTO> abnormalAlarmTrend(BimAlarmQueryReqDTO bimAlarmQueryReqDTO) {
+        AlarmChartRespDTO alarmChartRespDTO = new AlarmChartRespDTO();
+        List<Map<String, Object>> map = alarmEventService.abnormalAlarmTrend(bimAlarmQueryReqDTO);
+        AlarmChartRespDTO.Axis xAxis = new AlarmChartRespDTO.Axis();
+        List<AlarmChartRespDTO.Series> seriesList = new ArrayList<>();
+        List<String> xDataList = new ArrayList<>();
+
+        AlarmChartRespDTO.Series series = new AlarmChartRespDTO.Series();
+        List<Long> dataList = new ArrayList<>();
+
+        map.forEach(record -> {
+            String spaceName = (String) record.get("time");
+            Object numObj = record.get("num");
+            xDataList.add(spaceName);
+            dataList.add(numObj != null ? ((Number) numObj).longValue() : 0L);
+        });
+
+        series.setData(dataList);
+        seriesList.add(series);
+        xAxis.setData(xDataList);
+        alarmChartRespDTO.setXAxis(xAxis);
+        alarmChartRespDTO.setSeries(seriesList);
+        return CommonResult.success(alarmChartRespDTO);
+    }
 }

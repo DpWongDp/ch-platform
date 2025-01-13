@@ -20,6 +20,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CarportStateRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
+import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.security.api.appointment.VisitorAppointmentReportApi;
 import com.sn.platform.module.security.api.appointment.req.VisitorAppointmentPageReqDTO;
@@ -35,8 +36,12 @@ import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReport
 import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.security.SecurityApi;
+import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
+import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import com.sn.platform.module.security.api.visitrecord.VisitRecordReportApi;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
+import com.sn.platform.module.security.enums.security.TenantMeanEnum;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -58,6 +63,9 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
 
     @Resource
     private SpaceApi spaceApi;
+
+    @Resource
+    private SecurityApi securityApi;
 
     @Resource
     private PersonnelAccessReportApi personnelAccessReportApi;
@@ -290,6 +298,13 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
     @Override
     public List<ParkingInfoListRespDTO> countCarportStateList() {
         return parkingReportApi.getParkingInfoList().getCheckedData();
+    }
+
+    @Override
+    public AlarmChartRespDTO abnormalAlarmTrend(BimAlarmQueryReqDTO reqDTO) {
+        reqDTO.setAlarmType(AlarmTypeEnum.getValueByCode(reqDTO.getAlarmType()));
+        reqDTO.setDeviceLocationCode(TenantMeanEnum.getTenantIdByCode(reqDTO.getDeviceLocationCode()));
+        return securityApi.abnormalAlarmTrend(reqDTO).getCheckedData();
     }
 
     /**

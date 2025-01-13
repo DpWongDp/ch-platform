@@ -133,7 +133,7 @@ public interface SecurityApi {
      * @return 告警数量
      */
     @PostMapping(PREFIX + "/alarm/countByLocationParentCode")
-    @Operation(summary = "根据时间获取告警数量")
+    @Operation(summary = "根据时间和区域去统计异常报警多发地点")
     CommonResult<AlarmChartRespDTO> countByLocationParentCode(@RequestBody BimAlarmQueryReqDTO bimAlarmQueryReqDTO);
 
     /**
@@ -153,4 +153,13 @@ public interface SecurityApi {
     @PostMapping(PREFIX + "/alarm/recordPage")
     @Operation(summary = "获得告警记录分页")
     CommonResult<BimPageResult<AlarmBimRecordRtspDTO>> getAlarmRecordPage(@RequestBody DeviceAlarmReqDTO pageReqVO);
+
+    /**
+     * 按报警类型统计某年内的警报次数Echarts图表
+     * @param bimAlarmQueryReqDTO 统计异常报警查询对象
+     * @return 告警趋势
+     */
+    @PostMapping(PREFIX + "/alarm/abnormalAlarmTrend")
+    @Operation(summary = "按报警类型统计某年内的警报趋势")
+    CommonResult<AlarmChartRespDTO> abnormalAlarmTrend(@RequestBody BimAlarmQueryReqDTO bimAlarmQueryReqDTO);
 }

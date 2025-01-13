@@ -375,4 +375,37 @@
         </where>
     </select>
 
+    <select id="analysisAnNormalAlarmTrend" resultType="java.util.Map">
+        WITH RECURSIVE months AS (
+            SELECT 1 AS month
+            UNION ALL
+            SELECT month + 1 FROM months WHERE month &lt; 12
+        )
+        SELECT
+            LPAD(months.month, 2, '0') AS time,
+            IFNULL(r.num, 0) AS num
+        FROM
+            months
+                LEFT JOIN
+            (
+                SELECT
+                    MONTH(create_time) AS month,
+                    COUNT(1) AS num
+                FROM
+                    security_alarm_record
+                WHERE
+                    create_time BETWEEN #{startTime} AND #{endTime}
+                <if test="alarmType != null and alarmType != ''">
+                    AND alarm_type = #{alarmType}
+                </if>
+                <if test="deviceLocationCode != null and deviceLocationCode != ''">
+                    AND tenant_id = #{deviceLocationCode}
+                </if>
+                GROUP BY
+                    MONTH(create_time)
+            ) r
+            ON months.month = r.month
+        ORDER BY months.month;
+    </select>
+
 </mapper>

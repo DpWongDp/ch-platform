@@ -20,7 +20,7 @@ public enum TenantMeanEnum {
                 return tenantMeanEnum.getTenantId();
             }
         }
-        return null;
+        return code;
     }
 }
 
