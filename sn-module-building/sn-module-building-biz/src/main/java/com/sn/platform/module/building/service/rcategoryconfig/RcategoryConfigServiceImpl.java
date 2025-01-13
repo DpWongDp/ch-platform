@@ -96,9 +96,10 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
         RcategoryConfigRealTimeRespVO respVO = BeanUtils.toBean(rcategoryConfigDO, RcategoryConfigRealTimeRespVO.class);
         //资产数据的列表
         LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
-        lqw.eq(true, AccountDO::getPropertyTypeId, id);
+        lqw.eq(true, AccountDO::getPropertyTypeId, id)
+                .eq(true, AccountDO::getStoreStatus, 1);
         List<AccountDO> accountDOS = accountMapper.selectList(lqw);
-        accountDOS.stream().forEach(e -> {
+        accountDOS.forEach(e -> {
             e.setRcategoryConfigDO(rcategoryConfigMapper.selectById(e.getPropertyTypeId()));
         });
         respVO.setList(accountDOS);
