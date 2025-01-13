@@ -1,6 +1,7 @@
 package com.sn.platform.module.building.controller.admin.depreciationrecord;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -63,9 +64,11 @@ public class DepreciationRecordController {
     public CommonResult<DepreciationRecordRespVO> getDepreciationRecord(@RequestParam("id") String id) {
         DepreciationRecordDO depreciationRecord = depreciationRecordService.getDepreciationRecord(id);
         DepreciationRecordRespVO recordRespVO = BeanUtils.toBean(depreciationRecord, DepreciationRecordRespVO.class);
-        Optional.ofNullable(recordRespVO)
-                .ifPresent(respVO -> respVO.setAccountList(
-                        depreciationRecordService.getAccountsByRecordCode(recordRespVO.getCode())));
+        Optional.ofNullable(recordRespVO.getAccounts())
+                .filter(StrUtil::isNotBlank)
+                .map(depreciationRecordService::getAccountList)
+                .filter(CollectionUtil::isNotEmpty)
+                .ifPresent(recordRespVO::setAccountList);
         return success(recordRespVO);
     }
 
@@ -85,7 +88,7 @@ public class DepreciationRecordController {
         if (CollectionUtil.isNotEmpty(recordRespVOList)) {
             List<DepreciationRecordRespVO> datas = new LinkedList<>();
             for (DepreciationRecordRespVO recordRespVO : recordRespVOList) {
-                recordRespVO.setAccountList(depreciationRecordService.getAccountsByRecordCode(recordRespVO.getCode()));
+                recordRespVO.setAccountList(depreciationRecordService.getAccountList(recordRespVO.getAccounts()));
                 datas.add(recordRespVO);
             }
             result.setList(datas);

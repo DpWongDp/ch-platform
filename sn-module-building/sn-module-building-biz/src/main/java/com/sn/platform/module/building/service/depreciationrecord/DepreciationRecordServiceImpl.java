@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.depreciationrecord;
 
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -9,6 +10,7 @@ import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordPageReqVO;
 import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.depreciationdetail.DepreciationDetailDO;
 import com.sn.platform.module.building.dal.dataobject.depreciationrecord.DepreciationRecordDO;
 import com.sn.platform.module.building.dal.mysql.depreciationrecord.DepreciationRecordMapper;
@@ -23,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -147,6 +150,20 @@ public class DepreciationRecordServiceImpl implements DepreciationRecordService 
                 .mapToObj(id -> accountService.getAccount(id))
                 .map(account -> BeanUtils.toBean(account, AccountRespVO.class))
                 .toList();
+    }
+
+    @Override
+    public List<AccountRespVO> getAccountList(String accounts) {
+        if (StrUtil.isBlank(accounts)) {
+            return List.of();
+        }
+        long[] idArr = StrUtil.splitToLong(accounts, StrUtil.COMMA);
+        if (ArrayUtil.isAllNotNull(idArr)) {
+            return List.of();
+        }
+        List<AccountDO> accountDOList = accountService.getBaseMapperX()
+                .selectBatchIds(Collections.singleton(idArr));
+        return BeanUtils.toBean(accountDOList, AccountRespVO.class);
     }
 
     @Override

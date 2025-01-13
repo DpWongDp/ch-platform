@@ -11,6 +11,7 @@ import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountExcelRespVO;
@@ -405,4 +406,8 @@ public class AccountServiceImpl implements AccountService {
         return resultList;
     }
 
+    @Override
+    public BaseMapperX<AccountDO> getBaseMapperX() {
+        return accountMapper;
+    }
 }

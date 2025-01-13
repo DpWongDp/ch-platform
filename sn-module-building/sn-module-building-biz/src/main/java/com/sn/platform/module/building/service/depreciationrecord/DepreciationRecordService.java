@@ -73,4 +73,12 @@ public interface DepreciationRecordService {
      * @return 资产列表
      */
     List<AccountRespVO> getAccountsByRecordCode(String code);
+
+    /**
+     * 获得资产列表
+     *
+     * @param accounts 资产编号
+     * @return 资产列表
+     */
+    List<AccountRespVO> getAccountList(String accounts);
 }

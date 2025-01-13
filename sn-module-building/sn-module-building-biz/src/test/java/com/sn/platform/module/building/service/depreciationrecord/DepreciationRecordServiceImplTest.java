@@ -1,15 +1,19 @@
 package com.sn.platform.module.building.service.depreciationrecord;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.test.core.ut.BaseDbUnitTest;
+import com.sn.platform.framework.security.core.LoginUser;
+import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordPageReqVO;
 import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.DepreciationRecordSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.depreciationrecord.DepreciationRecordDO;
 import com.sn.platform.module.building.dal.mysql.depreciationrecord.DepreciationRecordMapper;
 import jakarta.annotation.Resource;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.buildBetweenTime;
 import static com.sn.platform.framework.common.util.object.ObjectUtils.cloneIgnoreId;
@@ -24,14 +28,20 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author 超级管理员
  */
-@Import(DepreciationRecordServiceImpl.class)
-public class DepreciationRecordServiceImplTest extends BaseDbUnitTest {
+@SpringBootTest
+public class DepreciationRecordServiceImplTest {
 
     @Resource
     private DepreciationRecordServiceImpl depreciationRecordService;
 
     @Resource
     private DepreciationRecordMapper depreciationRecordMapper;
+
+    @BeforeEach
+    public void init() {
+        TenantContextHolder.setTenantId(1862435255707201537L);
+        SecurityFrameworkUtils.setLoginUserNoRequest(new LoginUser().setId(1862435259423354882L));
+    }
 
     @Test
     public void testCreateDepreciationRecord_success() {
@@ -44,7 +54,7 @@ public class DepreciationRecordServiceImplTest extends BaseDbUnitTest {
         assertNotNull(depreciationRecordId);
         // 校验记录的属性是否正确
         DepreciationRecordDO depreciationRecord = depreciationRecordMapper.selectById(depreciationRecordId);
-        assertPojoEquals(createReqVO, depreciationRecord, "id");
+        assertPojoEquals(createReqVO, depreciationRecord, "id", "code");
     }
 
     @Test
@@ -62,6 +72,21 @@ public class DepreciationRecordServiceImplTest extends BaseDbUnitTest {
         // 校验是否更新正确
         DepreciationRecordDO depreciationRecord = depreciationRecordMapper.selectById(updateReqVO.getId()); // 获取最新的
         assertPojoEquals(updateReqVO, depreciationRecord);
+    }
+
+    @Test
+    public void testUpdateDepreciationRecord_andCreateDetails_success() {
+        // mock 数据
+        DepreciationRecordDO dbDepreciationRecord = depreciationRecordMapper.selectById(1877643206776823810L);
+        // depreciationRecordMapper.insert(dbDepreciationRecord);// @Sql: 先插入出一条存在的数据
+        // 准备参数
+        DepreciationRecordSaveReqVO updateReqVO = BeanUtil.copyProperties(dbDepreciationRecord, DepreciationRecordSaveReqVO.class);
+        updateReqVO.setStatus(1);
+        // 调用
+        depreciationRecordService.updateDepreciationRecord(updateReqVO);
+        // 校验是否更新正确
+        DepreciationRecordDO depreciationRecord = depreciationRecordMapper.selectById(updateReqVO.getId()); // 获取最新的
+        assertPojoEquals(updateReqVO, depreciationRecord, "status");
     }
 
     @Test

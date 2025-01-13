@@ -1,6 +1,7 @@
 package com.sn.platform.module.building.service.account;
 
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountExcelRespVO;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountPageReqVO;
@@ -112,4 +113,9 @@ public interface AccountService {
      * @return 资产列表
      */
     List<AccountRespVO> getAllAccounts(@Valid AccountPageReqVO pageReqVO);
+
+    /**
+     * 获取 baseMapper
+     */
+    BaseMapperX<AccountDO> getBaseMapperX();
 }
