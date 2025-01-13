@@ -102,6 +102,7 @@ spring:
           group: ${defaultPrefix}tp_assets_properties_report_group
         messageResultProducer-out-0: # out 生产者
           destination: ${defaultPrefix}tp_rule_message_result
+          group: ${defaultPrefix}tp_rule_message_result_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
