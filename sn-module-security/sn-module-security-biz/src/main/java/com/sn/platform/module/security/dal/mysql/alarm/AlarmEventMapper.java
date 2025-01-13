@@ -157,13 +157,13 @@ public interface AlarmEventMapper extends BaseMapperX<AlarmEventDO> {
      * 根据时间参数、区域和告警类型统计告警记录
      * @param startTime 开始时间
      * @param endTime 结束时间
-     * @param deviceLocationCode 区域编号
+     * @param parentId 房建或者洞库的区域id
      * @param alarmType 告警类型
      * @return 告警记录统计结果
      */
     List<Map<String, Object>> analysisAlarmOrder(@Param(value = "startTime") String startTime,
                                            @Param(value = "endTime") String endTime,
-                                           @Param(value = "deviceLocationCode") String deviceLocationCode,
+                                           @Param(value = "parentId") String parentId,
                                            @Param(value = "alarmType") String alarmType);
 
     /**

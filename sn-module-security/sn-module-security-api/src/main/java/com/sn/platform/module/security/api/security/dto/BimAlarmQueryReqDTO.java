@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 public class BimAlarmQueryReqDTO {
 
     @Schema(description = "区域编号（'D'洞库，'F'房建）")
+    @NotBlank(message = "区域编号不能为空")
     private String deviceLocationCode;
 
     @Schema(description = "开始时间")

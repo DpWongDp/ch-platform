@@ -8,6 +8,7 @@ import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,7 +39,7 @@ public class BimFireSafetyController {
     @GetMapping("/alarm/countByLocationParentCode")
     @Operation(summary = "统计异常报警多发地点", description = "根据区域编号和时间统计异常报警多发地点")
     @PermitAll
-    public String countByLocationParentCode(BimAlarmQueryReqDTO reqDTO) {
+    public String countByLocationParentCode(@Valid BimAlarmQueryReqDTO reqDTO) {
         BimResultVO vo = bimFireSafetyService.countByLocationParentCode(reqDTO);
         return JSONUtil.toJsonStr(vo);
     }

@@ -655,10 +655,9 @@ public class AlarmEventServiceImpl extends ServiceImpl<AlarmEventMapper, AlarmEv
 
     @Override
     public List<Map<String, Object>> analysisAlarmOrder(BimAlarmQueryReqDTO reqDTO) {
-        if (StringUtils.isNotBlank(reqDTO.getDeviceLocationCode())) {
-            reqDTO.setDeviceLocationCode(TenantMeanEnum.getTenantIdByCode(reqDTO.getDeviceLocationCode()));
-        }
-        return alarmEventMapper.analysisAlarmOrder(reqDTO.getStartTime(), reqDTO.getEndTime(), reqDTO.getDeviceLocationCode(), reqDTO.getAlarmType());
+        DeviceRespDTO respDTO = deviceApi.getSpaceByCode(reqDTO.getDeviceLocationCode()).getCheckedData();
+        String spaceId = respDTO.getId();
+        return alarmEventMapper.analysisAlarmOrder(reqDTO.getStartTime(), reqDTO.getEndTime(), spaceId, reqDTO.getAlarmType());
     }
 
     @Override

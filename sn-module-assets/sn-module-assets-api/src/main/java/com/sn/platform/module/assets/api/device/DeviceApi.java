@@ -60,6 +60,10 @@ public interface DeviceApi {
     @Operation(summary = "根据空间id和产品id查询空间信息")
     CommonResult<DeviceRespDTO> getSpace(@RequestParam("id") String id);
 
+    @GetMapping(PREFIX + "/get-space-by-spaceCode")
+    @Operation(summary = "根据空间编号查询空间信息")
+    CommonResult<DeviceRespDTO> getSpaceByCode(@RequestParam("spaceCode") String spaceCode);
+
     @PostMapping(PREFIX + "/get-device-page-by-productCategoryCode")
     @Operation(summary = "根据产品分类code查询设备分页列表")
     CommonResult<PageResult<DeviceRespDTO>> getDeviceTreebyProductCategoryCode(@RequestBody SpaceDevicePageReqDTO spaceDevicePageReqDTO);
