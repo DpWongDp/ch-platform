@@ -216,6 +216,13 @@ public class DeviceApiImpl implements DeviceApi {
         return success(DeviceConvert.INSTANCE.convertSpaceDeviceDTO(space));
     }
 
+    @TenantIgnore
+    @Override
+    public CommonResult<DeviceRespDTO> getSpaceByCode(String spaceCode) {
+        SpaceDO space = spaceService.getSpaceByCode(spaceCode);
+        return success(DeviceConvert.INSTANCE.convertSpaceDeviceDTO(space));
+    }
+
     @Override
     public CommonResult<PageResult<DeviceRespDTO>> getDeviceTreebyProductCategoryCode(SpaceDevicePageReqDTO spaceDevicePageReqDTO) {
         PageResult<DeviceRespDTO> pageResult = new PageResult<>();
