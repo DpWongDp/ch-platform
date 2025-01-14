@@ -15,6 +15,9 @@ import java.util.Objects;
 @AllArgsConstructor
 public enum EnergyTypeConstants implements VO {
 
+    /**
+     * 水电气能源类型枚举类
+     */
     ELECT(1, "电", "单位产品用电量" , "单位用电量", "用电量", "ARCH_ELECTRICITY"),
     WATER(2, "水", "单位产品用水量", "单位用水量", "用水量", "ARCH_WATER"),
     GAS(3, "气", "单位产品用气量", "单位用气量", "用气量", "ARCH_GAS");

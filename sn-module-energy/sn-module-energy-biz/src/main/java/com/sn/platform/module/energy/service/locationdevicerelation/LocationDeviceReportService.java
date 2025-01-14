@@ -146,7 +146,8 @@ public class LocationDeviceReportService {
                 .sum(ElectricMeterDocument::getValue);
         SearchResponse yesterdayResponse = electricMeterMapper.search(yesterdayWrapper);
 
-        result.setYesterdayTotal(BigDecimal.valueOf(((ParsedSum) yesterdayResponse.getAggregations().get(valueSumKey)).getValue()));
+        result.setYesterdayTotal(BigDecimal.valueOf(((ParsedSum) yesterdayResponse.getAggregations().get(valueSumKey)).getValue())
+                .setScale(2, RoundingMode.HALF_UP));
 
         // 统计维度：今天用量
         LocalDateTime[] today = LocalDateTimeUtils.today();
@@ -157,7 +158,8 @@ public class LocationDeviceReportService {
                 .in(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)), deviceIds)
                 .sum(ElectricMeterDocument::getValue);
         SearchResponse todayResponse = electricMeterMapper.search(todayWrapper);
-        result.setTodayTotal(BigDecimal.valueOf(((ParsedSum) todayResponse.getAggregations().get(valueSumKey)).getValue()));
+        result.setTodayTotal(BigDecimal.valueOf(((ParsedSum) todayResponse.getAggregations().get(valueSumKey)).getValue())
+                .setScale(2, RoundingMode.HALF_UP));
 
         // 统计维度：日环比
         result.setDayQOQ(CalUtils.calculateQOQ(result.getYesterdayTotal(), result.getTodayTotal(), 2));
@@ -171,7 +173,8 @@ public class LocationDeviceReportService {
                 .in(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)), deviceIds)
                 .sum(ElectricMeterDocument::getValue);
         SearchResponse lastMonthResponse = electricMeterMapper.search(lastMonthWrapper);
-        result.setLastMonthTotal(BigDecimal.valueOf(((ParsedSum) lastMonthResponse.getAggregations().get(valueSumKey)).getValue()));
+        result.setLastMonthTotal(BigDecimal.valueOf(((ParsedSum) lastMonthResponse.getAggregations().get(valueSumKey)).getValue())
+                .setScale(2, RoundingMode.HALF_UP));
 
         // 统计维度：当月用量
         LocalDateTime[] thisMonth = LocalDateTimeUtils.thisMonth();
@@ -182,7 +185,8 @@ public class LocationDeviceReportService {
                 .in(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)), deviceIds)
                 .sum(ElectricMeterDocument::getValue);
         SearchResponse thisMonthResponse = electricMeterMapper.search(thisMonthWrapper);
-        result.setCurrentMonthTotal(BigDecimal.valueOf(((ParsedSum) thisMonthResponse.getAggregations().get(valueSumKey)).getValue()));
+        result.setCurrentMonthTotal(BigDecimal.valueOf(((ParsedSum) thisMonthResponse.getAggregations().get(valueSumKey)).getValue())
+                .setScale(2, RoundingMode.HALF_UP));
 
         // 统计维度：月环比
         result.setMonthQOQ(CalUtils.calculateQOQ(result.getLastMonthTotal(), result.getCurrentMonthTotal(), 2));
@@ -846,7 +850,7 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 索引名称
-                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
+                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList, reportReqVO.getType());
                     if (CollectionUtil.isEmpty(indexNames)) {
                         log.warn("当前索引为空: [{}]", JSONObject.toJSONString(deviceIds));
                         return dimensionVO;
@@ -932,7 +936,7 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 索引名称
-                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
+                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList, reportReqVO.getType());
                     if (CollectionUtil.isEmpty(indexNames)) {
                         log.warn("当前索引为空: [{}]", JSONObject.toJSONString(deviceIds));
                         return dimensionVO;
@@ -1034,7 +1038,7 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 索引名称
-                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
+                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList, reportReqVO.getType());
                     if (CollectionUtil.isEmpty(indexNames)) {
                         log.warn("[{}]当前索引为空: [{}]", methodName, JSONObject.toJSONString(deviceIds));
                         return dimensionVO;
@@ -1200,7 +1204,7 @@ public class LocationDeviceReportService {
                         return dimensionVO;
                     }
                     // 索引名称
-                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
+                    Set<String> indexNames = relationOperator.getIndexNames(productInfoList, reportReqVO.getType());
                     if (CollectionUtil.isEmpty(indexNames)) {
                         log.warn("[{}]当前索引为空: [{}]", methodName, JSONObject.toJSONString(deviceIds));
                         return dimensionVO;
@@ -1987,7 +1991,7 @@ public class LocationDeviceReportService {
         }
 
         // 索引名称
-        Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
+        Set<String> indexNames = relationOperator.getIndexNames(productInfoList, type);
 
         if (CollectionUtil.isEmpty(indexNames)) {
             log.debug("[{}}] 当前索引为空: [{}]", logPrefix, JSONObject.toJSONString(deviceIds));
@@ -2031,7 +2035,7 @@ public class LocationDeviceReportService {
         }
 
         // 索引名称
-        Set<String> indexNames = relationOperator.getIndexNames(productInfoList);
+        Set<String> indexNames = relationOperator.getIndexNames(productInfoList, type);
 
         if (CollectionUtil.isEmpty(indexNames)) {
             log.debug("[{}}] 当前索引为空: [{}]", logPrefix, JSONObject.toJSONString(deviceIds));

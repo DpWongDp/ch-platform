@@ -4,19 +4,18 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.collection.CollectionUtils;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
+import com.sn.platform.framework.es.mapper.GasMeterMapper;
+import com.sn.platform.framework.es.mapper.WaterMeterMapper;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceProductInfoDTO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
-import jakarta.annotation.Resource;
+import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -28,12 +27,20 @@ import java.util.stream.Collectors;
 @Component
 public class LocationDeviceRelationOperator {
 
-    @Resource
-    private DeviceApi deviceApi;
-    @Resource
-    private ElectricMeterMapper electricMeterMapper;
-    @Resource
-    private LocationDeviceRelationService locationDeviceRelationService;
+    private final DeviceApi deviceApi;
+    private final ElectricMeterMapper electricMeterMapper;
+    private final WaterMeterMapper waterMeterMapper;
+    private final GasMeterMapper gasMeterMapper;
+    private final LocationDeviceRelationService locationDeviceRelationService;
+
+    public LocationDeviceRelationOperator(DeviceApi deviceApi, ElectricMeterMapper electricMeterMapper, WaterMeterMapper waterMeterMapper,
+                                          GasMeterMapper gasMeterMapper, LocationDeviceRelationService locationDeviceRelationService) {
+        this.deviceApi = deviceApi;
+        this.electricMeterMapper = electricMeterMapper;
+        this.waterMeterMapper = waterMeterMapper;
+        this.gasMeterMapper = gasMeterMapper;
+        this.locationDeviceRelationService = locationDeviceRelationService;
+    }
 
     /**
      * 查询所有绑定设备
@@ -74,11 +81,32 @@ public class LocationDeviceRelationOperator {
     }
 
     @NotNull
-    public Set<String> getIndexNames(List<DeviceProductInfoDTO> productInfoList) {
-        return CollectionUtils.convertSet(productInfoList, DeviceProductInfoDTO::getId)
-                .stream().map(String::valueOf)
-                .map(ElectricMeterMapper.getAndFormatIndexNameAlias::get)
-                .filter(electricMeterMapper::existsIndex)
-                .collect(Collectors.toSet());
+    public Set<String> getIndexNames(List<DeviceProductInfoDTO> productInfoList, Integer type) {
+        switch (Objects.requireNonNull(EnergyTypeConstants.ofKey(type))) {
+            case ELECT -> {
+                return CollectionUtils.convertSet(productInfoList, DeviceProductInfoDTO::getId)
+                        .stream().map(String::valueOf)
+                        .map(ElectricMeterMapper.getAndFormatIndexNameAlias::get)
+                        .filter(electricMeterMapper::existsIndex)
+                        .collect(Collectors.toSet());
+            }
+            case WATER -> {
+                return CollectionUtils.convertSet(productInfoList, DeviceProductInfoDTO::getId)
+                        .stream().map(String::valueOf)
+                        .map(WaterMeterMapper.getAndFormatIndexNameAlias::get)
+                        .filter(waterMeterMapper::existsIndex)
+                        .collect(Collectors.toSet());
+            }
+            case GAS -> {
+                return CollectionUtils.convertSet(productInfoList, DeviceProductInfoDTO::getId)
+                        .stream().map(String::valueOf)
+                        .map(GasMeterMapper.getAndFormatIndexNameAlias::get)
+                        .filter(gasMeterMapper::existsIndex)
+                        .collect(Collectors.toSet());
+            }
+            default -> {
+                return null;
+            }
+        }
     }
 }
