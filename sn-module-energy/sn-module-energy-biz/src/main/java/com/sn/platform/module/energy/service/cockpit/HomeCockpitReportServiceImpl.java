@@ -36,6 +36,7 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
@@ -116,7 +117,8 @@ public class HomeCockpitReportServiceImpl {
                         .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime),
                                 LocalDateTimeUtils.getTimestamp(endTime))
                         .sum(ElectricMeterDocument::getValue));
-                return BigDecimal.valueOf(((ParsedSum) thisMonth.getAggregations().get("valueSum")).getValue());
+                return BigDecimal.valueOf(((ParsedSum) thisMonth.getAggregations().get("valueSum")).getValue())
+                        .setScale(2, RoundingMode.HALF_UP);
             }
         }
         return BigDecimal.ZERO;
@@ -147,7 +149,8 @@ public class HomeCockpitReportServiceImpl {
                         .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime.toLocalDateTime()),
                                 LocalDateTimeUtils.getTimestamp(endTime))
                         .sum(ElectricMeterDocument::getValue));
-                return BigDecimal.valueOf(((ParsedSum) thisMonthWater.getAggregations().get("valueSum")).getValue());
+                return BigDecimal.valueOf(((ParsedSum) thisMonthWater.getAggregations().get("valueSum")).getValue())
+                        .setScale(2, RoundingMode.HALF_UP);
             }
         }
         return BigDecimal.ZERO;
@@ -233,11 +236,11 @@ public class HomeCockpitReportServiceImpl {
                     return energyDataList;
                 }
                 for (Histogram.Bucket bucket : dateHistogramAggregation.getBuckets()){
-
                     String time = bucket.getKeyAsString();
                     HomeEnergyStatisticsRespVO energyStatisticsRespVO = HomeEnergyStatisticsRespVO.builder()
-                            .label(time)
-                            .value(BigDecimal.valueOf(((ParsedSum) bucket.getAggregations().get("sumValue")).getValue()))
+                            .label(DateUtil.format(DateUtil.parse(time), "yyyy-MM"))
+                            .value(BigDecimal.valueOf(((ParsedSum) bucket.getAggregations().get("sumValue")).getValue())
+                                    .setScale(2, RoundingMode.HALF_UP))
                             .build();
                     energyDataList.add(energyStatisticsRespVO);
                 }

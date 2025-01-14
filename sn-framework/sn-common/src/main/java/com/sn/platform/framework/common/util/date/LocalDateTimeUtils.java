@@ -417,7 +417,6 @@ public class LocalDateTimeUtils {
     }
 
     public static LocalDateTime[] last12months() {
-        LocalDateTime[] today = today();
         return last12months(LocalDateTimeUtil.now());
     }
 
