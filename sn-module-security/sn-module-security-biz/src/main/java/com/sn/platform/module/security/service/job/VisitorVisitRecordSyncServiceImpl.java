@@ -6,6 +6,7 @@ import cn.hutool.core.text.NamingCase;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
@@ -185,11 +186,12 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                     Instant instant = Instant.ofEpochMilli(accessTimestamp);
                     ZoneId zoneId = ZoneId.of("Asia/Shanghai");
                     LocalDateTime accessTime = LocalDateTime.ofInstant(instant, zoneId);
-                    //FIXME:待排查人员通行记录为什么会有重复(同一人员、同一通行时间)
-                    List<VisitorAppointmentDO> oldRecordList = visitorAppointmentMapper.selectList(
-                            VisitorAppointmentDO::getName, record.getPersonnelName(),
-                            VisitorAppointmentDO::getPassivityTime, accessTime
-                    );
+                    // 获取这一天的开始时间和结束时间
+                    LocalDateTime[] day = LocalDateTimeUtils.day(accessTime);
+                    // 访客记录一天只存在一条
+                    List<VisitorAppointmentDO> oldRecordList = visitorAppointmentMapper.selectList(Wrappers.<VisitorAppointmentDO>lambdaQuery()
+                            .eq(VisitorAppointmentDO::getName, record.getPersonnelName())
+                            .between(VisitorAppointmentDO::getPassivityTime, day[0], day[1]));
                     if (CollUtil.isEmpty(oldRecordList)) {
                         newRecordList.add(record);
                     }
