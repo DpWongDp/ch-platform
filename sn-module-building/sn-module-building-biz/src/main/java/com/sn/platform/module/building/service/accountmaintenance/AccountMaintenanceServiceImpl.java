@@ -13,12 +13,14 @@ import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.building.controller.admin.accountmaintenance.vo.AccountMaintenancePageReqVO;
 import com.sn.platform.module.building.controller.admin.accountmaintenance.vo.AccountMaintenanceSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.accountmaintenance.AccountMaintenanceDO;
+import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.accountmaintenance.AccountMaintenanceMapper;
 import com.sn.platform.module.building.enums.account.AccountMaintenanceStatusEnum;
+import com.sn.platform.module.building.enums.account.AccountStatusEnum;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
-import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -39,10 +41,17 @@ import static com.sn.platform.module.building.enums.ErrorCodeConstants.*;
 public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanceMapper, AccountMaintenanceDO>
         implements AccountMaintenanceService {
 
-    @Resource
-    private AccountMaintenanceMapper accountMaintenanceMapper;
-    @Resource
-    private AdminUserApi adminUserApi;
+    private final AccountMaintenanceMapper accountMaintenanceMapper;
+    private final AdminUserApi adminUserApi;
+    private final AccountMapper accountMapper;
+
+    public AccountMaintenanceServiceImpl(AccountMaintenanceMapper accountMaintenanceMapper, AdminUserApi adminUserApi,
+                                         AccountMapper accountMapper) {
+        this.accountMaintenanceMapper = accountMaintenanceMapper;
+        this.adminUserApi = adminUserApi;
+        this.accountMapper = accountMapper;
+    }
+
 
     @Override
     public String createAccountMaintenance(AccountMaintenanceSaveReqVO createReqVO) {
@@ -53,6 +62,13 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
         }
         accountMaintenance.setReportTime(LocalDateTimeUtils.now());
         accountMaintenanceMapper.insert(accountMaintenance);
+
+        // 更新资产状态 - 维修中
+        AccountDO accountDO = accountMapper.selectById(createReqVO.getAccountId());
+        if(ObjUtil.isNotNull(accountDO)){
+            accountDO.setStatus(AccountStatusEnum.REPAIR.getValue());
+            accountMapper.updateById(accountDO);
+        }
         // 返回
         return accountMaintenance.getId();
     }
@@ -116,6 +132,13 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
         accountMaintenanceDO.setMaintainerDeptName(updateReqVO.getMaintainerDeptName());
         accountMaintenanceDO.setStatus(AccountMaintenanceStatusEnum.handing.getCode());
         accountMaintenanceMapper.updateById(accountMaintenanceDO);
+
+        // 维修派单资产状态 - 维修中
+        AccountDO accountDO = accountMapper.selectById(accountMaintenanceDO.getAccountId());
+        if(ObjUtil.isNotNull(accountDO)){
+            accountDO.setStatus(AccountStatusEnum.REPAIR.getValue());
+            accountMapper.updateById(accountDO);
+        }
     }
 
     @Override
@@ -152,6 +175,13 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
         accountMaintenanceDO.setResultDescription(updateReqVO.getResultDescription());
         accountMaintenanceDO.setStatus(AccountMaintenanceStatusEnum.finished.getCode());
         accountMaintenanceMapper.updateById(accountMaintenanceDO);
+
+        // 维修处理资产状态 - 维修中
+        AccountDO accountDO = accountMapper.selectById(accountMaintenanceDO.getAccountId());
+        if(ObjUtil.isNotNull(accountDO)){
+            accountDO.setStatus(AccountStatusEnum.REPAIR.getValue());
+            accountMapper.updateById(accountDO);
+        }
     }
 
     @Override
@@ -189,6 +219,13 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
         }
         accountMaintenanceDO.setApproveTime(LocalDateTimeUtils.now());
         accountMaintenanceMapper.updateById(accountMaintenanceDO);
+
+        // 维修处理资产状态 - 闲置中
+        AccountDO accountDO = accountMapper.selectById(accountMaintenanceDO.getAccountId());
+        if(ObjUtil.isNotNull(accountDO)){
+            accountDO.setStatus(AccountStatusEnum.UNUSED.getValue());
+            accountMapper.updateById(accountDO);
+        }
     }
 
     @Override

@@ -106,6 +106,7 @@ public class AccountServiceImpl implements AccountService {
         return account.getId();
     }
 
+    @Override
     public Long createAccountData(AccountSaveReqVO createReqVO) {
         // 插入
         Long accountId = this.createAccount(createReqVO);
@@ -156,6 +157,7 @@ public class AccountServiceImpl implements AccountService {
         accountMapper.deleteById(id);
     }
 
+    @Override
     public void deleteBatchAccount(Set<Long> ids) {
         // 校验存在
         validateDeviceModelHisExists(ids);
