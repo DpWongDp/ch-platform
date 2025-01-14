@@ -6,6 +6,7 @@ import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.Par
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.HomeParkingDayRespVO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTenantCountRespVO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTrendRespVO;
+import com.sn.platform.module.security.enums.parking.ParkingInfoEnum;
 import com.sn.platform.module.security.service.parkingrecord.ParkingRecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -56,7 +57,9 @@ public class ParkingRecordReportController {
     @GetMapping("/home/statistics")
     @Operation(summary = "首页(驾驶舱)-车辆进场数统计")
     public CommonResult<HomeParkingDayRespVO>  statisticsEnterRecordHome(){
-        return success(parkingRecordService.statisticsEnterRecordHome());
+        // FIXED 目前平台固定查询版本馆外的停车场数据(定制)
+        String parkingCode = ParkingInfoEnum.OUT.getCode();
+        return success(parkingRecordService.statisticsEnterRecordHome(parkingCode));
     }
 
 }

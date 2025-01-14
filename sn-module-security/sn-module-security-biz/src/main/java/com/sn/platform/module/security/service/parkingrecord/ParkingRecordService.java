@@ -97,6 +97,6 @@ public interface ParkingRecordService extends IService<ParkingRecordDO> {
      * 统计车辆进场情况
      * @return 统计结果
      */
-    HomeParkingDayRespVO  statisticsEnterRecordHome();
+    HomeParkingDayRespVO  statisticsEnterRecordHome(String parkingCodes);
 
 }
