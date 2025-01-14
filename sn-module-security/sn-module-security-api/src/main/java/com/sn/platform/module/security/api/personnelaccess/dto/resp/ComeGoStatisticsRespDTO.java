@@ -29,13 +29,21 @@ public class ComeGoStatisticsRespDTO {
     @Schema(description = "内部人员入园人数")
     private Long insiderCome;
 
+    @Schema(description = "黑名单人员入园人数")
+    private Long blacklistCome;
+
+    @Schema(description = "黑名单人员出园人数")
+    private Long blacklistGo;
+
     public static ComeGoStatisticsRespDTO of(){
         return ComeGoStatisticsRespDTO.builder()
                 .visitorGo(0L)
                 .insiderGo(0L)
                 .total(0L)
                 .visitorCome(0L)
-                .insiderCome(0L).build();
+                .insiderCome(0L)
+                .blacklistCome(0L)
+                .blacklistGo(0L).build();
     }
 
 }

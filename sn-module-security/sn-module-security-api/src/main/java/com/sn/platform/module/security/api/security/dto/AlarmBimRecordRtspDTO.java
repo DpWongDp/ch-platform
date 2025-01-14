@@ -45,6 +45,12 @@ public class AlarmBimRecordRtspDTO {
     private String deviceName;
 
     /**
+     * 设备编号。
+     */
+    @Schema(description = "设备编号")
+    private String deviceCode;
+
+    /**
      * 报警位置。
      */
     @Schema(description = "报警位置")

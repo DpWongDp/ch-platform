@@ -1,6 +1,7 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.json.JSONConfig;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
@@ -67,7 +68,10 @@ public class BimPropertyManageController {
     @PermitAll
     public String accessControlList(PageModel<?> pageModel) {
         //根据通行时间降序排
-        return JSONUtil.toJsonStr(bimPropertyManageService.accessControlList(pageModel));
+        // 创建 JSONConfig 并设置日期格式
+        JSONConfig config = JSONConfig.create()
+                .setDateFormat("yyyy-MM-dd HH:mm:ss");
+        return JSONUtil.toJsonStr(bimPropertyManageService.accessControlList(pageModel),config);
     }
 
     @GetMapping("/energyLocationAnalysis/countLocationByMonth")
