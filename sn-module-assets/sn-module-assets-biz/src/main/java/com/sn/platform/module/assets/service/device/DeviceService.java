@@ -76,7 +76,7 @@ public interface DeviceService {
      * @return 设备信息分页
      */
     PageResult<DeviceDO> getDevicePage(DevicePageReqVO pageReqVO);
-    
+
     /**
      * 获得设备信息分页
      *
@@ -298,12 +298,12 @@ public interface DeviceService {
      * @author lg
      */
     IPage<DeviceDO> selectDeviceListByProductCategoryCode(IPage<DeviceDO> page, DevicePageReqVO deviceReqDTO);
-    
+
     /**
      * 获取 baseMapper
      */
     BaseMapperX<DeviceDO> getBaseMapper();
-    
+
     /**
      * 通过产品分类编码查找设备信息
      * @param productCategoryCode 产品分类编码
@@ -345,7 +345,7 @@ public interface DeviceService {
      * @return 设备分页结果
      */
     PageResult<DeviceRespVO> getDeviceByTenantPage(DevicePageReqVO reqVO);
-    
+
     /**
      * 查询产品分类信息
      * @param deviceId 设备ID
@@ -355,8 +355,9 @@ public interface DeviceService {
 
     /**
      * 根据设备编码获取视频流
-     * @param deviceCode 设备编码
+     *
+     * @param thirdId 设备三方ID
      * @return List 设备物模型属性
      */
-    String getVideoUrlByDeviceCode(String deviceCode);
+    String getVideoUrlByDeviceCode(String thirdId);
 }

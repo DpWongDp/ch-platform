@@ -1421,14 +1421,14 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public String getVideoUrlByDeviceCode(String deviceCode) {
+    public String getVideoUrlByDeviceCode(String thirdId) {
         // 1. 调用外部接口获取数据
         Map<String, Object> resultMap = universityPlatformUtils.invokedFunction(
-                "getPreviewURL", deviceCode, Map.of("streamType", "1", "protocol", "flv"), Map.class);
+                "getPreviewURL", thirdId, Map.of("streamType", "1", "protocol", "flv"), Map.class);
 
         // 2. 如果返回的结果为空，记录日志并返回 null
         if (ObjectUtil.isNull(resultMap)) {
-            log.warn("当前通道获取不到视频流: [{}]", deviceCode);
+            log.warn("当前通道获取不到视频流: [{}]", thirdId);
             return null;
         }
 
@@ -1438,7 +1438,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         // 4. 校验 resultJsonArray 是否为空或不存在，避免后续代码出错
         if (ObjectUtil.isNull(resultJsonArray) || resultJsonArray.isEmpty()) {
-            log.warn("result 为空或没有数据: [{}]", deviceCode);
+            log.warn("result 为空或没有数据: [{}]", thirdId);
             return null;
         }
 
@@ -1452,7 +1452,7 @@ public class DeviceServiceImpl implements DeviceService {
                 // 6. 提取 videoUrl，若为空则返回 null
                 String videoUrl = payload != null ? payload.getString("videoUrl") : null;
                 if (StringUtils.isBlank(videoUrl)) {
-                    log.warn("当前通道获取不到视频流: [{}]", deviceCode);
+                    log.warn("当前通道获取不到视频流: [{}]", thirdId);
                     return null;
                 }
                 // 7. 返回视频 URL
@@ -1462,7 +1462,7 @@ public class DeviceServiceImpl implements DeviceService {
                 return null;
             }
         } else {
-            log.warn("result 数组的第一个元素不是 String 类型，无法解析: [{}]", deviceCode);
+            log.warn("result 数组的第一个元素不是 String 类型，无法解析: [{}]", thirdId);
             return null;
         }
     }

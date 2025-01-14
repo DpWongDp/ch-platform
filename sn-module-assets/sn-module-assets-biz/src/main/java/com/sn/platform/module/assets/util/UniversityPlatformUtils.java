@@ -33,30 +33,30 @@ import static com.sn.platform.framework.common.exception.util.ServiceExceptionUt
 @Slf4j
 @Component
 public class UniversityPlatformUtils {
-    
+
     @Resource
     private PlatformProperties properties;
-    
+
     /**
      * 函数调用
      *
      * @param functionId 函数id
-     * @param deviceCode 设备编号
+     * @param thirdId    设备三方id
      * @param body       参数(json字符串)
      * @param returnType 返回结果类型
      * @param <R>        java.lang.Class
      * @return 返回
      */
-    public <R> R invokedFunction(String functionId, String deviceCode, String body, Class<R> returnType) {
-        String url = properties.getBaseUrl() + "/device/instance/" + deviceCode + "/function/" + functionId;
-        
+    public <R> R invokedFunction(String functionId, String thirdId, String body, Class<R> returnType) {
+        String url = properties.getBaseUrl() + "/device/instance/" + thirdId + "/function/" + functionId;
+
         log.debug("[test_callFunction] test_callFunction: [{}]", url);
         HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build());
         Map<String, String> headers = headers(body, properties.getClientId(), properties.getSecureKey());
         request.headers(headers);
         log.debug("[test_callFunction] headers: [{}]", headers);
         request.requestBody(body);
-        
+
         try {
             Response response = request.post();
             return JSON.parseObject(response.asBytes(), returnType);
@@ -65,21 +65,21 @@ public class UniversityPlatformUtils {
             throw exception(e.getLocalizedMessage(), e);
         }
     }
-    
+
     /**
      * 函数调用
      *
      * @param functionId 函数id
-     * @param deviceCode 设备编号
+     * @param thirdId    三方ID
      * @param params     参数(map)
      * @param returnType 返回结果类型
      * @param <R>        java.lang.Class
      * @return 返回
      */
-    public <R> R invokedFunction(String functionId, String deviceCode, Map<String, Object> params, Class<R> returnType) {
-        return invokedFunction(functionId, deviceCode, JSON.toJSONString(params), returnType);
+    public <R> R invokedFunction(String functionId, String thirdId, Map<String, Object> params, Class<R> returnType) {
+        return invokedFunction(functionId, thirdId, JSON.toJSONString(params), returnType);
     }
-    
+
     /**
      * 设备属性下发
      *
@@ -91,13 +91,13 @@ public class UniversityPlatformUtils {
             throw exception("deviceCode不能为空");
         }
         String url = properties.getBaseUrl() + "/device/instance/" + deviceCode + "/properties";
-        
+
         try (HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build())) {
             Map<String, String> headers = headers(new HashMap<>(), properties.getClientId(), properties.getSecureKey());
             request.headers(headers);
             log.debug("[controlSomeone] Headers: [{}], params: [{}]", JSON.toJSONString(headers), JSON.toJSONString(params));
             request.requestBody(JSON.toJSONString(params));
-            
+
             Response response = request.post();
             // {"result":[{"formatValue":"http://192.168.1.245:8180/rtp/34020000001320000013_34020000001320000013.live.flv",
             // "propertyName":"hls视频流","createTime":1731463875971,"property":"hls_url","id":"KJMjSg2D2JaNzSFIVwolwGLleuJvMvXs",
@@ -116,7 +116,7 @@ public class UniversityPlatformUtils {
         }
         throw exception("设备属性下发!");
     }
-    
+
     /**
      * 获取最新物模型属性
      *
@@ -128,12 +128,12 @@ public class UniversityPlatformUtils {
             throw exception("deviceCode不能为空");
         }
         String url = properties.getBaseUrl() + "/device/instance/" + deviceCode + "/properties/latest";
-        
+
         try (HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build())) {
             Map<String, String> headers = headers(new HashMap<>(), properties.getClientId(), properties.getSecureKey());
             request.headers(headers);
             log.debug("[getProperties] Headers: [{}]", JSON.toJSONString(headers));
-            
+
             Response response = request.get();
             // {"result":[{"formatValue":"http://192.168.1.245:8180/rtp/34020000001320000013_34020000001320000013.live.flv",
             // "propertyName":"hls视频流","createTime":1731463875971,"property":"hls_url","id":"KJMjSg2D2JaNzSFIVwolwGLleuJvMvXs",
@@ -149,29 +149,29 @@ public class UniversityPlatformUtils {
         }
         throw exception("物模型属性获取失败!");
     }
-    
+
     @NotNull
     private Map<String, String> headers(Map<String, Object> map, String clientId, String secureKey) {
         return OpenApiUtils.createHeadersOfParams(map, clientId, secureKey);
     }
-    
+
     @NotNull
     private Map<String, String> headers(String param, String clientId, String secureKey) {
         return OpenApiUtils.createHeadersOfJsonString(param, clientId, secureKey);
     }
-    
+
     /**
      * 获取 token
      */
     public String getToken() {
         String url = properties.getBaseUrl() + "/token";
-        
+
         try (HttpRequest request = new SimpleHttpRequest(url, HttpClientBuilder.create().build())) {
             String body = "{\"expires\": 7200}";
             Map<String, String> headers = headers(body, properties.getClientId(), properties.getSecureKey());
             request.headers(headers);
             request.requestBody(body);
-            
+
             log.debug("[getToken] Headers: [{}]", JSON.toJSONString(headers));
             Response response = request.post();
             // {"result":"b88d2429e291a664f6eda9d428095ba4","message":"success","status":200,"timestamp":1731477862209}
@@ -184,7 +184,7 @@ public class UniversityPlatformUtils {
         }
         throw exception("token获取失败!");
     }
-    
+
     @Data
     public static class PlatformResponseVO<T> implements Serializable {
         @Serial
