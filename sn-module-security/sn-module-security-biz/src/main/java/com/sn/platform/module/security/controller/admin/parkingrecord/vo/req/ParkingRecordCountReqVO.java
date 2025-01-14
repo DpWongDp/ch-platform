@@ -21,6 +21,9 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 @Schema(description = "统计进出场数量请求对象类")
 public class ParkingRecordCountReqVO {
 
+    @Schema(description = "停车场编号,使用','隔开多个")
+    private String parkingCodes;
+
     @Schema(description = "开始时间")
     @NotNull(message = "开始时间不能为空")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
