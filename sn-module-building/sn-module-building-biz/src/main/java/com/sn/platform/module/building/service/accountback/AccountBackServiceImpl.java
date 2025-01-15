@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.accountback;
 
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -44,6 +45,9 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
     public String createAccountBack(AccountBackSaveReqVO createReqVO) {
         // 插入
         AccountBackDO accountBack = BeanUtils.toBean(createReqVO, AccountBackDO.class);
+        if (StrUtil.isBlank(accountBack.getCode())) {
+            accountBack.setCode("GH" + StrUtil.subSufByLength(IdUtil.getSnowflakeNextIdStr(), 8));
+        }
         accountBackMapper.insert(accountBack);
         // 返回
         return accountBack.getId();
@@ -66,6 +70,7 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
         accountBackMapper.deleteById(id);
     }
 
+    @SuppressWarnings("all")
     private AccountBackDO validateAccountBackExists(String id) {
         var entity = accountBackMapper.selectById(id);
         if (entity == null) {
