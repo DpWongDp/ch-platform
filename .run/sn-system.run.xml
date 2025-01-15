@@ -1,8 +1,8 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="sn-system" type="docker-deploy" factoryName="dockerfile" server-name="Docker216">
+  <configuration default="false" name="sn-system" type="docker-deploy" factoryName="dockerfile" server-name="Docker244">
     <deployment type="dockerfile">
       <settings>
-        <option name="imageTag" value="sn-system:240823" />
+        <option name="imageTag" value="sn-system:250115" />
         <option name="containerName" value="sn-system" />
         <option name="portBindings">
           <list>
