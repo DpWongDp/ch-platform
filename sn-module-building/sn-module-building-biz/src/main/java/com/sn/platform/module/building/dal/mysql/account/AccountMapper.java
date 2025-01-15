@@ -6,10 +6,12 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountPageReqVO;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import org.apache.commons.lang.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -100,4 +102,5 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
         return selectList(lqw);
     }
 
+    AccountRespVO selectAccountRespVO(@Param("id") Long id);
 }

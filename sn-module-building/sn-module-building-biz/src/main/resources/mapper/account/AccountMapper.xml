@@ -72,10 +72,7 @@
         <result column="specification_model" jdbcType="VARCHAR" property="rcategoryConfigDO.specificationModel"/>
     </resultMap>
     <sql id="BaseColumns">
-        pa
-        .
-        id
-        as id,
+        pa.id as id,
         pa.property_code,
         pa.property_type_id,
         pa.property_name,
@@ -105,10 +102,7 @@
         ptc.specification_model
     </sql>
     <sql id="BaseStoreColumns">
-        pa
-        .
-        id
-        as id,
+        pa.id as id,
         pa.property_code,
         pa.property_type_id,
         pa.property_name,
@@ -169,6 +163,27 @@
                 ptc.rcategory_id=#{rcategoryId}
             </if>
         </where>
+    </select>
+
+    <resultMap id="accountRespVO" type="com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO" autoMapping="true">
+        <association property="rcategoryConfigDO" javaType="com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO">
+            <result column="rcategory_name" property="rcategoryName"/>
+            <result column="type_name" property="typeName"/>
+            <result column="brand" property="brand"/>
+            <result column="specification_model" property="specificationModel"/>
+        </association>
+    </resultMap>
+
+    <select id="selectAccountRespVO" resultMap="accountRespVO">
+        select ba.*,
+               cate.rcategory_name,
+               cate.property_name as catePropertyName,
+               cate.type_name,
+               cate.brand,
+               cate.specification_model
+        from building_account ba
+                 left join building_rcategory_config cate on ba.property_type_id = cate.id
+        where ba.id = #{id}
     </select>
 
 </mapper>

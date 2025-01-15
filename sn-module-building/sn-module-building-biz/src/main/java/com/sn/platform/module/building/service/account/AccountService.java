@@ -118,4 +118,12 @@ public interface AccountService {
      * 获取 baseMapper
      */
     BaseMapperX<AccountDO> getBaseMapperX();
+
+    /**
+     * 获得资产台账管理
+     *
+     * @param id 编号
+     * @return 资产台账管理
+     */
+    AccountRespVO getAccountRespVO(Long id);
 }

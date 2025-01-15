@@ -97,7 +97,7 @@ public class AccountServiceImpl implements AccountService {
     public Long createAccount(AccountSaveReqVO createReqVO) {
         // 插入
         AccountDO account = BeanUtils.toBean(createReqVO, AccountDO.class);
-        //区分是否入库
+        // 区分是否入库
         account.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
         account.setStoreStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
         account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_0);
@@ -118,12 +118,12 @@ public class AccountServiceImpl implements AccountService {
             RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(createReqVO.getRfidId());
             resourceDO.setRfidCode(rfidConfig.getRfidCode());
         }
-        //将新增资产轨迹信息
+        // 将新增资产轨迹信息
         resourceDO.setType(PropertyEnum.XZ.getDescribe());
         resourceDO.setUseNumber(createReqVO.getPropertyCode());
         resourceDO.setIsDisplay(1L);
         storeResourceMapper.insert(resourceDO);
-        //生成标签图
+        // 生成标签图
         if (createReqVO.getPropertyLabelId() != null) {
             LabelConfigDO labelConfigDO = labelConfigMapper.selectById(createReqVO.getPropertyLabelId());
             if (ObjectUtil.isNotEmpty(labelConfigDO)) {
@@ -140,7 +140,7 @@ public class AccountServiceImpl implements AccountService {
         // 更新
         AccountDO updateObj = BeanUtils.toBean(updateReqVO, AccountDO.class);
         accountMapper.updateById(updateObj);
-        //生成标签图
+        // 生成标签图
         if (updateReqVO.getPropertyLabelId() != null) {
             LabelConfigDO labelConfigDO = labelConfigMapper.selectById(updateReqVO.getPropertyLabelId());
             if (ObjectUtil.isNotEmpty(labelConfigDO)) {
@@ -201,7 +201,7 @@ public class AccountServiceImpl implements AccountService {
                 RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(accountDO.getRfidId());
                 accountDO.setRfidConfigDO(rfidConfig);
             }
-            //查询摄像头的数据
+            // 查询摄像头的数据
             if (StringUtils.isNotEmpty(accountDO.getCameraIds())) {
                 List<DeviceRespDTO> respDTOList = new ArrayList<>();
                 String[] split = accountDO.getCameraIds().split(",");
@@ -301,7 +301,7 @@ public class AccountServiceImpl implements AccountService {
     public List<DeviceRespDTO> getDeviceInfo(Long id) {
         List<DeviceRespDTO> respDTOList = new ArrayList<>();
         AccountDO accountDO = accountMapper.selectById(id);
-        //查询摄像头的数据
+        // 查询摄像头的数据
         if (StringUtils.isNotEmpty(accountDO.getCameraIds())) {
             String[] split = accountDO.getCameraIds().split(",");
             for (String s : split) {
@@ -325,7 +325,7 @@ public class AccountServiceImpl implements AccountService {
                 RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(accountDO.getRfidId());
                 accountDO.setRfidConfigDO(rfidConfig);
             }
-            //查询摄像头的数据
+            // 查询摄像头的数据
             if (StringUtils.isNotEmpty(accountDO.getCameraIds())) {
                 List<DeviceRespDTO> respDTOList = new ArrayList<>();
                 String[] split = accountDO.getCameraIds().split(",");
@@ -335,7 +335,7 @@ public class AccountServiceImpl implements AccountService {
                 }
                 accountDO.setAssetsList(respDTOList);
             }
-            //获取标签
+            // 获取标签
             if (accountDO.getPropertyLabelId() != null) {
                 LabelConfigDO labelConfigDO = labelConfigMapper.selectById(accountDO.getPropertyLabelId());
                 String[] split = labelConfigDO.getLabelFields().split(",");
@@ -359,7 +359,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public void createQRCodeById(Long id, Integer type) {
         try {
-            //标签类型(0:二维码,1:条形码)
+            // 标签类型(0:二维码,1:条形码)
             byte[] bytes;
             if (type == 0) {
                 InputStream pngInStream = QF.getInputStream();
@@ -411,5 +411,10 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public BaseMapperX<AccountDO> getBaseMapperX() {
         return accountMapper;
+    }
+
+    @Override
+    public AccountRespVO getAccountRespVO(Long id) {
+        return accountMapper.selectAccountRespVO(id);
     }
 }

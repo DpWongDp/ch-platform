@@ -39,6 +39,7 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
         if (StrUtil.isBlank(accountLend.getCode())) {
             accountLend.setCode("JD" + StrUtil.subSufByLength(IdUtil.getSnowflakeNextIdStr(), 8));
         }
+        accountLend.setStatus(0);
         accountLendMapper.insert(accountLend);
         // 返回
         return accountLend.getId();
