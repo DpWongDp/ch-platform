@@ -1,4 +1,4 @@
-package com.sn.platform.module.security.enums.security;
+package com.sn.platform.module.cockpit.enums;
 
 import lombok.Getter;
 

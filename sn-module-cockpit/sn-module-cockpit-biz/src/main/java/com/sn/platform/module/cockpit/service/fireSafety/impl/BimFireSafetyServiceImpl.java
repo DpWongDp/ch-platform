@@ -12,7 +12,7 @@ import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
-import com.sn.platform.module.security.enums.security.TenantMeanEnum;
+import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

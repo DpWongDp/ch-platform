@@ -19,7 +19,7 @@ import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
-import com.sn.platform.module.security.enums.security.TenantMeanEnum;
+import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
