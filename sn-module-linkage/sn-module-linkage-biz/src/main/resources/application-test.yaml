@@ -82,30 +82,47 @@ defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 spring:
   cloud:
     function:
-      definition: busConsumer;bimSendConsumer;eventSendConsumer;eventAlarmSendConsumer;eventRegisterEventConsumer
+      definition: realtimeMessageConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
+      # Binding 配置项，对应 BindingProperties Map
+      bindings:
+        #  assets 模块的实时数据队列
+        realtimeMessageConsumer-in-0:
+          destination: ${defaultPrefix}tp_assets_properties_report
+          content-type: application/json
+          group: ${defaultPrefix}tp_assets_properties_report_group
+#        messageResultProducer-out-0: # out 生产者
+#          destination: ${defaultPrefix}tp_rule_message_result
+#          group: ${defaultPrefix}tp_rule_message_result_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
         binder:
-          name-server: 192.168.1.209:9876 # RocketMQ Namesrv 地址
+          nameServer: 192.168.1.209:9876 # RocketMQ Namesrv 地址
           enable-msg-trace: true
         default: # 默认 bindings 全局配置
           producer: # RocketMQ Producer 配置项，对应 RocketMQProducerProperties 类
             group: ${defaultProducerGroup} # 生产者分组
+            sync: true # 发送模式，SYNC 同步
             send-type: SYNC # 发送模式，SYNC 同步
-        bindings:
-          springCloudBusInput:
-            consumer:
-              message-model: BROADCASTING # 重要，解决 Spring Cloud Bus RocketMQ 默认不是 BROADCASTING 广播消费的问题
+          consumer:
+            group: ${defaultConsumerGroup}
       binding-retry-interval: 7200 # 消息绑定重试间隔时间，单位：秒，默认为 30 秒。考虑到本地可能不启动 RocketMQ 服务，设置为 2 小时
+
     # Spring Cloud Bus 配置项，对应 BusProperties 类
     bus:
       enabled: true # 是否开启，默认为 true
       id: ${spring.application.name}:${server.port} # 编号，Spring Cloud Alibaba 建议使用“应用:端口”的格式
-      destination: ${defaultPrefix}springCloudBus # 目标消息队列，默认为 springCloudBusDt
+      destination: ${defaultPrefix}springCloudBus # 目标消息队列，默认为 springCloudBus
 
+rocketmq:
+  name-server: ${spring.cloud.stream.rocketmq.binder.name-server} # RocketMQ Namesrv 地址
+  producer:
+    group: ${defaultProducerGroup}
+  consumer:
+    enable-msg-trace: true
+    group: ${defaultConsumerGroup}
 
 --- #################### 定时任务相关配置 ####################
 xxl:
