@@ -1,6 +1,7 @@
 package com.sn.platform.module.building.controller.admin.accountback;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -11,6 +12,7 @@ import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBa
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackRespVO;
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.accountback.AccountBackDO;
+import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.service.accountback.AccountBackService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
@@ -34,6 +37,8 @@ public class AccountBackController {
 
     @Resource
     private AccountBackService accountBackService;
+    @Resource
+    private AccountMapper accountMapper;
 
     @PostMapping("/create")
     @Operation(summary = "创建资产归还")
@@ -61,7 +66,11 @@ public class AccountBackController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<AccountBackRespVO> getAccountBack(@RequestParam("id") String id) {
         AccountBackDO accountBack = accountBackService.getAccountBack(id);
-        return success(BeanUtils.toBean(accountBack, AccountBackRespVO.class));
+        AccountBackRespVO result = BeanUtils.toBean(accountBack, AccountBackRespVO.class);
+        Optional.ofNullable(result.getCode())
+                .filter(StrUtil::isNotBlank)
+                .ifPresent(code -> result.setAccountList(accountBackService.getAccountListByLendCode(code)));
+        return success(result);
     }
 
     @GetMapping("/list/no-paging")
