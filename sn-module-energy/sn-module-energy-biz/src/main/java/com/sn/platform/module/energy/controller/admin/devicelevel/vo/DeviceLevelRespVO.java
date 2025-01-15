@@ -42,4 +42,8 @@ public class DeviceLevelRespVO extends DeviceLevelBaseVO {
      */
     @Schema(description = "上一次采集读数")
     private BigDecimal lastTotal;
+
+
+    @Schema(description = "租户ID")
+    private Long tenantId;
 }

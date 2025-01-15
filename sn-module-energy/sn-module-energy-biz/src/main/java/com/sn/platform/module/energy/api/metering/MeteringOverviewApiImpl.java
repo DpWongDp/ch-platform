@@ -35,6 +35,7 @@ import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.service.cockpit.CockpitReportOperator;
 import com.sn.platform.module.energy.service.metering.MeteringService;
 import com.sn.platform.module.energy.utils.CalUtils;
+import com.xingyuv.captcha.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.dromara.easyes.core.toolkit.FieldUtils;
@@ -193,7 +194,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
         reqVO.setPageNo(1);
         reqVO.setPageSize(1000);
         reqVO.setType(energyType);
-        PageResult<DeviceLevelRespVO> pageResult = meteringService.meteringDeviceReport(reqVO);
+        PageResult<DeviceLevelRespVO> pageResult = meteringService.mixEnergyList(reqVO);
         List<DeviceLevelRespVO> list = pageResult.getList();
         List<EnergyRealTimeDTO> result = new ArrayList<>();
         list.forEach(item -> {
@@ -202,6 +203,8 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
             dto.setDeviceCode(item.getDeviceCode());
             dto.setDeviceName(item.getDeviceName());
             dto.setCreateTime(LocalDateTimeUtil.formatNormal(item.getCreateTime()));
+            dto.setLocationName(StringUtils.isNotBlank(item.getSpaceName()) ? item.getSpaceName() : "");
+            dto.setParentLocationName(String.valueOf(item.getTenantId()));
             result.add(dto);
         });
         return CommonResult.success(result);
