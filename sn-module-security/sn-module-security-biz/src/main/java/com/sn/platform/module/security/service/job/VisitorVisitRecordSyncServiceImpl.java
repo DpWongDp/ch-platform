@@ -2,6 +2,7 @@ package com.sn.platform.module.security.service.job;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.text.NamingCase;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -191,7 +192,8 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                     // 访客记录一天只存在一条
                     List<VisitorAppointmentDO> oldRecordList = visitorAppointmentMapper.selectList(Wrappers.<VisitorAppointmentDO>lambdaQuery()
                             .eq(VisitorAppointmentDO::getName, record.getPersonnelName())
-                            .between(VisitorAppointmentDO::getPassivityTime, day[0], day[1]));
+                            .between(VisitorAppointmentDO::getPassivityTime, LocalDateTimeUtil.formatNormal(day[0]),
+                                    LocalDateTimeUtil.formatNormal(day[1])));
                     if (CollUtil.isEmpty(oldRecordList)) {
                         newRecordList.add(record);
                     }
