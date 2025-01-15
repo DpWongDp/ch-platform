@@ -248,5 +248,11 @@ public interface MeteringService {
      */
     void downloadTemplate(HttpServletResponse response) throws IOException;
 
-
+    /**
+     * 实时能耗数据（BIM）
+     *
+     * @param reqVO 请求参数
+     * @return
+     */
+    PageResult<DeviceLevelRespVO> mixEnergyList(DeviceLevelPageReqVO reqVO);
 }
