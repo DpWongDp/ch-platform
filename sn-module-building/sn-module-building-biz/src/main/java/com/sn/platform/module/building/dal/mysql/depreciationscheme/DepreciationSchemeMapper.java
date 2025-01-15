@@ -22,8 +22,8 @@ public interface DepreciationSchemeMapper extends BaseMapperX<DepreciationScheme
                 .likeIfPresent(DepreciationSchemeDO::getName, reqVO.getName())
                 .eqIfPresent(DepreciationSchemeDO::getFirstTimeDepreciation, reqVO.getFirstTimeDepreciation())
                 .eqIfPresent(DepreciationSchemeDO::getRate, reqVO.getRate())
-                .eqIfPresent(DepreciationSchemeDO::getCategoryCode, reqVO.getCategoryCode())
-                .eqIfPresent(DepreciationSchemeDO::getCategoryName, reqVO.getCategoryName())
+                .likeIfPresent(DepreciationSchemeDO::getCategoryCode, reqVO.getCategoryCode())
+                .likeIfPresent(DepreciationSchemeDO::getCategoryName, reqVO.getCategoryName())
                 .eqIfPresent(DepreciationSchemeDO::getEnabled, reqVO.getEnabled())
                 .betweenIfPresent(DepreciationSchemeDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(DepreciationSchemeDO::getId));
@@ -34,8 +34,8 @@ public interface DepreciationSchemeMapper extends BaseMapperX<DepreciationScheme
                 .likeIfPresent(DepreciationSchemeDO::getName, reqVO.getName())
                 .eqIfPresent(DepreciationSchemeDO::getFirstTimeDepreciation, reqVO.getFirstTimeDepreciation())
                 .eqIfPresent(DepreciationSchemeDO::getRate, reqVO.getRate())
-                .eqIfPresent(DepreciationSchemeDO::getCategoryCode, reqVO.getCategoryCode())
-                .eqIfPresent(DepreciationSchemeDO::getCategoryName, reqVO.getCategoryName())
+                .likeIfPresent(DepreciationSchemeDO::getCategoryCode, reqVO.getCategoryCode())
+                .likeIfPresent(DepreciationSchemeDO::getCategoryName, reqVO.getCategoryName())
                 .eqIfPresent(DepreciationSchemeDO::getEnabled, reqVO.getEnabled())
                 .betweenIfPresent(DepreciationSchemeDO::getCreateTime, reqVO.getCreateTime())
             .orderByDesc(DepreciationSchemeDO::getId));
