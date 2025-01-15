@@ -166,6 +166,7 @@ public class DeviceApiImpl implements DeviceApi {
     }
 
     @Override
+    @TenantIgnore
     public CommonResult<DeviceRespDTO> getByDeviceCode(DeviceQueryRespDTO queryRespDTO) {
         DeviceExportReqVO deviceExportReqVO = new DeviceExportReqVO();
         if (StringUtils.isNotBlank(queryRespDTO.getDeviceCode())) {

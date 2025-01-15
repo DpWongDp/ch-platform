@@ -555,10 +555,16 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
                 continue;
             }
 
+            Long startTimeStamp = null;
+            Long endTimeStamp = null;
             // 2.3 计算园区用能量并累加总量
+            if (ObjectUtil.isNotNull(startTime) && ObjectUtil.isNotNull(endTime)){
+                startTimeStamp= LocalDateTimeUtils.getTimestamp(startTime);
+                endTimeStamp = LocalDateTimeUtils.getTimestamp(endTime);
+            }
             BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName,
-                    LocalDateTimeUtils.getTimestamp(startTime),
-                    LocalDateTimeUtils.getTimestamp(endTime), energyType);
+                    startTimeStamp,
+                    endTimeStamp, energyType);
 
             result.add(new EnergyUsageOverViewDTO()
                     .setName(parentLocation.getName())
