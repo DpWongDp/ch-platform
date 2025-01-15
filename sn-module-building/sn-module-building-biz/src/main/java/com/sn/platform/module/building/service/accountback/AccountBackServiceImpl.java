@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.accountback;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -100,10 +101,10 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
         }
         String accounts = accountLendDO.getAccounts();
         List<String> accountIds = StrUtil.split(accounts, StrUtil.COMMA, true, true);
-        List<AccountDO> accountDOList = accountMapper.selectList(
-                Wrappers.<AccountDO>lambdaQuery()
-                        .in(AccountDO::getId, accountIds)
-        );
+        if (CollUtil.isEmpty(accountIds)) {
+            return List.of();
+        }
+        List<AccountDO> accountDOList = accountMapper.selectBatchIds(accountIds);
         return BeanUtils.toBean(accountDOList, AccountRespVO.class);
     }
 

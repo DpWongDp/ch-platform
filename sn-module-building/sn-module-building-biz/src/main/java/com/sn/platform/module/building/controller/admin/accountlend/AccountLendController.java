@@ -2,17 +2,14 @@ package com.sn.platform.module.building.controller.admin.accountlend;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
-import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendPageReqVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendRespVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendSaveReqVO;
-import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.service.accountlend.AccountLendService;
@@ -84,13 +81,7 @@ public class AccountLendController {
             if (CollectionUtil.isEmpty(ids)) {
                 return success(respVO);
             }
-            List<AccountDO> accountDOList = accountMapper.selectList(
-                    Wrappers.<AccountDO>lambdaQuery()
-                            .in(AccountDO::getId, ids)
-            );
-            if (CollectionUtil.isNotEmpty(accountDOList)) {
-                respVO.setAccountList(BeanUtils.toBean(accountDOList, AccountRespVO.class));
-            }
+            respVO.setAccountList(ids.stream().map(accountMapper::selectAccountRespVO).toList());
         }
         return success(respVO);
     }
