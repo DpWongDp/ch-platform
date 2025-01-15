@@ -182,6 +182,7 @@ public class BimMaintenanceController {
 
     @PostMapping("/repairAnalysis/countByDay")
     @Operation(summary = "本月维修工单统计", description = "统计某月每一天的维修工单数，并且可用区域编码筛选区域统计")
+    @PermitAll
     public String repairCountByDay(BaseCountReqVO countVO) {
         BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
         if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {

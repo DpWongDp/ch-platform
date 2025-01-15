@@ -3,6 +3,7 @@ package com.sn.platform.module.assets.api.product;
 import cn.hutool.core.collection.CollectionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.product.dto.ProductCategoryAndDeviceReqDTO;
 import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.assets.api.product.dto.ProductDeviceRepDTO;
@@ -36,6 +37,7 @@ public class ProductCategoryApiImpl implements ProductCategoryApi {
     @Resource
     private DeviceService deviceService;
 
+    @TenantIgnore
     @Override
     public CommonResult<List<ProductCategoryRespDTO>> getTree(String id) {
         List<ProductCategoryTreeDO> list = productCategoryService.getProductCategoryTree(id, null);
