@@ -9,6 +9,19 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <!-- 结果映射 -->
+    <resultMap id="DeviceLevelDOResultMap" type="com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO">
+        <id column="id" property="id" />
+        <result column="device_id" property="deviceId" />
+        <result column="device_name" property="deviceName" />
+        <result column="parent_id" property="parentId" />
+        <result column="parentName" property="parentName" />
+        <result column="type" property="type" />
+        <result column="remarks" property="remarks" />
+        <result column="device_code" property="deviceCode" />
+        <result column="tenant_id" property="tenantId" />
+    </resultMap>
+
     <select id="getAllTree" resultType="com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevelTreeRepVO">
         SELECT p.id,p.parent_id,p.device_name name,p.device_id deviceId,p.device_code deviceCode,
                p.type,p.creator,p.create_time,p.updater,p.update_time,p.remarks,
@@ -51,5 +64,59 @@
                 AND eldr.location_id = #{spaceId}
             </if>
         </where>
+    </select>
+
+    <!-- 定义基础连表语句，便于复用 -->
+    <sql id="DeviceLevelJoinBase">
+        FROM energy_device_level edl
+        INNER JOIN energy_location_device_relation eldr ON edl.device_id = eldr.device_id
+        INNER JOIN energy_location el ON eldr.location_id = el.id
+    </sql>
+
+    <!-- 连表分页查询 -->
+    <select id="selectPageWithJoin" resultMap="DeviceLevelDOResultMap" parameterType="map">
+        SELECT
+        edl.id,
+        edl.device_id,
+        edl.device_name,
+        edl.parent_id,
+        el.name AS parentName,
+        edl.type,
+        edl.remarks,
+        edl.device_code,
+        edl.tenant_id
+        <include refid="DeviceLevelJoinBase"/>
+
+        <where>
+            <if test="reqVO.id != null">
+                AND edl.id = #{reqVO.id}
+            </if>
+            <if test="reqVO.deviceId != null">
+                AND edl.device_id = #{reqVO.deviceId}
+            </if>
+            <if test="reqVO.deviceName != null and reqVO.deviceName != ''">
+                AND edl.device_name LIKE CONCAT('%', #{reqVO.deviceName}, '%')
+            </if>
+            <if test="reqVO.parentId != null">
+                AND edl.parent_id = #{reqVO.parentId}
+            </if>
+            <if test="reqVO.parentName != null and reqVO.parentName != ''">
+                AND el.name LIKE CONCAT('%', #{reqVO.parentName}, '%')
+            </if>
+            <if test="reqVO.type != null">
+                AND edl.type = #{reqVO.type}
+            </if>
+            <if test="reqVO.remarks != null and reqVO.remarks != ''">
+                AND edl.remarks = #{reqVO.remarks}
+            </if>
+            <if test="reqVO.createTime != null and reqVO.createTime.length == 2">
+                AND edl.create_time BETWEEN #{reqVO.createTime[0]} AND #{reqVO.createTime[1]}
+            </if>
+            <if test="reqVO.deviceCode != null and reqVO.deviceCode != ''">
+                AND edl.device_code = #{reqVO.deviceCode}
+            </if>
+        </where>
+
+        ORDER BY edl.id DESC
     </select>
 </mapper>

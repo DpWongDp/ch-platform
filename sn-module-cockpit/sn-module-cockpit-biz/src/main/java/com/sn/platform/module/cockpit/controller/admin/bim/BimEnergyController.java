@@ -15,9 +15,11 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EnergyRankingVO;
 import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
 import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
+import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
+import com.sn.platform.module.security.enums.security.TenantMeanEnum;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
@@ -239,7 +241,12 @@ public class BimEnergyController {
         TenantContextHolder.setIgnore(false);
         BimResultVO vo = new BimResultVO();
         vo.setCode("200");
-        vo.setMsg(meteringOverviewApi.meteringDeviceReport(energyType).getCheckedData());
+        List<EnergyRealTimeDTO> realTimeDTOS = meteringOverviewApi.meteringDeviceReport(energyType).getCheckedData();
+        // 转义区域名称
+        realTimeDTOS.forEach(item ->
+                item.setParentLocationName(TenantMeanEnum.getTenantNameByTenantId(item.getParentLocationName()))
+        );
+        vo.setMsg(realTimeDTOS);
         return JSONUtil.toJsonStr(vo);
     }
 

@@ -30,23 +30,30 @@ public interface PersonnelAccessService {
     /**
      * 今日人流量统计
      * @param categoryCode 产品分类code
+     * @param enterDeviceIds 入园设备Ids
+     * @param exitDeviceIds 出园设备Ids
+     * 如果没有入园出园其中一个没有则直接返回全部
      * @return 统计数据(包括进园人数、出园人数和总数)
      */
-    PersonnelAccessCountRespVO countTodayTotal(String categoryCode);
+    PersonnelAccessCountRespVO countTodayTotal(String categoryCode, String enterDeviceIds, String exitDeviceIds);
 
     /**
      * 统计24小时人流量变化趋势
+     * @param enterDeviceIds 入园设备Ids
+     * @param exitDeviceIds 出园设备Ids
+     * 如果没有入园出园其中一个没有则直接返回全部
      * @param categoryCode 产品分类code
      * @return 统计信息
      */
-    List<PersonnelAccessTrendRespVO> countDayTrend(String categoryCode);
+    List<PersonnelAccessTrendRespVO> countDayTrend(String categoryCode, String enterDeviceIds, String exitDeviceIds);
 
     /**
      * 近一年入园人数统计
      * @param categoryCode 产品分类code
+     * @param enterDeviceIds 入园设备Ids
      * @return 统计信息
      */
-    List<PersonnelAccessTrendRespVO> countYearTrend(String categoryCode);
+    List<PersonnelAccessTrendRespVO> countYearTrend(String categoryCode, String enterDeviceIds);
 
     /**
      * 获取日期直方图数据集合

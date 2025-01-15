@@ -17,9 +17,11 @@ import com.alibaba.excel.write.style.HorizontalCellStyleStrategy;
 import com.alibaba.excel.write.style.column.LongestMatchColumnWidthStyleStrategy;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
@@ -499,6 +501,105 @@ public class MeteringServiceImpl implements MeteringService {
                             }
                             deviceLevelResp.setSpaceName(deviceRespDTO.getSpaceName());
                         }
+                    }
+                }
+            }
+        }
+        return deviceLevelRespVOPageResult;
+    }
+
+    @Override
+    public PageResult<DeviceLevelRespVO> mixEnergyList(DeviceLevelPageReqVO reqVO) {
+        // 构建分页对象
+        Page<DeviceLevelDO> page = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+
+        // 执行连表分页查询
+        IPage<DeviceLevelDO> mpPage = deviceLevelMapper.selectPageWithJoin(page, reqVO);
+        PageResult<DeviceLevelDO> listPageResult = new PageResult<>(mpPage.getRecords(), mpPage.getTotal());
+
+        //转换成响应对象
+        PageResult<DeviceLevelRespVO> deviceLevelRespVOPageResult = DeviceLevelConvert.INSTANCE.convertPage(listPageResult);
+        if (!deviceLevelRespVOPageResult.getList().isEmpty()) {
+            //拿到所有设备的产品id
+            Set<String> deviceIdSet = deviceLevelRespVOPageResult.getList()
+                    .stream().map(DeviceLevelRespVO::getDeviceId)
+                    .filter(StrUtil::isNotBlank)
+                    .collect(Collectors.toSet());
+            List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdSet).getCheckedData();
+            if (CollUtil.isEmpty(productList)) {
+                //产品不存在
+                return deviceLevelRespVOPageResult;
+            }
+            Set<String> indexNameSet;
+            //组装index
+            if (EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())) {
+                // 电
+                indexNameSet = esUtils.indexNamesToElectric(productList.stream()
+                        .map(dto -> String.valueOf(dto.getId()))
+                        .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
+            } else if (EnergyTypeConstants.WATER.getKey().equals(reqVO.getType())) {
+                // 水
+                indexNameSet = esUtils.indexNamesToWater(productList.stream()
+                        .map(dto -> String.valueOf(dto.getId()))
+                        .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
+            } else {
+                // 气
+                indexNameSet = esUtils.indexNamesToGas(productList.stream()
+                        .map(dto -> String.valueOf(dto.getId()))
+                        .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
+            }
+            if (CollUtil.isNotEmpty(indexNameSet)) {
+                SearchResponse searchResponse = null;
+                String deviceIdAggregationName = "deviceIdAggregation";
+                String realTimeTopHitsName = "realTimeTopHits";
+                try {
+                    LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
+                            .indexName(indexNameSet.toArray(new String[0]))
+                            .in(ElectricMeterDocument::getDeviceId, deviceIdSet);
+                    SearchSourceBuilder searchSourceBuilder = electricMeterMapper.getSearchSourceBuilder(queryWrapper);
+                    TermsAggregationBuilder deviceIdTermAggregation = AggregationBuilders.terms(deviceIdAggregationName)
+                            .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)) + BaseEsConstants.KEYWORD_SUFFIX);
+                    TopHitsAggregationBuilder newestTotalAggregation = AggregationBuilders.topHits(realTimeTopHitsName)
+                            .fetchSource(true)
+                            .sort(new FieldSortBuilder(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getCollectionTime))).order(SortOrder.DESC))
+                            .size(1);
+                    deviceIdTermAggregation.subAggregation(newestTotalAggregation);
+                    searchSourceBuilder.aggregation(deviceIdTermAggregation);
+                    queryWrapper.setSearchSourceBuilder(searchSourceBuilder);
+                    searchResponse = electricMeterMapper.search(queryWrapper);
+                } catch (Exception e) {
+                    //聚合查询异常
+                    log.error("设备实时抄表失败！", e);
+                    throw exception("设备实时抄表失败");
+                }
+                Map<String, Aggregation> aggregationMap = searchResponse.getAggregations().asMap();
+                Terms deviceIdTerm = (Terms) aggregationMap.get(deviceIdAggregationName);
+                //拿到所有查询结果
+                List<ElectricMeterDocument> electricMeterDocumentList = deviceIdTerm.getBuckets().stream()
+                        .filter(bucket -> bucket.getDocCount() > 0)
+                        .map(bucket -> {
+                            TopHits newestHits = bucket.getAggregations().get(realTimeTopHitsName);
+                            if (ObjectUtil.isNotEmpty(newestHits)) {
+                                SearchHits hits = newestHits.getHits();
+                                return JSON.parseObject(hits.getAt(0).getSourceAsString(), ElectricMeterDocument.class);
+                            }
+                            return null;
+                        })
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toList());
+                //匹配并填入
+                if (CollUtil.isNotEmpty(electricMeterDocumentList)) {
+                    for (DeviceLevelRespVO deviceLevelResp : deviceLevelRespVOPageResult.getList()) {
+                        //遍历并找到deviceId相同的
+                        for (ElectricMeterDocument currentElectric : electricMeterDocumentList) {
+                            if (!StrUtil.equals(deviceLevelResp.getDeviceId(), currentElectric.getDeviceId())) {
+                                continue;
+                            }
+                            deviceLevelResp.setRespVO(currentElectric);
+                            deviceLevelResp.setCreateTime(currentElectric.getCollectionTime());
+                            break;
+                        }
+                        deviceLevelResp.setSpaceName(deviceLevelResp.getParentName());
                     }
                 }
             }

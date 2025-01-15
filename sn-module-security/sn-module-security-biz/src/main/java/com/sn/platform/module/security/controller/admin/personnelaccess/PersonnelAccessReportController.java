@@ -38,20 +38,25 @@ public class PersonnelAccessReportController {
 
     @GetMapping("/count/today")
     @Operation(summary = "今日人流量统计")
-    public CommonResult<PersonnelAccessCountRespVO> countTodayTotal(@RequestParam("categoryCode") String categoryCode){
-        return success(personnelAccessService.countTodayTotal(categoryCode));
+    public CommonResult<PersonnelAccessCountRespVO> countTodayTotal(@RequestParam("categoryCode") String categoryCode,
+                                                                    @RequestParam(value = "enterDeviceIds", required = false, defaultValue = "入园设备ids") String enterDeviceIds,
+                                                                    @RequestParam(value = "exitDeviceIds", required = false, defaultValue = "出园设备ids")String exitDeviceIds) {
+        return success(personnelAccessService.countTodayTotal(categoryCode, enterDeviceIds, exitDeviceIds));
     }
 
     @GetMapping("/trend/day")
     @Operation(summary = "统计24小时人流量变化趋势")
-    public CommonResult<List<PersonnelAccessTrendRespVO>> countDayTrend(@RequestParam("categoryCode")String categoryCode){
-        return success(personnelAccessService.countDayTrend(categoryCode));
+    public CommonResult<List<PersonnelAccessTrendRespVO>> countDayTrend(@RequestParam("categoryCode")String categoryCode,
+                                                                        @RequestParam(value = "enterDeviceIds", required = false, defaultValue = "入园设备ids") String enterDeviceIds,
+                                                                        @RequestParam(value = "exitDeviceIds", required = false, defaultValue = "出园设备ids")String exitDeviceIds){
+        return success(personnelAccessService.countDayTrend(categoryCode, enterDeviceIds, exitDeviceIds));
     }
 
     @GetMapping("/trend/year")
     @Operation(summary = "近一年入园人数统计")
-    public CommonResult<List<PersonnelAccessTrendRespVO>> countYearTrend(@RequestParam("categoryCode")String categoryCode){
-        return success(personnelAccessService.countYearTrend(categoryCode));
+    public CommonResult<List<PersonnelAccessTrendRespVO>> countYearTrend(@RequestParam("categoryCode")String categoryCode,
+                                                                         @RequestParam(value = "enterDeviceIds", required = false, defaultValue = "入园设备ids") String enterDeviceIds){
+        return success(personnelAccessService.countYearTrend(categoryCode, enterDeviceIds));
     }
 
     @GetMapping("/cockpit/group/count")

@@ -1,5 +1,7 @@
 package com.sn.platform.module.energy.dal.mysql.devicelevel;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
@@ -95,4 +97,13 @@ public interface DeviceLevelMapper extends BaseMapperX<DeviceLevelDO> {
     }
     
     List<DeviceLevelDO> getListBySpaceId(@Param("type") Integer type, @Param("spaceId") Integer spaceId);
+
+    /**
+     * 连表分页查询设备级别与位置信息
+     *
+     * @param page   分页对象
+     * @param reqVO  查询请求参数
+     * @return 分页结果，包含设备信息和位置名称
+     */
+    IPage<DeviceLevelDO> selectPageWithJoin(Page<?> page, @Param("reqVO") DeviceLevelPageReqVO reqVO);
 }
