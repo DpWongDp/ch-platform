@@ -1,13 +1,13 @@
 package com.sn.platform.module.building.dal.mysql.depreciationscheme;
 
-import java.util.*;
-
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemePageReqVO;
 import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
 import org.apache.ibatis.annotations.Mapper;
-import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.*;
+
+import java.util.List;
 
 /**
  * 资产折旧方案 Mapper
@@ -22,7 +22,8 @@ public interface DepreciationSchemeMapper extends BaseMapperX<DepreciationScheme
                 .likeIfPresent(DepreciationSchemeDO::getName, reqVO.getName())
                 .eqIfPresent(DepreciationSchemeDO::getFirstTimeDepreciation, reqVO.getFirstTimeDepreciation())
                 .eqIfPresent(DepreciationSchemeDO::getRate, reqVO.getRate())
-                .eqIfPresent(DepreciationSchemeDO::getCategory, reqVO.getCategory())
+                .eqIfPresent(DepreciationSchemeDO::getCategoryCode, reqVO.getCategoryCode())
+                .eqIfPresent(DepreciationSchemeDO::getCategoryName, reqVO.getCategoryName())
                 .eqIfPresent(DepreciationSchemeDO::getEnabled, reqVO.getEnabled())
                 .betweenIfPresent(DepreciationSchemeDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(DepreciationSchemeDO::getId));
@@ -33,7 +34,8 @@ public interface DepreciationSchemeMapper extends BaseMapperX<DepreciationScheme
                 .likeIfPresent(DepreciationSchemeDO::getName, reqVO.getName())
                 .eqIfPresent(DepreciationSchemeDO::getFirstTimeDepreciation, reqVO.getFirstTimeDepreciation())
                 .eqIfPresent(DepreciationSchemeDO::getRate, reqVO.getRate())
-                .eqIfPresent(DepreciationSchemeDO::getCategory, reqVO.getCategory())
+                .eqIfPresent(DepreciationSchemeDO::getCategoryCode, reqVO.getCategoryCode())
+                .eqIfPresent(DepreciationSchemeDO::getCategoryName, reqVO.getCategoryName())
                 .eqIfPresent(DepreciationSchemeDO::getEnabled, reqVO.getEnabled())
                 .betweenIfPresent(DepreciationSchemeDO::getCreateTime, reqVO.getCreateTime())
             .orderByDesc(DepreciationSchemeDO::getId));

@@ -177,7 +177,7 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
         }
         Set<String> categorySet = schemeDOList.stream()
                 .flatMap(sche -> {
-                    String category = sche.getCategory();
+                    String category = sche.getCategoryCode();
                     String[] categories = category.split(",");
                     return Streams.of(categories);
                 })

@@ -1,12 +1,12 @@
 package com.sn.platform.module.building.controller.admin.depreciationscheme.vo;
 
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
+import lombok.Data;
+
 import java.math.BigDecimal;
-import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
-import com.alibaba.excel.annotation.*;
 
 @Schema(description = "管理后台 - 资产折旧方案 Response VO")
 @Data
@@ -29,9 +29,13 @@ public class DepreciationSchemeRespVO {
     @ExcelProperty("折旧率(百分数值，默认0)")
     private BigDecimal rate;
 
-    @Schema(description = "使用品率(使用逗号分割)")
-    @ExcelProperty("使用品率(使用逗号分割)")
-    private String category;
+    @Schema(description = "使用品类编码(逗号分割)")
+    @ExcelProperty("使用品类编码(逗号分割)")
+    private String categoryCode;
+
+    @Schema(description = "使用品类名称(逗号分割)")
+    @ExcelProperty("使用品类名称(逗号分割)")
+    private String categoryName;
 
     @Schema(description = "是否启用")
     @ExcelProperty("是否启用")

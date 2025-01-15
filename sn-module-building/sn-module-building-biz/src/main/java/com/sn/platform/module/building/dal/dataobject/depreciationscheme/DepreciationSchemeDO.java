@@ -1,12 +1,13 @@
 package com.sn.platform.module.building.dal.dataobject.depreciationscheme;
 
-import lombok.*;
-import java.util.*;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import lombok.*;
+
+import java.math.BigDecimal;
 
 /**
  * 资产折旧方案 DO
@@ -41,9 +42,13 @@ public class DepreciationSchemeDO extends BaseDO {
      */
     private BigDecimal rate;
     /**
-     * 使用品率(使用逗号分割)
+     * 使用品类ID(使用逗号分割)
      */
-    private String category;
+    private String categoryCode;
+    /**
+     * 使用品类名称(使用逗号分割)
+     */
+    private String categoryName;
     /**
      * 是否启用
      */

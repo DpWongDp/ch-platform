@@ -1,9 +1,8 @@
 package com.sn.platform.module.building.controller.admin.depreciationscheme.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
-import jakarta.validation.constraints.*;
+import lombok.Data;
+
 import java.math.BigDecimal;
 
 @Schema(description = "管理后台 - 资产折旧方案新增/修改 Request VO")
@@ -22,8 +21,11 @@ public class DepreciationSchemeSaveReqVO {
     @Schema(description = "折旧率(百分数值，默认0)")
     private BigDecimal rate;
 
-    @Schema(description = "使用品率(使用逗号分割)")
-    private String category;
+    @Schema(description = "使用品类编码(逗号分割)")
+    private String categoryCode;
+
+    @Schema(description = "使用品类名称(逗号分割)")
+    private String categoryName;
 
     @Schema(description = "是否启用")
     private Integer enabled;
