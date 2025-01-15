@@ -6,6 +6,7 @@ import lombok.Data;
 import org.elasticsearch.search.aggregations.bucket.histogram.DateHistogramInterval;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author wangyusi
@@ -29,6 +30,12 @@ public class PersonnelAccessHistogramReqBO {
 
     @Schema(description = "产品分类编码")
     private String categoryCode;
+
+    @Schema(description = "入园设备id列表")
+    private List<String> enterDeviceIdList;
+
+    @Schema(description = "出园设备id列表")
+    private List<String> exitDeviceIdList;
 
     @Schema(description = "通行类型")
     private Integer accessType;
