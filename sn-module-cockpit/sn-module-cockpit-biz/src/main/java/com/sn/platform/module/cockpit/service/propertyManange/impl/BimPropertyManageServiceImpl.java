@@ -46,7 +46,7 @@ import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmBimRecordRtspDTO;
 import com.sn.platform.module.security.api.security.dto.DeviceAlarmReqDTO;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
-import com.sn.platform.module.security.enums.security.TenantMeanEnum;
+import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;

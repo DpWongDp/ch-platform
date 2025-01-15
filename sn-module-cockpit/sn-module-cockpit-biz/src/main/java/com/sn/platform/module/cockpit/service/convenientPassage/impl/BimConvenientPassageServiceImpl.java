@@ -41,7 +41,7 @@ import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import com.sn.platform.module.security.api.visitrecord.VisitRecordReportApi;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
-import com.sn.platform.module.security.enums.security.TenantMeanEnum;
+import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

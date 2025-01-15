@@ -17,7 +17,6 @@ import com.sn.platform.framework.common.util.collection.CollectionUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.datapermission.core.util.DataPermissionUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
-import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import com.sn.platform.module.infra.api.config.ConfigApi;
 import com.sn.platform.module.infra.api.file.FileApi;
 import com.sn.platform.module.system.controller.admin.user.vo.profile.UserProfileUpdatePasswordReqVO;
@@ -542,14 +541,18 @@ public class AdminUserServiceImpl implements AdminUserService {
         );
         if (ObjectUtil.isNull(role)){
             //如果没有默认角色
-            log.error("当前租户没有设置默认流程发起人，租户id:[{}]", TenantContextHolder.getTenantId());
+            log.error("当前租户没有设置默认流程发起人角色，租户id:[{}]", TenantContextHolder.getTenantId());
             return null;
         }
         //2.获取流程默认发起人用户信息
-        UserRoleDO userRole = userRoleMapper.selectOne(UserRoleDO::getRoleId, role.getId());
+        List<UserRoleDO> userRoleList = userRoleMapper.selectList(UserRoleDO::getRoleId, role.getId());
+        if(CollUtil.isEmpty(userRoleList)){
+            log.error("当前租户没有设置默认流程发起人用户，租户id:[{}]", TenantContextHolder.getTenantId());
+            return null;
+        }
         AdminUserDO user = new AdminUserDO()
-                .setId(userRole.getUserId());
-        user.setTenantId(userRole.getTenantId());
+                .setId(userRoleList.get(0).getUserId());
+        user.setTenantId(userRoleList.get(0).getTenantId());
         return user;
     }
 }
