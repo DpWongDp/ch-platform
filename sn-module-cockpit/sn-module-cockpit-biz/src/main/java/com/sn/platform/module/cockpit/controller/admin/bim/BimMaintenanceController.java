@@ -13,6 +13,7 @@ import com.sn.platform.module.assets.api.product.ProductCategoryApi;
 import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BaseCountReqVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.MaintenanceReqVO;
 import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
 import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
@@ -206,8 +207,63 @@ public class BimMaintenanceController {
 
     }
 
+    @PostMapping("/maintenanceAnalysis/countByDeviceType")
+    @Operation(summary = "总保养系统排名", description = "总保养系统排名")
+    @PermitAll
+    public String countByDeviceType(MaintenanceReqVO countVO) {
+        BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
+        if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
+            Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
+            countDTO.setTenantId(tenantId);
+        }
+
+        //  获取所有系统类型
+        List<ProductCategoryRespDTO> productCategories = productCategoryApi.getTree("0").getCheckedData();
+
+        List<String> topSystemName = productCategories.stream().map(ProductCategoryRespDTO::getCategoryName).toList();
+
+        countDTO.setSystemCategoryName(topSystemName);
+        // 1. 获取设备类型统计数据
+        List<DeviceTypeOrderCountRespDTO> deviceTypeCounts = templateOrderApi.countByDeviceTypeRank(countDTO).getCheckedData();
+
+        // 2. 构建图表数据
+        Echarts echarts = new Echarts();
+
+        // 3. 设置X轴
+        XAxis xAxis = new XAxis();
+        xAxis.setType("category");
+        List<String> xAxisList = deviceTypeCounts.stream()
+                .map(DeviceTypeOrderCountRespDTO::getDeviceTypeName)
+                .collect(Collectors.toList());
+        xAxis.setData(xAxisList);
+
+        // 4. 设置Y轴
+        YAxis yAxis = new YAxis();
+        yAxis.setType("value");
+
+        // 5. 设置数据系列
+        List<Series> seriesList = new ArrayList<>();
+        Series series = new Series();
+        series.setType("bar");
+
+        // 获取统计数据
+        List<Integer> data = deviceTypeCounts.stream()
+                .map(DeviceTypeOrderCountRespDTO::getCount)
+                .collect(Collectors.toList());
+        series.setData(data);
+        seriesList.add(series);
+
+        // 6. 组装图表
+        echarts.setxAxis(xAxis);
+        echarts.setyAxis(yAxis);
+        echarts.setSeries(seriesList);
+
+        return JSONUtil.toJsonStr(echarts);
+    }
+
     @PostMapping("/maintenanceAnalysis/countByMonth")
     @Operation(summary = "每月保养量统计", description = "根据时间统计每月保养量")
+    @PermitAll
     public String maintenanceCountByMonth(BaseCountReqVO countVO) {
         BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
         if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
