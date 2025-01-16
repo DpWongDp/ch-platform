@@ -34,20 +34,20 @@ public interface BaseMessage {
     
     /**
      * 获取消息内容(json格式)
-     * <p>
-     *     <code>
-     *         {
-     *            "thingId": "1703948342276952064",
-     *            "messageId": "d5071aee451568ee85937b61238e420",
-     *            "messageType":
-     *            "payload": {
-     *              "geo": "110.784568,11.404040",
-     *              "wet": 32.0,
-     *              "temp": 29.6
-     *            }
+     * <pre>
+     *     {@code
+     *          {
+     *              "thingId": "1703948342276952064",
+     *              "messageId": "d5071aee451568ee85937b61238e420",
+     *              "messageType": "消息类型",
+     *              "payload": {
+     *                  "geo": "110.784568,11.404040",
+     *                  "wet": 32.0,
+     *                  "temp": 29.6
+     *              }
      *          }
-     *     </code>
-     * </p>
+     *     }
+     * </pre>
      */
     Map<String, Object> getPayload();
     

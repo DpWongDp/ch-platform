@@ -90,7 +90,7 @@ defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 spring:
   cloud:
     function:
-      definition: realtimeMessageConsumer
+      definition: realtimeMessageConsumer;realtimeMessageOnSceneConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       # Binding 配置项，对应 BindingProperties Map
@@ -100,6 +100,11 @@ spring:
           destination: ${defaultPrefix}tp_assets_properties_report
           content-type: application/json
           group: ${defaultPrefix}tp_assets_properties_report_group
+        # 场景联动消费者
+        realtimeMessageOnSceneConsumer-in-0:
+          destination: ${defaultPrefix}tp_assets_properties_report
+          content-type: application/json
+          group: ${defaultPrefix}tp_assets_properties_report_on_scene_group
         messageResultProducer-out-0: # out 生产者
           destination: ${defaultPrefix}tp_rule_message_result
           group: ${defaultPrefix}tp_rule_message_result_group

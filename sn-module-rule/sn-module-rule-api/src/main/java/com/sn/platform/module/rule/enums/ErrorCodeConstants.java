@@ -23,4 +23,14 @@ public interface ErrorCodeConstants {
     
     // ========== 告警级别 1_019_005_001 ==========
     ErrorCode NOTICE_LEVEL_NOT_EXISTS = new ErrorCode(1_019_005_001, "告警级别不存在");
+
+    // ========== 场景信息 1_019_006_001 ==========
+    ErrorCode SCENE_NOT_EXISTS = new ErrorCode(1_019_006_001, "场景信息不存在");
+
+    // ========== 场景执行器 1_019_007_001 ==========
+    ErrorCode SCENE_ACTION_NOT_EXISTS = new ErrorCode(1_019_007_001, "场景执行器不存在");
+
+    // ========== 场景触发器 1_019_008_001 ==========
+    ErrorCode SCENE_TRIGGER_NOT_EXISTS = new ErrorCode(1_019_008_001, "场景触发器不存在");
+
 }
