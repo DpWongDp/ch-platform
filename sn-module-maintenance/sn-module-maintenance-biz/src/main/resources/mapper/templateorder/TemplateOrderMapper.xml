@@ -105,7 +105,7 @@
     <select id="countRateByDay" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO">
         select
         DATE_FORMAT(create_time, '%d') as label,
-        ROUND(IFNULL(SUM(CASE WHEN `status` = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*) ,0),0 ),4) as rate
+        ROUND(IFNULL(SUM(CASE WHEN `status` = #{reqBO.status} THEN 1 ELSE 0 END) / NULLIF(COUNT(*) ,0),0 ),4) as rate
         from maintenance_template_order
         <where>
             <if test="reqBO.startTime != null and reqBO.endTime != null">
