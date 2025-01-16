@@ -1,6 +1,7 @@
 package com.sn.platform.module.security.service.alarmrecord.report;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.nacos.shaded.com.google.common.collect.Maps;
@@ -247,7 +248,8 @@ public class AlarmReportServiceImpl {
     public List<KeyValue<String, BigDecimal>> trendAlarmRecordByMonth(ReportAlarmReqVO reqVO) {
         DateIntervalEnum interval = valueOf(reqVO.getInterval());
         List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(
-                reqVO.getStartTime(), reqVO.getEndTime(), interval);
+                LocalDateTimeUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss"),
+                LocalDateTimeUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss"), interval);
         return dateRangeList.stream()
                 .map(dateTimes -> new KeyValue<>(
                         getDimensionNameOf(dateTimes[0], interval),
@@ -332,7 +334,8 @@ public class AlarmReportServiceImpl {
     public List<KeyValue<String, BigDecimal>> alarmOrderTrend(ReportAlarmReqVO reqVO) {
         DateIntervalEnum interval = valueOf(reqVO.getInterval());
         List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(
-                reqVO.getStartTime(), reqVO.getEndTime(), interval);
+                LocalDateTimeUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss"),
+                LocalDateTimeUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss"), interval);
         return dateRangeList.stream()
                 .map(dateTimes -> new KeyValue<>(
                         getDimensionNameOf(dateTimes[0], interval),

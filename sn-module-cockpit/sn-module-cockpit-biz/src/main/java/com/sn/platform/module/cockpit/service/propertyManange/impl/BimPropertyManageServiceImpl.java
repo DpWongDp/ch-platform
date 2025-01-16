@@ -17,6 +17,8 @@ import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
+import com.sn.platform.module.building.api.meeting.MeetingApi;
+import com.sn.platform.module.building.api.storage.StoreBillDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.BimProcessDataUtil;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
@@ -36,6 +38,7 @@ import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.CountOrderStatusRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
+import com.sn.platform.module.maintenance.api.templateorder.TemplateOrderApi;
 import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
 import com.sn.platform.module.security.api.parking.ParkingReportApi;
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
@@ -85,7 +88,13 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     private RepairOrderApi repairOrderApi;
 
     @Resource
+    private TemplateOrderApi templateOrderApi;
+
+    @Resource
     private DeviceApi deviceApi;
+
+    @Resource
+    private MeetingApi meetingApi;
 
     @Resource
     private BimConvenientPassageService bimConvenientPassageService;
@@ -124,7 +133,8 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
 
     @Override
     public String findMixStorageList(BaseCountDTO countDTO) {
-        return JSONUtil.toJsonStr(Lists.newArrayList());
+        List<StoreBillDTO> checkedData = meetingApi.getTodayStorageList().getCheckedData();
+        return JSONUtil.toJsonStr(checkedData);
     }
 
     @Override
@@ -209,6 +219,33 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     public String countDeviceStatusRate(BaseCountDTO countDTO) {
         List<Map<String, Object>> list = generateSampleData();
         return JSONUtil.toJsonStr(EchartsUtils.createDay(mapToJson(countDTO), list));
+    }
+
+    @Override
+    public List<Map<String, Object>> countOrderFinishRateByDay(CountFinishRateByDayReqVO reqVO) {
+        //时间处理
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
+        LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
+        LocalDateTime endTime = LocalDateTime.parse(reqVO.getEndTime(), formatter);
+        //租户处理
+        Long tenantId = null;
+        if(! "1".equals(reqVO.getDeviceLocationCode())){
+            //查询
+            SpaceRespDTO space = spaceApi.getSpaceByCodeIgnoreTenant(reqVO.getDeviceLocationCode()).getCheckedData();
+            if (ObjectUtil.isNotNull(space)){
+                tenantId = space.getTenantId();
+            }
+        }
+        //封装请求对象
+        CountOrderStatusReqDTO reqDTO = CountOrderStatusReqDTO.builder()
+                .startTime(startTime)
+                .endTime(endTime)
+                .tenantId(tenantId).build();
+        //查询
+        List<OrderCompletedRateRespDTO> rateList = templateOrderApi.countRateByDay(reqDTO).getCheckedData();
+        //数据处理
+        List<BigDecimal> valueList = rateList.stream().map(OrderCompletedRateRespDTO::getRate).toList();
+        return bimProcessDataUtil.processEchartsCreateDayData(valueList);
     }
 
     @Override
@@ -342,6 +379,13 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
         Optional.of(statusRespDTO.getSumTotal()).ifPresent(result::setTotal);
         return result;
     }
+
+    @Override
+    public DeviceStatisticsRespDTO countDeviceStatusSpecifiedTenant(String deviceLocationCode) {
+        String tenantId = TenantMeanEnum.getTenantIdByCode(deviceLocationCode);
+        return deviceApi.countDeviceStatusSpecifiedTenant(Long.valueOf(tenantId)).getCheckedData();
+    }
+
 
     // 假数据方法，用于生成未开发的接口数据
 

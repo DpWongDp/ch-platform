@@ -33,4 +33,7 @@ public class ParkingRecordStatisticsReqVO {
     @NotNull(message = "时间间隔不能为空")
     private Integer interval;
 
+    @Schema(description = "停车场编号")
+    private String parkingCodes;
+
 }

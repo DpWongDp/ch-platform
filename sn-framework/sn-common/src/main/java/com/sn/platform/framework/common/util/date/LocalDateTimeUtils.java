@@ -605,4 +605,33 @@ public class LocalDateTimeUtils {
             default -> throw new IllegalArgumentException("Unsupported interval: " + interval);
         }
     }
+
+    /**
+     * 根据时间间隔类型返回时间维度格式
+     * @param interval 时间间隔类型（0: 时，1: 天，2: 周，3: 月，4: 季度，5: 年）
+     * @return 时间格式
+     */
+    public static String getFormatToInterval(Integer interval){
+        switch (interval) {
+            case 0 -> { // 时
+                return DateUtils.FORMAT_HOUR_MINUTE;
+            }
+            case 1 -> { // 天
+                return DateUtils.FORMAT_YEAR_MONTH_DAY;
+            }
+            case 2 -> { // 周 (以周一为起始)
+                return DateUtils.FORMAT_YEAR_MONTH_DAY;
+            }
+            case 3 -> { // 月
+                return DateUtils.FORMAT_YEAR_MONTH_DAY;
+            }
+            case 4 -> { // 季度
+                return DateUtils.FORMAT_YEAR_MONTH_DAY;
+            }
+            case 5 -> { // 年
+                return DateUtils.FORMAT_YEAR_MONTH;
+            }
+            default -> throw new IllegalArgumentException("Unsupported interval: " + interval);
+        }
+    }
 }

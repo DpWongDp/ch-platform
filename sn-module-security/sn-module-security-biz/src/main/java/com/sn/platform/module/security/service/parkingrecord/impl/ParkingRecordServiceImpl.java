@@ -2,6 +2,8 @@ package com.sn.platform.module.security.service.parkingrecord.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -9,17 +11,13 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.number.NumberUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.*;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.HomeParkingDayRespVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordStandardPageRespVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTenantCountRespVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTrendRespVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.*;
 import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import com.sn.platform.module.security.dal.mysql.parkingrecord.ParkingRecordMapper;
 import com.sn.platform.module.security.enums.parking.ParkingRecordAccessTypeEnum;
@@ -35,6 +33,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -210,6 +209,45 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
     }
 
     @Override
+    public ParkingRecordWeekRespVO statisticsRecordWeek(String parkingCodes) {
+        List<String> dimension = new ArrayList<>();
+        List<Long> thisEnter = new ArrayList<>();
+        List<Long> lastEnter = new ArrayList<>();
+        Date now = new Date();
+        DateTime thisWeek = DateUtil.beginOfWeek(now);
+        DateTime startDay = DateUtil.beginOfDay(thisWeek);
+        do{
+            DateTime thisDay = startDay;
+            DateTime endDay = DateUtil.endOfDay(startDay);
+            dimension.add(DateUtil.format(startDay, "MM-dd"));
+            //统计本次进园数
+            LambdaQueryWrapper<ParkingRecordDO> enterWrapper = new LambdaQueryWrapperX<ParkingRecordDO>()
+                    .between(ParkingRecordDO::getInTime, DateUtil.formatDateTime(thisDay), DateUtil.formatDateTime(endDay))
+                    .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode());
+            if(StrUtil.isNotBlank(parkingCodes)){
+                enterWrapper.in(ParkingRecordDO::getParkCode, StrUtil.split(parkingCodes, ","));
+            }
+            thisEnter.add(parkingRecordMapper.selectCount(enterWrapper));
+            //统计上次进园数
+            LambdaQueryWrapper<ParkingRecordDO> lastEnterWrapper = new LambdaQueryWrapperX<ParkingRecordDO>()
+                    .between(ParkingRecordDO::getInTime, DateUtil.formatDateTime(DateUtil.offsetWeek(thisDay, -1)),
+                            DateUtil.formatDateTime(DateUtil.offsetWeek(endDay, -1)))
+                    .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode());
+            if(StrUtil.isNotBlank(parkingCodes)){
+                lastEnterWrapper.in(ParkingRecordDO::getParkCode, StrUtil.split(parkingCodes, ","));
+            }
+            lastEnter.add(parkingRecordMapper.selectCount(lastEnterWrapper));
+
+            // 加一天
+            startDay = DateUtil.offsetDay(startDay, 1);
+        } while (DateUtil.endOfWeek(now).compareTo(DateUtil.endOfDay(startDay)) >= 0);
+        return ParkingRecordWeekRespVO.builder()
+                .dimension(dimension)
+                .thisEnter(thisEnter)
+                .lastEnter(lastEnter).build();
+    }
+
+    @Override
     public List<ParkingRecordTrendRespVO> statisticsRecordTrend(ParkingRecordStatisticsReqVO reqVO) {
         List<ParkingRecordTrendRespVO> respList = new ArrayList<>();
         if (ObjectUtil.isNull(reqVO) || reqVO.getStartTime().isAfter(reqVO.getEndTime())){
@@ -230,16 +268,26 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
             respList = dateRangeList.stream()
                     .map(dateTimes -> {
                         String dimension = dateTimes[0].format(
-                                DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+                                DateTimeFormatter.ofPattern(LocalDateTimeUtils.getFormatToInterval(interval.getInterval()))
                         );
                         //统计进园数
-                        Long enter = parkingRecordMapper.selectCount(new LambdaQueryWrapperX<ParkingRecordDO>()
+                        LambdaQueryWrapper<ParkingRecordDO> enterWrapper = new LambdaQueryWrapperX<ParkingRecordDO>()
                                 .between(ParkingRecordDO::getInTime, dateTimes[0], dateTimes[1])
-                                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode()));
+                                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode());
+                        if(StrUtil.isNotBlank(reqVO.getParkingCodes())){
+                            enterWrapper.in(ParkingRecordDO::getParkCode, StrUtil.split(reqVO.getParkingCodes(), ","));
+                        }
+                        Long enter = parkingRecordMapper.selectCount(enterWrapper);
                         //统计出园数
-                        Long exit = parkingRecordMapper.selectCount(new LambdaQueryWrapperX<ParkingRecordDO>()
+                        LambdaQueryWrapper<ParkingRecordDO> exitWrapper = new LambdaQueryWrapperX<ParkingRecordDO>()
                                 .between(ParkingRecordDO::getOutTime, dateTimes[0], dateTimes[1])
-                                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode()));
+                                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode());
+                        if(StrUtil.isNotBlank(reqVO.getParkingCodes())){
+                            exitWrapper.in(ParkingRecordDO::getParkCode, StrUtil.split(reqVO.getParkingCodes(), ","));
+                        }
+                        Long exit = parkingRecordMapper.selectCount(exitWrapper);
+
+
                         return ParkingRecordTrendRespVO.builder()
                                 .dimension(dimension)
                                 .enter(enter)
