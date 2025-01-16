@@ -3,10 +3,7 @@ package com.sn.platform.module.security.service.parkingrecord;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.*;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.HomeParkingDayRespVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordStandardPageRespVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTenantCountRespVO;
-import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.ParkingRecordTrendRespVO;
+import com.sn.platform.module.security.controller.admin.parkingrecord.vo.resp.*;
 import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import jakarta.validation.Valid;
 
@@ -92,6 +89,13 @@ public interface ParkingRecordService extends IService<ParkingRecordDO> {
      * @return 趋势统计结果
      */
     List<ParkingRecordTrendRespVO> statisticsRecordTrend(ParkingRecordStatisticsReqVO reqVO);
+
+    /**
+     * 近一周进园与上周统计数据对比
+     * @param parkingCodes 停车场编号
+     * @return 统计结果
+     */
+    ParkingRecordWeekRespVO statisticsRecordWeek(String parkingCodes);
 
     /**
      * 统计车辆进场情况
