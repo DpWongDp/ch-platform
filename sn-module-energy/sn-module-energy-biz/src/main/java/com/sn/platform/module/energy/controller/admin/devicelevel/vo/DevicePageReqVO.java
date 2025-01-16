@@ -11,16 +11,22 @@ import lombok.ToString;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class DevicePageReqVO extends PageParam {
+
     @Schema(description = "多个产品编号（逗号分割）")
     private String productCodes;
+
     @Schema(description = "设备名称")
     private String deviceName;
+
     @Schema(description = "空间名称")
     private String spaceName;
+
     @Schema(description = "空间id")
-    private Integer spaceId;
+    private String spaceId;
+
     @Schema(description = "类型")
     private Integer type;
+
     @Schema(description = "产品分类编码")
     private String productCategoryCode;
 }

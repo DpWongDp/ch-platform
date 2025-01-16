@@ -96,7 +96,7 @@ public interface DeviceLevelMapper extends BaseMapperX<DeviceLevelDO> {
                 .orderByDesc(DeviceLevelDO::getId));
     }
     
-    List<DeviceLevelDO> getListBySpaceId(@Param("type") Integer type, @Param("spaceId") Integer spaceId);
+    List<DeviceLevelDO> getListBySpaceId(@Param("type") Integer type, @Param("spaceId") String spaceId);
 
     /**
      * 连表分页查询设备级别与位置信息
