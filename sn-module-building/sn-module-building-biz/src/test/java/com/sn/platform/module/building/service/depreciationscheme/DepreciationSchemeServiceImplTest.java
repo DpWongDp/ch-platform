@@ -108,7 +108,8 @@ public class DepreciationSchemeServiceImplTest extends BaseDbUnitTest {
            o.setName(null);
            o.setFirstTimeDepreciation(null);
            o.setRate(null);
-           o.setCategory(null);
+           o.setCategoryCode(null);
+           o.setCategoryName(null);
            o.setEnabled(null);
            o.setCreateTime(null);
        });
@@ -120,7 +121,7 @@ public class DepreciationSchemeServiceImplTest extends BaseDbUnitTest {
        // 测试 rate 不匹配
        depreciationSchemeMapper.insert(cloneIgnoreId(dbDepreciationScheme, o -> o.setRate(null)));
        // 测试 category 不匹配
-       depreciationSchemeMapper.insert(cloneIgnoreId(dbDepreciationScheme, o -> o.setCategory(null)));
+       depreciationSchemeMapper.insert(cloneIgnoreId(dbDepreciationScheme, o -> o.setCategoryCode(null)));
        // 测试 enabled 不匹配
        depreciationSchemeMapper.insert(cloneIgnoreId(dbDepreciationScheme, o -> o.setEnabled(null)));
        // 测试 createTime 不匹配
@@ -130,7 +131,7 @@ public class DepreciationSchemeServiceImplTest extends BaseDbUnitTest {
        reqVO.setName(null);
        reqVO.setFirstTimeDepreciation(null);
        reqVO.setRate(null);
-       reqVO.setCategory(null);
+       reqVO.setCategoryCode(null);
        reqVO.setEnabled(null);
        reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
 

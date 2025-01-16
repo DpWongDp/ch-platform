@@ -56,15 +56,16 @@
             <version>${revision}</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-rule-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
         <!-- 业务组件 -->
         <dependency>
             <groupId>com.sn.platform</groupId>
             <artifactId>sn-spring-boot-starter-banner</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>com.sn.platform</groupId>
-            <artifactId>sn-spring-boot-starter-biz-operatelog</artifactId>
         </dependency>
         <dependency>
             <groupId>com.sn.platform</groupId>
@@ -205,6 +206,7 @@
             <artifactId>sn-spring-boot-starter-biz-es</artifactId>
         </dependency>
     </dependencies>
+
     <build>
         <!-- 设置构建的 jar 包名 -->
         <finalName>${project.artifactId}</finalName>
@@ -230,10 +232,16 @@
                 <!-- 根据选择环境进行打包编译 -->
                 <includes>
                     <!-- 能让配置文件中@profiles.active@生效 -->
-                    <include>**/*.*</include>
+                    <include>application.yaml</include>
+                    <include>bootstrap.yaml</include>
+                    <include>application-${profiles.active}.yaml</include>
+                    <include>bootstrap-${profiles.active}.yaml</include>
+                    <include>**/*.xml</include>
+                    <include>**/*.html</include>
                 </includes>
             </resource>
         </resources>
     </build>
+
 
 </project>

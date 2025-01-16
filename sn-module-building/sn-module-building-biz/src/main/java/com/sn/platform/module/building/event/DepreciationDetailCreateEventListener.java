@@ -66,7 +66,7 @@ public class DepreciationDetailCreateEventListener {
             // 折旧方案
             DepreciationSchemeDO schemeDO = depreciationSchemeService.getDepreciationScheme(scheme.getId());
             Assert.notNull(schemeDO, "折旧方案不存在, ID=" + scheme.getId());
-            String category = schemeDO.getCategory();
+            String category = schemeDO.getCategoryCode();
             String[] categoryArr = category.split(StrUtil.COMMA);
             if (ArrayUtil.isEmpty(categoryArr)) {
                 log.error("[createDetailEventListener] 创建折旧明细数据失败, 折旧方案(ID=[{}])为空", schemeDO.getId());

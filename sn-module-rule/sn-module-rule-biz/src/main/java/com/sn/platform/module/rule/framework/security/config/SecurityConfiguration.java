@@ -11,7 +11,7 @@ import org.springframework.security.config.annotation.web.configurers.AuthorizeH
 /**
  * Risk 模块的 Security 配置
  */
-@Configuration(proxyBeanMethods = false, value = "rulesSecurityConfiguration")
+@Configuration(proxyBeanMethods = false, value = "ruleSecurityConfiguration")
 public class SecurityConfiguration {
 
     @Value("${spring.boot.admin.context-path:''}")

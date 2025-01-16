@@ -5,12 +5,12 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONConfig;
 import cn.hutool.json.JSONUtil;
-import com.esotericsoftware.minlog.Log;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleDeviceVO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
 import com.sn.platform.module.rule.solt.CustomContext;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.ObjectUtils;
 
 import java.util.List;
@@ -20,6 +20,7 @@ import java.util.Map;
  * @author laona
  * @since 2024-10-09
  */
+@Slf4j
 @LiteflowComponent(value = "msgCheckCmp", name = "消息检查CMP" )
 public class MessageCheckComponent extends NodeComponent {
     
@@ -45,7 +46,7 @@ public class MessageCheckComponent extends NodeComponent {
         if (CollectionUtil.isNotEmpty(ruleDeviceVOS)) {
             context.setDeviceVOList(ruleDeviceVOS);
         }
-        Log.debug("[MessageCheckComponent] ruleDeviceVOS: [{}]", JSONUtil.toJsonStr(context, jsonConfig));
+        log.debug("[MessageCheckComponent] ruleDeviceVOS: [{}]", JSONUtil.toJsonStr(context, jsonConfig));
     }
     
     private void ending() {

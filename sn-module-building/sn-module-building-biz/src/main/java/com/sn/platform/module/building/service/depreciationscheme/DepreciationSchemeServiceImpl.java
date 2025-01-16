@@ -41,7 +41,7 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
         // 插入
         DepreciationSchemeDO depreciationScheme = BeanUtils.toBean(createReqVO, DepreciationSchemeDO.class);
         // 检查资产品类方案
-        existsLegalSchemeOnCategory(depreciationScheme.getCategory());
+        existsLegalSchemeOnCategory(depreciationScheme.getCategoryCode());
         depreciationSchemeMapper.insert(depreciationScheme);
 
         // 推送创建折旧明细事件
@@ -62,7 +62,7 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
         }
         boolean exists = depreciationSchemeMapper.exists(
                 Wrappers.lambdaQuery(DepreciationSchemeDO.class)
-                        .like(DepreciationSchemeDO::getCategory, category)
+                        .like(DepreciationSchemeDO::getCategoryCode, category)
                         .eq(DepreciationSchemeDO::getEnabled, 1)
                         .eq(DepreciationSchemeDO::getDeleted, 0)
         );
@@ -76,7 +76,7 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
         // 校验存在
         validateDepreciationSchemeExists(updateReqVO.getId());
         // 检查资产品类方案
-        existsLegalSchemeOnCategory(updateReqVO.getCategory());
+        existsLegalSchemeOnCategory(updateReqVO.getCategoryCode());
         // 更新
         DepreciationSchemeDO updateObj = BeanUtils.toBean(updateReqVO, DepreciationSchemeDO.class);
         depreciationSchemeMapper.updateById(updateObj);

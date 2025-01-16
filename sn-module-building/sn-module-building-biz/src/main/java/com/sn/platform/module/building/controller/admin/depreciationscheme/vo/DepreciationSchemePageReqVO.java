@@ -1,11 +1,13 @@
 package com.sn.platform.module.building.controller.admin.depreciationscheme.vo;
 
-import lombok.*;
-import java.util.*;
-import io.swagger.v3.oas.annotations.media.Schema;
 import com.sn.platform.framework.common.pojo.PageParam;
-import java.math.BigDecimal;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
@@ -25,8 +27,11 @@ public class DepreciationSchemePageReqVO extends PageParam {
     @Schema(description = "折旧率(百分数值，默认0)")
     private BigDecimal rate;
 
-    @Schema(description = "使用品率(使用逗号分割)")
-    private String category;
+    @Schema(description = "使用品类编码(逗号分割)")
+    private String categoryCode;
+
+    @Schema(description = "使用品类名称(逗号分割)")
+    private String categoryName;
 
     @Schema(description = "是否启用")
     private Integer enabled;
