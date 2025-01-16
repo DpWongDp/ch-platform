@@ -80,4 +80,25 @@
         ORDER BY day
     </select>
 
+    <select id="countByDeviceType" resultType="com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO">
+        SELECT
+            IFNULL( cate.category_name, '其它' ) AS deviceTypeName,
+            COUNT( mpo.id ) AS count
+        FROM
+            `ch-maintenance`.maintenance_patrol_order mpo
+                LEFT JOIN `ch-maintenance`.maintenance_patrol_order_device mpod ON mpo.id = mpod.order_id
+                LEFT JOIN `ch-assets`.assets_device dev ON mpod.device_id = dev.id
+                LEFT JOIN `ch-assets`.assets_product prod ON dev.product_id = prod.id
+                LEFT JOIN `ch-assets`.assets_product_category cate ON prod.classified_id = cate.id
+        <where>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND mpo.repair_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+        GROUP BY
+            cate.category_name
+        ORDER BY
+            count DESC
+    </select>
+
 </mapper>

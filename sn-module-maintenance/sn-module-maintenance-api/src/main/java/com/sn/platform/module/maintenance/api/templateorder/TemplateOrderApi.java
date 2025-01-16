@@ -1,6 +1,7 @@
 package com.sn.platform.module.maintenance.api.templateorder;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
@@ -41,4 +42,13 @@ public interface TemplateOrderApi {
     @PostMapping(PREFIX + "/maintenanceAnalysis/countByDay")
     @Operation(summary = "统计某月下每天保养工单数")
     CommonResult<List<OrderDayCountRespDTO>> countByDay(@RequestBody BaseCountDTO countDTO);
+
+    /**
+     * 近一月各大系统保养任务量统计
+     * @param countDTO 请求参数
+     * @return 结果
+     */
+    @PostMapping(PREFIX + "/maintenanceAnalysis/countByDeviceTypeRank")
+    @Operation(summary = "近一月各大系统保养任务量统计")
+    CommonResult<List<DeviceTypeOrderCountRespDTO>> countByDeviceTypeRank(@RequestBody BaseCountDTO countDTO);
 }

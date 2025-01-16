@@ -8,6 +8,7 @@ import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
@@ -188,4 +189,6 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
      * @return 每日统计数据
      */
     List<OrderDayCountRespDTO> countByDay(@Param("dto") BaseCountDTO countDTO);
+
+    List<DeviceTypeOrderCountRespDTO> countByDeviceType(@Param("dto") BaseCountDTO countDTO);
 }

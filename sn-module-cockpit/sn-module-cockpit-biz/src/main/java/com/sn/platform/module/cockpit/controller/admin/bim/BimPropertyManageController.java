@@ -108,7 +108,7 @@ public class BimPropertyManageController {
         BimResultVO vo = new BimResultVO();
         Map<String, FinishRateRespVO> map = bimPropertyManageService.finishRateByDeviceLocationId(deviceLocationCode);
         vo.setCode("200");
-        vo.setMsg(JSONUtil.toJsonStr(map));
+        vo.setMsg(map);
         return JSONUtil.toJsonStr(vo);
     }
 
