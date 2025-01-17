@@ -3,6 +3,7 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONConfig;
 import cn.hutool.json.JSONUtil;
+import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
@@ -56,10 +57,9 @@ public class BimPropertyManageController {
     }
 
     @GetMapping("/inStorage/findMixStorageList")
-    @Operation(summary = "资产出入库情况", description = "根据条件查询资产出入库情况")
+    @Operation(summary = "今日资产出入情况", description = "根据条件查询资产出入库情况")
     @PermitAll
     public String findMixStorageList(BaseCountDTO countDTO) {
-        //TODO：待开发
         return bimPropertyManageService.findMixStorageList(countDTO);
     }
 
@@ -121,6 +121,14 @@ public class BimPropertyManageController {
         return bimPropertyManageService.countDeviceStatusRate(countDTO);
     }
 
+    @GetMapping("/maintenanceOrderAnalysis/countOrderFinishRateByDay")
+    @Operation(summary = "设备维保完成率", description = "查询某月内园区，房建，洞库的在线趋势")
+    @PermitAll
+    public String countOrderFinishRateByDay(CountFinishRateByDayReqVO reqVO) {
+        List<Map<String, Object>> list = bimPropertyManageService.countOrderFinishRateByDay(reqVO);
+        return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO), list));
+    }
+
     @GetMapping("/repairAnalysis/countFinishRateByDay")
     @Operation(summary = "设备修复完成率", description = "查询某月内园区，房建，洞库的设备（工单）修复完成率")
     @PermitAll
@@ -170,4 +178,16 @@ public class BimPropertyManageController {
         vo.setMsg(list);
         return JSONUtil.toJsonStr(vo);
     }
+
+    @GetMapping("/deviceAnalysis/countDeviceStatus")
+    @Operation(summary = "统计设备在离线数量", description = "根据区域编码统计统计设备在离线数量")
+    @PermitAll
+    public String countDeviceStatus(@RequestParam(value = "deviceLocationCode") String deviceLocationCode) {
+        BimResultVO vo = new BimResultVO();
+        DeviceStatisticsRespDTO dto = bimPropertyManageService.countDeviceStatusSpecifiedTenant(deviceLocationCode);
+        vo.setCode("200");
+        vo.setMsg(dto);
+        return JSONUtil.toJsonStr(vo);
+    }
+
 }

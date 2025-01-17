@@ -550,7 +550,7 @@
         inner join assets_product pro on pro.id = d.product_id
         inner join assets_product_category ca on pro.classified_id = ca.id
         <where>
-            AND d.deleted = 0 AND pro.deleted = 0 AND ca.deleted = 0
+            AND d.deleted = 0 AND pro.deleted = 0 AND ca.deleted = 0 AND ca.category_code != 'all'
             <if test="reqVO.categoryCode != null and reqVO.categoryCode != ''">
                 and ca.category_code in
                 <foreach item="categoryCode" index="index" collection="reqVO.categoryCode.split(',')" open="(" separator="," close=")">
@@ -578,10 +578,12 @@
         SELECT ca.category_code AS categoryCode,
                ca.category_name AS categoryName,
                IFNULL(SUM(IF(d.state = 'online',1,0)),0) AS online,
+               IFNULL(SUM(IF(d.state = 'offline',1,0)),0) AS offline,
                COUNT(*) AS total
         FROM assets_device d
         INNER JOIN assets_product pro on pro.id = d.product_id
         INNER JOIN assets_product_category ca on pro.classified_id = ca.id
+        WHERE ca.category_code != 'all'
         GROUP BY ca.category_code
     </select>
 
@@ -646,6 +648,18 @@
         </where>
         GROUP BY
             ap.product_code;
+    </select>
+
+    <select id="countDeviceOnlineRate" resultType="com.sn.platform.module.assets.api.device.dto.DeviceOnlineRateRespDTO">
+        SELECT ca.category_code AS categoryCode,
+               ca.category_name AS categoryName,
+               ROUND(IFNULL(SUM(CASE WHEN d.state = 'online' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 0), 4) AS onlineRate
+        FROM assets_device d
+                 INNER JOIN assets_product pro on pro.id = d.product_id
+                 INNER JOIN assets_product_category ca on pro.classified_id = ca.id
+        WHERE ca.category_code != 'all'
+        GROUP BY ca.category_code
+        ORDER BY onlineRate DESC
     </select>
 
 </mapper>

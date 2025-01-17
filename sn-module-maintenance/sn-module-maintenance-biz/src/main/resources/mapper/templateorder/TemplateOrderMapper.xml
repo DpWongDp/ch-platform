@@ -101,4 +101,34 @@
             count DESC
     </select>
 
+
+    <select id="countRateByDay" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO">
+        select
+        DATE_FORMAT(create_time, '%d') as label,
+        ROUND(IFNULL(SUM(CASE WHEN `status` = #{reqBO.status} THEN 1 ELSE 0 END) / NULLIF(COUNT(*) ,0),0 ),4) as rate
+        from maintenance_template_order
+        <where>
+            <if test="reqBO.startTime != null and reqBO.endTime != null">
+                AND create_time BETWEEN #{reqBO.startTime} AND #{reqBO.endTime}
+            </if>
+        </where>
+        GROUP BY label
+        ORDER BY label
+    </select>
+
+    <select id="countOrderTrend" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderTrendRespDTO">
+        SELECT
+        DATE_FORMAT(create_time, '%m-%d') AS label,
+        IFNULL(SUM(IF(status = #{reqBO.status} , 1, 0)),0) AS processed,
+        IFNULL(SUM(IF(IFNULL(status, '') != #{reqBO.status}, 1, 0)),0) AS pending,
+        COUNT(*) AS total
+        FROM maintenance_template_order
+        WHERE 1=1
+        <if test="reqBO.startTime != null and reqBO.endTime != null">
+            AND create_time BETWEEN #{reqBO.startTime} AND #{reqBO.endTime}
+        </if>
+        GROUP BY label
+        ORDER BY label
+    </select>
+
 </mapper>

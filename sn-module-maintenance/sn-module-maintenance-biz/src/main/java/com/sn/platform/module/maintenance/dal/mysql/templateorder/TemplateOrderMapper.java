@@ -9,10 +9,12 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderTrendRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateAnalysisRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderExportReqVO;
@@ -190,5 +192,19 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
      */
     List<OrderDayCountRespDTO> countByDay(@Param("dto") BaseCountDTO countDTO);
 
+    /**
+     * 统计某段时间内每天的保养工单总数、已完成数、未完成数
+     * @param reqBO 请求参数(包括：开始时间、结束时间、统计标准状态)
+     * @return 统计结果
+     */
+    List<OrderTrendRespDTO> countOrderTrend(@Param("reqBO") RepairOrderCountReqBO reqBO);
+
     List<DeviceTypeOrderCountRespDTO> countByDeviceType(@Param("dto") BaseCountDTO countDTO);
+
+    /**
+     * 统计某月每一天的维保完成率
+     * @param reqBO 请求参数(包括：开始时间、结束时间、统计标准状态)
+     * @return 统计结果
+     */
+    List<OrderCompletedRateRespDTO> countRateByDay(@Param("reqBO") RepairOrderCountReqBO reqBO);
 }

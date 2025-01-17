@@ -1,5 +1,6 @@
 package com.sn.platform.module.cockpit.service.propertyManange;
 
+import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateAccessControl;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
@@ -97,6 +98,13 @@ public interface BimPropertyManageService {
      * @param reqVO 请求参数(包括：区域编码、开始时间、结束时间)
      * @return 统计结果
      */
+    List<Map<String, Object>> countOrderFinishRateByDay(CountFinishRateByDayReqVO reqVO);
+
+    /**
+     * 查询设备修复完成率，统计某月内园区、房建、洞库的设备工单修复完成情况。
+     * @param reqVO 请求参数(包括：区域编码、开始时间、结束时间)
+     * @return 统计结果
+     */
     List<Map<String, Object>> countFinishRateByDay(CountFinishRateByDayReqVO reqVO);
 
     /**
@@ -131,4 +139,11 @@ public interface BimPropertyManageService {
      * @return 统计结果list
      */
      List<CountChildrenDeviceRespVO> countChildrenDevice(String deviceLocationCode);
+
+    /**
+     * 按照租户ID，查询对应的设备在离线数量。
+     * @param deviceLocationCode 区域编码
+     * @return 设备在离线数量
+     */
+     DeviceStatisticsRespDTO countDeviceStatusSpecifiedTenant(String deviceLocationCode);
 }

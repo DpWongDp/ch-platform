@@ -6,10 +6,12 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.building.api.storage.StoreBillDTO;
 import com.sn.platform.module.building.controller.admin.storebill.vo.StoreBillPageReqVO;
 import com.sn.platform.module.building.dal.dataobject.storebill.StoreBillDO;
 import org.apache.commons.lang.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -59,4 +61,19 @@ public interface StoreBillMapper extends BaseMapperX<StoreBillDO> {
         }
        return this.selectList(lqw);
     }
+
+    @Select("SELECT " +
+            "id, " +
+            "property_name, " +
+            "space_name, " +
+            "CASE store_status " +
+            "    WHEN 0 THEN '入库' " +
+            "    WHEN 1 THEN '出库' " +
+            "    ELSE '未知' " +
+            "END AS store_status " +
+            "FROM building_account " +
+            "WHERE create_time >= CURDATE() " +
+            "  AND create_time < CURDATE() + INTERVAL 1 DAY " +
+            "ORDER BY create_time DESC")
+    List<StoreBillDTO> selectTodayStoreBills();
 }

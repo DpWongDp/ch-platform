@@ -1,20 +1,26 @@
 package com.sn.platform.module.maintenance.controller.api.templateorder;
 
 import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
 import com.sn.platform.module.maintenance.api.templateorder.TemplateOrderApi;
 import com.sn.platform.module.maintenance.dal.mysql.templateorder.TemplateOrderMapper;
+import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
+import com.sn.platform.module.maintenance.service.repairorder.bo.RepairOrderCountReqBO;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author LLD
@@ -67,5 +73,24 @@ public class TemplateOrderApiImpl implements TemplateOrderApi {
             TenantContextHolder.setIgnore(true);
         }
         return CommonResult.success(templateOrderMapper.countByDeviceType(countDTO));
+    }
+
+    @Override
+    public CommonResult<List<OrderCompletedRateRespDTO>> countRateByDay(CountOrderStatusReqDTO reqDTO) {
+        //设置租户信息
+        if (ObjectUtils.isNotEmpty(reqDTO.getTenantId())) {
+            TenantContextHolder.setTenantId(reqDTO.getTenantId());
+            TenantContextHolder.setIgnore(false);
+        }else {
+            TenantContextHolder.setIgnore(true);
+        }
+        //构建请求对象
+        String value = MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue();
+        RepairOrderCountReqBO reqBO = RepairOrderCountReqBO.builder().status(value).build();
+        Optional.of(reqDTO.getStartTime()).ifPresent(reqBO::setStartTime);
+        Optional.of(reqDTO.getEndTime()).ifPresent(reqBO::setEndTime);
+        //调用查询
+        List<OrderCompletedRateRespDTO> resultList = templateOrderMapper.countRateByDay(reqBO);
+        return CommonResult.success(resultList);
     }
 }
