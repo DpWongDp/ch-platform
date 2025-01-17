@@ -1351,9 +1351,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     @TenantIgnore
     public DeviceUserRespVO getDeviceUser(String thingId) {
-        DeviceDO deviceDO = deviceMapper.selectOne(
-                Wrappers.<DeviceDO>lambdaQuery().eq(DeviceDO::getThirdId, thingId)
-        );
+        DeviceDO deviceDO = getDeviceByThirdId(thingId);
         if (ObjectUtil.isNull(deviceDO)) {
             log.warn("[getDeviceUser]当前第三方标识(thirdId)未录入:[{}]", thingId);
             return null;
@@ -1462,7 +1460,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public DeviceDO getDeviceByThirdId(String thirdId) {
         DeviceDO deviceDO = JSONUtil.toBean(redisUtil.getStr(RedisKeyConstants.DEVICE_INFO + ":" + thirdId), DeviceDO.class);
-        if(ObjectUtil.isNotNull(deviceDO)){
+        if(ObjectUtil.isNotNull(deviceDO) && StrUtil.isNotBlank(deviceDO.getId())){
             return deviceDO;
         }
         List<DeviceDO> deviceList = deviceMapper.selectList(Wrappers.<DeviceDO>lambdaQuery()

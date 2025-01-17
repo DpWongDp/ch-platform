@@ -30,7 +30,6 @@ import com.sn.platform.module.assets.service.device.DeviceService;
 import com.sn.platform.module.rule.domain.message.CustomMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.groovy.util.Maps;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -54,8 +53,6 @@ public class DeviceMessageHandler {
      * 当前电表读数,详细见物模型
      */
     private static final String ELECTRICITY_VALUE_MODEL_CODE = "WP";
-    @Value("${defaultPrefix}")
-    private String defaultPrefix;
     private final DeviceService deviceService;
     private final RulesEngineProducer engineEventProducer;
     private final DeviceDocumentMapper deviceDocumentMapper;
