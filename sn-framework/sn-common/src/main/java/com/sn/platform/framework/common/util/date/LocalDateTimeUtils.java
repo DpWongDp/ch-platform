@@ -232,8 +232,10 @@ public class LocalDateTimeUtils {
         DateIntervalEnum intervalEnum = DateIntervalEnum.valueOf(interval);
         Assert.notNull(intervalEnum, "interval({}} 找不到对应的枚举", interval);
         // 1.2 将时间对齐
-        startTime = LocalDateTimeUtil.beginOfDay(startTime).truncatedTo(ChronoUnit.SECONDS);
-        endTime = LocalDateTimeUtil.endOfDay(endTime).truncatedTo(ChronoUnit.SECONDS);
+        if (!DateIntervalEnum.HOUR.equals(intervalEnum)) {
+            startTime = LocalDateTimeUtil.beginOfDay(startTime).truncatedTo(ChronoUnit.SECONDS);
+            endTime = LocalDateTimeUtil.endOfDay(endTime).truncatedTo(ChronoUnit.SECONDS);
+        }
 
         // 2. 循环，生成时间范围
         List<LocalDateTime[]> timeRanges = new ArrayList<>();
