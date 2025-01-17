@@ -4,10 +4,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceOnlineRateRespDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
-import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -191,4 +192,10 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
 
     List<DeviceBimStatusDTO> countDeviceStateByTenantIdAndCategoryCode(@Param(value = "tenantId") String tenantId,
                                                                        @Param(value = "productCodes") List<String> productCodes);
+
+    /**
+     * 按产品分类统计设备在线率
+     * @return 各产品分类的设备在线率(降序排)
+     */
+    List<DeviceOnlineRateRespDTO> countDeviceOnlineRate();
 }

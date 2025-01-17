@@ -491,7 +491,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
             TenantContextHolder.setIgnore(true);
         }
         //构建请求对象
-        String value = MaintenanceEnums.MAINTENANCE_ORDER_TYPE_4.getValue();
+        String value = MaintenanceEnums.REPAIR_ORDER_TYPE_3.getValue();
         RepairOrderCountReqBO reqBO = RepairOrderCountReqBO.builder().status(value).build();
         Optional.of(reqDTO.getStartTime()).ifPresent(reqBO::setStartTime);
         Optional.of(reqDTO.getEndTime()).ifPresent(reqBO::setEndTime);

@@ -30,6 +30,8 @@ public class DateUtils {
 
     public static final String FORMAT_YEAR_MONTH = "yyyy-MM";
 
+    public static final String FORMAT_MONTH_DAY = "MM-dd";
+
     public static final String FORMAT_HOUR_MINUTE_SECOND = "HH:mm:ss";
 
     public static final String FORMAT_HOUR_MINUTE = "HH:mm";

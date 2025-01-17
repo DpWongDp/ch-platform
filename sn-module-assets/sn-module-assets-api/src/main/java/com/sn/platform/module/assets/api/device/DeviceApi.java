@@ -231,4 +231,12 @@ public interface DeviceApi {
     CommonResult<DeviceStatisticsRespDTO> countDeviceStatusSpecifiedTenant(
             @RequestParam(value = "tenantId" ,required = false) Long tenantId);
 
+    @GetMapping(PREFIX + "/count/status/category")
+    @Operation(summary = "按产品分类统计设备状态(忽略租户)")
+    CommonResult<DeviceStatusCountRespDTO> countDeviceStatusByCategory();
+
+    @GetMapping(PREFIX + "/count/online-rate")
+    @Operation(summary = "按产品分类统计设备在线率并按降序排(忽略租户)")
+    CommonResult<List<DeviceOnlineRateRespDTO>> countDeviceOnlineRate();
+
 }

@@ -28,6 +28,9 @@ public class DeviceStatisticsResultDTO {
     @Schema(description = "在线数")
     private Integer online;
 
+    @Schema(description = "离线数")
+    private Integer offline;
+
     @Schema(description = "总数")
     private Integer total;
 

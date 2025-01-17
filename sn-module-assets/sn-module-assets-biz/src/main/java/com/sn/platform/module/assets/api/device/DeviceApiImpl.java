@@ -47,7 +47,9 @@ import com.sn.platform.module.assets.dal.mysql.processtype.ProcessTypeMapper;
 import com.sn.platform.module.assets.dal.mysql.processtypelink.ProcessTypeLinkMapper;
 import com.sn.platform.module.assets.dal.mysql.productplan.ProductPlanMapper;
 import com.sn.platform.module.assets.dal.mysql.quantitytype.QuantityTypeMapper;
+import com.sn.platform.module.assets.service.device.DeviceReportService;
 import com.sn.platform.module.assets.service.device.DeviceService;
+import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
 import com.sn.platform.module.assets.service.devicemodelhis.DeviceModelHisService;
 import com.sn.platform.module.assets.service.devicerunlogs.DeviceRunLogsService;
 import com.sn.platform.module.assets.service.product.ProductService;
@@ -101,6 +103,9 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Resource
     private DeviceRunLogsService deviceRunLogsService;
+
+    @Resource
+    private DeviceReportService deviceReportService;
 
     @Resource
     private ProductPlanMapper productPlanMapper;
@@ -799,5 +804,32 @@ public class DeviceApiImpl implements DeviceApi {
         DeviceStatisticsRespVO statusResult = deviceMapper.countDeviceState(reqVO);
         return success(BeanUtil.copyProperties(statusResult, DeviceStatisticsRespDTO.class));
 
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<DeviceStatusCountRespDTO> countDeviceStatusByCategory() {
+        //获取各产品分类的设备状态数
+        List<DeviceStatisticsResultDTO> statusTotal = deviceReportService.getStatusTotal(null);
+        //获取设备总数、总在线数、总离线数
+        DeviceStatisticsRespDTO statisticsRespDTO = countDeviceStatusSpecifiedTenant(null).getCheckedData();
+        //数据处理
+        DeviceStatusCountRespDTO respDTO = DeviceStatusCountRespDTO.builder()
+                .sum(statisticsRespDTO.getTotal())
+                .online(statisticsRespDTO.getOnline())
+                .offline(statisticsRespDTO.getOffline()).build();
+        List<DeviceStatusCountRespDTO.CategoryData> list = statusTotal.stream().map(
+                result -> BeanUtil.copyProperties(result, DeviceStatusCountRespDTO.CategoryData.class)
+        ).toList();
+        respDTO.setStatistics(list);
+        return success(respDTO);
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<List<DeviceOnlineRateRespDTO>> countDeviceOnlineRate() {
+        //查询并排序
+        List<DeviceOnlineRateRespDTO> resultList = deviceMapper.countDeviceOnlineRate();
+        return success(resultList);
     }
 }
