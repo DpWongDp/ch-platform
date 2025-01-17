@@ -8,7 +8,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Maps;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
@@ -186,9 +185,7 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Override
     public CommonResult<DeviceRespDTO> getByThirdId(String thirdId) {
-        DeviceDO deviceDO = deviceService.getBaseMapper().selectOne(Wrappers.<DeviceDO>lambdaQuery()
-                .eq(DeviceDO::getThirdId, thirdId)
-                .eq(DeviceDO::getDeleted, 0));
+        DeviceDO deviceDO = deviceService.getDeviceByThirdId(thirdId);
         return CommonResult.success(DeviceConvert.INSTANCE.convertDto(deviceDO));
     }
 

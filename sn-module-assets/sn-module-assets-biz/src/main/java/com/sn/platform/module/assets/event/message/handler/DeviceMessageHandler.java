@@ -7,7 +7,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.DeviceDocument;
@@ -88,9 +87,8 @@ public class DeviceMessageHandler {
         // 忽略租户
         TenantContextHolder.setIgnore(true);
         DeviceDataChangeVO payload = event.getPayload();
-        // FIXME: 这里需要每次都对设备进行一个查询，可以考虑将设备信息缓存到Redis
         // 根据第三方标识去查到平台对应的设备数据
-        DeviceDO deviceDO = getDeviceByUnclearCode(payload.getThingId());
+        DeviceDO deviceDO = deviceService.getDeviceByThirdId(payload.getThingId());
         if (ObjectUtil.isNull(deviceDO)) {
             log.warn("存在平台未录入的设备上报数据，设备第三方标识：[{}],消息丢弃：[{}]",payload.getThingId(),
                     JSONUtil.toJsonStr(payload));
@@ -304,16 +302,4 @@ public class DeviceMessageHandler {
         deviceDocumentMapper.insert(deviceDocument, indexName);
     }
 
-    /**
-     * 通过未知 code 查询设备信息
-     *
-     * @param code deviceCode 或者 thirdId (部分设备不存在设备编号或者三方 ID )
-     * @return 设备信息
-     */
-    private DeviceDO getDeviceByUnclearCode(String code) {
-        return deviceService.getBaseMapper().selectOne(
-                Wrappers.<DeviceDO>lambdaQuery()
-                        .eq(DeviceDO::getThirdId, code)
-                        .last("limit 1"));
-    }
 }

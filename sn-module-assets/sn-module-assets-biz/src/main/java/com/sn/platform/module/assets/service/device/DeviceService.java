@@ -41,6 +41,13 @@ public interface DeviceService {
     String updateDevice(@Valid DeviceUpdateReqVO updateReqVO) throws Exception;
 
     /**
+     * 更新设备信息
+     * 只更新设备信息，不做其他处理
+     * @param deviceDO 设备信息
+     */
+    void updateDevice(DeviceDO deviceDO);
+
+    /**
      * 删除设备信息
      *
      * @param id 编号
@@ -288,7 +295,7 @@ public interface DeviceService {
     * @param id
     * @author ZHH
     */
-    void updateQrCode(Long id) throws Exception;
+    void updateQrCode(String id) throws Exception;
 
     /**
      *
@@ -360,4 +367,12 @@ public interface DeviceService {
      * @return List 设备物模型属性
      */
     String getVideoUrlByDeviceCode(String thirdId);
+
+    /**
+     * 根据第三方标识获取设备信息（缓存到Redis）
+     * 注意：如果后面有更新则一定要删除缓存
+     * @param thirdId 第三方标识
+     * @return 设备信息
+     */
+    DeviceDO getDeviceByThirdId(String thirdId);
 }

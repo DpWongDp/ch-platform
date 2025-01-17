@@ -38,10 +38,6 @@ public interface RedisKeyConstants {
     String RUN_TIME_DEVICE_FAULT = "run_time_device:fault";
 
     /**
-     * ES 索引缓存KEY
-     */
-    String ES_INDIES = "es_indies";
-    /**
      * 缓存es设备运行状态KEY
      * KEY 格式：run_logs_device:online:{deviceCode} VALUE 数据
      */
@@ -52,5 +48,11 @@ public interface RedisKeyConstants {
      * KEY 格式：device_status:device_id:{deviceId} VALUE 设备状态 TIME 过期时间：10min
      */
     String DEVICE_STATUS = "device_status:device_id";
+
+    /**
+     * 缓存设备信息（以第三方标识作为主键）
+     * KEY 格式：device_info:device_third_id:{thirdId}
+     */
+    String DEVICE_INFO = "device_info:device_third_id";
 
 }
