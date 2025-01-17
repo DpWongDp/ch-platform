@@ -24,6 +24,8 @@ public class Action implements Serializable {
     @NotNull
     private String executor;
 
+    private Integer parallel;
+
     private AlarmAction alarm;
 
     private DeviceAction device;

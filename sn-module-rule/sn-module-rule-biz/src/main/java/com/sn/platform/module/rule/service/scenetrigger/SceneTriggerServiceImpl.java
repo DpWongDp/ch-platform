@@ -1,20 +1,23 @@
 package com.sn.platform.module.rule.service.scenetrigger;
 
+import cn.hutool.core.lang.UUID;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.util.object.BeanUtils;
-import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerPageReqVO;
-import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerSaveReqVO;
-import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
-import com.sn.platform.module.rule.dal.mysql.scenetrigger.SceneTriggerMapper;
-import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
+import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.*;
+import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.pojo.PageParam;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+
+import com.sn.platform.module.rule.dal.mysql.scenetrigger.SceneTriggerMapper;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.rule.enums.ErrorCodeConstants.SCENE_TRIGGER_NOT_EXISTS;
+import static com.sn.platform.module.rule.enums.ErrorCodeConstants.*;
 
 /**
  * 场景触发器 Service 实现类
@@ -70,13 +73,6 @@ public class SceneTriggerServiceImpl extends ServiceImpl<SceneTriggerMapper, Sce
     @Override
     public PageResult<SceneTriggerDO> getSceneTriggerPage(SceneTriggerPageReqVO pageReqVO) {
         return sceneTriggerMapper.selectPage(pageReqVO);
-    }
-
-    @Override
-    public SceneTriggerDO getSceneTriggerBySceneId(String sceneId) {
-        return sceneTriggerMapper.selectOne(
-                SceneTriggerDO::getSceneId, sceneId
-        );
     }
 
     @Override

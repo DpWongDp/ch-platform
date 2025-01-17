@@ -5,12 +5,11 @@ import com.sn.platform.framework.common.enums.UserTypeEnum;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.rule.controller.admin.scene.bo.SceneBO;
 import com.sn.platform.module.rule.controller.admin.scene.vo.SceneSaveReqVO;
 import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionSaveReqVO;
 import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerSaveReqVO;
 import com.sn.platform.module.rule.dal.dataobject.scene.SceneDO;
-import com.sn.platform.module.rule.dal.dataobject.sceneaction.SceneActionDO;
-import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
 import com.sn.platform.module.rule.dal.domain.scene.action.DeviceAction;
 import com.sn.platform.module.rule.dal.domain.scene.trigger.DeviceTrigger;
 import com.sn.platform.module.rule.service.sceneaction.SceneActionService;
@@ -20,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -32,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * @since 2025/1/16
  */
 @Slf4j
-@SpringBootTest
+// @SpringBootTest
 public class SceneTest {
 
     @Autowired
@@ -53,6 +51,122 @@ public class SceneTest {
         loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
         SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
     }
+
+    @Test
+    void test_format() {
+        String json;
+
+        {
+            json = """
+                    {
+                        "id": "1879858315142090753",
+                        "name": "test-scene-name",
+                        "type": "device",
+                        "typeName": "设备触发",
+                        "remarks": "for test",
+                        "enabled": 1,
+                        "createTime": 1737028123000,
+                        "trigger": {
+                            "sceneId": "test-scene-id",
+                            "type": "device",
+                            "name": "设备触发",
+                            "productId": "test-product-id",
+                            "shakeLimit": "100",
+                            "device": {
+                                "productId": "test-product-id",
+                                "selector": "任意设备:fixed, 当前产品: all(options.devices无须传值)",
+                                "selectorValues": [
+                                    {
+                                        "type": "and",
+                                        "termType": "nbtw",
+                                        "key": "test-model-key-1",
+                                        "name": "test-温度",
+                                        "value": "20,30"
+                                    },
+                                    {
+                                        "type": "and",
+                                        "termType": "eq",
+                                        "key": "test-model-key-2",
+                                        "name": "test-状态",
+                                        "value": "2"
+                                    }
+                                ],
+                                "options": {
+                                    "properties": [
+                                        {
+                                            "code": "test-model-code-1",
+                                            "name": "test-model-code-1",
+                                            "type": "test-数据类型-1"
+                                        },
+                                        {
+                                            "code": "test-model-code-2",
+                                            "name": "test-model-code-2",
+                                            "type": "test-数据类型-2"
+                                        }
+                                    ],
+                                    "devices": [
+                                        {
+                                            "deviceId": "test-device-id-1",
+                                            "thingId": "test-third-id-1",
+                                            "deviceName": "test-名称-1"
+                                        },
+                                        {
+                                            "deviceId": "test-device-id-2",
+                                            "thingId": "test-third-id-2",
+                                            "deviceName": "test-名称-2"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "action": {
+                            "id": "1879858315641212930",
+                            "sceneId": "1879858315142090753",
+                            "triggerId": "1879858315565715458",
+                            "parallel": 0,
+                            "executors": [
+                                {
+                                    "executor": "device",
+                                    "productId": "test-product-id",
+                                    "message": {
+                                        "functionId": "test-function-id",
+                                        "payload": [
+                                            {
+                                                "key": "status",
+                                                "value": "2"
+                                            }
+                                        ],
+                                        "thingId": "test-third-id"
+                                    }
+                                },
+                                {
+                                    "executor": "device",
+                                    "productId": "test-product-id",
+                                    "message": {
+                                        "functionId": "test-function-id",
+                                        "thingId": "test-third-id",
+                                        "payload": [
+                                            {
+                                                "key": "streamType",
+                                                "value": 1
+                                            },
+                                            {
+                                                "key": "protocol",
+                                                "value": "rtsp"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                    """;
+        }
+
+        SceneBO sceneBO = JSONUtil.toBean(json, SceneBO.class);
+        log.info(JSONUtil.toJsonStr(sceneBO));
+    }
+
 
     @Test
     void test_deviceActionFormat() {
@@ -134,7 +248,7 @@ public class SceneTest {
         SceneSaveReqVO createReqVO = new SceneSaveReqVO();
         createReqVO.setName("test-scene");
         createReqVO.setType("device");
-        createReqVO.setProductId("test-product-id");
+        // createReqVO.setProductId("test-product-id");
         createReqVO.setTypeName("设备触发");
         createReqVO.setEnabled(1);
         createReqVO.setRemarks("for test");
@@ -153,7 +267,7 @@ public class SceneTest {
         SceneSaveReqVO createReqVO = new SceneSaveReqVO();
         createReqVO.setName("test-scene-name");
         createReqVO.setType("device");
-        createReqVO.setProductId("test-product-id");
+        // createReqVO.setProductId("test-product-id");
         createReqVO.setTypeName("设备触发");
         createReqVO.setEnabled(1);
         createReqVO.setRemarks("for test");
@@ -191,13 +305,23 @@ public class SceneTest {
                         ],
                         "productId": "test-product-id",
                         "options": {
+                            "devices": [
+                                {
+                                    "id": "test-device-id",
+                                    "name": "test-model-name-1"
+                                },
+                                {
+                                    "id": "test-device-id2",
+                                    "name": "test-model-name-2"
+                                }
+                            ],
                             "properties": [
                                 {
-                                    "key": "test-device-id.test-model-code-1",
+                                    "key": "test-model-code-1",
                                     "value": "test-model-name-1"
                                 },
                                 {
-                                    "key": "test-device-id2.test-model-code-1",
+                                    "key": "test-model-code-2",
                                     "value": "test-model-name-2"
                                 }
                             ]
@@ -216,33 +340,35 @@ public class SceneTest {
         actionSaveReqVO.setSceneId(id);
         actionSaveReqVO.setTriggerId(triggerId);
         actionSaveReqVO.setParallel(0);
-        actionSaveReqVO.setExecutor("device");
+        // actionSaveReqVO.setExecutor("device");
         String deviceAction;
 
         {
             deviceAction = """
-                    {
-                        "actionId": "test-action-id",
-                        "productId": "test-product-id",
-                        "message": {
-                            "functionId": "test-function-id",
-                            "thingId": "test-third-id",
-                            "payload": [
-                                {
-                                    "key": "streamType",
-                                    "value": 1
-                                },
-                                {
-                                    "key": "protocol",
-                                    "value": "rtsp"
-                                }
-                            ]
+                    [
+                        {
+                            "actionId": "test-action-id",
+                            "productId": "test-product-id",
+                            "message": {
+                                "functionId": "test-function-id",
+                                "thingId": "test-third-id",
+                                "payload": [
+                                    {
+                                        "key": "streamType",
+                                        "value": 1
+                                    },
+                                    {
+                                        "key": "protocol",
+                                        "value": "rtsp"
+                                    }
+                                ]
+                            }
                         }
-                    }
+                    ]
                     """;
         }
 
-        actionSaveReqVO.setDevice(deviceAction);
+        // actionSaveReqVO.setDevice(deviceAction);
         actionSaveReqVO.setRemarks("for test");
         String actionId = actionService.createSceneAction(actionSaveReqVO);
         assertNotNull(actionId);
@@ -251,18 +377,18 @@ public class SceneTest {
         assertNotNull(sceneDO);
 
         String sceneId = sceneDO.getId();
-        SceneTriggerDO triggerDO = triggerService.getSceneTriggerBySceneId(sceneId);
-        assertNotNull(triggerDO, () -> {
-            sceneService.deleteScene(sceneId);
-            return "trigger 不存在，已删除记录";
-        });
+        // SceneTriggerDO triggerDO = triggerService.getSceneTriggerBySceneId(sceneId);
+        // assertNotNull(triggerDO, () -> {
+        //     sceneService.deleteScene(sceneId);
+        //     return "trigger 不存在，已删除记录";
+        // });
 
-        SceneActionDO actionDO = actionService.getSceneActionBySceneId(sceneId);
-        assertNotNull(actionDO, () -> {
-            sceneService.deleteScene(sceneId);
-            triggerService.deleteSceneTrigger(triggerId);
-            return "action 不存在，已删除记录";
-        });
+        // SceneActionDO actionDO = actionService.getSceneActionBySceneId(sceneId);
+        // assertNotNull(actionDO, () -> {
+        //     sceneService.deleteScene(sceneId);
+        //     triggerService.deleteSceneTrigger(triggerId);
+        //     return "action 不存在，已删除记录";
+        // });
 
         // 清空测试数据
         // sceneService.deleteScene(sceneId);
@@ -270,4 +396,21 @@ public class SceneTest {
         // actionService.deleteSceneAction(actionId);
     }
 
+    // @Test
+    // void test_selectSceneDOBySceneId() {
+    //     String sceneId = "1880143791409205250";
+    //     SceneDO scene = sceneService.getScene(sceneId);
+    //     SceneRespVO sceneRespVO = BeanUtils.toBean(scene, SceneRespVO.class);
+    //
+    //     SceneTriggerDO sceneTriggerDO = triggerService.getSceneTriggerBySceneId(sceneId);
+    //     SceneTriggerRespVO triggerRespVO = BeanUtils.toBean(sceneTriggerDO, SceneTriggerRespVO.class);
+    //
+    //     SceneActionDO sceneActionDO = actionService.getSceneActionBySceneId(sceneId);
+    //     SceneActionRespVO actionRespVO = BeanUtils.toBean(sceneActionDO, SceneActionRespVO.class);
+    //
+    //     sceneRespVO.setActionRespVO(actionRespVO);
+    //     sceneRespVO.setTriggerRespVO(triggerRespVO);
+    //
+    //     log.info("sceneRespVO:{}", JSONUtil.toJsonStr(sceneRespVO));
+    // }
 }

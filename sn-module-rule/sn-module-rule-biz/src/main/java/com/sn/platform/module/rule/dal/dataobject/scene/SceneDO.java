@@ -40,10 +40,6 @@ public class SceneDO extends BaseDO {
      */
     private String typeName;
     /**
-     * 产品ID
-     */
-    private String productId;
-    /**
      * 备注信息
      */
     private String remarks;

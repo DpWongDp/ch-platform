@@ -1,23 +1,32 @@
 package com.sn.platform.module.rule.service.scenetrigger;
 
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.test.core.ut.BaseDbUnitTest;
-import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerPageReqVO;
-import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerSaveReqVO;
-import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
-import com.sn.platform.module.rule.dal.mysql.scenetrigger.SceneTriggerMapper;
-import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.mock.mockito.MockBean;
 
-import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.buildBetweenTime;
-import static com.sn.platform.framework.common.util.object.ObjectUtils.cloneIgnoreId;
-import static com.sn.platform.framework.test.core.util.AssertUtils.assertPojoEquals;
-import static com.sn.platform.framework.test.core.util.AssertUtils.assertServiceException;
-import static com.sn.platform.framework.test.core.util.RandomUtils.randomPojo;
-import static com.sn.platform.module.rule.enums.ErrorCodeConstants.SCENE_TRIGGER_NOT_EXISTS;
+import jakarta.annotation.Resource;
+
+import com.sn.platform.framework.test.core.ut.BaseDbUnitTest;
+
+import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.*;
+import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
+import com.sn.platform.module.rule.dal.mysql.scenetrigger.SceneTriggerMapper;
+import com.sn.platform.framework.common.pojo.PageResult;
+
+import jakarta.annotation.Resource;
+import org.springframework.context.annotation.Import;
+import java.util.*;
+import java.time.LocalDateTime;
+
+import static cn.hutool.core.util.RandomUtil.*;
+import static com.sn.platform.module.rule.enums.ErrorCodeConstants.*;
+import static com.sn.platform.framework.test.core.util.AssertUtils.*;
+import static com.sn.platform.framework.test.core.util.RandomUtils.*;
+import static com.sn.platform.framework.common.util.date.LocalDateTimeUtils.*;
+import static com.sn.platform.framework.common.util.object.ObjectUtils.*;
+import static com.sn.platform.framework.common.util.date.DateUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 /**
  * {@link SceneTriggerServiceImpl} 的单元测试类
@@ -106,45 +115,49 @@ public class SceneTriggerServiceImplTest extends BaseDbUnitTest {
        // mock 数据
        SceneTriggerDO dbSceneTrigger = randomPojo(SceneTriggerDO.class, o -> { // 等会查询到
            o.setSceneId(null);
-           o.setType(null);
            o.setName(null);
            o.setDevice(null);
            o.setTimer(null);
-           o.setManual(null);
-           o.setShakeLimit(null);
            o.setRemarks(null);
            o.setCreateTime(null);
+           o.setType(null);
+           o.setProductId(null);
+           o.setManual(null);
+           o.setShakeLimit(null);
        });
        sceneTriggerMapper.insert(dbSceneTrigger);
        // 测试 sceneId 不匹配
        sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setSceneId(null)));
-       // 测试 type 不匹配
-       sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setType(null)));
        // 测试 name 不匹配
        sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setName(null)));
        // 测试 device 不匹配
        sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setDevice(null)));
        // 测试 timer 不匹配
        sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setTimer(null)));
-       // 测试 manul 不匹配
-       sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setManual(null)));
-       // 测试 shakeLimit 不匹配
-       sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setShakeLimit(null)));
        // 测试 remarks 不匹配
        sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setRemarks(null)));
        // 测试 createTime 不匹配
        sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setCreateTime(null)));
+       // 测试 type 不匹配
+       sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setType(null)));
+       // 测试 productId 不匹配
+       sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setProductId(null)));
+       // 测试 manual 不匹配
+       sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setManual(null)));
+       // 测试 shakeLimit 不匹配
+       sceneTriggerMapper.insert(cloneIgnoreId(dbSceneTrigger, o -> o.setShakeLimit(null)));
        // 准备参数
        SceneTriggerPageReqVO reqVO = new SceneTriggerPageReqVO();
        reqVO.setSceneId(null);
-       reqVO.setType(null);
        reqVO.setName(null);
        reqVO.setDevice(null);
        reqVO.setTimer(null);
-       reqVO.setManual(null);
-       reqVO.setShakeLimit(null);
        reqVO.setRemarks(null);
        reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
+       reqVO.setType(null);
+       reqVO.setProductId(null);
+       reqVO.setManual(null);
+       reqVO.setShakeLimit(null);
 
        // 调用
        PageResult<SceneTriggerDO> pageResult = sceneTriggerService.getSceneTriggerPage(reqVO);

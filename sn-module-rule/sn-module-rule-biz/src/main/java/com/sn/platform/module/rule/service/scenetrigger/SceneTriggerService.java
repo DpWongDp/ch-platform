@@ -1,13 +1,12 @@
 package com.sn.platform.module.rule.service.scenetrigger;
 
-import com.baomidou.mybatisplus.extension.service.IService;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerPageReqVO;
-import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerSaveReqVO;
+import java.util.*;
+import jakarta.validation.*;
+import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.*;
 import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
-import jakarta.validation.Valid;
-
-import java.util.List;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.pojo.PageParam;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * 场景触发器 Service 接口
@@ -62,5 +61,4 @@ public interface SceneTriggerService extends IService<SceneTriggerDO> {
      */
     PageResult<SceneTriggerDO> getSceneTriggerPage(SceneTriggerPageReqVO pageReqVO);
 
-    SceneTriggerDO getSceneTriggerBySceneId(String sceneId);
 }

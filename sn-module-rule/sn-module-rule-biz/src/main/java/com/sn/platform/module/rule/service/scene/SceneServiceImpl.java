@@ -1,25 +1,23 @@
 package com.sn.platform.module.rule.service.scene;
 
+import cn.hutool.core.lang.UUID;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.util.object.BeanUtils;
-import com.sn.platform.module.rule.controller.admin.scene.vo.ScenePageReqVO;
-import com.sn.platform.module.rule.controller.admin.scene.vo.SceneSaveReqVO;
-import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionSaveReqVO;
-import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerSaveReqVO;
-import com.sn.platform.module.rule.dal.dataobject.scene.SceneDO;
-import com.sn.platform.module.rule.dal.mysql.scene.SceneMapper;
-import com.sn.platform.module.rule.service.sceneaction.SceneActionService;
-import com.sn.platform.module.rule.service.scenetrigger.SceneTriggerService;
-import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
+import com.sn.platform.module.rule.controller.admin.scene.vo.*;
+import com.sn.platform.module.rule.dal.dataobject.scene.SceneDO;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.pojo.PageParam;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+
+import com.sn.platform.module.rule.dal.mysql.scene.SceneMapper;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.rule.enums.ErrorCodeConstants.SCENE_NOT_EXISTS;
+import static com.sn.platform.module.rule.enums.ErrorCodeConstants.*;
 
 /**
  * 场景信息 Service 实现类
@@ -32,32 +30,14 @@ public class SceneServiceImpl extends ServiceImpl<SceneMapper, SceneDO> implemen
 
     @Resource
     private SceneMapper sceneMapper;
-    @Resource
-    private SceneTriggerService triggerService;
-    @Resource
-    private SceneActionService actionService;
 
-    @Transactional(rollbackFor = Exception.class)
     @Override
     public String createScene(SceneSaveReqVO createReqVO) {
         // 插入
         SceneDO scene = BeanUtils.toBean(createReqVO, SceneDO.class);
         sceneMapper.insert(scene);
-        String sceneId = scene.getId();
-
-        // trigger
-        SceneTriggerSaveReqVO triggerVO = createReqVO.getTriggerVO();
-        triggerVO.setSceneId(sceneId);
-        String triggerId = triggerService.createSceneTrigger(triggerVO);
-
-        // action
-        SceneActionSaveReqVO actionVO = createReqVO.getActionVO();
-        actionVO.setSceneId(sceneId);
-        actionVO.setTriggerId(triggerId);
-        String actionId = actionService.createSceneAction(actionVO);
-
         // 返回
-        return sceneId;
+        return scene.getId();
     }
 
     @Override

@@ -23,22 +23,13 @@ public class SceneActionSaveReqVO {
     @Schema(description = "是否并行执行动作")
     private Integer parallel;
 
-    @Schema(description = "执行器(alarm,device,notify)")
-    private String executor;
-
-    @Schema(description = "告警([executor]为[alarm]时不能为空)")
-    private String alarm;
-
-    @Schema(description = "通知([executor]为[notify]时不能为空)")
-    private String notify;
-
-    @Schema(description = "设备([executor]为[device]时不能为空)")
-    private String device;
-
     @Schema(description = "拓展字段")
     private String options;
 
     @Schema(description = "备注")
     private String remarks;
+
+    @Schema(description = "执行器(json)")
+    private String executors;
 
 }

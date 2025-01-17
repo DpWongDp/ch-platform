@@ -32,10 +32,6 @@ public class SceneTriggerDO extends BaseDO {
      */
     private String sceneId;
     /**
-     * 类型(device,timer,manul)
-     */
-    private String type;
-    /**
      * 类型名称
      */
     private String name;
@@ -48,16 +44,24 @@ public class SceneTriggerDO extends BaseDO {
      */
     private String timer;
     /**
+     * 备注
+     */
+    private String remarks;
+    /**
+     * 类型(device,timer,manual)
+     */
+    private String type;
+    /**
+     * 产品ID
+     */
+    private String productId;
+    /**
      * 手动触发(json,[type]为[manual时不能为空])
      */
     private String manual;
     /**
-     * 防抖配置(json)
+     * 防抖配置(n秒内只处理第一次)
      */
-    private String shakeLimit;
-    /**
-     * 备注
-     */
-    private String remarks;
+    private Long shakeLimit;
 
 }

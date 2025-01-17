@@ -22,13 +22,10 @@ public interface SceneActionMapper extends BaseMapperX<SceneActionDO> {
                 .eqIfPresent(SceneActionDO::getSceneId, reqVO.getSceneId())
                 .eqIfPresent(SceneActionDO::getTriggerId, reqVO.getTriggerId())
                 .eqIfPresent(SceneActionDO::getParallel, reqVO.getParallel())
-                .eqIfPresent(SceneActionDO::getExecutor, reqVO.getExecutor())
-                .eqIfPresent(SceneActionDO::getAlarm, reqVO.getAlarm())
-                .eqIfPresent(SceneActionDO::getNotify, reqVO.getNotify())
-                .eqIfPresent(SceneActionDO::getDevice, reqVO.getDevice())
                 .eqIfPresent(SceneActionDO::getOptions, reqVO.getOptions())
                 .eqIfPresent(SceneActionDO::getRemarks, reqVO.getRemarks())
                 .betweenIfPresent(SceneActionDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(SceneActionDO::getExecutors, reqVO.getExecutors())
                 .orderByDesc(SceneActionDO::getId));
     }
 
@@ -37,13 +34,10 @@ public interface SceneActionMapper extends BaseMapperX<SceneActionDO> {
                 .eqIfPresent(SceneActionDO::getSceneId, reqVO.getSceneId())
                 .eqIfPresent(SceneActionDO::getTriggerId, reqVO.getTriggerId())
                 .eqIfPresent(SceneActionDO::getParallel, reqVO.getParallel())
-                .eqIfPresent(SceneActionDO::getExecutor, reqVO.getExecutor())
-                .eqIfPresent(SceneActionDO::getAlarm, reqVO.getAlarm())
-                .eqIfPresent(SceneActionDO::getNotify, reqVO.getNotify())
-                .eqIfPresent(SceneActionDO::getDevice, reqVO.getDevice())
                 .eqIfPresent(SceneActionDO::getOptions, reqVO.getOptions())
                 .eqIfPresent(SceneActionDO::getRemarks, reqVO.getRemarks())
                 .betweenIfPresent(SceneActionDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(SceneActionDO::getExecutors, reqVO.getExecutors())
             .orderByDesc(SceneActionDO::getId));
     }
 

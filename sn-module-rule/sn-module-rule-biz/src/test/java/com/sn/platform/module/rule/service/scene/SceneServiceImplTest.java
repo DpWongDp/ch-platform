@@ -117,7 +117,6 @@ public class SceneServiceImplTest extends BaseDbUnitTest {
            o.setName(null);
            o.setType(null);
            o.setTypeName(null);
-           o.setProductId(null);
            o.setRemarks(null);
            o.setEnabled(null);
            o.setCreateTime(null);
@@ -129,8 +128,6 @@ public class SceneServiceImplTest extends BaseDbUnitTest {
        sceneMapper.insert(cloneIgnoreId(dbScene, o -> o.setType(null)));
        // 测试 typeName 不匹配
        sceneMapper.insert(cloneIgnoreId(dbScene, o -> o.setTypeName(null)));
-       // 测试 productId 不匹配
-       sceneMapper.insert(cloneIgnoreId(dbScene, o -> o.setProductId(null)));
        // 测试 remarks 不匹配
        sceneMapper.insert(cloneIgnoreId(dbScene, o -> o.setRemarks(null)));
        // 测试 enabled 不匹配
@@ -142,7 +139,6 @@ public class SceneServiceImplTest extends BaseDbUnitTest {
        reqVO.setName(null);
        reqVO.setType(null);
        reqVO.setTypeName(null);
-       reqVO.setProductId(null);
        reqVO.setRemarks(null);
        reqVO.setEnabled(null);
        reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));

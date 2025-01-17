@@ -1,13 +1,12 @@
 package com.sn.platform.module.rule.service.sceneaction;
 
-import com.baomidou.mybatisplus.extension.service.IService;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionPageReqVO;
-import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionSaveReqVO;
+import java.util.*;
+import jakarta.validation.*;
+import com.sn.platform.module.rule.controller.admin.sceneaction.vo.*;
 import com.sn.platform.module.rule.dal.dataobject.sceneaction.SceneActionDO;
-import jakarta.validation.Valid;
-
-import java.util.List;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.pojo.PageParam;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * 场景执行器 Service 接口
@@ -62,5 +61,4 @@ public interface SceneActionService extends IService<SceneActionDO> {
      */
     PageResult<SceneActionDO> getSceneActionPage(SceneActionPageReqVO pageReqVO);
 
-    SceneActionDO getSceneActionBySceneId(String sceneId);
 }

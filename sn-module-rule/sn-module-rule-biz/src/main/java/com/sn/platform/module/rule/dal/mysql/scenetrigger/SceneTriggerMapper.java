@@ -20,28 +20,30 @@ public interface SceneTriggerMapper extends BaseMapperX<SceneTriggerDO> {
     default PageResult<SceneTriggerDO> selectPage(SceneTriggerPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SceneTriggerDO>()
                 .eqIfPresent(SceneTriggerDO::getSceneId, reqVO.getSceneId())
-                .eqIfPresent(SceneTriggerDO::getType, reqVO.getType())
                 .likeIfPresent(SceneTriggerDO::getName, reqVO.getName())
                 .eqIfPresent(SceneTriggerDO::getDevice, reqVO.getDevice())
                 .eqIfPresent(SceneTriggerDO::getTimer, reqVO.getTimer())
-                .eqIfPresent(SceneTriggerDO::getManual, reqVO.getManual())
-                .eqIfPresent(SceneTriggerDO::getShakeLimit, reqVO.getShakeLimit())
                 .eqIfPresent(SceneTriggerDO::getRemarks, reqVO.getRemarks())
                 .betweenIfPresent(SceneTriggerDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(SceneTriggerDO::getType, reqVO.getType())
+                .eqIfPresent(SceneTriggerDO::getProductId, reqVO.getProductId())
+                .eqIfPresent(SceneTriggerDO::getManual, reqVO.getManual())
+                .eqIfPresent(SceneTriggerDO::getShakeLimit, reqVO.getShakeLimit())
                 .orderByDesc(SceneTriggerDO::getId));
     }
 
     default List<SceneTriggerDO> selectAllList(SceneTriggerPageReqVO reqVO) {
         return selectList(new LambdaQueryWrapperX<SceneTriggerDO>()
                 .eqIfPresent(SceneTriggerDO::getSceneId, reqVO.getSceneId())
-                .eqIfPresent(SceneTriggerDO::getType, reqVO.getType())
                 .likeIfPresent(SceneTriggerDO::getName, reqVO.getName())
                 .eqIfPresent(SceneTriggerDO::getDevice, reqVO.getDevice())
                 .eqIfPresent(SceneTriggerDO::getTimer, reqVO.getTimer())
-                .eqIfPresent(SceneTriggerDO::getManual, reqVO.getManual())
-                .eqIfPresent(SceneTriggerDO::getShakeLimit, reqVO.getShakeLimit())
                 .eqIfPresent(SceneTriggerDO::getRemarks, reqVO.getRemarks())
                 .betweenIfPresent(SceneTriggerDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(SceneTriggerDO::getType, reqVO.getType())
+                .eqIfPresent(SceneTriggerDO::getProductId, reqVO.getProductId())
+                .eqIfPresent(SceneTriggerDO::getManual, reqVO.getManual())
+                .eqIfPresent(SceneTriggerDO::getShakeLimit, reqVO.getShakeLimit())
             .orderByDesc(SceneTriggerDO::getId));
     }
 

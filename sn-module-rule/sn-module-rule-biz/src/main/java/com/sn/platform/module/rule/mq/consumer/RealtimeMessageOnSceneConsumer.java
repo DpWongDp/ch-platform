@@ -6,8 +6,10 @@ import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.rule.dal.mysql.scene.SceneMapper;
+import com.sn.platform.module.rule.dal.mysql.sceneaction.SceneActionMapper;
+import com.sn.platform.module.rule.dal.mysql.scenetrigger.SceneTriggerMapper;
 import com.sn.platform.module.rule.domain.message.CustomMessage;
-import com.sn.platform.module.rule.service.scene.SceneService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.Message;
@@ -32,11 +34,13 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
      * 缓存 key
      */
     private final String CACHE_PREFIX = "SCENE_CACHE:REALTIME_MESSAGE:";
-    private final long EXPIRED_TIME = 180L;
+    private final long EXPIRED_TIME = 300L;
 
     private final DeviceApi deviceApi;
     private final RedisUtil redisUtil;
-    private final SceneService sceneService;
+    private final SceneMapper sceneMapper;
+    private final SceneTriggerMapper triggerMapper;
+    private final SceneActionMapper actionMapper;
 
     @Override
     public void accept(Flux<Message<CustomMessage>> messageFlux) {
@@ -63,14 +67,15 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
         messageFlux.subscribe(customMessage -> {
             CustomMessage message = customMessage.getPayload();
             String thingId = message.getThingId();
-            DeviceRespDTO deviceRespDTO = getDeviceWithCache(thingId);
-            if (ObjectUtil.isNull(deviceRespDTO)) {
+            DeviceRespDTO deviceInfo = getDeviceWithCache(thingId);
+            if (ObjectUtil.isNull(deviceInfo)) {
                 log.warn("[RealtimeMessageOnSceneConsumer] device(thingId:[{}]) is null", thingId);
                 return;
             }
             String messageId = message.getMessageId();
             Map<String, Object> payload = message.getPayload();
-            String prefix = deviceRespDTO.getProductId() + StrUtil.DOT + deviceRespDTO.getId();
+            // 预设前缀 $productId.$deviceId
+            String prefix = deviceInfo.getProductId() + StrUtil.DOT + deviceInfo.getId();
             // 匹配规则
             // 物模型生成 {$productId.$deviceId.$modelCode : $realTimeValue}
             Map<String, Object> resultMap = new ConcurrentHashMap<>();
@@ -81,9 +86,18 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
             }
 
             // 获取当前规则，是否符合
+            String productId = deviceInfo.getProductId();
 
         });
     }
+
+    // public Object getSceneByProductId(String productId) {
+    //     String key = CACHE_PREFIX + "SCENE:" + productId;
+    //     String respJson = (String) redisUtil.get(key);
+    //     if (StrUtil.isBlank(respJson)) {
+    //
+    //     }
+    // }
 
     /**
      * 获取设备信息（有缓存）

@@ -1,20 +1,23 @@
 package com.sn.platform.module.rule.service.sceneaction;
 
+import cn.hutool.core.lang.UUID;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.util.object.BeanUtils;
-import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionPageReqVO;
-import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionSaveReqVO;
-import com.sn.platform.module.rule.dal.dataobject.sceneaction.SceneActionDO;
-import com.sn.platform.module.rule.dal.mysql.sceneaction.SceneActionMapper;
-import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
+import com.sn.platform.module.rule.controller.admin.sceneaction.vo.*;
+import com.sn.platform.module.rule.dal.dataobject.sceneaction.SceneActionDO;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.pojo.PageParam;
+import com.sn.platform.framework.common.util.object.BeanUtils;
+
+import com.sn.platform.module.rule.dal.mysql.sceneaction.SceneActionMapper;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.rule.enums.ErrorCodeConstants.SCENE_ACTION_NOT_EXISTS;
+import static com.sn.platform.module.rule.enums.ErrorCodeConstants.*;
 
 /**
  * 场景执行器 Service 实现类
@@ -70,13 +73,6 @@ public class SceneActionServiceImpl extends ServiceImpl<SceneActionMapper, Scene
     @Override
     public PageResult<SceneActionDO> getSceneActionPage(SceneActionPageReqVO pageReqVO) {
         return sceneActionMapper.selectPage(pageReqVO);
-    }
-
-    @Override
-    public SceneActionDO getSceneActionBySceneId(String sceneId) {
-        return sceneActionMapper.selectOne(
-                SceneActionDO::getSceneId, sceneId
-        );
     }
 
     @Override

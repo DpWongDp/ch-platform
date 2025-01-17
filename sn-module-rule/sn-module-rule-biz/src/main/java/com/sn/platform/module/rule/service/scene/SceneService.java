@@ -1,12 +1,13 @@
 package com.sn.platform.module.rule.service.scene;
 
-import java.util.*;
-import jakarta.validation.*;
-import com.sn.platform.module.rule.controller.admin.scene.vo.*;
-import com.sn.platform.module.rule.dal.dataobject.scene.SceneDO;
-import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.rule.controller.admin.scene.vo.ScenePageReqVO;
+import com.sn.platform.module.rule.controller.admin.scene.vo.SceneSaveReqVO;
+import com.sn.platform.module.rule.dal.dataobject.scene.SceneDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 场景信息 Service 接口

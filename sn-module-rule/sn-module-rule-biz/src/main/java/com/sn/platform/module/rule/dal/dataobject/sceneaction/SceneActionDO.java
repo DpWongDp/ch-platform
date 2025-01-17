@@ -40,22 +40,6 @@ public class SceneActionDO extends BaseDO {
      */
     private Integer parallel;
     /**
-     * 执行器(alarm,device,notify)
-     */
-    private String executor;
-    /**
-     * 告警([executor]为[alarm]时不能为空)
-     */
-    private String alarm;
-    /**
-     * 通知([executor]为[notify]时不能为空)
-     */
-    private String notify;
-    /**
-     * 设备([executor]为[device]时不能为空)
-     */
-    private String device;
-    /**
      * 拓展字段
      */
     private String options;
@@ -63,5 +47,9 @@ public class SceneActionDO extends BaseDO {
      * 备注
      */
     private String remarks;
+    /**
+     * 执行器(json)
+     */
+    private String executors;
 
 }

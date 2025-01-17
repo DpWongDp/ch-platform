@@ -117,13 +117,10 @@ public class SceneActionServiceImplTest extends BaseDbUnitTest {
            o.setSceneId(null);
            o.setTriggerId(null);
            o.setParallel(null);
-           o.setExecutor(null);
-           o.setAlarm(null);
-           o.setNotify(null);
-           o.setDevice(null);
            o.setOptions(null);
            o.setRemarks(null);
            o.setCreateTime(null);
+           o.setExecutors(null);
        });
        sceneActionMapper.insert(dbSceneAction);
        // 测试 sceneId 不匹配
@@ -132,32 +129,23 @@ public class SceneActionServiceImplTest extends BaseDbUnitTest {
        sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setTriggerId(null)));
        // 测试 parallel 不匹配
        sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setParallel(null)));
-       // 测试 executor 不匹配
-       sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setExecutor(null)));
-       // 测试 alarm 不匹配
-       sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setAlarm(null)));
-       // 测试 notify 不匹配
-       sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setNotify(null)));
-       // 测试 device 不匹配
-       sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setDevice(null)));
        // 测试 options 不匹配
        sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setOptions(null)));
        // 测试 remarks 不匹配
        sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setRemarks(null)));
        // 测试 createTime 不匹配
        sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setCreateTime(null)));
+       // 测试 executors 不匹配
+       sceneActionMapper.insert(cloneIgnoreId(dbSceneAction, o -> o.setExecutors(null)));
        // 准备参数
        SceneActionPageReqVO reqVO = new SceneActionPageReqVO();
        reqVO.setSceneId(null);
        reqVO.setTriggerId(null);
        reqVO.setParallel(null);
-       reqVO.setExecutor(null);
-       reqVO.setAlarm(null);
-       reqVO.setNotify(null);
-       reqVO.setDevice(null);
        reqVO.setOptions(null);
        reqVO.setRemarks(null);
        reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
+       reqVO.setExecutors(null);
 
        // 调用
        PageResult<SceneActionDO> pageResult = sceneActionService.getSceneActionPage(reqVO);

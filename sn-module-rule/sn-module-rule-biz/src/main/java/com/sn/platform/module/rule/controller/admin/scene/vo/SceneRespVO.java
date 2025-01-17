@@ -28,10 +28,6 @@ public class SceneRespVO {
     @ExcelProperty("场景类型名称")
     private String typeName;
 
-    @Schema(description = "产品ID", example = "30319")
-    @ExcelProperty("产品ID")
-    private String productId;
-
     @Schema(description = "备注信息")
     @ExcelProperty("备注信息")
     private String remarks;
