@@ -99,5 +99,6 @@ sn:
     enable: true
     ignore-urls:
       - /admin-api/cockpit/bim/** # BIM所有接口免租户
+      - /admin-api/cockpit/device/** # 设备驾驶舱所有接口免租户
 
 debug: false
