@@ -190,6 +190,7 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Override
     public CommonResult<DeviceRespDTO> getByThirdId(String thirdId) {
+        TenantContextHolder.setIgnore(true);
         DeviceDO deviceDO = deviceService.getDeviceByThirdId(thirdId);
         return CommonResult.success(DeviceConvert.INSTANCE.convertDto(deviceDO));
     }
