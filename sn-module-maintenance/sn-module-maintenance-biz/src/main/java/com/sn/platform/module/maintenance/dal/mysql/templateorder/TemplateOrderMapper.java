@@ -12,9 +12,9 @@ import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountResp
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderTrendRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderTrendRespDTO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateAnalysisRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderExportReqVO;
@@ -26,6 +26,7 @@ import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
 import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsQueryBO;
 import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsResultBO;
+import com.sn.platform.module.maintenance.service.repairorder.bo.RepairOrderCountReqBO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

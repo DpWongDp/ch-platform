@@ -1,6 +1,7 @@
 package com.sn.platform.module.security.api.security;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.http.ContentType;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.json.JSONUtil;
@@ -469,8 +470,8 @@ public class SecurityApiImpl implements SecurityApi {
     public CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(
             AlarmOrderFinishSituationReqDTO reqDTO) {
         ReportAlarmReqVO reqVO = new ReportAlarmReqVO();
-        reqVO.setStartTime(reqDTO.getStartTime());
-        reqVO.setEndTime(reqDTO.getEndTime());
+        reqVO.setStartTime(LocalDateTimeUtil.formatNormal(reqDTO.getStartTime()));
+        reqVO.setEndTime(LocalDateTimeUtil.formatNormal(reqDTO.getEndTime()));
         CockpitAlarmOrderFinishSituationVO result = alarmReportService.analysisAlarmOrderCockpitByFinishSituationByPark(reqVO);
         AlarmOrderFinishSituationRespDTO respDTO = BeanUtil.toBean(result, AlarmOrderFinishSituationRespDTO.class);
         return success(respDTO);
