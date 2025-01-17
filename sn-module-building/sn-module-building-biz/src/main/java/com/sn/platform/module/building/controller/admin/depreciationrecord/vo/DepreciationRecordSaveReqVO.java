@@ -39,4 +39,10 @@ public class DepreciationRecordSaveReqVO {
 
     @Schema(description = "资产ID(逗号分隔)")
     private String accounts;
+
+    @Schema(description = "审批时间")
+    private LocalDateTime approveTime;
+
+    @Schema(description = "审批备注")
+    private String approveRemarks;
 }

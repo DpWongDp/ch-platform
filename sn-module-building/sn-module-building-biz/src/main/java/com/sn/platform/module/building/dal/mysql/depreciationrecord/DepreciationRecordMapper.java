@@ -28,6 +28,7 @@ public interface DepreciationRecordMapper extends BaseMapperX<DepreciationRecord
                 .eqIfPresent(DepreciationRecordDO::getApprover, reqVO.getApprover())
                 .likeIfPresent(DepreciationRecordDO::getApproverName, reqVO.getApproverName())
                 .betweenIfPresent(DepreciationRecordDO::getCreateTime, reqVO.getCreateTime())
+                .betweenIfPresent(DepreciationRecordDO::getApproveTime, reqVO.getApproveTime())
                 .orderByDesc(DepreciationRecordDO::getId));
     }
 
@@ -42,6 +43,7 @@ public interface DepreciationRecordMapper extends BaseMapperX<DepreciationRecord
                 .eqIfPresent(DepreciationRecordDO::getApprover, reqVO.getApprover())
                 .likeIfPresent(DepreciationRecordDO::getApproverName, reqVO.getApproverName())
                 .betweenIfPresent(DepreciationRecordDO::getCreateTime, reqVO.getCreateTime())
+                .betweenIfPresent(DepreciationRecordDO::getApproveTime, reqVO.getApproveTime())
             .orderByDesc(DepreciationRecordDO::getId));
     }
 
