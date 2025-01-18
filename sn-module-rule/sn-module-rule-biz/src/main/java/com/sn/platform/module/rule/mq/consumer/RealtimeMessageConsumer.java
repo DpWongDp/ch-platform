@@ -193,13 +193,6 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
      * 通过设备编号获取设备信息
      */
     private DeviceRespDTO getDevice(@NonNull String thingId) {
-        String redisKey = CACHE_PREFIX + "DEVICE:" + thingId;
-        if (redisUtil.hasKey(redisKey)) {
-            DeviceRespDTO result = JSONUtil.toBean(redisUtil.getStr(redisKey), DeviceRespDTO.class);
-            if (ObjectUtil.isNotNull(result)) {
-                return result;
-            }
-        }
         CommonResult<DeviceRespDTO> byThirdId = deviceApi.getByThirdId(thingId);
         log.info("getDevice: [{}]", JSONUtil.toJsonStr(byThirdId));
         DeviceRespDTO data = Optional.ofNullable(byThirdId)
@@ -210,7 +203,6 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
             log.warn("[getDevice]获取设备信息失败:[{}]", JSONUtil.toJsonStr(data));
             return null;
         }
-        redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
         return data;
     }
 

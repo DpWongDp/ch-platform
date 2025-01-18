@@ -1469,7 +1469,8 @@ public class DeviceServiceImpl implements DeviceService {
            log.warn("[getDeviceByThirdId]当前第三方标识未录入系统:[{}]", thirdId);
             return null;
         }
-        redisUtil.set(RedisKeyConstants.DEVICE_INFO + ":" + thirdId, JSONUtil.toJsonStr(deviceList.get(0)));
+        redisUtil.set(RedisKeyConstants.DEVICE_INFO + ":" + thirdId, JSONUtil.toJsonStr(deviceList.get(0)),
+                60 * 60 * 24 * 7);
         return deviceList.get(0);
     }
 }
