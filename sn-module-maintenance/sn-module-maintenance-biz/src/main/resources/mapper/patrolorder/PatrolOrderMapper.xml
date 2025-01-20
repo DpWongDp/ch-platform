@@ -46,19 +46,19 @@
         FROM maintenance_patrol_order
         <where>
             <if test="dto.startTime != null and dto.endTime != null">
-                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+                AND complete_start_time BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
         </where>
     </select>
     <select id="countByMonth"
             resultType="com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO">
         SELECT
-        DATE_FORMAT(create_time,'%m') as month,
+        DATE_FORMAT(complete_start_time,'%m') as month,
         COUNT(*) as count
         FROM maintenance_patrol_order
         <where>
             <if test="dto.startTime != null and dto.endTime != null">
-                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+                AND complete_start_time BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
         </where>
         GROUP BY month
@@ -67,12 +67,12 @@
     <select id="countByDay"
             resultType="com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO">
         SELECT
-        DATE_FORMAT(create_time,'%d') as day,
+        DATE_FORMAT(complete_start_time,'%d') as day,
         COUNT(*) as count
         FROM maintenance_patrol_order
         <where>
             <if test="dto.startTime != null and dto.endTime != null">
-                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+                AND complete_start_time BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
         </where>
         GROUP BY day
@@ -81,14 +81,14 @@
 
     <select id="countOrderTrend" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderTrendRespDTO">
         SELECT
-        DATE_FORMAT(create_time, '%m-%d') AS label,
+        DATE_FORMAT(complete_start_time, '%m-%d') AS label,
         IFNULL(SUM(IF(status = #{reqBO.status} , 1, 0)),0) AS processed,
         IFNULL(SUM(IF(IFNULL(status, '') != #{reqBO.status}, 1, 0)),0) AS pending,
         COUNT(*) AS total
         FROM maintenance_patrol_order
         WHERE 1=1
         <if test="reqBO.startTime != null and reqBO.endTime != null">
-            AND create_time BETWEEN #{reqBO.startTime} AND #{reqBO.endTime}
+            AND complete_start_time BETWEEN #{reqBO.startTime} AND #{reqBO.endTime}
         </if>
         GROUP BY label
         ORDER BY label
