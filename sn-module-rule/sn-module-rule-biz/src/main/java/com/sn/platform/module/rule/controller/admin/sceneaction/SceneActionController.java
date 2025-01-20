@@ -62,6 +62,22 @@ public class SceneActionController {
         return success(BeanUtils.toBean(sceneAction, SceneActionRespVO.class));
     }
 
+    @GetMapping("/get-by-scene")
+    @Operation(summary = "获得场景执行器(场景)")
+    @Parameter(name = "sceneId", description = "场景ID", required = true)
+    public CommonResult<SceneActionRespVO> getSceneActionBySceneId(@RequestParam("sceneId") String sceneId) {
+        SceneActionDO sceneAction = sceneActionService.getSceneActionBySceneId(sceneId);
+        return success(BeanUtils.toBean(sceneAction, SceneActionRespVO.class));
+    }
+
+    @GetMapping("/get-by-trigger")
+    @Operation(summary = "获得场景执行器(触发器)")
+    @Parameter(name = "triggerId", description = "触发器ID", required = true)
+    public CommonResult<SceneActionRespVO> getSceneActionByTriggerId(@RequestParam("triggerId") String triggerId) {
+        SceneActionDO sceneAction = sceneActionService.getSceneActionByTriggerId(triggerId);
+        return success(BeanUtils.toBean(sceneAction, SceneActionRespVO.class));
+    }
+
     @GetMapping("/list/no-paging")
     @Operation(summary = "获得全部场景执行器列表")
     public CommonResult<List<SceneActionRespVO>> getAllSceneActionList(@Valid SceneActionPageReqVO pageReqVO) {

@@ -1,19 +1,22 @@
 package com.sn.platform.module.rule.dal.mysql.sceneaction;
 
-import java.util.*;
-
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.framework.mybatis.core.cache.MyBatisRedisCache;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionPageReqVO;
 import com.sn.platform.module.rule.dal.dataobject.sceneaction.SceneActionDO;
+import org.apache.ibatis.annotations.CacheNamespace;
 import org.apache.ibatis.annotations.Mapper;
-import com.sn.platform.module.rule.controller.admin.sceneaction.vo.*;
+
+import java.util.List;
 
 /**
  * 场景执行器 Mapper
  *
  * @author 超级管理员
  */
+@CacheNamespace(implementation = MyBatisRedisCache.class)
 @Mapper
 public interface SceneActionMapper extends BaseMapperX<SceneActionDO> {
 

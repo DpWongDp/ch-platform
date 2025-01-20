@@ -62,6 +62,14 @@ public class SceneTriggerController {
         return success(BeanUtils.toBean(sceneTrigger, SceneTriggerRespVO.class));
     }
 
+    @GetMapping("/get-by-scene")
+    @Operation(summary = "获得场景触发器(场景)")
+    @Parameter(name = "sceneId", description = "编号", required = true)
+    public CommonResult<SceneTriggerRespVO> getSceneTriggerBySceneId(@RequestParam("sceneId") String sceneId) {
+        SceneTriggerDO sceneTrigger = sceneTriggerService.getSceneTriggerBySceneId(sceneId);
+        return success(BeanUtils.toBean(sceneTrigger, SceneTriggerRespVO.class));
+    }
+
     @GetMapping("/list/no-paging")
     @Operation(summary = "获得全部场景触发器列表")
     public CommonResult<List<SceneTriggerRespVO>> getAllSceneTriggerList(@Valid SceneTriggerPageReqVO pageReqVO) {

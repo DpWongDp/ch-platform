@@ -1,11 +1,14 @@
 package com.sn.platform.module.rule.dal.mysql.scenetrigger;
 
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.mybatis.core.cache.MyBatisRedisCache;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerPageReqVO;
 import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
+import org.apache.ibatis.annotations.CacheNamespace;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -14,6 +17,7 @@ import java.util.List;
  *
  * @author 超级管理员
  */
+@CacheNamespace(implementation = MyBatisRedisCache.class)
 @Mapper
 public interface SceneTriggerMapper extends BaseMapperX<SceneTriggerDO> {
 
@@ -21,7 +25,7 @@ public interface SceneTriggerMapper extends BaseMapperX<SceneTriggerDO> {
         return selectPage(reqVO, new LambdaQueryWrapperX<SceneTriggerDO>()
                 .eqIfPresent(SceneTriggerDO::getSceneId, reqVO.getSceneId())
                 .likeIfPresent(SceneTriggerDO::getName, reqVO.getName())
-                .eqIfPresent(SceneTriggerDO::getDevice, reqVO.getDevice())
+                // .eqIfPresent(SceneTriggerDO::getDevice, reqVO.getDevice())
                 .eqIfPresent(SceneTriggerDO::getTimer, reqVO.getTimer())
                 .eqIfPresent(SceneTriggerDO::getRemarks, reqVO.getRemarks())
                 .betweenIfPresent(SceneTriggerDO::getCreateTime, reqVO.getCreateTime())
@@ -36,7 +40,7 @@ public interface SceneTriggerMapper extends BaseMapperX<SceneTriggerDO> {
         return selectList(new LambdaQueryWrapperX<SceneTriggerDO>()
                 .eqIfPresent(SceneTriggerDO::getSceneId, reqVO.getSceneId())
                 .likeIfPresent(SceneTriggerDO::getName, reqVO.getName())
-                .eqIfPresent(SceneTriggerDO::getDevice, reqVO.getDevice())
+                // .eqIfPresent(SceneTriggerDO::getDevice, reqVO.getDevice())
                 .eqIfPresent(SceneTriggerDO::getTimer, reqVO.getTimer())
                 .eqIfPresent(SceneTriggerDO::getRemarks, reqVO.getRemarks())
                 .betweenIfPresent(SceneTriggerDO::getCreateTime, reqVO.getCreateTime())
@@ -47,4 +51,5 @@ public interface SceneTriggerMapper extends BaseMapperX<SceneTriggerDO> {
             .orderByDesc(SceneTriggerDO::getId));
     }
 
+    List<SceneTriggerDO> selectAllRuleByProductId(@Param("productId") String productId);
 }

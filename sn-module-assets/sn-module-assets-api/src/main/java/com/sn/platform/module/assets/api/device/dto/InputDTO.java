@@ -8,7 +8,7 @@ import lombok.Data;
  * @since 2024/12/9
  */
 @Data
-public class InputDTO<VT, KT> {
+public class InputDTO<KT, VT> {
 
     /**
      * 标识

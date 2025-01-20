@@ -1,15 +1,23 @@
 package com.sn.platform.module.rule.service.scene;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.enums.UserTypeEnum;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.rule.controller.admin.scene.bo.SceneBO;
 import com.sn.platform.module.rule.controller.admin.scene.vo.SceneSaveReqVO;
+import com.sn.platform.module.rule.controller.admin.sceneaction.bo.ActionBO;
+import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionPageReqVO;
 import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionSaveReqVO;
+import com.sn.platform.module.rule.controller.admin.scenetrigger.bo.TriggerBO;
+import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerPageReqVO;
 import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerSaveReqVO;
 import com.sn.platform.module.rule.dal.dataobject.scene.SceneDO;
+import com.sn.platform.module.rule.dal.dataobject.sceneaction.SceneActionDO;
+import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
 import com.sn.platform.module.rule.dal.domain.scene.action.DeviceAction;
 import com.sn.platform.module.rule.dal.domain.scene.trigger.DeviceTrigger;
 import com.sn.platform.module.rule.service.sceneaction.SceneActionService;
@@ -19,6 +27,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -30,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * @since 2025/1/16
  */
 @Slf4j
-// @SpringBootTest
+@SpringBootTest
 public class SceneTest {
 
     @Autowired
@@ -53,6 +64,24 @@ public class SceneTest {
     }
 
     @Test
+    void test_selectList() {
+        List<SceneDO> sceneDOList = sceneService.getBaseMapper().selectList(Wrappers.emptyWrapper());
+        assertNotNull(sceneDOList);
+        log.info("allSceneList: {}", JSONUtil.toJsonStr(sceneDOList));
+        sceneDOList.forEach(sceneDO -> {
+            SceneTriggerPageReqVO pageReqVO = new SceneTriggerPageReqVO();
+            pageReqVO.setSceneId(sceneDO.getId());
+            List<SceneTriggerDO> allSceneTriggerList = triggerService.getAllSceneTriggerList(pageReqVO);
+            log.info("allSceneTriggerList: {}", JSONUtil.toJsonStr(allSceneTriggerList));
+
+            SceneActionPageReqVO pageReqVO1 = new SceneActionPageReqVO();
+            pageReqVO1.setSceneId(sceneDO.getId());
+            List<SceneActionDO> allSceneActionList = actionService.getAllSceneActionList(pageReqVO1);
+            log.info("allSceneActionList: {}", JSONUtil.toJsonStr(allSceneActionList));
+        });
+    }
+
+    @Test
     void test_format() {
         String json;
 
@@ -67,7 +96,7 @@ public class SceneTest {
                         "enabled": 1,
                         "createTime": 1737028123000,
                         "trigger": {
-                            "sceneId": "test-scene-id",
+                            "sceneId": "1879858315142090753",
                             "type": "device",
                             "name": "设备触发",
                             "productId": "test-product-id",
@@ -165,6 +194,25 @@ public class SceneTest {
 
         SceneBO sceneBO = JSONUtil.toBean(json, SceneBO.class);
         log.info(JSONUtil.toJsonStr(sceneBO));
+        SceneDO sceneDO = BeanUtil.copyProperties(sceneBO, SceneDO.class);
+        sceneService.getBaseMapper().insert(sceneDO);
+        assertNotNull(sceneDO.getId());
+
+        TriggerBO triggerBO = sceneBO.getTrigger();
+        SceneTriggerDO triggerDO = BeanUtil.copyProperties(triggerBO, SceneTriggerDO.class);
+        triggerDO.setSceneId(sceneDO.getId());
+        triggerDO.setDevice(JSONUtil.toJsonStr(triggerBO.getDevice()));
+        triggerService.getBaseMapper().insert(triggerDO);
+        assertNotNull(triggerDO.getId());
+
+        ActionBO actionBO = sceneBO.getAction();
+        SceneActionDO actionDO = BeanUtil.copyProperties(actionBO, SceneActionDO.class);
+        actionDO.setSceneId(sceneDO.getId());
+        actionDO.setTriggerId(triggerDO.getId());
+        actionDO.setExecutors(JSONUtil.toJsonStr(actionBO.getExecutors()));
+        actionDO.setOptions(JSONUtil.toJsonStr(actionBO.getOptions()));
+        actionService.getBaseMapper().insert(actionDO);
+        assertNotNull(actionDO.getId());
     }
 
 
