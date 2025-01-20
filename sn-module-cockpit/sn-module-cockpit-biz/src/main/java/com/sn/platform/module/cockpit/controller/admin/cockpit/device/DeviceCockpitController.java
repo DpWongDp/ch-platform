@@ -63,7 +63,7 @@ public class DeviceCockpitController {
     }
 
     @GetMapping("/count/order/status")
-    @Operation(summary = "各类工单状态数统计")
+    @Operation(summary = "各类维保工单状态数统计")
     @PermitAll
     public CommonResult<CountOrderStatusRespDTO> countOrderStatus(@RequestParam("type") Integer type){
         //入参不需要时间，这里获取到本周的起止时间
@@ -76,7 +76,7 @@ public class DeviceCockpitController {
     }
 
     @GetMapping("/count/order/trend")
-    @Operation(summary = "统计本周中每天工单状态数")
+    @Operation(summary = "统计本周中每天维保工单状态数")
     @PermitAll
     public CommonResult<List<OrderTrendRespDTO>> countOrderTrend(@RequestParam("type") Integer type){
         //入参不需要时间，获取本周的起止时间
@@ -91,7 +91,7 @@ public class DeviceCockpitController {
     }
 
     @GetMapping("/analysis/alarm/order/finish")
-    @Operation(summary = "统计近30天的工单完结状况")
+    @Operation(summary = "统计近30天的告警工单完结状况")
     @PermitAll
     public CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(){
         //获取近30天
