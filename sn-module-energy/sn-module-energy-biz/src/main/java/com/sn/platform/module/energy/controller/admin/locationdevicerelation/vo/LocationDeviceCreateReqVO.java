@@ -15,5 +15,5 @@ public class LocationDeviceCreateReqVO {
     private Integer type;
     
     @Schema(description = "设备列表")
-    List<LocationDeviceRelationCreateReqVO> list;
+    private List<LocationDeviceRelationCreateReqVO> list;
 }
