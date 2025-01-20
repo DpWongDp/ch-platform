@@ -1,7 +1,6 @@
 package com.sn.platform.module.building.event;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -64,12 +63,10 @@ public class DepreciationDetailCreateEventListener {
         Object payload = event.getPayload();
         if (payload instanceof DepreciationSchemeDO scheme) {
             // 折旧方案
-            DepreciationSchemeDO schemeDO = depreciationSchemeService.getDepreciationScheme(scheme.getId());
-            Assert.notNull(schemeDO, "折旧方案不存在, ID=" + scheme.getId());
-            String category = schemeDO.getCategoryCode();
+            String category = scheme.getCategoryCode();
             String[] categoryArr = category.split(StrUtil.COMMA);
             if (ArrayUtil.isEmpty(categoryArr)) {
-                log.error("[createDetailEventListener] 创建折旧明细数据失败, 折旧方案(ID=[{}])为空", schemeDO.getId());
+                log.error("[createDetailEventListener] 创建折旧明细数据失败, 折旧方案(ID=[{}])为空", scheme.getId());
                 throw exception("创建折旧明细失败");
             }
             List<RcategoryConfigDO> rcategoryConfigDOS = rcategoryConfigMapper.selectList(
@@ -120,13 +117,13 @@ public class DepreciationDetailCreateEventListener {
                                 // 上次残值
                                 createReqVO.setLatestValue(lastValue);
                                 // 计算折旧率 >= 0 的残值
-                                if (BigDecimal.ZERO.compareTo(schemeDO.getRate()) >= 0) {
+                                if (BigDecimal.ZERO.compareTo(scheme.getRate()) >= 0) {
                                     // 比较最低残值
-                                    BigDecimal deductResidualValue = lastValue.multiply(schemeDO.getRate());
+                                    BigDecimal deductResidualValue = lastValue.multiply(scheme.getRate());
                                     BigDecimal currentResidualValue = lastValue.subtract(deductResidualValue);
                                     if (currentResidualValue.compareTo(accountDO.getLowerSalvageValue()) > 0) {
                                         createReqVO.setResidualValue(currentResidualValue);
-                                        createReqVO.setRate(schemeDO.getRate());
+                                        createReqVO.setRate(scheme.getRate());
                                         createReqVO.setDepreciationValue(deductResidualValue);
                                     } else {
                                         // 扣减额小于最小残值, 则当前残值 = 资产最小残值
@@ -172,13 +169,13 @@ public class DepreciationDetailCreateEventListener {
                                 // 上次残值
                                 createReqVO.setLatestValue(lastValue);
                                 // 计算折旧率 >= 0 的残值
-                                if (BigDecimal.ZERO.compareTo(schemeDO.getRate()) >= 0) {
+                                if (BigDecimal.ZERO.compareTo(scheme.getRate()) >= 0) {
                                     // 比较最低残值
-                                    BigDecimal deductResidualValue = lastValue.multiply(schemeDO.getRate());
+                                    BigDecimal deductResidualValue = lastValue.multiply(scheme.getRate());
                                     BigDecimal currentResidualValue = lastValue.subtract(deductResidualValue);
                                     if (currentResidualValue.compareTo(accountDO.getLowerSalvageValue()) > 0) {
                                         createReqVO.setResidualValue(currentResidualValue);
-                                        createReqVO.setRate(schemeDO.getRate());
+                                        createReqVO.setRate(scheme.getRate());
                                         createReqVO.setDepreciationValue(deductResidualValue);
                                     } else {
                                         // 扣减额小于最小残值, 则当前残值 = 资产最小残值
@@ -212,7 +209,7 @@ public class DepreciationDetailCreateEventListener {
                         }
                     }
                     // 通用数据构建
-                    createReqVO.setCode(schemeDO.getId());
+                    createReqVO.setCode(scheme.getId());
                     createReqVO.setAccountId(accountDO.getId());
                     createReqVO.setAccountCode(accountDO.getPropertyCode());
                     createReqVO.setAccountName(accountDO.getPropertyName());
@@ -226,7 +223,7 @@ public class DepreciationDetailCreateEventListener {
 
                     createReqVO.setBrand(configDO.getBrand());
                     createReqVO.setSpecificationModel(configDO.getSpecificationModel());
-                    createReqVO.setRate(schemeDO.getRate());
+                    createReqVO.setRate(scheme.getRate());
 
                     // 最小残值、折旧额、残值、
                     createReqVO.setLowerValue(accountDO.getLowerSalvageValue());
@@ -244,12 +241,12 @@ public class DepreciationDetailCreateEventListener {
             }
         } else if (payload instanceof DepreciationRecordDO record) {
             // 处置折旧逻辑
-            String id = record.getId();
-            DepreciationRecordDO recordDO = depreciationRecordService.getDepreciationRecord(id);
-            Assert.notNull(recordDO, "处置记录不存在, ID=" + recordDO.getId());
+            // String id = record.getId();
+            // DepreciationRecordDO recordDO = depreciationRecordService.getDepreciationRecord(id);
+            // Assert.notNull(recordDO, "处置记录不存在, ID=" + recordDO.getId());
             List<Long> accounts = event.getAccounts();
             if (CollectionUtil.isEmpty(accounts)) {
-                log.error("[createDetailEventListener] 创建折旧明细数据失败, 处置记录(ID=[{}])为空", recordDO.getId());
+                log.error("[createDetailEventListener] 创建折旧明细数据失败, 处置记录(ID=[{}])为空", record.getId());
                 throw exception("创建折旧明细失败");
             }
             List<AccountDO> accountDOList = accountMapper.selectBatchIds(accounts);
@@ -290,7 +287,7 @@ public class DepreciationDetailCreateEventListener {
                     createReqVO.setUsageMonth(latestOne.getUsageMonth() + 1);
 
                     // 需要扣除的金额
-                    BigDecimal deductResidualValue = recordDO.getTotal();
+                    BigDecimal deductResidualValue = record.getTotal();
                     BigDecimal lastValue = Optional.ofNullable(latestOne.getResidualValue()).orElse(BigDecimal.ZERO);
                     if (lastValue.subtract(deductResidualValue).compareTo(accountDO.getLowerSalvageValue()) > 0) {
                         // 残值足够 + 扣减月份足够，则扣减
@@ -319,7 +316,7 @@ public class DepreciationDetailCreateEventListener {
                         createReqVO.setRemainingMonths(accountDO.getAmortizationTime() - 1);
                         createReqVO.setUsageMonth(1);
                         // 需要扣除的金额
-                        BigDecimal deductResidualValue = recordDO.getTotal();
+                        BigDecimal deductResidualValue = record.getTotal();
                         BigDecimal lastValue = createReqVO.getLatestValue();
                         if (lastValue.subtract(deductResidualValue).compareTo(accountDO.getLowerSalvageValue()) > 0) {
                             // 足够扣减则进行扣减
@@ -334,7 +331,7 @@ public class DepreciationDetailCreateEventListener {
                     }
                 }
 
-                createReqVO.setCode(recordDO.getId());
+                createReqVO.setCode(record.getCode());
                 createReqVO.setAccountId(accountDO.getId());
                 createReqVO.setAccountCode(accountDO.getPropertyCode());
                 createReqVO.setAccountName(accountDO.getPropertyName());
@@ -356,7 +353,7 @@ public class DepreciationDetailCreateEventListener {
 
                 // 最小残值、折旧额、残值、
                 createReqVO.setLowerValue(accountDO.getLowerSalvageValue());
-                createReqVO.setDepreciationValue(recordDO.getTotal());
+                createReqVO.setDepreciationValue(record.getTotal());
                 createReqVO.setDepreciationTime(LocalDateTimeUtils.now());
                 // 原总价值
                 Optional.ofNullable(accountDO.getOriginalValue())
