@@ -82,6 +82,12 @@ public class SubitemLevelServiceImpl implements SubitemLevelService {
     public void deleteSubitemLevel(Long id) {
         // 校验存在
         validateSubitemLevelExists(id);
+        Long count = subitemLevelMapper.selectCount(Wrappers.<SubitemLevelDO>lambdaQuery()
+                .eq(SubitemLevelDO::getParentId, id));
+        if(count > 0){
+            throw exception("存在子级绑定关系，无法删除");
+        }
+
         // 删除
         subitemLevelMapper.deleteById(id);
     }
