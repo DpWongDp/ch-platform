@@ -10,6 +10,11 @@ import lombok.NoArgsConstructor;
 public class BimDeviceInfoVO {
 
     /**
+     * 设备名称
+     */
+    private String deviceName;
+
+    /**
      * 设备编号
      */
     private String deviceCode;
