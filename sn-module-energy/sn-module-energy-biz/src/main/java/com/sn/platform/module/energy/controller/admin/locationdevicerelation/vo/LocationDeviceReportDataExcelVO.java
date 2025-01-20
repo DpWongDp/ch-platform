@@ -13,11 +13,6 @@ import java.math.BigDecimal;
 @Data
 public class LocationDeviceReportDataExcelVO {
     /**
-     * 区域名称
-     */
-    @ExcelProperty("区域名称")
-    private String locationName;
-    /**
      * 统计时间
      */
     @ExcelProperty("统计时间")

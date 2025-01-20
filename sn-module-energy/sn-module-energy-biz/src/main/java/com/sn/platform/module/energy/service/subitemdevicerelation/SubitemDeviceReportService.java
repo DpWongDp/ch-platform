@@ -137,7 +137,8 @@ public class SubitemDeviceReportService {
         yesterdayWrapper.sum(ElectricMeterDocument::getValue);
         SearchResponse yesterdayResponse = electricMeterMapper.search(yesterdayWrapper);
         
-        result.setYesterdayTotal(BigDecimal.valueOf(((ParsedSum) yesterdayResponse.getAggregations().get(valueSumKey)).getValue()));
+        result.setYesterdayTotal(BigDecimal.valueOf(((ParsedSum) yesterdayResponse.getAggregations().get(valueSumKey)).getValue())
+                .setScale(2, RoundingMode.HALF_UP));
         
         // 统计维度：今天用量
         LocalDateTime[] today = LocalDateTimeUtils.today();
@@ -148,7 +149,8 @@ public class SubitemDeviceReportService {
         todayWrapper.in(ElectricMeterDocument::getDeviceId, deviceIds);
         todayWrapper.sum(ElectricMeterDocument::getValue);
         SearchResponse todayResponse = electricMeterMapper.search(todayWrapper);
-        result.setTodayTotal(BigDecimal.valueOf(((ParsedSum) todayResponse.getAggregations().get(valueSumKey)).getValue()));
+        result.setTodayTotal(BigDecimal.valueOf(((ParsedSum) todayResponse.getAggregations().get(valueSumKey)).getValue())
+                .setScale(2, RoundingMode.HALF_UP));
         
         // 统计维度：日环比
         result.setDayQOQ(CalUtils.calculateQOQ(result.getYesterdayTotal(), result.getTodayTotal(), 2));
@@ -162,7 +164,8 @@ public class SubitemDeviceReportService {
         lastMonthWrapper.in(ElectricMeterDocument::getDeviceId, deviceIds);
         lastMonthWrapper.sum(ElectricMeterDocument::getValue);
         SearchResponse lastMonthResponse = electricMeterMapper.search(lastMonthWrapper);
-        result.setLastMonthTotal(BigDecimal.valueOf(((ParsedSum) lastMonthResponse.getAggregations().get(valueSumKey)).getValue()));
+        result.setLastMonthTotal(BigDecimal.valueOf(((ParsedSum) lastMonthResponse.getAggregations().get(valueSumKey)).getValue())
+                .setScale(2, RoundingMode.HALF_UP));
         
         // 统计维度：当月用量
         LocalDateTime[] thisMonth = LocalDateTimeUtils.thisMonth();
@@ -173,7 +176,8 @@ public class SubitemDeviceReportService {
         thisMonthWrapper.in(ElectricMeterDocument::getDeviceId, deviceIds);
         thisMonthWrapper.sum(ElectricMeterDocument::getValue);
         SearchResponse thisMonthResponse = electricMeterMapper.search(thisMonthWrapper);
-        result.setCurrentMonthTotal(BigDecimal.valueOf(((ParsedSum) thisMonthResponse.getAggregations().get(valueSumKey)).getValue()));
+        result.setCurrentMonthTotal(BigDecimal.valueOf(((ParsedSum) thisMonthResponse.getAggregations().get(valueSumKey)).getValue())
+                .setScale(2, RoundingMode.HALF_UP));
         
         // 统计维度：月环比
         result.setMonthQOQ(CalUtils.calculateQOQ(result.getLastMonthTotal(), result.getCurrentMonthTotal(), 2));
@@ -295,7 +299,8 @@ public class SubitemDeviceReportService {
                 .in(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)), deviceIds)
                 .sum(FieldUtils.val(ElectricMeterDocument::getValue));
         SearchResponse searchResponseValue = electricMeterMapper.search(allValueQueryWrapper);
-        BigDecimal allValue = BigDecimal.valueOf(((ParsedSum) searchResponseValue.getAggregations().get("valueSum")).getValue());
+        BigDecimal allValue = BigDecimal.valueOf(((ParsedSum) searchResponseValue.getAggregations().get("valueSum")).getValue())
+                .setScale(2, RoundingMode.HALF_UP);
         result.setTotal(allValue);
         log.debug("total 总用量: [{}]", allValue);
         

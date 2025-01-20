@@ -591,7 +591,7 @@ public class BpmTaskServiceImpl implements BpmTaskService {
                 BpmCommentTypeEnum.TRANSFER.formatComment(
                         currentUser.getNickname(),
                         assigneeUser.getNickname(),
-                        Optional.of(reqVO.getReason()).filter(StrUtil::isNotBlank).orElse("无")
+                        Optional.ofNullable(reqVO.getReason()).filter(StrUtil::isNotBlank).orElse("无")
                 ));
 
         // 3.1 设置任务所有人 (owner) 为原任务的处理人 (assignee)

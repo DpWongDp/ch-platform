@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.controller.admin.device;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
@@ -10,6 +11,7 @@ import com.sn.platform.framework.common.exception.ServiceException;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
@@ -200,6 +202,16 @@ public class DeviceController {
         }
         // 导出 Excel
         List<DeviceExcelVO> datas = DeviceConvert.INSTANCE.convertList02(list);
+        datas.forEach(device -> {
+            if(ObjectUtil.isNotNull(device.getProductionDate())
+                    && LocalDateTimeUtils.getTimestamp(device.getProductionDate()).compareTo(0L) <=0){
+                device.setProductionDate(null);
+            }
+            if(ObjectUtil.isNotNull(device.getInstallationDate())
+                    && LocalDateTimeUtils.getTimestamp(device.getInstallationDate()).compareTo(0L) <=0){
+                device.setInstallationDate(null);
+            }
+        });
         ExcelUtils.write(response, "设备信息.xls", "数据", DeviceExcelVO.class, datas);
     }
 

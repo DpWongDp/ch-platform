@@ -291,7 +291,8 @@ public class LocationDeviceReportService {
                 .in(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)), deviceIds)
                 .sum(FieldUtils.val(ElectricMeterDocument::getValue));
         SearchResponse searchResponseValue = electricMeterMapper.search(allValueQueryWrapper);
-        BigDecimal allValue = BigDecimal.valueOf(((ParsedSum) searchResponseValue.getAggregations().get("valueSum")).getValue());
+        BigDecimal allValue = BigDecimal.valueOf(((ParsedSum) searchResponseValue.getAggregations().get("valueSum")).getValue())
+                .setScale(2, RoundingMode.HALF_UP);
         log.debug("[getDataList] total 总用量: [{}]", allValue);
 
         ParsedDateHistogram dateHistogram = searchResponse.getAggregations().get(dateHist);
