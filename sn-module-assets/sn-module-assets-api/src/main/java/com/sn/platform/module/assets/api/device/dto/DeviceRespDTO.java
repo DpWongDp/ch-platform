@@ -31,6 +31,12 @@ public class DeviceRespDTO implements Serializable {
      * 图片地址
      */
     private String photoUrl;
+
+    /**
+     * 品牌
+     */
+    private String brands;
+
     /**
      * 型号
      */

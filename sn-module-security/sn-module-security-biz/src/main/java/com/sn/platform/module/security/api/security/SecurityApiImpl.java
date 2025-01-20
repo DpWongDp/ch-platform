@@ -1,5 +1,7 @@
 package com.sn.platform.module.security.api.security;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.http.ContentType;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.json.JSONUtil;
@@ -18,6 +20,8 @@ import com.sn.platform.module.security.api.security.dto.*;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmCountRespVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventExportReqVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventGroupShowVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.report.CockpitAlarmOrderFinishSituationVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.report.ReportAlarmReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
 import com.sn.platform.module.security.convert.alarm.AlarmEventConvert;
 import com.sn.platform.module.security.convert.weatherstation.WeatherStationConvert;
@@ -29,6 +33,7 @@ import com.sn.platform.module.security.enums.DictTypeConstants;
 import com.sn.platform.module.security.enums.security.DictTypeEnum;
 import com.sn.platform.module.security.service.alarm.AlarmEventService;
 import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
+import com.sn.platform.module.security.service.alarmrecord.report.AlarmReportServiceImpl;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataReqDTO;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
@@ -78,6 +83,9 @@ public class SecurityApiImpl implements SecurityApi {
 
     @Value("${dt.isDt:false}")
     private boolean isDt;
+
+    @Resource
+    private AlarmReportServiceImpl alarmReportService;
 
 
     @Override
@@ -455,5 +463,17 @@ public class SecurityApiImpl implements SecurityApi {
         alarmChartRespDTO.setXAxis(xAxis);
         alarmChartRespDTO.setSeries(seriesList);
         return CommonResult.success(alarmChartRespDTO);
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(
+            AlarmOrderFinishSituationReqDTO reqDTO) {
+        ReportAlarmReqVO reqVO = new ReportAlarmReqVO();
+        reqVO.setStartTime(LocalDateTimeUtil.formatNormal(reqDTO.getStartTime()));
+        reqVO.setEndTime(LocalDateTimeUtil.formatNormal(reqDTO.getEndTime()));
+        CockpitAlarmOrderFinishSituationVO result = alarmReportService.analysisAlarmOrderCockpitByFinishSituationByPark(reqVO);
+        AlarmOrderFinishSituationRespDTO respDTO = BeanUtil.toBean(result, AlarmOrderFinishSituationRespDTO.class);
+        return success(respDTO);
     }
 }

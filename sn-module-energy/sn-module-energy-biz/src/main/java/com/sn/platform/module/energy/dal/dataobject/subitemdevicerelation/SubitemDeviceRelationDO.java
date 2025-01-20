@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,7 +21,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor(staticName = "of")
-public class SubitemDeviceRelationDO {
+public class SubitemDeviceRelationDO extends TenantBaseDO {
 
     /**
      * 主键ID
@@ -32,16 +33,16 @@ public class SubitemDeviceRelationDO {
      */
     private Long subitemId;
     /**
-     * 设备名称
+     * 设备Id
      */
     private String deviceId;
+    /**
+     * 设备名称
+     */
+    private String deviceName;
     /**
      * 类型(1电表,2水表,3气表)
      */
     private Integer type;
-    /**
-     * 租户Id
-     */
-    private Long tenantId;
 
 }

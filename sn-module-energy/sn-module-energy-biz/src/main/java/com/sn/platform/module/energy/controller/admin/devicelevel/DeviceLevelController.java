@@ -90,15 +90,28 @@ public class DeviceLevelController {
     }
 
     @GetMapping("/filter-location-relation/get-all")
-    @Operation(summary = "获得所有仪表层级配置管理")
+    @Operation(summary = "获得所有仪表层级配置管理-区域用能")
     @PreAuthorize("@ss.hasPermission('energy:device-level:query')")
     @Parameter(name = "parentId", description = "编号", required = true)
     @Parameter(name = "type", description = "类型", required = true)
-    @Parameter(name = "spaceId", description = "类型", required = true)
+    @Parameter(name = "spaceId", description = "区域id", required = true)
     public CommonResult<List<DeviceLevelRespVO>> getAllDeviceLevelFilterLocationRelation(
             Long parentId, Integer type, String spaceId
     ) {
         List<DeviceLevelDO> list = deviceLevelService.getAllDeviceLevelFilterLocationRelation(parentId, type, spaceId);
+        return success(DeviceLevelConvert.INSTANCE.convertList(list));
+    }
+
+    @GetMapping("/filter-subitem-relation/get-all")
+    @Operation(summary = "获得所有仪表层级配置管理-分项用能")
+    @PreAuthorize("@ss.hasPermission('energy:device-level:query')")
+    @Parameter(name = "parentId", description = "编号", required = true)
+    @Parameter(name = "type", description = "类型", required = true)
+    @Parameter(name = "subitemId", description = "分项id", required = true)
+    public CommonResult<List<DeviceLevelRespVO>> getAllDeviceLevelFilterSubitemRelation(
+            Long parentId, Integer type, Long subitemId
+    ) {
+        List<DeviceLevelDO> list = deviceLevelService.getAllDeviceLevelFilterSubitemRelation(parentId, type, subitemId);
         return success(DeviceLevelConvert.INSTANCE.convertList(list));
     }
 

@@ -138,6 +138,7 @@ sn:
       - /rpc-api/assets/device/get-device-List # 获取设备列表
       - /rpc-api/assets/device/get-space # 获取空间信息
       - /rpc-api/assets/device/get/thirdId #根据设备第三方id获取设备详细信息(包括空间信息)
+      - /rpc-api/assets/device/getByThirdId
       - /rpc-api/assets/device/list/ignore-tenant # 根据产品分类code获取设备列表(忽略租户)
       - /rpc-api/assets/device/device-info/query
     ignore-tables:

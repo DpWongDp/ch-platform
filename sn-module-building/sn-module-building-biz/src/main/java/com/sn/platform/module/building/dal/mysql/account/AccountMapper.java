@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.dal.mysql.account;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -13,6 +14,7 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -24,12 +26,21 @@ import java.util.List;
 public interface AccountMapper extends BaseMapperX<AccountDO> {
 
     default PageResult<AccountDO> selectPage(AccountPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<AccountDO>()
+        LambdaQueryWrapperX<AccountDO> queryWrapperX = new LambdaQueryWrapperX<>();
+        if (ObjectUtil.isNotNull(reqVO.getStatus())){
+            //状态拼接
+            String status = reqVO.getStatus();
+            String[] statusArray = status.split(",");
+            List<Integer> statusList = Arrays.stream(statusArray)
+                    .map(Integer::parseInt)
+                    .toList();
+            queryWrapperX.in(AccountDO::getStatus, statusList);
+        }
+        return selectPage(reqVO, queryWrapperX
                 .eqIfPresent(AccountDO::getPropertyCode, reqVO.getPropertyCode())
                 .eqIfPresent(AccountDO::getPropertyTypeId, reqVO.getPropertyTypeId())
                 .likeIfPresent(AccountDO::getPropertyName, reqVO.getPropertyName())
                 .eqIfPresent(AccountDO::getStoreStatus, reqVO.getStoreStatus())
-                .eqIfPresent(AccountDO::getStatus, reqVO.getStatus())
                 .eqIfPresent(AccountDO::getSpaceId, reqVO.getSpaceId())
                 .likeIfPresent(AccountDO::getSpaceName, reqVO.getSpaceName())
                 .likeIfPresent(AccountDO::getConfigName, reqVO.getConfigName())

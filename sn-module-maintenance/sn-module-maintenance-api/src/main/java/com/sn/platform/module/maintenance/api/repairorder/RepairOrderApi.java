@@ -5,10 +5,11 @@ import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountResp
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
-import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.CountOrderStatusRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderTrendRespDTO;
 import com.sn.platform.module.maintenance.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -61,5 +62,9 @@ public interface RepairOrderApi {
     @PostMapping(PREFIX + "/count/rate/day")
     @Operation(summary = "统计某月每一天的维修完成率")
     CommonResult<List<OrderCompletedRateRespDTO>> countRateByDay(@RequestBody CountOrderStatusReqDTO reqDTO);
+
+    @PostMapping(PREFIX + "/trend/repair")
+    @Operation(summary = "统计某段时间范围内每天的工单情况(只需要传起止时间和类型，忽略租户)")
+    CommonResult<List<OrderTrendRespDTO>> countRepairOrderTrend(@RequestBody CountOrderStatusReqDTO reqDTO);
 
 }

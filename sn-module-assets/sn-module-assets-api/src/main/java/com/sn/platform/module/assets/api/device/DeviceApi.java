@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.cloud.openfeign.SpringQueryMap;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -192,11 +193,11 @@ public interface DeviceApi {
      * @param thirdId 设备三方标识(thirdId)
      * @return {@link DeviceControlRespMessageDTO} 反控消息响应
      */
-    @GetMapping(PREFIX + "/{thirdId}/function/invoke")
+    @PostMapping(PREFIX + "/{thirdId}/function/invoke")
     @Operation(summary = "设备反控(同步)")
     @Parameter(name = "thirdId", description = "设备三方标识", required = true)
     CommonResult<DeviceControlRespMessageDTO> deviceControlSync(@PathVariable("thirdId") String thirdId,
-                                                                DeviceControlReqMessageDTO controlMessage);
+                                                                @RequestBody DeviceControlReqMessageDTO controlMessage);
 
     /**
      * 设备反控接口(异步接口，只下推送到 mqtt 没有结果)
@@ -204,11 +205,11 @@ public interface DeviceApi {
      * @param thirdId 设备三方标识(thirdId)
      * @return {@link DeviceControlRespMessageDTO} 反控消息响应
      */
-    @GetMapping(PREFIX + "/{thirdId}/function/invoke/async")
+    @PostMapping(PREFIX + "/{thirdId}/function/invoke/async")
     @Operation(summary = "设备反控(异步)")
     @Parameter(name = "thirdId", description = "设备三方标识", required = true)
     CommonResult<Boolean> deviceControlAsync(@PathVariable("thirdId") String thirdId,
-                                             DeviceControlReqMessageDTO controlMessage);
+                                             @RequestBody DeviceControlReqMessageDTO controlMessage);
 
     @GetMapping(PREFIX + "/list/ignore-tenant")
     @Operation(summary = "根据产品分类code获取设备列表(忽略租户)")
@@ -230,5 +231,17 @@ public interface DeviceApi {
     @Operation(summary = "统计设备状态(租户id从入参获取)")
     CommonResult<DeviceStatisticsRespDTO> countDeviceStatusSpecifiedTenant(
             @RequestParam(value = "tenantId" ,required = false) Long tenantId);
+
+    @GetMapping(PREFIX + "/count/status/category")
+    @Operation(summary = "按产品分类统计设备状态(忽略租户)")
+    CommonResult<DeviceStatusCountRespDTO> countDeviceStatusByCategory();
+
+    @GetMapping(PREFIX + "/count/online-rate")
+    @Operation(summary = "按产品分类统计设备在线率并按降序排(忽略租户)")
+    CommonResult<List<DeviceOnlineRateRespDTO>> countDeviceOnlineRate();
+
+    @Operation(summary = "根据设备id和物模型参数获取实时物模型数据")
+    @PostMapping(PREFIX + "/get-real-time-meta")
+    CommonResult<List<BimDeviceMetaDTO>> getRealTimeMetaData(@RequestParam(value = "deviceCode") String deviceCode);
 
 }

@@ -22,8 +22,4 @@ public class OrderCompletedRateRespDTO {
     @Schema(description = "比率")
     private BigDecimal rate;
 
-    public static BigDecimal getValue(OrderCompletedRateRespDTO dto) {
-        return dto.getRate();
-    }
-
 }

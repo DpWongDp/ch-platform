@@ -14,8 +14,10 @@ import com.sn.platform.module.energy.controller.admin.devicelevel.vo.*;
 import com.sn.platform.module.energy.convert.devicelevel.DeviceLevelConvert;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
+import com.sn.platform.module.energy.dal.dataobject.subitemdevicerelation.SubitemDeviceRelationDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
 import com.sn.platform.module.energy.service.locationdevicerelation.LocationDeviceRelationService;
+import com.sn.platform.module.energy.service.subitemdevicerelation.SubitemDeviceRelationService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.SetUtils;
@@ -43,6 +45,8 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
     private DeviceApi deviceApi;
     @Resource
     private LocationDeviceRelationService locationDeviceRelationService;
+    @Resource
+    private SubitemDeviceRelationService subitemDeviceRelationService;
 
     @Override
     public Long createDeviceLevel(DeviceLevelCreateReqVO createReqVO) {
@@ -243,6 +247,30 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         if (CollectionUtils.isNotEmpty(filterList)) {
             Set<String> wasUsedDeviceIds = filterList.stream()
                     .map(LocationDeviceRelationDO::getDeviceId)
+                    .collect(Collectors.toSet());
+            return resultList.stream()
+                    .filter(e -> !wasUsedDeviceIds.contains(e.getDeviceId()))
+                    .toList();
+        }
+        return resultList;
+    }
+
+    @Override
+    public List<DeviceLevelDO> getAllDeviceLevelFilterSubitemRelation(Long parentId, Integer type, Long subitemId) {
+        List<DeviceLevelDO> resultList = deviceLevelMapper.selectList(
+                Wrappers.<DeviceLevelDO>lambdaQuery()
+                        .eq(DeviceLevelDO::getParentId, parentId)
+                        .eq(DeviceLevelDO::getType, type)
+        );
+        if (CollectionUtils.isEmpty(resultList)) {
+            return List.of();
+        }
+
+        List<SubitemDeviceRelationDO> filterList
+                = subitemDeviceRelationService.getAllSubitemDeviceRelationListBySubitemId(subitemId, type);
+        if (CollectionUtils.isNotEmpty(filterList)) {
+            Set<String> wasUsedDeviceIds = filterList.stream()
+                    .map(SubitemDeviceRelationDO::getDeviceId)
                     .collect(Collectors.toSet());
             return resultList.stream()
                     .filter(e -> !wasUsedDeviceIds.contains(e.getDeviceId()))

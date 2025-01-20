@@ -649,17 +649,17 @@ public class MeteringServiceImpl implements MeteringService {
             Set<String> indexNames;
             if (EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())) {
                 // 电
-                indexNames = esUtils.indexNames(productList.stream()
+                indexNames = esUtils.indexNamesToElectric(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
                         .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
             } else if (EnergyTypeConstants.WATER.getKey().equals(reqVO.getType())) {
                 // 水
-                indexNames = esUtils.indexNames(productList.stream()
+                indexNames = esUtils.indexNamesToWater(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
                         .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
             } else {
                 // 气
-                indexNames = esUtils.indexNames(productList.stream()
+                indexNames = esUtils.indexNamesToGas(productList.stream()
                         .map(dto -> String.valueOf(dto.getId()))
                         .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
             }
@@ -672,7 +672,8 @@ public class MeteringServiceImpl implements MeteringService {
                                 getTimestamp(DateUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss")),
                                 getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")))
                         .sum(ElectricMeterDocument::getValue));
-                value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue());
+                value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue())
+                        .setScale(2, RoundingMode.HALF_UP);
 
             }
             respVO.setName(stringBuffer.toString());

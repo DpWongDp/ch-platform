@@ -198,17 +198,18 @@ public class SubitemDeviceRelationServiceImpl implements SubitemDeviceRelationSe
                         .eq(SubitemDeviceRelationDO::getSubitemId, batchReqVO.getSubitemId())
                         .eq(SubitemDeviceRelationDO::getType, batchReqVO.getType())
         );
-        if (CollectionUtil.isEmpty(batchReqVO.getDeviceIds())) {
+        if (CollectionUtil.isEmpty(batchReqVO.getDeviceList())) {
            return true;
         }
         // 插入
-        Set<SubitemDeviceRelationDO> createList = batchReqVO.getDeviceIds()
+        Set<SubitemDeviceRelationDO> createList = batchReqVO.getDeviceList()
                 .stream()
-                .map(deviceId -> {
+                .map(device -> {
                     SubitemDeviceRelationDO result = new SubitemDeviceRelationDO();
                     result.setSubitemId(batchReqVO.getSubitemId());
                     result.setType(batchReqVO.getType());
-                    result.setDeviceId(deviceId);
+                    result.setDeviceId(device.getDeviceId());
+                    result.setDeviceName(device.getDeviceName());
                     return result;
                 })
                 .collect(Collectors.toSet());

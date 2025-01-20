@@ -12,13 +12,13 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.TypeReference;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sn.platform.framework.common.enums.DataTypeConstants;
 import com.sn.platform.framework.common.enums.DateTypeEnum;
-import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
@@ -80,7 +80,6 @@ import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.dromara.easyes.common.constants.BaseEsConstants;
@@ -206,7 +205,7 @@ public class DeviceServiceImpl implements DeviceService {
             deviceSpaceRelationMapper.insert(spaceRelationDO);
         }
         validateDeviceRepeat(device);
-        updateQrCode(Long.valueOf(device.getId()));
+        updateQrCode(device.getId());
         // 返回
         return Long.valueOf(device.getId());
     }
@@ -215,7 +214,8 @@ public class DeviceServiceImpl implements DeviceService {
     @Transactional(rollbackFor = Exception.class)
     public String updateDevice(DeviceUpdateReqVO updateReqVO) throws Exception {
         // 校验存在
-        validateDeviceExists(updateReqVO.getId());
+        DeviceDO deviceDO = validateDeviceExists(updateReqVO.getId());
+        redisUtil.del(RedisKeyConstants.DEVICE_INFO + ":" + deviceDO.getThirdId());
         // 更新
         DeviceDO updateObj = DeviceConvert.INSTANCE.convert(updateReqVO);
         if (updateObj.getId() != null && StringUtils.isNotBlank(updateReqVO.getSpaceId())) {
@@ -229,45 +229,38 @@ public class DeviceServiceImpl implements DeviceService {
         this.setProductProps(updateObj);
         deviceMapper.updateById(updateObj);
         validateDeviceRepeat(updateObj);
-        updateQrCode(Long.valueOf(updateObj.getId()));
+        updateQrCode(updateObj.getId());
         return String.valueOf(updateObj.getId());
+    }
+
+    @Override
+    public void updateDevice(DeviceDO deviceDO) {
+        // 校验存在
+        validateDeviceExists(deviceDO.getId());
+        redisUtil.del(RedisKeyConstants.DEVICE_INFO + ":" + deviceDO.getThirdId());
+        deviceMapper.updateById(deviceDO);
     }
 
     @Override
     public void deleteDevice(String id) {
         // 校验存在
-        validateDeviceExists(id);
+        DeviceDO deviceDO = validateDeviceExists(id);
+        redisUtil.del(RedisKeyConstants.DEVICE_INFO + ":" + deviceDO.getThirdId());
         // 删除
         deviceMapper.deleteById(id);
     }
 
-    private void validateDeviceExists(String id) {
-        if (deviceMapper.selectById(id) == null) {
+    private DeviceDO validateDeviceExists(String id) {
+        DeviceDO deviceDO = deviceMapper.selectById(id);
+        if (deviceDO == null) {
             throw exception(DEVICE_NOT_EXISTS);
         }
+        return deviceDO;
     }
 
     @Override
     public void deleteBatchDevice(Set<String> ids) {
-        // 校验存在
-        validateDeviceExists(ids);
-        // 删除
-        deviceMapper.deleteBatchIds(ids);
-    }
-
-    private void validateDeviceExists(Set<String> ids) {
-        Set<String> idResult = deviceMapper
-                .selectList(DeviceDO::getId, ids)
-                .stream()
-                .map(DeviceDO::getId)
-                .collect(Collectors.toSet());
-        if (!SetUtils.isEqualSet(idResult, ids)) {
-            ErrorCode checkTypeNotExists = new ErrorCode(
-                    DEVICE_NOT_EXISTS.getCode(),
-                    DEVICE_NOT_EXISTS.getMsg()
-                            .concat(SetUtils.disjunction(ids, idResult).toString()));
-            throw exception(checkTypeNotExists);
-        }
+        ids.forEach(this::deleteDevice);
     }
 
     private void setProductProps(DeviceDO device) {
@@ -284,6 +277,13 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public DeviceDO getDeviceById(String id) {
         return deviceMapper.selectById(id);
+    }
+
+    @Override
+    public DeviceDO getDeviceByCode(String deviceCode) {
+        QueryWrapper<DeviceDO> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("device_code", deviceCode);  // 使用设备编码查询
+        return deviceMapper.selectOne(queryWrapper); // 查询单个记录
     }
 
     @Override
@@ -1129,12 +1129,12 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public void updateQrCode(Long id) throws Exception {
+    public void updateQrCode(String id) throws Exception {
         InputStream pngInStream = QR.getInputStream();
         byte[] bytes = IOUtils.toByteArray(pngInStream);
         List<DeviceDO> deviceList = new ArrayList<>();
         if (id != null) {
-            DeviceDO device = getDeviceById(String.valueOf(id));
+            DeviceDO device = getDeviceById(id);
             deviceList.add(device);
         } else {
             deviceList = getDeviceList(new DeviceExportReqVO());
@@ -1308,7 +1308,7 @@ public class DeviceServiceImpl implements DeviceService {
     private void validateDeviceRepeat(DeviceDO deviceDO) {
         List<DeviceDO> spaceDOS = deviceMapper.selectList(new LambdaQueryWrapperX<DeviceDO>()
                 .eqIfPresent(DeviceDO::getDeviceCode, deviceDO.getDeviceCode()));
-        if (spaceDOS.size() > 0) {
+        if (!spaceDOS.isEmpty()) {
             Optional<DeviceDO> any = spaceDOS.stream().filter(a -> !a.getId().equals(deviceDO.getId())).findAny();
             if (any.isPresent()) {
                 throw exception(DEVICE_REPEAT);
@@ -1359,9 +1359,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     @TenantIgnore
     public DeviceUserRespVO getDeviceUser(String thingId) {
-        DeviceDO deviceDO = deviceMapper.selectOne(
-                Wrappers.<DeviceDO>lambdaQuery().eq(DeviceDO::getThirdId, thingId)
-        );
+        DeviceDO deviceDO = getDeviceByThirdId(thingId);
         if (ObjectUtil.isNull(deviceDO)) {
             log.warn("[getDeviceUser]当前第三方标识(thirdId)未录入:[{}]", thingId);
             return null;
@@ -1465,5 +1463,22 @@ public class DeviceServiceImpl implements DeviceService {
             log.warn("result 数组的第一个元素不是 String 类型，无法解析: [{}]", thirdId);
             return null;
         }
+    }
+
+    @Override
+    public DeviceDO getDeviceByThirdId(String thirdId) {
+        DeviceDO deviceDO = JSONUtil.toBean(redisUtil.getStr(RedisKeyConstants.DEVICE_INFO + ":" + thirdId), DeviceDO.class);
+        if(ObjectUtil.isNotNull(deviceDO) && StrUtil.isNotBlank(deviceDO.getId())){
+            return deviceDO;
+        }
+        List<DeviceDO> deviceList = deviceMapper.selectList(Wrappers.<DeviceDO>lambdaQuery()
+                .eq(DeviceDO::getThirdId, thirdId).eq(DeviceDO::getDeleted, 0));
+        if(CollUtil.isEmpty(deviceList)){
+           log.warn("[getDeviceByThirdId]当前第三方标识未录入系统:[{}]", thirdId);
+            return null;
+        }
+        redisUtil.set(RedisKeyConstants.DEVICE_INFO + ":" + thirdId, JSONUtil.toJsonStr(deviceList.get(0)),
+                60 * 60 * 24 * 7);
+        return deviceList.get(0);
     }
 }

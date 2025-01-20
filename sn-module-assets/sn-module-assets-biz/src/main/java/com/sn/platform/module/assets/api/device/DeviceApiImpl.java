@@ -8,7 +8,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Maps;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
@@ -47,7 +46,9 @@ import com.sn.platform.module.assets.dal.mysql.processtype.ProcessTypeMapper;
 import com.sn.platform.module.assets.dal.mysql.processtypelink.ProcessTypeLinkMapper;
 import com.sn.platform.module.assets.dal.mysql.productplan.ProductPlanMapper;
 import com.sn.platform.module.assets.dal.mysql.quantitytype.QuantityTypeMapper;
+import com.sn.platform.module.assets.service.device.DeviceReportService;
 import com.sn.platform.module.assets.service.device.DeviceService;
+import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
 import com.sn.platform.module.assets.service.devicemodelhis.DeviceModelHisService;
 import com.sn.platform.module.assets.service.devicerunlogs.DeviceRunLogsService;
 import com.sn.platform.module.assets.service.product.ProductService;
@@ -69,6 +70,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR;
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.framework.common.pojo.CommonResult.error;
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
@@ -101,6 +103,9 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Resource
     private DeviceRunLogsService deviceRunLogsService;
+
+    @Resource
+    private DeviceReportService deviceReportService;
 
     @Resource
     private ProductPlanMapper productPlanMapper;
@@ -186,9 +191,8 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Override
     public CommonResult<DeviceRespDTO> getByThirdId(String thirdId) {
-        DeviceDO deviceDO = deviceService.getBaseMapper().selectOne(Wrappers.<DeviceDO>lambdaQuery()
-                .eq(DeviceDO::getThirdId, thirdId)
-                .eq(DeviceDO::getDeleted, 0));
+        TenantContextHolder.setIgnore(true);
+        DeviceDO deviceDO = deviceService.getDeviceByThirdId(thirdId);
         return CommonResult.success(DeviceConvert.INSTANCE.convertDto(deviceDO));
     }
 
@@ -799,5 +803,58 @@ public class DeviceApiImpl implements DeviceApi {
         DeviceStatisticsRespVO statusResult = deviceMapper.countDeviceState(reqVO);
         return success(BeanUtil.copyProperties(statusResult, DeviceStatisticsRespDTO.class));
 
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<List<BimDeviceMetaDTO>> getRealTimeMetaData(String deviceCode) {
+        try{
+            List<DeviceMetaVO> deviceMetaList = new ArrayList<>();
+            List<BimDeviceMetaDTO> deviceMetaDTOS = new ArrayList<>();
+            DeviceDO deviceDO = deviceService.getDeviceByCode(deviceCode);
+            if (ObjectUtil.isNotNull(deviceDO)){
+                DeviceMetaReqVO reqVO = new DeviceMetaReqVO();
+                reqVO.setDeviceId(Long.valueOf(deviceDO.getId()));
+                reqVO.setProperty(new ArrayList<>());
+                deviceMetaList = deviceService.getDeviceMetaList(reqVO);
+            }
+            for (DeviceMetaVO deviceMetaVO : deviceMetaList) {
+                BimDeviceMetaDTO bimDeviceMetaDTO = new BimDeviceMetaDTO();
+                BeanUtil.copyProperties(deviceMetaVO, bimDeviceMetaDTO);
+                bimDeviceMetaDTO.setDeviceCode(deviceCode);
+                deviceMetaDTOS.add(bimDeviceMetaDTO);
+            }
+            return success(deviceMetaDTOS);
+        }catch (Exception e){
+            log.error("实时物模型查询失败！",e);
+            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),e.getMessage());
+        }
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<DeviceStatusCountRespDTO> countDeviceStatusByCategory() {
+        //获取各产品分类的设备状态数
+        List<DeviceStatisticsResultDTO> statusTotal = deviceReportService.getStatusTotal(null);
+        //获取设备总数、总在线数、总离线数
+        DeviceStatisticsRespDTO statisticsRespDTO = countDeviceStatusSpecifiedTenant(null).getCheckedData();
+        //数据处理
+        DeviceStatusCountRespDTO respDTO = DeviceStatusCountRespDTO.builder()
+                .sum(statisticsRespDTO.getTotal())
+                .online(statisticsRespDTO.getOnline())
+                .offline(statisticsRespDTO.getOffline()).build();
+        List<DeviceStatusCountRespDTO.CategoryData> list = statusTotal.stream().map(
+                result -> BeanUtil.copyProperties(result, DeviceStatusCountRespDTO.CategoryData.class)
+        ).toList();
+        respDTO.setStatistics(list);
+        return success(respDTO);
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<List<DeviceOnlineRateRespDTO>> countDeviceOnlineRate() {
+        //查询并排序
+        List<DeviceOnlineRateRespDTO> resultList = deviceMapper.countDeviceOnlineRate();
+        return success(resultList);
     }
 }

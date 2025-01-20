@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.io.Serializable;
-import java.util.Set;
+import java.util.List;
 
 /**
  * 批量创建 ReqVO
@@ -18,8 +18,8 @@ public class SubitemDeviceRelationCreateBatchReqVO implements Serializable {
     @NotNull(message = "分项ID[subitemId]不能为空")
     private Long subitemId;
     
-    @Schema(description = "设备名称列表")
-    private Set<String> deviceIds;
+    @Schema(description = "设备列表")
+    private List<SubitemDeviceRelationBaseVO> deviceList;
     
     @Schema(description = "类型(1电表,2水表,3气表)")
     @NotNull(message = "类型[type]不能为空")

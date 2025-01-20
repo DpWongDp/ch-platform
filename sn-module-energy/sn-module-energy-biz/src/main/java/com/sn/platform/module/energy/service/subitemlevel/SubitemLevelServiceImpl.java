@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.service.subitemlevel;
 
+import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.exception.ErrorCode;
@@ -69,6 +70,9 @@ public class SubitemLevelServiceImpl implements SubitemLevelService {
         if (!StrUtil.equals(existsSubitemLevelDO.getCode(), updateReqVO.getCode())) {
             validateSubitemLevelExists(updateReqVO.getCode());
         }
+        if(ObjUtil.isNotNull(updateReqVO.getParentId()) && updateReqVO.getId().equals(updateReqVO.getParentId())){
+            throw exception("上级不能是自己，请重新选择");
+        }
         // 更新
         SubitemLevelDO updateObj = SubitemLevelConvert.INSTANCE.convert(updateReqVO);
         subitemLevelMapper.updateById(updateObj);
@@ -78,6 +82,12 @@ public class SubitemLevelServiceImpl implements SubitemLevelService {
     public void deleteSubitemLevel(Long id) {
         // 校验存在
         validateSubitemLevelExists(id);
+        Long count = subitemLevelMapper.selectCount(Wrappers.<SubitemLevelDO>lambdaQuery()
+                .eq(SubitemLevelDO::getParentId, id));
+        if(count > 0){
+            throw exception("存在子级绑定关系，无法删除");
+        }
+
         // 删除
         subitemLevelMapper.deleteById(id);
     }

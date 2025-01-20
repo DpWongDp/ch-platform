@@ -10,16 +10,18 @@ import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderTrendRespDTO;
+import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderPageReqVO;
-import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.enums.MaintenanceTypeEnum;
 import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsQueryBO;
 import com.sn.platform.module.maintenance.service.orderreport.bo.OrderStatisticsResultBO;
 import com.sn.platform.module.maintenance.service.repairorder.bo.RepairOrderCountReqBO;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -148,4 +150,11 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
      * @return 统计结果
      */
     List<OrderCompletedRateRespDTO> countRateByDay(@Param("reqBO") RepairOrderCountReqBO reqBO);
+
+    /**
+     * 统计某段时间内每天的报修工单总数、已完成数、未完成数
+     * @param reqBO 请求参数(包括：开始时间、结束时间、统计标准状态)
+     * @return 统计结果
+     */
+    List<OrderTrendRespDTO> countOrderTrend(@Param("reqBO") RepairOrderCountReqBO reqBO);
 }

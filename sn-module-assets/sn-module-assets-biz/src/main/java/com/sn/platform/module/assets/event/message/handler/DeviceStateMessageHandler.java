@@ -2,16 +2,14 @@ package com.sn.platform.module.assets.event.message.handler;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
-import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
 import com.sn.platform.module.assets.enums.device.DeviceStatusEnum;
 import com.sn.platform.module.assets.event.message.DeviceStateMessageEvent;
-import jakarta.annotation.Resource;
+import com.sn.platform.module.assets.service.device.DeviceService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
@@ -27,13 +25,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class DeviceStateMessageHandler {
 
-    private final DeviceMapper deviceMapper;
+    private final DeviceService deviceService;
+    private final RedisUtil redisUtil;
 
-    @Resource
-    private RedisUtil redisUtil;
-
-    public DeviceStateMessageHandler(DeviceMapper deviceMapper) {
-        this.deviceMapper = deviceMapper;
+    public DeviceStateMessageHandler(DeviceService deviceService, RedisUtil redisUtil) {
+        this.deviceService = deviceService;
+        this.redisUtil = redisUtil;
     }
 
     /**
@@ -46,9 +43,8 @@ public class DeviceStateMessageHandler {
         // 忽略租户
         TenantContextHolder.setIgnore(true);
         BaseMessage message = event.getMessage();
-        // FIXME: 这里需要每次都对设备进行一个查询，可以考虑将设备信息缓存到Redis
         // 根据第三方标识去查到平台对应的设备数据
-        DeviceDO deviceDO = getDeviceByUnclearCode(message.getThingId());
+        DeviceDO deviceDO = deviceService.getDeviceByThirdId(message.getThingId());
         if (ObjectUtil.isNull(deviceDO)) {
             log.warn("存在平台未录入的设备数据，设备第三方标识：[{}],消息丢弃：[{}]",message.getThingId(),
                     JSONUtil.toJsonStr(message));
@@ -65,20 +61,8 @@ public class DeviceStateMessageHandler {
         // 离线优先级最高，其次故障，最后在线
         if(!DeviceStatusEnum.ONLINE.getValue().equals(deviceDO.getState())){
             deviceDO.setState(DeviceStatusEnum.ONLINE.getValue());
-            deviceMapper.updateById(deviceDO);
+            deviceService.updateDevice(deviceDO);
         }
     }
 
-    /**
-     * 通过未知 code 查询设备信息
-     *
-     * @param code deviceCode 或者 thirdId (部分设备不存在设备编号或者三方 ID )
-     * @return 设备信息
-     */
-    private DeviceDO getDeviceByUnclearCode(String code) {
-        return deviceMapper.selectOne(
-                Wrappers.<DeviceDO>lambdaQuery()
-                        .eq(DeviceDO::getThirdId, code)
-                        .last("limit 1"));
-    }
 }

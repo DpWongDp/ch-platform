@@ -253,7 +253,7 @@ public class AccountServiceImpl implements AccountService {
         LambdaQueryWrapper<StoreResourceDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, StoreResourceDO::getPropertyId, id);
         lqw.eq(true, StoreResourceDO::getIsDisplay, 1);
-        lqw.orderByAsc(true, StoreResourceDO::getUpdateTime);
+        lqw.orderByDesc(true, StoreResourceDO::getUpdateTime);
         List<StoreResourceDO> list = storeResourceMapper.selectList(lqw);
         if (CollectionUtil.isNotEmpty(list)) {
             list.forEach(e -> {
