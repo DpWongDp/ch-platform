@@ -75,6 +75,9 @@ public class SpaceServiceImpl implements SpaceService {
     public void updateSpace(SpaceUpdateReqVO updateReqVO) {
         // 校验存在
         validateSpaceExists(updateReqVO.getId());
+        if(StrUtil.isNotBlank(updateReqVO.getParentId()) && updateReqVO.getId().equals(updateReqVO.getParentId())){
+            throw exception("上级区域不能是自己，请重新选择");
+        }
         // 更新
         SpaceDO updateObj = SpaceConvert.INSTANCE.convert(updateReqVO);
         validateSpaceRepeat(updateObj);
