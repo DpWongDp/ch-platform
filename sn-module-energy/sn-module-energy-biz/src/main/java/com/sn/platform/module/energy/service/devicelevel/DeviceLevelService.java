@@ -121,4 +121,13 @@ public interface DeviceLevelService {
      * @return 仪表层级配置管理列表
      */
     List<DeviceLevelDO> getAllDeviceLevelFilterLocationRelation(Long parentId, Integer type, String spaceId);
+
+    /**
+     * 获得仪表层级配置管理列表, 并过滤掉已经存在绑定关系的设备-分项用能
+     * @param parentId 父级ID
+     * @param type 类型（0水表，1电表）
+     * @param subitemId 分项ID
+     * @return 仪表层级配置管理列表
+     */
+    List<DeviceLevelDO> getAllDeviceLevelFilterSubitemRelation(Long parentId, Integer type, Long subitemId);
 }
