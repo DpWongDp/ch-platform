@@ -66,6 +66,6 @@ public interface AccountBackService extends IService<AccountBackDO> {
     /**
      * 通过借调记录编码查询资产列表
      */
-    List<AccountRespVO> getAccountListByLendCode(String lendCode);
+    List<AccountRespVO> getAccountListByLendId(String lenId);
 
 }

@@ -4,14 +4,12 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackPageReqVO;
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackSaveReqVO;
-import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.accountback.AccountBackDO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
@@ -91,11 +89,8 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
     }
 
     @Override
-    public List<AccountRespVO> getAccountListByLendCode(String lendCode) {
-        AccountLendDO accountLendDO = accountLendMapper.selectOne(
-                Wrappers.<AccountLendDO>lambdaQuery()
-                        .eq(AccountLendDO::getCode, lendCode)
-        );
+    public List<AccountRespVO> getAccountListByLendId(String lendId) {
+        AccountLendDO accountLendDO = accountLendMapper.selectById(lendId);
         if (ObjectUtil.isNull(accountLendDO)) {
             return List.of();
         }
@@ -104,8 +99,10 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
         if (CollUtil.isEmpty(accountIds)) {
             return List.of();
         }
-        List<AccountDO> accountDOList = accountMapper.selectBatchIds(accountIds);
-        return BeanUtils.toBean(accountDOList, AccountRespVO.class);
+        return accountIds.stream()
+                .map(Long::parseLong)
+                .map(id -> accountMapper.selectAccountRespVO(id))
+                .toList();
     }
 
     @Override

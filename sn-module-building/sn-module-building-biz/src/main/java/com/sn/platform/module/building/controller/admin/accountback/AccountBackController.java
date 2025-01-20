@@ -12,7 +12,6 @@ import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBa
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackRespVO;
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.accountback.AccountBackDO;
-import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.service.accountback.AccountBackService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,8 +36,6 @@ public class AccountBackController {
 
     @Resource
     private AccountBackService accountBackService;
-    @Resource
-    private AccountMapper accountMapper;
 
     @PostMapping("/create")
     @Operation(summary = "创建资产归还")
@@ -67,9 +64,12 @@ public class AccountBackController {
     public CommonResult<AccountBackRespVO> getAccountBack(@RequestParam("id") String id) {
         AccountBackDO accountBack = accountBackService.getAccountBack(id);
         AccountBackRespVO result = BeanUtils.toBean(accountBack, AccountBackRespVO.class);
-        Optional.ofNullable(result.getCode())
+        Optional.ofNullable(result.getLendId())
                 .filter(StrUtil::isNotBlank)
-                .ifPresent(code -> result.setAccountList(accountBackService.getAccountListByLendCode(code)));
+                .ifPresent(lendId -> {
+                    List<AccountRespVO> accountRespVOList = accountBackService.getAccountListByLendId(lendId);
+                    result.setAccountList(accountRespVOList);
+                });
         return success(result);
     }
 
@@ -80,7 +80,7 @@ public class AccountBackController {
         List<AccountBackRespVO> dataList = BeanUtils.toBean(result, AccountBackRespVO.class);
         if (CollectionUtil.isNotEmpty(dataList)) {
             dataList.forEach(res -> {
-                List<AccountRespVO> accountRespVOList = accountBackService.getAccountListByLendCode(res.getCode());
+                List<AccountRespVO> accountRespVOList = accountBackService.getAccountListByLendId(res.getLendId());
                 res.setAccountList(accountRespVOList);
             });
         }
@@ -94,7 +94,7 @@ public class AccountBackController {
         PageResult<AccountBackRespVO> result = BeanUtils.toBean(pageResult, AccountBackRespVO.class);
         if (CollectionUtil.isNotEmpty(result.getList())) {
             result.getList().forEach(res -> {
-                List<AccountRespVO> accountRespVOList = accountBackService.getAccountListByLendCode(res.getCode());
+                List<AccountRespVO> accountRespVOList = accountBackService.getAccountListByLendId(res.getId());
                 res.setAccountList(accountRespVOList);
             });
         }
