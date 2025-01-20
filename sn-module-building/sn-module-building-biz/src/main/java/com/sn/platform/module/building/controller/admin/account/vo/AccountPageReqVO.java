@@ -31,8 +31,10 @@ public class AccountPageReqVO extends PageParam {
     @Schema(description = "是否入库(0:否,1:是)", example = "2")
     private Integer storeStatus;
 
-    @Schema(description = "资产使用状态(0:已登记,1:闲置中,2:在用中,3:维修中,4:已报废,5:已报丢)", example = "2")
-    private Integer status;
+    @Schema(description = "资产使用状态(0:已登记,1:闲置中,2:在用中,3:维修中,4:已报废,5:已报丢);支持多选,如果有多个状态，则使用逗号隔开",
+            example = "1,2")
+    private String status;
+
     @Schema(description = "字典 property_current_process_status", example = "2")
     private Integer executeStatus;
 
