@@ -305,25 +305,69 @@
         from assets_device d
         inner join assets_product pro on pro.id = d.product_id
         inner join assets_product_category ca on pro.classified_id = ca.id
-        <include refid="findConditionSpaceBatch"></include>
-        <if test="reqVO.categoryCode != null and reqVO.categoryCode != ''">
-            and ca.category_code in
-            <foreach item="categoryCode" index="index" collection="reqVO.categoryCode.split(',')" open="(" separator="," close=")">
-                #{categoryCode}
-            </foreach>
-        </if>
-        <if test="reqVO.spaceIdList != null and !reqVO.spaceIdList.isEmpty()">
-            and d.space_id in
-            <foreach item="item" index="index" collection="reqVO.spaceIdList" open="(" separator="," close=")">
-                #{item}
-            </foreach>
-        </if>
-        <if test="reqVO.deviceIdList != null and !reqVO.deviceIdList.isEmpty()">
-            and d.id in
-            <foreach item="item" index="index" collection="reqVO.deviceIdList" open="(" separator="," close=")">
-                #{item}
-            </foreach>
-        </if>
+        <where>
+            d.deleted = 0 AND pro.deleted = 0 AND ca.deleted = 0
+            <if test="reqVO.deviceName != null and reqVO.deviceName  !=''">
+                and d.device_name LIKE CONCAT('%',#{reqVO.deviceName,jdbcType=VARCHAR},'%')
+            </if>
+            <if test="reqVO.deviceCode != null and reqVO.deviceCode  !=''">
+                and d.device_code LIKE CONCAT('%',#{reqVO.deviceCode,jdbcType=VARCHAR},'%')
+            </if>
+            <if test="reqVO.thirdId != null and reqVO.thirdId  !=''">
+                and d.third_id LIKE CONCAT('%',#{reqVO.thirdId,jdbcType=VARCHAR},'%')
+            </if>
+            <if test="reqVO.deviceType != null and reqVO.deviceType  !=''">
+                and d.device_type = #{reqVO.deviceType}
+            </if>
+            <if test="reqVO.productId != null and reqVO.productId  !=''">
+                and d.product_id = #{reqVO.productId}
+            </if>
+            <if test="reqVO.productName != null and reqVO.productName  !=''">
+                and d.product_name LIKE CONCAT('%',#{reqVO.productName},'%')
+            </if>
+            <if test="reqVO.parentId != null and reqVO.parentId  !=''">
+                and d.parent_id = #{reqVO.parentId}
+            </if>
+            <if test="reqVO.state != null and reqVO.state  !=''">
+                and d.state = #{reqVO.state}
+            </if>
+            <if test="reqVO.brands != null and reqVO.brands  !=''">
+                and d.brands = #{reqVO.brands}
+            </if>
+            <if test="reqVO.model != null and reqVO.model  !=''">
+                and d.model = #{reqVO.model}
+            </if>
+            <if test="reqVO.geoPoint != null and reqVO.geoPoint  !=''">
+                and d.geo_point = LIKE CONCAT('%',#{reqVO.geo_point},'%')
+            </if>
+            <if test="reqVO.spec != null and reqVO.spec  !=''">
+                and d.spec = LIKE CONCAT('%',#{reqVO.spec},'%')
+            </if>
+            <if test="reqVO.createTime != null and reqVO.createTime.length > 0">
+                AND d.create_time BETWEEN DATE_FORMAT(#{reqVO.createTime[0]}, '%Y-%m-%d %H:%i:%s') AND DATE_FORMAT(#{reqVO.createTime[1]}, '%Y-%m-%d %H:%i:%s')
+            </if>
+            <if test="reqVO.useState != null and reqVO.useState  !=''">
+                and d.use_state = #{reqVO.useState}
+            </if>
+            <if test="reqVO.categoryCode != null and reqVO.categoryCode != ''">
+                and ca.category_code in
+                <foreach item="categoryCode" index="index" collection="reqVO.categoryCode.split(',')" open="(" separator="," close=")">
+                    #{categoryCode}
+                </foreach>
+            </if>
+            <if test="reqVO.spaceIdList != null and !reqVO.spaceIdList.isEmpty()">
+                and d.space_id in
+                <foreach item="item" index="index" collection="reqVO.spaceIdList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="reqVO.deviceIdList != null and !reqVO.deviceIdList.isEmpty()">
+                and d.id in
+                <foreach item="item" index="index" collection="reqVO.deviceIdList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
         group by d.id
         order by d.id
     </select>
