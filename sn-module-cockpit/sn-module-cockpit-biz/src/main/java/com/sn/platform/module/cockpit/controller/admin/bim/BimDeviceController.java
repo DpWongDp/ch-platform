@@ -2,17 +2,14 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 
 
 import cn.hutool.json.JSONUtil;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
+import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
 import com.sn.platform.module.cockpit.service.device.DeviceInfoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import lombok.AllArgsConstructor;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "BIM驾驶舱-设备信息")
 @RequestMapping("/cockpit/bim")
@@ -47,5 +44,18 @@ public class BimDeviceController {
     @PermitAll
     public String getRealTimeInfo(@RequestParam(value = "deviceCode") String deviceCode) {
         return JSONUtil.toJsonStr(deviceInfoService.getRealTimeInfoByDeviceCode(deviceCode));
+    }
+
+    /**
+     * 根据设备编号反控设备
+     *
+     * @param deviceControlReqMessageDTO 反控对象类
+     * @return JSON格式的控制结果
+     */
+    @PostMapping("/device/invoke")
+    @Operation(summary = "反控设备", description = "设备编号反控设备")
+    @PermitAll
+    public String invoke(@RequestBody DeviceControlReqMessageDTO deviceControlReqMessageDTO) {
+        return JSONUtil.toJsonStr(deviceInfoService.invoke(deviceControlReqMessageDTO));
     }
 }
