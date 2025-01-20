@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.service.subitemlevel;
 
+import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.exception.ErrorCode;
@@ -68,6 +69,9 @@ public class SubitemLevelServiceImpl implements SubitemLevelService {
         SubitemLevelDO existsSubitemLevelDO = validateSubitemLevelExists(updateReqVO.getId());
         if (!StrUtil.equals(existsSubitemLevelDO.getCode(), updateReqVO.getCode())) {
             validateSubitemLevelExists(updateReqVO.getCode());
+        }
+        if(ObjUtil.isNotNull(updateReqVO.getParentId()) && updateReqVO.getId().equals(updateReqVO.getParentId())){
+            throw exception("上级不能是自己，请重新选择");
         }
         // 更新
         SubitemLevelDO updateObj = SubitemLevelConvert.INSTANCE.convert(updateReqVO);
