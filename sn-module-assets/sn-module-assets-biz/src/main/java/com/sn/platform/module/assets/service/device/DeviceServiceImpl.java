@@ -12,6 +12,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.TypeReference;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -276,6 +277,13 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public DeviceDO getDeviceById(String id) {
         return deviceMapper.selectById(id);
+    }
+
+    @Override
+    public DeviceDO getDeviceByCode(String deviceCode) {
+        QueryWrapper<DeviceDO> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("device_code", deviceCode);  // 使用设备编码查询
+        return deviceMapper.selectOne(queryWrapper); // 查询单个记录
     }
 
     @Override

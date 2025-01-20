@@ -239,4 +239,8 @@ public interface DeviceApi {
     @Operation(summary = "按产品分类统计设备在线率并按降序排(忽略租户)")
     CommonResult<List<DeviceOnlineRateRespDTO>> countDeviceOnlineRate();
 
+    @Operation(summary = "根据设备id和物模型参数获取实时物模型数据")
+    @PostMapping(PREFIX + "/get-real-time-meta")
+    CommonResult<List<BimDeviceMetaDTO>> getRealTimeMetaData(@RequestParam(value = "deviceCode") String deviceCode);
+
 }

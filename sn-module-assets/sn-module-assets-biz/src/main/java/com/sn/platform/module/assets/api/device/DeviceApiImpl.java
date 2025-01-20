@@ -70,6 +70,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR;
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.framework.common.pojo.CommonResult.error;
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
@@ -802,6 +803,32 @@ public class DeviceApiImpl implements DeviceApi {
         DeviceStatisticsRespVO statusResult = deviceMapper.countDeviceState(reqVO);
         return success(BeanUtil.copyProperties(statusResult, DeviceStatisticsRespDTO.class));
 
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<List<BimDeviceMetaDTO>> getRealTimeMetaData(String deviceCode) {
+        try{
+            List<DeviceMetaVO> deviceMetaList = new ArrayList<>();
+            List<BimDeviceMetaDTO> deviceMetaDTOS = new ArrayList<>();
+            DeviceDO deviceDO = deviceService.getDeviceByCode(deviceCode);
+            if (ObjectUtil.isNotNull(deviceDO)){
+                DeviceMetaReqVO reqVO = new DeviceMetaReqVO();
+                reqVO.setDeviceId(Long.valueOf(deviceDO.getId()));
+                reqVO.setProperty(new ArrayList<>());
+                deviceMetaList = deviceService.getDeviceMetaList(reqVO);
+            }
+            for (DeviceMetaVO deviceMetaVO : deviceMetaList) {
+                BimDeviceMetaDTO bimDeviceMetaDTO = new BimDeviceMetaDTO();
+                BeanUtil.copyProperties(deviceMetaVO, bimDeviceMetaDTO);
+                bimDeviceMetaDTO.setDeviceCode(deviceCode);
+                deviceMetaDTOS.add(bimDeviceMetaDTO);
+            }
+            return success(deviceMetaDTOS);
+        }catch (Exception e){
+            log.error("实时物模型查询失败！",e);
+            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),e.getMessage());
+        }
     }
 
     @Override
