@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
@@ -127,6 +128,8 @@ public class DepreciationRecordServiceImpl implements DepreciationRecordService 
             throw exception("当前用户不是审批人");
         }
         recordDO.setStatus(createReqVO.getStatus());
+        recordDO.setApproveTime(LocalDateTimeUtils.now());
+        recordDO.setApproveRemarks(createReqVO.getApproveRemarks());
         depreciationRecordMapper.updateById(recordDO);
         return true;
     }
