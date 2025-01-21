@@ -15,8 +15,6 @@ import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryC
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
 import com.sn.platform.module.building.service.depreciationdetail.DepreciationDetailService;
-import com.sn.platform.module.building.service.depreciationrecord.DepreciationRecordService;
-import com.sn.platform.module.building.service.depreciationscheme.DepreciationSchemeService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -43,10 +41,6 @@ public class DepreciationDetailCreateEventListener {
 
     @Resource
     private DepreciationDetailService depreciationDetailService;
-    @Resource
-    private DepreciationRecordService depreciationRecordService;
-    @Resource
-    private DepreciationSchemeService depreciationSchemeService;
     @Resource
     private RcategoryConfigMapper rcategoryConfigMapper;
     @Resource
@@ -161,7 +155,7 @@ public class DepreciationDetailCreateEventListener {
                         // 使用月份
                         createReqVO.setUsageMonth(1);
                         // 扣除剩余月份
-                        if (accountDO.getAmortizationTime() > 0) {
+                        if (ObjectUtil.isNotNull(accountDO.getAmortizationTime()) && accountDO.getAmortizationTime() > 0) {
                             createReqVO.setRemainingMonths(accountDO.getAmortizationTime() - createReqVO.getUsageMonth());
                             // 判断残值
                             BigDecimal lastValue = createReqVO.getLatestValue();
@@ -198,6 +192,10 @@ public class DepreciationDetailCreateEventListener {
                                 createReqVO.setDepreciationValue(BigDecimal.ZERO);
                             }
                         } else {
+                            if (ObjectUtil.isNotNull(accountDO.getAmortizationTime())) {
+                                // 设置摊销时间(月)负值
+                                accountDO.setAmortizationTime(-1);
+                            }
                             createReqVO.setRemainingMonths(0);
                             createReqVO.setUsageMonth(1);
                             Optional.ofNullable(latestOne.getUsageMonth())
