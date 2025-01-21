@@ -1,11 +1,19 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.core.lang.id.NanoId;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.HttpSendUtil;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.SignUtlis;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.person.*;
 import com.sn.platform.module.cockpit.prop.CommonProps;
+import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReportApi;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessPageRespDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -14,10 +22,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "消防安全-人员轨迹分析")
 @RequestMapping("/cockpit/bim")
@@ -31,6 +36,12 @@ public class BimPersonController {
 
     @Resource
     private CommonProps commonProps;
+
+    @Resource
+    private PersonnelAccessReportApi personnelAccessReportApi;
+
+    @Resource
+    private DeviceApi deviceApi;
 
     /**
      * 人员列表查询
@@ -114,6 +125,31 @@ public class BimPersonController {
             log.error(e.getMessage());
             return returnMsg("300","查询失败");
         }
+    }
+
+    /**
+     * 获取对应设备的通行记录
+     * @param deviceCode 设备编码
+     * @param pageNum 页码
+     * @param pageSize 当页条数
+     * @return JSON字符串格式的对应设备的通行记录
+     */
+    @Operation(summary = "获取对应设备的通行记录", description = "获取对应设备的通行记录")
+    @PermitAll
+    @GetMapping(value="/recordListPage")
+    public String recordListPage(@RequestParam(value = "deviceCode") String deviceCode,
+                                 @RequestParam(value = "pageNum") Integer pageNum,
+                                 @RequestParam(value = "pageSize") Integer pageSize){
+        DeviceQueryRespDTO deviceQueryRespDTO = DeviceQueryRespDTO.of()
+                .setDeviceCode(deviceCode);
+        DeviceRespDTO respDTO = deviceApi.getByDeviceCode(deviceQueryRespDTO).getCheckedData();
+        if (ObjectUtil.isNull(respDTO)){
+            return returnMsg("300", "该设备编号没有对应设备");
+        }
+        String deviceId = respDTO.getId();
+        PageResult<PersonnelAccessPageRespDTO> pageResult = personnelAccessReportApi.
+                getPersonnelPageByDeviceId(deviceId, pageNum, pageSize).getCheckedData();
+        return JSONUtil.toJsonStr(pageResult);
     }
 
     /**

@@ -42,4 +42,11 @@ public interface PersonnelAccessReportApi {
     CommonResult<PageResult<PersonnelAccessPageRespDTO>> getPersonnelPageDESC(
             @RequestParam int pageNo, @RequestParam int pageSize);
 
+    @GetMapping(PREFIX + "/page/getByDeviceId")
+    @Operation(description = "人员通行记录分页查询-根据设备id筛选")
+    CommonResult<PageResult<PersonnelAccessPageRespDTO>> getPersonnelPageByDeviceId(
+            @RequestParam(value = "deviceId") String deviceId,
+            @RequestParam(value = "pageNo") Integer pageNo,
+            @RequestParam(value = "pageSize") Integer pageSize);
+
 }

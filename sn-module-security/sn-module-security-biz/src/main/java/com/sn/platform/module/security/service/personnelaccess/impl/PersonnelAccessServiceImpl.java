@@ -92,28 +92,12 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         PageResult<PersonnelAccessRespVO> pageResult = new PageResult<>();
         List<PersonnelAccessRespVO> personnelAccessRespList = new ArrayList<>();
         //校验空
-        if (ObjectUtil.isNull(reqVO) || ObjectUtil.isNull(reqVO.getCategoryCode())){
+        if (ObjectUtil.isNull(reqVO)){
             log.error("[分页查询人员通行记录]-非法入参，不处理！");
             pageResult.setList(personnelAccessRespList);
             pageResult.setTotal((long) 0);
             return pageResult;
         }
-        if (ObjectUtil.isNull(TenantContextHolder.getTenantId())){
-            throw exception(TENANT_NOT_EXISTS);
-        }
-        //根据当前租户查设备,通过设备过滤出当前租户的人员通行记录
-        CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(reqVO.getCategoryCode());
-        if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
-            log.error("[分页查询人员通行记录]-当前租户无有效设备，不处理！");
-            pageResult.setList(personnelAccessRespList);
-            pageResult.setTotal((long) 0);
-            return pageResult;
-        }
-        List<DeviceRespDTO> deviceList = deviceListResult.getCheckedData();
-        List<String> deviceIdList = deviceList.stream()
-                .map(DeviceRespDTO::getId)
-                .toList();
-
         //获取索引（使用alias）
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         Boolean exist = personnelAccessRecordMapper.existsIndex(indexName);
@@ -127,7 +111,8 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         EsPageInfo<PersonnelAccessRecordDocument> personnelAccessEsPageInfo;
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper = new LambdaEsQueryWrapper<>();
         wrapper.indexName(indexName);
-        wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
+        Optional.ofNullable(TenantContextHolder.getTenantId())
+                .ifPresent(tid -> wrapper.eq(PersonnelAccessRecordDocument::getTenantId, tid));
         Optional.ofNullable(reqVO.getId())
                 .filter(StrUtil::isNotBlank)
                 .ifPresent(id -> wrapper.eq(PersonnelAccessRecordDocument::getLogId,id));
@@ -142,6 +127,10 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         Optional.ofNullable(reqVO.getDeviceName())
                 .filter(StrUtil::isNotBlank)
                 .ifPresent(deviceName -> wrapper.like(PersonnelAccessRecordDocument::getDeviceName,deviceName));
+        Optional.ofNullable(reqVO.getDeviceId())
+                .filter(StrUtil::isNotBlank)
+                .ifPresent(deviceId -> wrapper.eq(PersonnelAccessRecordDocument::getDeviceId, deviceId));
+
         if (ArrayUtil.isNotEmpty(reqVO.getAccessTime())){
             LocalDateTime[] accessTime = reqVO.getAccessTime();
             if (ObjectUtil.isNotNull(accessTime[0]) && ObjectUtil.isNotNull(accessTime[1])){

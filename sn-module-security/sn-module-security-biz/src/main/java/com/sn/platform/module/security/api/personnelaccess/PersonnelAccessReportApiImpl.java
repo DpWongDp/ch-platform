@@ -1,12 +1,16 @@
 package com.sn.platform.module.security.api.personnelaccess;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessPageRespDTO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessPageReqVO;
+import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessRespVO;
 import com.sn.platform.module.security.service.personnelaccess.PersonnelAccessReportApiService;
+import com.sn.platform.module.security.service.personnelaccess.PersonnelAccessService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,6 +32,9 @@ public class PersonnelAccessReportApiImpl implements PersonnelAccessReportApi {
     @Resource
     private PersonnelAccessReportApiService personnelAccessReportApiService;
 
+    @Resource
+    private PersonnelAccessService personnelAccessService;
+
     @Override
     public CommonResult<ComeGoStatisticsRespDTO> getComeGoStatisticsByDeviceIdList(List<String> deviceIdList) {
         return success(personnelAccessReportApiService.getComeGoStatisticsByDeviceIdList(deviceIdList));
@@ -41,5 +48,20 @@ public class PersonnelAccessReportApiImpl implements PersonnelAccessReportApi {
     @Override
     public CommonResult<PageResult<PersonnelAccessPageRespDTO>> getPersonnelPageDESC(int pageNo, int pageSize) {
         return success(personnelAccessReportApiService.getPersonnelPageDESC(pageNo, pageSize));
+    }
+
+    @Override
+    public CommonResult<PageResult<PersonnelAccessPageRespDTO>> getPersonnelPageByDeviceId(String deviceId,
+                                                                                           Integer pageNo,
+                                                                                           Integer pageSize) {
+        // 构造请求对象
+        PersonnelAccessPageReqVO reqVO = new PersonnelAccessPageReqVO(deviceId, pageNo, pageSize);
+
+        // 获取分页结果并转换为 DTO 列表
+        PageResult<PersonnelAccessRespVO> recordPage = personnelAccessService.getRecordPage(reqVO);
+        List<PersonnelAccessPageRespDTO> respDtoList = BeanUtil.copyToList(recordPage.getList(), PersonnelAccessPageRespDTO.class);
+
+        // 返回成功结果
+        return success(new PageResult<>(respDtoList, recordPage.getTotal()));
     }
 }

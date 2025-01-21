@@ -3,6 +3,7 @@ package com.sn.platform.module.security.controller.admin.personnelaccess.vo.req;
 import com.sn.platform.framework.common.pojo.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -18,6 +19,7 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
  */
 @Data
 @Schema(description = "人员通行记录分页查询请求对象")
+@AllArgsConstructor
 public class PersonnelAccessPageReqVO extends PageParam {
 
     @Schema(description = "产品分类code")
@@ -26,6 +28,9 @@ public class PersonnelAccessPageReqVO extends PageParam {
 
     @Schema(description = "id")
     private String id;
+
+    @Schema(description = "设备主键id")
+    private String deviceId;
 
     @Schema(description = "人员姓名")
     private String personnelName;
@@ -52,4 +57,9 @@ public class PersonnelAccessPageReqVO extends PageParam {
     @Schema(description = "通行类型(0:出;1:进)")
     private Integer accessType;
 
+    public PersonnelAccessPageReqVO(String deviceId, Integer pageNo, Integer pageSize) {
+        this.deviceId = deviceId;
+        super.setPageNo(pageNo);
+        super.setPageSize(pageSize);
+    }
 }
