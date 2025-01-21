@@ -193,3 +193,18 @@ fly-rise:
   turnover-rate-url: /dp-screen-api/open/property/turnover_rate
   # 16 管理费(应收、实收)
   manager-detail-url: /dp-screen-api/open/dwt_receivable_detail/manage_period_by_month_received_rate
+
+# 盘古配置
+megvii:
+  pangu:
+    host: http://192.168.4.57:80
+    cappKey: appkey1
+    secret: sdfajk3242324fa!djq7
+  visitor:
+    grantType: password
+    megviiUsername: api
+    megviiPassword: 54a5b6171dc3ab91db6c47b8aadec36b
+    megviiScope: all
+    tenantId: 000000
+    Authorization: Basic c3dvcmQ6c3dvcmRfc2VjcmV0
+    host: http://192.168.7.42:13344
