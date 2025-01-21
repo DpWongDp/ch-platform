@@ -162,6 +162,7 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
         if (!NumberUtil.equals(loginUserId, accountMaintenanceDO.getMaintainerId())) {
             log.warn("[dispatchAccountMaintenance] 当前用户不能操作此工单: id = [{}], loginUserId: {}, maintainer: {}",
                     accountMaintenanceDO.getId(), loginUserId, accountMaintenanceDO.getMaintainerId());
+            throw exception("您不是处理人！");
         }
         // 审批失败重新提交维修记录
         if (NumberUtil.equals(AccountMaintenanceStatusEnum.approved_failed.getCode(), accountMaintenanceDO.getStatus())) {
@@ -200,10 +201,10 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
             log.warn("[dispatchAccountMaintenance] 获取登录用户信息失败");
             throw exception(ACCOUNT_APPROVER_NOT_EXISTS);
         }
-        if (!NumberUtil.equals(loginUserId, accountMaintenanceDO.getMaintainerId())) {
+        if (!NumberUtil.equals(loginUserId, accountMaintenanceDO.getApprover())) {
             log.warn("[dispatchAccountMaintenance] 当前用户不能操作此工单: id = [{}], loginUserId: {}, maintainer: {}",
                     accountMaintenanceDO.getId(), loginUserId, accountMaintenanceDO.getMaintainerId());
-            throw exception(ACCOUNT_MAINTENANCE_OPERATION_UNSUPPORTED);
+            throw exception("您不是审批人！");
         }
 
         accountMaintenanceDO.setApproveRemarks(updateReqVO.getApproveRemarks());
