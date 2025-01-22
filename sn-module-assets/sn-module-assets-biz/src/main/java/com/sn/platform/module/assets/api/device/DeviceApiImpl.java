@@ -747,7 +747,7 @@ public class DeviceApiImpl implements DeviceApi {
             return error(ServiceExceptionUtil.exception(DEVICE_FUNCTION_INVOKE_RESPONSE_EXCEPTION));
         }
         // TODO 需要更改对应的物模型数据
-        return CommonResult.error(ServiceExceptionUtil.exception("反控失败"));
+        return CommonResult.success(messageDTO);
     }
 
     @Override
