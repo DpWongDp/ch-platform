@@ -327,7 +327,7 @@ public class SpaceServiceImpl implements SpaceService {
                 List<SpaceTreeRespVO> deviceList = nodeDevices.stream().map(dev -> {
                             SpaceTreeRespVO spaceTreeRespVO = new SpaceTreeRespVO();
                             BeanUtils.copyProperties(dev, spaceTreeRespVO);
-                            spaceTreeRespVO.setThirdId(dev.getDeviceCode());
+                            spaceTreeRespVO.setThirdId(dev.getThirdId());
                             spaceTreeRespVO.setLabel(dev.getDeviceName());
                             return spaceTreeRespVO;
                         })
