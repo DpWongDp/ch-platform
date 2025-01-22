@@ -32,9 +32,7 @@ import reactor.util.function.Tuples;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * <h1>折旧汇总</h1>
@@ -276,33 +274,22 @@ public class DepreciationSummaryImpl {
                             .map(val -> BigDecimal.valueOf(Double.parseDouble(val)))
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
                     result.setTotalOriginValue(originalValueTotal);
-                    // 累计折旧值 + 总残值
+                    // 累计折旧值
                     BigDecimal totalDepreciationValue = BigDecimal.ZERO;
-                    BigDecimal totalResidual = BigDecimal.ZERO;
+                    // 总残值
                     List<DepreciationDetailDO> depreciationDetailDOList = depreciationDetailMapper.selectList(
                             Wrappers.<DepreciationDetailDO>lambdaQuery()
                                     .in(DepreciationDetailDO::getAccountId,
                                             accountDOS.stream().map(AccountDO::getId).toList())
                     );
                     if (CollectionUtil.isEmpty(depreciationDetailDOList)) {
-                        return result;
+                        totalDepreciationValue = depreciationDetailDOList.stream()
+                                .map(DepreciationDetailDO::getDepreciationValue)
+                                .reduce(totalDepreciationValue, BigDecimal::add);
                     }
-                    totalDepreciationValue = depreciationDetailDOList.stream()
-                            .map(DepreciationDetailDO::getDepreciationValue)
-                            .reduce(totalDepreciationValue, BigDecimal::add);
                     result.setTotalDepreciationValue(totalDepreciationValue);
-
-                    totalResidual = depreciationDetailDOList.stream()
-                            .collect(Collectors.groupingBy(DepreciationDetailDO::getAccountId))
-                            .values()
-                            .stream()
-                            .map(group -> group.stream()
-                                    .map(DepreciationDetailDO::getResidualValue)
-                                    .filter(Objects::nonNull)
-                                    .max(BigDecimal::compareTo)
-                                    .orElse(BigDecimal.ZERO))
-                            .reduce(totalResidual, BigDecimal::add);
-                    result.setTotalResidual(totalResidual);
+                    // 总残值 = 原总值 - 累计折旧额
+                    result.setTotalResidual(originalValueTotal.subtract(totalDepreciationValue));
                     return result;
                 })
                 .toList();
