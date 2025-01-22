@@ -32,6 +32,7 @@ import reactor.util.function.Tuples;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -297,6 +298,7 @@ public class DepreciationSummaryImpl {
                             .stream()
                             .map(group -> group.stream()
                                     .map(DepreciationDetailDO::getResidualValue)
+                                    .filter(Objects::nonNull)
                                     .max(BigDecimal::compareTo)
                                     .orElse(BigDecimal.ZERO))
                             .reduce(totalResidual, BigDecimal::add);
