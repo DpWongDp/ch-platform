@@ -131,6 +131,11 @@ public class DepreciationRecordServiceImpl implements DepreciationRecordService 
         recordDO.setApproveTime(LocalDateTimeUtils.now());
         recordDO.setApproveRemarks(createReqVO.getApproveRemarks());
         depreciationRecordMapper.updateById(recordDO);
+
+        // 审批通过则进行推送事件
+        if (recordDO.getStatus() == 1) {
+            eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(recordDO));
+        }
         return true;
     }
 

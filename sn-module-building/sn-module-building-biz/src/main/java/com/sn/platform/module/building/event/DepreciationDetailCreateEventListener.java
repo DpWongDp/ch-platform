@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.event;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -200,7 +201,10 @@ public class DepreciationDetailCreateEventListener {
                             createReqVO.setUsageMonth(1);
                             Optional.ofNullable(latestOne.getUsageMonth())
                                     .ifPresent(usageMonth -> createReqVO.setUsageMonth(usageMonth + 1));
-                            createReqVO.setLatestValue(latestOne.getResidualValue());
+                            Optional.ofNullable(accountDO.getOriginalValue())
+                                    .map(Double::parseDouble)
+                                    .map(BigDecimal::valueOf)
+                                    .ifPresent(createReqVO::setLatestValue);
                             createReqVO.setDepreciationValue(BigDecimal.ZERO);
                             createReqVO.setRate(BigDecimal.ZERO);
                             createReqVO.setResidualValue(BigDecimal.ZERO);
@@ -242,12 +246,18 @@ public class DepreciationDetailCreateEventListener {
             // String id = record.getId();
             // DepreciationRecordDO recordDO = depreciationRecordService.getDepreciationRecord(id);
             // Assert.notNull(recordDO, "处置记录不存在, ID=" + recordDO.getId());
-            List<Long> accounts = event.getAccounts();
-            if (CollectionUtil.isEmpty(accounts)) {
+            String accounts = record.getAccounts();
+
+            if (StrUtil.isBlank(accounts)) {
                 log.error("[createDetailEventListener] 创建折旧明细数据失败, 处置记录(ID=[{}])为空", record.getId());
                 throw exception("创建折旧明细失败");
             }
-            List<AccountDO> accountDOList = accountMapper.selectBatchIds(accounts);
+            List<String> ids = StrUtil.split(accounts, StrUtil.COMMA, true, true);
+            if (CollUtil.isEmpty(ids)) {
+                log.error("[createDetailEventListener] 创建折旧明细数据失败, 处置记录(ID=[{}])为空", ids);
+                throw exception("创建折旧明细失败");
+            }
+            List<AccountDO> accountDOList = accountMapper.selectBatchIds(ids);
             if (CollectionUtil.isEmpty(accountDOList)) {
                 log.error("[createDetailEventListener] 创建折旧明细数据失败, 资产列表为空");
                 throw exception("非法资产ID列表");
@@ -308,25 +318,14 @@ public class DepreciationDetailCreateEventListener {
                         }
                     }
                 } else {
+                    // 没有最后一条数据
                     // 扣除剩余月份
                     createReqVO.setLatestValue(originalValue);
-                    if (latestOne.getRemainingMonths() > 0) {
-                        createReqVO.setRemainingMonths(accountDO.getAmortizationTime() - 1);
-                        createReqVO.setUsageMonth(1);
-                        // 需要扣除的金额
-                        BigDecimal deductResidualValue = record.getTotal();
-                        BigDecimal lastValue = createReqVO.getLatestValue();
-                        if (lastValue.subtract(deductResidualValue).compareTo(accountDO.getLowerSalvageValue()) > 0) {
-                            // 足够扣减则进行扣减
-                            createReqVO.setResidualValue(lastValue.subtract(deductResidualValue));
-                        }
-                    } else {
-                        // 都不够扣减，直接跳过
-                        createReqVO.setRemainingMonths(0);
-                        createReqVO.setUsageMonth(1);
-                        createReqVO.setResidualValue(accountDO.getLowerSalvageValue());
-                        createReqVO.setDepreciationValue(BigDecimal.ZERO);
-                    }
+                    // 都不够扣减，直接跳过
+                    createReqVO.setRemainingMonths(0);
+                    createReqVO.setUsageMonth(1);
+                    createReqVO.setResidualValue(accountDO.getLowerSalvageValue());
+                    createReqVO.setDepreciationValue(BigDecimal.ZERO);
                 }
 
                 createReqVO.setCode(record.getCode());
