@@ -33,23 +33,24 @@ public interface ScrapBillMapper extends BaseMapperX<ScrapBillDO> {
                 .betweenIfPresent(ScrapBillDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(ScrapBillDO::getId));
     }
+
     default List<ScrapBillDO> selectListByReqVO(ScrapBillPageReqVO reqVO) {
-        LambdaQueryWrapper<ScrapBillDO> lqw= Wrappers.lambdaQuery();
-      if (reqVO.getUseNumber()!=null){
-          lqw.eq(true,ScrapBillDO::getNumbers,reqVO.getNumbers());
-      }
-        if (reqVO.getCreator()!=null){
-            lqw.eq(true,ScrapBillDO::getCreator,reqVO.getCreator());
+        LambdaQueryWrapper<ScrapBillDO> lqw = Wrappers.lambdaQuery();
+        if (reqVO.getNumbers() != null) {
+            lqw.eq(true, ScrapBillDO::getNumbers, reqVO.getNumbers());
         }
-        if (ObjectUtil.isNotEmpty(reqVO.getCreateTime())&&reqVO.getCreateTime().length>0){
-            lqw.ge(true,ScrapBillDO::getCreateTime,reqVO.getCreateTime()[0]);
-            lqw.lt(true,ScrapBillDO::getCreateTime,reqVO.getCreateTime()[1]);
+        if (reqVO.getCreator() != null) {
+            lqw.eq(true, ScrapBillDO::getCreator, reqVO.getCreator());
         }
-        if (reqVO.getScrapType()!=null){
-            lqw.eq(true,ScrapBillDO::getScrapType,reqVO.getScrapType());
+        if (ObjectUtil.isNotEmpty(reqVO.getCreateTime()) && reqVO.getCreateTime().length > 0) {
+            lqw.ge(true, ScrapBillDO::getCreateTime, reqVO.getCreateTime()[0]);
+            lqw.lt(true, ScrapBillDO::getCreateTime, reqVO.getCreateTime()[1]);
         }
-        if (reqVO.getTypeList()!=null){
-            lqw.in(true,ScrapBillDO::getType,reqVO.getTypeList());
+        if (reqVO.getScrapType() != null) {
+            lqw.eq(true, ScrapBillDO::getScrapType, reqVO.getScrapType());
+        }
+        if (reqVO.getTypeList() != null) {
+            lqw.in(true, ScrapBillDO::getType, reqVO.getTypeList());
         }
         lqw.orderByDesc(ScrapBillDO::getId);
         return selectList(lqw);
