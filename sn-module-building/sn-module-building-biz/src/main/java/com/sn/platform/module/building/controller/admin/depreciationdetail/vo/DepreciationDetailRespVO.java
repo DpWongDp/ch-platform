@@ -78,7 +78,7 @@ public class DepreciationDetailRespVO {
     private BigDecimal depreciationValue;
 
     @Schema(description = "月折旧率")
-    @ExcelProperty("月折旧率")
+    @ExcelProperty("月折旧率(%)")
     private BigDecimal rate;
 
     @Schema(description = "残值")
