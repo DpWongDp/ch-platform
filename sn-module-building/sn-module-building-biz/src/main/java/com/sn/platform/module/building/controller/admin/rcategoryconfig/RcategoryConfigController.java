@@ -33,10 +33,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static com.sn.platform.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.sn.platform.framework.common.pojo.CommonResult.error;
@@ -141,7 +138,9 @@ public class RcategoryConfigController {
     @ApiAccessLog(operateType = EXPORT)
     public void exportRcategoryRealTimeConfigPage(@Valid RcategoryConfigPageReqVO pageReqVO, HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<RcategoryConfigRealTimeRespVO> list = rcategoryConfigService.getRcategoryRealTimeConfigList(pageReqVO);
+        List<RcategoryConfigRealTimeRespVO> list = Optional.ofNullable(rcategoryConfigService.getRcategoryRealTimeConfigPage(pageReqVO))
+                .map(PageResult::getList)
+                .orElse(List.of());
         // 导出 Excel
         ExcelUtils.write(response, "实时入库管理.xls", "数据", RcategoryConfigExcelRespVO.class,
                 BeanUtils.toBean(list, RcategoryConfigExcelRespVO.class));
