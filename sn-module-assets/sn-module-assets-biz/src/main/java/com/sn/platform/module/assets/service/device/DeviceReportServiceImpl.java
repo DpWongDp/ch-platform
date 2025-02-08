@@ -97,13 +97,6 @@ public class DeviceReportServiceImpl implements DeviceReportService{
     }
 
     @Override
-    /**
-     * 统计设备状态，并确保所有指定的 deviceTypeCodes 都出现在结果中
-     *
-     * @param tenantId        租户ID
-     * @param deviceTypeCodes 设备类型代码列表
-     * @return 设备状态统计列表
-     */
     public List<DeviceBimStatusDTO> countDeviceStateByLocation(String tenantId, List<String> deviceTypeCodes) {
         // 执行原有的 SQL 查询
         List<DeviceBimStatusDTO> queryResult;

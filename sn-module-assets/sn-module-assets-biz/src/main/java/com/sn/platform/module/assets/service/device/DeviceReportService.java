@@ -34,5 +34,12 @@ public interface DeviceReportService {
      */
     HomeDeviceCountBySpaceRespVO countBySpace();
 
+    /**
+     * 统计设备状态，并确保所有指定的 deviceTypeCodes 都出现在结果中
+     *
+     * @param deviceTypeCodes 设备类型代码列表
+     * @param tenantId        租户ID
+     * @return 设备状态统计列表
+     */
     List<DeviceBimStatusDTO> countDeviceStateByLocation(String tenantId, List<String> deviceTypeCodes);
 }
