@@ -1,6 +1,7 @@
 package com.sn.platform.module.building.dal.mysql.account;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -13,8 +14,8 @@ import com.sn.platform.module.building.enums.DictTypeConstants;
 import org.apache.commons.lang.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.bouncycastle.util.Arrays;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -30,11 +31,10 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
         if (ObjectUtil.isNotNull(reqVO.getStatus())){
             //状态拼接
             String status = reqVO.getStatus();
-            String[] statusArray = status.split(",");
-            List<Integer> statusList = Arrays.stream(statusArray)
-                    .map(Integer::parseInt)
-                    .toList();
-            queryWrapperX.in(AccountDO::getStatus, statusList);
+            int[] statusArray = StrUtil.splitToInt(status, StrUtil.COMMA);
+            if (!Arrays.isNullOrEmpty(statusArray)){
+                queryWrapperX.eq(AccountDO::getStatus, List.of(statusArray));
+            }
         }
         return selectPage(reqVO, queryWrapperX
                 .eqIfPresent(AccountDO::getPropertyCode, reqVO.getPropertyCode())
