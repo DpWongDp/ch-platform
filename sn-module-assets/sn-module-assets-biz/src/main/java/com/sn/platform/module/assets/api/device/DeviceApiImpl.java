@@ -146,7 +146,7 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Override
     public CommonResult<DeviceRespDTO> getDevice(String id) {
-        DeviceDO device = deviceService.getDeviceById(id.toString());
+        DeviceDO device = deviceService.getDeviceById(id);
         return success(DeviceConvert.INSTANCE.convertDto(device));
     }
 
