@@ -6,6 +6,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.api.device.DeviceApi;
@@ -106,7 +107,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
             // 物模型生成 {$productId.$deviceId.$modelCode : $realTimeValue}
             Map<String, Object> resultMap = new ConcurrentHashMap<>();
             for (Map.Entry<String, Object> entry : payload.entrySet()) {
-                String key = prefix + StrUtil.DOT + entry.getKey();
+                String key = entry.getKey();
                 Object value = entry.getValue();
                 resultMap.putIfAbsent(key, value);
             }
@@ -128,6 +129,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                 }
                 List<SelectorValue> selectorValues = deviceTriggerBO.getSelectorValues();
                 if (CollectionUtil.isEmpty(selectorValues)) {
+                    log.debug("[RealtimeMessageOnSceneConsumer] 当前规则配置为空，trigger.selectorValues 为空");
                     continue;
                 }
                 // 获取规则的判断条件： or 还是 and
@@ -137,7 +139,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                         .map(SelectorValue::getKey)
                         .collect(Collectors.toSet());
                 // 全部满足才会产生告警
-                if (StrUtil.equals(selectorValue.getKey(), "and")) {
+                if (StrUtil.equals(selectorValue.getType(), "and")) {
                     // 判断规则中的元素是否都在当前上报的消息中，如果不是全包含，
                     if (!CollectionUtil.containsAll(ruleModelCodeSet, modelCodeSet)) {
                         log.debug("[RealtimeMessageOnSceneConsumer] 当前规则(and)不匹配，modelCodes: [{}], ruleModelCodes: [{}]",
@@ -188,7 +190,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                         });
                         continue;
                     }
-                } else if (StrUtil.equals(selectorValue.getKey(), "or")) {
+                } else if (StrUtil.equals(selectorValue.getType(), "or")) {
                     // 满足其一就可以，需要逐个判断
                     Set<String> intersectionDistinct = CollUtil.intersectionDistinct(ruleModelCodeSet, modelCodeSet);
                     if (CollUtil.isEmpty(intersectionDistinct)) {
@@ -310,9 +312,10 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                     log.debug("[getAllMatchRules] 暂不支持当前类型的触发器: [{}]", JSONUtil.toJsonStr(triggerDO));
                     continue;
                 }
-                TriggerBO triggerBO = BeanUtil.copyProperties(triggerDO, TriggerBO.class);
+                TriggerBO triggerBO = BeanUtil.copyProperties(triggerDO, TriggerBO.class, "device");
                 String device = triggerDO.getDevice();
-                DeviceTriggerBO deviceTriggerBO = BeanUtil.toBean(device, DeviceTriggerBO.class);
+                JSONObject deviceJsonObj = JSONUtil.parseObj(device);
+                DeviceTriggerBO deviceTriggerBO = BeanUtil.toBean(deviceJsonObj, DeviceTriggerBO.class);
                 triggerBO.setDevice(deviceTriggerBO);
                 triggerDOList.add(triggerBO);
             }
@@ -346,7 +349,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
         String key = CACHE_PREFIX + "DEVICE:" + thingId;
         String respJson = (String) redisUtil.get(key);
         if (StrUtil.isBlank(respJson)) {
-            DeviceRespDTO deviceRespDTO = deviceApi.getDevice(thingId).getUncheckedData();
+            DeviceRespDTO deviceRespDTO = deviceApi.getByThirdId(thingId).getUncheckedData();
             redisUtil.set(key, JSONUtil.toJsonStr(deviceRespDTO), EXPIRED_TIME);
             return JSONUtil.toBean((String) redisUtil.get(key), DeviceRespDTO.class);
         }
