@@ -20,6 +20,7 @@ import com.sn.platform.module.rule.dal.dataobject.sceneaction.SceneActionDO;
 import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
 import com.sn.platform.module.rule.dal.domain.scene.action.DeviceAction;
 import com.sn.platform.module.rule.dal.domain.scene.trigger.DeviceTrigger;
+import com.sn.platform.module.rule.mq.consumer.RealtimeMessageOnSceneConsumer;
 import com.sn.platform.module.rule.service.sceneaction.SceneActionService;
 import com.sn.platform.module.rule.service.scenetrigger.SceneTriggerService;
 import com.yomahub.liteflow.util.JsonUtil;
@@ -51,6 +52,9 @@ public class SceneTest {
     @Autowired
     private SceneActionService actionService;
 
+    @Autowired
+    private RealtimeMessageOnSceneConsumer realtimeMessageOnSceneConsumer;
+
     @BeforeEach
     public void init() {
         final Long testerId = 1873561899075334146L;
@@ -61,6 +65,25 @@ public class SceneTest {
         loginUser.setId(testerId);
         loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
         SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
+    }
+
+
+    @Test
+    public void test_realScene() {
+        String messageBody = """
+                    {
+                                "messageId": "122223",
+                                "thingId": "FJ_13D_1F_ZNZM_KGK58_ZM_6",
+                                "messageType": "rule_engine",
+                                "payload": {
+                                    "LD": "true"
+                                },
+                                "timestamp": 1737008544696,
+                                "tenantId": 1873561897519247362
+                            }
+                    """;
+        List<SceneDO> list = sceneService.list();
+
     }
 
     @Test
