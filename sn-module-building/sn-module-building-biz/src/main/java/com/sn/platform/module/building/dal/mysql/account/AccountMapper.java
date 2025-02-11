@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.dal.mysql.account;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -14,7 +15,6 @@ import com.sn.platform.module.building.enums.DictTypeConstants;
 import org.apache.commons.lang.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.bouncycastle.util.Arrays;
 
 import java.util.List;
 
@@ -31,9 +31,9 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
         if (ObjectUtil.isNotNull(reqVO.getStatus())){
             //状态拼接
             String status = reqVO.getStatus();
-            int[] statusArray = StrUtil.splitToInt(status, StrUtil.COMMA);
-            if (!Arrays.isNullOrEmpty(statusArray)){
-                queryWrapperX.eq(AccountDO::getStatus, List.of(statusArray));
+            List<String> statusList = StrUtil.split(status, StrUtil.COMMA);
+            if (CollUtil.isNotEmpty(statusList)){
+                queryWrapperX.in(AccountDO::getStatus, statusList);
             }
         }
         return selectPage(reqVO, queryWrapperX
