@@ -14,8 +14,13 @@ public interface DictTypeConstants {
      * 入库-否
      */
     Integer IS_WAREHOUSE_NO_STATUS = 0;
+
     /**
      * 资产使用状态(0:已登记,1:闲置中,2:在用中,3:维修中,4:已报废,5:已报丢)
+     */
+
+    /**
+     * 已登记
      */
     Integer PROPERTY_USE_LEAVE_STATUS = 0;
     /**

@@ -69,7 +69,6 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
         List<AccountDO> accountList = createReqVO.getAccountList();
         if (CollUtil.isNotEmpty(accountList)) {
             accountList.forEach(account -> {
-                //先不填充租户id，试试能不能自动填充
                 StoreResourceDO storeResourceDO = StoreResourceDO.builder()
                         .useNumber(purchaseName)
                         .propertyId(account.getId())
