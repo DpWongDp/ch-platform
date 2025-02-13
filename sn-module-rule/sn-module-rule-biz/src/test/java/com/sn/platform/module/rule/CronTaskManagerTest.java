@@ -20,12 +20,12 @@ import java.util.concurrent.ScheduledFuture;
  * @since 2025/2/10
  */
 @Slf4j
-public class CronTaskManager {
+public class CronTaskManagerTest {
 
     private final TaskScheduler taskScheduler;
     private final Map<String, ScheduledFuture<?>> taskMap = new ConcurrentHashMap<>();
 
-    public CronTaskManager() {
+    public CronTaskManagerTest() {
         ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
         scheduler.setPoolSize(10);
         scheduler.initialize();

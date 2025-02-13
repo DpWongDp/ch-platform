@@ -33,7 +33,7 @@ public class TriggerBO implements Serializable {
     /**
      * 定时器触发(json,[type]为[timer]时不能为空)
      */
-    private String timer;
+    private TimerTriggerBO timer;
     /**
      * 备注
      */

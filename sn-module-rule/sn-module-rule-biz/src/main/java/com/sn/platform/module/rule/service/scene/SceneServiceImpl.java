@@ -1,23 +1,24 @@
 package com.sn.platform.module.rule.service.scene;
 
-import cn.hutool.core.lang.UUID;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import com.sn.platform.module.rule.controller.admin.scene.vo.*;
-import com.sn.platform.module.rule.dal.dataobject.scene.SceneDO;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.util.object.BeanUtils;
-
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.rule.controller.admin.scene.vo.ScenePageReqVO;
+import com.sn.platform.module.rule.controller.admin.scene.vo.SceneSaveReqVO;
+import com.sn.platform.module.rule.dal.dataobject.scene.SceneDO;
 import com.sn.platform.module.rule.dal.mysql.scene.SceneMapper;
+import com.sn.platform.module.rule.events.event.SchedulingCreateEvent;
+import com.sn.platform.module.rule.events.event.SchedulingDeleteEvent;
+import com.sn.platform.module.rule.job.DynamicTaskManager;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.rule.enums.ErrorCodeConstants.*;
+import static com.sn.platform.module.rule.enums.ErrorCodeConstants.SCENE_NOT_EXISTS;
 
 /**
  * 场景信息 Service 实现类
@@ -30,12 +31,18 @@ public class SceneServiceImpl extends ServiceImpl<SceneMapper, SceneDO> implemen
 
     @Resource
     private SceneMapper sceneMapper;
+    @Resource
+    private DynamicTaskManager dynamicTaskManager;
 
     @Override
     public String createScene(SceneSaveReqVO createReqVO) {
         // 插入
         SceneDO scene = BeanUtils.toBean(createReqVO, SceneDO.class);
         sceneMapper.insert(scene);
+
+        // 创建定时任务
+        dynamicTaskManager.submit(SchedulingCreateEvent.of(scene.getId(), TenantContextHolder.getTenantId()));
+
         // 返回
         return scene.getId();
     }
@@ -47,14 +54,21 @@ public class SceneServiceImpl extends ServiceImpl<SceneMapper, SceneDO> implemen
         // 更新
         SceneDO updateObj = BeanUtils.toBean(updateReqVO, SceneDO.class);
         sceneMapper.updateById(updateObj);
+
+        // 创建定时任务
+        dynamicTaskManager.submit(SchedulingCreateEvent.of(updateObj.getId(), TenantContextHolder.getTenantId()));
     }
 
     @Override
     public void deleteScene(String id) {
         // 校验存在
-        validateSceneExists(id);
+        SceneDO sceneDO = validateSceneExists(id);
         // 删除
         sceneMapper.deleteById(id);
+
+        // 删除定时任务
+        dynamicTaskManager.submit(SchedulingDeleteEvent.of(sceneDO.getId(), TenantContextHolder.getTenantId()));
+
     }
 
     private SceneDO validateSceneExists(String id) {
