@@ -227,8 +227,8 @@ public class UseBillServiceImpl implements UseBillService {
     @Override
     public List<UseBillDO> getUseBillList(UseBillPageReqVO pageReqVO) {
         List<UseBillDO> useBillDOS = useBillMapper.selectListByReqVO(pageReqVO);
-        if (ObjectUtil.isNotEmpty(useBillDOS) && useBillDOS.size() > 0) {
-            useBillDOS.stream().forEach(e -> {
+        if (ObjectUtil.isNotEmpty(useBillDOS) && !useBillDOS.isEmpty()) {
+            useBillDOS.forEach(e -> {
                 CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(e.getCreator()));
                 if (user.isSuccess() && ObjectUtil.isNotEmpty(user.getData())) {
                     e.setCreatorName(user.getData().getNickname());
