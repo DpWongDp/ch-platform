@@ -3,7 +3,6 @@ package com.sn.platform.module.assets.job;
 import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
-import com.sn.platform.framework.tenant.core.job.TenantJob;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
@@ -47,6 +46,9 @@ public class DeviceStatusJob {
                 //索引失效：当前设备近10分钟内都没有数据上报 -> 设置状态为离线
                 deviceDO.setState(DeviceStatusEnum.OFFLINE.getValue());
                 deviceMapper.updateById(deviceDO);
+
+                //置为离线，并同时将设备缓存进行删除，保证状态同步
+                redisUtil.del(RedisKeyConstants.DEVICE_INFO + ":" + deviceDO.getThirdId());
             }
         });
     }
