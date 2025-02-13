@@ -1,6 +1,6 @@
 package com.sn.platform.module.building.dal.mysql.account;
 
-import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -14,8 +14,8 @@ import com.sn.platform.module.building.enums.DictTypeConstants;
 import org.apache.commons.lang.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.bouncycastle.util.Arrays;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,14 +28,46 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
 
     default PageResult<AccountDO> selectPage(AccountPageReqVO reqVO) {
         LambdaQueryWrapperX<AccountDO> queryWrapperX = new LambdaQueryWrapperX<>();
-        if (ObjectUtil.isNotNull(reqVO.getStatus())){
+        //状态处理
+        List<Integer> statusList = new ArrayList<>();
+        if (StrUtil.isNotBlank(reqVO.getStatus())) {
+            //多个状态通过一个字符串入参,例：“1,2,3”
             //状态拼接
             String status = reqVO.getStatus();
-            int[] statusArray = StrUtil.splitToInt(status, StrUtil.COMMA);
-            if (!Arrays.isNullOrEmpty(statusArray)){
-                queryWrapperX.eq(AccountDO::getStatus, List.of(statusArray));
+            List<String> stringList = StrUtil.split(status, StrUtil.COMMA);
+            if (CollUtil.isNotEmpty(stringList)){
+                statusList = stringList.stream().map(Integer::parseInt).toList();
+            }
+        }else{
+            //其他情况
+            //1、申请报废的待选资产状态
+            if (reqVO.getIsScrap()){
+                //已登记
+                statusList.add(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
+                //闲置中
+                statusList.add(DictTypeConstants.PROPERTY_USE_IN_STATUS);
+                //在用中
+                statusList.add(DictTypeConstants.PROPERTY_USE_INSTALL_STATUS);
+                //维修中
+                statusList.add(DictTypeConstants.PROPERTY_USE_IN_USE_STATUS);
+            }
+            //2、申请报丢的待选资产状态
+            if (reqVO.getIsReportLoss()){
+                //已登记
+                statusList.add(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
+                //闲置中
+                statusList.add(DictTypeConstants.PROPERTY_USE_IN_STATUS);
+                //在用中
+                statusList.add(DictTypeConstants.PROPERTY_USE_INSTALL_STATUS);
+                //已报废
+                statusList.add(DictTypeConstants.PROPERTY_USE_RESPORT_LOST_STATUS);
             }
         }
+        //将状态列表设置到查询条件中
+        if (CollUtil.isNotEmpty(statusList)){
+            queryWrapperX.in(AccountDO::getStatus, statusList);
+        }
+
         return selectPage(reqVO, queryWrapperX
                 .eqIfPresent(AccountDO::getPropertyCode, reqVO.getPropertyCode())
                 .eqIfPresent(AccountDO::getPropertyTypeId, reqVO.getPropertyTypeId())
@@ -65,8 +97,6 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
                 .eq(reqVO.getIsTransfer(), AccountDO::getStatus, DictTypeConstants.PROPERTY_USE_RESPORT_LOST_STATUS)
                 .or(reqVO.getIsTransfer())
                 .eq(reqVO.getIsTransfer(), AccountDO::getStatus, DictTypeConstants.PROPERTY_USE_IN_STATUS)
-                .le(reqVO.getIsReportLoss(), AccountDO::getStatus, DictTypeConstants.PROPERTY_USE_IN_USE_SCRAPP_STATUS)
-                .le(reqVO.getIsScrap(), AccountDO::getStatus, DictTypeConstants.PROPERTY_USE_RESPORT_LOST_STATUS)
                 .isNotNull(reqVO.getIsBoundCamera(), AccountDO::getCameraIds)
                 .isNotNull(reqVO.getIsBoundRfid(), AccountDO::getRfidId))
                 ;
@@ -89,6 +119,22 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
 
     default List<AccountDO> selectListByReqVO(AccountPageReqVO reqVO) {
         LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
+        //状态处理
+        List<Integer> statusList = new ArrayList<>();
+        if (StrUtil.isNotBlank(reqVO.getStatus())) {
+            //多个状态通过一个字符串入参,例：“1,2,3”
+            //状态拼接
+            String status = reqVO.getStatus();
+            List<String> stringList = StrUtil.split(status, StrUtil.COMMA);
+            if (CollUtil.isNotEmpty(stringList)){
+                statusList = stringList.stream().map(Integer::parseInt).toList();
+            }
+        }
+        //将状态列表设置到查询条件中
+        if (CollUtil.isNotEmpty(statusList)){
+            lqw.in(AccountDO::getStatus, statusList);
+        }
+        //其他过滤条件
         if (StringUtils.isNotEmpty(reqVO.getNickname())) {
             lqw.eq(true, AccountDO::getNickname, reqVO.getNickname());
         }
@@ -103,9 +149,6 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
         }
         if (reqVO.getUserDeptId() != null) {
             lqw.eq(AccountDO::getUserDeptId, reqVO.getUserDeptId());
-        }
-        if (reqVO.getStatus() != null) {
-            lqw.eq(AccountDO::getStatus, reqVO.getStatus());
         }
         if (reqVO.getPropertyTypeId() != null) {
             lqw.eq(AccountDO::getPropertyTypeId, reqVO.getPropertyTypeId());

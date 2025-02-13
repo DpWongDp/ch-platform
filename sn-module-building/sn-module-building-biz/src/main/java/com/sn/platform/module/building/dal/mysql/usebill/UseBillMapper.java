@@ -39,8 +39,8 @@ public interface UseBillMapper extends BaseMapperX<UseBillDO> {
         if (ObjectUtil.isNotEmpty(reqVO.getUseNumber())){
             lqw.eq(true,UseBillDO::getUseNumber,reqVO.getUseNumber());
         }
-        if (ObjectUtil.isNotEmpty(reqVO.getUseUserName())){
-            lqw.eq(true,UseBillDO::getUseUserName,reqVO.getUseUserName());
+        if (ObjectUtil.isNotEmpty(reqVO.getUseUserId())){
+            lqw.eq(true,UseBillDO::getUseUserId,reqVO.getUseUserId());
         }
         if (ObjectUtil.isNotEmpty(reqVO.getType())){
             lqw.eq(true,UseBillDO::getType,reqVO.getType());
@@ -48,6 +48,9 @@ public interface UseBillMapper extends BaseMapperX<UseBillDO> {
         if (ObjectUtil.isNotEmpty(reqVO.getUseTime())&&reqVO.getUseTime().length>0){
             lqw.ge(true,UseBillDO::getUseTime,reqVO.getUseTime()[0]);
             lqw.lt(true,UseBillDO::getUseTime,reqVO.getUseTime()[1]);
+        }
+        if (ObjectUtil.isNotEmpty(reqVO.getStatus())){
+            lqw.eq(true,UseBillDO::getStatus,reqVO.getStatus());
         }
         if (reqVO.getCreator()!=null){
             lqw.eq(true,UseBillDO::getCreator,reqVO.getCreator());

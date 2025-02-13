@@ -5,53 +5,64 @@ import lombok.Getter;
 @Getter
 public enum PropertyEnum {
 
-
     /**
-     * 按年统计
+     * 资产新增功能
      */
     XZ("0", "新增", "XZ"),
+
     /**
-     * 按月统计
+     * 入库功能
      */
     RK("1", "入库", "RK"),
 
-    CK("2", "出库", "CK"),
     /**
-     * 按天统计
+     * 出库功能
+     */
+    CK("2", "出库", "CK"),
+
+    /**
+     * 安装功能
      */
     AZ("3", "安装", "AZ"),
+
     /**
-     * 按小时统计
+     * 拆卸功能
      */
     CX("4", "拆卸", "CX"),
+
     /**
-     * 按分钟统计
+     * 领用功能
      */
     LY("5", "领用", "LY"),
 
-    TK("6", "退库", "TK"),
     /**
-     * 按分钟统计
+     * 退库功能
+     */
+    TK("6", "退库", "TK"),
+
+    /**
+     * 报废功能
      */
     BF("7", "报废", "BF"),
 
+    /**
+     * 报丢功能
+     */
     BD("8", "报丢", "BD"),
-    ZY("9", "转移", "ZY");
+
+    /**
+     * 转移功能
+     */
+    ZY("9", "转移", "ZY"),
+
+    /**
+     * 采购功能
+     */
+    CG("10","采购","CG");
+
     private final String describe;
     private final String value;
     private final String attr;
-
-    public String getDescribe() {
-        return describe;
-    }
-
-    public String getValue() {
-        return value;
-    }
-
-    public String getAttr() {
-        return attr;
-    }
 
     PropertyEnum(String value, String describe, String attr) {
         this.value = value;

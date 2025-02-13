@@ -35,6 +35,7 @@ public class StoreBillSaveReqVO {
      */
     @Schema(description = "领用工单id", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long useBillId;
+
     @Schema(description = "类型(参考枚举property_use_type)", example = "1")
     private Long type;
 

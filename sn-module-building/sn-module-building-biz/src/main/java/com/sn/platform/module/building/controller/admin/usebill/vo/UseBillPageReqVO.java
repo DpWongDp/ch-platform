@@ -40,16 +40,20 @@ public class UseBillPageReqVO extends PageParam {
      */
     @Schema(description = "资产数量", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer numbers;
+
     @Schema(description = "bpm编号", example = "1")
     private String instanceId;
+
     @Schema(description = "领用日期(退库日期)")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] useTime;
 
     @Schema(description = "类型(参考枚举property_use_type)", example = "2")
     private Long type;
+
     @Schema(description = "类型(参考枚举use_bill_order_status)", example = "2")
     private Long status;
+
     @Schema(description = "情况说明")
     private String remarks;
 

@@ -62,6 +62,7 @@ public class StoreBillServiceImpl implements StoreBillService {
     private AdminUserApi adminUserApi;
     @Resource
     private UseBillMapper useBillMapper;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createStoreBill(StoreBillSaveReqVO createReqVO) {
@@ -86,9 +87,9 @@ public class StoreBillServiceImpl implements StoreBillService {
         //将工单编号和资产列表信息存入到中间表
         if (DictTypeConstants.RK_STATUS==storeBill.getType().intValue()){
             List<StoreResourceDO> accountDOList = createReqVO.getAccountDOList();
-            if (ObjectUtil.isNotEmpty(accountDOList)&&accountDOList.size()>0){
+            if (ObjectUtil.isNotEmpty(accountDOList)&& !accountDOList.isEmpty()){
                 //更改资产状态
-                accountDOList.stream().forEach(e->{
+                accountDOList.forEach(e->{
                     e.setUseNumber(storeBill.getStoreNumber());
                     e.setPropertyId(e.getId());
                     if (e.getRfidId()!=null){
@@ -98,7 +99,7 @@ public class StoreBillServiceImpl implements StoreBillService {
                         }
                     }
                     e.setId(null);
-                    AccountDO accountDO=new AccountDO();
+                    AccountDO accountDO = new AccountDO();
                     if (PropertyEnum.RK.getValue().equals(storeBill.getType().toString())){
                         accountDO.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
                         accountDO.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
@@ -116,30 +117,37 @@ public class StoreBillServiceImpl implements StoreBillService {
                 });
             }
         }else{
+            //TODO:出库逻辑待补充
             if (ObjectUtil.isNotEmpty(createReqVO.getUseBillId())){
                 UseBillDO useBillDO = useBillMapper.selectById(createReqVO.getUseBillId());
                 if (ObjectUtil.isNotEmpty(useBillDO)){
-                    //修改领用工单
+                    //根据领用编号查中间表
                     LambdaQueryWrapper<StoreResourceDO> lqw=Wrappers.lambdaQuery();
                     lqw.eq(true,StoreResourceDO::getUseNumber,useBillDO.getUseNumber());
                     List<StoreResourceDO> list=storeResourceMapper.selectList(lqw);
+                    //更新领用单状态为已领用
                     useBillDO.setStatus(3L);
                     useBillMapper.updateById(useBillDO);
+                    //存在中间表信息（新增领用单时插入的）
                     if (ObjectUtil.isNotEmpty(list)&&list.size()>0){
                         list.stream().forEach(e->{
                             e.setIsDisplay(1L);
                             storeResourceMapper.updateById(e);
+                            //更新资产信息
                             AccountDO accountDO=new AccountDO();
                             accountDO.setSpaceId(e.getSpaceId());
                             accountDO.setSpaceName(e.getSpaceName());
+                            //入库-否
                             accountDO.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
+                            //在用中
                             accountDO.setStatus(DictTypeConstants.PROPERTY_USE_INSTALL_STATUS);
-                            accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_0);
+                            //不在流程中
+                            accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                             LambdaQueryWrapper<AccountDO> wrapper=Wrappers.lambdaQuery();
                             wrapper.eq(true,AccountDO::getId,e.getPropertyId());
                             accountMapper.update(accountDO,wrapper);
-                            AccountDO accountDO1=new AccountDO();
                             //插入数据
+                            //新增中间表信息(出库)
                             StoreResourceDO resourceDO1 = BeanUtils.toBean(e, StoreResourceDO.class);
                             resourceDO1.setId(null);
                             resourceDO1.setType(PropertyEnum.CK.getValue());
