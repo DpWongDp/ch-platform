@@ -68,18 +68,26 @@ public class AccountSaveReqVO {
 
     @Schema(description = "挂账人", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private Long userId;
+
     @Schema(description = "挂账人账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private String userName;
+
     @Schema(description = "挂账人名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private String nickname;
+
     @Schema(description = "挂账人所属部门名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private String userDeptName;
+
     @Schema(description = "挂账人所属部门id", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private Long userDeptId;
+
     @Schema(description = "RFID编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "7525")
     private Long rfidId;
 
     @Schema(description = "摄像头id(多选)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String cameraIds;
+
+    @Schema(description = "是否是原始资产(0:否;1:是)",requiredMode = Schema.RequiredMode.REQUIRED)
+    private Integer originalAccount;
 
 }

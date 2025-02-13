@@ -43,6 +43,13 @@ public interface DictTypeConstants {
      * 已报丢
      */
     Integer PROPERTY_USE_IN_USE_SCRAPP_STATUS = 5;
+
+    /**
+     * 待采购
+     */
+    Integer PROPERTY_USE_AWAITING_PURCHASE_STATUS = 6;
+
+
     /**
      * 新增
      */
@@ -158,27 +165,36 @@ public interface DictTypeConstants {
     /**
      * 当前流程 -
      */
-    Integer CURRENT_PROCESS_STATUS_0 = 0;
+    Integer CURRENT_PROCESS_STATUS_NULL = 0;
     /**
      * 当前流程 领用（待审批)
      */
-    Integer CURRENT_PROCESS_STATUS_1 = 1;
+    Integer CURRENT_PROCESS_STATUS_USE_PENDING = 1;
     /**
      * 当前流程 报废（待审批）
      */
-    Integer CURRENT_PROCESS_STATUS_2 = 2;
+    Integer CURRENT_PROCESS_STATUS_SCRAP_PENDING = 2;
     /**
      * 当前流程 报丢（待审批）
      */
-    Integer CURRENT_PROCESS_STATUS_3 = 3;
+    Integer CURRENT_PROCESS_STATUS_LOSS_PENDING = 3;
     /**
      * 当前流程 维修（处理中）
      */
-    Integer CURRENT_PROCESS_STATUS_4 = 4;
+    Integer CURRENT_PROCESS_STATUS_REPAIR_PROCEEDING = 4;
     /**
-     * 当前流程 领用（待领用）
+     * 当前流程 领用（领用中）
      */
-    Integer CURRENT_PROCESS_STATUS_5 = 5;
+    Integer CURRENT_PROCESS_STATUS_USE_PROCEEDING = 5;
+    /**
+     * 当前流程 采购(待审批)
+     */
+    Integer CURRENT_PROCESS_STATUS_PURCHASE_PENDING = 6;
+    /**
+     * 当前流程 采购(采购中)
+     */
+    Integer CURRENT_PROCESS_STATUS_PURCHASE_PROCEEDING = 7;
+
     /**
      * 是否展示(0:否)
      */

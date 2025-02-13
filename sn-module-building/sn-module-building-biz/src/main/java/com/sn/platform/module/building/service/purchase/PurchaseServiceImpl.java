@@ -14,9 +14,11 @@ import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.purchase.PurchaseDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
+import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.purchase.PurchaseMapper;
 import com.sn.platform.module.building.dal.mysql.rfidconfig.RfidConfigMapper;
 import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
+import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.enums.PropertyEnum;
 import com.sn.platform.module.building.service.account.AccountService;
 import jakarta.annotation.Resource;
@@ -44,6 +46,9 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
     private AccountService accountService;
 
     @Resource
+    private AccountMapper accountMapper;
+
+    @Resource
     private PurchaseMapper purchaseMapper;
 
     @Resource
@@ -65,10 +70,14 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
         purchaseDO.setPurchaseNumber(purchaseName);
         //2、新增采购单
         purchaseMapper.insert(purchaseDO);
-        //3、新增采购单-资产关系到中间表
+        //3、资产处理
         List<AccountDO> accountList = createReqVO.getAccountList();
         if (CollUtil.isNotEmpty(accountList)) {
             accountList.forEach(account -> {
+                //3.1 资产当前状态更新为【采购(待审批)】
+                account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_PURCHASE_PENDING);
+                accountMapper.updateById(account);
+                //3.2 新增采购单-资产关系到中间表
                 StoreResourceDO storeResourceDO = StoreResourceDO.builder()
                         .useNumber(purchaseName)
                         .propertyId(account.getId())
@@ -145,6 +154,7 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void approve(PurchaseSaveReqVO reqVO) {
         //校验审批人
         Long userId = SecurityFrameworkUtils.getLoginUserId();
@@ -152,9 +162,20 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
             //非当前审核人
             throw exception(TASK__NOT_NULL);
         }
-        //处理审核
+        //1、处理审核
         PurchaseDO purchaseDO = BeanUtils.toBean(reqVO, PurchaseDO.class);
         purchaseMapper.updateById(purchaseDO);
+        //2、资产信息更新
+        List<AccountDO> accountList = reqVO.getAccountList();
+        if (CollUtil.isNotEmpty(accountList)) {
+            accountList.forEach(account -> {
+                //资产状态更新为【已登记】
+                account.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
+                //当前流程状态更新为【采购(采购中)】
+                account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_PURCHASE_PROCEEDING);
+                accountMapper.updateById(account);
+            });
+        }
     }
 
     @Override

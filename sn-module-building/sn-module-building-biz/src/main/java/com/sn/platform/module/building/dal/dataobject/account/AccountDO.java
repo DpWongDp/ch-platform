@@ -60,7 +60,7 @@ public class AccountDO extends BaseDO {
      */
     private Long spaceId;
     /**
-     * 是否正在执行(0:没有,1:有)针对仓管工单
+     * 流程状态(0：)
      */
     private Integer executeStatus;
 

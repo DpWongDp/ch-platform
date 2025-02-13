@@ -109,10 +109,10 @@ public class ScrapBillServiceImpl implements ScrapBillService {
                 }
                 AccountDO accountDO = new AccountDO();
                 if (DictTypeConstants.BF_STATUS == scrapBill.getType().intValue()) {
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_2);
+                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_SCRAP_PENDING);
                     e.setType(PropertyEnum.BF.getDescribe());
                 } else if (DictTypeConstants.BD_STATUS == scrapBill.getType().intValue()) {
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_3);
+                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LOSS_PENDING);
                     e.setType(PropertyEnum.BD.getDescribe());
                 } else {
                     accountDO.setSpaceName(e.getSpaceName());
@@ -258,7 +258,7 @@ public class ScrapBillServiceImpl implements ScrapBillService {
                     e.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED.longValue());
                     storeResourceMapper.updateById(e);
                     AccountDO accountDO = new AccountDO();
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_0);
+                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                     if (DictTypeConstants.BF_STATUS.toString().equals(useBillDO.getType().toString())) {
                         accountDO.setStatus(DictTypeConstants.PROPERTY_USE_RESPORT_LOST_STATUS);
                     } else {

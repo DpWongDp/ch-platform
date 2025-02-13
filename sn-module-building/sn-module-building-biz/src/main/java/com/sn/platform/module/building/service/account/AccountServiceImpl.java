@@ -98,9 +98,18 @@ public class AccountServiceImpl implements AccountService {
         // 插入
         AccountDO account = BeanUtils.toBean(createReqVO, AccountDO.class);
         // 区分是否入库
-        account.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
-        account.setStoreStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
-        account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_0);
+        //资产状态：若是原始资产则为”已登记“；若不是则为”待采购“
+        if (0 == createReqVO.getOriginalAccount()){
+            //采购资产
+            account.setStatus(DictTypeConstants.PROPERTY_USE_AWAITING_PURCHASE_STATUS);
+        }else{
+            //原始资产
+            account.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
+        }
+        //入库状态（是否已入库）
+        account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
+        //是否正在执行
+        account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
         accountMapper.insert(account);
         // 返回
         return account.getId();

@@ -115,7 +115,7 @@ public class UseBillServiceImpl implements UseBillService {
 
                 if (PropertyEnum.LY.getValue().equals(useBill.getType().toString())) {
                     AccountDO accountDO = new AccountDO();
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_1);
+                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PENDING);
                     e.setType(PropertyEnum.LY.getDescribe());
                     e.setSpaceId(e.getNewSpaceId());
                     CommonResult<SpaceRespDTO> spaceById = spaceApi.getSpaceById(String.valueOf(e.getNewSpaceId()));
@@ -266,9 +266,9 @@ public class UseBillServiceImpl implements UseBillService {
             list.stream().forEach(e -> {
                 AccountDO accountDO = new AccountDO();
                 if (DictTypeConstants.PROCESS_STATUS_1.equals(pageReqVO.getStatus())) {
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_0);
+                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                 } else {
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_5);
+                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PROCEEDING);
                 }
                 LambdaQueryWrapper<AccountDO> lqws = Wrappers.lambdaQuery();
                 lqws.eq(true, AccountDO::getId, e.getPropertyId());
