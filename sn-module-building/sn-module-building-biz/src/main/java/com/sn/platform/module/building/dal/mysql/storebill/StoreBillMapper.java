@@ -52,12 +52,10 @@ public interface StoreBillMapper extends BaseMapperX<StoreBillDO> {
             lqw.eq(true,StoreBillDO::getType,reqVO.getType());
         }
         if ( ObjectUtil.isNotEmpty(reqVO.getStoreTime())&&reqVO.getStoreTime().length>0){
-            lqw.gt(true,StoreBillDO::getStoreTime,reqVO.getStoreTime()[0]);
-            lqw.lt(true,StoreBillDO::getStoreTime,reqVO.getStoreTime()[1]);
+            lqw.between(StoreBillDO::getStoreTime,reqVO.getStoreTime()[0],reqVO.getStoreTime()[1]);
         }
         if (ObjectUtil.isNotEmpty(reqVO.getCreateTime())&&reqVO.getCreateTime().length>0){
-            lqw.gt(true,StoreBillDO::getCreateTime,reqVO.getCreateTime()[0]);
-            lqw.lt(true,StoreBillDO::getCreateTime,reqVO.getCreateTime()[1]);
+            lqw.between(StoreBillDO::getCreateTime,reqVO.getCreateTime()[0],reqVO.getCreateTime()[1]);
         }
         //经办人
         lqw.eq(ObjectUtil.isNotNull(reqVO.getCreator()),StoreBillDO::getCreator,reqVO.getCreator());
