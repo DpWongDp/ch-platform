@@ -88,17 +88,16 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
             log.info("[synchronizeByTenant]-同步访客记录job-当前租户无设备信息！不处理！租户id为:[{}]", tenantId);
             return;
         }
-        //es查询：只查当月和上一个月
+        //es查询：只查近15天
         //索引获取
         Set<String> indexNames = new HashSet<>();
         String thisMonthIndex = PersonnelAccessRecordMapper.getAndFormatIndexNameSupplier1.get(LocalDateTime.now());
         if (personnelAccessRecordMapper.existsIndex(thisMonthIndex)) {
             indexNames.add(thisMonthIndex);
         }
-        String lastMonthIndex = PersonnelAccessRecordMapper.getAndFormatIndexNameSupplier1.get(LocalDateTimeUtils.lastMonth()[0]);
-        if (personnelAccessRecordMapper.existsIndex(lastMonthIndex)) {
-            indexNames.add(lastMonthIndex);
-        }
+        //获取近15天的起止时间
+        LocalDateTime endTime = LocalDateTime.now();
+        LocalDateTime startTime = endTime.minusDays(15);
         if (CollUtil.isNotEmpty(indexNames)) {
             List<PersonnelAccessRecordDocument> recordList = new ArrayList<>();
             String scrollId = null;
@@ -109,6 +108,7 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                 LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .eq(PersonnelAccessRecordDocument::getTenantId, tenantId)
+                        .between(PersonnelAccessRecordDocument::getCreateTime, startTime, endTime)
                         .eq(PersonnelAccessRecordDocument::getPersonnelType, PersonnelTypeEnum.VISITOR.getCode());
                 //滚动查询
                 SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(queryWrapper);
