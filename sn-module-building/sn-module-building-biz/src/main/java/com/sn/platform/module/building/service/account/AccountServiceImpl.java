@@ -96,6 +96,11 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public Long createAccount(AccountSaveReqVO createReqVO) {
+        //资产编号唯一
+        List<AccountDO> accountDOList = accountMapper.selectList(AccountDO::getPropertyCode, createReqVO.getPropertyCode());
+        if (CollUtil.isNotEmpty(accountDOList)) {
+            throw exception("新增失败！当前资产编号已存在！");
+        }
         // 插入
         AccountDO account = BeanUtils.toBean(createReqVO, AccountDO.class);
         // 区分是否入库
