@@ -13,6 +13,7 @@ import com.sn.platform.module.rule.events.event.SchedulingDeleteEvent;
 import com.sn.platform.module.rule.job.DynamicTaskManager;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
@@ -27,6 +28,7 @@ import static com.sn.platform.module.rule.enums.ErrorCodeConstants.SCENE_NOT_EXI
  */
 @Service
 @Validated
+@Transactional(rollbackFor = Exception.class)
 public class SceneServiceImpl extends ServiceImpl<SceneMapper, SceneDO> implements SceneService {
 
     @Resource
