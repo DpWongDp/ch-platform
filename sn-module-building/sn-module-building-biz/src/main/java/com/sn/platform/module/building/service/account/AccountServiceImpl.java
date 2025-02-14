@@ -295,6 +295,7 @@ public class AccountServiceImpl implements AccountService {
                 accountExcelRespVO.setNickname(e.getNickname());
                 accountExcelRespVO.setUserName(e.getUserName());
                 accountExcelRespVO.setUserDeptName(e.getUserDeptName());
+                accountExcelRespVO.setSpaceName(e.getSpaceName());
                 RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(e.getPropertyTypeId());
                 if (ObjectUtil.isNotEmpty(rcategoryConfig)) {
                     accountExcelRespVO.setBrand(rcategoryConfig.getBrand());
