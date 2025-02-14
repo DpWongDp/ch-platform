@@ -59,6 +59,8 @@ public interface StoreBillMapper extends BaseMapperX<StoreBillDO> {
             lqw.gt(true,StoreBillDO::getCreateTime,reqVO.getCreateTime()[0]);
             lqw.lt(true,StoreBillDO::getCreateTime,reqVO.getCreateTime()[1]);
         }
+        //经办人
+        lqw.eq(ObjectUtil.isNotNull(reqVO.getCreator()),StoreBillDO::getCreator,reqVO.getCreator());
        return this.selectList(lqw);
     }
 
