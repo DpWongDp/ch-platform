@@ -1,7 +1,6 @@
 package com.sn.platform.module.rule.job;
 
 import cn.hutool.core.thread.ThreadUtil;
-import com.alibaba.spring.context.event.DeferredApplicationEventPublisher;
 import com.sn.platform.module.rule.enums.TaskStatusEnum;
 import com.sn.platform.module.rule.events.event.SchedulingCreateEvent;
 import com.sn.platform.module.rule.events.event.SchedulingDeleteEvent;
@@ -9,6 +8,7 @@ import jakarta.annotation.PreDestroy;
 import jakarta.annotation.Resource;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
@@ -34,7 +34,7 @@ public class DynamicTaskManager {
     @Resource
     private ThreadPoolTaskScheduler taskScheduler;
     @Resource
-    private DeferredApplicationEventPublisher deferredApplicationEventPublisher;
+    private ApplicationEventPublisher eventPublisher;
 
     // 使用实例变量而不是静态变量
     private final ConcurrentHashMap<String, TaskWrapper> scheduledTasks;
@@ -58,7 +58,7 @@ public class DynamicTaskManager {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                deferredApplicationEventPublisher.publishEvent(event);
+                eventPublisher.publishEvent(event);
             }
         });
     }
@@ -72,7 +72,7 @@ public class DynamicTaskManager {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                deferredApplicationEventPublisher.publishEvent(event);
+                eventPublisher.publishEvent(event);
             }
         });
     }
