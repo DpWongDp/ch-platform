@@ -190,10 +190,7 @@ public interface DictTypeConstants {
      * 当前流程 采购(待审批)
      */
     Integer CURRENT_PROCESS_STATUS_PURCHASE_PENDING = 6;
-    /**
-     * 当前流程 采购(采购中)
-     */
-    Integer CURRENT_PROCESS_STATUS_PURCHASE_PROCEEDING = 7;
+
 
     /**
      * 是否展示(0:否)

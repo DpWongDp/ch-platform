@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.account;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -99,7 +100,7 @@ public class AccountServiceImpl implements AccountService {
         AccountDO account = BeanUtils.toBean(createReqVO, AccountDO.class);
         // 区分是否入库
         //资产状态：若是原始资产则为”已登记“；若不是则为”待采购“
-        if (0 == createReqVO.getOriginalAccount()){
+        if (ObjectUtil.isNotNull(createReqVO.getOriginalAccount()) && 0 == createReqVO.getOriginalAccount()) {
             //采购资产
             account.setStatus(DictTypeConstants.PROPERTY_USE_AWAITING_PURCHASE_STATUS);
         }else{
@@ -110,6 +111,14 @@ public class AccountServiceImpl implements AccountService {
         account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
         //是否正在执行
         account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
+        //摊销时间(月)-如果入参为null，则设置默认值为1
+        if (ObjectUtil.isNull(account.getAmortizationTime())){
+            account.setAmortizationTime(1);
+        }
+        //保修期(月)-如果入参为null，则设置默认值为1
+        if (ObjectUtil.isNull(account.getWarrantyTime())){
+            account.setWarrantyTime(1);
+        }
         accountMapper.insert(account);
         // 返回
         return account.getId();
@@ -226,6 +235,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public PageResult<AccountDO> getAccountPage(AccountPageReqVO pageReqVO) {
+        PageResult<AccountDO> accountDOPageResult = new PageResult<>();
         if (ObjectUtil.isEmpty(pageReqVO.getIsBoundCamera())) {
             pageReqVO.setIsBoundCamera(false);
         }
@@ -241,13 +251,16 @@ public class AccountServiceImpl implements AccountService {
         if (ObjectUtil.isEmpty(pageReqVO.getIsTransfer())) {
             pageReqVO.setIsTransfer(false);
         }
+        //资产分类id
         if (ObjectUtil.isNotNull(pageReqVO.getTypeId())) {
+            //根据资产分类id查询资产品类id集合
             List<Long> typeIds = rcategoryConfigMapper.selectListByTypeParentId(pageReqVO.getTypeId());
-            if (CollectionUtil.isNotEmpty(typeIds)) {
-                pageReqVO.setPropertyTypeIdList(typeIds);
+            if (CollUtil.isEmpty(typeIds)) {
+                return accountDOPageResult;
             }
+            pageReqVO.setPropertyTypeIdList(typeIds);
         }
-        PageResult<AccountDO> accountDOPageResult = accountMapper.selectPage(pageReqVO);
+        accountDOPageResult = accountMapper.selectPage(pageReqVO);
         if (ObjectUtil.isNotEmpty(accountDOPageResult) && CollectionUtil.isNotEmpty(accountDOPageResult.getList())) {
             accountDOPageResult.getList().forEach(e -> {
                 RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(e.getPropertyTypeId());
@@ -287,6 +300,7 @@ public class AccountServiceImpl implements AccountService {
                 accountExcelRespVO.setNickname(e.getNickname());
                 accountExcelRespVO.setUserName(e.getUserName());
                 accountExcelRespVO.setUserDeptName(e.getUserDeptName());
+                accountExcelRespVO.setSpaceName(e.getSpaceName());
                 RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(e.getPropertyTypeId());
                 if (ObjectUtil.isNotEmpty(rcategoryConfig)) {
                     accountExcelRespVO.setBrand(rcategoryConfig.getBrand());
