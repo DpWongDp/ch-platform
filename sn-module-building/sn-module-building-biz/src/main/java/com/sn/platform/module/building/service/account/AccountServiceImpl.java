@@ -291,6 +291,15 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public List<AccountExcelRespVO> getAccountList(AccountPageReqVO pageReqVO) {
         List<AccountExcelRespVO> respVOList = new ArrayList<>();
+        //根据资产类型id查询资产品类
+        if (ObjectUtil.isNotNull(pageReqVO.getTypeId())) {
+            //根据资产分类id查询资产品类id集合
+            List<Long> typeIds = rcategoryConfigMapper.selectListByTypeParentId(pageReqVO.getTypeId());
+            if (CollUtil.isEmpty(typeIds)) {
+                return respVOList;
+            }
+            pageReqVO.setPropertyTypeIdList(typeIds);
+        }
         List<AccountDO> list = accountMapper.selectListByReqVO(pageReqVO);
         if (CollectionUtil.isNotEmpty(list)) {
             list.forEach(e -> {

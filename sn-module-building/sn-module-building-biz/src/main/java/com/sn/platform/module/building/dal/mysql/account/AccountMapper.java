@@ -153,6 +153,9 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
         if (reqVO.getPropertyTypeId() != null) {
             lqw.eq(AccountDO::getPropertyTypeId, reqVO.getPropertyTypeId());
         }
+        if (CollUtil.isNotEmpty(reqVO.getPropertyTypeIdList())){
+            lqw.in(AccountDO::getPropertyTypeId, reqVO.getPropertyTypeIdList());
+        }
         return selectList(lqw);
     }
 
