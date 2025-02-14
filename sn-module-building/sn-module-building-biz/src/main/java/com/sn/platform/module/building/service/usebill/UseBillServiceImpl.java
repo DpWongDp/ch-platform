@@ -83,7 +83,7 @@ public class UseBillServiceImpl implements UseBillService {
     public Long createUseBill(UseBillSaveReqVO createReqVO) {
         // 插入
         UseBillDO useBill = BeanUtils.toBean(createReqVO, UseBillDO.class);
-        //生成一张入库单，更改当前资产的状态
+        //生成一张领用/退库单，更改当前资产的状态
         if (DictTypeConstants.LY_STATUS == useBill.getType().intValue()) {
             String attr = PropertyEnum.LY.getAttr();
             useBill.setStatus(0L);
@@ -98,11 +98,11 @@ public class UseBillServiceImpl implements UseBillService {
 
         //将工单编号和资产列表信息存入到中间表
         List<StoreResourceDO> accountDOList = createReqVO.getAccountDOList();
-        if (ObjectUtil.isNotEmpty(accountDOList) && accountDOList.size() > 0) {
+        if (ObjectUtil.isNotEmpty(accountDOList) && !accountDOList.isEmpty()) {
             //插入数据
 
             //更改资产状态
-            accountDOList.stream().forEach(e -> {
+            accountDOList.forEach(e -> {
                 e.setUseNumber(useBill.getUseNumber());
                 e.setPropertyId(e.getId());
                 e.setId(null);
@@ -151,6 +151,7 @@ public class UseBillServiceImpl implements UseBillService {
             //将数据关联到设备
             BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
             // 工作流派单人参数赋值
+            //TODO：去掉bpm
             Set<Long> longs = new HashSet<>();
             longs.add(1L);
             Map<String, Object> processVariables = new HashMap<>();
