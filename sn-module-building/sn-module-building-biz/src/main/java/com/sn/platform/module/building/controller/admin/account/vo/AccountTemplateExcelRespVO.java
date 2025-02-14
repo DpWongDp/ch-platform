@@ -10,13 +10,13 @@ import lombok.experimental.Accessors;
 @Schema(description = "管理后台 - 资产台账导出管理 Response VO")
 public class AccountTemplateExcelRespVO {
 
-    @ExcelProperty(value = "资产编号", index = 0)
+    @ExcelProperty(value = "资产编码*", index = 0)
     private String propertyCode;
 
-    @ExcelProperty(value = "资产名称", index = 1)
+    @ExcelProperty(value = "资产名称*", index = 1)
     private String propertyName;
 
-    @ExcelProperty(value = "资产品类", index = 2)
+    @ExcelProperty(value = "资产品类*", index = 2)
     private String propertyTypeName;
 
     @ExcelProperty(value = "配置", index = 3)
@@ -36,5 +36,8 @@ public class AccountTemplateExcelRespVO {
 
     @ExcelProperty(value = "挂账人账号", index = 8)
     private String userName;
+
+    @ExcelProperty(value = "是否是原始资产*(0:否;1:是)",index = 9)
+    private String originalAccount;
 
 }

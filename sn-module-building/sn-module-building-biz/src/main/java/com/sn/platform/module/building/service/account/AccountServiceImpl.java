@@ -99,7 +99,7 @@ public class AccountServiceImpl implements AccountService {
         AccountDO account = BeanUtils.toBean(createReqVO, AccountDO.class);
         // 区分是否入库
         //资产状态：若是原始资产则为”已登记“；若不是则为”待采购“
-        if (0 == createReqVO.getOriginalAccount()){
+        if (ObjectUtil.isNotNull(createReqVO.getOriginalAccount()) && 0 == createReqVO.getOriginalAccount()) {
             //采购资产
             account.setStatus(DictTypeConstants.PROPERTY_USE_AWAITING_PURCHASE_STATUS);
         }else{
@@ -110,6 +110,14 @@ public class AccountServiceImpl implements AccountService {
         account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
         //是否正在执行
         account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
+        //摊销时间(月)-如果入参为null，则设置默认值为1
+        if (ObjectUtil.isNull(account.getAmortizationTime())){
+            account.setAmortizationTime(1);
+        }
+        //保修期(月)-如果入参为null，则设置默认值为1
+        if (ObjectUtil.isNull(account.getWarrantyTime())){
+            account.setWarrantyTime(1);
+        }
         accountMapper.insert(account);
         // 返回
         return account.getId();

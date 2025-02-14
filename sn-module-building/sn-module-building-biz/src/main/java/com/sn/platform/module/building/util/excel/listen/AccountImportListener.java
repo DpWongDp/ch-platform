@@ -52,6 +52,7 @@ public class AccountImportListener extends AnalysisEventListener<AccountTemplate
     private static boolean unImport = true;
     private static StringBuffer exceptionStringBuffer = new StringBuffer();
     private RcategoryConfigMapper rcategoryConfigMapper;
+
     public AccountImportListener(AccountService accountService, List<String> deviceCodeList, RcategoryConfigMapper rcategoryConfigMapper,AdminUserApi adminUserApi,DeptApi deptApi) {
         this.accountService = accountService;
         this.deviceCodeList=deviceCodeList;
@@ -64,19 +65,19 @@ public class AccountImportListener extends AnalysisEventListener<AccountTemplate
     public void invoke(AccountTemplateExcelRespVO categoryVO, AnalysisContext analysisContext) {
         try {
             CheckParametersUtil.getInstance()
-                    .put(categoryVO.getPropertyCode(), "资产编号")
+                    .put(categoryVO.getPropertyCode(), "资产编码")
                     .put(categoryVO.getPropertyName(), "资产名称")
                     .put(categoryVO.getPropertyTypeName(), "资产品类")
-                    .put(categoryVO.getConfigName(), "配置")
-                    .put(categoryVO.getOriginalValue(), "原值")
-                    .put(categoryVO.getPurchaseTime(), "采购日期")
-                    .put(categoryVO.getWarrantyTime(),"保修期(月)")
-                    .put(categoryVO.getRemarks(), "选件描述")
-                    .put(categoryVO.getUserName(),"挂账人账号").checkParameter();
+                    .put(categoryVO.getOriginalAccount(),"是否是原始资产").checkParameter();
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("uuuu-M-d H:m:s");
             AccountSaveReqVO accountSaveReqVO = BeanUtils.toBean(categoryVO, AccountSaveReqVO.class);
             if (StringUtils.isNotBlank(categoryVO.getPurchaseTime())) {
-                accountSaveReqVO.setPurchaseTime(LocalDateTime.parse(categoryVO.getPurchaseTime().replace("/","-").concat(" 00:00:00"), formatter));
+                accountSaveReqVO.setPurchaseTime(
+                        LocalDateTime.parse(
+                                categoryVO.getPurchaseTime().replace("/","-").concat(" 00:00:00"),
+                                formatter
+                        )
+                );
             }
             boolean contains = deviceCodeList.contains(categoryVO.getPropertyCode());
             if (contains) {
@@ -94,7 +95,7 @@ public class AccountImportListener extends AnalysisEventListener<AccountTemplate
             LambdaQueryWrapper<RcategoryConfigDO> lqw= Wrappers.lambdaQuery();
             lqw.eq(true,RcategoryConfigDO::getRcategoryName,categoryVO.getPropertyTypeName());
 
-            RcategoryConfigDO rcategoryConfigDO=rcategoryConfigMapper.selectOne(lqw);
+            RcategoryConfigDO rcategoryConfigDO = rcategoryConfigMapper.selectOne(lqw);
             accountSaveReqVO.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
             accountSaveReqVO.setStoreStatus(0);
             //如果查询出数据,则有
@@ -106,22 +107,22 @@ public class AccountImportListener extends AnalysisEventListener<AccountTemplate
             }
 
             //查找挂账人信息
-            CommonResult<AdminUserRespDTO> fromName = adminUserApi.getFromName(categoryVO.getUserName());
-            if (ObjectUtil.isNotEmpty(fromName)&&ObjectUtil.isNotEmpty(fromName.getData())){
-                accountSaveReqVO.setUserId(fromName.getData().getId());
-                accountSaveReqVO.setUserName(categoryVO.getUserName());
-                accountSaveReqVO.setNickname(fromName.getData().getNickname());
-                accountSaveReqVO.setUserDeptId(fromName.getData().getDeptId());
-                CommonResult<DeptRespDTO> dept = deptApi.getDept(fromName.getData().getDeptId());
-                if (ObjectUtil.isNotEmpty(dept)&&ObjectUtil.isNotEmpty(dept.getData())){
-                    accountSaveReqVO.setUserDeptName(dept.getData().getName());
+            if (ObjectUtil.isNotNull(categoryVO.getUserName())){
+                CommonResult<AdminUserRespDTO> fromName = adminUserApi.getFromName(categoryVO.getUserName());
+                if (ObjectUtil.isNotEmpty(fromName)&&ObjectUtil.isNotEmpty(fromName.getData())){
+                    accountSaveReqVO.setUserId(fromName.getData().getId());
+                    accountSaveReqVO.setUserName(categoryVO.getUserName());
+                    accountSaveReqVO.setNickname(fromName.getData().getNickname());
+                    accountSaveReqVO.setUserDeptId(fromName.getData().getDeptId());
+                    CommonResult<DeptRespDTO> dept = deptApi.getDept(fromName.getData().getDeptId());
+                    if (ObjectUtil.isNotEmpty(dept)&&ObjectUtil.isNotEmpty(dept.getData())){
+                        accountSaveReqVO.setUserDeptName(dept.getData().getName());
+                    }
+                }else{
+                    exceptionStringBuffer.append(categoryVO.getPropertyCode()).append("挂账信息未找到!\n");
+                    unImport = false;
                 }
-
-            }else{
-                exceptionStringBuffer.append(categoryVO.getPropertyCode()).append("挂账信息未找到!\n");
-                unImport = false;
             }
-
 
             //将数据添加到List集合
             list.add(accountSaveReqVO);
@@ -137,7 +138,7 @@ public class AccountImportListener extends AnalysisEventListener<AccountTemplate
     public void doAfterAllAnalysed(AnalysisContext analysisContext) {
         try {
             log.debug("开始保存数据");
-            if (list.size() > 0 && unImport) {
+            if (!list.isEmpty() && unImport) {
                 list = list.stream().filter(Objects::nonNull).collect(Collectors.toList());
                 Boolean insert = accountService.insertBatch(list);
                 return;
