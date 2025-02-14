@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.account;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -234,6 +235,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public PageResult<AccountDO> getAccountPage(AccountPageReqVO pageReqVO) {
+        PageResult<AccountDO> accountDOPageResult = new PageResult<>();
         if (ObjectUtil.isEmpty(pageReqVO.getIsBoundCamera())) {
             pageReqVO.setIsBoundCamera(false);
         }
@@ -249,13 +251,16 @@ public class AccountServiceImpl implements AccountService {
         if (ObjectUtil.isEmpty(pageReqVO.getIsTransfer())) {
             pageReqVO.setIsTransfer(false);
         }
+        //资产分类id
         if (ObjectUtil.isNotNull(pageReqVO.getTypeId())) {
+            //根据资产分类id查询资产品类id集合
             List<Long> typeIds = rcategoryConfigMapper.selectListByTypeParentId(pageReqVO.getTypeId());
-            if (CollectionUtil.isNotEmpty(typeIds)) {
-                pageReqVO.setPropertyTypeIdList(typeIds);
+            if (CollUtil.isEmpty(typeIds)) {
+                return accountDOPageResult;
             }
+            pageReqVO.setPropertyTypeIdList(typeIds);
         }
-        PageResult<AccountDO> accountDOPageResult = accountMapper.selectPage(pageReqVO);
+        accountDOPageResult = accountMapper.selectPage(pageReqVO);
         if (ObjectUtil.isNotEmpty(accountDOPageResult) && CollectionUtil.isNotEmpty(accountDOPageResult.getList())) {
             accountDOPageResult.getList().forEach(e -> {
                 RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(e.getPropertyTypeId());
