@@ -1,12 +1,9 @@
 package com.sn.platform.module.bpm.controller.admin.task;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.number.NumberUtils;
-import com.sn.platform.framework.common.util.object.BeanUtils;
-import com.sn.platform.module.bpm.controller.admin.task.vo.instance.BpmProcessInstanceRespVO;
 import com.sn.platform.module.bpm.controller.admin.task.vo.task.*;
 import com.sn.platform.module.bpm.convert.task.BpmTaskConvert;
 import com.sn.platform.module.bpm.dal.dataobject.definition.BpmFormDO;
@@ -95,7 +92,7 @@ public class BpmTaskController {
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
                 convertSet(processInstanceMap.values(), instance -> Long.valueOf(instance.getStartUserId())));
         PageResult<BpmTaskRespVO> result = BpmTaskConvert.INSTANCE.buildTodoTaskPage(pageResult, processInstanceMap, userMap);
-        if (result.getList().size() > 0){
+        if (!result.getList().isEmpty()){
             return success(result.getList().get(0));
         }else {
             return error(TASK__NOT_NULL);
