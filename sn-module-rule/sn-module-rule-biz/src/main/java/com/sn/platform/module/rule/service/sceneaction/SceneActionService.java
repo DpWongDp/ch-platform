@@ -77,4 +77,9 @@ public interface SceneActionService extends IService<SceneActionDO> {
      * @return 场景执行器
      */
     SceneActionDO getSceneActionByTriggerId(String triggerId);
+    /**
+     * 通过场景 id 删除执行动作
+     * @param sceneId sceneId
+     */
+    void deleteSceneActionBySceneId(String sceneId);
 }

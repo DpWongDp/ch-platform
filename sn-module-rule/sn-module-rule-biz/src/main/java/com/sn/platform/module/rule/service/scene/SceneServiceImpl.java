@@ -11,6 +11,8 @@ import com.sn.platform.module.rule.dal.mysql.scene.SceneMapper;
 import com.sn.platform.module.rule.events.event.SchedulingCreateEvent;
 import com.sn.platform.module.rule.events.event.SchedulingDeleteEvent;
 import com.sn.platform.module.rule.job.DynamicTaskManager;
+import com.sn.platform.module.rule.service.sceneaction.SceneActionService;
+import com.sn.platform.module.rule.service.scenetrigger.SceneTriggerService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,10 @@ public class SceneServiceImpl extends ServiceImpl<SceneMapper, SceneDO> implemen
     private SceneMapper sceneMapper;
     @Resource
     private DynamicTaskManager dynamicTaskManager;
+    @Resource
+    private SceneTriggerService triggerService;
+    @Resource
+    private SceneActionService actionService;
 
     @Override
     public String createScene(SceneSaveReqVO createReqVO) {
@@ -67,7 +73,10 @@ public class SceneServiceImpl extends ServiceImpl<SceneMapper, SceneDO> implemen
         SceneDO sceneDO = validateSceneExists(id);
         // 删除
         sceneMapper.deleteById(id);
-
+        // 删除触发器
+        triggerService.deleteSceneTriggerBySceneId(id);
+        // 删除执行动作
+        actionService.deleteSceneActionBySceneId(id);
         // 删除定时任务
         dynamicTaskManager.submit(SchedulingDeleteEvent.of(sceneDO.getId(), TenantContextHolder.getTenantId()));
 

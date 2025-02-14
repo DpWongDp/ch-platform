@@ -69,4 +69,10 @@ public interface SceneTriggerService extends IService<SceneTriggerDO> {
      * @return 场景触发器
      */
     SceneTriggerDO getSceneTriggerBySceneId(String sceneId);
+
+    /**
+     * 通过场景 id 删除触发器
+     * @param sceneId sceneId
+     */
+    void deleteSceneTriggerBySceneId(String sceneId);
 }

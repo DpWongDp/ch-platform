@@ -54,6 +54,7 @@ public class SceneActionServiceImpl extends ServiceImpl<SceneActionMapper, Scene
         sceneActionMapper.deleteById(id);
     }
 
+    @SuppressWarnings("all")
     private SceneActionDO validateSceneActionExists(String id) {
         var entity = sceneActionMapper.selectById(id);
         if (entity == null) {
@@ -80,6 +81,11 @@ public class SceneActionServiceImpl extends ServiceImpl<SceneActionMapper, Scene
     @Override
     public SceneActionDO getSceneActionByTriggerId(String triggerId) {
         return sceneActionMapper.selectOne(SceneActionDO::getTriggerId, triggerId);
+    }
+
+    @Override
+    public void deleteSceneActionBySceneId(String sceneId) {
+        sceneActionMapper.delete(SceneActionDO::getSceneId, sceneId);
     }
 
     @Override

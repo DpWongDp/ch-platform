@@ -54,6 +54,7 @@ public class SceneTriggerServiceImpl extends ServiceImpl<SceneTriggerMapper, Sce
         sceneTriggerMapper.deleteById(id);
     }
 
+    @SuppressWarnings("all")
     private SceneTriggerDO validateSceneTriggerExists(String id) {
         var entity = sceneTriggerMapper.selectById(id);
         if (entity == null) {
@@ -75,6 +76,11 @@ public class SceneTriggerServiceImpl extends ServiceImpl<SceneTriggerMapper, Sce
     @Override
     public SceneTriggerDO getSceneTriggerBySceneId(String sceneId) {
         return sceneTriggerMapper.selectOne(SceneTriggerDO::getSceneId, sceneId);
+    }
+
+    @Override
+    public void deleteSceneTriggerBySceneId(String sceneId) {
+        sceneTriggerMapper.delete(SceneTriggerDO::getSceneId, sceneId);
     }
 
     @Override
