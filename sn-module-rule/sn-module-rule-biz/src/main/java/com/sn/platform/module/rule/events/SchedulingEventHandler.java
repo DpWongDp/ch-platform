@@ -86,7 +86,7 @@ public class SchedulingEventHandler {
                         JSONObject timerJsonObj = JSONUtil.parseObj(triggerDO.getTimer());
                         TimerTriggerBO timerTriggerBO = BeanUtil.toBean(timerJsonObj, TimerTriggerBO.class);
                         // timerBO.setTimer(timerTriggerBO);
-                        new TimerActionRunner(sceneDO, triggerDO, actionService, deviceApi, taskManager, timerTriggerBO.getCronExpression());
+                        new TimerActionRunner(sceneDO, triggerDO, actionService, deviceApi, taskManager, timerTriggerBO.getCronExpression()).run();
                     });
         } catch (Exception e) {
             log.error(e.getMessage(), e);

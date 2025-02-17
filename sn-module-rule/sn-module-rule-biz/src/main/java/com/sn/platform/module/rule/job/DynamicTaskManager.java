@@ -37,6 +37,7 @@ public class DynamicTaskManager {
     private ApplicationEventPublisher eventPublisher;
 
     // 使用实例变量而不是静态变量
+    @Getter
     private final ConcurrentHashMap<String, TaskWrapper> scheduledTasks;
     private final Lock taskOperationLock;
 
@@ -55,12 +56,14 @@ public class DynamicTaskManager {
      * @param event 定时任务创建事件
      */
     public void submit(SchedulingCreateEvent event) {
+        log.info("submit event: {}", event);
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
                 eventPublisher.publishEvent(event);
             }
         });
+        log.info("submit event: {}", event);
     }
 
     /**
