@@ -46,38 +46,10 @@ public class TaskInitializer implements CommandLineRunner {
             if (CollUtil.isEmpty(resultList)) {
                 return;
             }
-            log.debug("[TaskInitializer] 加载定时场景数量: [{}]", CollectionUtil.size(resultList));
+            log.info("[TaskInitializer] 加载定时场景数量: [{}]", CollectionUtil.size(resultList));
             resultList.stream()
                     .map(sd -> SchedulingCreateEvent.of(sd.getId(), sd.getTenantId()))
                     .forEach(event -> eventPublisher.publishEvent(event));
-            /*// 加载所有符合规则的定时规则
-            resultList.forEach(sceneDO -> {
-                TenantContextHolder.setIgnore(false);
-                TenantContextHolder.setTenantId(sceneDO.getTenantId());
-                // 获取触发器
-                List<SceneTriggerDO> triggerDOList = triggerService.list(
-                        Wrappers.<SceneTriggerDO>lambdaQuery()
-                                .eq(SceneTriggerDO::getSceneId, sceneDO.getId())
-                                .eq(SceneTriggerDO::getType, SceneTypeEnum.timer.getId())
-                                .eq(SceneTriggerDO::getDeleted, 0)
-                );
-                if (CollUtil.isEmpty(triggerDOList)) {
-                    log.debug("[TaskInitializer] 场景:[{}, id=[{}]没有适配的触发器", sceneDO.getName(), sceneDO.getId());
-                    return;
-                }
-                log.debug("[TaskInitializer] 场景:[{}, id=[{}]]有[{}]个触发器",
-                        sceneDO.getName(), sceneDO.getId(), CollectionUtil.size(triggerDOList));
-                triggerDOList.stream()
-                        .filter(Objects::nonNull)
-                        .forEach(triggerDO -> {
-                            // TriggerBO timerBO = BeanUtil.copyProperties(triggerDO, TriggerBO.class, "timer");
-                            JSONObject timerJsonObj = JSONUtil.parseObj(triggerDO.getTimer());
-                            TimerTriggerBO timerTriggerBO = BeanUtil.toBean(timerJsonObj, TimerTriggerBO.class);
-                            // timerBO.setTimer(timerTriggerBO);
-                            new TimerActionRunner(sceneDO, triggerDO, actionService, deviceApi,
-                                    dynamicTaskManager, timerTriggerBO.getCronExpression());
-                        });
-            });*/
         } catch (Exception e) {
             log.error("[TaskInitializer] 加载定时场景: [{}]", e.getMessage(), e);
         } finally {
