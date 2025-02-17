@@ -187,33 +187,24 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
      */
     private void synchronizeToVisitRecord(List<PersonnelAccessRecordDocument> recordList) {
         //准备待更新集合
-        List<PersonnelAccessRecordDocument> newRecordList = new ArrayList<>();
         recordList.forEach(
                 record -> {
-                    //先查询数据库中是否已存在
+                    //1.查询数据库中是否已存在记录-同一个人一天只存在一条访客记录
                     Long accessTimestamp = record.getAccessTime();
                     Instant instant = Instant.ofEpochMilli(accessTimestamp);
                     ZoneId zoneId = ZoneId.of("Asia/Shanghai");
                     LocalDateTime accessTime = LocalDateTime.ofInstant(instant, zoneId);
                     // 获取这一天的开始时间和结束时间
                     LocalDateTime[] day = LocalDateTimeUtils.day(accessTime);
-                    // 访客记录一天只存在一条
                     List<VisitorAppointmentDO> oldRecordList = visitorAppointmentMapper.selectList(Wrappers.<VisitorAppointmentDO>lambdaQuery()
                             .eq(VisitorAppointmentDO::getName, record.getPersonnelName())
                             .between(VisitorAppointmentDO::getPassivityTime, LocalDateTimeUtil.formatNormal(day[0]),
                                     LocalDateTimeUtil.formatNormal(day[1])));
-                    if (CollUtil.isEmpty(oldRecordList)) {
-                        newRecordList.add(record);
+                    if(CollUtil.isNotEmpty(oldRecordList)) {
+                        //存在就不新增
+                        return;
                     }
-                });
-        //数据转换
-        newRecordList.forEach(
-                record -> {
-                    //通行时间处理(时间戳->LocalDateTime)
-                    Long accessTimestamp = record.getAccessTime();
-                    Instant instant = Instant.ofEpochMilli(accessTimestamp);
-                    ZoneId zoneId = ZoneId.of("Asia/Shanghai");
-                    LocalDateTime accessTime = LocalDateTime.ofInstant(instant, zoneId);
+                    //数据处理
                     //访客预约信息
                     VisitorAppointmentDO appointmentDO = VisitorAppointmentDO.builder()
                             .id(UUID.randomUUID().toString())
@@ -245,9 +236,7 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                         transactionManager.rollback(transaction);
                         log.error("[synchronizeToVisitRecord]-同步访客预约信息及访客记录时产生异常！异常信息为:[{}]",e.getMessage());
                     }
-
-                }
-        );
+                });
     }
 
 }
