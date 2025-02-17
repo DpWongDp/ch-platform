@@ -10,9 +10,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.cloud.openfeign.SpringQueryMap;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -68,7 +68,7 @@ public interface DeviceApi {
     @PostMapping(PREFIX + "/get-device-page-by-productCategoryCode")
     @Operation(summary = "根据产品分类code查询设备分页列表")
     CommonResult<PageResult<DeviceRespDTO>> getDeviceTreebyProductCategoryCode(@RequestBody SpaceDevicePageReqDTO spaceDevicePageReqDTO);
-    
+
     @GetMapping(PREFIX + "/product/get-simple")
     @Operation(summary = "根据产品ID获取简要信息")
     CommonResult<ProductSimpleInfoDTO> getProductInfo(@RequestParam("id") Long productId);
@@ -175,7 +175,7 @@ public interface DeviceApi {
     @PostMapping(PREFIX + "/get/multi")
     @Operation(summary = "获取当前租户及其子租户的所有设备信息")
     CommonResult<List<DeviceRespDTO>> getMultiDeviceList(@RequestBody String categoryCode);
-    
+
     /**
      * 获取最新物模型属性(从统一管理平台获取)
      * @param deviceCode 设备编号
@@ -196,7 +196,7 @@ public interface DeviceApi {
     @PostMapping(PREFIX + "/{thirdId}/function/invoke")
     @Operation(summary = "设备反控(同步)")
     @Parameter(name = "thirdId", description = "设备三方标识", required = true)
-    CommonResult<DeviceControlRespMessageDTO> deviceControlSync(@PathVariable("thirdId") String thirdId,
+    CommonResult<DeviceControlRespMessageDTO> deviceControlSync(@PathVariable("thirdId") @NotEmpty String thirdId,
                                                                 @RequestBody DeviceControlReqMessageDTO controlMessage);
 
     /**
@@ -208,7 +208,7 @@ public interface DeviceApi {
     @PostMapping(PREFIX + "/{thirdId}/function/invoke/async")
     @Operation(summary = "设备反控(异步)")
     @Parameter(name = "thirdId", description = "设备三方标识", required = true)
-    CommonResult<Boolean> deviceControlAsync(@PathVariable("thirdId") String thirdId,
+    CommonResult<Boolean> deviceControlAsync(@PathVariable("thirdId") @NotEmpty String thirdId,
                                              @RequestBody DeviceControlReqMessageDTO controlMessage);
 
     @GetMapping(PREFIX + "/list/ignore-tenant")
