@@ -48,8 +48,13 @@ public class SceneServiceImpl extends ServiceImpl<SceneMapper, SceneDO> implemen
         SceneDO scene = BeanUtils.toBean(createReqVO, SceneDO.class);
         sceneMapper.insert(scene);
 
-        // 创建定时任务
-        dynamicTaskManager.submit(SchedulingCreateEvent.of(scene.getId(), TenantContextHolder.getTenantId()));
+        if (scene.getEnabled() == 1) {
+            // 创建定时任务
+            dynamicTaskManager.submit(SchedulingCreateEvent.of(scene.getId(), TenantContextHolder.getTenantId()));
+        } else if (scene.getEnabled() == 0) {
+            // 删除定时任务
+            dynamicTaskManager.submit(SchedulingDeleteEvent.of(scene.getId(), TenantContextHolder.getTenantId()));
+        }
 
         // 返回
         return scene.getId();
@@ -63,8 +68,13 @@ public class SceneServiceImpl extends ServiceImpl<SceneMapper, SceneDO> implemen
         SceneDO updateObj = BeanUtils.toBean(updateReqVO, SceneDO.class);
         sceneMapper.updateById(updateObj);
 
-        // 创建定时任务
-        dynamicTaskManager.submit(SchedulingCreateEvent.of(updateObj.getId(), TenantContextHolder.getTenantId()));
+        if (updateObj.getEnabled() == 1) {
+            // 创建定时任务
+            dynamicTaskManager.submit(SchedulingCreateEvent.of(updateObj.getId(), TenantContextHolder.getTenantId()));
+        } else if (updateObj.getEnabled() == 0) {
+            // 删除定时任务
+            dynamicTaskManager.submit(SchedulingDeleteEvent.of(updateObj.getId(), TenantContextHolder.getTenantId()));
+        }
     }
 
     @Override

@@ -49,7 +49,7 @@ public class TaskInitializer implements CommandLineRunner {
             log.debug("[TaskInitializer] 加载定时场景数量: [{}]", CollectionUtil.size(resultList));
             resultList.stream()
                     .map(sd -> SchedulingCreateEvent.of(sd.getId(), sd.getTenantId()))
-                    .forEach(eventPublisher::publishEvent);
+                    .forEach(event -> eventPublisher.publishEvent(event));
             /*// 加载所有符合规则的定时规则
             resultList.forEach(sceneDO -> {
                 TenantContextHolder.setIgnore(false);

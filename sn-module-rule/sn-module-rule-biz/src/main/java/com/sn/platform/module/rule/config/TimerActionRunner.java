@@ -1,15 +1,17 @@
 package com.sn.platform.module.rule.config;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceControlRespMessageDTO;
 import com.sn.platform.module.assets.api.device.dto.InputDTO;
 import com.sn.platform.module.rule.controller.admin.sceneaction.bo.DeviceActionBO;
 import com.sn.platform.module.rule.controller.admin.scenetrigger.bo.TimerTriggerBO;
@@ -21,8 +23,6 @@ import com.sn.platform.module.rule.job.DynamicTaskManager;
 import com.sn.platform.module.rule.service.sceneaction.SceneActionService;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -63,6 +63,7 @@ public class TimerActionRunner implements Runnable {
 
     @Override
     public void run() {
+        TenantContextHolder.setIgnore(true);
         TriggerBO timerBO = BeanUtil.copyProperties(triggerDO, TriggerBO.class, "timer");
         JSONObject timerJsonObj = JSONUtil.parseObj(triggerDO.getTimer());
         TimerTriggerBO timerTriggerBO = BeanUtil.toBean(timerJsonObj, TimerTriggerBO.class);
@@ -88,94 +89,52 @@ public class TimerActionRunner implements Runnable {
                         Map<String, Object> params = deviceActionBO.getMessage();
                         String thirdId = (String) params.get("thingId");
                         String functionId = (String) params.get("functionId");
+                        // 参数不正确就没必要继续了
+                        if (StrUtil.isBlank(thirdId) || StrUtil.isBlank(functionId)) {
+                            log.error("[TimerActionRunner] parallel action({}) thirdId or functionId is null or empty, executors: [{}]",
+                                    actionDO.getId(), actionDO.getExecutors());
+                            return;
+                        }
                         futures[i] = CompletableFuture.runAsync(() -> {
-                            DeviceControlReqMessageDTO controlMessage = convertToControlMessage(messageId, thirdId, functionId, params);
-                            deviceApi.deviceControlSync(thirdId, controlMessage);
+                            DeviceControlReqMessageDTO controlMessage =
+                                    buildControlMessage(messageId, thirdId, functionId, params);
+                            CommonResult<DeviceControlRespMessageDTO> responseResult = deviceApi.deviceControlSync(thirdId, controlMessage);
+                            if (responseResult.isSuccess()) {
+                                log.info("[TimerActionRunner] 设备({})反控指令消息({})已经并行下发成功！！！functionId: [{}], params: [{}]",
+                                        thirdId, messageId, functionId, JSONUtil.toJsonStr(params));
+                            } else {
+                                log.warn("[TimerActionRunner] 设备({})反控指令消息({})并行下发失败: [{}], params: [{}]",
+                                        thirdId, messageId, responseResult.getMsg(), JSONUtil.toJsonStr(params));
+                            }
                         }, executor);
                     }
                     // 等待所有任务完成
                     CompletableFuture.allOf(futures).join();
-                    log.info("[TaskInitializer] 规则匹配成功，已经进行设备反控");
                 } else {
                     deviceActionBOList.forEach(deviceActionBO -> {
                         Map<String, Object> params = deviceActionBO.getMessage();
                         String thirdId = (String) params.get("thingId");
                         String functionId = (String) params.get("functionId");
-                        DeviceControlReqMessageDTO controlMessage = convertToControlMessage(messageId, thirdId, functionId, params);
-                        deviceApi.deviceControlSync(thirdId, controlMessage);
+                        // 参数不正确就没必要继续了
+                        if (StrUtil.isBlank(thirdId) || StrUtil.isBlank(functionId)) {
+                            log.error("[TimerActionRunner] sync action({}) thirdId or functionId is null or empty, executors: [{}]",
+                                    actionDO.getId(), actionDO.getExecutors());
+                            return;
+                        }
+                        DeviceControlReqMessageDTO controlMessage = buildControlMessage(messageId, thirdId, functionId, params);
+                        CommonResult<DeviceControlRespMessageDTO> responseResult = deviceApi.deviceControlSync(thirdId, controlMessage);
+                        if (responseResult.isSuccess()) {
+                            log.info("[TimerActionRunner] 设备({})反控指令消息({})已经同步行下发成功！！！functionId: [{}], params: [{}]",
+                                    thirdId, messageId, functionId, JSONUtil.toJsonStr(params));
+                        } else {
+                            log.warn("[TimerActionRunner] 设备({})反控指令消息({})同步下发失败: [{}], params: [{}]",
+                                    thirdId, messageId, responseResult.getMsg(), JSONUtil.toJsonStr(params));
+                        }
                     });
-                    log.info("[TaskInitializer] 规则匹配成功，已经进行设备反控");
                 }
             });
         }, cornExpr);
-    }
-
-
-    private DeviceControlReqMessageDTO convertToControlMessage(
-            String messageId, String thirdId, String functionId, Map<String, Object> params) {
-        DeviceControlReqMessageDTO controlMessage = DeviceControlReqMessageDTO.of();
-        controlMessage.setMessageId(messageId);
-        controlMessage.setThingId(thirdId);
-        controlMessage.setFunctionId(functionId);
-        controlMessage.setTimestamp(System.currentTimeMillis());
-        List<InputDTO<String, Object>> inputDTOS = new LinkedList<>();
-        params.forEach((key, value) -> {
-            InputDTO<String, Object> inputDTO = new InputDTO<>();
-            inputDTO.setName(key);
-            inputDTO.setValue(value);
-            inputDTOS.add(inputDTO);
-        });
-        controlMessage.setPayload(inputDTOS);
-        return controlMessage;
-    }
-
-    private void processAction(String messageId, SceneActionDO action) {
-        List<Map<String, Object>> deviceActions = parseActions(action.getExecutors());
-        boolean isParallel = BooleanUtil.toBoolean(String.valueOf(action.getParallel()));
-
-        if (isParallel) {
-            CompletableFuture<?>[] futures = deviceActions.stream()
-                    .map(params -> CompletableFuture.runAsync(
-                            () -> executeSingleAction(messageId, params), executor)
-                    ).toArray(CompletableFuture[]::new);
-            CompletableFuture.allOf(futures).join();
-        } else {
-            deviceActions.forEach(params -> executeSingleAction(messageId, params));
-        }
-    }
-
-    private List<Map<String, Object>> parseActions(String executors) {
-        // 防御性检查
-        if (StrUtil.isBlank(executors) || !JSONUtil.isTypeJSONArray(executors)) {
-            return Collections.emptyList();
-        }
-
-        try {
-            return JSONUtil.toBean(
-                    executors,
-                    new TypeReference<List<Map<String, Object>>>() {
-                    },
-                    true
-            );
-        } catch (Exception e) {
-            log.error("解析Action参数失败: {}", executors, e);
-            return Collections.emptyList();
-        }
-    }
-
-    private void executeSingleAction(String messageId, Map<String, Object> params) {
-        try {
-            String thirdId = (String) params.get("thingId");
-            String functionId = (String) params.get("functionId");
-            DeviceControlReqMessageDTO message = buildControlMessage(
-                    messageId, thirdId, functionId, params);
-
-            deviceApi.deviceControlSync(thirdId, message);
-            log.debug("设备控制完成: {}", thirdId);
-        } catch (Exception e) {
-            log.error("设备控制异常", e);
-            throw new RuntimeException(e);
-        }
+        TenantContextHolder.setIgnore(false);
     }
 
     private DeviceControlReqMessageDTO buildControlMessage(

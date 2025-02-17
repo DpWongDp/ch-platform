@@ -85,7 +85,7 @@ public class QRcodeImageFont {
         int IniX = 180;
         if (ObjectUtil.isNotEmpty(accountDO)){
             if (accountDO.getLabelConfigDO()!=null){
-                if (ObjectUtil.isNotEmpty(accountDO.getLabelConfigDO().getLabelFieName())&&accountDO.getLabelConfigDO().getLabelFieName().size()>0){
+                if (ObjectUtil.isNotEmpty(accountDO.getLabelConfigDO().getLabelFieName())&& !accountDO.getLabelConfigDO().getLabelFieName().isEmpty()){
                     AtomicInteger finalIniY = new AtomicInteger(IniY);
                     AtomicInteger finalIniX = new AtomicInteger(IniX);
                     accountDO.getLabelConfigDO().getLabelFieName().forEach(e->{
@@ -108,7 +108,7 @@ public class QRcodeImageFont {
                         } else if ("所属部门".equals(e)) {
                             gd.drawString("所属部门：" + accountDO.getUserDeptName(), finalIniX.get(), finalIniY.addAndGet(26));
                         } else if ("挂账人".equals(e)) {
-                            gd.drawString("挂账人：" + accountDO.getUserName(), finalIniX.get(), finalIniY.addAndGet(26));
+                            gd.drawString("挂账人：" + accountDO.getNickname(), finalIniX.get(), finalIniY.addAndGet(26));
                         }
                     });
                 }
