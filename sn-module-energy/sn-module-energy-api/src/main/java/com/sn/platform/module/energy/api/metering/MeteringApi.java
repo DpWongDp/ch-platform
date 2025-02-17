@@ -21,10 +21,13 @@ import java.util.List;
 @FeignClient(name = ApiConstants.NAME)
 @Tag(name = "RPC 服务 - 设备")
 public interface MeteringApi {
+
     String PREFIX = ApiConstants.PREFIX + "/metering";
+
     @PostMapping(PREFIX + "/get-electricity")
     @Operation(summary = "统计产品或者设备的用电量(具体时间)")
     CommonResult<Double> getDeviceElectricity(@RequestBody DeviceElectricityReqDTO deviceElectricityReqDTO);
+
     @PostMapping(PREFIX + "/insert")
     @Operation(summary = "水电气入库")
     CommonResult<Boolean> insertMettering(@RequestBody List<MeteringReqDTO> createMeteringReqDTO);

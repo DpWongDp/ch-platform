@@ -1,4 +1,4 @@
-package com.sn.platform.module.cockpit.controller.admin.cockpit.device;
+package com.sn.platform.module.cockpit.controller.admin.cockpit;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;

@@ -1,6 +1,7 @@
 package com.sn.platform.module.energy.service.cockpit;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -101,7 +102,7 @@ public class HomeCockpitReportServiceImpl {
         List<DeviceProductInfoDTO> productList;
         Set<String> indexNames;
 
-        if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(deviceList)){
+        if(CollectionUtil.isNotEmpty(deviceList)){
             productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
                     .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
 
@@ -109,7 +110,7 @@ public class HomeCockpitReportServiceImpl {
                     .map(dto -> String.valueOf(dto.getId()))
                     .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
             // 如果没有索引则全部赋0
-            if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(indexNames)){
+            if(CollectionUtil.isNotEmpty(indexNames)){
                 SearchResponse thisMonth = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
@@ -133,7 +134,7 @@ public class HomeCockpitReportServiceImpl {
 
         List<DeviceProductInfoDTO> productList;
         Set<String> indexNames;
-        if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(deviceList)){
+        if(CollectionUtil.isNotEmpty(deviceList)){
             productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
                     .map(DeviceLevelDO::getDeviceId).collect(Collectors.toList())).getCheckedData();
 
@@ -141,7 +142,7 @@ public class HomeCockpitReportServiceImpl {
                     .map(dto -> String.valueOf(dto.getId()))
                     .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
             // 如果没有索引则全部赋0
-            if(org.apache.commons.collections4.CollectionUtils.isNotEmpty(indexNames)){
+            if(CollectionUtil.isNotEmpty(indexNames)){
                 SearchResponse thisMonthWater = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
