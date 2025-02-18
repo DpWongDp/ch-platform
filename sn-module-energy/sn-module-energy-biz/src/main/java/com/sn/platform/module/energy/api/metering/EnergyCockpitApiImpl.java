@@ -1,18 +1,24 @@
 package com.sn.platform.module.energy.api.metering;
 
 import cn.hutool.core.date.DateUtil;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.energy.api.metering.dto.ElectricityStatisticsDTO;
+import com.sn.platform.module.energy.api.metering.dto.HomeEnergyStatisticsRespDTO;
+import com.sn.platform.module.energy.convert.metering.MeteringConvert;
 import com.sn.platform.module.energy.enums.metering.EnergyTypeEnum;
 import com.sn.platform.module.energy.service.cockpit.HomeCockpitReportServiceImpl;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.search.aggregations.bucket.histogram.DateHistogramInterval;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
+import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 
@@ -27,6 +33,22 @@ public class EnergyCockpitApiImpl implements EnergyCockpitApi {
 
     @Resource
     private HomeCockpitReportServiceImpl homeCockpitReportService;
+
+    @Override
+    public CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsTendencyValue(Integer energyType, Integer dateType) {
+        if(DateIntervalEnum.DAY.getInterval().equals(dateType)){
+            return CommonResult.success(MeteringConvert.INSTANCE.converDTO(homeCockpitReportService.statisticsYearValue(energyType,
+                    DateHistogramInterval.HOUR, LocalDateTimeUtils.today(), "HH")));
+        }else if(DateIntervalEnum.MONTH.getInterval().equals(dateType)){
+            return CommonResult.success(MeteringConvert.INSTANCE.converDTO(homeCockpitReportService.statisticsYearValue(energyType,
+                    DateHistogramInterval.DAY, LocalDateTimeUtils.last30days(), "dd")));
+        }else if(DateIntervalEnum.YEAR.getInterval().equals(dateType)){
+            return CommonResult.success(MeteringConvert.INSTANCE.converDTO(homeCockpitReportService.statisticsYearValue(energyType,
+                    DateHistogramInterval.MONTH, LocalDateTimeUtils.last12months(), "MM")));
+        }else {
+            throw exception("未知时间类型");
+        }
+    }
 
     @Override
     public CommonResult<ElectricityStatisticsDTO> statisticsDosage(Integer energyType) {
