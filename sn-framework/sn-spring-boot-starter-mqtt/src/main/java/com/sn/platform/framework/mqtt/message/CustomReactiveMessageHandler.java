@@ -48,7 +48,7 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
         Map<String, ConsumerMessage> consumerBeans = applicationContext.getBeansOfType(ConsumerMessage.class);
         for (Map.Entry<String, ConsumerMessage> entry : consumerBeans.entrySet()) {
             ConsumerMessage message = entry.getValue();
-            adapter.addTopic(message.subscribeTopic(), 0);
+            adapter.addTopic(message.subscribeTopic(), 2);
             consumerMessageMap.put(message.subscribeTopic(), message);
         }
     }

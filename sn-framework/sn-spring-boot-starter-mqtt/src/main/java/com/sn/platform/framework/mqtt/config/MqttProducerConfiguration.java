@@ -46,9 +46,17 @@ public class MqttProducerConfiguration {
     @MessagingGateway(defaultRequestChannel = "mqttOutboundChannel")
     public interface MqttMessageGateway {
 
-        void send(@Header(MqttHeaders.TOPIC) String topic, String data);
+        void send(@Header(MqttHeaders.TOPIC) String topic, String data,@Header(MqttHeaders.QOS) Integer qos);
 
-        void send(@Header(MqttHeaders.TOPIC) String topic, Message<?> msg);
+        default void send(@Header(MqttHeaders.TOPIC) String topic, String data) {
+            send(topic, data, 2);
+        }
+
+        void send(@Header(MqttHeaders.TOPIC) String topic, Message<?> msg, @Header(MqttHeaders.QOS) Integer qos);
+
+        default void send(@Header(MqttHeaders.TOPIC) String topic, Message<?> msg) {
+            send(topic, msg, 2);
+        }
 
     }
 }
