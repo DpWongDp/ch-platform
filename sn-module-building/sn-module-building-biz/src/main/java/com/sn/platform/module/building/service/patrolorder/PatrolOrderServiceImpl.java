@@ -12,7 +12,6 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
-import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmProcessInstanceApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
@@ -517,9 +516,6 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     public void handlerCompleted() {
         log.info("开始执行工单完成状态处理");
 
-        // 忽略租户查询所有数据
-        TenantContextHolder.setIgnore(true);
-
         // 查询待处理和处理中的工单
         List<PatrolOrderDO> list = patrolOrderMapper.selectList(
                 Wrappers.<PatrolOrderDO>lambdaQuery()
@@ -532,9 +528,6 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             LocalDateTime now = LocalDateTime.now();
 
             list.forEach(order -> {
-                // 设置租户上下文
-                TenantContextHolder.setTenantId(order.getTenantId());
-
                 // 获取默认流程发起人
                 AdminUserRespDTO processUser = adminUserApi.getProcessUser().getUncheckedData();
                 SecurityFrameworkUtils.setLoginUserNoRequest(new LoginUser()

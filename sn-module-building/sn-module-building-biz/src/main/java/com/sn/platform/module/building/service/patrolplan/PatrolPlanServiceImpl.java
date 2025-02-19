@@ -238,7 +238,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
     @Override
     public void createPatrolOrder() {
         // 忽略租户查询所有数据
-        TenantContextHolder.setIgnore(true);
+        // TenantContextHolder.setIgnore(true);
         List<PatrolPlanDO> list = patrolPlanMapper.selectList(
                 Wrappers.<PatrolPlanDO>lambdaQuery()
                         .eq(PatrolPlanDO::getStatus, 1)
@@ -255,10 +255,10 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
         // 转换为毫秒级时间戳
         long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
         list.forEach(e -> {
-            //重新设置租户
-            Long tenantId = e.getTenantId();
-            TenantContextHolder.setIgnore(false);
-            TenantContextHolder.setTenantId(tenantId);
+            // //重新设置租户
+            // Long tenantId = e.getTenantId();
+            // TenantContextHolder.setIgnore(false);
+            // TenantContextHolder.setTenantId(tenantId);
 
             //获取默认流程发起人
             AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
@@ -325,10 +325,6 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
     @Override
     public void updatePatrolOrderStatus() {
         log.info("开始执行工单状态更新");
-
-        // 忽略租户查询所有数据
-        TenantContextHolder.setIgnore(true);
-
         List<PatrolOrderDO> list = patrolOrderMapper.selectList(
                 Wrappers.<PatrolOrderDO>lambdaQuery()
                         .lt(PatrolOrderDO::getCompleteStartTime, LocalDateTime.now())
