@@ -3,9 +3,11 @@ package com.sn.platform.module.assets.service.business;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.redis.RedisKeyConstants;
 import com.sn.platform.module.assets.enums.device.DeviceStatusEnum;
@@ -15,6 +17,7 @@ import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * BusinessEnergyFireDataService 服务类，负责处理能源消防信息上报的消息。
@@ -72,6 +75,13 @@ public class BusinessEnergyFireDataService {
         if(null != deviceIds && !deviceIds.isEmpty()){
             Long rows = deviceMapper.updateDeviceStateByCategoryCode(state, categoryCodeList);
             log.info("[BusinessEnergyFireDataService]-批量更新设备状态完成，更新设备类别:[{}], 本次更新条数:[{}]", categoryCodeList, rows);
+            if(DeviceStatusEnum.OFFLINE.getValue().equals(state)){
+                deviceMapper.selectList(Wrappers.<DeviceDO>lambdaQuery()
+                        .in(DeviceDO::getId, deviceIds)).stream()
+                        .map(DeviceDO::getThirdId).collect(Collectors.toSet())
+                        //置为离线，并同时将设备缓存进行删除，保证状态同步
+                        .forEach(thirdId -> redisUtil.del(RedisKeyConstants.DEVICE_INFO + ":" + thirdId));
+            }
 
             //刷新redis
             if(DeviceStatusEnum.ONLINE.getValue().equals(state)){
