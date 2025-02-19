@@ -18,7 +18,6 @@ import com.sn.platform.module.rule.controller.admin.scenetrigger.bo.DeviceTrigge
 import com.sn.platform.module.rule.controller.admin.scenetrigger.bo.TriggerBO;
 import com.sn.platform.module.rule.dal.dataobject.sceneaction.SceneActionDO;
 import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
-import com.sn.platform.module.rule.dal.domain.scene.Scene;
 import com.sn.platform.module.rule.dal.domain.scene.trigger.SelectorValue;
 import com.sn.platform.module.rule.dal.mysql.scene.SceneMapper;
 import com.sn.platform.module.rule.dal.mysql.sceneaction.SceneActionMapper;
@@ -116,7 +115,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
             String productId = deviceInfo.getProductId();
             List<TriggerBO> allMatchRules = getAllMatchRules(productId);
             if (CollectionUtil.isEmpty(allMatchRules)) {
-                log.debug("[RealtimeMessageOnSceneConsumer] 没有生效的规则: productId = [{}]", productId);
+                log.warn("[RealtimeMessageOnSceneConsumer] 没有生效的规则: productId = [{}]", productId);
                 return;
             }
             // 当前上报消息的所有物模型数据的 modelCode 集合
@@ -124,12 +123,12 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
             for (TriggerBO triggerBO : allMatchRules) {
                 DeviceTriggerBO deviceTriggerBO = triggerBO.getDevice();
                 if (ObjectUtil.isNull(deviceTriggerBO)) {
-                    log.debug("[RealtimeMessageOnSceneConsumer] 当前规则配置为空，trigger.device 为空");
+                    log.warn("[RealtimeMessageOnSceneConsumer] 当前规则配置为空，trigger.device 为空");
                     continue;
                 }
                 List<SelectorValue> selectorValues = deviceTriggerBO.getSelectorValues();
                 if (CollectionUtil.isEmpty(selectorValues)) {
-                    log.debug("[RealtimeMessageOnSceneConsumer] 当前规则配置为空，trigger.selectorValues 为空");
+                    log.warn("[RealtimeMessageOnSceneConsumer] 当前规则配置为空，trigger.selectorValues 为空");
                     continue;
                 }
                 // 获取规则的判断条件： or 还是 and
@@ -142,7 +141,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                 if (StrUtil.equals(selectorValue.getType(), "and")) {
                     // 判断规则中的元素是否都在当前上报的消息中，如果不是全包含，
                     if (!CollectionUtil.containsAll(ruleModelCodeSet, modelCodeSet)) {
-                        log.debug("[RealtimeMessageOnSceneConsumer] 当前规则(and)不匹配，modelCodes: [{}], ruleModelCodes: [{}]",
+                        log.warn("[RealtimeMessageOnSceneConsumer] 当前规则(and)不匹配，modelCodes: [{}], ruleModelCodes: [{}]",
                                 JSONUtil.toJsonStr(modelCodeSet), JSONUtil.toJsonStr(selectorValues));
                         continue;
                     }
@@ -194,7 +193,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                     // 满足其一就可以，需要逐个判断
                     Set<String> intersectionDistinct = CollUtil.intersectionDistinct(ruleModelCodeSet, modelCodeSet);
                     if (CollUtil.isEmpty(intersectionDistinct)) {
-                        log.debug("[RealtimeMessageOnSceneConsumer] 当前规则(or)不匹配，modelCodes: [{}], ruleModelCodes: [{}]",
+                        log.warn("[RealtimeMessageOnSceneConsumer] 当前规则(or)不匹配，modelCodes: [{}], ruleModelCodes: [{}]",
                                 JSONUtil.toJsonStr(modelCodeSet), JSONUtil.toJsonStr(selectorValues));
                         continue;
                     }
@@ -245,7 +244,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                         continue;
                     }
                 } else {
-                    log.debug("[RealtimeMessageOnSceneConsumer] 当前触发器触发条件配置异常: [{}]", JSONUtil.toJsonStr(selectorValue));
+                    log.warn("[RealtimeMessageOnSceneConsumer] 当前触发器触发条件配置异常: [{}]", JSONUtil.toJsonStr(selectorValue));
                     continue;
                 }
             }
@@ -323,36 +322,14 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
         return triggerDOList;
     }
 
-    public List<Scene> getSceneByProductId(String productId) {
-        String key = CACHE_PREFIX + "SCENE:" + productId;
-        String respJson = (String) redisUtil.get(key);
-        if (StrUtil.isNotBlank(respJson)) {
-            return JSONUtil.toList(respJson, Scene.class);
-        }
-        List<Scene> sceneList = sceneMapper.selectSceneBOByProduct(productId);
-        if (ObjectUtil.isNull(sceneList)) {
-            redisUtil.set(key, null, EXPIRED_TIME);
-            return List.of();
-        }
-        String jsonStr = JSONUtil.toJsonStr(sceneList);
-        redisUtil.set(key, jsonStr, EXPIRED_TIME);
-        return sceneList;
-    }
-
     /**
-     * 获取设备信息（有缓存）
+     * 获取设备信息
      *
      * @param thingId thirdId,设备三方ID
      * @return {@link DeviceRespDTO} 设备信息
      */
     public DeviceRespDTO getDeviceWithCache(String thingId) {
-        String key = CACHE_PREFIX + "DEVICE:" + thingId;
-        String respJson = (String) redisUtil.get(key);
-        if (StrUtil.isBlank(respJson)) {
-            DeviceRespDTO deviceRespDTO = deviceApi.getByThirdId(thingId).getUncheckedData();
-            redisUtil.set(key, JSONUtil.toJsonStr(deviceRespDTO), EXPIRED_TIME);
-            return JSONUtil.toBean((String) redisUtil.get(key), DeviceRespDTO.class);
-        }
-        return JSONUtil.toBean(respJson, DeviceRespDTO.class);
+        // 当前 rpc 接口已经内置缓冲层，
+        return deviceApi.getByThirdId(thingId).getUncheckedData();
     }
 }

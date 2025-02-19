@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -89,6 +90,8 @@ public class TimerActionRunner implements Runnable {
                         Map<String, Object> params = deviceActionBO.getMessage();
                         String thirdId = (String) params.get("thingId");
                         String functionId = (String) params.get("functionId");
+                        JSONArray payload = (JSONArray) params.get("payload");
+                        log.info("[TimerActionRunner] deviceActionBO:{}", payload);
                         // 参数不正确就没必要继续了
                         if (StrUtil.isBlank(thirdId) || StrUtil.isBlank(functionId)) {
                             log.error("[TimerActionRunner] parallel action({}) thirdId or functionId is null or empty, executors: [{}]",
@@ -97,7 +100,7 @@ public class TimerActionRunner implements Runnable {
                         }
                         futures[i] = CompletableFuture.runAsync(() -> {
                             DeviceControlReqMessageDTO controlMessage =
-                                    buildControlMessage(messageId, thirdId, functionId, params);
+                                    buildControlMessage(messageId, thirdId, functionId, payload);
                             CommonResult<DeviceControlRespMessageDTO> responseResult = deviceApi.deviceControlSync(thirdId, controlMessage);
                             if (responseResult.isSuccess()) {
                                 log.info("[TimerActionRunner] 设备({})反控指令消息({})已经并行下发成功！！！functionId: [{}], params: [{}]",
@@ -115,13 +118,15 @@ public class TimerActionRunner implements Runnable {
                         Map<String, Object> params = deviceActionBO.getMessage();
                         String thirdId = (String) params.get("thingId");
                         String functionId = (String) params.get("functionId");
+                        JSONArray payload = (JSONArray) params.get("payload");
+                        log.info("[TimerActionRunner] deviceActionBO:{}", payload);
                         // 参数不正确就没必要继续了
                         if (StrUtil.isBlank(thirdId) || StrUtil.isBlank(functionId)) {
                             log.error("[TimerActionRunner] sync action({}) thirdId or functionId is null or empty, executors: [{}]",
                                     actionDO.getId(), actionDO.getExecutors());
                             return;
                         }
-                        DeviceControlReqMessageDTO controlMessage = buildControlMessage(messageId, thirdId, functionId, params);
+                        DeviceControlReqMessageDTO controlMessage = buildControlMessage(messageId, thirdId, functionId, payload);
                         CommonResult<DeviceControlRespMessageDTO> responseResult = deviceApi.deviceControlSync(thirdId, controlMessage);
                         if (responseResult.isSuccess()) {
                             log.info("[TimerActionRunner] 设备({})反控指令消息({})已经同步行下发成功！！！functionId: [{}], params: [{}]",
@@ -138,22 +143,25 @@ public class TimerActionRunner implements Runnable {
     }
 
     private DeviceControlReqMessageDTO buildControlMessage(
-            String msgId, String deviceId, String funcId, Map<String, Object> params) {
+            String msgId, String deviceId, String funcId, JSONArray jsonArray) {
         return DeviceControlReqMessageDTO.of()
                 .setMessageId(msgId)
                 .setThingId(deviceId)
                 .setFunctionId(funcId)
                 .setTimestamp(System.currentTimeMillis())
-                .setPayload(convertToInputs(params));
+                .setPayload(convertToInputs(jsonArray));
     }
 
     // 可进一步抽取到DTO转换工具类
-    private List<InputDTO<String, Object>> convertToInputs(Map<String, Object> params) {
-        return params.entrySet().stream()
-                .map(e -> new InputDTO<String, Object>()
-                        .setName(e.getKey())
-                        .setValue(e.getValue())
-                )
+    private List<InputDTO<String, Object>> convertToInputs(JSONArray jsonArray) {
+        return jsonArray.stream()
+                .filter(json -> json instanceof JSONObject)
+                .map(json -> {
+                    InputDTO<String, Object> inputDTO = new InputDTO<>();
+                    inputDTO.setName(((JSONObject) json).getStr("key"));
+                    inputDTO.setValue(((JSONObject) json).get("value"));
+                    return inputDTO;
+                })
                 .toList();
     }
 }
