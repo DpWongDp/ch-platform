@@ -157,10 +157,10 @@ public class HomeCockpitReportServiceImpl {
         return BigDecimal.ZERO;
     }
 
-    public List<HomeEnergyStatisticsRespVO> statisticsYearValue(Integer energyType){
+    public List<HomeEnergyStatisticsRespVO> statisticsYearValue(Integer energyType, DateHistogramInterval interval,
+                                                                LocalDateTime[] dateTimes, String format){
         //数据准备
         List<HomeEnergyStatisticsRespVO> energyDataList = new ArrayList<>();
-        LocalDateTime[] dateTimes = LocalDateTimeUtils.last12months();
         Set<String> indexNameList = Set.of();
         if (EnergyTypeEnum.ELECTRICITY.getValue().equals(energyType)){
             //电
@@ -214,7 +214,7 @@ public class HomeCockpitReportServiceImpl {
             searchSourceBuilder.aggregation(
                     AggregationBuilders.dateHistogram("dateHistogramAggregation")
                             .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getCollectionTime)))
-                            .calendarInterval(DateHistogramInterval.MONTH)
+                            .calendarInterval(interval)
                             .minDocCount(0)
                             .timeZone(ZoneId.of("Asia/Shanghai"))
                             .extendedBounds(
@@ -239,7 +239,7 @@ public class HomeCockpitReportServiceImpl {
                 for (Histogram.Bucket bucket : dateHistogramAggregation.getBuckets()){
                     String time = bucket.getKeyAsString();
                     HomeEnergyStatisticsRespVO energyStatisticsRespVO = HomeEnergyStatisticsRespVO.builder()
-                            .label(DateUtil.format(DateUtil.parse(time), "yyyy-MM"))
+                            .label(DateUtil.format(DateUtil.parse(time), format))
                             .value(BigDecimal.valueOf(((ParsedSum) bucket.getAggregations().get("sumValue")).getValue())
                                     .setScale(2, RoundingMode.HALF_UP))
                             .build();
