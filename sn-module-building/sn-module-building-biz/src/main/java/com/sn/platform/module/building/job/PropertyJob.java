@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 @AllArgsConstructor
 @Slf4j
 @Validated
+@SuppressWarnings("unused")
 public class PropertyJob {
 
     @Resource
@@ -60,7 +61,7 @@ public class PropertyJob {
             patrolPlanService.timeoutTest();
             checkPlanService.timeoutTest();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("[PropertyJob] propertyOvertimeJob 定时任务执行错误: [{}]", e.getLocalizedMessage(), e);
         }
     }
 
@@ -72,7 +73,7 @@ public class PropertyJob {
             patrolOrderService.handlerCompleted();
             checkOrderService.handlerCompleted();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("[PropertyJob] propertyEndTimeJob 定时任务执行错误: [{}]", e.getLocalizedMessage(), e);
         }
     }
 }
