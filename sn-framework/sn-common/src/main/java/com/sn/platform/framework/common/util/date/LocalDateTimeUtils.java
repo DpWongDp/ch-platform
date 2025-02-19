@@ -374,6 +374,11 @@ public class LocalDateTimeUtils {
         return getLocalDateTime(today[0].plusDays(-6), today[1]);
     }
 
+    public static LocalDateTime[] this7days() {
+        LocalDateTime[] today = today();
+        return getLocalDateTime(today[0], today[1].plusDays(6));
+    }
+
     public static LocalDateTime[] last7days() {
         LocalDateTime[] today = today();
         return getLocalDateTime(today[0].plusDays(-6), today[1]);

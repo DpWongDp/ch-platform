@@ -35,7 +35,7 @@ public class EnergyCockpitController {
     }
 
     @GetMapping("/statistics/dosage")
-    @Operation(summary = "能耗统计-用电概况（水、电）")
+    @Operation(summary = "能耗统计-用能概况（水、电）")
     @PermitAll
     public CommonResult<ElectricityStatisticsDTO> statisticsDosage(@RequestParam("energyType") Integer energyType){
         // 目前只统计房建的，只有房建有能源数据
@@ -45,9 +45,9 @@ public class EnergyCockpitController {
     }
 
     @GetMapping("/statistics/tendency")
-    @Operation(summary = "能耗统计-用电趋势（水、电）")
+    @Operation(summary = "能耗统计-用能趋势（水、电）")
     @PermitAll
-    public CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsTendencyValue(@RequestParam("energyType") Integer energyType,
+    public CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsTendency(@RequestParam("energyType") Integer energyType,
                                                                                    @RequestParam("dateType") Integer dateType){
         // 目前只统计房建的，只有房建有能源数据
         TenantContextHolder.setIgnore(false);
@@ -55,6 +55,14 @@ public class EnergyCockpitController {
         return energyCockpitApi.statisticsTendencyValue(energyType,dateType);
     }
 
-
+    @GetMapping("/statistics/compare")
+    @Operation(summary = "能耗统计-用能对比（水、电）-近7日")
+    @PermitAll
+    public CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsCompare(@RequestParam("energyType") Integer energyType){
+        // 目前只统计房建的，只有房建有能源数据
+        TenantContextHolder.setIgnore(false);
+        TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
+        return energyCockpitApi.statisticsCompare(energyType);
+    }
 
 }

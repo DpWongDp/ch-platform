@@ -31,4 +31,8 @@ public interface EnergyCockpitApi {
     @Operation(summary = "能耗统计-用电趋势（水、电）")
     CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsTendencyValue(@RequestParam("energyType") Integer energyType,
                                                                             @RequestParam("dateType") Integer dateType);
+
+    @GetMapping(PREFIX + "/statistics/compare")
+    @Operation(summary = "能耗统计-用能对比（水、电）-近7日")
+    CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsCompare(@RequestParam("energyType") Integer energyType);
 }

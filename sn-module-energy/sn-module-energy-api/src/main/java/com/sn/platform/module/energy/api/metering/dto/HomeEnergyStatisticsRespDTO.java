@@ -22,4 +22,7 @@ public class HomeEnergyStatisticsRespDTO {
     @Schema(description = "能耗总量")
     private BigDecimal value;
 
+    @Schema(description = "上期能耗总量")
+    private BigDecimal lastValue;
+
 }

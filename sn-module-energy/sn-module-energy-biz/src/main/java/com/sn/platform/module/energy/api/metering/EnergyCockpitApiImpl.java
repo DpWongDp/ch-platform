@@ -35,16 +35,28 @@ public class EnergyCockpitApiImpl implements EnergyCockpitApi {
     private HomeCockpitReportServiceImpl homeCockpitReportService;
 
     @Override
+    public CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsCompare(Integer energyType) {
+        List<HomeEnergyStatisticsRespDTO> thisDaysList = MeteringConvert.INSTANCE.converDTO(homeCockpitReportService.statisticsYearValue(energyType,
+                DateHistogramInterval.DAY, LocalDateTimeUtils.this7days(), "MM-dd"));
+        List<HomeEnergyStatisticsRespDTO> lastDaysList = MeteringConvert.INSTANCE.converDTO(homeCockpitReportService.statisticsYearValue(energyType,
+                DateHistogramInterval.DAY, LocalDateTimeUtils.last7days(), "MM-dd"));
+        for (int i=0; i < thisDaysList.size(); i++) {
+            thisDaysList.get(i).setLastValue(lastDaysList.get(i).getValue());
+        }
+        return CommonResult.success(thisDaysList);
+    }
+
+    @Override
     public CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsTendencyValue(Integer energyType, Integer dateType) {
         if(DateIntervalEnum.DAY.getInterval().equals(dateType)){
             return CommonResult.success(MeteringConvert.INSTANCE.converDTO(homeCockpitReportService.statisticsYearValue(energyType,
                     DateHistogramInterval.HOUR, LocalDateTimeUtils.today(), "HH")));
         }else if(DateIntervalEnum.MONTH.getInterval().equals(dateType)){
             return CommonResult.success(MeteringConvert.INSTANCE.converDTO(homeCockpitReportService.statisticsYearValue(energyType,
-                    DateHistogramInterval.DAY, LocalDateTimeUtils.last30days(), "dd")));
+                    DateHistogramInterval.DAY, LocalDateTimeUtils.thisMonth(), "dd")));
         }else if(DateIntervalEnum.YEAR.getInterval().equals(dateType)){
             return CommonResult.success(MeteringConvert.INSTANCE.converDTO(homeCockpitReportService.statisticsYearValue(energyType,
-                    DateHistogramInterval.MONTH, LocalDateTimeUtils.last12months(), "MM")));
+                    DateHistogramInterval.MONTH, LocalDateTimeUtils.thisYear(), "MM")));
         }else {
             throw exception("未知时间类型");
         }
