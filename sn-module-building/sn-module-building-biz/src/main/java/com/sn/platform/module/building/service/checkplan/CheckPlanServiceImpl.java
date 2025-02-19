@@ -11,7 +11,6 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
-import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.building.controller.admin.checkorder.vo.CheckOrderSaveReqVO;
 import com.sn.platform.module.building.controller.admin.checkplan.vo.CheckPlanPageReqVO;
 import com.sn.platform.module.building.controller.admin.checkplan.vo.CheckPlanSaveReqVO;
@@ -113,7 +112,7 @@ public class CheckPlanServiceImpl implements CheckPlanService {
         lqw.eq(true, CheckPlanDeviceDO::getPlanId, patrolPlanId);
         checkPlanDeviceMapper.delete(lqw);
         if (ObjectUtils.isNotEmpty(createReqVO.getPropertyDOList()) && createReqVO.getPropertyDOList().size() > 0) {
-            createReqVO.getPropertyDOList().stream().forEach(e -> {
+            createReqVO.getPropertyDOList().forEach(e -> {
                 e.setPlanId(patrolPlanId);
             });
             checkPlanDeviceMapper.insertBatch(createReqVO.getPropertyDOList());
@@ -224,8 +223,6 @@ public class CheckPlanServiceImpl implements CheckPlanService {
 
     @Override
     public void createPatrolOrder() {
-        // 忽略租户查询所有数据
-        TenantContextHolder.setIgnore(true);
         List<CheckPlanDO> list = checkPlanMapper.selectList(
                 Wrappers.<CheckPlanDO>lambdaQuery()
                         .eq(CheckPlanDO::getStatus, 1)
@@ -244,11 +241,6 @@ public class CheckPlanServiceImpl implements CheckPlanService {
         long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
 
         list.forEach(e -> {
-            // 重新设置租户
-            Long tenantId = e.getTenantId();
-            TenantContextHolder.setIgnore(false);
-            TenantContextHolder.setTenantId(tenantId);
-
             // 获取默认流程发起人
             AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
             LoginUser loginUser = new LoginUser();
@@ -274,7 +266,6 @@ public class CheckPlanServiceImpl implements CheckPlanService {
                     m.setHours(m.getHours() + e.getProduceOrderTime());
                     patrolOrderCreateReqVO.setCompleteStartTime(m.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
                     this.createPatrolOrderInfo(patrolOrderCreateReqVO);
-
                 });
             }
         });

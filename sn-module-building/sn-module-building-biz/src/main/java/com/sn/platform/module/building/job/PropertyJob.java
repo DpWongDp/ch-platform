@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.job;
 
+import com.sn.platform.framework.tenant.core.job.TenantJob;
 import com.sn.platform.module.building.service.checkorder.CheckOrderService;
 import com.sn.platform.module.building.service.checkplan.CheckPlanService;
 import com.sn.platform.module.building.service.patrolorder.PatrolOrderService;
@@ -26,6 +27,7 @@ public class PropertyJob {
     @Resource
     private CheckPlanService checkPlanService;
 
+    @TenantJob
     @XxlJob("propertyCreateJob")
     public void propertyJob() {
         //当天生成所有的巡更盘点工单记录任务
@@ -33,10 +35,11 @@ public class PropertyJob {
             checkPlanService.createPatrolOrder();
             patrolPlanService.createPatrolOrder();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("[PropertyJob] propertyCreateJob 定时任务执行错误: [{}]", e.getLocalizedMessage(), e);
         }
     }
 
+    @TenantJob
     @XxlJob("propertyProcessingJob")
     public void propertyProcessingJob() {
         try {
@@ -44,11 +47,12 @@ public class PropertyJob {
             patrolPlanService.updatePatrolOrderStatus();
             checkOrderService.updatePatrolOrderStatus();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("[PropertyJob] propertyProcessingJob 定时任务执行错误: [{}]", e.getLocalizedMessage(), e);
         }
 
     }
 
+    @TenantJob
     @XxlJob("propertyOvertimeJob")
     public void propertyOvertimeJob() {
         //巡更盘点计划超时任务
@@ -60,6 +64,7 @@ public class PropertyJob {
         }
     }
 
+    @TenantJob
     @XxlJob("propertyEndTimeJob")
     public void propertyEndTimeJob() {
         try {
