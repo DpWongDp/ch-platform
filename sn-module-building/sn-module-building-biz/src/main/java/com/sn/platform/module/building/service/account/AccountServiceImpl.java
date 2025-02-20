@@ -144,7 +144,7 @@ public class AccountServiceImpl implements AccountService {
         // 将新增资产轨迹信息
         resourceDO.setType(PropertyEnum.XZ.getDescribe());
         resourceDO.setUseNumber(createReqVO.getPropertyCode());
-        resourceDO.setIsDisplay(1L);
+        resourceDO.setIsDisplay(1);
         storeResourceMapper.insert(resourceDO);
         // 生成标签图
         if (createReqVO.getPropertyLabelId() != null) {

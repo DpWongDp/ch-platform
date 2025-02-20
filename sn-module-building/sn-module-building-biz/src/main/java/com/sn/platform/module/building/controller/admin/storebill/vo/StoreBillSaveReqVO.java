@@ -1,6 +1,6 @@
 package com.sn.platform.module.building.controller.admin.storebill.vo;
 
-import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -19,29 +19,30 @@ public class StoreBillSaveReqVO {
     private String storeNumber;
 
     @Schema(description = "出入库类型", example = "1")
-    private Long storageType;
+    private Integer storageType;
 
     @Schema(description = "出入库仓库id", example = "5961")
     private Long storageStoreId;
 
-    @Schema(description = "出入库仓库id", example = "王五")
+    @Schema(description = "出入库仓库名称", example = "王五")
     private String storageStoreName;
 
     @Schema(description = "出入库时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "出入库时间不能为空")
     private LocalDateTime storeTime;
+
     /**
      * 领用工单
      */
-    @Schema(description = "领用工单id", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "领用工单/借调工单id", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long useBillId;
 
     @Schema(description = "类型(参考枚举property_use_type)", example = "1")
-    private Long type;
+    private Integer type;
 
     @Schema(description = "备注")
     private String remarks;
 
     @Schema(description = "设备list")
-    private List<StoreResourceDO> accountDOList;
+    private List<AccountDO> accountDOList;
 }

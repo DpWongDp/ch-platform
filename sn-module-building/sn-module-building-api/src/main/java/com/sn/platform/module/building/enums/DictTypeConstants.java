@@ -191,6 +191,9 @@ public interface DictTypeConstants {
      */
     Integer CURRENT_PROCESS_STATUS_PURCHASE_PENDING = 6;
 
+    /**
+     * 资产轨迹是否展示枚举
+     */
 
     /**
      * 是否展示(0:否)
@@ -200,18 +203,28 @@ public interface DictTypeConstants {
      * 是否展示(1:是)
      */
     Integer IS_YES_DISPLAYED = 1;
+
+    /**
+     * 工单流程枚举
+     */
+
     /**
      * 0:待审批
      */
-    Integer SCRAP_BILL_ORDER_STATUS_0 = 0;
+    Integer ORDER_PENDING_STATUS = 0;
     /**
      * 1:审批驳回
      */
-    Integer SCRAP_BILL_ORDER_STATUS_1 = 1;
+    Integer ORDER_REJECT_STATUS = 1;
     /**
-     * 2:审批通过
+     * 2:审批通过(待领用/待借调)
      */
-    Integer SCRAP_BILL_ORDER_STATUS_2 = 2;
+    Integer ORDER_APPROVE_STATUS = 2;
+    /**
+     * 3：已领用/已借调
+     */
+    Integer ORDER_FINISHED_STATUS = 3;
+
     /**
      * 0:同意
      */
