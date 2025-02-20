@@ -75,7 +75,7 @@ public class UseBillServiceImpl implements UseBillService {
             userNumber = redisUtil.getCode(PropertyEnum.LY.getAttr());
             typeDescribe = PropertyEnum.LY.getDescribe();
             //工单状态设置为待审核
-            useBill.setStatus(DictTypeConstants.SCRAP_BILL_ORDER_STATUS_0);
+            useBill.setStatus(DictTypeConstants.ORDER_PENDING_STATUS);
         } else if (DictTypeConstants.TK_STATUS.equals(createReqVO.getType())) {
             //退库工单
             userNumber = redisUtil.getCode(PropertyEnum.TK.getAttr());
@@ -162,7 +162,7 @@ public class UseBillServiceImpl implements UseBillService {
         PageResult<UseBillDO> useBillDOPageResult = useBillMapper.selectPage(pageReqVO);
         if (ObjectUtil.isNotEmpty(useBillDOPageResult) && ObjectUtil.isNotEmpty(useBillDOPageResult.getList())) {
             if (ObjectUtil.isNotEmpty(pageReqVO.getStatus())
-                    && DictTypeConstants.SCRAP_BILL_ORDER_STATUS_2.equals(pageReqVO.getStatus())) {
+                    && DictTypeConstants.ORDER_APPROVE_STATUS.equals(pageReqVO.getStatus())) {
                 useBillDOPageResult.getList().forEach(
                         e -> e.setAccountDOList(accountMapper.selectListByStoreId(e.getUseNumber()))
                 );
@@ -220,10 +220,10 @@ public class UseBillServiceImpl implements UseBillService {
         List<AccountDO> accountList = useBillDO.getAccountDOList();
         if (CollUtil.isNotEmpty(accountList)) {
             accountList.forEach(account -> {
-                if (DictTypeConstants.PROCESS_STATUS_0.equals(useBillSaveReqVO.getStatus())) {
+                if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(useBillSaveReqVO.getStatus())) {
                     //审批通过-当前流程修改为【领用(领用中)】
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PROCEEDING);
-                }else if (DictTypeConstants.PROCESS_STATUS_1.equals(useBillSaveReqVO.getStatus())) {
+                }else if (DictTypeConstants.ORDER_REJECT_STATUS.equals(useBillSaveReqVO.getStatus())) {
                     //审批驳回-当前流程修改为【-】
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                 }
@@ -232,7 +232,7 @@ public class UseBillServiceImpl implements UseBillService {
         }
 
         //4、若审批通过更新资产轨迹(领用)-展示
-        if (DictTypeConstants.PROCESS_STATUS_0.equals(useBillSaveReqVO.getStatus())){
+        if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(useBillSaveReqVO.getStatus())){
             StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
                     StoreResourceDO::getUseNumber, useBillSaveReqVO.getUseNumber()
             );

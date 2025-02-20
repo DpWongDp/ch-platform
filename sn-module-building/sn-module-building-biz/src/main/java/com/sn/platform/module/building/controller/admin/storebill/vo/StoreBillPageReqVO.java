@@ -21,14 +21,15 @@ public class StoreBillPageReqVO extends PageParam {
     private String storeNumber;
 
     @Schema(description = "出入库类型", example = "1")
-    private Long storageType;
+    private Integer storageType;
 
     @Schema(description = "出入库仓库id", example = "5961")
     private Long storageStoreId;
 
     @Schema(description = "出入库仓库id", example = "王五")
     private String storageStoreName;
-    @Schema(description = "领用单号", example = "1")
+
+    @Schema(description = "领用单号/借调单号", example = "1")
     private String useBillCode;
 
     @Schema(description = "出入库时间")
@@ -36,7 +37,7 @@ public class StoreBillPageReqVO extends PageParam {
     private LocalDateTime[] storeTime;
 
     @Schema(description = "类型(参考枚举property_use_type)", example = "1")
-    private Long type;
+    private Integer type;
 
     @Schema(description = "备注")
     private String remarks;

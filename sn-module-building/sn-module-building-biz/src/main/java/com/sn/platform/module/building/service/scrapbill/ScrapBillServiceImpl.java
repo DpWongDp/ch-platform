@@ -119,9 +119,9 @@ public class ScrapBillServiceImpl implements ScrapBillService {
                     accountDO.setSpaceId(e.getNewSpaceId());
                     e.setType(PropertyEnum.ZY.getDescribe());
                 }
-                e.setIsDisplay(0L);
+                e.setIsDisplay(0);
                 if (DictTypeConstants.ZY_STATUS == scrapBill.getType().intValue()) {
-                    e.setIsDisplay(1L);
+                    e.setIsDisplay(1);
                 }
                 storeResourceMapper.insert(e);
                 LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
@@ -245,17 +245,17 @@ public class ScrapBillServiceImpl implements ScrapBillService {
         if (pageReqVO.getStatus() == DictTypeConstants.PROCESS_STATUS_1.longValue()) {
             LambdaQueryWrapper<StoreResourceDO> lqw = Wrappers.lambdaQuery();
             lqw.eq(true, StoreResourceDO::getUseNumber, useBillDO.getUseNumber());
-            useBillDO.setStatus(DictTypeConstants.SCRAP_BILL_ORDER_STATUS_1.longValue());
+            useBillDO.setStatus(DictTypeConstants.ORDER_REJECT_STATUS.longValue());
             //查询关联的资产设备
         } else {
-            useBillDO.setStatus(DictTypeConstants.SCRAP_BILL_ORDER_STATUS_2.longValue());
+            useBillDO.setStatus(DictTypeConstants.ORDER_APPROVE_STATUS.longValue());
             //更改资产信息和轨迹数据
             LambdaQueryWrapper<StoreResourceDO> store = Wrappers.lambdaQuery();
             store.eq(true, StoreResourceDO::getUseNumber, useBillDO.getUseNumber());
             List<StoreResourceDO> list = storeResourceMapper.selectList(store);
             if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
                 list.forEach(e -> {
-                    e.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED.longValue());
+                    e.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
                     storeResourceMapper.updateById(e);
                     AccountDO accountDO = new AccountDO();
                     accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
