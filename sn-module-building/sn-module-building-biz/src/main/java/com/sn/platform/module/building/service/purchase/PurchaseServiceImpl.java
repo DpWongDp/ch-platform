@@ -82,6 +82,7 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
                         .useNumber(purchaseName)
                         .propertyId(account.getId())
                         .type(PropertyEnum.CG.getDescribe())
+                        .isDisplay(DictTypeConstants.IS_NO_DISPLAYED)
                         .spaceId(account.getSpaceId())
                         .spaceName(account.getSpaceName()).build();
                 //判断是否需要查询rfidCode
@@ -177,6 +178,15 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
                 account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                 accountMapper.updateById(account);
             });
+        }
+        //3、采购中间表(轨迹)更新-展示
+        if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(reqVO.getStatus())){
+            //审批通过
+            StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
+                    StoreResourceDO::getUseNumber, reqVO.getPurchaseNumber()
+            );
+            storeResourceDO.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
+            storeResourceMapper.updateById(storeResourceDO);
         }
     }
 
