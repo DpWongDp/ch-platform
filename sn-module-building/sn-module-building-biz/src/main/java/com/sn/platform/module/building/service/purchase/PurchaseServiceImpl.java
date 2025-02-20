@@ -169,8 +169,10 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
         List<AccountDO> accountList = reqVO.getAccountList();
         if (CollUtil.isNotEmpty(accountList)) {
             accountList.forEach(account -> {
-                //资产状态更新为【已登记】
-                account.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
+                if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(reqVO.getStatus())){
+                    //资产状态更新为【已登记】
+                    account.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
+                }
                 //当前流程状态更新为【无状态】
                 account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                 accountMapper.updateById(account);

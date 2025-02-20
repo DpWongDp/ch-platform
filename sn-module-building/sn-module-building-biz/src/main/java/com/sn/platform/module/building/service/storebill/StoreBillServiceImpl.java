@@ -155,7 +155,7 @@ public class StoreBillServiceImpl implements StoreBillService {
                     storeResourceMapper.insert(storeResourceDO);
                     //2.2.2 资产更新：位置更新、是否入库->[否]、使用状态->[在用中]、当前流程->[-]
                     account.setSpaceId(account.getNewSpaceId());
-                    account.setSpaceName(createReqVO.getStorageStoreName());
+                    account.setSpaceName(account.getNewSpaceName());
                     account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
                     account.setStatus(DictTypeConstants.PROPERTY_USE_INSTALL_STATUS);
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
