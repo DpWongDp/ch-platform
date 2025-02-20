@@ -92,11 +92,12 @@ public class UseBillServiceImpl implements UseBillService {
         List<AccountDO> accountList = createReqVO.getAccountDOList();
         if (CollUtil.isNotEmpty(accountList)){
             accountList.forEach(account -> {
-                //2.1 新增中间表信息
+                //2.1 新增中间表信息(未审核通过的领用轨迹不展示)
                 StoreResourceDO storeResourceDO = StoreResourceDO.builder()
                         .useNumber(userNumber)
                         .propertyId(account.getId())
                         .type(typeDescribe)
+                        .isDisplay(DictTypeConstants.IS_NO_DISPLAYED)
                         .spaceId(account.getNewSpaceId())
                         .spaceName(account.getNewSpaceName()).build();
                 if (ObjectUtil.isNotNull(account.getRfidId())){
@@ -228,6 +229,14 @@ public class UseBillServiceImpl implements UseBillService {
                 }
                 accountMapper.updateById(account);
             });
+        }
+
+        //4、若审批通过更新资产轨迹(领用)-展示
+        if (DictTypeConstants.PROCESS_STATUS_0.equals(useBillSaveReqVO.getStatus())){
+            StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
+                    StoreResourceDO::getUseNumber, useBillSaveReqVO.getUseNumber()
+            );
+            storeResourceDO.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
         }
         return true;
     }
