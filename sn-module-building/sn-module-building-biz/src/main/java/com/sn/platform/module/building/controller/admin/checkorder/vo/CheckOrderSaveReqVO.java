@@ -16,8 +16,10 @@ public class CheckOrderSaveReqVO {
     @Schema(description = "巡更编号", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "巡更编号不能为空")
     private String orderNumber;
+
     @Schema(description = "计划id", requiredMode = Schema.RequiredMode.REQUIRED, example = "20138")
     private Long planId;
+
     @Schema(description = "计划名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "李四")
     @NotEmpty(message = "计划名称不能为空")
     private String planName;

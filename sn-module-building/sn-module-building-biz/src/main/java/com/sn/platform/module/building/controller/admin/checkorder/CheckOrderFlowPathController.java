@@ -89,7 +89,7 @@ public class CheckOrderFlowPathController {
     @GetMapping("/test-pend")
     @Operation(summary = "test资产盘点-生成待处理工单")
     public CommonResult<Boolean> updatePatrolPendPlanTest() {
-        checkOrderService.updatePatrolOrderStatus();
+        checkOrderService.updateCheckOrderStatus();
         return success(true);
     }
 

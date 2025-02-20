@@ -11,6 +11,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.building.controller.admin.checkorder.vo.CheckOrderSaveReqVO;
 import com.sn.platform.module.building.controller.admin.checkplan.vo.CheckPlanPageReqVO;
 import com.sn.platform.module.building.controller.admin.checkplan.vo.CheckPlanSaveReqVO;
@@ -22,6 +23,7 @@ import com.sn.platform.module.building.dal.mysql.checkorderdevice.CheckOrderDevi
 import com.sn.platform.module.building.dal.mysql.checkplan.CheckPlanMapper;
 import com.sn.platform.module.building.dal.mysql.checkplandevice.CheckPlanDeviceMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
+import com.sn.platform.module.building.enums.checkorder.CheckOrderStatusEnum;
 import com.sn.platform.module.building.service.account.AccountService;
 import com.sn.platform.module.building.service.checkorder.CheckOrderService;
 import com.sn.platform.module.system.api.user.AdminUserApi;
@@ -64,7 +66,7 @@ public class CheckPlanServiceImpl implements CheckPlanService {
     private CheckPlanDeviceMapper checkPlanDeviceMapper;
     @Resource
     private AccountService accountService;
-    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     @Autowired
     private AdminUserApi adminUserApi;
 
@@ -222,7 +224,7 @@ public class CheckPlanServiceImpl implements CheckPlanService {
     }
 
     @Override
-    public void createPatrolOrder() {
+    public void createCheckOrder() {
         List<CheckPlanDO> list = checkPlanMapper.selectList(
                 Wrappers.<CheckPlanDO>lambdaQuery()
                         .eq(CheckPlanDO::getStatus, 1)
@@ -240,16 +242,20 @@ public class CheckPlanServiceImpl implements CheckPlanService {
         // 转换为毫秒级时间戳
         long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
 
-        list.forEach(e -> {
+        list.forEach(planDO -> {
             // 获取默认流程发起人
             AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
+            if (ObjectUtil.isNull(userRespDTO) || ObjectUtil.isNull(userRespDTO.getId())) {
+                log.error("[createPatrolOrder] 当前租户({})没有默认流程处理人!", TenantContextHolder.getTenantId());
+                return;
+            }
             LoginUser loginUser = new LoginUser();
             loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
             loginUser.setId(userRespDTO.getId());
             SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
 
             // 获取cron
-            CronPattern cronPattern = CronPattern.of(e.getCronString());
+            CronPattern cronPattern = CronPattern.of(planDO.getCronString());
             Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC+8")));
             calendar.setTime(new Date());
             calendar.add(Calendar.DAY_OF_MONTH, -1);
@@ -259,13 +265,13 @@ public class CheckPlanServiceImpl implements CheckPlanService {
                     25,
                     true);
             if (CollUtil.isNotEmpty(matchedDates)) {
-                matchedDates.forEach(m -> {
+                matchedDates.forEach(_date -> {
                     // 根据返回的时间列表,增加工单数据
                     CheckOrderSaveReqVO patrolOrderCreateReqVO = new CheckOrderSaveReqVO();
-                    patrolOrderCreateReqVO.setPlanId(e.getId());
-                    m.setHours(m.getHours() + e.getProduceOrderTime());
-                    patrolOrderCreateReqVO.setCompleteStartTime(m.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
-                    this.createPatrolOrderInfo(patrolOrderCreateReqVO);
+                    patrolOrderCreateReqVO.setPlanId(planDO.getId());
+                    _date.setHours(_date.getHours() + planDO.getProduceOrderTime());
+                    patrolOrderCreateReqVO.setCompleteStartTime(_date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
+                    this.createCheckOrderAndDeviceRelationInfo(patrolOrderCreateReqVO);
                 });
             }
         });
@@ -274,10 +280,9 @@ public class CheckPlanServiceImpl implements CheckPlanService {
     @Override
     public void updatePatrolPlanStatus(Long id, Long status) {
         CheckPlanDO planDO = new CheckPlanDO();
+        planDO.setId(id);
         planDO.setStatus(status);
-        LambdaQueryWrapper<CheckPlanDO> lqw = Wrappers.lambdaQuery();
-        lqw.eq(true, CheckPlanDO::getId, id);
-        checkPlanMapper.update(planDO, lqw);
+        checkPlanMapper.updateById(planDO);
     }
 
     @Override
@@ -286,37 +291,50 @@ public class CheckPlanServiceImpl implements CheckPlanService {
         LambdaQueryWrapper<CheckPlanDO> lqw = Wrappers.lambdaQuery();
         lqw.le(true, CheckPlanDO::getPeriodEndTime, now);
         List<CheckPlanDO> list = checkPlanMapper.selectList(lqw);
-        if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
-            list.stream().forEach(e -> {
+        if (CollUtil.isNotEmpty(list)) {
+            list.forEach(e -> {
                 e.setStatus(2L);
                 checkPlanMapper.updateById(e);
             });
         }
     }
 
-    public void createPatrolOrderInfo(CheckOrderSaveReqVO patrolOrderCreateReqVO) {
+    /**
+     * 创建盘点任务
+     * @param checkOrderSaveReqVO
+     */
+    public void createCheckOrderAndDeviceRelationInfo(CheckOrderSaveReqVO checkOrderSaveReqVO) {
         // 查找一条盘点计划
-        CheckPlanDO patrolPlanDO = checkPlanMapper.selectById(patrolOrderCreateReqVO.getPlanId());
-        if (ObjectUtil.isNotEmpty(patrolPlanDO)) {
-            patrolOrderCreateReqVO.setOrderNumber("PD" + System.currentTimeMillis());
-            patrolOrderCreateReqVO.setPlanName(patrolPlanDO.getPlanName());
-            patrolOrderCreateReqVO.setCompleteEndTime(patrolPlanDO.getPeriodEndTime());
-            patrolOrderCreateReqVO.setPlanId(patrolPlanDO.getId());
-            patrolOrderCreateReqVO.setStatus(0);
-            Long patrolOrder = checkOrderService.createCheckData(patrolOrderCreateReqVO);
-            LambdaQueryWrapper<CheckPlanDeviceDO> wrapper = Wrappers.lambdaQuery();
-            wrapper.eq(true, CheckPlanDeviceDO::getPlanId, patrolOrderCreateReqVO.getPlanId());
-            List<CheckPlanDeviceDO> list = checkPlanDeviceMapper.selectList(wrapper);
-            if (ObjectUtils.isNotEmpty(list) && list.size() > 0) {
-                list.stream().forEach(e -> {
-                    CheckOrderDeviceDO patrolOrderDeviceDO = new CheckOrderDeviceDO();
-                    patrolOrderDeviceDO.setOrderId(patrolOrder);
-                    patrolOrderDeviceDO.setStatus(0);
-                    patrolOrderDeviceDO.setPropertyId(e.getPropertyId());
-                    checkOrderDeviceMapper.insert(patrolOrderDeviceDO);
-                });
-            }
+        CheckPlanDO patrolPlanDO = checkPlanMapper.selectById(checkOrderSaveReqVO.getPlanId());
+        if (ObjectUtil.isNull(patrolPlanDO)) {
+            log.error("[createPatrolOrderInfo] 当前盘点计划为空: [{}]", checkOrderSaveReqVO.getPlanId());
+            return;
         }
+        checkOrderSaveReqVO.setOrderNumber("PD" + System.currentTimeMillis());
+        checkOrderSaveReqVO.setPlanName(patrolPlanDO.getPlanName());
+        checkOrderSaveReqVO.setCompleteEndTime(patrolPlanDO.getPeriodEndTime());
+        checkOrderSaveReqVO.setPlanId(patrolPlanDO.getId());
+        checkOrderSaveReqVO.setStatus(CheckOrderStatusEnum.waitStart.getOrdinal());
+        // 创建盘点工单和盘点设备记录
+        Long checkOrderId = checkOrderService.createCheckOrder(checkOrderSaveReqVO);
+        List<CheckPlanDeviceDO> list = checkPlanDeviceMapper.selectList(
+                Wrappers.<CheckPlanDeviceDO>lambdaQuery()
+                        .eq(CheckPlanDeviceDO::getPlanId, checkOrderSaveReqVO.getPlanId())
+                        .eq(CheckPlanDeviceDO::getDeleted, false)
+        );
+        if (CollUtil.isEmpty(list)) {
+            log.error("[createPatrolOrderInfo] : 盘点计划设备不能为空, planId: [{}]", checkOrderSaveReqVO.getPlanId());
+            return;
+        }
+        list.stream()
+                .map(planDeviceDO -> {
+                    CheckOrderDeviceDO result = new CheckOrderDeviceDO();
+                    result.setOrderId(checkOrderId);
+                    result.setStatus(0);
+                    result.setPropertyId(planDeviceDO.getPropertyId());
+                    return result;
+                })
+                .forEach(checkOrderDeviceMapper::insert);
     }
 
 }

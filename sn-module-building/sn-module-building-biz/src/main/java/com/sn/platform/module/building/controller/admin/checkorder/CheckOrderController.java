@@ -75,25 +75,21 @@ public class CheckOrderController {
     @Operation(summary = "导出资产盘点工单 Excel")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCheckOrderExcel(@Valid CheckOrderPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                      HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<CheckOrderDO> list = checkOrderService.getCheckOrderPage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "资产盘点工单.xls", "数据", CheckOrderRespVO.class,
-                        BeanUtils.toBean(list, CheckOrderRespVO.class));
+                BeanUtils.toBean(list, CheckOrderRespVO.class));
     }
-    @GetMapping("/test")
-    @Operation(summary = "test资产盘点计划-生成工单")
-    public CommonResult<Boolean> updatePatrolPlanTest() {
-        checkOrderService.createCheckData(null);
-        return success(true);
-    }
+
     @GetMapping("/my-page")
     @Operation(summary = "获得资产盘点工单分页-我的工单")
     public CommonResult<PageResult<CheckOrderRespVO>> getMyCheckOrderPage(@Valid CheckOrderPageReqVO pageReqVO) {
         PageResult<CheckOrderDO> pageResult = checkOrderService.getMyCheckOrderPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CheckOrderRespVO.class));
     }
+
     @GetMapping("/account-page")
     @Operation(summary = "获得盘点记录分页-根据资产编号")
     public CommonResult<PageResult<CheckOrderRespVO>> getPatrolOrderAccountPage(@Valid CheckOrderPageReqVO pageReqVO) {

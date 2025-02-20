@@ -59,7 +59,7 @@ public interface CheckPlanService {
      */
     PageResult<CheckPlanDO> getCheckPlanPage(CheckPlanPageReqVO pageReqVO);
 
-    void createPatrolOrder();
+    void createCheckOrder();
 
     /**
      * 修改资产盘点计划-状态
