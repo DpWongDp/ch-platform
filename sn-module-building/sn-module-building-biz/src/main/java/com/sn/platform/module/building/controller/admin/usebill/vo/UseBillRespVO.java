@@ -22,24 +22,15 @@ public class UseBillRespVO {
     @ExcelProperty("领用编号")
     private String useNumber;
 
-    /**
-     * 领用人/退库人id
-     */
     @Schema(description = "领用人/退库人id", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long useUserId;
-    /**
-     * 领用人/退库人名字
-     */
+
     @Schema(description = "领用人/退库人名字", requiredMode = Schema.RequiredMode.REQUIRED)
     private String useUserName;
-    /**
-     * 审核结果
-     */
+
     @Schema(description = "审核结果", requiredMode = Schema.RequiredMode.REQUIRED)
     private String results;
-    /**
-     * 资产数量
-     */
+
     @Schema(description = "资产数量", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer numbers;
 
@@ -56,17 +47,29 @@ public class UseBillRespVO {
 
     @Schema(description = "bpm编号", example = "2")
     private String instanceId;
+
     @Schema(description = "情况说明")
     @ExcelProperty("情况说明")
     private String remarks;
+
     @Schema(description = "登记人")
     @ExcelProperty("登记人")
     private String creator;
+
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
-    /**
-     *资产列表
-     */
+
+    @Schema(description = "资产列表")
     private List<AccountDO> accountDOList;
+
+    @Schema(description = "审批人id", example = "6774")
+    private Long approverId;
+
+    @Schema(description = "审批人姓名", example = "芋艿")
+    private String approverName;
+
+    @Schema(description = "审批时间")
+    private String approveTime;
+
 }

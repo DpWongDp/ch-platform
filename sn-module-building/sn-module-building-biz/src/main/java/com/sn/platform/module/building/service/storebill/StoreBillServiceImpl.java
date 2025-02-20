@@ -126,7 +126,7 @@ public class StoreBillServiceImpl implements StoreBillService {
                     lqw.eq(true,StoreResourceDO::getUseNumber,useBillDO.getUseNumber());
                     List<StoreResourceDO> list=storeResourceMapper.selectList(lqw);
                     //更新领用单状态为已领用
-                    useBillDO.setStatus(3L);
+                    useBillDO.setStatus(3);
                     useBillMapper.updateById(useBillDO);
                     //存在中间表信息（新增领用单时插入的）
                     if (ObjectUtil.isNotEmpty(list)&&list.size()>0){
@@ -150,7 +150,7 @@ public class StoreBillServiceImpl implements StoreBillService {
                             //新增中间表信息(出库)
                             StoreResourceDO resourceDO1 = BeanUtils.toBean(e, StoreResourceDO.class);
                             resourceDO1.setId(null);
-                            resourceDO1.setType(PropertyEnum.CK.getValue());
+                            resourceDO1.setType(PropertyEnum.CK.getValue().toString());
                             resourceDO1.setUseNumber(storeBill.getStoreNumber());
                             resourceDO1.setIsDisplay(0L);
                             storeResourceMapper.insert(resourceDO1);

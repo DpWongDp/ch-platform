@@ -1,7 +1,7 @@
 package com.sn.platform.module.building.service.usebill;
 
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillHandleReqVO;
+import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillApproveReqVO;
 import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillPageReqVO;
 import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.usebill.UseBillDO;
@@ -23,13 +23,6 @@ public interface UseBillService {
      * @return 编号
      */
     Long createUseBill(@Valid UseBillSaveReqVO createReqVO);
-    /**
-     * 创建资产领用退库管理
-     *
-     * @param createReqVO 创建信息
-     * @return 编号
-     */
-    Long createCurrencyUseBill(@Valid UseBillSaveReqVO createReqVO);
 
     /**
      * 更新资产领用退库管理
@@ -69,8 +62,8 @@ public interface UseBillService {
     List<UseBillDO> getUseBillList(UseBillPageReqVO pageReqVO);
     /**
      * 审核工单数据
-     * @param id 编号
+     * @param useBillSaveReqVO 审批信息
      * @return 资产领用退库管理
      */
-    Boolean handleProcessOrder(@Valid UseBillHandleReqVO pageReqVO);
+    Boolean handleProcessOrder(@Valid UseBillApproveReqVO useBillSaveReqVO);
 }

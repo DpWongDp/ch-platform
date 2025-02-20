@@ -49,10 +49,10 @@ public class UseBillPageReqVO extends PageParam {
     private LocalDateTime[] useTime;
 
     @Schema(description = "类型(参考枚举property_use_type)", example = "2")
-    private Long type;
+    private Integer type;
 
     @Schema(description = "类型(参考枚举use_bill_order_status)", example = "2")
-    private Long status;
+    private Integer status;
 
     @Schema(description = "情况说明")
     private String remarks;

@@ -58,7 +58,7 @@ public class UseBillDO extends BaseDO {
     /**
      * 类型(参考枚举property_use_type)
      */
-    private Long type;
+    private Integer type;
 
     /**
      * 情况说明
@@ -67,11 +67,27 @@ public class UseBillDO extends BaseDO {
     /**
      * 工单状态 scrap_bill_order_status
      */
-    private Long status;
+    private Integer status;
     /**
      * bpm编号
      */
     private String instanceId;
+
+    /**
+     * 审批人id
+     */
+    private Long approverId;
+
+    /**
+     * 审批人姓名
+     */
+    private String approverName;
+
+    /**
+     * 审批时间
+     */
+    private LocalDateTime approveTime;
+
     /**
      * 登记人名字
      */
@@ -88,4 +104,5 @@ public class UseBillDO extends BaseDO {
      */
     @TableField(exist = false)
     private List<AccountDO> accountDOList;
+
 }
