@@ -26,7 +26,7 @@ public interface CheckOrderService {
      */
     Long createCheckOrder(@Valid CheckOrderSaveReqVO createReqVO);
 
-    public Long createCheckData(CheckOrderSaveReqVO createReqVO);
+    Long createCheckData(CheckOrderSaveReqVO createReqVO);
     /**
      * 更新资产盘点工单
      *
@@ -65,7 +65,6 @@ public interface CheckOrderService {
     PageResult<CheckOrderDO> getMyCheckOrderPage(CheckOrderPageReqVO pageReqVO);
     /**
      * 取消巡更工单
-     * @param
      * @return 资产巡更工单分页
      */
     Boolean cancelOrder(@Valid @RequestBody PatrolOrderSaveReqVO createReqVO);
@@ -78,19 +77,15 @@ public interface CheckOrderService {
 
     /**
      * 转单
-     * @param createReqVO
-     * @return
      */
     Boolean transferOrder(@Valid PatrolOrderSaveReqVO createReqVO);
     /**
      * 处理巡更工单
-     * @param
      * @return 资产巡更工单分页
      */
     String handlerMaintenance(@RequestBody CheckOrderHandleRespVO handleReqVO);
     /**
      * 获得盘点记录分页-根据资产编号
-     * @param
      * @return 资产巡更工单分页
      */
     PageResult<CheckOrderDO> getPatrolOrderAccountPage(@Valid CheckOrderPageReqVO pageReqVO);
@@ -98,47 +93,34 @@ public interface CheckOrderService {
     /**
      * 暂停服务
      * @param createReqVO
-     * @return
      */
     Boolean suspendOrder(@Valid @RequestBody PatrolOrderSaveReqVO createReqVO);
     /**
      * 恢复服务
-     * @param createReqVO
-     * @return
      */
     Boolean recoveryOrder(@Valid @RequestBody PatrolOrderSaveReqVO createReqVO);
 
     /**
      * 批量批量暂停
-     * @param createReqVO
-     * @return
      */
     Boolean suspendBatchOrder(@Valid @RequestBody List<PatrolOrderSaveReqVO> createReqVO);
     /**
      * 批量恢复
-     * @param createReqVO
-     * @return
      */
     Boolean recoveryBatchOrder(@Valid @RequestBody List<PatrolOrderSaveReqVO> createReqVO);
     /**
      * 批量取消工单
-     * @param createReqVO
-     * @return
      */
     Boolean cancelBatchOrder(@Valid @RequestBody List<PatrolOrderSaveReqVO> createReqVO);
     /**
      * 开始处理工单状态
-     * @param handleReqVO
-     * @return
      */
     String handlerStatusOrder(@RequestBody CheckOrderHandleRespVO handleReqVO);
 
     //将巡更工单未开始-待处理
-    void updatePatrolOrderStatus();
+    void updateCheckOrderStatus();
     /**
      * 处理超时未完成的工单
-     * @param
-     * @return
      */
     void handlerCompleted();
 }

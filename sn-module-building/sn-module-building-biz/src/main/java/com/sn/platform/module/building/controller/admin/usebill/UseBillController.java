@@ -37,7 +37,7 @@ public class UseBillController {
     @PostMapping("/create")
     @Operation(summary = "创建资产领用退库管理")
     public CommonResult<Long> createUseBill(@Valid @RequestBody UseBillSaveReqVO createReqVO) {
-        return success(useBillService.createCurrencyUseBill(createReqVO));
+        return success(useBillService.createUseBill(createReqVO));
     }
 
     @PutMapping("/update")
@@ -89,10 +89,11 @@ public class UseBillController {
 
     }
 
-    @GetMapping("/process-order")
+    @PostMapping("/process-order")
     @Operation(summary = "处理领用退库接口-审核")
-    public CommonResult<Boolean> handleProcessOrder(@Valid UseBillHandleReqVO pageReqVO) {
-        Boolean result = useBillService.handleProcessOrder(pageReqVO);
+    public CommonResult<Boolean> handleProcessOrder(@Valid @RequestBody UseBillApproveReqVO useBillSaveReqVO) {
+        Boolean result = useBillService.handleProcessOrder(useBillSaveReqVO);
         return success(result);
     }
+
 }

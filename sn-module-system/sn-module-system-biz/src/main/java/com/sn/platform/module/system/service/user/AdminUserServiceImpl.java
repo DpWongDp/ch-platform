@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.common.annotations.VisibleForTesting;
@@ -550,9 +551,20 @@ public class AdminUserServiceImpl implements AdminUserService {
             log.error("当前租户没有设置默认流程发起人用户，租户id:[{}]", TenantContextHolder.getTenantId());
             return null;
         }
-        AdminUserDO user = new AdminUserDO()
-                .setId(userRoleList.get(0).getUserId());
-        user.setTenantId(userRoleList.get(0).getTenantId());
-        return user;
+        List<AdminUserDO> adminUserDOList = userMapper.selectList(
+                Wrappers.<AdminUserDO>lambdaQuery()
+                        .eq(AdminUserDO::getStatus, CommonStatusEnum.ENABLE.getStatus())
+                        .in(
+                                AdminUserDO::getId,
+                                userRoleList.stream()
+                                        .map(UserRoleDO::getUserId)
+                                        .collect(Collectors.toSet())
+                        )
+                        .eq(AdminUserDO::getDeleted, CommonStatusEnum.ENABLE.getStatus())
+        );
+        if (CollUtil.isEmpty(adminUserDOList)) {
+            return null;
+        }
+        return adminUserDOList.get(RandomUtil.randomInt(adminUserDOList.size()));
     }
 }

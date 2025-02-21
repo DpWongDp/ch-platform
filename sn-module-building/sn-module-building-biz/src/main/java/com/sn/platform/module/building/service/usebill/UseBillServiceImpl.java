@@ -1,25 +1,15 @@
 package com.sn.platform.module.building.service.usebill;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.redis.utils.RedisUtil;
-import com.sn.platform.module.assets.api.space.SpaceApi;
-import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
-import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
-import com.sn.platform.module.bpm.api.task.BpmTaskApi;
-import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
-import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
-import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
-import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
-import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
-import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillHandleReqVO;
+import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillApproveReqVO;
 import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillPageReqVO;
 import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
@@ -42,10 +32,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.*;
+import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.building.enums.ErrorCodeConstants.*;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.USE_BILL_NOT_EXISTS;
 
 /**
  * 资产领用退库管理 Service 实现类
@@ -70,107 +60,69 @@ public class UseBillServiceImpl implements UseBillService {
     @Resource
     private DictDataApi dictDataApi;
     @Resource
-    private BpmInstanceBizApi bpmInstanceBizApi;
-    @Resource
-    private BpmTaskApi bpmTaskApi;
-    @Resource
-    private SpaceApi spaceApi;
-    @Resource
     private AdminUserApi adminUserApi;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createUseBill(UseBillSaveReqVO createReqVO) {
-        // 插入
-        UseBillDO useBill = BeanUtils.toBean(createReqVO, UseBillDO.class);
         //生成一张领用/退库单，更改当前资产的状态
-        if (DictTypeConstants.LY_STATUS == useBill.getType().intValue()) {
-            String attr = PropertyEnum.LY.getAttr();
-            useBill.setStatus(0L);
-            useBill.setUseNumber(redisUtil.getCode(attr));
+        //1、新增领用/退库单
+        UseBillDO useBill = BeanUtils.toBean(createReqVO, UseBillDO.class);
+        String userNumber;
+        String typeDescribe;
+        if (DictTypeConstants.LY_STATUS.equals(createReqVO.getType())){
+            //领用工单
+            userNumber = redisUtil.getCode(PropertyEnum.LY.getAttr());
+            typeDescribe = PropertyEnum.LY.getDescribe();
+            //工单状态设置为待审核
+            useBill.setStatus(DictTypeConstants.ORDER_PENDING_STATUS);
+        } else if (DictTypeConstants.TK_STATUS.equals(createReqVO.getType())) {
+            //退库工单
+            userNumber = redisUtil.getCode(PropertyEnum.TK.getAttr());
+            typeDescribe = PropertyEnum.TK.getDescribe();
         } else {
-            String attr = PropertyEnum.TK.getAttr();
-            useBill.setUseNumber(redisUtil.getCode(attr));
+            userNumber = null;
+            typeDescribe = null;
         }
+        useBill.setUseNumber(userNumber);
         useBill.setNumbers(createReqVO.getAccountDOList().size());
         useBillMapper.insert(useBill);
-        //领用工单--创建工作流
 
-        //将工单编号和资产列表信息存入到中间表
-        List<StoreResourceDO> accountDOList = createReqVO.getAccountDOList();
-        if (ObjectUtil.isNotEmpty(accountDOList) && !accountDOList.isEmpty()) {
-            //插入数据
-
-            //更改资产状态
-            accountDOList.forEach(e -> {
-                e.setUseNumber(useBill.getUseNumber());
-                e.setPropertyId(e.getId());
-                e.setId(null);
-                if (e.getRfidId() != null) {
-                    RfidConfigDO rfidConfigDO = rfidConfigMapper.selectById(e.getRfidId());
-                    if (ObjectUtil.isNotEmpty(rfidConfigDO)) {
-                        e.setRfidCode(rfidConfigDO.getRfidCode());
+        //2、新增中间表信息并修改资产信息
+        List<AccountDO> accountList = createReqVO.getAccountDOList();
+        if (CollUtil.isNotEmpty(accountList)){
+            accountList.forEach(account -> {
+                //2.1 新增中间表信息(未审核通过的领用轨迹不展示)
+                StoreResourceDO storeResourceDO = StoreResourceDO.builder()
+                        .useNumber(userNumber)
+                        .propertyId(account.getId())
+                        .type(typeDescribe)
+                        .isDisplay(DictTypeConstants.IS_NO_DISPLAYED)
+                        .spaceId(account.getNewSpaceId())
+                        .spaceName(account.getNewSpaceName()).build();
+                if (ObjectUtil.isNotNull(account.getRfidId())){
+                    //查询rfid信息
+                    RfidConfigDO rfidConfigDO = rfidConfigMapper.selectById(account.getRfidId());
+                    if (ObjectUtil.isNotNull(rfidConfigDO)){
+                        storeResourceDO.setRfidCode(rfidConfigDO.getRfidCode());
                     }
                 }
+                storeResourceMapper.insert(storeResourceDO);
 
-                if (PropertyEnum.LY.getValue().equals(useBill.getType().toString())) {
-                    AccountDO accountDO = new AccountDO();
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PENDING);
-                    e.setType(PropertyEnum.LY.getDescribe());
-                    e.setSpaceId(e.getNewSpaceId());
-                    CommonResult<SpaceRespDTO> spaceById = spaceApi.getSpaceById(String.valueOf(e.getNewSpaceId()));
-                    if (spaceById.isSuccess() && ObjectUtil.isNotEmpty(spaceById.getData())) {
-                        e.setSpaceName(spaceById.getData().getSpaceName());
-                    }
-                    LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
-                    lqw.eq(true, AccountDO::getId, e.getPropertyId());
-                    accountMapper.update(accountDO, lqw);
-                } else {
-                    e.setType(PropertyEnum.TK.getDescribe());
-                    e.setSpaceId(e.getNewSpaceId());
-                    e.setSpaceName(e.getNewSpaceName());
-                    AccountDO accountDO = new AccountDO();
-                    accountDO.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
-                    accountDO.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
-                    LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
-                    lqw.eq(true, AccountDO::getId, e.getPropertyId());
-                    accountMapper.update(accountDO, lqw);
+                //2.2 更新资产信息
+                if (PropertyEnum.LY.getValue().equals(createReqVO.getType())){
+                    //领用 -> 资产当前流程状态更新为【领用(待审批)】
+                    account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PENDING);
+                }else if (PropertyEnum.TK.getValue().equals(createReqVO.getType())){
+                    //退库 -> 资产使用状态更新为【闲置中】 资产是否入库修改为【是】
+                    account.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
+                    account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
                 }
-                storeResourceMapper.insert(e);
+                accountMapper.updateById(account);
             });
         }
         // 返回
         return useBill.getId();
-    }
-
-    @Override
-    public Long createCurrencyUseBill(UseBillSaveReqVO createReqVO) {
-        Long scrapBill = this.createUseBill(createReqVO);
-
-        if (DictTypeConstants.LY_STATUS.toString().equals(createReqVO.getType().toString())) {
-            //将数据关联到设备
-            BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
-            // 工作流派单人参数赋值
-            //TODO：去掉bpm
-            Set<Long> longs = new HashSet<>();
-            longs.add(1L);
-            Map<String, Object> processVariables = new HashMap<>();
-            processVariables.put(TaskVariableEnum.ASSIGNS.getKey(), longs);
-            processInstanceCreateReqDTO.setBusinessKey(scrapBill.toString());
-            processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.PROPERTY_USE_BILL_FLOW.getKey());
-            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
-            if (rpcResult.isError()) {
-                //log.error("创建工作流失败: [{}]", rpcResult.getMsg());
-                throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);
-            }
-            UseBillDO useBillDO = new UseBillDO();
-            //修改下工作流的编号
-            useBillDO.setInstanceId(rpcResult.getData());
-            LambdaQueryWrapper<UseBillDO> lqw = Wrappers.lambdaQuery();
-            lqw.eq(true, UseBillDO::getId, scrapBill);
-            useBillMapper.update(useBillDO, lqw);
-        }
-        return scrapBill;
     }
 
     @Override
@@ -209,18 +161,16 @@ public class UseBillServiceImpl implements UseBillService {
     public PageResult<UseBillDO> getUseBillPage(UseBillPageReqVO pageReqVO) {
         PageResult<UseBillDO> useBillDOPageResult = useBillMapper.selectPage(pageReqVO);
         if (ObjectUtil.isNotEmpty(useBillDOPageResult) && ObjectUtil.isNotEmpty(useBillDOPageResult.getList())) {
-
-            if (ObjectUtil.isNotEmpty(pageReqVO.getStatus()) && pageReqVO.getStatus() == 2) {
-                useBillDOPageResult.getList().forEach(e -> {
-                    e.setAccountDOList(accountMapper.selectListByStoreId(e.getUseNumber()));
-                });
+            if (ObjectUtil.isNotEmpty(pageReqVO.getStatus())
+                    && DictTypeConstants.ORDER_APPROVE_STATUS.equals(pageReqVO.getStatus())) {
+                useBillDOPageResult.getList().forEach(
+                        e -> e.setAccountDOList(accountMapper.selectListByStoreId(e.getUseNumber()))
+                );
             } else {
-                useBillDOPageResult.getList().forEach(e -> {
-                    e.setAccountDOList(accountMapper.selectListByTriggerStoreId(e.getUseNumber()));
-                });
+                useBillDOPageResult.getList().forEach(
+                        e -> e.setAccountDOList(accountMapper.selectListByTriggerStoreId(e.getUseNumber()))
+                );
             }
-
-
         }
         return useBillDOPageResult;
     }
@@ -246,49 +196,47 @@ public class UseBillServiceImpl implements UseBillService {
     }
 
     @Override
-    public Boolean handleProcessOrder(UseBillHandleReqVO pageReqVO) {
+    public Boolean handleProcessOrder(UseBillApproveReqVO useBillSaveReqVO) {
         //如果是同意，则改变资产的轨迹和存入轨迹表。如果不同意，则不改变
-        UseBillDO useBillDO = this.getUseBill(pageReqVO.getId());
-        UseBillDO useBillDO1 = new UseBillDO();
-        if (pageReqVO.getStatus() == 1) {
 
-            useBillDO.setStatus(DictTypeConstants.SCRAP_BILL_ORDER_STATUS_1.longValue());
-            //查询关联的资产设备
-        } else {
-            useBillDO.setStatus(DictTypeConstants.SCRAP_BILL_ORDER_STATUS_2.longValue());
+        //1、获取领用工单信息(包括对应的资产list)
+        UseBillDO useBillDO = this.getUseBill(useBillSaveReqVO.getId());
+        if (ObjectUtil.isNull(useBillDO)) {
+            //领用工单信息为null
+            throw exception(USE_BILL_NOT_EXISTS);
         }
-        useBillDO.setResults(pageReqVO.getResult());
-        //修改
+
+        //2、更新工单信息
+        Long userId = SecurityFrameworkUtils.getLoginUserId();
+        String userName = SecurityFrameworkUtils.getLoginUserNickname();
+        useBillDO.setStatus(useBillSaveReqVO.getStatus());
+        useBillDO.setApproverId(userId);
+        useBillDO.setApproverName(userName);
+        useBillDO.setApproveTime(LocalDateTimeUtil.now());
+        useBillDO.setResults(useBillSaveReqVO.getResults());
         useBillMapper.updateById(useBillDO);
-        LambdaQueryWrapper<StoreResourceDO> lqw = Wrappers.lambdaQuery();
-        lqw.eq(true, StoreResourceDO::getUseNumber, useBillDO.getUseNumber());
-        List<StoreResourceDO> list = storeResourceMapper.selectList(lqw);
-        if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
-            list.stream().forEach(e -> {
-                AccountDO accountDO = new AccountDO();
-                if (DictTypeConstants.PROCESS_STATUS_1.equals(pageReqVO.getStatus())) {
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
-                } else {
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PROCEEDING);
+
+        //3、更新资产当前流程状态
+        List<AccountDO> accountList = useBillDO.getAccountDOList();
+        if (CollUtil.isNotEmpty(accountList)) {
+            accountList.forEach(account -> {
+                if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(useBillSaveReqVO.getStatus())) {
+                    //审批通过-当前流程修改为【领用(领用中)】
+                    account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PROCEEDING);
+                }else if (DictTypeConstants.ORDER_REJECT_STATUS.equals(useBillSaveReqVO.getStatus())) {
+                    //审批驳回-当前流程修改为【-】
+                    account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                 }
-                LambdaQueryWrapper<AccountDO> lqws = Wrappers.lambdaQuery();
-                lqws.eq(true, AccountDO::getId, e.getPropertyId());
-                accountMapper.update(accountDO, lqws);
+                accountMapper.updateById(account);
             });
         }
-        //工作流
-        BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
-        reqDTO.setResult(1);
-        reqDTO.setReason(pageReqVO.getResult());
-        reqDTO.setBusinessId(pageReqVO.getId().toString());
-        reqDTO.setId(pageReqVO.getProcTaskId());
-        CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
-        if (commonResult.isError()) {
-            log.error("盘点工单事件: [{}] 派单异常: [{}]", JSONObject.toJSON(reqDTO), commonResult.getMsg());
-            throw exception(TEMPLATE_ORDER_PROCESS_FAILURE);
-        }
-        if (ObjectUtils.isEmpty(commonResult.getData())) {
-            log.error("盘点工单事件: [{}] 派单结果为空: [{}]", JSONObject.toJSON(reqDTO), JSONObject.toJSON(commonResult));
+
+        //4、若审批通过更新资产轨迹(领用)-展示
+        if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(useBillSaveReqVO.getStatus())){
+            StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
+                    StoreResourceDO::getUseNumber, useBillSaveReqVO.getUseNumber()
+            );
+            storeResourceDO.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
         }
         return true;
     }

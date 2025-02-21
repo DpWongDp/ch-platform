@@ -8,63 +8,66 @@ public enum PropertyEnum {
     /**
      * 资产新增功能
      */
-    XZ("0", "新增", "XZ"),
+    XZ(0, "新增", "XZ"),
 
     /**
      * 入库功能
      */
-    RK("1", "入库", "RK"),
+    RK(1, "入库", "RK"),
 
     /**
      * 出库功能
      */
-    CK("2", "出库", "CK"),
+    CK(2, "出库", "CK"),
 
     /**
      * 安装功能
      */
-    AZ("3", "安装", "AZ"),
+    AZ(3, "安装", "AZ"),
 
     /**
      * 拆卸功能
      */
-    CX("4", "拆卸", "CX"),
+    CX(4, "拆卸", "CX"),
 
     /**
      * 领用功能
      */
-    LY("5", "领用", "LY"),
+    LY(5, "领用", "LY"),
 
     /**
      * 退库功能
      */
-    TK("6", "退库", "TK"),
+    TK(6, "退库", "TK"),
 
     /**
      * 报废功能
      */
-    BF("7", "报废", "BF"),
+    BF(7, "报废", "BF"),
 
     /**
      * 报丢功能
      */
-    BD("8", "报丢", "BD"),
+    BD(8, "报丢", "BD"),
 
     /**
      * 转移功能
      */
-    ZY("9", "转移", "ZY"),
+    ZY(9, "转移", "ZY"),
 
     /**
      * 采购功能
      */
-    CG("10","采购","CG");
+    CG(10,"采购","CG");
+
+
+    private final Integer value;
 
     private final String describe;
-    private final String value;
+
     private final String attr;
 
-    PropertyEnum(String value, String describe, String attr) {
+    PropertyEnum(Integer value, String describe, String attr) {
         this.value = value;
         this.describe = describe;
         this.attr = attr;
@@ -74,7 +77,7 @@ public enum PropertyEnum {
      * 根据Key得到枚举的Value
      * 普通for循环遍历，比较判断
      */
-    public static PropertyEnum getEnumType(String value) {
+    public static PropertyEnum getEnumType(Integer value) {
         PropertyEnum[] alarmGrades = PropertyEnum.values();
         for (PropertyEnum alarmGrade : alarmGrades) {
             if (alarmGrade.getValue().equals(value)) {

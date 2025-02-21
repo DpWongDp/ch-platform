@@ -38,7 +38,7 @@ public class StoreBillDO extends BaseDO {
     /**
      * 出入库类型
      */
-    private Long storageType;
+    private Integer storageType;
     /**
      * 出入库类型字典
      */
@@ -59,17 +59,17 @@ public class StoreBillDO extends BaseDO {
     /**
      * 类型(参考枚举property_use_type)
      */
-    private Long type;
+    private Integer type;
     /**
      * 备注
      */
     private String remarks;
     /**
-     * 领用工单
+     * 领用工单/借调工单id
      */
     private Long useBillId;
     /**
-     * 领用工单code
+     * 领用工单/借调工单code
      */
     private String useBillCode;
     /**

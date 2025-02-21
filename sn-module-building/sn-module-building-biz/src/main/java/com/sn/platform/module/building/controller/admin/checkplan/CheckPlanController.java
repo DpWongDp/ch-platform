@@ -92,7 +92,7 @@ public class CheckPlanController {
     @GetMapping("/test")
     @Operation(summary = "test资产巡更计划-生成工单")
     public CommonResult<Boolean> updatePatrolPlanTest() {
-        checkPlanService.createPatrolOrder();
+        checkPlanService.createCheckOrder();
         return success(true);
     }
     @GetMapping("/test-timeout")

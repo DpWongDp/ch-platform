@@ -78,13 +78,9 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     public Long createPatrolData(PatrolOrderSaveReqVO createReqVO) {
         Long patrolOrder = this.createPatrolOrder(createReqVO);
-        //将数据关联到设备
+        // 将数据关联到设备
         BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
         // 工作流派单人参数赋值
-        Set<Long> longs = new HashSet<>();
-        longs.add(1L);
-        Map<String, Object> processVariables = new HashMap<>();
-        processVariables.put(TaskVariableEnum.ASSIGNS.getKey(), longs);
         processInstanceCreateReqDTO.setBusinessKey(patrolOrder.toString());
         processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.PROPERTY_PATROL_ORDER_FLOW.getKey());
         CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
@@ -93,7 +89,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);
         }
 
-        //修改下工作流的编号
+        // 修改下工作流的编号
         createReqVO.setId(patrolOrder);
         createReqVO.setInstanceId(rpcResult.getData());
         this.updatePatrolOrder(createReqVO);
@@ -292,7 +288,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         LambdaQueryWrapper<PatrolOrderDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, PatrolOrderDO::getId, createReqVO.getId());
         int update = patrolOrderMapper.update(patrolOrderSaveReqVO, lqw);
-        //工作流
+        // 工作流
         bpmProcessInstanceApi.cancelProcessInstanceByStartUser(createReqVO.getInstanceId(), "取消");
         return true;
     }
@@ -311,13 +307,13 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
                 patrolOrderDO.setStatus(DictTypeConstants.NOT_START_STATUS);
             } else {
                 patrolOrderDO.setStatus(DictTypeConstants.PENDING_PROCESS_STATUS);
-                //获取工单状态
+                // 获取工单状态
 
             }
         }
         int update = patrolOrderMapper.update(patrolOrderDO, lqw);
 
-        //工作流
+        // 工作流
         BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
         reqDTO.setResult(1);
         reqDTO.setReason("同意");
@@ -372,7 +368,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         LambdaQueryWrapper<PatrolOrderDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, PatrolOrderDO::getId, createReqVO.getId());
         int update = patrolOrderMapper.update(patrolOrderDO, lqw);
-        //工作流
+        // 工作流
         BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
         reqDTO.setResult(1);
         reqDTO.setReason("同意");
@@ -392,9 +388,9 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     @Override
     public String handlerMaintenance(PatrolOrderHandleReqVO handleReqVO) {
-        //获取视频巡更任务完成状态，更新数据-状态。
-        //数据整合，拿到最新状态更新工作流
-        //修改状态
+        // 获取视频巡更任务完成状态，更新数据-状态。
+        // 数据整合，拿到最新状态更新工作流
+        // 修改状态
         LocalDateTime now = LocalDateTime.now();
         PatrolOrderDeviceDO patrolOrderDeviceDO = new PatrolOrderDeviceDO();
         patrolOrderDeviceDO.setStatus(1);
@@ -414,7 +410,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     @Override
     public List<PatrolOrderDO> getPatrolOrderList(PatrolOrderPageReqVO pageReqVO) {
-//        List<PatrolOrderDO> list=patrolOrderMapper.selectListByReqVO(pageReqVO);
+        //        List<PatrolOrderDO> list=patrolOrderMapper.selectListByReqVO(pageReqVO);
         return null;
     }
 
@@ -427,9 +423,9 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
                 patrolOrderDO.setTaskStartTime(now);
                 patrolOrderDO.setStatus(DictTypeConstants.PROCESS_PROGRESS_STATUS);
                 patrolOrderMapper.updateById(patrolOrderDO);
-                //将工作流的状态更改为数据
+                // 将工作流的状态更改为数据
 
-                //工作流
+                // 工作流
                 BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
                 reqDTO.setResult(1);
                 reqDTO.setReason("同意");
@@ -480,18 +476,18 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
             LocalDateTime now = LocalDateTime.now();
             if (now.isBefore(patrolOrderDO.getCompleteEndTime())) {
-                //正常完成
+                // 正常完成
                 patrolOrderDO.setStatus(DictTypeConstants.COMPLETED_NORMALLY_STATUS);
                 reqDTO.setResult(1);
             } else {
-                //超时完成
+                // 超时完成
                 patrolOrderDO.setStatus(DictTypeConstants.TIMEOUT_COMPLETED_STATUS);
                 reqDTO.setResult(2);
             }
             patrolOrderDO.setTaskEndTime(now);
             patrolOrderDO.setReportInfo(handleReqVO.getReportInfo());
             patrolOrderMapper.updateById(patrolOrderDO);
-            //工作流
+            // 工作流
 
             reqDTO.setReason("同意");
             reqDTO.setBusinessId(patrolOrderDO.getId().toString());

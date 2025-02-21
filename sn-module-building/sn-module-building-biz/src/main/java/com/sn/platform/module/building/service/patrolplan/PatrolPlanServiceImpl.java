@@ -78,7 +78,8 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
     private AccountService accountService;
     @Resource
     private BpmTaskApi bpmTaskApi;
-    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    @Resource
     private AdminUserApi adminUserApi;
 
     @Override
@@ -97,7 +98,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
             LocalDateTime endsTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
             // 转换为毫秒级时间戳
             long endTimestampMillis = endsTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
-            //获取cron
+            // 获取cron
             CronPattern cronPattern = CronPattern.of(createReqVO.getCronString());
             Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC+8")));
             calendar.setTime(new Date());
@@ -120,7 +121,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
     @Transactional(rollbackFor = Exception.class)
     public Long createPatrolPlanAndProperty(PatrolPlanSaveReqVO createReqVO) {
         Long patrolPlanId = this.createPatrolPlan(createReqVO);
-        //插入资产计划关联资产数据
+        // 插入资产计划关联资产数据
         LambdaQueryWrapper<PatrolPlanDeviceDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, PatrolPlanDeviceDO::getPlanId, patrolPlanId);
         patrolPlanDeviceMapper.delete(lqw);
@@ -151,7 +152,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
             LocalDateTime endsTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
             // 转换为毫秒级时间戳
             long endTimestampMillis = endsTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
-            //获取cron
+            // 获取cron
             CronPattern cronPattern = CronPattern.of(updateReqVO.getCronString());
             Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC+8")));
             calendar.setTime(new Date());
@@ -166,12 +167,12 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
             updateObj.setCycleValue(1);
         }
         patrolPlanMapper.updateById(updateObj);
-        //更改巡更关联的资产
+        // 更改巡更关联的资产
         LambdaQueryWrapper<PatrolPlanDeviceDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, PatrolPlanDeviceDO::getPlanId, updateReqVO.getId());
         patrolPlanDeviceMapper.delete(lqw);
         if (ObjectUtils.isNotEmpty(updateReqVO.getPropertyDOList()) && updateReqVO.getPropertyDOList().size() > 0) {
-            updateReqVO.getPropertyDOList().stream().forEach(e -> {
+            updateReqVO.getPropertyDOList().forEach(e -> {
                 e.setPlanId(updateReqVO.getId());
             });
             patrolPlanDeviceMapper.insertBatch(updateReqVO.getPropertyDOList());
@@ -200,14 +201,14 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
             LambdaQueryWrapper<PatrolPlanDeviceDO> lqw = Wrappers.lambdaQuery();
             lqw.eq(true, PatrolPlanDeviceDO::getPlanId, planDO.getId());
             List<PatrolPlanDeviceDO> list = patrolPlanDeviceMapper.selectList(lqw);
-            if (list.size() > 0) {
+            if (CollUtil.isNotEmpty(list)) {
                 for (PatrolPlanDeviceDO patrolPlanDO : list) {
                     AccountDO accountDO = accountService.getAccount(Long.valueOf(patrolPlanDO.getPropertyId()));
                     accountDOList.add(accountDO);
                 }
             }
         }
-        //转换
+        // 转换
         planDO.setPeriodStringStartTime(planDO.getPeriodStartTime().format(formatter));
         planDO.setPeriodStringEndTime(planDO.getPeriodEndTime().format(formatter));
         planDO.setAccountDOList(accountDOList);
@@ -237,8 +238,6 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
 
     @Override
     public void createPatrolOrder() {
-        // 忽略租户查询所有数据
-        // TenantContextHolder.setIgnore(true);
         List<PatrolPlanDO> list = patrolPlanMapper.selectList(
                 Wrappers.<PatrolPlanDO>lambdaQuery()
                         .eq(PatrolPlanDO::getStatus, 1)
@@ -246,7 +245,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
                         .le(PatrolPlanDO::getPeriodStartTime, LocalDateTime.now())
                         .ge(PatrolPlanDO::getPeriodEndTime, LocalDateTime.now())
         );
-        //获取本日的开始时间和结束时间
+        // 获取本日的开始时间和结束时间
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime startTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MIN);
         // 转换为毫秒级时间戳
@@ -255,19 +254,14 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
         // 转换为毫秒级时间戳
         long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
         list.forEach(e -> {
-            // //重新设置租户
-            // Long tenantId = e.getTenantId();
-            // TenantContextHolder.setIgnore(false);
-            // TenantContextHolder.setTenantId(tenantId);
-
-            //获取默认流程发起人
+            // 获取默认流程发起人
             AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
             LoginUser loginUser = new LoginUser();
             loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
             loginUser.setId(userRespDTO.getId());
             SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
 
-            //获取cron
+            // 获取cron
             CronPattern cronPattern = CronPattern.of(e.getCronString());
             Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC+8")));
             calendar.setTime(new Date());
@@ -277,26 +271,22 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
                     endTimestampMillis,
                     25,
                     true);
-            if (CollUtil.isNotEmpty(matchedDates)) {
-                matchedDates.forEach(m -> {
-                    //根据返回的时间列表,增加工单数据
-                    PatrolOrderSaveReqVO patrolOrderCreateReqVO = new PatrolOrderSaveReqVO();
-                    patrolOrderCreateReqVO.setPlanId(e.getId());
-                    m.setHours(m.getHours() + e.getProduceOrderTime());
-                    patrolOrderCreateReqVO.setCompleteStartTime(m.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
-                    this.createPatrolOrderInfo(patrolOrderCreateReqVO);
-
-                });
+            if (CollUtil.isEmpty(matchedDates)) {
+                return;
             }
+            matchedDates.forEach(m -> {
+                // 根据返回的时间列表,增加工单数据
+                PatrolOrderSaveReqVO patrolOrderCreateReqVO = new PatrolOrderSaveReqVO();
+                patrolOrderCreateReqVO.setPlanId(e.getId());
+                m.setHours(m.getHours() + e.getProduceOrderTime());
+                patrolOrderCreateReqVO.setCompleteStartTime(m.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
+                this.createPatrolOrderInfo(patrolOrderCreateReqVO);
+            });
         });
     }
 
     public void createPatrolOrderInfo(PatrolOrderSaveReqVO patrolOrderCreateReqVO) {
-        LoginUser loginUser = new LoginUser();
-        loginUser.setId(Long.valueOf(1));
-        loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
-        SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
-        //查找一条维保计划
+        // 查找一条维保计划
         PatrolPlanDO patrolPlanDO = patrolPlanMapper.selectById(patrolOrderCreateReqVO.getPlanId());
         if (ObjectUtil.isNotEmpty(patrolPlanDO)) {
             patrolOrderCreateReqVO.setOrderNumber("PD" + System.currentTimeMillis());
@@ -310,8 +300,8 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
             LambdaQueryWrapper<PatrolPlanDeviceDO> wrapper = Wrappers.lambdaQuery();
             wrapper.eq(true, PatrolPlanDeviceDO::getPlanId, patrolOrderCreateReqVO.getPlanId());
             List<PatrolPlanDeviceDO> list = patrolPlanDeviceMapper.selectList(wrapper);
-            if (ObjectUtils.isNotEmpty(list) && list.size() > 0) {
-                list.stream().forEach(e -> {
+            if (CollUtil.isNotEmpty(list)) {
+                list.forEach(e -> {
                     PatrolOrderDeviceDO patrolOrderDeviceDO = new PatrolOrderDeviceDO();
                     patrolOrderDeviceDO.setOrderId(patrolOrder);
                     patrolOrderDeviceDO.setStatus(0);
@@ -373,14 +363,14 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
         LoginUser loginUser = new LoginUser();
         loginUser.setId(Long.valueOf(235L));
         loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
-        //当前时间
+        // 当前时间
         LocalDateTime now = LocalDateTime.now();
         LambdaQueryWrapper<PatrolOrderDO> lqw = Wrappers.lambdaQuery();
         String ids = "9d1923a8-ad64-11ef-a698-f46b8c024682";
         lqw.eq(true, PatrolOrderDO::getInstanceId, ids);
         PatrolOrderDO list = patrolOrderMapper.selectById("1862049726272651266");
         if (ObjectUtil.isNotEmpty(list)) {
-//            list.stream().forEach(e->{
+            //            list.stream().forEach(e->{
             BpmTaskTodoPageReqDTO dto = new BpmTaskTodoPageReqDTO();
             dto.setUserId(235L);
             dto.setProcessInstanceId(list.getInstanceId());
@@ -398,7 +388,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
             // 通过审批操作
             CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.rejectResult(reqDTO);
             System.out.println(commonResult.getData());
-//            });
+            //            });
         }
 
     }

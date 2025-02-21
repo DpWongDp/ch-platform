@@ -63,7 +63,7 @@ public class StoreResourceDO extends BaseDO {
     /**
      * 是否展示(0:否,1:是)
      */
-    private Long isDisplay;
+    private Integer isDisplay;
     /**
      * 情况说明
      */
