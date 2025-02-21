@@ -22,6 +22,7 @@ import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapp
 import com.sn.platform.module.building.dal.mysql.usebill.UseBillMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.enums.PropertyEnum;
+import com.sn.platform.module.building.service.account.AccountService;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
 import com.sn.platform.module.system.api.user.AdminUserApi;
@@ -32,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -61,6 +63,8 @@ public class UseBillServiceImpl implements UseBillService {
     private DictDataApi dictDataApi;
     @Resource
     private AdminUserApi adminUserApi;
+    @Resource
+    private AccountService accountService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -92,7 +96,7 @@ public class UseBillServiceImpl implements UseBillService {
         List<AccountDO> accountList = createReqVO.getAccountDOList();
         if (CollUtil.isNotEmpty(accountList)){
             accountList.forEach(account -> {
-                //2.1 新增中间表信息(未审核通过的领用轨迹不展示)
+                //2.1 新增中间表信息(未审核通过的领用轨迹不展示,资产默认未退库)
                 StoreResourceDO storeResourceDO = StoreResourceDO.builder()
                         .useNumber(userNumber)
                         .propertyId(account.getId())
@@ -107,6 +111,10 @@ public class UseBillServiceImpl implements UseBillService {
                         storeResourceDO.setRfidCode(rfidConfigDO.getRfidCode());
                     }
                 }
+                if (DictTypeConstants.LY_STATUS.equals(createReqVO.getType())){
+                    //领用:中间表设置为未退库
+                    storeResourceDO.setReturnType(0);
+                }
                 storeResourceMapper.insert(storeResourceDO);
 
                 //2.2 更新资产信息
@@ -119,6 +127,17 @@ public class UseBillServiceImpl implements UseBillService {
                     account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
                 }
                 accountMapper.updateById(account);
+
+                //2.3 若为退库，需在中间表中更新领用-资产的【是否退库】类型字段为是
+                if (DictTypeConstants.TK_STATUS.equals(createReqVO.getType())){
+                    //退库
+                    StoreResourceDO lyResource = storeResourceMapper.selectOne(
+                            StoreResourceDO::getUseNumber, createReqVO.getLinkCode(),
+                            StoreResourceDO::getPropertyId, account.getId()
+                    );
+                    lyResource.setReturnType(1);
+                    storeResourceMapper.updateById(lyResource);
+                }
             });
         }
         // 返回
@@ -241,4 +260,24 @@ public class UseBillServiceImpl implements UseBillService {
         return true;
     }
 
+    @Override
+    public List<AccountDO> getAccountList(String orderCode) {
+        List<AccountDO> resultList = new ArrayList<>();
+        //查出当前领用工单的未退库资产
+        List<StoreResourceDO> storeResourceList = storeResourceMapper.selectList(
+                StoreResourceDO::getUseNumber, orderCode,
+                StoreResourceDO::getReturnType, 0
+        );
+        //只有状态为【在用中】且当前流程为空的资产才可以退库
+        if (CollUtil.isNotEmpty(storeResourceList)) {
+            resultList = storeResourceList.stream()
+                    .map(storeResourceDO -> accountService.getAccountById(storeResourceDO.getPropertyId()))
+                    .filter(
+                            accountDO -> DictTypeConstants.PROPERTY_USE_INSTALL_STATUS.equals(accountDO.getStatus())
+                                    && DictTypeConstants.CURRENT_PROCESS_STATUS_NULL.equals(accountDO.getExecuteStatus())
+                    )
+                    .toList();
+        }
+        return resultList;
+    }
 }

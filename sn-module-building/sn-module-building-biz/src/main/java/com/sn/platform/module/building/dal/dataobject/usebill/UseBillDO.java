@@ -89,6 +89,11 @@ public class UseBillDO extends BaseDO {
     private LocalDateTime approveTime;
 
     /**
+     * 关联工单code(退库工单需关联领用工单)
+     */
+    private String linkCode;
+
+    /**
      * 登记人名字
      */
     @TableField(exist = false)

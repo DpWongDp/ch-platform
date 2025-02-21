@@ -6,7 +6,9 @@ import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.usebill.vo.*;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.usebill.UseBillDO;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.service.usebill.UseBillService;
@@ -96,4 +98,13 @@ public class UseBillController {
         return success(result);
     }
 
+    @GetMapping("/get-account-list")
+    @Operation(summary = "获取领用单有效资产(过滤掉已退库、维修中、已报废、已报丢及在流程中的资产)")
+    public CommonResult<List<AccountRespVO>> getAccountList(@RequestParam("orderCode") String orderCode) {
+        List<AccountDO> accountList = useBillService.getAccountList(orderCode);
+        List<AccountRespVO> resultList = accountList.stream()
+                .map(accountDO -> BeanUtils.toBean(accountDO, AccountRespVO.class))
+                .toList();
+        return success(resultList);
+    }
 }

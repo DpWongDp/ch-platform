@@ -72,4 +72,7 @@ public class UseBillRespVO {
     @Schema(description = "审批时间")
     private String approveTime;
 
+    @Schema(description = "关联编号")
+    private String linkCode;
+
 }

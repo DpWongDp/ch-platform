@@ -15,7 +15,7 @@ public class UseBillSaveReqVO {
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "8581")
     private Long id;
 
-    @Schema(description = "领用编号", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "领用/退库编号", requiredMode = Schema.RequiredMode.REQUIRED)
     private String useNumber;
 
     @Schema(description = "领用人/退库人id", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -45,4 +45,7 @@ public class UseBillSaveReqVO {
 
     @Schema(description = "设备list")
     private List<AccountDO> accountDOList;
+
+    @Schema(description = "关联编号")
+    private String linkCode;
 }

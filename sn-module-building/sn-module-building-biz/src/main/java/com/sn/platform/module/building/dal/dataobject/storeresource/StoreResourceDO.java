@@ -20,55 +20,41 @@ import lombok.*;
 @AllArgsConstructor
 public class StoreResourceDO extends BaseDO {
 
-    /**
-     * 主键
-     */
     @TableId(type = IdType.AUTO)
     private Long id;
-    /**
-     * 编号
-     */
+
     @Schema(description = "编号")
     private String useNumber;
-    /**
-     * 资产台账id
-     */
+
     private Long propertyId;
-    /**
-     * 类型
-     */
+
     @Schema(description = "类型")
     private String type;
-    /**
-     * 空间名字
-     */
+
     @Schema(description = "空间名字")
     private String spaceName;
-    /**
-     * 位置id
-     */
+
     @Schema(description = "位置id")
     private Long spaceId;
 
-    /**
-     *  rfidCode
-     */
     @Schema(description = "rfidCode")
     private String rfidCode;
+
+    @Schema(description = "是否展示(0:否,1:是)")
+    private Integer isDisplay;
+
+    @Schema(description = "是否退库(领用工单绑定的资产是否已退库 0:否;1:是)")
+    private Integer returnType;
+
+    @Schema(description = "情况说明")
+    private String remarks;
+
     /**
-     * 新的空间id
+     * rfidId
      */
     @TableField(exist = false)
     private Long rfidId;
-    /**
-     * 是否展示(0:否,1:是)
-     */
-    private Integer isDisplay;
-    /**
-     * 情况说明
-     */
-    @Schema(description = "情况说明")
-    private String remarks;
+
     /**
      * 新的空间id
      */

@@ -4,6 +4,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillApproveReqVO;
 import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillPageReqVO;
 import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.usebill.UseBillDO;
 import jakarta.validation.Valid;
 
@@ -66,4 +67,11 @@ public interface UseBillService {
      * @return 资产领用退库管理
      */
     Boolean handleProcessOrder(@Valid UseBillApproveReqVO useBillSaveReqVO);
+
+    /**
+     * 根据领用工单编号获取有效资产list(过滤掉维修中、已报修、已报丢及在流程中的资产)
+     * @param orderCode 领用工单code
+     * @return 有效资产list
+     */
+    List<AccountDO> getAccountList(String orderCode);
 }

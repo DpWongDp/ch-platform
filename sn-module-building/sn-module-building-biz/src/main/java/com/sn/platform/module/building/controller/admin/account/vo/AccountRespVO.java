@@ -27,9 +27,11 @@ public class AccountRespVO {
     @Schema(description = "资产品类", requiredMode = Schema.RequiredMode.REQUIRED, example = "9462")
     @ExcelProperty("资产品类")
     private Long propertyTypeId;
+
     @Schema(description = "资产品类", requiredMode = Schema.RequiredMode.REQUIRED, example = "9462")
     @ExcelProperty("资产品类")
     private String propertyTypeName;
+
     @Schema(description = "资产名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")
     @ExcelProperty("资产名称")
     private String propertyName;
@@ -41,6 +43,7 @@ public class AccountRespVO {
     @Schema(description = "资产使用状态(0:已登记,1:闲置中,2:在用中,3:维修中,4:已报废,5:已报丢)", example = "2")
     @ExcelProperty("资产使用状态(0:已登记,1:闲置中,2:在用中,3:维修中,4:已报废,5:已报丢)")
     private Integer status;
+
     @Schema(description = "字典(property_current_process_status)", example = "2")
     @ExcelProperty("字典(property_current_process_status)")
     private Integer executeStatus;
@@ -107,10 +110,13 @@ public class AccountRespVO {
 
     @Schema(description = "挂账人账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private String userName;
+
     @Schema(description = "挂账人名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private String nickname;
+
     @Schema(description = "挂账人所属部门名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private String userDeptName;
+
     @Schema(description = "挂账人所属部门id", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private Long userDeptId;
     /**
