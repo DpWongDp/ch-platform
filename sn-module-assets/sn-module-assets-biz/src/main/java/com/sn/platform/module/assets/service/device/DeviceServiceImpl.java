@@ -70,6 +70,7 @@ import com.sn.platform.module.energy.api.metering.MeteringApi;
 import com.sn.platform.module.energy.api.metering.dto.DeviceElectricityReqDTO;
 import com.sn.platform.module.infra.api.file.FileApi;
 import com.sn.platform.module.infra.api.file.dto.FileCreateReqDTO;
+import com.sn.platform.module.infra.api.file.dto.FileResultRespVO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.EventAlarmChildTypeRespDTO;
 import com.sn.platform.module.security.api.security.dto.EventAlarmPointCountDTO;
@@ -1130,27 +1131,38 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public void updateQrCode(String id) throws Exception {
-        InputStream pngInStream = QR.getInputStream();
-        byte[] bytes = IOUtils.toByteArray(pngInStream);
         List<DeviceDO> deviceList = new ArrayList<>();
-        if (id != null) {
+        if (StrUtil.isNotBlank(id)) {
             DeviceDO device = getDeviceById(id);
             deviceList.add(device);
         } else {
             deviceList = getDeviceList(new DeviceExportReqVO());
         }
         if (CollUtil.isNotEmpty(deviceList)) {
+            InputStream pngInStream = QR.getInputStream();
+            byte[] bytes = IOUtils.toByteArray(pngInStream);
             for (DeviceDO device : deviceList) {
-                fileApi.deleteByName(device.getId() + ".png");
-                BufferedImage imageBuff = QRcodeImageFont.drawString(device, bytes, resourceFile_PingFangSCRegular.getInputStream());
-                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-                ImageIO.write(imageBuff, "png", outputStream);
-                InputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
-                FileCreateReqDTO createReqDTO = new FileCreateReqDTO();
-                createReqDTO.setName(device.getId() + ".png");
-                createReqDTO.setPath(device.getId() + ".png");
-                createReqDTO.setContent(IOUtils.toByteArray(inputStream));
-                fileApi.createFilesOrigin(createReqDTO);
+                if(StrUtil.isBlank(device.getQrcodeUrl())){
+                    log.info("[updateQrCode]当前设备已存在二维码图片:[{}]", device.getId());
+                    continue;
+                }
+                try {
+                    fileApi.deleteByName(device.getId() + ".png");
+                    BufferedImage imageBuff = QRcodeImageFont.drawString(device, bytes, resourceFile_PingFangSCRegular.getInputStream());
+                    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+                    ImageIO.write(imageBuff, "png", outputStream);
+                    InputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
+                    FileCreateReqDTO createReqDTO = new FileCreateReqDTO();
+                    createReqDTO.setName(device.getId() + ".png");
+                    createReqDTO.setPath(device.getId() + ".png");
+                    createReqDTO.setContent(IOUtils.toByteArray(inputStream));
+                    FileResultRespVO fileResult = fileApi.createFilesOrigin(createReqDTO).getCheckedData();
+
+                    device.setQrcodeUrl(fileResult.getUrl());
+                    deviceMapper.updateById(device);
+                } catch (Exception e) {
+                    log.error("[updateQrCode]更新设备二维码失败:[{}]",e.getMessage(),e);
+                }
             }
         }
     }
@@ -1159,12 +1171,12 @@ public class DeviceServiceImpl implements DeviceService {
     public IPage<DeviceDO> selectDeviceListByProductCategoryCode(IPage<DeviceDO> page, DevicePageReqVO pageVO) {
         return deviceMapper.selectDevicePageOnCategoryCode(page,pageVO);
     }
-    
+
     @Override
     public BaseMapperX<DeviceDO> getBaseMapper() {
         return deviceMapper;
     }
-    
+
     @Override
     public List<DeviceDO> getDeviceListByCategoryCode(String productCategoryCode) {
         return deviceMapper.selectDeviceListByCategoryCode(productCategoryCode);
@@ -1394,7 +1406,7 @@ public class DeviceServiceImpl implements DeviceService {
         PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectPage(reqVO);
         return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
     }
-    
+
     @Override
     public ProductCategoryRespVO getProductCategory(String deviceId) {
         if (ObjectUtil.isNull(deviceId)) {

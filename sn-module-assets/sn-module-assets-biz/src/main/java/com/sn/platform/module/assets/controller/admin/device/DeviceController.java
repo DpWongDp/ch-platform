@@ -193,13 +193,6 @@ public class DeviceController {
     public void exportDeviceExcel(@Valid DeviceExportReqVO exportReqVO,
               HttpServletResponse response) throws IOException {
         List<DeviceDO> list = deviceService.getDeviceList(exportReqVO);
-        if (list.size() > 0) {
-            for (DeviceDO deviceDO : list) {
-                CommonResult<String> urlByPath = fileApi.getUrlByPath(deviceDO.getId() + "" + ".png");
-                String checkedData = urlByPath.getCheckedData();
-                deviceDO.setQrcodeUrl(checkedData);
-            }
-        }
         // 导出 Excel
         List<DeviceExcelVO> datas = DeviceConvert.INSTANCE.convertList02(list);
         datas.forEach(device -> {
