@@ -55,6 +55,10 @@ public interface UseBillMapper extends BaseMapperX<UseBillDO> {
         if (reqVO.getCreator()!=null){
             lqw.eq(true,UseBillDO::getCreator,reqVO.getCreator());
         }
+        if (ObjectUtil.isNotEmpty(reqVO.getCreateTime())&&reqVO.getCreateTime().length>0){
+            lqw.ge(true,UseBillDO::getCreateTime,reqVO.getCreateTime()[0]);
+            lqw.lt(true,UseBillDO::getCreateTime,reqVO.getCreateTime()[1]);
+        }
         lqw.orderByDesc(UseBillDO::getId);
         return selectList(lqw);
     }
