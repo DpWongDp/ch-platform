@@ -81,15 +81,16 @@ public interface DictTypeConstants {
     /**
      * 报废
      */
-    Integer BF_STATUS = 0;
+    Integer BF_STATUS = 7;
     /**
      * 报丢
      */
-    Integer BD_STATUS = 1;
+    Integer BD_STATUS = 8;
     /**
      * 转移
      */
-    Integer ZY_STATUS = 2;
+    Integer ZY_STATUS = 9;
+
     /**
      * 日巡
      */

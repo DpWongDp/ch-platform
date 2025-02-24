@@ -31,7 +31,7 @@ public class ScrapBillDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 领用编号
+     * 报废/报丢/转移编号
      */
     private String useNumber;
     /**
@@ -39,12 +39,12 @@ public class ScrapBillDO extends BaseDO {
      */
     private Long scrapType;
     /**
-     * 登记类型
+     * 登记类型名称
      */
     @TableField(exist = false)
     private String scrapTypeName;
     /**
-     * 领用日期
+     * 资产数量
      */
     private Integer numbers;
     /**
@@ -64,7 +64,7 @@ public class ScrapBillDO extends BaseDO {
      */
     private Long status;
     /**
-     * 工单状态
+     * 工单状态名称
      */
     @TableField(exist = false)
     private String statusName;

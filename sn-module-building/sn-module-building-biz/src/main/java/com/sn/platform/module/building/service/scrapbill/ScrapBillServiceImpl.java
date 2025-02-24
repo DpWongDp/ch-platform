@@ -79,7 +79,13 @@ public class ScrapBillServiceImpl implements ScrapBillService {
     public Long createScrapBill(ScrapBillSaveReqVO createReqVO) {
         // 插入
         ScrapBillDO scrapBill = BeanUtils.toBean(createReqVO, ScrapBillDO.class);
-        //生成一张入库单，更改当前资产的状态
+        //生成一张报废/报丢/转移单，更改当前资产的状态
+
+
+
+
+
+
         if (DictTypeConstants.BF_STATUS == scrapBill.getType().intValue()) {
             String attr = PropertyEnum.BF.getAttr();
             scrapBill.setUseNumber(redisUtil.getCode(attr));
@@ -95,9 +101,9 @@ public class ScrapBillServiceImpl implements ScrapBillService {
         //生成工作流工单--将资产信息先存到中间表里面
         //将工单编号和资产列表信息存入到中间表
         List<StoreResourceDO> accountDOList = createReqVO.getAccountDOList();
-        if (ObjectUtil.isNotEmpty(accountDOList) && accountDOList.size() > 0) {
+        if (ObjectUtil.isNotEmpty(accountDOList) && !accountDOList.isEmpty()) {
             //更改资产状态
-            accountDOList.stream().forEach(e -> {
+            accountDOList.forEach(e -> {
                 e.setUseNumber(scrapBill.getUseNumber());
                 e.setPropertyId(e.getId());
                 e.setId(null);
