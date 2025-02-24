@@ -36,7 +36,7 @@ public class HomeCockpitReportController {
     @Operation(summary = "统计近12个月的能耗信息")
     public CommonResult<List<HomeEnergyStatisticsRespVO>> statisticsYearValue(@RequestParam("energyType") Integer energyType){
         return CommonResult.success(homeCockpitReportService.statisticsYearValue(energyType,
-                DateHistogramInterval.MONTH, LocalDateTimeUtils.last12months(), "yyyy-MM"));
+                DateHistogramInterval.MONTH, LocalDateTimeUtils.lastYear(), "yyyy-MM"));
     }
 
     @GetMapping("/statistics/dosage")
