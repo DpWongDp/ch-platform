@@ -214,25 +214,27 @@ public class ScrapBillServiceImpl implements ScrapBillService {
 
     @Override
     public List<ScrapBillDO> getScrapBillList(ScrapBillPageReqVO pageReqVO) {
-        List<ScrapBillDO> scrapBillDOS = scrapBillMapper.selectListByReqVO(pageReqVO);
-        if (ObjectUtil.isNotEmpty(scrapBillDOS) && !scrapBillDOS.isEmpty()) {
-            scrapBillDOS.forEach(e -> {
-                CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(e.getCreator()));
+        List<ScrapBillDO> scrapBillList = scrapBillMapper.selectListByReqVO(pageReqVO);
+        if (CollUtil.isNotEmpty(scrapBillList)) {
+            scrapBillList.forEach(scrapBillDO -> {
+                CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(scrapBillDO.getCreator()));
                 if (user.isSuccess() && ObjectUtil.isNotEmpty(user.getData())) {
-                    e.setCreatorName(user.getData().getNickname());
+                    scrapBillDO.setCreatorName(user.getData().getNickname());
                 }
-                CommonResult<DictDataRespDTO> scrapBillOrderStatus = dictDataApi.getDictData("scrap_bill_order_status", e.getStatus().toString());
+                CommonResult<DictDataRespDTO> scrapBillOrderStatus = dictDataApi.getDictData("scrap_bill_order_status", scrapBillDO.getStatus().toString());
                 if (scrapBillOrderStatus.isSuccess() && ObjectUtil.isNotEmpty(scrapBillOrderStatus)) {
-                    e.setStatusName(scrapBillOrderStatus.getData().getLabel());
+                    scrapBillDO.setStatusName(scrapBillOrderStatus.getData().getLabel());
                 }
-                if (DictTypeConstants.BF_STATUS.toString().equals(e.getScrapType().toString())) {
-                    e.setScrapTypeName("报废");
-                } else {
-                    e.setScrapTypeName("报丢");
+                if (DictTypeConstants.BF_STATUS.equals(scrapBillDO.getType())) {
+                    scrapBillDO.setScrapTypeName("报废");
+                }else if (DictTypeConstants.BD_STATUS.equals(scrapBillDO.getType())) {
+                    scrapBillDO.setScrapTypeName("报丢");
+                }else if (DictTypeConstants.ZY_STATUS.equals(scrapBillDO.getType())) {
+                    scrapBillDO.setScrapTypeName("转移");
                 }
             });
         }
-        return scrapBillDOS;
+        return scrapBillList;
     }
 
     @Override

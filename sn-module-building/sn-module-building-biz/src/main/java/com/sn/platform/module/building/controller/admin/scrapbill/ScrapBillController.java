@@ -78,7 +78,7 @@ public class ScrapBillController {
                                      HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<ScrapBillDO> list = scrapBillService.getScrapBillList(pageReqVO);
-        if (ObjectUtil.isNotEmpty(pageReqVO.getType()) && DictTypeConstants.ZY_STATUS.toString().equals(pageReqVO.getType().toString())) {
+        if (ObjectUtil.isNotEmpty(pageReqVO.getType()) && DictTypeConstants.ZY_STATUS.equals(pageReqVO.getType())) {
             //导出转移
             // 导出 Excel
             ExcelUtils.write(response, "转移管理.xls", "数据", ScrapBillTransferRespVO.class,
