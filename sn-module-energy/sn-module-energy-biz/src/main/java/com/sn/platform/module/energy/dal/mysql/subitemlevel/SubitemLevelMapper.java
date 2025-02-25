@@ -5,6 +5,7 @@ import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.energy.controller.admin.subitemlevel.vo.SubitemLevelExportReqVO;
 import com.sn.platform.module.energy.controller.admin.subitemlevel.vo.SubitemLevelPageReqVO;
+import com.sn.platform.module.energy.controller.admin.subitemlevel.vo.SubitemLevelTreeRepVO;
 import com.sn.platform.module.energy.dal.dataobject.subitemlevel.SubitemLevelDO;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -17,6 +18,12 @@ import java.util.List;
  */
 @Mapper
 public interface SubitemLevelMapper extends BaseMapperX<SubitemLevelDO> {
+
+    /**
+     * 获取所有树数据
+     * @return 所有树
+     */
+    List<SubitemLevelTreeRepVO> getAllTree();
 
     default PageResult<SubitemLevelDO> selectPage(SubitemLevelPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SubitemLevelDO>()

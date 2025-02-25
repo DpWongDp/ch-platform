@@ -9,4 +9,9 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="getAllTree" resultType="com.sn.platform.module.energy.controller.admin.subitemlevel.vo.SubitemLevelTreeRepVO">
+        SELECT p.id,p.parent_id,p.name,p.code,p.remarks,
+        (SELECT COUNT(1) FROM energy_subitem_level WHERE parent_id = p.id) treeCount
+        FROM energy_subitem_level p
+    </select>
 </mapper>

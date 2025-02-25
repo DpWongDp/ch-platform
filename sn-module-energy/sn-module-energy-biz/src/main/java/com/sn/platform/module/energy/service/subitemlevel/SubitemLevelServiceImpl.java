@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.service.subitemlevel;
 
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -7,18 +8,16 @@ import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
-import com.sn.platform.module.energy.controller.admin.subitemlevel.vo.SubitemLevelCreateReqVO;
-import com.sn.platform.module.energy.controller.admin.subitemlevel.vo.SubitemLevelExportReqVO;
-import com.sn.platform.module.energy.controller.admin.subitemlevel.vo.SubitemLevelPageReqVO;
-import com.sn.platform.module.energy.controller.admin.subitemlevel.vo.SubitemLevelUpdateReqVO;
+import com.sn.platform.module.energy.controller.admin.subitemlevel.vo.*;
 import com.sn.platform.module.energy.convert.subitemlevel.SubitemLevelConvert;
 import com.sn.platform.module.energy.dal.dataobject.subitemlevel.SubitemLevelDO;
 import com.sn.platform.module.energy.dal.mysql.subitemlevel.SubitemLevelMapper;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -70,14 +69,32 @@ public class SubitemLevelServiceImpl implements SubitemLevelService {
         if (!StrUtil.equals(existsSubitemLevelDO.getCode(), updateReqVO.getCode())) {
             validateSubitemLevelExists(updateReqVO.getCode());
         }
-        if(ObjUtil.isNotNull(updateReqVO.getParentId()) && updateReqVO.getId().equals(updateReqVO.getParentId())){
-            throw exception("上级不能是自己，请重新选择");
+        List<SubitemLevelTreeRepVO> allTree = subitemLevelMapper.getAllTree();
+        List<Long> idsList = new ArrayList<>();
+        idsList.add(updateReqVO.getId());
+        getSubSubitemLevelIds(idsList, allTree, updateReqVO.getId());
+        if(ObjUtil.isNotNull(updateReqVO.getParentId()) && idsList.contains(updateReqVO.getParentId())){
+            throw exception("上级不能是自己和自己子级，请重新选择");
         }
+
         // 更新
         SubitemLevelDO updateObj = SubitemLevelConvert.INSTANCE.convert(updateReqVO);
         subitemLevelMapper.updateById(updateObj);
     }
-    
+
+    private void getSubSubitemLevelIds(List<Long> idsList,List<SubitemLevelTreeRepVO> list, Long parentId) {
+        if (ArrayUtil.isNotEmpty(list)) {
+            for (SubitemLevelTreeRepVO vo : list) {
+                if (null != parentId && parentId.equals(vo.getParentId())) {
+                    if (vo.getTreeCount() > 0) {
+                        getSubSubitemLevelIds(idsList, list, vo.getId());
+                    }
+                    idsList.add(vo.getId());
+                }
+            }
+        }
+    }
+
     @Override
     public void deleteSubitemLevel(Long id) {
         // 校验存在
