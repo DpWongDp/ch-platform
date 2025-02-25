@@ -146,36 +146,6 @@ public class ScrapBillServiceImpl implements ScrapBillService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Long createCurrencyScrapBill(ScrapBillSaveReqVO createReqVO) {
-        //TODO: 待删！
-        Long scrapBill = this.createScrapBill(createReqVO);
-        if (createReqVO.getType() < 2) {
-            //将数据关联到设备
-            BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
-            // 工作流派单人参数赋值
-            Set<Long> longs = new HashSet<>();
-            longs.add(1L);
-            Map<String, Object> processVariables = new HashMap<>();
-            processVariables.put(TaskVariableEnum.ASSIGNS.getKey(), longs);
-            processInstanceCreateReqDTO.setBusinessKey(scrapBill.toString());
-            processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.PROPERTY_SCRAP_AND_LOST_FLOW.getKey());
-            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
-            if (rpcResult.isError()) {
-                //log.error("创建工作流失败: [{}]", rpcResult.getMsg());
-                throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);
-            }
-            ScrapBillDO scrapBillDO = new ScrapBillDO();
-            //修改下工作流的编号
-            scrapBillDO.setInstanceId(rpcResult.getData());
-            LambdaQueryWrapper<ScrapBillDO> lqw = Wrappers.lambdaQuery();
-            lqw.eq(true, ScrapBillDO::getId, scrapBill);
-            scrapBillMapper.update(scrapBillDO, lqw);
-        }
-        return scrapBill;
-    }
-
-    @Override
     public void updateScrapBill(ScrapBillSaveReqVO updateReqVO) {
         // 校验存在
         validateScrapBillExists(updateReqVO.getId());
