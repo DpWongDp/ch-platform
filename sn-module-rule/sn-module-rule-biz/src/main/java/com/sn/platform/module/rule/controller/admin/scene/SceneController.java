@@ -8,8 +8,12 @@ import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.module.rule.controller.admin.scene.vo.ScenePageReqVO;
 import com.sn.platform.module.rule.controller.admin.scene.vo.SceneRespVO;
 import com.sn.platform.module.rule.controller.admin.scene.vo.SceneSaveReqVO;
+import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionRespVO;
+import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerRespVO;
 import com.sn.platform.module.rule.dal.dataobject.scene.SceneDO;
 import com.sn.platform.module.rule.service.scene.SceneService;
+import com.sn.platform.module.rule.service.sceneaction.SceneActionService;
+import com.sn.platform.module.rule.service.scenetrigger.SceneTriggerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,6 +36,10 @@ public class SceneController {
 
     @Resource
     private SceneService sceneService;
+    @Resource
+    private SceneActionService sceneActionService;
+    @Resource
+    private SceneTriggerService sceneTriggerService;
 
     @PostMapping("/create")
     @Operation(summary = "创建场景信息")
@@ -59,7 +67,12 @@ public class SceneController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<SceneRespVO> getScene(@RequestParam("id") String id) {
         SceneDO scene = sceneService.getScene(id);
-        return success(BeanUtils.toBean(scene, SceneRespVO.class));
+        SceneRespVO sceneRespVO = BeanUtils.toBean(scene, SceneRespVO.class);
+        sceneRespVO.setTriggerRespVO(
+                BeanUtils.toBean(sceneTriggerService.getSceneTriggerBySceneId(id), SceneTriggerRespVO.class));
+        sceneRespVO.setActionRespVO(
+                BeanUtils.toBean(sceneActionService.getSceneActionBySceneId(id), SceneActionRespVO.class));
+        return success(sceneRespVO);
     }
 
     @GetMapping("/list/no-paging")

@@ -2,6 +2,8 @@ package com.sn.platform.module.rule.controller.admin.scene.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.sn.platform.module.rule.controller.admin.sceneaction.vo.SceneActionRespVO;
+import com.sn.platform.module.rule.controller.admin.scenetrigger.vo.SceneTriggerRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -40,4 +42,9 @@ public class SceneRespVO {
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 
+    @Schema(description = "触发器 VO")
+    private SceneTriggerRespVO triggerRespVO;
+
+    @Schema(description = "执行动作 VO")
+    private SceneActionRespVO actionRespVO;
 }
