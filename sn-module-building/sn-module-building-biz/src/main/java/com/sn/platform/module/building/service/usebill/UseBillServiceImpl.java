@@ -123,8 +123,11 @@ public class UseBillServiceImpl implements UseBillService {
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PENDING);
                 }else if (PropertyEnum.TK.getValue().equals(createReqVO.getType())){
                     //退库 -> 资产使用状态更新为【闲置中】 资产是否入库修改为【是】
+                    //退库不需要审核，直接更新资产位置
                     account.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
                     account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
+                    account.setSpaceId(account.getNewSpaceId());
+                    account.setSpaceName(account.getNewSpaceName());
                 }
                 accountMapper.updateById(account);
 

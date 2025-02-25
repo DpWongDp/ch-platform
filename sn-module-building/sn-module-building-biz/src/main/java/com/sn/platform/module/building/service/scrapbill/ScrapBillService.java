@@ -22,13 +22,7 @@ public interface ScrapBillService {
      * @return 编号
      */
     Long createScrapBill(@Valid ScrapBillSaveReqVO createReqVO);
-    /**
-     * 创建资产报废报丢转移管理
-     *
-     * @param createReqVO 创建信息
-     * @return 编号
-     */
-    Long createCurrencyScrapBill(ScrapBillSaveReqVO createReqVO);
+
     /**
      * 更新资产报废报丢转移管理
      *

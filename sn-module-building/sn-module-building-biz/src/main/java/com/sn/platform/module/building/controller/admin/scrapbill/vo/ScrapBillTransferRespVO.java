@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 @ExcelIgnoreUnannotated
 public class ScrapBillTransferRespVO {
 
-
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("编号")
     private String useNumber;
@@ -20,6 +19,7 @@ public class ScrapBillTransferRespVO {
     @Schema(description = "情况说明")
     @ExcelProperty("情况说明")
     private String remarks;
+
     @Schema(description = "资产数量")
     @ExcelProperty("资产数量")
     private Integer numbers;
@@ -28,7 +28,7 @@ public class ScrapBillTransferRespVO {
     @ExcelProperty("登记人")
     private String creatorName;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
+    @Schema(description = "登记时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("登记时间")
     private LocalDateTime createTime;
 }

@@ -18,8 +18,8 @@ public class ScrapBillRespVO {
     @ExcelProperty("主键")
     private Long id;
 
-    @Schema(description = "领用编号", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("领用编号")
+    @Schema(description = "报废/报丢/转移编号", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("报废/报丢/转移编号")
     private String useNumber;
 
     @Schema(description = "登记类型", example = "2")
@@ -29,26 +29,34 @@ public class ScrapBillRespVO {
     @Schema(description = "资产数量")
     @ExcelProperty("资产数量")
     private Integer numbers;
-    /**
-     * 审核结果
-     */
-    @Schema(description = "结果")
-    @ExcelProperty("结果")
+
+    @Schema(description = "审批人id")
+    private Long approverId;
+
+    @Schema(description = "审批人姓名")
+    private String approverName;
+
+    @Schema(description = "审批时间")
+    private LocalDateTime approveTime;
+
+    @Schema(description = "审批结果")
+    @ExcelProperty("审批结果")
     private String results;
+
     @Schema(description = "类型(参考枚举property_use_type)", example = "1")
     @ExcelProperty("类型(参考枚举property_use_type)")
     private Long type;
-    /**
-     * 工单状态 scrap_bill_order_status
-     */
+
+    @Schema(description = "工单状态")
     private Long status;
-    /**
-     * bpm编号
-     */
+
+    @Schema(description = "流程编号")
     private String instanceId;
+
     @Schema(description = "情况说明")
     @ExcelProperty("情况说明")
     private String remarks;
+
     @Schema(description = "登记人")
     @ExcelProperty("登记人")
     private String creator;
@@ -56,8 +64,7 @@ public class ScrapBillRespVO {
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
-    /**
-     *资产列表
-     */
+
+    @Schema(description = "资产列表")
     private List<AccountDO> accountDOList;
 }

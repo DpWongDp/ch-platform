@@ -88,7 +88,7 @@ public class ScrapBillServiceImpl implements ScrapBillService {
             userNumber = redisUtil.getCode(PropertyEnum.ZY.getAttr());
         }else {
             //无效类型
-            userNumber = null;
+            throw exception("无效类型！请重新核对！");
         }
         scrapBill.setUseNumber(userNumber);
         List<AccountDO> accountList = createReqVO.getAccountDOList();
@@ -146,36 +146,6 @@ public class ScrapBillServiceImpl implements ScrapBillService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Long createCurrencyScrapBill(ScrapBillSaveReqVO createReqVO) {
-        //TODO: 待删！
-        Long scrapBill = this.createScrapBill(createReqVO);
-        if (createReqVO.getType() < 2) {
-            //将数据关联到设备
-            BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
-            // 工作流派单人参数赋值
-            Set<Long> longs = new HashSet<>();
-            longs.add(1L);
-            Map<String, Object> processVariables = new HashMap<>();
-            processVariables.put(TaskVariableEnum.ASSIGNS.getKey(), longs);
-            processInstanceCreateReqDTO.setBusinessKey(scrapBill.toString());
-            processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.PROPERTY_SCRAP_AND_LOST_FLOW.getKey());
-            CommonResult<String> rpcResult = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO);
-            if (rpcResult.isError()) {
-                //log.error("创建工作流失败: [{}]", rpcResult.getMsg());
-                throw exception(TEMPLATE_ORDER_PROCESS_CREATE_FAILURE);
-            }
-            ScrapBillDO scrapBillDO = new ScrapBillDO();
-            //修改下工作流的编号
-            scrapBillDO.setInstanceId(rpcResult.getData());
-            LambdaQueryWrapper<ScrapBillDO> lqw = Wrappers.lambdaQuery();
-            lqw.eq(true, ScrapBillDO::getId, scrapBill);
-            scrapBillMapper.update(scrapBillDO, lqw);
-        }
-        return scrapBill;
-    }
-
-    @Override
     public void updateScrapBill(ScrapBillSaveReqVO updateReqVO) {
         // 校验存在
         validateScrapBillExists(updateReqVO.getId());
@@ -209,40 +179,32 @@ public class ScrapBillServiceImpl implements ScrapBillService {
 
     @Override
     public PageResult<ScrapBillDO> getScrapBillPage(ScrapBillPageReqVO pageReqVO) {
-        List<Integer> typeList = pageReqVO.getTypeList();
-        if (CollUtil.isEmpty(typeList) && ObjectUtil.isNotNull(pageReqVO.getType())) {
-            typeList.add(pageReqVO.getType());
-        }
-        pageReqVO.setTypeList(typeList);
         return scrapBillMapper.selectPage(pageReqVO);
     }
 
     @Override
     public List<ScrapBillDO> getScrapBillList(ScrapBillPageReqVO pageReqVO) {
-        List<Integer> typeList = pageReqVO.getTypeList();
-        if (CollUtil.isEmpty(typeList) && ObjectUtil.isNotNull(pageReqVO.getType())) {
-            typeList.add(pageReqVO.getType());
-        }
-        pageReqVO.setTypeList(typeList);
-        List<ScrapBillDO> scrapBillDOS = scrapBillMapper.selectListByReqVO(pageReqVO);
-        if (ObjectUtil.isNotEmpty(scrapBillDOS) && !scrapBillDOS.isEmpty()) {
-            scrapBillDOS.forEach(e -> {
-                CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(e.getCreator()));
+        List<ScrapBillDO> scrapBillList = scrapBillMapper.selectListByReqVO(pageReqVO);
+        if (CollUtil.isNotEmpty(scrapBillList)) {
+            scrapBillList.forEach(scrapBillDO -> {
+                CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(scrapBillDO.getCreator()));
                 if (user.isSuccess() && ObjectUtil.isNotEmpty(user.getData())) {
-                    e.setCreatorName(user.getData().getNickname());
+                    scrapBillDO.setCreatorName(user.getData().getNickname());
                 }
-                CommonResult<DictDataRespDTO> scrapBillOrderStatus = dictDataApi.getDictData("scrap_bill_order_status", e.getStatus().toString());
+                CommonResult<DictDataRespDTO> scrapBillOrderStatus = dictDataApi.getDictData("scrap_bill_order_status", scrapBillDO.getStatus().toString());
                 if (scrapBillOrderStatus.isSuccess() && ObjectUtil.isNotEmpty(scrapBillOrderStatus)) {
-                    e.setStatusName(scrapBillOrderStatus.getData().getLabel());
+                    scrapBillDO.setStatusName(scrapBillOrderStatus.getData().getLabel());
                 }
-                if (DictTypeConstants.BF_STATUS.toString().equals(e.getScrapType().toString())) {
-                    e.setScrapTypeName("报废");
-                } else {
-                    e.setScrapTypeName("报丢");
+                if (DictTypeConstants.BF_STATUS.equals(scrapBillDO.getType())) {
+                    scrapBillDO.setScrapTypeName("报废");
+                }else if (DictTypeConstants.BD_STATUS.equals(scrapBillDO.getType())) {
+                    scrapBillDO.setScrapTypeName("报丢");
+                }else if (DictTypeConstants.ZY_STATUS.equals(scrapBillDO.getType())) {
+                    scrapBillDO.setScrapTypeName("转移");
                 }
             });
         }
-        return scrapBillDOS;
+        return scrapBillList;
     }
 
     @Override

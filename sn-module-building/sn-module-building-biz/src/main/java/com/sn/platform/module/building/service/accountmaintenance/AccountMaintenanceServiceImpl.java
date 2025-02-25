@@ -212,6 +212,12 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
             // 审批通过
             accountMaintenanceDO.setApproveResult(1);
             accountMaintenanceDO.setStatus(AccountMaintenanceStatusEnum.approved_success.getCode());
+            // 维修处理资产状态 - 闲置中
+            AccountDO accountDO = accountMapper.selectById(accountMaintenanceDO.getAccountId());
+            if(ObjUtil.isNotNull(accountDO)){
+                accountDO.setStatus(AccountStatusEnum.UNUSED.getValue());
+                accountMapper.updateById(accountDO);
+            }
         } else if (NumberUtil.equals(AccountMaintenanceStatusEnum.approved_failed.getCode(), updateReqVO.getStatus())) {
             accountMaintenanceDO.setApproveResult(0);
             accountMaintenanceDO.setStatus(AccountMaintenanceStatusEnum.approved_failed.getCode());
@@ -220,13 +226,6 @@ public class AccountMaintenanceServiceImpl extends ServiceImpl<AccountMaintenanc
         }
         accountMaintenanceDO.setApproveTime(LocalDateTimeUtils.now());
         accountMaintenanceMapper.updateById(accountMaintenanceDO);
-
-        // 维修处理资产状态 - 闲置中
-        AccountDO accountDO = accountMapper.selectById(accountMaintenanceDO.getAccountId());
-        if(ObjUtil.isNotNull(accountDO)){
-            accountDO.setStatus(AccountStatusEnum.UNUSED.getValue());
-            accountMapper.updateById(accountDO);
-        }
     }
 
     @Override

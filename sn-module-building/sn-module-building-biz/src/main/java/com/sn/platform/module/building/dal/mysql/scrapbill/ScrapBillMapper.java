@@ -1,5 +1,7 @@
 package com.sn.platform.module.building.dal.mysql.scrapbill;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -25,6 +27,7 @@ public interface ScrapBillMapper extends BaseMapperX<ScrapBillDO> {
                 .eqIfPresent(ScrapBillDO::getUseNumber, reqVO.getUseNumber())
                 .eqIfPresent(ScrapBillDO::getScrapType, reqVO.getScrapType())
                 .eqIfPresent(ScrapBillDO::getNumbers, reqVO.getNumbers())
+                .eqIfPresent(ScrapBillDO::getType, reqVO.getType())
                 .inIfPresent(ScrapBillDO::getType, reqVO.getTypeList())
                 .eqIfPresent(ScrapBillDO::getRemarks, reqVO.getRemarks())
                 .eqIfPresent(ScrapBillDO::getStatus, reqVO.getStatus())
@@ -36,21 +39,14 @@ public interface ScrapBillMapper extends BaseMapperX<ScrapBillDO> {
 
     default List<ScrapBillDO> selectListByReqVO(ScrapBillPageReqVO reqVO) {
         LambdaQueryWrapper<ScrapBillDO> lqw = Wrappers.lambdaQuery();
-        if (reqVO.getNumbers() != null) {
-            lqw.eq(true, ScrapBillDO::getNumbers, reqVO.getNumbers());
-        }
-        if (reqVO.getCreator() != null) {
-            lqw.eq(true, ScrapBillDO::getCreator, reqVO.getCreator());
-        }
-        if (ObjectUtil.isNotEmpty(reqVO.getCreateTime()) && reqVO.getCreateTime().length > 0) {
-            lqw.ge(true, ScrapBillDO::getCreateTime, reqVO.getCreateTime()[0]);
-            lqw.lt(true, ScrapBillDO::getCreateTime, reqVO.getCreateTime()[1]);
-        }
-        if (reqVO.getScrapType() != null) {
-            lqw.eq(true, ScrapBillDO::getScrapType, reqVO.getScrapType());
-        }
-        if (reqVO.getTypeList() != null) {
-            lqw.in(true, ScrapBillDO::getType, reqVO.getTypeList());
+        lqw.eq(ObjectUtil.isNotNull(reqVO.getUseNumber()),ScrapBillDO::getUseNumber,reqVO.getUseNumber());
+        lqw.eq(ObjectUtil.isNotNull(reqVO.getNumbers()), ScrapBillDO::getNumbers, reqVO.getNumbers());
+        lqw.eq(ObjectUtil.isNotNull(reqVO.getCreator()), ScrapBillDO::getCreator, reqVO.getCreator());
+        lqw.eq(ObjectUtil.isNotNull(reqVO.getType()), ScrapBillDO::getType, reqVO.getType());
+        lqw.eq(ObjectUtil.isNotNull(reqVO.getStatus()), ScrapBillDO::getStatus, reqVO.getStatus());
+        lqw.in(CollUtil.isNotEmpty(reqVO.getTypeList()), ScrapBillDO::getType, reqVO.getTypeList());
+        if (ArrayUtil.isNotEmpty(reqVO.getCreateTime())) {
+            lqw.between(ScrapBillDO::getCreateTime,reqVO.getCreateTime()[0],reqVO.getCreateTime()[1]);
         }
         lqw.orderByDesc(ScrapBillDO::getId);
         return selectList(lqw);
