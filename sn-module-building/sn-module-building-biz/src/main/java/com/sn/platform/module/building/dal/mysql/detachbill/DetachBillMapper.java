@@ -38,8 +38,7 @@ public interface DetachBillMapper extends BaseMapperX<DetachBillDO> {
         LambdaQueryWrapper<DetachBillDO> lqw= Wrappers.lambdaQuery();
         lqw.eq(StrUtil.isNotBlank(reqVO.getInstallNumber()),DetachBillDO::getInstallNumber,reqVO.getInstallNumber());
         if (ArrayUtil.isNotEmpty(reqVO.getStoreTime())){
-            lqw.gt(true,DetachBillDO::getStoreTime,reqVO.getStoreTime()[0]);
-            lqw.lt(true,DetachBillDO::getStoreTime,reqVO.getStoreTime()[1]);
+            lqw.between(true,DetachBillDO::getStoreTime,reqVO.getStoreTime()[0],reqVO.getStoreTime()[1]);
         }
         lqw.eq(ObjectUtil.isNotNull(reqVO.getType()),DetachBillDO::getType,reqVO.getType());
         lqw.eq(ObjectUtil.isNotNull(reqVO.getCreator()),DetachBillDO::getCreator,reqVO.getCreator());
