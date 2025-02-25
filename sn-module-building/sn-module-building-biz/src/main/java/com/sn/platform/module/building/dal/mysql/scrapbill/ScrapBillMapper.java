@@ -25,6 +25,7 @@ public interface ScrapBillMapper extends BaseMapperX<ScrapBillDO> {
                 .eqIfPresent(ScrapBillDO::getUseNumber, reqVO.getUseNumber())
                 .eqIfPresent(ScrapBillDO::getScrapType, reqVO.getScrapType())
                 .eqIfPresent(ScrapBillDO::getNumbers, reqVO.getNumbers())
+                .eqIfPresent(ScrapBillDO::getType, reqVO.getType())
                 .inIfPresent(ScrapBillDO::getType, reqVO.getTypeList())
                 .eqIfPresent(ScrapBillDO::getRemarks, reqVO.getRemarks())
                 .eqIfPresent(ScrapBillDO::getStatus, reqVO.getStatus())

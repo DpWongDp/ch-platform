@@ -88,7 +88,7 @@ public class ScrapBillServiceImpl implements ScrapBillService {
             userNumber = redisUtil.getCode(PropertyEnum.ZY.getAttr());
         }else {
             //无效类型
-            userNumber = null;
+            throw exception("无效类型！请重新核对！");
         }
         scrapBill.setUseNumber(userNumber);
         List<AccountDO> accountList = createReqVO.getAccountDOList();
@@ -209,21 +209,11 @@ public class ScrapBillServiceImpl implements ScrapBillService {
 
     @Override
     public PageResult<ScrapBillDO> getScrapBillPage(ScrapBillPageReqVO pageReqVO) {
-        List<Integer> typeList = pageReqVO.getTypeList();
-        if (CollUtil.isEmpty(typeList) && ObjectUtil.isNotNull(pageReqVO.getType())) {
-            typeList.add(pageReqVO.getType());
-        }
-        pageReqVO.setTypeList(typeList);
         return scrapBillMapper.selectPage(pageReqVO);
     }
 
     @Override
     public List<ScrapBillDO> getScrapBillList(ScrapBillPageReqVO pageReqVO) {
-        List<Integer> typeList = pageReqVO.getTypeList();
-        if (CollUtil.isEmpty(typeList) && ObjectUtil.isNotNull(pageReqVO.getType())) {
-            typeList.add(pageReqVO.getType());
-        }
-        pageReqVO.setTypeList(typeList);
         List<ScrapBillDO> scrapBillDOS = scrapBillMapper.selectListByReqVO(pageReqVO);
         if (ObjectUtil.isNotEmpty(scrapBillDOS) && !scrapBillDOS.isEmpty()) {
             scrapBillDOS.forEach(e -> {

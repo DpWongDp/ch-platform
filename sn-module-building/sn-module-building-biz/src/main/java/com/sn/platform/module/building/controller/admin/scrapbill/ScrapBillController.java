@@ -91,9 +91,9 @@ public class ScrapBillController {
 
     }
 
-    @GetMapping("/process-order")
+    @PostMapping("/process-order")
     @Operation(summary = "处理报废报丢接口-审核")
-    public CommonResult<Boolean> handleProcessOrder(@Valid ScrapBillSaveReqVO reqVO) {
+    public CommonResult<Boolean> handleProcessOrder(@RequestBody ScrapBillSaveReqVO reqVO) {
         Boolean result = scrapBillService.handleProcessOrder(reqVO);
         return success(result);
     }
