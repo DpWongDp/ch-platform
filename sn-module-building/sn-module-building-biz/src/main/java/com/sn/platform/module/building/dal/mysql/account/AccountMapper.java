@@ -92,7 +92,7 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
                 .eqIfPresent(AccountDO::getRfidId, reqVO.getRfidId())
                 .eqIfPresent(AccountDO::getCameraIds, reqVO.getCameraIds())
                 .betweenIfPresent(AccountDO::getCreateTime, reqVO.getCreateTime())
-                .inIfPresent(AccountDO::getPropertyTypeId, reqVO.getPropertyTypeIdList())
+                .inIfPresent(AccountDO::getPropertyTypeId, reqVO.getCategoryIdList())
                 .orderByDesc(AccountDO::getId)
                 .eq(reqVO.getIsTransfer(), AccountDO::getStatus, DictTypeConstants.PROPERTY_USE_SCRAPPED_STATUS)
                 .or(reqVO.getIsTransfer())
@@ -153,8 +153,8 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
         if (reqVO.getPropertyTypeId() != null) {
             lqw.eq(AccountDO::getPropertyTypeId, reqVO.getPropertyTypeId());
         }
-        if (CollUtil.isNotEmpty(reqVO.getPropertyTypeIdList())){
-            lqw.in(AccountDO::getPropertyTypeId, reqVO.getPropertyTypeIdList());
+        if (CollUtil.isNotEmpty(reqVO.getCategoryIdList())){
+            lqw.in(AccountDO::getPropertyTypeId, reqVO.getCategoryIdList());
         }
         return selectList(lqw);
     }

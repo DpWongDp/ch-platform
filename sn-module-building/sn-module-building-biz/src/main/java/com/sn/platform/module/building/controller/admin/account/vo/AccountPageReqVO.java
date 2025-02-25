@@ -88,24 +88,34 @@ public class AccountPageReqVO extends PageParam {
 
     @Schema(description = "挂账人账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private String userName;
+
     @Schema(description = "挂账人名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private String nickname;
+
     @Schema(description = "挂账人所属部门名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private String userDeptName;
+
     @Schema(description = "挂账人所属部门id", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private Long userDeptId;
-    @Schema(description = "资产类型code", example = "9462")
+
+    @Schema(description = "资产分类code集合(如果有多个，用逗号隔开)", example = "9462")
     private String propertyTypeCodeList;
+
     @Schema(description = "资产品类id列表", example = "9462")
-    private List<Long> propertyTypeIdList;
+    private List<Long> categoryIdList;
+
     @Schema(description = "是否绑定摄像头资产", example = "9462")
     private Boolean isBoundCamera;
+
     @Schema(description = "是否绑定rfid资产", example = "9462")
     private Boolean isBoundRfid;
+
     @Schema(description = "是否报废", example = "9462")
     private Boolean isScrap;
+
     @Schema(description = "是否报丢", example = "9462")
     private Boolean isReportLoss;
+
     @Schema(description = "是否转移", example = "9462")
     private Boolean isTransfer;
 
