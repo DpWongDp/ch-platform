@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -24,10 +25,12 @@ import com.sn.platform.module.building.dal.dataobject.labelconfig.LabelConfigDO;
 import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
+import com.sn.platform.module.building.dal.dataobject.typeconfig.TypeConfigDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.labelconfig.LabelConfigMapper;
 import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
 import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
+import com.sn.platform.module.building.dal.mysql.typeconfig.TypeConfigMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.enums.PropertyEnum;
 import com.sn.platform.module.building.service.rcategoryconfig.RcategoryConfigService;
@@ -84,9 +87,13 @@ public class AccountServiceImpl implements AccountService {
     private AdminUserApi adminUserApi;
     @Resource
     private RcategoryConfigMapper rcategoryConfigMapper;
-    private final String PROPERTY_USE_TYPE = "property_use_status";
+    @Resource
+    private TypeConfigMapper typeConfigMapper;
+
     @Resource
     private LabelConfigMapper labelConfigMapper;
+
+    private final String PROPERTY_USE_TYPE = "property_use_status";
     @Value("classpath:QG.png")
     org.springframework.core.io.Resource QG;
     @Value("classpath:QF.png")
@@ -256,14 +263,37 @@ public class AccountServiceImpl implements AccountService {
         if (ObjectUtil.isEmpty(pageReqVO.getIsTransfer())) {
             pageReqVO.setIsTransfer(false);
         }
+        if (StrUtil.isNotBlank(pageReqVO.getPropertyTypeCodeList())){
+            //将资产分类code集合处理
+        }
         //资产分类id
         if (ObjectUtil.isNotNull(pageReqVO.getTypeId())) {
             //根据资产分类id查询资产品类id集合
-            List<Long> typeIds = rcategoryConfigMapper.selectListByTypeParentId(pageReqVO.getTypeId());
-            if (CollUtil.isEmpty(typeIds)) {
+            List<Long> categoryIdList = rcategoryConfigMapper.selectListByTypeParentId(pageReqVO.getTypeId());
+            if (CollUtil.isEmpty(categoryIdList)) {
                 return accountDOPageResult;
             }
-            pageReqVO.setPropertyTypeIdList(typeIds);
+            pageReqVO.setCategoryIdList(categoryIdList);
+        }
+        //资产分类code集合 -> 资产品类id集合
+        if (StrUtil.isNotBlank(pageReqVO.getPropertyTypeCodeList())){
+            //资产分类code集合
+            List<String> typeCodeList = StrUtil.split(pageReqVO.getPropertyTypeCodeList(), StrUtil.COMMA);
+            List<Long> categoryIdList = new ArrayList<>();
+            if (CollUtil.isNotEmpty(typeCodeList)) {
+                typeCodeList.forEach(typeCode -> {
+                    //1. 根据资产分类code查资产分类id
+                    TypeConfigDO typeConfigDO = typeConfigMapper.selectOne(TypeConfigDO::getTypeCode, typeCode);
+                    //2. 根据资产分类id查询该资产分类及其子分类下的资产品类id集合
+                    if (ObjectUtil.isNotNull(typeConfigDO)) {
+                        List<Long> idList = rcategoryConfigMapper.selectListByTypeParentId(typeConfigDO.getId());
+                        if (CollUtil.isNotEmpty(idList)) {
+                            categoryIdList.addAll(idList);
+                        }
+                    }
+                });
+            }
+            pageReqVO.setCategoryIdList(categoryIdList);
         }
         accountDOPageResult = accountMapper.selectPage(pageReqVO);
         if (ObjectUtil.isNotEmpty(accountDOPageResult) && CollectionUtil.isNotEmpty(accountDOPageResult.getList())) {
@@ -303,7 +333,7 @@ public class AccountServiceImpl implements AccountService {
             if (CollUtil.isEmpty(typeIds)) {
                 return respVOList;
             }
-            pageReqVO.setPropertyTypeIdList(typeIds);
+            pageReqVO.setCategoryIdList(typeIds);
         }
         List<AccountDO> list = accountMapper.selectListByReqVO(pageReqVO);
         if (CollectionUtil.isNotEmpty(list)) {
