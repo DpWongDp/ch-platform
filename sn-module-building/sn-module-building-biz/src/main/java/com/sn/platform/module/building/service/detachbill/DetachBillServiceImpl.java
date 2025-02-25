@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.detachbill;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
@@ -156,9 +157,9 @@ public class DetachBillServiceImpl implements DetachBillService {
     @Override
     public List<DetachBillDO> getDetachBillList(DetachBillPageReqVO pageReqVO) {
         List<DetachBillDO> detachBillDOS = detachBillMapper.selectListByReqVO(pageReqVO);
-        if (ObjectUtil.isNotEmpty(detachBillDOS) && detachBillDOS.size() > 0) {
+        if (CollUtil.isNotEmpty(detachBillDOS)) {
             //转换
-            detachBillDOS.stream().forEach(e -> {
+            detachBillDOS.forEach(e -> {
                 if (pageReqVO.getType() == DictTypeConstants.AZ_STATUS.longValue()) {
                     CommonResult<DictDataRespDTO> propertyStoreBillType = dictDataApi.getDictData(DictTypeConstants.PROPERTY_INSTALL_BILL_TYPE, e.getInstallType().toString());
                     if (propertyStoreBillType.isSuccess()) {

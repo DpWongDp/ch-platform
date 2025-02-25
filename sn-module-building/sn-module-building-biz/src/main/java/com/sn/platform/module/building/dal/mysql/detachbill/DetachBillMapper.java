@@ -1,6 +1,8 @@
 package com.sn.platform.module.building.dal.mysql.detachbill;
 
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -8,7 +10,6 @@ import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.building.controller.admin.detachbill.vo.DetachBillPageReqVO;
 import com.sn.platform.module.building.dal.dataobject.detachbill.DetachBillDO;
-import org.apache.commons.lang.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -35,13 +36,13 @@ public interface DetachBillMapper extends BaseMapperX<DetachBillDO> {
     }
     default List<DetachBillDO> selectListByReqVO(DetachBillPageReqVO reqVO) {
         LambdaQueryWrapper<DetachBillDO> lqw= Wrappers.lambdaQuery();
-        if (StringUtils.isNotEmpty(reqVO.getInstallNumber())){
-            lqw.eq(true,DetachBillDO::getInstallNumber,reqVO.getInstallNumber());
-        }
-        if (ObjectUtil.isNotEmpty(reqVO.getStoreTime())&&reqVO.getStoreTime().length>0){
+        lqw.eq(StrUtil.isNotBlank(reqVO.getInstallNumber()),DetachBillDO::getInstallNumber,reqVO.getInstallNumber());
+        if (ArrayUtil.isNotEmpty(reqVO.getStoreTime())){
             lqw.gt(true,DetachBillDO::getStoreTime,reqVO.getStoreTime()[0]);
             lqw.lt(true,DetachBillDO::getStoreTime,reqVO.getStoreTime()[1]);
         }
+        lqw.eq(ObjectUtil.isNotNull(reqVO.getType()),DetachBillDO::getType,reqVO.getType());
+        lqw.eq(ObjectUtil.isNotNull(reqVO.getCreator()),DetachBillDO::getCreator,reqVO.getCreator());
         return selectList(lqw);
     }
 }

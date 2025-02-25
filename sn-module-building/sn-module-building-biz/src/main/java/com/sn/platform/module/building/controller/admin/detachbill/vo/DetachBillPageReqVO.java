@@ -35,8 +35,10 @@ public class DetachBillPageReqVO extends PageParam {
 
     @Schema(description = "情况说明")
     private String remarks;
+
     @Schema(description = "登记人")
     private Long creator;
+
     @Schema(description = "创建时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
