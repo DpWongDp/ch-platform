@@ -60,7 +60,7 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
                 //在用中
                 statusList.add(DictTypeConstants.PROPERTY_USE_INSTALL_STATUS);
                 //已报废
-                statusList.add(DictTypeConstants.PROPERTY_USE_RESPORT_LOST_STATUS);
+                statusList.add(DictTypeConstants.PROPERTY_USE_SCRAPPED_STATUS);
             }
         }
         //将状态列表设置到查询条件中
@@ -94,7 +94,7 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
                 .betweenIfPresent(AccountDO::getCreateTime, reqVO.getCreateTime())
                 .inIfPresent(AccountDO::getPropertyTypeId, reqVO.getPropertyTypeIdList())
                 .orderByDesc(AccountDO::getId)
-                .eq(reqVO.getIsTransfer(), AccountDO::getStatus, DictTypeConstants.PROPERTY_USE_RESPORT_LOST_STATUS)
+                .eq(reqVO.getIsTransfer(), AccountDO::getStatus, DictTypeConstants.PROPERTY_USE_SCRAPPED_STATUS)
                 .or(reqVO.getIsTransfer())
                 .eq(reqVO.getIsTransfer(), AccountDO::getStatus, DictTypeConstants.PROPERTY_USE_IN_STATUS)
                 .isNotNull(reqVO.getIsBoundCamera(), AccountDO::getCameraIds)

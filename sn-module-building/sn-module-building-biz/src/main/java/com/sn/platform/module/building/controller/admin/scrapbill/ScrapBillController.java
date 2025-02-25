@@ -8,7 +8,6 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.module.building.controller.admin.scrapbill.vo.*;
-import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillHandleReqVO;
 import com.sn.platform.module.building.dal.dataobject.scrapbill.ScrapBillDO;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.service.scrapbill.ScrapBillService;
@@ -39,7 +38,7 @@ public class ScrapBillController {
     @PostMapping("/create")
     @Operation(summary = "创建资产报废报丢转移管理")
     public CommonResult<Long> createScrapBill(@Valid @RequestBody ScrapBillSaveReqVO createReqVO) {
-        return success(scrapBillService.createCurrencyScrapBill(createReqVO));
+        return success(scrapBillService.createScrapBill(createReqVO));
     }
 
     @PutMapping("/update")
@@ -94,8 +93,8 @@ public class ScrapBillController {
 
     @GetMapping("/process-order")
     @Operation(summary = "处理报废报丢接口-审核")
-    public CommonResult<Boolean> handleProcessOrder(@Valid UseBillHandleReqVO pageReqVO) {
-        Boolean result = scrapBillService.handleProcessOrder(pageReqVO);
+    public CommonResult<Boolean> handleProcessOrder(@Valid ScrapBillSaveReqVO reqVO) {
+        Boolean result = scrapBillService.handleProcessOrder(reqVO);
         return success(result);
     }
 }

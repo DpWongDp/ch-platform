@@ -3,7 +3,6 @@ package com.sn.platform.module.building.service.scrapbill;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.building.controller.admin.scrapbill.vo.ScrapBillPageReqVO;
 import com.sn.platform.module.building.controller.admin.scrapbill.vo.ScrapBillSaveReqVO;
-import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillHandleReqVO;
 import com.sn.platform.module.building.dal.dataobject.scrapbill.ScrapBillDO;
 import jakarta.validation.Valid;
 
@@ -69,8 +68,8 @@ public interface ScrapBillService {
 
     /**
      * 处理报废报丢审核
-     * @param pageReqVO
+     * @param reqVO
      * @return
      */
-    Boolean handleProcessOrder(@Valid UseBillHandleReqVO pageReqVO);
+    Boolean handleProcessOrder(@Valid ScrapBillSaveReqVO reqVO);
 }

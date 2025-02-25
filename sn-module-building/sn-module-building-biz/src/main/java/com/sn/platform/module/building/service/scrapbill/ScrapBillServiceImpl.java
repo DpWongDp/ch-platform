@@ -1,25 +1,22 @@
 package com.sn.platform.module.building.service.scrapbill;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
-import com.sn.platform.module.bpm.api.task.dto.BpmTaskHandleReqDTO;
-import com.sn.platform.module.bpm.api.task.dto.TaskRespResultDTO;
 import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
 import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
 import com.sn.platform.module.building.controller.admin.scrapbill.vo.ScrapBillPageReqVO;
 import com.sn.platform.module.building.controller.admin.scrapbill.vo.ScrapBillSaveReqVO;
-import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillHandleReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import com.sn.platform.module.building.dal.dataobject.scrapbill.ScrapBillDO;
@@ -40,10 +37,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.building.enums.ErrorCodeConstants.*;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.SCRAP_BILL_NOT_EXISTS;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.TEMPLATE_ORDER_PROCESS_CREATE_FAILURE;
 
 /**
  * 资产报废报丢转移管理 Service 实现类
@@ -77,63 +76,70 @@ public class ScrapBillServiceImpl implements ScrapBillService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createScrapBill(ScrapBillSaveReqVO createReqVO) {
-        // 插入
         ScrapBillDO scrapBill = BeanUtils.toBean(createReqVO, ScrapBillDO.class);
-        //生成一张报废/报丢/转移单，更改当前资产的状态
-
-
-
-
-
-
-        if (DictTypeConstants.BF_STATUS == scrapBill.getType().intValue()) {
-            String attr = PropertyEnum.BF.getAttr();
-            scrapBill.setUseNumber(redisUtil.getCode(attr));
-        } else if (DictTypeConstants.BD_STATUS == scrapBill.getType().intValue()) {
-            String attr = PropertyEnum.BD.getAttr();
-            scrapBill.setUseNumber(redisUtil.getCode(attr));
-        } else {
-            String attr = PropertyEnum.ZY.getAttr();
-            scrapBill.setUseNumber(redisUtil.getCode(attr));
+        //1、新增报废/报丢/转移单
+        String userNumber;
+        if (DictTypeConstants.BF_STATUS.equals(createReqVO.getType())){
+            //报废
+            userNumber = redisUtil.getCode(PropertyEnum.BF.getAttr());
+        }else if (DictTypeConstants.BD_STATUS.equals(createReqVO.getType())){
+            userNumber = redisUtil.getCode(PropertyEnum.BD.getAttr());
+        }else if (DictTypeConstants.ZY_STATUS.equals(createReqVO.getType())){
+            userNumber = redisUtil.getCode(PropertyEnum.ZY.getAttr());
+        }else {
+            //无效类型
+            userNumber = null;
         }
-        scrapBill.setNumbers(createReqVO.getAccountDOList().size());
+        scrapBill.setUseNumber(userNumber);
+        List<AccountDO> accountList = createReqVO.getAccountDOList();
+        scrapBill.setNumbers(CollUtil.isEmpty(accountList) ? 0 : accountList.size());
         scrapBillMapper.insert(scrapBill);
-        //生成工作流工单--将资产信息先存到中间表里面
-        //将工单编号和资产列表信息存入到中间表
-        List<StoreResourceDO> accountDOList = createReqVO.getAccountDOList();
-        if (ObjectUtil.isNotEmpty(accountDOList) && !accountDOList.isEmpty()) {
-            //更改资产状态
-            accountDOList.forEach(e -> {
-                e.setUseNumber(scrapBill.getUseNumber());
-                e.setPropertyId(e.getId());
-                e.setId(null);
-                if (e.getRfidId() != null) {
-                    RfidConfigDO rfidConfigDO = rfidConfigMapper.selectById(e.getRfidId());
+
+        if (CollUtil.isNotEmpty(accountList)){
+            accountList.forEach(account -> {
+                //2、新增中间表(报废报丢则不展示)
+                //3、更新当前资产的状态
+                StoreResourceDO storeResource = StoreResourceDO.builder()
+                        .useNumber(userNumber)
+                        .propertyId(account.getId())
+                        .remarks(account.getRemarks()).build();
+                if (ObjectUtil.isNotNull(account.getRfidId())){
+                    RfidConfigDO rfidConfigDO = rfidConfigMapper.selectById(account.getRfidId());
                     if (ObjectUtil.isNotEmpty(rfidConfigDO)) {
-                        e.setRfidCode(rfidConfigDO.getRfidCode());
+                        storeResource.setRfidCode(rfidConfigDO.getRfidCode());
                     }
                 }
-                AccountDO accountDO = new AccountDO();
-                if (DictTypeConstants.BF_STATUS == scrapBill.getType().intValue()) {
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_SCRAP_PENDING);
-                    e.setType(PropertyEnum.BF.getDescribe());
-                } else if (DictTypeConstants.BD_STATUS == scrapBill.getType().intValue()) {
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LOSS_PENDING);
-                    e.setType(PropertyEnum.BD.getDescribe());
-                } else {
-                    accountDO.setSpaceName(e.getSpaceName());
-                    accountDO.setSpaceId(e.getNewSpaceId());
-                    e.setType(PropertyEnum.ZY.getDescribe());
+                if (DictTypeConstants.BF_STATUS.equals(createReqVO.getType())){
+                    //报废
+                    //资产轨迹不展示，区域位置无变化
+                    //资产当前流程更新为【报废（待审批）】
+                    storeResource.setType(PropertyEnum.BF.getDescribe());
+                    storeResource.setIsDisplay(DictTypeConstants.IS_NO_DISPLAYED);
+                    storeResource.setSpaceId(account.getSpaceId());
+                    storeResource.setSpaceName(account.getSpaceName());
+                    account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_SCRAP_PENDING);
+                }else if (DictTypeConstants.BD_STATUS.equals(createReqVO.getType())){
+                    //报丢
+                    //资产轨迹不展示，区域位置无变化
+                    //资产当前流程更新为【报丢（待审批）】
+                    storeResource.setType(PropertyEnum.BD.getDescribe());
+                    storeResource.setIsDisplay(DictTypeConstants.IS_NO_DISPLAYED);
+                    storeResource.setSpaceId(account.getSpaceId());
+                    storeResource.setSpaceName(account.getSpaceName());
+                    account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LOSS_PENDING);
+                }else if (DictTypeConstants.ZY_STATUS.equals(createReqVO.getType())){
+                    //转移
+                    //资产轨迹展示
+                    //资产位置更新
+                    storeResource.setType(PropertyEnum.ZY.getDescribe());
+                    storeResource.setSpaceId(account.getNewSpaceId());
+                    storeResource.setSpaceName(account.getNewSpaceName());
+                    storeResource.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
+                    account.setSpaceId(account.getNewSpaceId());
+                    account.setSpaceName(account.getNewSpaceName());
                 }
-                e.setIsDisplay(0);
-                if (DictTypeConstants.ZY_STATUS == scrapBill.getType().intValue()) {
-                    e.setIsDisplay(1);
-                }
-                storeResourceMapper.insert(e);
-                LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
-                lqw.eq(true, AccountDO::getId, e.getPropertyId());
-                accountMapper.update(accountDO, lqw);
-
+                storeResourceMapper.insert(storeResource);
+                accountMapper.updateById(account);
             });
         }
         return scrapBill.getId();
@@ -142,6 +148,7 @@ public class ScrapBillServiceImpl implements ScrapBillService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createCurrencyScrapBill(ScrapBillSaveReqVO createReqVO) {
+        //TODO: 待删！
         Long scrapBill = this.createScrapBill(createReqVO);
         if (createReqVO.getType() < 2) {
             //将数据关联到设备
@@ -202,30 +209,24 @@ public class ScrapBillServiceImpl implements ScrapBillService {
 
     @Override
     public PageResult<ScrapBillDO> getScrapBillPage(ScrapBillPageReqVO pageReqVO) {
-        List<Long> list = new ArrayList<>();
-        if (pageReqVO.getType() == null) {
-            list.add(DictTypeConstants.BF_STATUS.longValue());
-            list.add(DictTypeConstants.BD_STATUS.longValue());
-        } else {
-            list.add(pageReqVO.getType());
+        List<Integer> typeList = pageReqVO.getTypeList();
+        if (CollUtil.isEmpty(typeList) && ObjectUtil.isNotNull(pageReqVO.getType())) {
+            typeList.add(pageReqVO.getType());
         }
-        pageReqVO.setTypeList(list);
+        pageReqVO.setTypeList(typeList);
         return scrapBillMapper.selectPage(pageReqVO);
     }
 
     @Override
     public List<ScrapBillDO> getScrapBillList(ScrapBillPageReqVO pageReqVO) {
-        List<Long> list = new ArrayList<>();
-        if (pageReqVO.getType() == null) {
-            list.add(DictTypeConstants.BF_STATUS.longValue());
-            list.add(DictTypeConstants.BD_STATUS.longValue());
-        } else {
-            list.add(pageReqVO.getType());
+        List<Integer> typeList = pageReqVO.getTypeList();
+        if (CollUtil.isEmpty(typeList) && ObjectUtil.isNotNull(pageReqVO.getType())) {
+            typeList.add(pageReqVO.getType());
         }
-        pageReqVO.setTypeList(list);
+        pageReqVO.setTypeList(typeList);
         List<ScrapBillDO> scrapBillDOS = scrapBillMapper.selectListByReqVO(pageReqVO);
-        if (ObjectUtil.isNotEmpty(scrapBillDOS) && scrapBillDOS.size() > 0) {
-            scrapBillDOS.stream().forEach(e -> {
+        if (ObjectUtil.isNotEmpty(scrapBillDOS) && !scrapBillDOS.isEmpty()) {
+            scrapBillDOS.forEach(e -> {
                 CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(e.getCreator()));
                 if (user.isSuccess() && ObjectUtil.isNotEmpty(user.getData())) {
                     e.setCreatorName(user.getData().getNickname());
@@ -245,56 +246,45 @@ public class ScrapBillServiceImpl implements ScrapBillService {
     }
 
     @Override
-    public Boolean handleProcessOrder(UseBillHandleReqVO pageReqVO) {
-        //如果是同意，则改变资产的轨迹和存入轨迹表。如果不同意，则不改变
-        ScrapBillDO useBillDO = this.getScrapBill(pageReqVO.getId());
-        if (pageReqVO.getStatus() == DictTypeConstants.PROCESS_STATUS_1.longValue()) {
-            LambdaQueryWrapper<StoreResourceDO> lqw = Wrappers.lambdaQuery();
-            lqw.eq(true, StoreResourceDO::getUseNumber, useBillDO.getUseNumber());
-            useBillDO.setStatus(DictTypeConstants.ORDER_REJECT_STATUS.longValue());
-            //查询关联的资产设备
-        } else {
-            useBillDO.setStatus(DictTypeConstants.ORDER_APPROVE_STATUS.longValue());
-            //更改资产信息和轨迹数据
-            LambdaQueryWrapper<StoreResourceDO> store = Wrappers.lambdaQuery();
-            store.eq(true, StoreResourceDO::getUseNumber, useBillDO.getUseNumber());
-            List<StoreResourceDO> list = storeResourceMapper.selectList(store);
-            if (ObjectUtil.isNotEmpty(list) && list.size() > 0) {
-                list.forEach(e -> {
-                    e.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
-                    storeResourceMapper.updateById(e);
-                    AccountDO accountDO = new AccountDO();
-                    accountDO.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
-                    if (DictTypeConstants.BF_STATUS.toString().equals(useBillDO.getType().toString())) {
-                        accountDO.setStatus(DictTypeConstants.PROPERTY_USE_RESPORT_LOST_STATUS);
-                    } else {
-                        accountDO.setStatus(DictTypeConstants.PROPERTY_USE_IN_USE_SCRAPP_STATUS);
+    public Boolean handleProcessOrder(ScrapBillSaveReqVO reqVO) {
+        //1、更新报废/报丢/转移单-审批信息
+        ScrapBillDO scrapBill = BeanUtils.toBean(reqVO, ScrapBillDO.class);
+        Long userId = SecurityFrameworkUtils.getLoginUserId();
+        String username = SecurityFrameworkUtils.getLoginUserNickname();
+        scrapBill.setStatus(reqVO.getStatus());
+        scrapBill.setApproverId(userId);
+        scrapBill.setApproverName(username);
+        scrapBill.setApproveTime(LocalDateTime.now());
+        scrapBill.setResults(reqVO.getResults());
+        scrapBillMapper.updateById(scrapBill);
+
+        //2、 更新资产信息
+        List<AccountDO> accountList = reqVO.getAccountDOList();
+        if (CollUtil.isNotEmpty(accountList)) {
+            accountList.forEach(account -> {
+                //2.1 资产当前流程更新为[-]
+                account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
+                if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(account.getStatus())) {
+                    //2.2 审批通过
+                    //2.2.1 更新资产轨迹为展示
+                    StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
+                            StoreResourceDO::getUseNumber, reqVO.getUseNumber(),
+                            StoreResourceDO::getPropertyId, account.getId()
+                    );
+                    storeResourceDO.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
+                    storeResourceMapper.updateById(storeResourceDO);
+                    //2.2.2 根据类型资产状态更新为[已报废]/[已报丢]
+                    if (DictTypeConstants.BF_STATUS.equals(reqVO.getType())){
+                        //报废
+                        account.setStatus(DictTypeConstants.PROPERTY_USE_SCRAPPED_STATUS);
+                    } else if (DictTypeConstants.BD_STATUS.equals(reqVO.getType())) {
+                        //报丢
+                        account.setStatus(DictTypeConstants.PROPERTY_USE_LOST_STATUS);
                     }
-
-                    LambdaQueryWrapper<AccountDO> wrapper = Wrappers.lambdaQuery();
-                    wrapper.eq(true, AccountDO::getId, e.getPropertyId());
-                    accountMapper.update(accountDO, wrapper);
-                });
-            }
+                }
+                accountMapper.updateById(account);
+            });
         }
-        useBillDO.setResults(pageReqVO.getResult());
-        //修改
-        scrapBillMapper.updateById(useBillDO);
-        //工作流
-        BpmTaskHandleReqDTO reqDTO = new BpmTaskHandleReqDTO();
-        reqDTO.setResult(1);
-        reqDTO.setReason(pageReqVO.getResult());
-        reqDTO.setBusinessId(pageReqVO.getId().toString());
-        reqDTO.setId(pageReqVO.getProcTaskId());
-        CommonResult<TaskRespResultDTO> commonResult = bpmTaskApi.approveResult(reqDTO);
-        if (commonResult.isError()) {
-            log.error("处理报废报丢审核事件: [{}] 审核异常: [{}]", JSONObject.toJSON(reqDTO), commonResult.getMsg());
-            throw exception(TEMPLATE_ORDER_PROCESS_FAILURE);
-        }
-        if (ObjectUtils.isEmpty(commonResult.getData())) {
-            log.error("处理报废报丢审核事件: [{}] 审核结果为空: [{}]", JSONObject.toJSON(reqDTO), JSONObject.toJSON(commonResult));
-        }
-        return null;
+        return true;
     }
-
 }

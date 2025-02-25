@@ -38,11 +38,11 @@ public interface DictTypeConstants {
     /**
      * 已报废
      */
-    Integer PROPERTY_USE_RESPORT_LOST_STATUS = 4;
+    Integer PROPERTY_USE_SCRAPPED_STATUS = 4;
     /**
      * 已报丢
      */
-    Integer PROPERTY_USE_IN_USE_SCRAPP_STATUS = 5;
+    Integer PROPERTY_USE_LOST_STATUS = 5;
 
     /**
      * 待采购

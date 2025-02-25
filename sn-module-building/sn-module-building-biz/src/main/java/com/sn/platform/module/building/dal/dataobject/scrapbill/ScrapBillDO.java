@@ -8,6 +8,7 @@ import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -30,50 +31,77 @@ public class ScrapBillDO extends BaseDO {
      */
     @TableId
     private Long id;
+
     /**
      * 报废/报丢/转移编号
      */
     private String useNumber;
+
     /**
      * 登记类型
      */
     private Long scrapType;
+
     /**
      * 登记类型名称
      */
     @TableField(exist = false)
     private String scrapTypeName;
+
     /**
      * 资产数量
      */
     private Integer numbers;
+
     /**
      * 类型(0:报废,1:报丢,2:资产转移)
      */
-    private Long type;
+    private Integer type;
+
     /**
      * 情况说明
      */
     private String remarks;
+
+    /**
+     * 审批人id
+     */
+    private Long approverId;
+
+    /**
+     * 审批人姓名
+     */
+    private String approverName;
+
+    /**
+     * 审批时间
+     */
+    private LocalDateTime approveTime;
+
     /**
      * 审核结果
      */
     private String results;
+
     /**
      * 工单状态 scrap_bill_order_status
      */
-    private Long status;
+    private Integer status;
+
     /**
      * 工单状态名称
      */
     @TableField(exist = false)
     private String statusName;
+
     /**
      * bpm编号
      */
     private String instanceId;
+
     @TableField(exist = false)
     private String creatorName;
+
     /**
      *资产列表
      */
