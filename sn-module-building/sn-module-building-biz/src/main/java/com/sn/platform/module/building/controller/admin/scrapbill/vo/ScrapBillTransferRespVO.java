@@ -28,7 +28,7 @@ public class ScrapBillTransferRespVO {
     @ExcelProperty("登记人")
     private String creatorName;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
+    @Schema(description = "登记时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("登记时间")
     private LocalDateTime createTime;
 }

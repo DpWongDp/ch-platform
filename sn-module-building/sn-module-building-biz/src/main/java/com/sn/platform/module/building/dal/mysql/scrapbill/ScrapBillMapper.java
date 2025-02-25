@@ -1,6 +1,7 @@
 package com.sn.platform.module.building.dal.mysql.scrapbill;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -41,11 +42,12 @@ public interface ScrapBillMapper extends BaseMapperX<ScrapBillDO> {
         lqw.eq(ObjectUtil.isNotNull(reqVO.getUseNumber()),ScrapBillDO::getUseNumber,reqVO.getUseNumber());
         lqw.eq(ObjectUtil.isNotNull(reqVO.getNumbers()), ScrapBillDO::getNumbers, reqVO.getNumbers());
         lqw.eq(ObjectUtil.isNotNull(reqVO.getCreator()), ScrapBillDO::getCreator, reqVO.getCreator());
-        lqw.between((ObjectUtil.isNotNull(reqVO.getCreateTime()) && reqVO.getCreateTime().length > 0),
-                ScrapBillDO::getCreateTime,reqVO.getCreateTime()[0],reqVO.getCreateTime()[1]);
         lqw.eq(ObjectUtil.isNotNull(reqVO.getType()), ScrapBillDO::getType, reqVO.getType());
         lqw.eq(ObjectUtil.isNotNull(reqVO.getStatus()), ScrapBillDO::getStatus, reqVO.getStatus());
         lqw.in(CollUtil.isNotEmpty(reqVO.getTypeList()), ScrapBillDO::getType, reqVO.getTypeList());
+        if (ArrayUtil.isNotEmpty(reqVO.getCreateTime())) {
+            lqw.between(ScrapBillDO::getCreateTime,reqVO.getCreateTime()[0],reqVO.getCreateTime()[1]);
+        }
         lqw.orderByDesc(ScrapBillDO::getId);
         return selectList(lqw);
     }
