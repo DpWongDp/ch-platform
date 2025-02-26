@@ -4,7 +4,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.assets.enums.space.SpaceIdEnum;
@@ -15,6 +14,7 @@ import com.sn.platform.module.building.dal.dataobject.typeconfig.TypeConfigDO;
 import com.sn.platform.module.building.dal.mysql.typeconfig.TypeConfigMapper;
 import com.sn.platform.module.building.enums.account.AccountTypeEnum;
 import jakarta.annotation.Resource;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -42,14 +42,11 @@ public class TypeConfigServiceImpl implements TypeConfigService {
     public Long createTypeConfig(TypeConfigSaveReqVO createReqVO) {
         // 插入
         TypeConfigDO typeConfig = BeanUtils.toBean(createReqVO, TypeConfigDO.class);
-        boolean exists = typeConfigMapper.exists(
-                Wrappers.<TypeConfigDO>lambdaQuery()
-                        .eq(TypeConfigDO::getTypeCode, createReqVO.getTypeCode())
-        );
-        if (exists) {
-            throw exception("编码已经存在");
+        try {
+            typeConfigMapper.insert(typeConfig);
+        }catch (DataAccessException exception){
+            throw exception("分类编码已存在，请重新输入！");
         }
-        typeConfigMapper.insert(typeConfig);
         // 返回
         return typeConfig.getId();
     }

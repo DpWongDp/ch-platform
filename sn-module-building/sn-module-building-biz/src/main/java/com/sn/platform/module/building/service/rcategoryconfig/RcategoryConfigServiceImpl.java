@@ -15,6 +15,7 @@ import com.sn.platform.module.building.dal.mysql.depreciationscheme.Depreciation
 import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.stream.Streams;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
@@ -46,7 +47,11 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
     public Long createRcategoryConfig(RcategoryConfigSaveReqVO createReqVO) {
         // 插入
         RcategoryConfigDO rcategoryConfig = BeanUtils.toBean(createReqVO, RcategoryConfigDO.class);
-        rcategoryConfigMapper.insert(rcategoryConfig);
+        try {
+            rcategoryConfigMapper.insert(rcategoryConfig);
+        }catch (DataAccessException exception){
+            throw exception("品类编码已存在，请重新输入！");
+        }
         // 返回
         return rcategoryConfig.getId();
     }
