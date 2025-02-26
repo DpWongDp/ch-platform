@@ -56,7 +56,7 @@ public class DetachBillDO extends BaseDO {
     /**
      * 类型(参考枚举property_use_type)
      */
-    private Long type;
+    private Integer type;
     /**
      * 情况说明
      */
@@ -66,6 +66,7 @@ public class DetachBillDO extends BaseDO {
      */
     @TableField(exist = false)
     private List<AccountDO> accountDOList;
+
     @TableField(exist = false)
     private String creatorName;
 }
