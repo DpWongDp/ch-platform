@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.rcategoryconfig;
 
+import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -13,8 +14,10 @@ import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryC
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.depreciationscheme.DepreciationSchemeMapper;
 import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
+import com.sn.platform.module.building.enums.DictTypeConstants;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.stream.Streams;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
@@ -46,7 +49,11 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
     public Long createRcategoryConfig(RcategoryConfigSaveReqVO createReqVO) {
         // 插入
         RcategoryConfigDO rcategoryConfig = BeanUtils.toBean(createReqVO, RcategoryConfigDO.class);
-        rcategoryConfigMapper.insert(rcategoryConfig);
+        try {
+            rcategoryConfigMapper.insert(rcategoryConfig);
+        }catch (DuplicateKeyException exception){
+            throw exception("品类编码已存在，请重新输入！");
+        }
         // 返回
         return rcategoryConfig.getId();
     }
@@ -122,12 +129,12 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
         PageResult<RcategoryConfigDO> page = rcategoryConfigMapper.selectPage(pageReqVO);
         PageResult<RcategoryConfigRealTimeRespVO> pageResult = BeanUtils.toBean(page, RcategoryConfigRealTimeRespVO.class);
 
-        if (pageResult.getList() != null && pageResult.getList().size() > 0) {
+        if (CollUtil.isNotEmpty(pageResult.getList())) {
             pageResult.getList().forEach(e -> {
                 //获取当前的库存
                 LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
                 lqw.eq(true, AccountDO::getPropertyTypeId, e.getId()).
-                        eq(true, AccountDO::getStoreStatus, 1);
+                        eq(true, AccountDO::getStoreStatus, DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
                 Long total = accountMapper.selectCount(lqw);
                 e.setCurrentInventory(total.intValue());
             });
