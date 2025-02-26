@@ -31,7 +31,7 @@ public class DetachBillPageReqVO extends PageParam {
     private LocalDateTime[] storeTime;
 
     @Schema(description = "类型(参考枚举property_use_type)", example = "1")
-    private Long type;
+    private Integer type;
 
     @Schema(description = "情况说明")
     private String remarks;
