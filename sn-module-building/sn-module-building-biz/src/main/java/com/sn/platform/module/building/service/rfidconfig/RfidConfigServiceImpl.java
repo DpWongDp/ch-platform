@@ -9,7 +9,7 @@ import com.sn.platform.module.building.controller.admin.rfidconfig.vo.RfidConfig
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import com.sn.platform.module.building.dal.mysql.rfidconfig.RfidConfigMapper;
 import jakarta.annotation.Resource;
-import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -36,7 +36,7 @@ public class RfidConfigServiceImpl implements RfidConfigService {
         RfidConfigDO rfidConfig = BeanUtils.toBean(createReqVO, RfidConfigDO.class);
         try {
             rfidConfigMapper.insert(rfidConfig);
-        }catch (DataAccessException exception){
+        }catch (DuplicateKeyException exception){
             throw exception("RFID编号已存在，请重新输入!");
         }
         // 返回

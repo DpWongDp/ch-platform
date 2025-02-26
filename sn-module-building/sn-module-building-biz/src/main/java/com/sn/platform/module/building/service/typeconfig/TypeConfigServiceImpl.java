@@ -14,7 +14,7 @@ import com.sn.platform.module.building.dal.dataobject.typeconfig.TypeConfigDO;
 import com.sn.platform.module.building.dal.mysql.typeconfig.TypeConfigMapper;
 import com.sn.platform.module.building.enums.account.AccountTypeEnum;
 import jakarta.annotation.Resource;
-import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -44,7 +44,7 @@ public class TypeConfigServiceImpl implements TypeConfigService {
         TypeConfigDO typeConfig = BeanUtils.toBean(createReqVO, TypeConfigDO.class);
         try {
             typeConfigMapper.insert(typeConfig);
-        }catch (DataAccessException exception){
+        }catch (DuplicateKeyException exception){
             throw exception("分类编码已存在，请重新输入！");
         }
         // 返回
