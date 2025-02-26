@@ -51,4 +51,10 @@ public class ParkingRecordStandardPageReqVO extends PageParam {
     @Schema(description = "状态(0:出;1:进)",example = "1")
     private Integer accessType;
 
+    @Schema(description = "进场时间")
+    private LocalDateTime[] inTime;
+
+    @Schema(description = "出场时间")
+    private LocalDateTime[] outTime;
+
 }
