@@ -806,7 +806,8 @@ public class MeteringServiceImpl implements MeteringService {
         }
         // 获取所有设备 ID
         Set<String> deviceIdSet;
-        if (ObjectUtil.isNull(reqVO.getDeviceIds())) {
+        // 如果没有 deviceIds 或者包含根目录 0，则都需要查询所有参数
+        if (ObjectUtil.isNull(reqVO.getDeviceIds()) || CollUtil.contains(reqVO.getDeviceIds(), 0L)) {
             // 首次进入页面(没有选择具体设备)，默认加载所有数据
             reqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
             deviceIdSet = deviceLevelMapper.selectList(DeviceLevelDO::getType, reqVO.getType())
@@ -868,7 +869,7 @@ public class MeteringServiceImpl implements MeteringService {
             meterDocumentEsPageInfo = electricMeterMapper
                     .pageQuery(queryWrapper, reqVO.getPageNo(), reqVO.getPageSize());
             List<ElectricMeterDocument> meterDocuments = meterDocumentEsPageInfo.getList();
-            //将查询结果包装
+            // 将查询结果包装
             if (CollUtil.isNotEmpty(meterDocuments)) {
                 deviceLevelRespList = meterDocuments.stream()
                         .map(meterDocument -> {

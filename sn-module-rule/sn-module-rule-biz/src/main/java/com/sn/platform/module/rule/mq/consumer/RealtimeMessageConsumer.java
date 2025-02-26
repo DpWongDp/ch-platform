@@ -48,7 +48,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
      * 缓存 key
      */
     private final String CACHE_PREFIX = "RULE_CACHE:REALTIME_MESSAGE:";
-    
+
     @Resource
     private FlowExecutor flowExecutor;
     @Resource
@@ -60,54 +60,58 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
 
     @Override
     public void accept(Message<CustomMessage> customMessage) {
-        CustomMessage message = customMessage.getPayload();
-        log.debug("[RealTimeMessageConsumer] receive message: {}, msgTime: [{}]", message,
-                LocalDateTimeUtil.format(LocalDateTimeUtil.of(message.getTimestamp()),
-                        FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
-        if (!message.validate()) {
-            log.warn("[RealTimeMessageConsumer] 非法上报信息 message: [{}]", message);
-            return;
-        }
-        // mock tenant id
-        TenantContextHolder.setIgnore(false);
-        TenantContextHolder.setTenantId(message.getTenantId());
-        // 设备信息
-        String thingId = message.getThingId();
-        DeviceRespDTO deviceInfo = getDevice(thingId);
-        if (ObjectUtil.isNull(deviceInfo)) {
-            log.warn("[RealTimeMessageConsumer] 设备不存在, deviceCode: [{}] ", thingId);
-            return;
-        }
-        // 产品信息
-        String productId = deviceInfo.getProductId();
-        ProductSimpleInfoDTO productInfo = getProductInfo(productId);
-        if (ObjectUtil.isNull(productInfo)) {
-            log.warn("[RealTimeMessageConsumer] 产品不存在, deviceCode: [{}], productId: [{}]", thingId, productId);
-            return;
-        }
-        // 生效规则
-        List<RuleInfoRespVO> ruleInfoList = getRuleInfoList(productInfo.getId(), thingId);
-        if (CollectionUtil.isEmpty(ruleInfoList)) {
-            log.warn("[RealTimeMessageConsumer] 没有生效的规则, deviceCode: [{}], productId: [{}]", thingId, productId);
-            return;
-        }
+        try {
+            CustomMessage message = customMessage.getPayload();
+            log.debug("[RealTimeMessageConsumer] receive message: {}, msgTime: [{}]", message,
+                    LocalDateTimeUtil.format(LocalDateTimeUtil.of(message.getTimestamp()),
+                            FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
+            if (!message.validate()) {
+                log.warn("[RealTimeMessageConsumer] 非法上报信息 message: [{}]", message);
+                return;
+            }
+            // mock tenant id
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(message.getTenantId());
+            // 设备信息
+            String thingId = message.getThingId();
+            DeviceRespDTO deviceInfo = getDevice(thingId);
+            if (ObjectUtil.isNull(deviceInfo)) {
+                log.warn("[RealTimeMessageConsumer] 设备不存在, deviceCode: [{}] ", thingId);
+                return;
+            }
+            // 产品信息
+            String productId = deviceInfo.getProductId();
+            ProductSimpleInfoDTO productInfo = getProductInfo(productId);
+            if (ObjectUtil.isNull(productInfo)) {
+                log.warn("[RealTimeMessageConsumer] 产品不存在, deviceCode: [{}], productId: [{}]", thingId, productId);
+                return;
+            }
+            // 生效规则
+            List<RuleInfoRespVO> ruleInfoList = getRuleInfoList(productInfo.getId(), thingId);
+            if (CollectionUtil.isEmpty(ruleInfoList)) {
+                log.warn("[RealTimeMessageConsumer] 没有生效的规则, deviceCode: [{}], productId: [{}]", thingId, productId);
+                return;
+            }
 
-        // 组装 ruleInfoContext
-        for (RuleInfoRespVO info : ruleInfoList) {
-            CustomContext customContext = BeanUtil.copyProperties(info, CustomContext.class);
-            customContext.setDeviceRespDTO(deviceInfo);
-            customContext.setProductSimpleInfoDTO(productInfo);
-            customContext.setNoticeLevelId(info.getLevelId());
+            // 组装 ruleInfoContext
+            for (RuleInfoRespVO info : ruleInfoList) {
+                CustomContext customContext = BeanUtil.copyProperties(info, CustomContext.class);
+                customContext.setDeviceRespDTO(deviceInfo);
+                customContext.setProductSimpleInfoDTO(productInfo);
+                customContext.setNoticeLevelId(info.getLevelId());
 
-            // success
-            String traceId = Optional.ofNullable(message.getMessageId())
-                    .filter(StrUtil::isBlankIfStr).orElse(IdUtil.fastSimpleUUID());
-            LiteflowResponse response = flowExecutor.execute2RespWithRid(
-                    "ruleEngineChain", message.getPayload(), traceId, customContext);
-            log.info("Liteflow Response execute result: [{}]", JSONUtil.toJsonStr(response));
+                // success
+                String traceId = Optional.ofNullable(message.getMessageId())
+                        .filter(StrUtil::isBlankIfStr).orElse(IdUtil.fastSimpleUUID());
+                LiteflowResponse response = flowExecutor.execute2RespWithRid(
+                        "ruleEngineChain", message.getPayload(), traceId, customContext);
+                log.debug("[RealTimeMessageConsumer] Liteflow Response execute result: [{}]", JSONUtil.toJsonStr(response));
+            }
+        } catch (Exception e) {
+            log.error("[RealTimeMessageConsumer] receive message error", e);
         }
     }
-    
+
     /**
      * 获取生效的规则
      *
@@ -133,7 +137,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
         redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
         return data;
     }
-    
+
     /**
      * 筛选上报信息中有效的物模型
      *
@@ -149,7 +153,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
         if (StrUtil.isBlank(deriveMetadata) && StrUtil.isBlank(productMetadata)) {
             return null;
         }
-        
+
         Map<String, Object> deviceMetadataMap = BeanUtil.toBean(deriveMetadata, Map.class);
         Map<String, Object> productMetadataMap = BeanUtil.toBean(productMetadata, Map.class);
         final Map<String, Object> metadataMap = merge(deviceMetadataMap, productMetadataMap);
@@ -161,14 +165,14 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
                 .filter(e -> metadataMap.containsKey(e.getKey()))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
-    
+
     public <K, V> Map<K, V> merge(Map<K, V> map1, Map<K, V> map2) {
         map1 = MapUtil.emptyIfNull(map1);
         map2 = MapUtil.emptyIfNull(map2);
         map1.putAll(map2);
         return map1;
     }
-    
+
     /**
      * 通过产品ID获取产品信息
      */
@@ -188,7 +192,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
         redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180);
         return data;
     }
-    
+
     /**
      * 通过设备编号获取设备信息
      */
