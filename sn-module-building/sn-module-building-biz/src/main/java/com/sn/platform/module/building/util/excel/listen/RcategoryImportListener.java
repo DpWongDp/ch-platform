@@ -28,14 +28,12 @@ import static com.sn.platform.framework.common.exception.util.ServiceExceptionUt
  */
 @Slf4j
 public class RcategoryImportListener extends AnalysisEventListener<RcategoryConfigImportVO> {
+
     private RcategoryConfigService rcategoryConfigService;
 
     private TypeConfigMapper typeConfigMapper;
-    private List<String> deviceCodeList;
 
-    private List<String> rcategoryConfigCodeList = new ArrayList<>();
-
-    private RcategoryConfigDO rcategoryConfigDO;
+    private List<String> rcategoryConfigCodeList;
 
     private List<RcategoryConfigDO> list = new ArrayList<>();
     /**
@@ -49,7 +47,7 @@ public class RcategoryImportListener extends AnalysisEventListener<RcategoryConf
     public RcategoryImportListener(RcategoryConfigService rcategoryConfigService, TypeConfigMapper typeConfigMapper, List<String> stringList) {
         this.rcategoryConfigService = rcategoryConfigService;
         this.typeConfigMapper = typeConfigMapper;
-        this.rcategoryConfigCodeList = stringList;
+        this.rcategoryConfigCodeList = new ArrayList<>(stringList);
     }
 
     @Override
@@ -61,11 +59,7 @@ public class RcategoryImportListener extends AnalysisEventListener<RcategoryConf
                     .put(categoryVO.getPropertyName(), "资产名称")
                     .put(categoryVO.getTypeCode(), "资产类型编号")
                     .put(categoryVO.getBrand(), "品牌")
-                    .put(categoryVO.getSpecificationModel(), "规格型号")
-                    .put(categoryVO.getInventoryUpLimit(), "安全库存上限")
-                    .put(categoryVO.getInventoryLowerLimit(), "安全库存下限")
-                    .put(categoryVO.getUnit(), "计量单位")
-                    .put(categoryVO.getRemarks(), "备注").checkParameter();
+                    .put(categoryVO.getSpecificationModel(), "规格型号").checkParameter();
             RcategoryConfigDO importDevice = new RcategoryConfigDO();
             BeanUtils.copyProperties(categoryVO, importDevice);
             boolean contains = rcategoryConfigCodeList.contains(categoryVO.getRcategoryCode());
