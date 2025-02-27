@@ -92,7 +92,7 @@ public class HomeCockpitReportServiceImpl {
         return vo;
     }
 
-    public BigDecimal countElectricityDosage(DateTime startTime, DateTime endTime){
+    public BigDecimal countElectricityDosage(LocalDateTime startTime, LocalDateTime endTime){
         // 本月用电量
         List<DeviceLevelDO> deviceList = deviceLevelMapper.selectList(Wrappers.<DeviceLevelDO>lambdaQuery()
                 // 获取仪表层级一级所有电表
@@ -125,7 +125,11 @@ public class HomeCockpitReportServiceImpl {
         return BigDecimal.ZERO;
     }
 
-    public BigDecimal countWaterDosage(DateTime startTime, DateTime endTime){
+    public BigDecimal countElectricityDosage(DateTime startTime, DateTime endTime){
+        return countElectricityDosage(startTime.toLocalDateTime(), endTime.toLocalDateTime());
+    }
+
+    public BigDecimal countWaterDosage(LocalDateTime startTime, LocalDateTime endTime){
         // 本月用水量
         List<DeviceLevelDO> deviceList = deviceLevelMapper.selectList(Wrappers.<DeviceLevelDO>lambdaQuery()
                 // 获取仪表层级一级所有水表
@@ -147,7 +151,7 @@ public class HomeCockpitReportServiceImpl {
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
                                 .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
-                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime.toLocalDateTime()),
+                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime),
                                 LocalDateTimeUtils.getTimestamp(endTime))
                         .sum(ElectricMeterDocument::getValue));
                 return BigDecimal.valueOf(((ParsedSum) thisMonthWater.getAggregations().get("valueSum")).getValue())
@@ -157,8 +161,12 @@ public class HomeCockpitReportServiceImpl {
         return BigDecimal.ZERO;
     }
 
-    public List<HomeEnergyStatisticsRespVO> statisticsYearValue(Integer energyType, DateHistogramInterval interval,
-                                                                LocalDateTime[] dateTimes, String format){
+    public BigDecimal countWaterDosage(DateTime startTime, DateTime endTime){
+        return countWaterDosage(startTime.toLocalDateTime(), endTime.toLocalDateTime());
+    }
+
+    public List<HomeEnergyStatisticsRespVO> statisticsValue(Integer energyType, DateHistogramInterval interval,
+                                                            LocalDateTime[] dateTimes, String format){
         //数据准备
         List<HomeEnergyStatisticsRespVO> energyDataList = new ArrayList<>();
         Set<String> indexNameList = Set.of();
@@ -173,7 +181,7 @@ public class HomeCockpitReportServiceImpl {
                 return energyDataList;
             }
             List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
-                    .map(DeviceLevelDO::getDeviceId).toList()).getCheckedData();
+                    .map(DeviceLevelDO::getDeviceId).toList()).getUncheckedData();
             if(CollUtil.isEmpty(productList)){
                 return energyDataList;
             }
