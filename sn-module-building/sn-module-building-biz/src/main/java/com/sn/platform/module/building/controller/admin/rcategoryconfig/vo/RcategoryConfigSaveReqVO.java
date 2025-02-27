@@ -44,7 +44,6 @@ public class RcategoryConfigSaveReqVO {
     private Integer inventoryLowerLimit;
 
     @Schema(description = "计量单位", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "计量单位不能为空")
     private String unit;
 
     @Schema(description = "备注")

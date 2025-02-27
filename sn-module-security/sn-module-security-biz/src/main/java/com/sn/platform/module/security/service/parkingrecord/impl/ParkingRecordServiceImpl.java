@@ -102,6 +102,7 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
         parkingRecordMapper.deleteById(id);
     }
 
+    @SuppressWarnings("all")
     private ParkingRecordDO validateParkingRecordExists(String id) {
         var entity = parkingRecordMapper.selectById(id);
         if (entity == null) {
@@ -135,6 +136,8 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
         Optional.ofNullable(pageReqVO.getCarNumber()).ifPresent(queryReqVO::setCarNumber);
         Optional.ofNullable(pageReqVO.getCarType()).ifPresent(queryReqVO::setCarType);
         Optional.ofNullable(pageReqVO.getAccessType()).ifPresent(queryReqVO::setAccessType);
+        Optional.ofNullable(pageReqVO.getInTime()).ifPresent(queryReqVO::setInTime);
+        Optional.ofNullable(pageReqVO.getOutTime()).ifPresent(queryReqVO::setOutTime);
         PageResult<ParkingRecordDO> pageResult = parkingRecordMapper.selectPage(queryReqVO);
         PageResult<ParkingRecordStandardPageRespVO> finalPageResult = PageResult.empty();
         List<ParkingRecordStandardPageRespVO> standard = BeanUtil.copyToList(pageResult.getList(), ParkingRecordStandardPageRespVO.class);

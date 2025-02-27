@@ -57,8 +57,7 @@ public class RfidImportListener extends AnalysisEventListener<RfidConfigImportVO
             CheckParametersUtil.getInstance()
                     .put(categoryVO.getRfidCode(), "rfid编号")
                     .put(categoryVO.getSpaceCode(), "区域编码")
-                    .put(categoryVO.getRfidName(), "rfid名称")
-                    .put(categoryVO.getRemarks(), "详情").checkParameter();
+                    .put(categoryVO.getRfidName(), "rfid名称").checkParameter();
             boolean contains = execlDeviceCodeList.contains(categoryVO.getRfidCode());
             if (contains) {
                 exceptionStringBuffer.append(categoryVO.getRfidCode()).append("rfid编号已存在!\n");

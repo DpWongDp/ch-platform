@@ -2,9 +2,7 @@ package com.sn.platform.module.building.service.detachbill;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
@@ -63,54 +61,53 @@ public class DetachBillServiceImpl implements DetachBillService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createDetachBill(DetachBillSaveReqVO createReqVO) {
-        // 插入
+        //1、新增安装/拆卸单
         DetachBillDO detachBill = BeanUtils.toBean(createReqVO, DetachBillDO.class);
-        //生成一张入库单，更改当前资产的状态
-        if (DictTypeConstants.AZ_STATUS == detachBill.getType().intValue()) {
+        if (DictTypeConstants.AZ_STATUS.equals(detachBill.getType())) {
             String attr = PropertyEnum.AZ.getAttr();
             detachBill.setInstallNumber(redisUtil.getCode(attr));
-        } else {
-            String attr = PropertyEnum.CK.getAttr();
+        } else if (DictTypeConstants.CX_STATUS.equals(detachBill.getType())) {
+            String attr = PropertyEnum.CX.getAttr();
             detachBill.setInstallNumber(redisUtil.getCode(attr));
         }
         detachBill.setNumbers(createReqVO.getAccountDOList().size());
         detachBillMapper.insert(detachBill);
-        //将工单编号和资产列表信息存入到中间表
-        List<StoreResourceDO> accountDOList = createReqVO.getAccountDOList();
-        if (ObjectUtil.isNotEmpty(accountDOList) && accountDOList.size() > 0) {
-            //更改资产状态
-            accountDOList.stream().forEach(e -> {
-                e.setUseNumber(detachBill.getInstallNumber());
-                e.setPropertyId(e.getId());
-                if (e.getRfidId() != null) {
-                    RfidConfigDO rfidConfigDO = rfidConfigMapper.selectById(e.getRfidId());
+
+        List<AccountDO> accountList = createReqVO.getAccountDOList();
+        if (CollUtil.isNotEmpty(accountList)) {
+            accountList.forEach(accountDO -> {
+                //2、新增中间表信息 资产轨迹展示
+                //3、更新资产信息 位置更新 资产状态更新 是否在仓库中更新
+                StoreResourceDO storeResourceDO = StoreResourceDO.builder()
+                        .useNumber(detachBill.getInstallNumber())
+                        .propertyId(accountDO.getId())
+                        .spaceId(accountDO.getNewSpaceId())
+                        .spaceName(accountDO.getNewSpaceName())
+                        .isDisplay(DictTypeConstants.IS_YES_DISPLAYED)
+                        .remarks(accountDO.getRemarks()).build();
+                if (ObjectUtil.isNotNull(accountDO.getRfidId())){
+                    RfidConfigDO rfidConfigDO = rfidConfigMapper.selectById(accountDO.getRfidId());
                     if (ObjectUtil.isNotEmpty(rfidConfigDO)) {
-                        e.setRfidCode(rfidConfigDO.getRfidCode());
+                        storeResourceDO.setRfidCode(rfidConfigDO.getRfidCode());
                     }
                 }
-                e.setId(null);
-                AccountDO accountDO = new AccountDO();
-                if (PropertyEnum.AZ.getValue().equals(detachBill.getType().toString())) {
-                    accountDO.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
+                accountDO.setSpaceId(accountDO.getNewSpaceId());
+                accountDO.setSpaceName(accountDO.getNewSpaceName());
+                if (PropertyEnum.AZ.getValue().equals(createReqVO.getType())){
+                    //安装
+                    storeResourceDO.setType(PropertyEnum.AZ.getDescribe());
+                    //资产状态更新为[在用中] 是否入库更新为[否]
                     accountDO.setStatus(DictTypeConstants.PROPERTY_USE_INSTALL_STATUS);
-                    accountDO.setSpaceId(e.getNewSpaceId());
-                    accountDO.setSpaceName(e.getNewSpaceName());
-                    e.setType(PropertyEnum.AZ.getDescribe());
-                    e.setSpaceName(e.getNewSpaceName());
-                } else {
-                    accountDO.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
+                    accountDO.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
+                }else if (PropertyEnum.CX.getValue().equals(createReqVO.getType())){
+                    //拆卸
+                    storeResourceDO.setType(PropertyEnum.CX.getDescribe());
+                    //资产状态更新为[闲置中] 是否入库更新为[是]
                     accountDO.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
-                    accountDO.setSpaceId(e.getNewSpaceId());
-                    accountDO.setSpaceName(e.getNewSpaceName());
-                    e.setType(PropertyEnum.CX.getDescribe());
-                    e.setSpaceName(e.getNewSpaceName());
+                    accountDO.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
                 }
-                //插入数据
-                storeResourceMapper.insert(e);
-                LambdaQueryWrapper<AccountDO> lqw = Wrappers.lambdaQuery();
-                lqw.eq(true, AccountDO::getId, e.getPropertyId());
-                accountMapper.update(accountDO, lqw);
-
+                storeResourceMapper.insert(storeResourceDO);
+                accountMapper.updateById(accountDO);
             });
         }
         // 返回
@@ -160,13 +157,15 @@ public class DetachBillServiceImpl implements DetachBillService {
         if (CollUtil.isNotEmpty(detachBillDOS)) {
             //转换
             detachBillDOS.forEach(e -> {
-                if (pageReqVO.getType() == DictTypeConstants.AZ_STATUS.longValue()) {
-                    CommonResult<DictDataRespDTO> propertyStoreBillType = dictDataApi.getDictData(DictTypeConstants.PROPERTY_INSTALL_BILL_TYPE, e.getInstallType().toString());
+                if (DictTypeConstants.AZ_STATUS.equals(pageReqVO.getType())) {
+                    CommonResult<DictDataRespDTO> propertyStoreBillType = dictDataApi
+                            .getDictData(DictTypeConstants.PROPERTY_INSTALL_BILL_TYPE, e.getInstallType().toString());
                     if (propertyStoreBillType.isSuccess()) {
                         e.setInstallTypeName(propertyStoreBillType.getData().getLabel());
                     }
                 } else {
-                    CommonResult<DictDataRespDTO> propertyStoreBillType = dictDataApi.getDictData(DictTypeConstants.PROPERTY_DISASSEMBLE_BILL_TYPE, e.getInstallType().toString());
+                    CommonResult<DictDataRespDTO> propertyStoreBillType = dictDataApi
+                            .getDictData(DictTypeConstants.PROPERTY_DISASSEMBLE_BILL_TYPE, e.getInstallType().toString());
                     if (propertyStoreBillType.isSuccess()) {
                         e.setInstallTypeName(propertyStoreBillType.getData().getLabel());
                     }

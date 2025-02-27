@@ -1,6 +1,6 @@
 package com.sn.platform.module.building.controller.admin.detachbill.vo;
 
-import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -29,10 +29,11 @@ public class DetachBillSaveReqVO {
     private LocalDateTime storeTime;
 
     @Schema(description = "类型(参考枚举property_use_type)", example = "1")
-    private Long type;
+    private Integer type;
 
     @Schema(description = "情况说明")
     private String remarks;
+
     @Schema(description = "设备list")
-    private List<StoreResourceDO> accountDOList;
+    private List<AccountDO> accountDOList;
 }

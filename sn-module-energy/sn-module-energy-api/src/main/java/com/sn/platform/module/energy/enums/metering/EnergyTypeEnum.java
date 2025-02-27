@@ -1,13 +1,17 @@
 package com.sn.platform.module.energy.enums.metering;
 
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
 /**
  * 能源气类型枚举
  * @author LLD
  * @date 2024/5/27
  */
+@Getter
+@AllArgsConstructor
 public enum EnergyTypeEnum {
-
 
     ELECTRICITY(1, "电", ""),
     WATER(2, "水", ""),
@@ -17,40 +21,17 @@ public enum EnergyTypeEnum {
     GAS_TYPE_4(6, "天然气", "NATURAL_GAS_METER"),
     ;
 
+    /**
+     * 数值
+     */
+    private final Integer value;
+    /**
+     * 名称
+     */
+    private final String name;
+    /**
+     * 产品编码
+     */
+    private final String productCode;
 
-    private Integer value;
-
-    private String name;
-
-    private String productCode;
-
-    EnergyTypeEnum(Integer value, String name, String productCode) {
-        this.value = value;
-        this.name = name;
-        this.productCode = productCode;
-    }
-
-    public Integer getValue() {
-        return value;
-    }
-
-    public void setValue(Integer value) {
-        this.value = value;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getProductCode() {
-        return productCode;
-    }
-
-    public void setProductCode(String productCode) {
-        this.productCode = productCode;
-    }
 }
