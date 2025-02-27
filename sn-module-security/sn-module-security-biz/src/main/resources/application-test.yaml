@@ -83,7 +83,7 @@ defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 spring:
   cloud:
     function:
-      definition: bimSendConsumer;ruleAlarmMessageConsumer;parkingMessageConsumer;personnelMessageConsumer
+      definition: ruleAlarmMessageConsumer;parkingMessageConsumer;personnelMessageConsumer;deviceStateMessageConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       # Binding 配置项，对应 BindingProperties Map
@@ -100,6 +100,10 @@ spring:
           destination: ${defaultPrefix}tp_personnel_message_report
           content-type: application/json
           group: ${defaultPrefix}tp_personnel_message_report_group
+        deviceStateMessageConsumer-in-0:
+          destination: ${defaultPrefix}tp_device_state_alarm
+          content-type: application/json
+          group: ${defaultPrefix}tp_device_state_alarm_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类

@@ -45,7 +45,7 @@ public class AlarmRecordDO extends BaseDO {
     private LocalDateTime alarmTime;
     /**
      * 告警类型,详见字典(alarm_type_rule)
-     * 1安防报警，2能源报警，3故障报警
+     * 1安防报警，2能源报警，3故障报警,4设备离线告警
      */
     private Integer alarmType;
     /**
