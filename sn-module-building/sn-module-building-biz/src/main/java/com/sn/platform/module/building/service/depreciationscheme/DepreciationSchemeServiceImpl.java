@@ -1,12 +1,17 @@
 package com.sn.platform.module.building.service.depreciationscheme;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemePageReqVO;
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemeSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
+import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO;
 import com.sn.platform.module.building.dal.mysql.depreciationscheme.DepreciationSchemeMapper;
+import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
 import com.sn.platform.module.building.enums.depreciationscheme.DepreciationSchemeTypeEnums;
 import com.sn.platform.module.building.event.DepreciationDetailCreateEvent;
 import jakarta.annotation.Resource;
@@ -36,6 +41,8 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
     private DepreciationSchemeMapper depreciationSchemeMapper;
     @Resource
     private ApplicationEventPublisher eventPublisher;
+    @Resource
+    private RcategoryConfigMapper rcategoryConfigMapper;
 
     @Override
     public String createDepreciationScheme(DepreciationSchemeSaveReqVO createReqVO) {
@@ -62,15 +69,31 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
         if (StringUtil.isBlank(category)) {
             throw exception("资产分类不能为空!");
         }
-        boolean exists = depreciationSchemeMapper.exists(
-                Wrappers.lambdaQuery(DepreciationSchemeDO.class)
-                        .like(DepreciationSchemeDO::getCategoryCode, category)
-                        .eq(DepreciationSchemeDO::getEnabled, 1)
-                        .eq(DepreciationSchemeDO::getDeleted, 0)
-        );
-        if (exists) {
-            throw exception("存在正在生效的资产分类!");
+        List<String> categoryList = StrUtil.split(category, StrUtil.COMMA);
+        if (CollUtil.isEmpty(categoryList)) {
+            throw exception("资产分类不能为空!");
         }
+        //已存在的资产分类code
+        List<String> existList = categoryList.stream().filter(categoryCode ->
+                depreciationSchemeMapper.exists(
+                        Wrappers.lambdaQuery(DepreciationSchemeDO.class)
+                                .like(DepreciationSchemeDO::getCategoryCode, categoryCode)
+                                .eq(DepreciationSchemeDO::getEnabled, 1)
+                )
+        ).toList();
+        if (CollUtil.isNotEmpty(existList)) {
+            List<String> categoryNameList = existList.stream().map(categoryCode -> {
+                RcategoryConfigDO rcategoryConfigDO = rcategoryConfigMapper.selectOne(
+                        RcategoryConfigDO::getRcategoryCode, categoryCode
+                );
+                if (ObjectUtil.isNotNull(rcategoryConfigDO)) {
+                    return rcategoryConfigDO.getRcategoryName();
+                }
+                return null;
+            }).toList();
+            throw exception("存在正在生效的资产分类,该资产分类为:[{}]", categoryNameList.toString());
+        }
+
     }
 
     @Override
