@@ -62,6 +62,8 @@ public class DeviceStateMessageHandler {
         if(!DeviceStatusEnum.ONLINE.getValue().equals(deviceDO.getState())){
             deviceDO.setState(DeviceStatusEnum.ONLINE.getValue());
             deviceService.updateDevice(deviceDO);
+            // 更新数据则删除缓存
+            redisUtil.del(RedisKeyConstants.DEVICE_INFO + ":" + deviceDO.getThirdId());
         }
     }
 

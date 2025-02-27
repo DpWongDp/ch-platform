@@ -7,6 +7,7 @@ import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.De
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemeSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
 import com.sn.platform.module.building.dal.mysql.depreciationscheme.DepreciationSchemeMapper;
+import com.sn.platform.module.building.enums.depreciationscheme.DepreciationSchemeTypeEnums;
 import com.sn.platform.module.building.event.DepreciationDetailCreateEvent;
 import jakarta.annotation.Resource;
 import jodd.util.StringUtil;
@@ -44,8 +45,9 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
         existsLegalSchemeOnCategory(depreciationScheme.getCategoryCode());
         depreciationSchemeMapper.insert(depreciationScheme);
 
-        // 推送创建折旧明细事件
-        if (depreciationScheme.getEnabled() == 1) {
+        // 当状态为【启动】且首次折旧时间为【采购登记当月】 推送创建折旧明细事件
+        if (depreciationScheme.getEnabled() == 1
+                && DepreciationSchemeTypeEnums.CURRENT_MONTH.getCode().equals(depreciationScheme.getFirstTimeDepreciation())) {
             eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(depreciationScheme));
         }
 
@@ -81,8 +83,9 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
         DepreciationSchemeDO updateObj = BeanUtils.toBean(updateReqVO, DepreciationSchemeDO.class);
         depreciationSchemeMapper.updateById(updateObj);
 
-        // 推送创建折旧明细事件
-        if (updateObj.getEnabled() == 1) {
+        // 当状态为【启动】且首次折旧时间为【采购登记当月】 推送创建折旧明细事件
+        if (updateObj.getEnabled() == 1
+                && DepreciationSchemeTypeEnums.CURRENT_MONTH.getCode().equals(updateObj.getFirstTimeDepreciation())) {
             eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(updateObj));
         }
     }
