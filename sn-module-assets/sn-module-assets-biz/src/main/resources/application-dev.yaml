@@ -107,6 +107,10 @@ spring:
         messageResultProducer-out-0:
           destination: ${defaultPrefix}tp_rule_message_result
           group: ${defaultPrefix}tp_rule_message_result_group
+        # 设备状态告警记录生产者
+        deviceStateAlarmProducer-out-0:
+          destination: ${defaultPrefix}tp_device_state_alarm
+          group: ${defaultPrefix}tp_device_state_alarm_group
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类

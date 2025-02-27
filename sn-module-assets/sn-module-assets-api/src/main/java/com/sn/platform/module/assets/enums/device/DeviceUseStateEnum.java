@@ -16,4 +16,8 @@ public enum DeviceUseStateEnum {
      */
     scrap,
     ;
+
+    public String getId() {
+        return name();
+    }
 }
