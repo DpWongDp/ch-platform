@@ -32,9 +32,9 @@ public class HomeCockpitReportController {
     private HomeCockpitReportServiceImpl homeCockpitReportService;
 
     @GetMapping("/statistics/{histogram}")
-    @Operation(summary = "统计近12个月的能耗信息")
+    @Operation(summary = "统计的能耗信息")
     public CommonResult<List<HomeEnergyStatisticsRespVO>> statisticsValue(@RequestParam("energyType") Integer energyType,
-                                                                              @PathVariable("histogram") String histogram) {
+                                                                          @PathVariable("histogram") String histogram) {
         List<HomeEnergyStatisticsRespVO> value = homeCockpitReportService.statisticsValue(
                 energyType, getDateHistogramInterval(histogram), getDateTimes(histogram), getFormatPattern(histogram));
         return CommonResult.success(value);
@@ -51,7 +51,7 @@ public class HomeCockpitReportController {
         return switch (histogram) {
             case "year" -> "yyyy-MM";
             case "month" -> "yyyy-MM-dd";
-            case "day" -> "yyyy-MM-dd hh";
+            case "day" -> "yyyy-MM-dd HH";
             default -> throw ServiceExceptionUtil.exception("不支持维度:" + histogram);
         };
     }
