@@ -6,7 +6,9 @@ import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.building.controller.admin.depreciationdetail.vo.DepreciationDetailPageReqVO;
 import com.sn.platform.module.building.dal.dataobject.depreciationdetail.DepreciationDetailDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -73,4 +75,6 @@ public interface DepreciationDetailMapper extends BaseMapperX<DepreciationDetail
             .orderByDesc(DepreciationDetailDO::getId));
     }
 
+    List<DepreciationDetailDO> selectLatestResidualValue(
+            @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 }

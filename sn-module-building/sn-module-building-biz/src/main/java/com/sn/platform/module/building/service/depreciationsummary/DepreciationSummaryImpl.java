@@ -32,6 +32,7 @@ import reactor.util.function.Tuples;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -221,26 +222,15 @@ public class DepreciationSummaryImpl {
      * 通过计算明细中的残值总额，没有记录则残值为 0
      */
     private BigDecimal getResidualValueByTime(LocalDateTime[] localDateTimes) {
-        DeferredResult<BigDecimal> deferredResult = new DeferredResult<>();
-        BigDecimal total = BigDecimal.ZERO;
-        LambdaQueryWrapper<DepreciationDetailDO> queryWrapper = Wrappers.<DepreciationDetailDO>lambdaQuery()
-                .select(DepreciationDetailDO::getResidualValue)
-                .groupBy(DepreciationDetailDO::getAccountId)
-                .orderByDesc(DepreciationDetailDO::getDepreciationTime)
-                .last("limit 1");
-        if (ArrayUtil.isNotEmpty(localDateTimes)) {
-            queryWrapper.between(DepreciationDetailDO::getDepreciationTime, localDateTimes[0], localDateTimes[1]);
+        List<DepreciationDetailDO> depreciationDetailDOList =
+                depreciationDetailMapper.selectLatestResidualValue(localDateTimes[0], localDateTimes[1]);
+        if (CollectionUtil.isEmpty(depreciationDetailDOList)) {
+            return BigDecimal.ZERO;
         }
-        List<DepreciationDetailDO> depreciationDetailDOList = depreciationDetailMapper.selectList(queryWrapper);
-        Flux.fromIterable(depreciationDetailDOList)
-                .flatMap(detail -> Mono.justOrEmpty(detail.getResidualValue()))
-                // 忽略异常
-                .onErrorResume(err -> Mono.just(BigDecimal.ZERO))
-                .reduce(total, BigDecimal::add)
-                .subscribe(deferredResult::setResult);
-        return Optional.ofNullable(deferredResult.getResult())
-                .map(res -> (BigDecimal) res)
-                .orElse(BigDecimal.ZERO);
+        return depreciationDetailDOList.stream()
+                .map(DepreciationDetailDO::getResidualValue)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /**
