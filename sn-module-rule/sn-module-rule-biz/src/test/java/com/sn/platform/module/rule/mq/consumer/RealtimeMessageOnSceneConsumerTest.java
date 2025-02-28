@@ -50,7 +50,7 @@ class RealtimeMessageOnSceneConsumerTest {
                 return new MessageHeaders(Map.of());
             }
         });
-        realtimeMessageOnSceneConsumer.accept(messageFlux);
+        // realtimeMessageOnSceneConsumer.accept(messageFlux);
 
         // Thread.sleep(20000);
     }

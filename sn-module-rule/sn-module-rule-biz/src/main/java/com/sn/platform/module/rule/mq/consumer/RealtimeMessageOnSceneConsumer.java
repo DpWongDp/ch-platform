@@ -95,13 +95,15 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
             String thingId = message.getThingId();
             DeviceRespDTO deviceInfo = getDeviceWithCache(thingId);
             if (ObjectUtil.isNull(deviceInfo)) {
-                log.warn("[RealtimeMessageOnSceneConsumer] device(thingId:[{}]) is null", thingId);
+                log.warn("[RealtimeMessageOnSceneConsumer] device is null: [{}]", JSONUtil.toJsonStr(customMessage));
                 return;
             }
             String messageId = message.getMessageId();
             Map<String, Object> payload = message.getPayload();
-            // 预设前缀 $productId.$deviceId
-            String prefix = deviceInfo.getProductId() + StrUtil.DOT + deviceInfo.getId();
+            if (CollUtil.isEmpty(payload)) {
+                log.warn("[RealtimeMessageOnSceneConsumer] payload is empty: [{}]", JSONUtil.toJsonStr(customMessage));
+                return;
+            }
             // 匹配规则
             // 物模型生成 {$productId.$deviceId.$modelCode : $realTimeValue}
             Map<String, Object> resultMap = new ConcurrentHashMap<>();
@@ -110,9 +112,16 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
                 Object value = entry.getValue();
                 resultMap.putIfAbsent(key, value);
             }
-
+            if (CollUtil.isEmpty(resultMap)) {
+                log.warn("[RealtimeMessageOnSceneConsumer] resultMap is empty: [{}]", JSONUtil.toJsonStr(customMessage));
+                return;
+            }
             // 获取当前规则，是否符合
             String productId = deviceInfo.getProductId();
+            if (StrUtil.isBlank(productId)) {
+                log.warn("[RealtimeMessageOnSceneConsumer] productId is null");
+                return;
+            }
             List<TriggerBO> allMatchRules = getAllMatchRules(productId);
             if (CollectionUtil.isEmpty(allMatchRules)) {
                 log.warn("[RealtimeMessageOnSceneConsumer] 没有生效的规则: productId = [{}]", productId);
