@@ -57,21 +57,24 @@ public class DepreciationSummaryImpl {
      * 资产相关统计
      */
     public DepreciationSummaryStatisticsRespVO statisticsAccount() {
+        //总数
         Long total = accountMapper.selectCount();
+        //本年
         LocalDateTime[] thisYearLocalDateTime = LocalDateTimeUtils.thisYear();
         Long thisYear = accountMapper.selectCount(
                 Wrappers.<AccountDO>lambdaQuery()
                         .between(AccountDO::getCreateTime, thisYearLocalDateTime[0], thisYearLocalDateTime[1])
         );
-        LocalDateTime[] thisMonthLocalDateTime = LocalDateTimeUtils.thisYear();
+        //本月
+        LocalDateTime[] thisMonthLocalDateTime = LocalDateTimeUtils.thisMonth();
         Long thisMonth = accountMapper.selectCount(
                 Wrappers.<AccountDO>lambdaQuery()
                         .between(AccountDO::getCreateTime, thisMonthLocalDateTime[0], thisMonthLocalDateTime[1])
         );
         return DepreciationSummaryStatisticsRespVO.of(
                 BigDecimal.valueOf(total),
-                BigDecimal.valueOf(thisYear),
-                BigDecimal.valueOf(thisMonth)
+                BigDecimal.valueOf(thisMonth),
+                BigDecimal.valueOf(thisYear)
         );
     }
 
