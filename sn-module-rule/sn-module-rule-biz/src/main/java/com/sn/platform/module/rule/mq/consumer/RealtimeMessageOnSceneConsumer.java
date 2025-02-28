@@ -30,7 +30,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
-import reactor.core.publisher.Flux;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -52,7 +51,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<CustomMessage>>> {
+public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMessage>> {
     /**
      * 缓存 key
      */
@@ -69,7 +68,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
     private final QlExpressUtils qlExpressUtils;
 
     @Override
-    public void accept(Flux<Message<CustomMessage>> messageFlux) {
+    public void accept(Message<CustomMessage> customMessage) {
         {
             String messageBody = """
                     {
@@ -90,7 +89,8 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
         //         .bufferTimeout(10, Duration.ofSeconds(10))
         //         .subscribe(list -> log.info(JSONUtil.toJsonStr(list)));
 
-        messageFlux.subscribe(customMessage -> {
+        // messageFlux.subscribe(customMessage -> {
+        try {
             CustomMessage message = customMessage.getPayload();
             String thingId = message.getThingId();
             DeviceRespDTO deviceInfo = getDeviceWithCache(thingId);
@@ -193,7 +193,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                     // 满足其一就可以，需要逐个判断
                     Set<String> intersectionDistinct = CollUtil.intersectionDistinct(ruleModelCodeSet, modelCodeSet);
                     if (CollUtil.isEmpty(intersectionDistinct)) {
-                        log.warn("[RealtimeMessageOnSceneConsumer] 当前规则(or)不匹配，modelCodes: [{}], ruleModelCodes: [{}]",
+                        log.debug("[RealtimeMessageOnSceneConsumer] 当前规则(or)不匹配，modelCodes: [{}], ruleModelCodes: [{}]",
                                 JSONUtil.toJsonStr(modelCodeSet), JSONUtil.toJsonStr(selectorValues));
                         continue;
                     }
@@ -207,7 +207,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                     }
                     // 成功生成规则的数据需要进行设备反控(操作 action 里面的数据)
                     // 执行设备反控
-                    log.info("[RealtimeMessageOnSceneConsumer] 规则匹配成功，规则：[{}], 消息(id={}): [{}]",
+                    log.debug("[RealtimeMessageOnSceneConsumer] 规则匹配成功，规则：[{}], 消息(id={}): [{}]",
                             JSONUtil.toJsonStr(triggerBO), messageId, JSONUtil.toJsonStr(payload));
                     String triggerId = triggerBO.getId();
                     SceneActionDO actionDO = actionMapper.selectOne(SceneActionDO::getTriggerId, triggerId);
@@ -248,7 +248,10 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
                     continue;
                 }
             }
-        });
+        } catch (Exception e) {
+            log.error("[RealtimeMessageOnSceneConsumer] 消费失败: [{}]", e.getLocalizedMessage(), e);
+        }
+        // });
     }
 
     @NotNull
@@ -272,7 +275,8 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Flux<Message<Cus
 
     /**
      * 全量规则匹配
-     * @param sv 规则中的配置
+     *
+     * @param sv      规则中的配置
      * @param payload 实时上报物模型数据
      * @return 满足条件返回 true，不满足返回 false
      */
