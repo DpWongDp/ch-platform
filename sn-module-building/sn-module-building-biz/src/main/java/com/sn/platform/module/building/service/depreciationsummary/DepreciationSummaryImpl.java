@@ -293,7 +293,7 @@ public class DepreciationSummaryImpl {
                     return result;
                 })
                 .toList();
-        return new PageResult<>(dataList, (long) CollectionUtil.size(dataList));
+        return new PageResult<>(dataList, rcategoryConfigDOPageResult.getTotal());
     }
 
     private List<AccountDO> getAccountByCategory(Long id) {
