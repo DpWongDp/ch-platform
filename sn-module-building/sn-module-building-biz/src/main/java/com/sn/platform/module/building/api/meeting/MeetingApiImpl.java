@@ -5,7 +5,6 @@ import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.building.api.storage.StoreBillDTO;
 import com.sn.platform.module.building.dal.mysql.storebill.StoreBillMapper;
 import jakarta.annotation.Resource;
-import jakarta.annotation.security.PermitAll;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,7 +18,6 @@ public class MeetingApiImpl implements MeetingApi {
     private StoreBillMapper storeBillMapper;
 
     @TenantIgnore
-    @PermitAll
     @Override
     public CommonResult<List<StoreBillDTO>> getTodayStorageList() {
         List<StoreBillDTO> storeBillDTOS = storeBillMapper.selectTodayStoreBills();

@@ -1,7 +1,7 @@
 package com.sn.platform.module.building.framework.security.config;
 
 import com.sn.platform.framework.security.config.AuthorizeRequestsCustomizer;
-import com.sn.platform.module.infra.enums.ApiConstants;
+import com.sn.platform.module.building.enums.ApiConstants;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
