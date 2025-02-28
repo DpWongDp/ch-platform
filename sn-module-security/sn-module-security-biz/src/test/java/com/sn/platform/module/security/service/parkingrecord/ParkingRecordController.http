@@ -1,0 +1,16 @@
+### 获得停车场标准过车记录分页
+GET http://localhost:48089/admin-api/security/parking-record/page/standard
+Authorization: Bearer test1873561899075334146
+Tenant-Id: 1873561897519247362
+
+inTime[0]='2025-01-12 00:00:00'
+inTime[1]='2025-02-12 00:00:00'
+
+
+### 获得停车场标准过车记录分页
+GET http://localhost:48089/admin-api/security/parking-record/page/standard
+Authorization: Bearer test1873561899075334146
+Tenant-Id: 1873561897519247362
+
+inTime[0]=1739089600000
+inTime[1]=1739289600000

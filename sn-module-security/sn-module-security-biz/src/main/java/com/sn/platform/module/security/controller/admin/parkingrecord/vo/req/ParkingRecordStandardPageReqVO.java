@@ -52,9 +52,11 @@ public class ParkingRecordStandardPageReqVO extends PageParam {
     private Integer accessType;
 
     @Schema(description = "进场时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] inTime;
 
     @Schema(description = "出场时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] outTime;
 
 }
