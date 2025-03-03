@@ -1696,8 +1696,6 @@ public class MeteringServiceImpl implements MeteringService {
 
     @Override
     public void meteringHistoryExportExcel(DeviceReportHistoryReqVO reqVO, HttpServletResponse response) {
-        reqVO.setPageNo(1);
-        reqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<DeviceLevelRespVO> deviceLevelRespVOList = Optional.of(meteringDeviceReportHistory(reqVO))
                 .orElse(PageResult.empty())
                 .getList();
