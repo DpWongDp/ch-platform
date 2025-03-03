@@ -7,8 +7,10 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemePageReqVO;
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemeSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
 import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO;
+import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.depreciationscheme.DepreciationSchemeMapper;
 import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfigMapper;
 import com.sn.platform.module.building.enums.depreciationscheme.DepreciationSchemeTypeEnums;
@@ -22,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -45,6 +48,8 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
     private ApplicationEventPublisher eventPublisher;
     @Resource
     private RcategoryConfigMapper rcategoryConfigMapper;
+    @Resource
+    private AccountMapper accountMapper;
 
     @Override
     public String createDepreciationScheme(DepreciationSchemeSaveReqVO createReqVO) {
@@ -118,9 +123,37 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
     @Override
     public void updateDepreciationScheme(DepreciationSchemeSaveReqVO updateReqVO) {
         // 校验存在
-        validateDepreciationSchemeExists(updateReqVO.getId());
+        DepreciationSchemeDO oldScheme = validateDepreciationSchemeExists(updateReqVO.getId());
+        if (1 == oldScheme.getEnabled()) {
+            //当前方案的状态为【启用】，只允许禁用，不允许有其他修改
+            if (0 == updateReqVO.getEnabled()){
+                //停用 需要校验当前资产品类下是否有资产，只有没有资产，才可以停用
+                String categoryCode = oldScheme.getCategoryCode();
+                if (StrUtil.isNotBlank(categoryCode)){
+                    List<String> categoryCodeList = Arrays.stream(categoryCode.split(StrUtil.COMMA))
+                            .map(String::trim)
+                            .filter(StrUtil::isNotBlank)
+                            .distinct()
+                            .toList();
+                    if (CollUtil.isNotEmpty(categoryCodeList)) {
+                        List<AccountDO> accountList = categoryCodeList.stream()
+                                .map(code -> accountMapper.selectList(AccountDO::getPropertyCode, code))
+                                .filter(CollUtil::isNotEmpty)
+                                .flatMap(Collection::stream)
+                                .toList();
+                        if (CollUtil.isNotEmpty(accountList)) {
+                            throw exception("当前资产品类存在资产，不允许停用！");
+                        }
+                    }
+                }
+            }
+        }
         // 检查资产品类方案
-        existsLegalSchemeOnCategory(updateReqVO.getCategoryCode());
+        if (ObjectUtil.isNotNull(updateReqVO.getCategoryCode())
+                && !updateReqVO.getCategoryCode().equals(oldScheme.getCategoryCode())) {
+            //资产品类更新需要先校验
+            existsLegalSchemeOnCategory(updateReqVO.getCategoryCode());
+        }
         // 更新
         DepreciationSchemeDO updateObj = BeanUtils.toBean(updateReqVO, DepreciationSchemeDO.class);
         depreciationSchemeMapper.updateById(updateObj);

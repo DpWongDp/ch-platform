@@ -16,6 +16,7 @@
         <foreach collection="categoryCodeList" item="categoryCode" separator="OR">
             FIND_IN_SET(#{categoryCode},category_code) > 0
         </foreach>
+        and deleted = 0
     </select>
 
 
