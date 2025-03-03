@@ -17,7 +17,7 @@
             SELECT account_id, MAX(depreciation_time) as max_time
             FROM building_depreciation_detail
             <where>
-                <if test=" startTime != null and startTime != '' and endTime != null and endTime != '' ">
+                <if test=" startTime != null and endTime != null ">
                     depreciation_time BETWEEN #{startTime} AND #{endTime}
                 </if>
             </where>

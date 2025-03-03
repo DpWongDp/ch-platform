@@ -1,12 +1,13 @@
 package com.sn.platform.module.building.service.depreciationsummary;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.building.controller.admin.depreciationsummary.vo.DepreciationSummaryPageReqVO;
@@ -23,10 +24,6 @@ import jakarta.annotation.Nullable;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.async.DeferredResult;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 import reactor.util.function.Tuples;
 
 import java.math.BigDecimal;
@@ -105,36 +102,23 @@ public class DepreciationSummaryImpl {
      * @return 总值
      */
     private BigDecimal getOriginalValueByTime(@Nullable LocalDateTime[] localDateTimes) {
-        DeferredResult<BigDecimal> deferredResult = new DeferredResult<>();
         LambdaQueryWrapper<AccountDO> queryWrapper = null;
         if (ArrayUtil.isNotEmpty(localDateTimes)) {
             queryWrapper = Wrappers.<AccountDO>lambdaQuery()
                     .between(AccountDO::getCreateTime, localDateTimes[0], localDateTimes[1]);
         }
-        Long totalSize = accountMapper.selectCount(queryWrapper);
-        int totalPage = (int) ((totalSize + batchSize - 1) / batchSize);
-        BigDecimal total = BigDecimal.ZERO;
-        DeferredResult<BigDecimal> totalDeferResult = new DeferredResult<>();
-        Flux.range(0, totalPage)
-                .flatMap(pageNum -> Mono.fromCallable(() -> {
-                    Page<AccountDO> myPage = new Page<>(pageNum + 1, batchSize);
-                    Page<AccountDO> pageResult = accountMapper.selectPage(
-                            myPage,
-                            Wrappers.<AccountDO>lambdaQuery()
-                                    .select(AccountDO::getOriginalValue)
-                    );
-                    return pageResult.getRecords();
-                }))
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(Flux::fromIterable)
-                .map(account -> BigDecimal.valueOf(Double.parseDouble(account.getOriginalValue())))
-                // 忽略异常
-                .onErrorResume(err -> Mono.just(BigDecimal.ZERO))
-                .reduce(total, BigDecimal::add)
-                .subscribe(totalDeferResult::setResult);
-        return Optional.ofNullable(deferredResult.getResult())
-                .map(res -> (BigDecimal) res)
-                .orElse(BigDecimal.ZERO);
+        List<AccountDO> accountList = accountMapper.selectList(queryWrapper);
+        BigDecimal result = BigDecimal.ZERO;
+        if (CollUtil.isNotEmpty(accountList)) {
+            result = accountList.stream().map(
+                    account ->
+                            Optional.ofNullable(account.getOriginalValue())
+                                    .filter(StrUtil::isNotBlank)
+                                    .map(BigDecimal::new)
+                                    .orElse(BigDecimal.ZERO)
+            ).reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+        return result;
     }
 
     /**
@@ -164,37 +148,21 @@ public class DepreciationSummaryImpl {
      * @return 总值
      */
     private BigDecimal getDepreciationValueByTime(@Nullable LocalDateTime[] localDateTimes) {
-        DeferredResult<BigDecimal> deferredResult = new DeferredResult<>();
         LambdaQueryWrapper<DepreciationDetailDO> queryWrapper = null;
         if (ArrayUtil.isNotEmpty(localDateTimes)) {
             queryWrapper = Wrappers.<DepreciationDetailDO>lambdaQuery()
                     .between(DepreciationDetailDO::getDepreciationTime, localDateTimes[0], localDateTimes[1]);
         }
-        Long totalSize = depreciationDetailMapper.selectCount(queryWrapper);
-
-        int totalPage = (int) ((totalSize + batchSize - 1) / batchSize);
-        BigDecimal total = BigDecimal.ZERO;
-        DeferredResult<BigDecimal> totalDeferResult = new DeferredResult<>();
-        Flux.range(0, totalPage)
-                .flatMap(pageNum -> Mono.fromCallable(() -> {
-                    Page<DepreciationDetailDO> myPage = new Page<>(pageNum + 1, batchSize);
-                    Page<DepreciationDetailDO> pageResult = depreciationDetailMapper.selectPage(
-                            myPage,
-                            Wrappers.<DepreciationDetailDO>lambdaQuery()
-                                    .select(DepreciationDetailDO::getDepreciationValue)
-                    );
-                    return pageResult.getRecords();
-                }))
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(Flux::fromIterable)
-                .map(DepreciationDetailDO::getDepreciationValue)
-                // 忽略异常
-                .onErrorResume(err -> Mono.just(BigDecimal.ZERO))
-                .reduce(total, BigDecimal::add)
-                .subscribe(totalDeferResult::setResult);
-        return Optional.ofNullable(deferredResult.getResult())
-                .map(res -> (BigDecimal) res)
-                .orElse(BigDecimal.ZERO);
+        List<DepreciationDetailDO> depreciationDetailList = depreciationDetailMapper.selectList(queryWrapper);
+        BigDecimal result = BigDecimal.ZERO;
+        if (CollUtil.isNotEmpty(depreciationDetailList)) {
+            result = depreciationDetailList.stream().map(
+                    depreciationDetail ->
+                            Optional.ofNullable(depreciationDetail.getDepreciationValue())
+                                    .orElse(BigDecimal.ZERO)
+            ).reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+        return result;
     }
 
     /**
@@ -222,6 +190,9 @@ public class DepreciationSummaryImpl {
      * 通过计算明细中的残值总额，没有记录则残值为 0
      */
     private BigDecimal getResidualValueByTime(LocalDateTime[] localDateTimes) {
+        if (ArrayUtil.isEmpty(localDateTimes)) {
+            localDateTimes = new LocalDateTime[]{null, null};
+        }
         List<DepreciationDetailDO> depreciationDetailDOList =
                 depreciationDetailMapper.selectLatestResidualValue(localDateTimes[0], localDateTimes[1]);
         if (CollectionUtil.isEmpty(depreciationDetailDOList)) {
@@ -275,7 +246,7 @@ public class DepreciationSummaryImpl {
                                     .in(DepreciationDetailDO::getAccountId,
                                             accountDOS.stream().map(AccountDO::getId).toList())
                     );
-                    if (CollectionUtil.isEmpty(depreciationDetailDOList)) {
+                    if (CollectionUtil.isNotEmpty(depreciationDetailDOList)) {
                         totalDepreciationValue = depreciationDetailDOList.stream()
                                 .map(DepreciationDetailDO::getDepreciationValue)
                                 .reduce(totalDepreciationValue, BigDecimal::add);
