@@ -23,7 +23,7 @@ public interface RcategoryConfigMapper extends BaseMapperX<RcategoryConfigDO> {
 
     default PageResult<RcategoryConfigDO> selectPage(RcategoryConfigPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<RcategoryConfigDO>()
-                .likeIfPresent(RcategoryConfigDO::getRcategoryCode, reqVO.getRcategoryCode())
+                .eqIfPresent(RcategoryConfigDO::getRcategoryCode, reqVO.getRcategoryCode())
                 .likeIfPresent(RcategoryConfigDO::getRcategoryName, reqVO.getRcategoryName())
                 .likeIfPresent(RcategoryConfigDO::getPropertyName, reqVO.getPropertyName())
                 .eqIfPresent(RcategoryConfigDO::getTypeId, reqVO.getTypeId())

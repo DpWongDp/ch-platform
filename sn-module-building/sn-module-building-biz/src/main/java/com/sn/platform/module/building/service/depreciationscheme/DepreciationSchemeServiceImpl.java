@@ -3,7 +3,6 @@ package com.sn.platform.module.building.service.depreciationscheme;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemePageReqVO;
@@ -22,7 +21,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.DEPRECIATION_SCHEME_NOT_EXISTS;
@@ -69,18 +71,35 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
         if (StringUtil.isBlank(category)) {
             throw exception("资产分类不能为空!");
         }
-        List<String> categoryList = StrUtil.split(category, StrUtil.COMMA);
+        //例如传入："a,b,e"
+        List<String> categoryList = Arrays.stream(category.split(StrUtil.COMMA))
+                .map(String::trim)
+                .filter(StrUtil::isNotBlank)
+                .distinct()
+                .toList();
         if (CollUtil.isEmpty(categoryList)) {
             throw exception("资产分类不能为空!");
         }
         //已存在的资产分类code
-        List<String> existList = categoryList.stream().filter(categoryCode ->
-                depreciationSchemeMapper.exists(
-                        Wrappers.lambdaQuery(DepreciationSchemeDO.class)
-                                .like(DepreciationSchemeDO::getCategoryCode, categoryCode)
-                                .eq(DepreciationSchemeDO::getEnabled, 1)
-                )
-        ).toList();
+        //可能查出 “a,c,d” "d,b"
+        List<String> existCodeList = depreciationSchemeMapper.findExistCategoryCode(categoryList);
+        if (CollUtil.isEmpty(existCodeList)) {
+            //没有已存在的资产
+            return;
+        }
+        //拆分并去重
+        //结果："a" "b" "c" "d"
+        Set<String> collectSet = existCodeList.stream()
+                .flatMap(e -> Arrays.stream(e.split(StrUtil.COMMA)))
+                .map(String::trim)
+                .filter(StrUtil::isNotBlank)
+                .collect(Collectors.toSet());
+        //筛选出重复的code
+        //结果: "a" "b"
+        List<String> existList = categoryList.stream()
+                .filter(collectSet::contains)
+                .toList();
+
         if (CollUtil.isNotEmpty(existList)) {
             List<String> categoryNameList = existList.stream().map(categoryCode -> {
                 RcategoryConfigDO rcategoryConfigDO = rcategoryConfigMapper.selectOne(
