@@ -169,19 +169,31 @@ public class DepreciationSummaryImpl {
      * 残值相关统计
      */
     public DepreciationSummaryStatisticsRespVO statisticsResidualOfAccount() {
-        // 总残值
-        BigDecimal originalValueTotal = getResidualValueByTime(null);
+        // 总残值 = 总原值 - 总折旧额
+        // 总原值
+        BigDecimal originalValueTotal = getOriginalValueByTime(null);
+        // 总折旧额
+        BigDecimal depreciationValueTotal = getDepreciationValueByTime(null);
+        BigDecimal residualValueTotal = NumberUtil.sub(originalValueTotal, depreciationValueTotal);
 
-        // 本月总残值
+        // 本月总残值 = 本月总原值 - 本月总折旧额
         LocalDateTime[] thisMonthLocalDateTime = LocalDateTimeUtils.thisMonth();
-        BigDecimal thisMonthLocalDateTimeTotal = getResidualValueByTime(thisMonthLocalDateTime);
+        //本月总原值
+        BigDecimal thisMonthOriginalValueTotal = getOriginalValueByTime(thisMonthLocalDateTime);
+        //本月总折旧额
+        BigDecimal thisMonthDepreciationValue = getDepreciationValueByTime(thisMonthLocalDateTime);
+        BigDecimal thisMonthResidualValueTotal = NumberUtil.sub(thisMonthOriginalValueTotal, thisMonthDepreciationValue);
 
-        // 本年总残值
+        // 本年总残值 = 本年总原值 - 本年总折旧额
         LocalDateTime[] thisYearLocalDateTime = LocalDateTimeUtils.thisYear();
-        BigDecimal thisYearOriginalValueTotal = getResidualValueByTime(thisYearLocalDateTime);
+        // 本年总原值
+        BigDecimal thisYearOriginalValueTotal = getOriginalValueByTime(thisYearLocalDateTime);
+        // 本年总折旧额
+        BigDecimal thisYearDepreciationValue = getDepreciationValueByTime(thisYearLocalDateTime);
+        BigDecimal thisYearResidualValueTotal = NumberUtil.sub(thisYearOriginalValueTotal,thisYearDepreciationValue);
 
         return DepreciationSummaryStatisticsRespVO.of(
-                originalValueTotal, thisMonthLocalDateTimeTotal, thisYearOriginalValueTotal
+                residualValueTotal, thisMonthResidualValueTotal, thisYearResidualValueTotal
         );
     }
 
