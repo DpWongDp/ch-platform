@@ -9,4 +9,20 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="selectLatestResidualValue"
+            resultType="com.sn.platform.module.building.dal.dataobject.depreciationdetail.DepreciationDetailDO">
+        SELECT t.account_id, t.residual_value
+        FROM building_depreciation_detail t
+                 JOIN (
+            SELECT account_id, MAX(depreciation_time) as max_time
+            FROM building_depreciation_detail
+            <where>
+                <if test=" startTime != null and endTime != null ">
+                    depreciation_time BETWEEN #{startTime} AND #{endTime}
+                </if>
+            </where>
+            GROUP BY account_id
+        ) m ON t.account_id = m.account_id AND t.depreciation_time = m.max_time
+        ORDER BY t.depreciation_time DESC
+    </select>
 </mapper>
