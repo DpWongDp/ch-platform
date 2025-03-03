@@ -6,6 +6,7 @@ import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemePageReqVO;
 import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -40,5 +41,7 @@ public interface DepreciationSchemeMapper extends BaseMapperX<DepreciationScheme
                 .betweenIfPresent(DepreciationSchemeDO::getCreateTime, reqVO.getCreateTime())
             .orderByDesc(DepreciationSchemeDO::getId));
     }
+
+    List<String> findExistCategoryCode(@Param("categoryCodeList") List<String> categoryCodeList);
 
 }
