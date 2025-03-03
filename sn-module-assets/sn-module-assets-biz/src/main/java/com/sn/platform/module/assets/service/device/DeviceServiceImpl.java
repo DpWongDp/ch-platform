@@ -1281,7 +1281,8 @@ public class DeviceServiceImpl implements DeviceService {
                     //命中排序
                     SearchHits hits = latestDevices.getHits();
                     for (SearchHit hit : hits){
-                        value = hit.getSourceAsMap().get(valueKey).toString();
+                        value = ObjectUtil.isNotNull(hit.getSourceAsMap().get(valueKey))? String.valueOf(hit.getSourceAsMap().get(valueKey))
+                                : null;
                         timestamp = (long) hit.getSourceAsMap().get(timestampKey);
                     }
                 }
