@@ -81,12 +81,12 @@ public class UseBillController {
         List<UseBillDO> list = useBillService.getUseBillList(pageReqVO);
         if (DictTypeConstants.LY_STATUS.toString().equals(pageReqVO.getType().toString())) {
             // 导出 Excel
-            ExcelUtils.write(response, "资产领用管理.xls", "数据", UseBillCollectExcelReqVO.class,
-                    BeanUtils.toBean(list, UseBillCollectExcelReqVO.class));
+            ExcelUtils.write(response, "资产领用管理.xls", "数据", UseBillCollectExcelRespVO.class,
+                    BeanUtils.toBean(list, UseBillCollectExcelRespVO.class));
         } else {
             // 导出 Excel
-            ExcelUtils.write(response, "资产退库管理.xls", "数据", UseBillUnCollectExcelReqVO.class,
-                    BeanUtils.toBean(list, UseBillUnCollectExcelReqVO.class));
+            ExcelUtils.write(response, "资产退库管理.xls", "数据", UseBillUnCollectExcelRespVO.class,
+                    BeanUtils.toBean(list, UseBillUnCollectExcelRespVO.class));
         }
 
     }
