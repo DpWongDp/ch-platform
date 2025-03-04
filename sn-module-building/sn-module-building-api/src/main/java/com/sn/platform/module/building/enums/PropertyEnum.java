@@ -58,7 +58,12 @@ public enum PropertyEnum {
     /**
      * 采购功能
      */
-    CG(10,"采购","CG");
+    CG(10,"采购","CG"),
+
+    /**
+     * 资产折旧-处置功能
+     */
+    CZ(11,"处置","CZ");
 
 
     private final Integer value;
