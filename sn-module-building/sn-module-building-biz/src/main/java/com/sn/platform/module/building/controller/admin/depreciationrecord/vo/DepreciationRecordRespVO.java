@@ -62,8 +62,8 @@ public class DepreciationRecordRespVO {
     /**
      * 资产ID(逗号分隔)
      */
-    @Schema(description = "产ID(逗号分隔)")
-    @ExcelProperty("产ID(逗号分隔)")
+    @Schema(description = "资产ID(逗号分隔)")
+    @ExcelProperty("资产ID(逗号分隔)")
     private String accounts;
 
     @Schema(description = "资产列表")
