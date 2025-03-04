@@ -136,8 +136,12 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
                             .distinct()
                             .toList();
                     if (CollUtil.isNotEmpty(categoryCodeList)) {
+                        //根据资产品类code查出资产品类id
                         List<AccountDO> accountList = categoryCodeList.stream()
-                                .map(code -> accountMapper.selectList(AccountDO::getPropertyCode, code))
+                                .map(code -> rcategoryConfigMapper.selectOne(RcategoryConfigDO::getRcategoryCode, code))
+                                .filter(ObjectUtil::isNotEmpty)
+                                .map(RcategoryConfigDO::getId)
+                                .map(categoryId -> accountMapper.selectList(AccountDO::getPropertyTypeId, categoryId))
                                 .filter(CollUtil::isNotEmpty)
                                 .flatMap(Collection::stream)
                                 .toList();
