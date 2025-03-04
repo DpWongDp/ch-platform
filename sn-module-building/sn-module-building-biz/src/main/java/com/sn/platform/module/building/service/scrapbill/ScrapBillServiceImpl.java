@@ -2,9 +2,7 @@ package com.sn.platform.module.building.service.scrapbill;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
@@ -12,9 +10,6 @@ import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
 import com.sn.platform.module.bpm.api.task.BpmTaskApi;
-import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
-import com.sn.platform.module.bpm.enums.ProcessKeyEnum;
-import com.sn.platform.module.bpm.enums.task.TaskVariableEnum;
 import com.sn.platform.module.building.controller.admin.scrapbill.vo.ScrapBillPageReqVO;
 import com.sn.platform.module.building.controller.admin.scrapbill.vo.ScrapBillSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
@@ -38,11 +33,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.SCRAP_BILL_NOT_EXISTS;
-import static com.sn.platform.module.building.enums.ErrorCodeConstants.TEMPLATE_ORDER_PROCESS_CREATE_FAILURE;
 
 /**
  * 资产报废报丢转移管理 Service 实现类
@@ -226,7 +220,7 @@ public class ScrapBillServiceImpl implements ScrapBillService {
             accountList.forEach(account -> {
                 //2.1 资产当前流程更新为[-]
                 account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
-                if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(account.getStatus())) {
+                if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(reqVO.getStatus())) {
                     //2.2 审批通过
                     //2.2.1 更新资产轨迹为展示
                     StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(

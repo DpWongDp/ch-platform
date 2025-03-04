@@ -14,6 +14,7 @@ import com.sn.platform.module.building.controller.admin.depreciationrecord.vo.De
 import com.sn.platform.module.building.dal.dataobject.depreciationdetail.DepreciationDetailDO;
 import com.sn.platform.module.building.dal.dataobject.depreciationrecord.DepreciationRecordDO;
 import com.sn.platform.module.building.dal.mysql.depreciationrecord.DepreciationRecordMapper;
+import com.sn.platform.module.building.enums.PropertyEnum;
 import com.sn.platform.module.building.event.DepreciationDetailCreateEvent;
 import com.sn.platform.module.building.service.account.AccountService;
 import com.sn.platform.module.building.service.depreciationdetail.DepreciationDetailService;
@@ -52,7 +53,18 @@ public class DepreciationRecordServiceImpl implements DepreciationRecordService 
     public String createDepreciationRecord(DepreciationRecordSaveReqVO createReqVO) {
         // 插入
         DepreciationRecordDO depreciationRecord = BeanUtils.toBean(createReqVO, DepreciationRecordDO.class);
-        depreciationRecord.setCode("CZ" + StrUtil.subSufByLength("" + System.currentTimeMillis(), 8));
+        depreciationRecord.setCode(PropertyEnum.CZ.getAttr() + StrUtil.subSufByLength("" + System.currentTimeMillis(), 8));
+        // 如果选择的资产原值/最小残值为null则不允许进行处置
+        List<AccountRespVO> accountList = getAccountList(depreciationRecord.getAccounts());
+        List<String> exceptionList = accountList.stream().filter(
+                        account -> ObjectUtil.isNull(account.getOriginalValue())
+                                || ObjectUtil.isNull(account.getLowerSalvageValue())
+                )
+                .map(AccountRespVO::getPropertyName)
+                .toList();
+        if (CollUtil.isNotEmpty(exceptionList)) {
+            throw exception("所选资产存在数据缺漏，异常资产为:[{}]",exceptionList);
+        }
         depreciationRecordMapper.insert(depreciationRecord);
 
         // 审批通过则进行推送事件

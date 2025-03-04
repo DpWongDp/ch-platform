@@ -123,8 +123,12 @@ public class DepreciationDetailCreateEventListener {
                     createReqVO.setOriginalValue(BigDecimal.valueOf(Double.parseDouble(accountDO.getOriginalValue())));
                     if (ObjectUtil.isNotNull(latestOne)) {
                         //1.3.2.1 存在上一条最新记录
-                        if (ObjectUtil.isAllNotEmpty(createReqVO.getRemainingMonths(),createReqVO.getUsageMonth())){
+                        if (ObjectUtil.isAllNotEmpty(latestOne.getRemainingMonths(),latestOne.getUsageMonth())){
                             // 上一条记录的剩余月份和已使用时长不为空
+                            // 如果上一条记录的剩余月份为0，则不进行折旧
+                            if (0 == latestOne.getRemainingMonths()) {
+                                continue;
+                            }
                             // 扣除剩余月份
                             createReqVO.setRemainingMonths(latestOne.getRemainingMonths() - 1);
                             // 已使用时长(月)
