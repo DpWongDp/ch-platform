@@ -3,6 +3,7 @@ package com.sn.platform.module.building.dal.mysql.scrapbill;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -39,7 +40,7 @@ public interface ScrapBillMapper extends BaseMapperX<ScrapBillDO> {
 
     default List<ScrapBillDO> selectListByReqVO(ScrapBillPageReqVO reqVO) {
         LambdaQueryWrapper<ScrapBillDO> lqw = Wrappers.lambdaQuery();
-        lqw.eq(ObjectUtil.isNotNull(reqVO.getUseNumber()),ScrapBillDO::getUseNumber,reqVO.getUseNumber());
+        lqw.eq(StrUtil.isNotBlank(reqVO.getUseNumber()),ScrapBillDO::getUseNumber,reqVO.getUseNumber());
         lqw.eq(ObjectUtil.isNotNull(reqVO.getNumbers()), ScrapBillDO::getNumbers, reqVO.getNumbers());
         lqw.eq(ObjectUtil.isNotNull(reqVO.getCreator()), ScrapBillDO::getCreator, reqVO.getCreator());
         lqw.eq(ObjectUtil.isNotNull(reqVO.getType()), ScrapBillDO::getType, reqVO.getType());
