@@ -297,7 +297,14 @@ public class AccountServiceImpl implements AccountService {
         }
         accountDOPageResult = accountMapper.selectPage(pageReqVO);
         if (ObjectUtil.isNotEmpty(accountDOPageResult) && CollectionUtil.isNotEmpty(accountDOPageResult.getList())) {
-            accountDOPageResult.getList().forEach(e -> {
+            List<AccountDO> accountList = accountDOPageResult.getList();
+            //判断是否是盘点待选资产
+            if (ObjectUtil.isNotNull(pageReqVO.getIsCheck()) && pageReqVO.getIsCheck()){
+                accountList = accountList.stream()
+                        .filter(accountDO -> ObjectUtil.isNotNull(accountDO.getRfidId()))
+                        .toList();
+            }
+            accountList.forEach(e -> {
                 RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(e.getPropertyTypeId());
                 e.setRcategoryConfigDO(rcategoryConfig);
             });
