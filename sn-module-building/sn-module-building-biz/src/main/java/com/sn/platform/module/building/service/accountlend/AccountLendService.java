@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendPageReqVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
 import jakarta.validation.Valid;
 
@@ -66,4 +67,11 @@ public interface AccountLendService extends IService<AccountLendDO> {
      * 审批资产借调
      */
     void approveAccountLend(@Valid AccountLendSaveReqVO updateReqVO);
+
+    /**
+     * 获取资产列表
+     * @param accounts 资产id字符串(用逗号分隔)
+     * @return 资产列表
+     */
+    List<AccountDO> getAccountList(String accounts);
 }

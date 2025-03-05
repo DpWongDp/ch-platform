@@ -63,7 +63,17 @@ public enum PropertyEnum {
     /**
      * 资产折旧-处置功能
      */
-    CZ(11,"处置","CZ");
+    CZ(11,"处置","CZ"),
+
+    /**
+     * 借调功能
+     */
+    JD(12,"借调","JD"),
+
+    /**
+     * 归还功能
+     */
+    GH(13,"归还","GH");
 
 
     private final Integer value;

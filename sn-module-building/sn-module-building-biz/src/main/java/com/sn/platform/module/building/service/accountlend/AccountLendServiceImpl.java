@@ -1,7 +1,9 @@
 package com.sn.platform.module.building.service.accountlend;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -9,10 +11,19 @@ import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendPageReqVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
+import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
+import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
+import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.accountlend.AccountLendMapper;
+import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
+import com.sn.platform.module.building.enums.DictTypeConstants;
+import com.sn.platform.module.building.enums.PropertyEnum;
+import com.sn.platform.module.building.service.rfidconfig.RfidConfigService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
@@ -31,16 +42,47 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
 
     @Resource
     private AccountLendMapper accountLendMapper;
+    @Resource
+    private AccountMapper accountMapper;
+    @Resource
+    private StoreResourceMapper storeResourceMapper;
+    @Resource
+    private RfidConfigService rfidConfigService;
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public String createAccountLend(AccountLendSaveReqVO createReqVO) {
-        // 插入
+        // 1、新增借调单
         AccountLendDO accountLend = BeanUtils.toBean(createReqVO, AccountLendDO.class);
         if (StrUtil.isBlank(accountLend.getCode())) {
             accountLend.setCode("JD" + StrUtil.subSufByLength(IdUtil.getSnowflakeNextIdStr(), 8));
         }
         accountLend.setStatus(0);
         accountLendMapper.insert(accountLend);
+
+        //2、资产处理
+        List<AccountDO> accountList = getAccountList(createReqVO.getAccounts());
+        if (CollectionUtil.isNotEmpty(accountList)) {
+            accountList.forEach(account -> {
+                //2.1 新增中间表 资产轨迹不展示
+                StoreResourceDO storeResource = StoreResourceDO.builder()
+                        .useNumber(accountLend.getCode())
+                        .propertyId(account.getId())
+                        .type(PropertyEnum.JD.getDescribe())
+                        .spaceId(account.getSpaceId())
+                        .spaceName(account.getSpaceName())
+                        .isDisplay(DictTypeConstants.IS_NO_DISPLAYED).build();
+                if (ObjectUtil.isNotEmpty(account.getRfidId())) {
+                    RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());
+                    storeResource.setRfidCode(rfidConfig.getRfidCode());
+                }
+                storeResourceMapper.insert(storeResource);
+                //2.2 资产当前流程更新为 借调(审批中)
+                account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LEND_PENDING);
+                accountMapper.updateById(account);
+            });
+        }
+
         // 返回
         return accountLend.getId();
     }
@@ -81,6 +123,7 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void approveAccountLend(AccountLendSaveReqVO updateReqVO) {
         AccountLendDO accountLendDO = validateAccountLendExists(updateReqVO.getId());
         Long loginUserId = SecurityFrameworkUtils.getLoginUserId();
@@ -90,6 +133,28 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
         // 更新
         AccountLendDO updateObj = BeanUtils.toBean(updateReqVO, AccountLendDO.class);
         accountLendMapper.updateById(updateObj);
+        // 资产处理
+        List<AccountDO> accountList = getAccountList(updateReqVO.getAccounts());
+        if (CollectionUtil.isNotEmpty(accountList)) {
+            accountList.forEach(account -> {
+                // 根据审批情况更新
+                if (DictTypeConstants.ORDER_REJECT_STATUS.equals(updateReqVO.getStatus())) {
+                    //审批驳回 资产当前流程改为null
+                    account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
+                    accountMapper.updateById(account);
+                }else if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(updateReqVO.getStatus())) {
+                    //审批通过 资产当前流程改为 借调(待借调)  资产轨迹改为展示
+                    account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LEND_PROCEEDING);
+                    accountMapper.updateById(account);
+                    StoreResourceDO storeResource = storeResourceMapper.selectOne(
+                            StoreResourceDO::getUseNumber, updateReqVO.getCode(),
+                            StoreResourceDO::getPropertyId, account.getId()
+                    );
+                    storeResource.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
+                    storeResourceMapper.updateById(storeResource);
+                }
+            });
+        }
     }
 
     @Override
@@ -97,4 +162,19 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
         return accountLendMapper.selectAllList(pageReqVO);
     }
 
+    @Override
+    public List<AccountDO> getAccountList(String accounts) {
+        if (StrUtil.isNotBlank(accounts)) {
+            List<String> accountIds = StrUtil.split(accounts, StrUtil.COMMA, true, true);
+            if (CollectionUtil.isEmpty(accountIds)) {
+                return List.of();
+            }
+            List<Long> ids = accountIds.stream().mapToLong(Long::parseLong).boxed().toList();
+            if (CollectionUtil.isEmpty(ids)) {
+                return List.of();
+            }
+            return ids.stream().map(accountMapper::selectById).toList();
+        }
+        return List.of();
+    }
 }
