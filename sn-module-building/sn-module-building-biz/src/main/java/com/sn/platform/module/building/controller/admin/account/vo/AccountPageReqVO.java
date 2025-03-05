@@ -119,6 +119,9 @@ public class AccountPageReqVO extends PageParam {
     @Schema(description = "是否转移", example = "9462")
     private Boolean isTransfer;
 
+    @Schema(description = "是否是盘点待选资产")
+    private Boolean isCheck;
+
     @Schema(description = "资产分类ID")
     private Long typeId;
 }
