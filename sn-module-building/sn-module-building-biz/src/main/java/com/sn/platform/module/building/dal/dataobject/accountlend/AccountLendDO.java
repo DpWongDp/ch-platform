@@ -1,9 +1,6 @@
 package com.sn.platform.module.building.dal.dataobject.accountlend;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.KeySequence;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 import lombok.*;
 
@@ -72,6 +69,7 @@ public class AccountLendDO extends BaseDO {
     /**
      * 预计归还时间
      */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime expectedTime;
     /**
      * 资产列表
