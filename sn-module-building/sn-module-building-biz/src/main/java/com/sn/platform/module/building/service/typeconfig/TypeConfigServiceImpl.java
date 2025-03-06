@@ -97,9 +97,15 @@ public class TypeConfigServiceImpl implements TypeConfigService {
         List<TypeConfigTreeRespVO> treeRespVOList = new LinkedList<>();
         if (NumberUtil.equals(AccountTypeEnum.ROOT.getId(), id)) {
             TypeConfigDO rootTypeConfigDO = typeConfigMapper.selectOne(TypeConfigDO::getParentId, id);
+            if (ObjectUtil.isNull(rootTypeConfigDO)) {
+                return List.of();
+            }
             treeRespVOList.add(BeanUtils.toBean(rootTypeConfigDO, TypeConfigTreeRespVO.class));
         } else {
             TypeConfigDO rootTypeConfigDO = typeConfigMapper.selectById(id);
+            if (ObjectUtil.isNull(rootTypeConfigDO)) {
+                return List.of();
+            }
             treeRespVOList.add(BeanUtils.toBean(rootTypeConfigDO, TypeConfigTreeRespVO.class));
         }
         Map<Long, TypeConfigTreeRespVO> cacheMap = new ConcurrentHashMap<>();
