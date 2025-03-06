@@ -873,6 +873,10 @@ public class MeteringServiceImpl implements MeteringService {
             if (CollUtil.isNotEmpty(meterDocuments)) {
                 deviceLevelRespList = meterDocuments.stream()
                         .map(meterDocument -> {
+                            DeviceRespDTO deviceRespDTO = deviceRespDTOMap.get(meterDocument.getDeviceCode());
+                            if (ObjectUtil.isNull(deviceRespDTO)) {
+                                return null;
+                            }
                             DeviceLevelRespVO deviceLevelResp = new DeviceLevelRespVO();
                             deviceLevelResp.setRespVO(meterDocument);
                             // 获取 id
@@ -883,11 +887,12 @@ public class MeteringServiceImpl implements MeteringService {
                                             .last("limit 1")
                             );
                             BeanUtil.copyProperties(deviceLevel, deviceLevelResp);
-                            Optional.ofNullable(deviceRespDTOMap.get(meterDocument.getDeviceCode()))
+                            Optional.of(deviceRespDTO)
                                     .map(DeviceRespDTO::getSpaceName)
                                     .ifPresent(deviceLevelResp::setSpaceName);
                             return deviceLevelResp;
                         })
+                        .filter(ObjectUtil::isNotNull)
                         .collect(Collectors.toList());
             }
         }

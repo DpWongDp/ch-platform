@@ -192,14 +192,13 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         spaceDevicePageReqDTO.setDeviceName(pageVO.getDeviceName());
         spaceDevicePageReqDTO.setSpaceName(pageVO.getSpaceName());
         List<DeviceRespDTO> deviceTreeList = deviceApi.getDeviceTreeList(spaceDevicePageReqDTO).getUncheckedData();
+        List<DeviceLevelDO> allDeviceLevel = deviceLevelMapper.selectList(Wrappers.<DeviceLevelDO>lambdaQuery().eq(DeviceLevelDO::getDeleted, 0));
         List<DeviceRespDTO> removeList = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(deviceTreeList)) {
             deviceTreeList.stream()
-                    .filter(e -> deviceLevelMapper.exists(
-                            Wrappers.<DeviceLevelDO>lambdaQuery()
-                                    .eq(DeviceLevelDO::getDeviceCode, e.getDeviceCode())
-                                    .eq(DeviceLevelDO::getDeleted, 0)
-                    )).forEach(removeList::add);
+                    .filter(e -> allDeviceLevel.stream()
+                            .anyMatch(level -> level.getDeviceName().equals(e.getDeviceCode()))
+                    ).forEach(removeList::add);
         }
         deviceTreeList.removeAll(removeList);
         pageResult.setTotal((long) CollectionUtils.size(deviceTreeList));
@@ -284,7 +283,7 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         if (ArrayUtil.isNotEmpty(list)) {
             for (DeviceLevelTreeRepVO vo : list) {
                 if (null != pantId && pantId.equals(vo.getParentId())) {
-                    vo.setDeviceRespDTO(deviceApi.getDevice(vo.getDeviceId()).getData());
+//                    vo.setDeviceRespDTO(deviceApi.getDevice(vo.getDeviceId()).getData());
                     if (vo.getTreeCount() > 0) {
                         vo.setSubList(getSubDeviceLevelList(list, vo.getId()));
                     } else {
