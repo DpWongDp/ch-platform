@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.util.qrcode;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.EncodeHintType;
@@ -15,9 +16,14 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY;
 
 /**
  * @Description: 在图片上生成二维码并且在图片上添加文字response前端
@@ -79,50 +85,62 @@ public class QRcodeImageFont {
         // 6.设置水印文字颜色
         gd.setColor(Color.black);
         // 7.设置水印文字Font
-        gd.setFont(Font.createFont(Font.TRUETYPE_FONT, fontInputStream).deriveFont(Font.PLAIN, fontSize));
+//        gd.setFont(Font.createFont(Font.TRUETYPE_FONT, fontInputStream).deriveFont(Font.PLAIN, fontSize));
+        Font baseFont = Font.createFont(Font.TRUETYPE_FONT, fontInputStream);
+        int baseFontSize = 16;
+        // 标题字体
+        Font normalFont = baseFont.deriveFont(Font.PLAIN, baseFontSize);
+        // 基础字体
+        Font titleFont = baseFont.deriveFont(Font.BOLD, baseFontSize + 4);
         // 8.第一参数->设置的内容，后面两个参数->文字在图片上的坐标位置(x,y)
-        int IniY = 122;
+        int IniY = 110;
         int IniX = 180;
-        if (ObjectUtil.isNotEmpty(accountDO)){
-            if (accountDO.getLabelConfigDO()!=null){
-                if (ObjectUtil.isNotEmpty(accountDO.getLabelConfigDO().getLabelFieName())&& !accountDO.getLabelConfigDO().getLabelFieName().isEmpty()){
-                    AtomicInteger finalIniY = new AtomicInteger(IniY);
-                    AtomicInteger finalIniX = new AtomicInteger(IniX);
-                    accountDO.getLabelConfigDO().getLabelFieName().forEach(e->{
-                        if ("资产编号".equals(e)){
-                            gd.drawString("资产编号：" + accountDO.getPropertyCode(), finalIniX.get(), finalIniY.get());
-                        } else if ("资产名称".equals(e)) {
-                            gd.drawString("资产名称：" + accountDO.getPropertyName(), finalIniX.get(), finalIniY.addAndGet(26));
-                        } else if ("资产类型".equals(e)) {
-                            gd.drawString("资产类型：" + accountDO.getRcategoryConfigDO().getTypeName(), finalIniX.get(), finalIniY.addAndGet(26));
-                        } else if ("当前位置".equals(e)) {
-                            gd.drawString("当前位置：" + accountDO.getSpaceName(), finalIniX.get(), finalIniY.addAndGet(26));
-                        } else if ("品牌".equals(e)) {
-                            gd.drawString("品牌：" + accountDO.getRcategoryConfigDO().getBrand(), finalIniX.get(), finalIniY.addAndGet(26));
-                        } else if ("规格型号".equals(e)) {
-                            gd.drawString("规格型号：" + accountDO.getRcategoryConfigDO().getSpecificationModel(), finalIniX.get(), finalIniY.addAndGet(26));
-                        } else if ("采购日期".equals(e)) {
-                            gd.drawString("采购日期：" + accountDO.getPurchaseTime(), finalIniX.get(),finalIniY.addAndGet(26));
-                        } else if ("保修期".equals(e)) {
-                            gd.drawString("保修期：" + accountDO.getWarrantyTime(), finalIniX.get(), finalIniY.addAndGet(26));
-                        } else if ("所属部门".equals(e)) {
-                            gd.drawString("所属部门：" + accountDO.getUserDeptName(), finalIniX.get(), finalIniY.addAndGet(26));
-                        } else if ("挂账人".equals(e)) {
-                            gd.drawString("挂账人：" + accountDO.getNickname(), finalIniX.get(), finalIniY.addAndGet(26));
-                        }
-                    });
+        AtomicInteger finalIniY = new AtomicInteger(IniY);
+        AtomicInteger finalIniX = new AtomicInteger(IniX);
+        if (ObjectUtil.isNotEmpty(accountDO) && ObjectUtil.isNotNull(accountDO.getLabelConfigDO())
+                && CollUtil.isNotEmpty(accountDO.getLabelConfigDO().getLabelFieName())){
+            List<String> labelFieNameList = accountDO.getLabelConfigDO().getLabelFieName();
+            labelFieNameList.forEach(labelFieName -> {
+                String text = "";
+                boolean isTitle = false;
+                int lineIncrement = 26;
+                if ("资产编号".equals(labelFieName)){
+                    text = "资产编号：" + accountDO.getPropertyCode();
+                    isTitle = true;
+                    lineIncrement = 30;
+                } else if ("资产名称".equals(labelFieName)) {
+                    text = "资产名称：" + accountDO.getPropertyName();
+                } else if ("资产类型".equals(labelFieName)) {
+                    text = "资产类型：" + accountDO.getRcategoryConfigDO().getTypeName();
+                } else if ("当前位置".equals(labelFieName)) {
+                    text = "当前位置：" + accountDO.getSpaceName();
+                } else if ("品牌".equals(labelFieName)) {
+                    text = "品牌：" + accountDO.getRcategoryConfigDO().getBrand();
+                } else if ("规格型号".equals(labelFieName)) {
+                    text = "规格型号：" + accountDO.getRcategoryConfigDO().getSpecificationModel();
+                } else if ("采购日期".equals(labelFieName)) {
+                    LocalDateTime purchaseTime = accountDO.getPurchaseTime();
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_YEAR_MONTH_DAY);
+                    String purchaseTimeStr = purchaseTime.format(formatter);
+                    text = "采购日期：" + purchaseTimeStr;
+                } else if ("保修期".equals(labelFieName)) {
+                    text = "保修期：" + accountDO.getWarrantyTime();
+                } else if ("所属部门".equals(labelFieName)) {
+                    text = "所属部门：" + accountDO.getUserDeptName();
+                } else if ("挂账人".equals(labelFieName)) {
+                    text = "挂账人：" + accountDO.getUserName();
                 }
-
-            }
+                // 设置当前字体
+                gd.setFont(isTitle ? titleFont : normalFont);
+                // 绘制文本到当前Y坐标
+                int currentY = finalIniY.get();
+                gd.drawString(text, finalIniX.get(), currentY);
+                // 调整Y坐标增量
+                finalIniY.addAndGet(lineIncrement);
+            });
         }
         gd.dispose();
         return image;
-
-        // 9. 输出图片
-        /*ServletOutputStream outputStream = response.getOutputStream();
-        ImageIO.write(image, imageFormat,outputStream );
-        outputStream.flush();
-        outputStream.close();*/
     }
 
 
