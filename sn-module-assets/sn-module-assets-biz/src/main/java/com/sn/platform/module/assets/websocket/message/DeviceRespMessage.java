@@ -23,6 +23,18 @@ public class DeviceRespMessage implements Serializable {
      */
     private String deviceId;
     /**
+     * 设备名称
+     */
+    private String deviceName;
+    /**
+     * 设备编码
+     */
+    private String deviceCode;
+    /**
+     * 三方 id
+     */
+    private String thirdId;
+    /**
      * 物模型编码
      */
     private String property;

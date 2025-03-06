@@ -10,13 +10,22 @@ import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackPageReqVO;
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.accountback.AccountBackDO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
+import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
+import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.accountback.AccountBackMapper;
 import com.sn.platform.module.building.dal.mysql.accountlend.AccountLendMapper;
+import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
+import com.sn.platform.module.building.enums.DictTypeConstants;
+import com.sn.platform.module.building.enums.PropertyEnum;
+import com.sn.platform.module.building.service.accountlend.AccountLendService;
+import com.sn.platform.module.building.service.rfidconfig.RfidConfigService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
@@ -39,15 +48,54 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
     private AccountBackMapper accountBackMapper;
     @Resource
     private AccountLendMapper accountLendMapper;
+    @Resource
+    private AccountLendService accountLendService;
+    @Resource
+    private StoreResourceMapper storeResourceMapper;
+    @Resource
+    private RfidConfigService rfidConfigService;
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public String createAccountBack(AccountBackSaveReqVO createReqVO) {
-        // 插入
+        // 1、新增资产归还记录
         AccountBackDO accountBack = BeanUtils.toBean(createReqVO, AccountBackDO.class);
         if (StrUtil.isBlank(accountBack.getCode())) {
-            accountBack.setCode("GH" + StrUtil.subSufByLength(IdUtil.getSnowflakeNextIdStr(), 8));
+            accountBack.setCode(PropertyEnum.GH.getAttr() + StrUtil.subSufByLength(IdUtil.getSnowflakeNextIdStr(), 8));
         }
         accountBackMapper.insert(accountBack);
+
+        // 2、资产处理
+        // 2.1 根据借调单查询资产信息
+        if (StrUtil.isBlank(createReqVO.getLendId())){
+            return accountBack.getId();
+        }
+        AccountLendDO accountLend = accountLendMapper.selectById(createReqVO.getLendId());
+        if (ObjectUtil.isNull(accountLend)){
+            return accountBack.getId();
+        }
+        List<AccountDO> accountList = accountLendService.getAccountList(accountLend.getAccounts());
+        if (CollUtil.isNotEmpty(accountList)){
+            accountList.forEach(account -> {
+                //2.2 新增资产轨迹，是否展示字段更新为是
+                StoreResourceDO storeResource = StoreResourceDO.builder()
+                        .useNumber(accountBack.getCode())
+                        .propertyId(account.getId())
+                        .type(PropertyEnum.GH.getDescribe())
+                        .spaceId(account.getSpaceId())
+                        .spaceName(account.getSpaceName())
+                        .isDisplay(DictTypeConstants.IS_YES_DISPLAYED).build();
+                if (ObjectUtil.isNotEmpty(account.getRfidId())) {
+                    RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());
+                    storeResource.setRfidCode(rfidConfig.getRfidCode());
+                }
+                storeResourceMapper.insert(storeResource);
+                //2.3 资产是否在仓库更新为【是】 资产状态改为【闲置中】
+                account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
+                account.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
+                accountMapper.updateById(account);
+            });
+        }
         // 返回
         return accountBack.getId();
     }

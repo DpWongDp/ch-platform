@@ -187,6 +187,7 @@ public class DeviceServiceImpl implements DeviceService {
     private final static String H = "H";
 
     private final static String WSD = "WSD";
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createDevice(DeviceCreateReqVO createReqVO) throws Exception {
@@ -196,7 +197,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (!deviceDOList.isEmpty()) {
             throw exception(EQUIPMENT_NUMBER_ALREADY_EXISTS);
         }
-        //更新产品物模型信息
+        // 更新产品物模型信息
         this.setProductProps(device);
         deviceMapper.insert(device);
         DeviceSpaceRelationDO spaceRelationDO = new DeviceSpaceRelationDO();
@@ -226,7 +227,7 @@ public class DeviceServiceImpl implements DeviceService {
             spaceRelationDO.setSpaceId(updateReqVO.getSpaceId());
             deviceSpaceRelationMapper.insert(spaceRelationDO);
         }
-        //更新产品物模型信息
+        // 更新产品物模型信息
         this.setProductProps(updateObj);
         deviceMapper.updateById(updateObj);
         validateDeviceRepeat(updateObj);
@@ -305,24 +306,24 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     @MultiTenant
     public PageResult<DeviceRespVO> getDeviceListBatch(DevicePageReqVO pageReqVO) {
-        //TODO: 没有传入产品code的时候为什么会查出这个设备 1854042494623571970
-        if (ObjectUtil.isNotEmpty(pageReqVO.getTenantId())){
-            //传租户id，说明是集团/运营公司侧根据租户筛选该租户及其子租户的信息
-            //设置租户信息
+        // TODO: 没有传入产品code的时候为什么会查出这个设备 1854042494623571970
+        if (ObjectUtil.isNotEmpty(pageReqVO.getTenantId())) {
+            // 传租户id，说明是集团/运营公司侧根据租户筛选该租户及其子租户的信息
+            // 设置租户信息
             TenantContextHolder.setTenantId(pageReqVO.getTenantId());
             TenantContextHolder.setIgnore(false);
             TenantContextHolder.setMultiple(true);
             List<Long> tenantIdList = tenantApi.getTenantAndChildrenIdList(TenantContextHolder.getTenantId()).getCheckedData();
-            if (CollUtil.isNotEmpty(tenantIdList)){
+            if (CollUtil.isNotEmpty(tenantIdList)) {
                 TenantContextHolder.setTenantIdList(tenantIdList);
             }
-            //分页查询
-//            PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectPage(pageReqVO);
-//            return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
+            // 分页查询
+            //            PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectPage(pageReqVO);
+            //            return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
         }
         DeviceBatchPageReqVO reqVO = DeviceConvert.INSTANCE.convert(pageReqVO);
         if (StrUtil.isNotBlank(pageReqVO.getSpaceId())) {
-            //传空间id，说明是区域页签
+            // 传空间id，说明是区域页签
             List<String> spaceIdList = new ArrayList<>();
             spaceIdList.add(pageReqVO.getSpaceId());
             List<SpaceDO> spaceList = spaceService.getSpaceList(pageReqVO.getSpaceId());
@@ -332,7 +333,7 @@ public class DeviceServiceImpl implements DeviceService {
             reqVO.setSpaceIdList(spaceIdList);
         }
         if (StrUtil.isNotBlank(pageReqVO.getProductId())) {
-            //传产品id，说明是产品页签
+            // 传产品id，说明是产品页签
             reqVO.setProductId(pageReqVO.getProductId());
         }
         reqVO.setPageNo(pageReqVO.getPageNo());
@@ -412,7 +413,7 @@ public class DeviceServiceImpl implements DeviceService {
                         prd.setModuleValue(explain);
                     }
                 }
-            }else {
+            } else {
                 if (param != null) {
                     prd.setModuleValue(param.get(CommonMapEnum.VALUE.getCode()).toString());
                 }
@@ -430,7 +431,7 @@ public class DeviceServiceImpl implements DeviceService {
     private void copyDeviceParam(PropertyTemplateParamVO dev, List<PropertyTemplateParamVO> property) {
         List<PropertyTemplateParamVO> propertyTemplateParamVOS = property.stream().filter(de -> (StringUtils.isNotBlank(de.getPropertyName()) && dev.getPropertyName().equals(de.getPropertyName())) || (StringUtils.isNotBlank(de.getPropertyCode()) && dev.getPropertyCode().equals(de.getPropertyCode()))).collect(Collectors.toList());
         if (ObjectUtils.isEmpty(propertyTemplateParamVOS)) {
-            //自有属性
+            // 自有属性
             if (ItsOwnEnum.YES.getItsOwn().equals(dev.getItsOwn())) {
                 dev.setModuleValue(dev.getDefaultValue());
                 if (StringUtils.isNotBlank(dev.getSpecs())) {
@@ -456,10 +457,10 @@ public class DeviceServiceImpl implements DeviceService {
      * @author ZHH
      */
     private void copyProductParam(PropertyTemplateParamVO prd, List<PropertyTemplateParamVO> finalDevice) {
-        //根据产品模型，复制设备现有属性
+        // 根据产品模型，复制设备现有属性
         List<PropertyTemplateParamVO> deviceParams = finalDevice.stream().filter(de -> (StringUtils.isNotBlank(de.getPropertyName()) && prd.getPropertyName().equals(de.getPropertyName())) || (StringUtils.isNotBlank(de.getPropertyCode()) && prd.getPropertyCode().equals(de.getPropertyCode()))).collect(Collectors.toList());
         if (deviceParams.size() > 0) {
-            //解析枚举
+            // 解析枚举
             explainEnum(null, deviceParams.get(0), prd);
         }
     }
@@ -504,8 +505,8 @@ public class DeviceServiceImpl implements DeviceService {
         PageResult<DeviceCarbonRespVO> result = DeviceConvert.INSTANCE.convertCarbonPage(deviceDOPageResult);
         if (result.getList().size() > 0) {
             result.getList().forEach(deviceDO -> {
-                //todo 稼动率计算
-//                deviceDO.setTurnoverRate(new BigDecimal(modelHisService.deviceRunStatistics(deviceDO.getDeviceCode()).get(DeviceConstants.TURNOVER_RATE).toString()));
+                // todo 稼动率计算
+                //                deviceDO.setTurnoverRate(new BigDecimal(modelHisService.deviceRunStatistics(deviceDO.getDeviceCode()).get(DeviceConstants.TURNOVER_RATE).toString()));
             });
         }
         return result;
@@ -528,9 +529,9 @@ public class DeviceServiceImpl implements DeviceService {
                 .eq(ProductCategoryDO::getCategoryCode, categoryCode));
         if (ObjectUtils.isNotEmpty(productCategoryDO)) {
             List<ProductCategoryDO> list = productCategoryMapper.selectList(Wrappers.<ProductCategoryDO>lambdaQuery()
-                    .eq( ProductCategoryDO::getParentId, productCategoryDO.getId()));
+                    .eq(ProductCategoryDO::getParentId, productCategoryDO.getId()));
             int total = 0;
-            int online =0;
+            int online = 0;
             for (ProductCategoryDO p : list) {
                 DeviceProductCountRespVO productCountRespVO = new DeviceProductCountRespVO();
                 List<DeviceDO> doList = productCategoryService.getProductDeviceByCategoryCodeList(p.getCategoryCode());
@@ -560,7 +561,7 @@ public class DeviceServiceImpl implements DeviceService {
         page.setPages(pageVO.getPageNo());
         page.setSize(pageVO.getPageSize());
         int startPage = pageVO.getPageNo() * pageVO.getPageSize() - pageVO.getPageSize();
-        //根据传入的产品分类code和分页去查询底下的设备
+        // 根据传入的产品分类code和分页去查询底下的设备
         List<DeviceDO> deviceDOList = productCategoryService.getProductDeviceByCategoryCodeList(pageVO.getCategoryCode());
         PageResult<DeviceDO> pageResult = new PageResult<>();
         pageResult.setTotal(Long.valueOf(deviceDOList.size()));
@@ -578,7 +579,7 @@ public class DeviceServiceImpl implements DeviceService {
         LocalDateTime endTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
         if (pageResult.getList().size() > 0) {
             for (DeviceDO de : pageResult.getList()) {
-                SecurityDeviceAlarmDTO securityFaultAlarmDTO=new SecurityDeviceAlarmDTO();
+                SecurityDeviceAlarmDTO securityFaultAlarmDTO = new SecurityDeviceAlarmDTO();
                 securityFaultAlarmDTO.setDeviceCode(de.getDeviceCode());
                 securityFaultAlarmDTO.setStartTime(startTime);
                 securityFaultAlarmDTO.setEndTime(endTime);
@@ -587,7 +588,7 @@ public class DeviceServiceImpl implements DeviceService {
                 DeviceFaultAnalysisRespVO deviceFaultAnalysisRespVO = new DeviceFaultAnalysisRespVO();
                 deviceFaultAnalysisRespVO.setDeviceName(de.getDeviceName());
                 deviceFaultAnalysisRespVO.setFaultTotal(longFaultResult.getData());
-                SecurityDeviceAlarmDTO securityDeviceAlarmDTO=new SecurityDeviceAlarmDTO();
+                SecurityDeviceAlarmDTO securityDeviceAlarmDTO = new SecurityDeviceAlarmDTO();
                 securityDeviceAlarmDTO.setDeviceCode(de.getDeviceCode());
                 securityDeviceAlarmDTO.setStartTime(startTime);
                 securityDeviceAlarmDTO.setEndTime(endTime);
@@ -611,48 +612,48 @@ public class DeviceServiceImpl implements DeviceService {
         LocalDateTime yesterStartTime = startTime.minusDays(1);
         LocalDateTime yesterEndTime = endTime.minusDays(1);
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectByCategoryCode(categoryCode);
-        List<ProductCategoryDO> childDO=productCategoryMapper.selectAllChildCategoryCodeByParentId(Long.valueOf(productCategoryDO.getId()));
-        List<Long> collect=new ArrayList<>();
-        if (childDO!=null &&childDO.size()>0){
-            childDO.stream().forEach(e->{
-                List<Long> collectChild  = productMapper.selectListByProductCategoryId(Long.valueOf(e.getId()));
+        List<ProductCategoryDO> childDO = productCategoryMapper.selectAllChildCategoryCodeByParentId(Long.valueOf(productCategoryDO.getId()));
+        List<Long> collect = new ArrayList<>();
+        if (childDO != null && childDO.size() > 0) {
+            childDO.stream().forEach(e -> {
+                List<Long> collectChild = productMapper.selectListByProductCategoryId(Long.valueOf(e.getId()));
                 collect.addAll(collectChild);
             });
 
-        }else {
-            List<Long> collectChild  = productMapper.selectListByProductCategoryId(Long.valueOf(productCategoryDO.getId()));
+        } else {
+            List<Long> collectChild = productMapper.selectListByProductCategoryId(Long.valueOf(productCategoryDO.getId()));
             collect.addAll(collectChild);
         }
-        SecurityDeviceAlarmDTO dto=new SecurityDeviceAlarmDTO();
+        SecurityDeviceAlarmDTO dto = new SecurityDeviceAlarmDTO();
         dto.setStartTime(startTime);
         dto.setEndTime(endTime);
         dto.setDeviceProductList(collect);
         dto.setDeParentType(DeviceAlarmEnum.ALARM_AUTO_TRIGGER.getStatus().toString());
         Long alarmTotal = securityApi.countAlarmByTimeAndDeviceCode(dto).getData();
-        SecurityDeviceAlarmDTO yesterDto=new SecurityDeviceAlarmDTO();
+        SecurityDeviceAlarmDTO yesterDto = new SecurityDeviceAlarmDTO();
         yesterDto.setStartTime(yesterStartTime);
         yesterDto.setEndTime(yesterEndTime);
         yesterDto.setDeviceProductList(collect);
         yesterDto.setDeParentType(DeviceAlarmEnum.ALARM_AUTO_TRIGGER.getStatus().toString());
-        Long yesterAlarmTotal =securityApi.countAlarmByTimeAndDeviceCode(yesterDto).getData();
+        Long yesterAlarmTotal = securityApi.countAlarmByTimeAndDeviceCode(yesterDto).getData();
         ProductDeviceAlarmAnalysisRespVO respVO = new ProductDeviceAlarmAnalysisRespVO();
         respVO.setAlarmTotal(alarmTotal);
         respVO.setYesterAlarmTotal(yesterAlarmTotal);
-        respVO.setAlarmCompared((yesterAlarmTotal != 0 ? (new BigDecimal(alarmTotal).subtract(new BigDecimal(yesterAlarmTotal)).divide(new BigDecimal(yesterAlarmTotal),4,BigDecimal.ROUND_HALF_UP)).multiply(new BigDecimal(100)) : BigDecimal.ZERO));
-        SecurityDeviceAlarmDTO faultDto=new SecurityDeviceAlarmDTO();
+        respVO.setAlarmCompared((yesterAlarmTotal != 0 ? (new BigDecimal(alarmTotal).subtract(new BigDecimal(yesterAlarmTotal)).divide(new BigDecimal(yesterAlarmTotal), 4, BigDecimal.ROUND_HALF_UP)).multiply(new BigDecimal(100)) : BigDecimal.ZERO));
+        SecurityDeviceAlarmDTO faultDto = new SecurityDeviceAlarmDTO();
         faultDto.setStartTime(startTime);
         faultDto.setEndTime(endTime);
         faultDto.setDeviceProductList(collect);
         faultDto.setDeParentType(DeviceAlarmEnum.ALARM_FAULT.getStatus().toString());
         Long faultTotal = securityApi.countAlarmByTimeAndDeviceCode(faultDto).getData();
-        SecurityDeviceAlarmDTO yesterFaultDto=new SecurityDeviceAlarmDTO();
+        SecurityDeviceAlarmDTO yesterFaultDto = new SecurityDeviceAlarmDTO();
         yesterFaultDto.setStartTime(yesterStartTime);
         yesterFaultDto.setEndTime(yesterEndTime);
         yesterFaultDto.setDeviceProductList(collect);
         yesterFaultDto.setDeParentType(DeviceAlarmEnum.ALARM_FAULT.getStatus().toString());
         Long yesterFaultTotal = securityApi.countAlarmByTimeAndDeviceCode(yesterFaultDto).getData();
         respVO.setFaultTotal(faultTotal);
-        respVO.setFaultCompared((yesterFaultTotal != 0 ? (new BigDecimal(faultTotal).subtract(new BigDecimal(yesterFaultTotal)).divide(new BigDecimal(yesterFaultTotal),4,BigDecimal.ROUND_HALF_UP)).multiply(new BigDecimal(100)): BigDecimal.ZERO));
+        respVO.setFaultCompared((yesterFaultTotal != 0 ? (new BigDecimal(faultTotal).subtract(new BigDecimal(yesterFaultTotal)).divide(new BigDecimal(yesterFaultTotal), 4, BigDecimal.ROUND_HALF_UP)).multiply(new BigDecimal(100)) : BigDecimal.ZERO));
         respVO.setYesterFaultTotal(yesterFaultTotal);
         return respVO;
     }
@@ -664,27 +665,27 @@ public class DeviceServiceImpl implements DeviceService {
         LocalDateTime endTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
         List<EventAlarmFaultTypeRespVO> list = new ArrayList<>();
         ProductCategoryDO productCategoryDO = productCategoryMapper.selectByCategoryCode(categoryCode);
-        List<ProductCategoryDO> childDO=productCategoryMapper.selectAllChildCategoryCodeByParentId(Long.valueOf(productCategoryDO.getId()));
-        SecurityDeviceAlarmDTO securityDTO=new SecurityDeviceAlarmDTO();
+        List<ProductCategoryDO> childDO = productCategoryMapper.selectAllChildCategoryCodeByParentId(Long.valueOf(productCategoryDO.getId()));
+        SecurityDeviceAlarmDTO securityDTO = new SecurityDeviceAlarmDTO();
         securityDTO.setStartTime(startTime);
         securityDTO.setEndTime(endTime);
         securityDTO.setDeParentType(type.toString());
-        List<Long> collect=new ArrayList<>();
-        if (childDO!=null &&childDO.size()>0){
-            childDO.stream().forEach(e->{
-                List<Long> collectChild  = productMapper.selectListByProductCategoryId(Long.valueOf(e.getId()));
+        List<Long> collect = new ArrayList<>();
+        if (childDO != null && childDO.size() > 0) {
+            childDO.stream().forEach(e -> {
+                List<Long> collectChild = productMapper.selectListByProductCategoryId(Long.valueOf(e.getId()));
                 collect.addAll(collectChild);
             });
 
-        }else {
-            List<Long> collectChild  = productMapper.selectListByProductCategoryId(Long.valueOf(productCategoryDO.getId()));
+        } else {
+            List<Long> collectChild = productMapper.selectListByProductCategoryId(Long.valueOf(productCategoryDO.getId()));
             collect.addAll(collectChild);
         }
         securityDTO.setDeviceProductList(collect);
         List<EventAlarmChildTypeRespDTO> data = securityApi.countMapByChildType(securityDTO).getData();
-        if (data!=null&&data.size()>0){
-            data.stream().forEach(e->{
-                EventAlarmFaultTypeRespVO respVO=new EventAlarmFaultTypeRespVO();
+        if (data != null && data.size() > 0) {
+            data.stream().forEach(e -> {
+                EventAlarmFaultTypeRespVO respVO = new EventAlarmFaultTypeRespVO();
                 respVO.setTotal(e.getValue());
                 respVO.setAlarmTypeName(e.getName());
                 list.add(respVO);
@@ -696,17 +697,17 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ProductDeviceRunRespVO getProductDeviceRunOverview(String categoryCode) {
         ProductDeviceRunRespVO vo = new ProductDeviceRunRespVO();
-        //今日开始时间
+        // 今日开始时间
         Date startTime = DateUtil.beginOfDay(new Date());
-        //今日结束时间
+        // 今日结束时间
         Date endTime = DateUtil.endOfDay(new Date());
-        //昨日开始时间
+        // 昨日开始时间
         Date yesterdayStartTime = DateUtil.offsetDay(startTime, -1);
-        //昨日结束时间
+        // 昨日结束时间
         Date yesterdayEndTime = DateUtil.offsetDay(endTime, -1);
-        //根据产品查询底下所有的设备
+        // 根据产品查询底下所有的设备
         List<DeviceDO> deviceDOList = productCategoryService.getProductDeviceByCategoryCodeList(categoryCode);
-        //先查询今日所有设备的运行状态信息
+        // 先查询今日所有设备的运行状态信息
         List<DeviceRunTimeDO> todayDeviceRunTimeList = countRunStateList(deviceDOList.stream().map(DeviceDO::getDeviceCode)
                 .collect(Collectors.toSet()), startTime, endTime);
 
@@ -716,12 +717,12 @@ public class DeviceServiceImpl implements DeviceService {
         BigDecimal todayRunDate = BigDecimal.ZERO;
         BigDecimal todayWorkDate = BigDecimal.ZERO;
         BigDecimal todayUtilizationRateDate = BigDecimal.ZERO;
-        if(null != todayDeviceRunTimeList && todayDeviceRunTimeList.size() > 0){
+        if (null != todayDeviceRunTimeList && todayDeviceRunTimeList.size() > 0) {
             // 今日平均运行时长
             Map<String, List<DeviceRunTimeDO>> groupOnlineList = todayDeviceRunTimeList.stream()
                     .filter(e -> DeviceRunTimeTypeEnum.online.name().equals(e.getType()))
                     .collect(Collectors.groupingBy(DeviceRunTimeDO::getDeviceCode));
-            for(Map.Entry<String, List<DeviceRunTimeDO>> map: groupOnlineList.entrySet()){
+            for (Map.Entry<String, List<DeviceRunTimeDO>> map : groupOnlineList.entrySet()) {
                 tempCount.add(map.getValue().size());
             }
             todayRunDate = BigDecimal.valueOf(tempCount.stream().mapToInt(i -> i).average().orElse(0));
@@ -731,7 +732,7 @@ public class DeviceServiceImpl implements DeviceService {
             Map<String, List<DeviceRunTimeDO>> groupRunningList = todayDeviceRunTimeList.stream()
                     .filter(e -> DeviceRunTimeTypeEnum.running.name().equals(e.getType()))
                     .collect(Collectors.groupingBy(DeviceRunTimeDO::getDeviceCode));
-            for(Map.Entry<String, List<DeviceRunTimeDO>> map: groupRunningList.entrySet()){
+            for (Map.Entry<String, List<DeviceRunTimeDO>> map : groupRunningList.entrySet()) {
                 tempCount.add(map.getValue().size());
             }
             todayWorkDate = BigDecimal.valueOf(tempCount.stream().mapToInt(i -> i).average().orElse(0));
@@ -742,20 +743,20 @@ public class DeviceServiceImpl implements DeviceService {
                     .multiply(BigDecimal.valueOf(100));
         }
 
-        //先查询昨日所有设备的运行状态信息
+        // 先查询昨日所有设备的运行状态信息
         List<DeviceRunTimeDO> yesterdayDeviceRunTimeList = countRunStateList(deviceDOList.stream().map(DeviceDO::getDeviceCode)
                 .collect(Collectors.toSet()), yesterdayStartTime, yesterdayEndTime);
 
         BigDecimal yesterdayRunDate = BigDecimal.ZERO;
         BigDecimal yesterdayWorkDate = BigDecimal.ZERO;
         BigDecimal yesterdayUtilizationRateDate = BigDecimal.ZERO;
-        if(null != yesterdayDeviceRunTimeList && yesterdayDeviceRunTimeList.size() > 0){
+        if (null != yesterdayDeviceRunTimeList && yesterdayDeviceRunTimeList.size() > 0) {
             // 昨日平均运行时长
             tempCount.clear();
             Map<String, List<DeviceRunTimeDO>> groupOnlineList = yesterdayDeviceRunTimeList.stream()
                     .filter(e -> DeviceRunTimeTypeEnum.online.name().equals(e.getType()))
                     .collect(Collectors.groupingBy(DeviceRunTimeDO::getDeviceCode));
-            for(Map.Entry<String, List<DeviceRunTimeDO>> map: groupOnlineList.entrySet()){
+            for (Map.Entry<String, List<DeviceRunTimeDO>> map : groupOnlineList.entrySet()) {
                 tempCount.add(map.getValue().size());
             }
             yesterdayRunDate = BigDecimal.valueOf(tempCount.stream().mapToInt(i -> i).average().orElse(0));
@@ -765,7 +766,7 @@ public class DeviceServiceImpl implements DeviceService {
             Map<String, List<DeviceRunTimeDO>> groupRunningList = yesterdayDeviceRunTimeList.stream()
                     .filter(e -> DeviceRunTimeTypeEnum.running.name().equals(e.getType()))
                     .collect(Collectors.groupingBy(DeviceRunTimeDO::getDeviceCode));
-            for(Map.Entry<String, List<DeviceRunTimeDO>> map: groupRunningList.entrySet()){
+            for (Map.Entry<String, List<DeviceRunTimeDO>> map : groupRunningList.entrySet()) {
                 tempCount.add(map.getValue().size());
             }
             yesterdayWorkDate = BigDecimal.valueOf(tempCount.stream().mapToInt(i -> i).average().orElse(0));
@@ -801,10 +802,10 @@ public class DeviceServiceImpl implements DeviceService {
     @SuppressWarnings("ALL")
     private List<DeviceRunTimeDO> countRunStateList(Set<String> deviceCode, Date stateTime, Date endTime) {
         return deviceRunTimeMapper.selectList(new LambdaQueryWrapper<DeviceRunTimeDO>()
-                        .in(DeviceRunTimeDO::getDeviceCode, deviceCode)
-                        .between(DeviceRunTimeDO::getRunTime, stateTime, endTime)
-                        .groupBy(DeviceRunTimeDO::getDeviceCode,DeviceRunTimeDO::getYear, DeviceRunTimeDO::getMonth,
-                                DeviceRunTimeDO::getDay, DeviceRunTimeDO::getHour, DeviceRunTimeDO::getMinute));
+                .in(DeviceRunTimeDO::getDeviceCode, deviceCode)
+                .between(DeviceRunTimeDO::getRunTime, stateTime, endTime)
+                .groupBy(DeviceRunTimeDO::getDeviceCode, DeviceRunTimeDO::getYear, DeviceRunTimeDO::getMonth,
+                        DeviceRunTimeDO::getDay, DeviceRunTimeDO::getHour, DeviceRunTimeDO::getMinute));
     }
 
     @Override
@@ -852,9 +853,9 @@ public class DeviceServiceImpl implements DeviceService {
         countTimeList = new ArrayList<>(capacity);
         DateOrderUtils.generateDimensionList(DateUtil.offsetDay(currentDate, 1 - DataTypeConstants.BEFORE_ONE_MONTH_BY_DAY),
                 countTimeList, DateField.HOUR_OF_DAY, countType, 24);
-        //通过分类查询到id
+        // 通过分类查询到id
         DeviceElectricityReqDTO deviceElectricityReqDTO = new DeviceElectricityReqDTO();
-        if (!DataConstants.PRODUCTION_EQUIPMENT.equals(categoryCode)){
+        if (!DataConstants.PRODUCTION_EQUIPMENT.equals(categoryCode)) {
             ProductCategoryDO productCategoryDO = productCategoryMapper.selectByCategoryCode(categoryCode);
             deviceElectricityReqDTO.setProductOrDeviceId(Integer.valueOf(productCategoryDO.getId().toString()));
         }
@@ -880,11 +881,11 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public List<DeviceProductCountRespVO> getEquipmentRunOverview(String categoryCode) {
         List<DeviceProductCountRespVO> mapList = new ArrayList<>();
-        //根据传入的产品分类code和分页去查询底下的设备
+        // 根据传入的产品分类code和分页去查询底下的设备
         List<DeviceDO> deviceDOList = productCategoryService.getProductDeviceByCategoryCodeList(categoryCode);
-        //获取设备的物模型(匹配统计在线,运行,故障,离线)
+        // 获取设备的物模型(匹配统计在线,运行,故障,离线)
         DeviceProductCountRespVO vo = new DeviceProductCountRespVO();
-        //运行状态
+        // 运行状态
         Integer runCount = this.conventData(deviceDOList);
         vo.setName("运行");
         vo.setValue(runCount);
@@ -928,7 +929,7 @@ public class DeviceServiceImpl implements DeviceService {
                     respVO.setProductName(p.getCategoryName());
                     respVO.setProductCode(p.getCategoryCode());
                     ProductDeviceRunRespVO map = this.getProductDeviceRunOverview(p.getCategoryCode());
-                    respVO.setValue(map.getUtilizationRateDate()!=null?map.getUtilizationRateDate():BigDecimal.ZERO);
+                    respVO.setValue(map.getUtilizationRateDate() != null ? map.getUtilizationRateDate() : BigDecimal.ZERO);
                     mapList.add(respVO);
                 }
             }
@@ -954,8 +955,8 @@ public class DeviceServiceImpl implements DeviceService {
                 EquipmentOperationMonitoringnRespVO respVO = new EquipmentOperationMonitoringnRespVO();
                 respVO.setProductCode(categoryDO.getCategoryCode());
                 respVO.setProductName(categoryDO.getCategoryName());
-                List<Long> collect  = productMapper.selectListByProductCategoryId(Long.valueOf(categoryDO.getId()));
-                SecurityDeviceAlarmDTO dto=new SecurityDeviceAlarmDTO();
+                List<Long> collect = productMapper.selectListByProductCategoryId(Long.valueOf(categoryDO.getId()));
+                SecurityDeviceAlarmDTO dto = new SecurityDeviceAlarmDTO();
                 dto.setStartTime(startTime);
                 dto.setEndTime(endTime);
                 dto.setDeviceProductList(collect);
@@ -989,36 +990,36 @@ public class DeviceServiceImpl implements DeviceService {
                     DevicePointRoomRespVO respVO = new DevicePointRoomRespVO();
                     respVO.setSpaceName(s.getSpaceName());
                     respVO.setSpaceId(s.getId());
-                    SecurityDeviceAlarmDTO securityDeviceAlarmDTO=new SecurityDeviceAlarmDTO();
+                    SecurityDeviceAlarmDTO securityDeviceAlarmDTO = new SecurityDeviceAlarmDTO();
                     securityDeviceAlarmDTO.setDeviceSpaceId(s.getId());
                     securityDeviceAlarmDTO.setStartTime(LocalDateTime.of(now.toLocalDate(), LocalTime.MIN));
                     securityDeviceAlarmDTO.setEndTime(LocalDateTime.of(now.toLocalDate(), LocalTime.MAX));
                     EventAlarmPointCountDTO eventDto = securityApi.countroomAlarmStatistics(securityDeviceAlarmDTO).getData();
                     respVO.setTotal(eventDto.getThirtyNum());
                     respVO.setStatus(0);
-                    if (eventDto.getThirtyNum()!=null&&eventDto.getThirtyNum()>0){
+                    if (eventDto.getThirtyNum() != null && eventDto.getThirtyNum() > 0) {
                         respVO.setStatus(1);
                     }
-                    //获取所在的数据温度湿度
-                    SpaceDevicePageReqDTO dto=new SpaceDevicePageReqDTO();
+                    // 获取所在的数据温度湿度
+                    SpaceDevicePageReqDTO dto = new SpaceDevicePageReqDTO();
                     dto.setId(s.getId());
                     dto.setProductCategory(WSD);
                     List<DeviceDO> deviceDOList = deviceMapper.selectListBySpace(dto);
-                    if (deviceDOList!=null&&deviceDOList.size()>0){
+                    if (deviceDOList != null && deviceDOList.size() > 0) {
                         TemplateParamVO proMe = JSON.parseObject(JSON.parse(deviceDOList.get(0).getDeriveMetadata()).toString(), TemplateParamVO.class);
                         List<PropertyTemplateParamVO> property = new ArrayList<>(proMe.getProperty());
                         if (property.size() > 0) {
                             for (PropertyTemplateParamVO pr : property) {
                                 if (pr.getPropertyCode().equals(T)) {
-                                    //修改物模型为空闲
+                                    // 修改物模型为空闲
                                     respVO.setTemperature(pr.getDefaultValue());
                                 }
                                 if (pr.getPropertyCode().equals(H)) {
-                                    //修改物模型为空闲
+                                    // 修改物模型为空闲
                                     respVO.setHumidity(pr.getDefaultValue());
                                 }
                             }
-                    }
+                        }
                     }
                     pointList.add(respVO);
                 }
@@ -1046,10 +1047,10 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ProductDeviceRunBimRespVO getBIMProductDeviceRunOverview(String categoryCode) {
         ProductDeviceRunBimRespVO productDeviceRunRespVO = new ProductDeviceRunBimRespVO();
-        //根据产品查询底下所有的设备
+        // 根据产品查询底下所有的设备
         List<DeviceModelHisStatisticRespVO> mapList = new ArrayList<>();
         List<DeviceDO> deviceDOList = productCategoryService.getProductDeviceByCategoryCodeList(categoryCode);
-        //再根据设备获取全部时间,再除以设备数量
+        // 再根据设备获取全部时间,再除以设备数量
         deviceDOList.stream().forEach(e -> {
             mapList.add(modelHisService.deviceRunStatistics(e.getDeviceCode()));
         });
@@ -1103,7 +1104,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     public List<String> dataSpaceList() {
-        //bim图表固定区域。然后改进
+        // bim图表固定区域。然后改进
         List<String> stringList = new ArrayList<>();
         stringList.add("kxc_flood1_10");
         stringList.add("kxc_flood1_9");
@@ -1116,11 +1117,11 @@ public class DeviceServiceImpl implements DeviceService {
         int total = 0;
         if (deviceDOList.size() > 0) {
             for (DeviceDO deviceModelHis : deviceDOList) {
-                String cacheVO= (String) redisUtil.get(RedisKeyConstants.RUN_TIME_DEVICE_RUNNING + ":" + deviceModelHis.getDeviceCode());
+                String cacheVO = (String) redisUtil.get(RedisKeyConstants.RUN_TIME_DEVICE_RUNNING + ":" + deviceModelHis.getDeviceCode());
 
-                if (ObjectUtil.isNotEmpty(cacheVO)){
+                if (ObjectUtil.isNotEmpty(cacheVO)) {
                     RunningStateCacheVO vo = JSONUtil.toBean(cacheVO, RunningStateCacheVO.class);
-                    if (vo.getAction()){
+                    if (vo.getAction()) {
                         total++;
                     }
                 }
@@ -1142,7 +1143,7 @@ public class DeviceServiceImpl implements DeviceService {
             InputStream pngInStream = QR.getInputStream();
             byte[] bytes = IOUtils.toByteArray(pngInStream);
             for (DeviceDO device : deviceList) {
-                if(StrUtil.isBlank(device.getQrcodeUrl())){
+                if (StrUtil.isBlank(device.getQrcodeUrl())) {
                     log.info("[updateQrCode]当前设备已存在二维码图片:[{}]", device.getId());
                     continue;
                 }
@@ -1161,7 +1162,7 @@ public class DeviceServiceImpl implements DeviceService {
                     device.setQrcodeUrl(fileResult.getUrl());
                     deviceMapper.updateById(device);
                 } catch (Exception e) {
-                    log.error("[updateQrCode]更新设备二维码失败:[{}]",e.getMessage(),e);
+                    log.error("[updateQrCode]更新设备二维码失败:[{}]", e.getMessage(), e);
                 }
             }
         }
@@ -1169,7 +1170,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public IPage<DeviceDO> selectDeviceListByProductCategoryCode(IPage<DeviceDO> page, DevicePageReqVO pageVO) {
-        return deviceMapper.selectDevicePageOnCategoryCode(page,pageVO);
+        return deviceMapper.selectDevicePageOnCategoryCode(page, pageVO);
     }
 
     @Override
@@ -1186,23 +1187,23 @@ public class DeviceServiceImpl implements DeviceService {
     public List<DeviceMetaVO> getDeviceMetaList(DeviceMetaReqVO deviceMetaReqVO) {
         List<DeviceMetaVO> deviceMetaVOList = new ArrayList<>();
         Long deviceId = deviceMetaReqVO.getDeviceId();
-        //没有设备id，不处理
-        if (null == deviceId){
+        // 没有设备id，不处理
+        if (null == deviceId) {
             return deviceMetaVOList;
         }
         List<String> propertyCodeList = deviceMetaReqVO.getProperty();
         DeviceDO device = getDeviceById(String.valueOf(deviceId));
-        if (ObjectUtil.isEmpty(device) || StrUtil.isEmpty(device.getDeriveMetadata())){
-            log.error("非法设备：{}",deviceId);
+        if (ObjectUtil.isEmpty(device) || StrUtil.isEmpty(device.getDeriveMetadata())) {
+            log.error("非法设备：{}", deviceId);
             return deviceMetaVOList;
         }
         // 获取设备物模型配置信息
         TemplateParamVO proMe = JSON.parseObject(JSON.parse(device.getDeriveMetadata()).toString(), TemplateParamVO.class);
-        if(ObjectUtil.isNull(proMe)){
-            throw exception("设备物模型配置不存在，请补充物模型配置信息！设备Id:["+deviceId+"]");
+        if (ObjectUtil.isNull(proMe)) {
+            throw exception("设备物模型配置不存在，请补充物模型配置信息！设备Id:[" + deviceId + "]");
         }
-        if (CollUtil.isEmpty(propertyCodeList)){
-            //若未指定物模型属性，则初始化所有物模型
+        if (CollUtil.isEmpty(propertyCodeList)) {
+            // 若未指定物模型属性，则初始化所有物模型
             proMe.getProperty().forEach(
                     property -> propertyCodeList.add(property.getPropertyCode())
             );
@@ -1213,75 +1214,86 @@ public class DeviceServiceImpl implements DeviceService {
                     try {
                         PropertyTemplateParamVO propertySingle = proMe.getPropertySingle(propertyCode);
                         DeviceMetaVO deviceMetaVO = new DeviceMetaVO();
-                        deviceMetaVO.setDeviceId(deviceMetaReqVO.getDeviceId());
+
+                        // 设备相关属性
+                        deviceMetaVO.setDeviceId(Long.valueOf(device.getId()));
+                        deviceMetaVO.setDeviceCode(device.getDeviceCode());
+                        deviceMetaVO.setDeviceName(device.getDeviceName());
+                        deviceMetaVO.setThirdId(device.getThirdId());
+                        // 物模型相关属性
                         deviceMetaVO.setProperty(propertySingle.getPropertyCode());
                         deviceMetaVO.setValue(propertySingle.getDefaultValue());
                         deviceMetaVO.setStrValue(String.valueOf(
-                                proMe.getPropertyValue(propertyCode,propertySingle.getDefaultValue())
+                                proMe.getPropertyValue(propertyCode, propertySingle.getDefaultValue())
                         ));
                         deviceMetaVO.setPropertyName(propertySingle.getPropertyName());
                         deviceMetaVO.setUnit(propertySingle.getUnit());
                         deviceMetaVOList.add(deviceMetaVO);
                     } catch (Exception e) {
-                        log.error("查询设备物模型失败！",e);
+                        log.error("查询设备物模型失败！", e);
                         throw exception("设备物模型信息查询失败!失败日志[{}]", e.getMessage());
                     }
                 }
         );
-        //2、拼index
+        // 2、拼index
         String index = PropertyDocumentMapper.getAndFormatIndexNameAlias.get(device.getProductId());
-        if (StringUtils.isBlank(index) || !propertyDocumentMapper.existsIndex(index)){
-            //索引不存在则直接返回
+        if (StringUtils.isBlank(index) || !propertyDocumentMapper.existsIndex(index)) {
+            // 索引不存在则直接返回
             return deviceMetaVOList;
         }
-        //3、根据deviceCode和property查设备物模型信息，返回最新信息
+        // 3、根据deviceCode和property查设备物模型信息，返回最新信息
         String deviceIdKey = StrUtil.toUnderlineCase(FieldUtils.val(PropertyDocument::getDeviceId));
         String propertyKey = StrUtil.toUnderlineCase(FieldUtils.val(PropertyDocument::getProperty));
         String timestampKey = StrUtil.toUnderlineCase(FieldUtils.val(PropertyDocument::getTimestamp));
         String valueKey = StrUtil.toUnderlineCase(FieldUtils.val(PropertyDocument::getValue));
         String propertyAggregationName = "properties";
         String latestDeviceAggregationName = "latest_devices";
-        //创建一个查询过滤对象
+        // 创建一个查询过滤对象
         LambdaEsQueryWrapper<PropertyDocument> queryWrapper = new LambdaEsQueryWrapper<>();
         queryWrapper.indexName(index);
         queryWrapper.eq(deviceIdKey, deviceId);
-        queryWrapper.in(CollUtil.isNotEmpty(propertyCodeList),propertyKey,propertyCodeList);
-        try{
-            //构建请求参数对象（包括查询条件、过滤条件、聚合条件、排序等）
+        queryWrapper.in(CollUtil.isNotEmpty(propertyCodeList), propertyKey, propertyCodeList);
+        try {
+            // 构建请求参数对象（包括查询条件、过滤条件、聚合条件、排序等）
             SearchSourceBuilder searchSourceBuilder = propertyDocumentMapper.getSearchSourceBuilder(queryWrapper);
-            //构建term聚合
+            // 构建term聚合
             TermsAggregationBuilder propertiesTermsAggregation = AggregationBuilders.terms(propertyAggregationName)
                     .field(propertyKey + BaseEsConstants.KEYWORD_SUFFIX);
-            //构建top_hits聚合
+            // 构建top_hits聚合
             TopHitsAggregationBuilder latestDevicesAggregation = AggregationBuilders.topHits(latestDeviceAggregationName)
-                    .fetchSource(new FetchSourceContext(true,new String[]{valueKey,timestampKey,deviceIdKey}, null))
+                    .fetchSource(new FetchSourceContext(true, new String[]{valueKey, timestampKey, deviceIdKey}, null))
                     .sort(new FieldSortBuilder(timestampKey).order(SortOrder.DESC))
                     .size(1);
-            //将top_hits添加到terms聚合中
+            // 将top_hits添加到terms聚合中
             propertiesTermsAggregation.subAggregation(latestDevicesAggregation);
-            //将聚合信息设置设置到请求参数对象
+            // 将聚合信息设置设置到请求参数对象
             searchSourceBuilder.aggregation(propertiesTermsAggregation);
-            //将聚合设置到查询条件中
+            // 将聚合设置到查询条件中
             queryWrapper.setSearchSourceBuilder(searchSourceBuilder);
             SearchResponse response = propertyDocumentMapper.search(queryWrapper);
             // 获取聚合结果
             // 获取聚合根
             Map<String, Aggregation> aggregationMap = response.getAggregations().asMap();
             Terms propertiesAggregation = (Terms) aggregationMap.get(propertyAggregationName);
-            if (ObjectUtil.isEmpty(propertiesAggregation)){return deviceMetaVOList;}
+            if (ObjectUtil.isEmpty(propertiesAggregation)) {
+                return deviceMetaVOList;
+            }
             // 遍历桶
-            for(Terms.Bucket bucket : propertiesAggregation.getBuckets()){
-                if(ObjectUtil.isEmpty(bucket)){continue;}
+            for (Terms.Bucket bucket : propertiesAggregation.getBuckets()) {
+                if (ObjectUtil.isEmpty(bucket)) {
+                    continue;
+                }
                 DeviceMetaVO deviceMetaVO = new DeviceMetaVO();
                 String propertyCode = bucket.getKeyAsString();
                 TopHits latestDevices = bucket.getAggregations().get(latestDeviceAggregationName);
                 String value = null;
                 long timestamp = Long.MIN_VALUE;
-                if (ObjectUtil.isNotEmpty(latestDevices)){
-                    //命中排序
+                if (ObjectUtil.isNotEmpty(latestDevices)) {
+                    // 命中排序
                     SearchHits hits = latestDevices.getHits();
-                    for (SearchHit hit : hits){
-                        value = ObjectUtil.isNotNull(hit.getSourceAsMap().get(valueKey))? String.valueOf(hit.getSourceAsMap().get(valueKey))
+                    for (SearchHit hit : hits) {
+                        value = ObjectUtil.isNotNull(hit.getSourceAsMap().get(valueKey))
+                                ? String.valueOf(hit.getSourceAsMap().get(valueKey))
                                 : null;
                         timestamp = (long) hit.getSourceAsMap().get(timestampKey);
                     }
@@ -1300,19 +1312,19 @@ public class DeviceServiceImpl implements DeviceService {
 
                 // 有值覆盖，无值返回默认值
                 boolean falg = false;
-                for(DeviceMetaVO mete: deviceMetaVOList){
-                    if(mete.getDeviceId().equals(deviceId) && mete.getProperty().equals(propertyCode)){
+                for (DeviceMetaVO mete : deviceMetaVOList) {
+                    if (mete.getDeviceId().equals(deviceId) && mete.getProperty().equals(propertyCode)) {
                         BeanUtils.copyProperties(deviceMetaVO, mete);
                         falg = true;
                         break;
                     }
                 }
-                if(!falg){
+                if (!falg) {
                     deviceMetaVOList.add(deviceMetaVO);
                 }
             }
-        }catch (Exception e){
-            log.error("查询设备物模型失败！",e);
+        } catch (Exception e) {
+            log.error("查询设备物模型失败！", e);
             throw exception("设备物模型信息查询失败!失败日志[{}]", e.getMessage());
         }
         return deviceMetaVOList;
@@ -1328,12 +1340,13 @@ public class DeviceServiceImpl implements DeviceService {
             }
         }
     }
+
     @Override
     public PageResult<DeviceDO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO) {
-        PageResult<DeviceDO> pageResult=new PageResult<>();
-        IPage<DeviceDO> iPage=new Page<>(reqVO.getPageNo(),reqVO.getPageSize());
+        PageResult<DeviceDO> pageResult = new PageResult<>();
+        IPage<DeviceDO> iPage = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
         IPage<DeviceDO> deviceDOIPage;
-        deviceDOIPage = deviceMapper.selectRepairDeviceDataPage(iPage,reqVO.getDeviceName());
+        deviceDOIPage = deviceMapper.selectRepairDeviceDataPage(iPage, reqVO.getDeviceName());
         pageResult.setList(deviceDOIPage.getRecords());
         pageResult.setTotal(deviceDOIPage.getTotal());
         return pageResult;
@@ -1342,23 +1355,23 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     @MultiTenant
     public DeviceStatisticsRespVO countDeviceState(DevicePageReqVO pageReqVO) {
-        if (ObjectUtil.isNotEmpty(pageReqVO.getTenantId())){
-            //传租户id，说明是集团/运营公司侧根据租户id筛设备
+        if (ObjectUtil.isNotEmpty(pageReqVO.getTenantId())) {
+            // 传租户id，说明是集团/运营公司侧根据租户id筛设备
             TenantContextHolder.setTenantId(pageReqVO.getTenantId());
             TenantContextHolder.setIgnore(false);
             TenantContextHolder.setMultiple(true);
             List<Long> tenantIdList = tenantApi.getTenantAndChildrenIdList(TenantContextHolder.getTenantId()).getCheckedData();
-            if (CollUtil.isNotEmpty(tenantIdList)){
+            if (CollUtil.isNotEmpty(tenantIdList)) {
                 TenantContextHolder.setTenantIdList(tenantIdList);
             }
         }
         DeviceBatchPageReqVO reqVO = DeviceConvert.INSTANCE.convert(pageReqVO);
-        if (StrUtil.isNotBlank(pageReqVO.getSpaceId())){
-            //传空间id，说明是区域页签
+        if (StrUtil.isNotBlank(pageReqVO.getSpaceId())) {
+            // 传空间id，说明是区域页签
             List<String> spaceIdList = new ArrayList<>();
             spaceIdList.add(pageReqVO.getSpaceId());
             List<SpaceDO> spaceList = spaceService.getSpaceList(pageReqVO.getSpaceId());
-            if (CollUtil.isNotEmpty(spaceList)){
+            if (CollUtil.isNotEmpty(spaceList)) {
                 spaceList.forEach(spaceDO -> spaceIdList.add(String.valueOf(spaceDO.getId())));
             }
             reqVO.setSpaceIdList(spaceIdList);
@@ -1395,15 +1408,15 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public PageResult<DeviceRespVO> getDeviceByTenantPage(DevicePageReqVO reqVO) {
-        //设置租户信息
+        // 设置租户信息
         TenantContextHolder.setTenantId(reqVO.getTenantId());
         TenantContextHolder.setIgnore(false);
         TenantContextHolder.setMultiple(true);
         List<Long> tenantIdList = tenantApi.getTenantAndChildrenIdList(TenantContextHolder.getTenantId()).getCheckedData();
-        if (CollUtil.isNotEmpty(tenantIdList)){
+        if (CollUtil.isNotEmpty(tenantIdList)) {
             TenantContextHolder.setTenantIdList(tenantIdList);
         }
-        //分页查询
+        // 分页查询
         PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectPage(reqVO);
         return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
     }
@@ -1418,13 +1431,13 @@ public class DeviceServiceImpl implements DeviceService {
         String redisKey = "productCategory:" + deviceId;
         String productCategoryCache = redisUtil.getStr(redisKey);
         ProductCategoryDO productCategoryDO;
-        if(StrUtil.isNotBlank(productCategoryCache)){
+        if (StrUtil.isNotBlank(productCategoryCache)) {
             productCategoryDO = JSONUtil.toBean(productCategoryCache, ProductCategoryDO.class);
-        }else {
+        } else {
             productCategoryDO = productCategoryMapper.getProductCategoryByDeviceId(deviceId);
             if (ObjectUtil.isNotNull(productCategoryDO)) {
                 redisUtil.setCacheObject(redisKey, JSONUtil.toJsonStr(productCategoryDO), expiredTime, TimeUnit.MILLISECONDS);
-            }else {
+            } else {
                 return null;
             }
         }
@@ -1481,13 +1494,13 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public DeviceDO getDeviceByThirdId(String thirdId) {
         DeviceDO deviceDO = JSONUtil.toBean(redisUtil.getStr(RedisKeyConstants.DEVICE_INFO + ":" + thirdId), DeviceDO.class);
-        if(ObjectUtil.isNotNull(deviceDO) && StrUtil.isNotBlank(deviceDO.getId())){
+        if (ObjectUtil.isNotNull(deviceDO) && StrUtil.isNotBlank(deviceDO.getId())) {
             return deviceDO;
         }
         List<DeviceDO> deviceList = deviceMapper.selectList(Wrappers.<DeviceDO>lambdaQuery()
                 .eq(DeviceDO::getThirdId, thirdId).eq(DeviceDO::getDeleted, 0));
-        if(CollUtil.isEmpty(deviceList)){
-           log.warn("[getDeviceByThirdId]当前第三方标识未录入系统:[{}]", thirdId);
+        if (CollUtil.isEmpty(deviceList)) {
+            log.warn("[getDeviceByThirdId]当前第三方标识未录入系统:[{}]", thirdId);
             return null;
         }
         redisUtil.set(RedisKeyConstants.DEVICE_INFO + ":" + thirdId, JSONUtil.toJsonStr(deviceList.get(0)),

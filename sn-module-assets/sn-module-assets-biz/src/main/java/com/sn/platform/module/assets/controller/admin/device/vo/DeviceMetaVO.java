@@ -1,6 +1,5 @@
 package com.sn.platform.module.assets.controller.admin.device.vo;
 
-import com.sn.platform.module.security.enums.security.DealTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -13,6 +12,15 @@ public class DeviceMetaVO {
 
     @Schema(description = "设备id")
     private Long deviceId;
+
+    @Schema(description = "设备编码")
+    private String deviceCode;
+
+    @Schema(description = "设备名称")
+    private String deviceName;
+
+    @Schema(description = "设备三方ID")
+    private String thirdId;
 
     @Schema(description = "物模型属性标识符('IA','WP','online‘等)")
     private String property;

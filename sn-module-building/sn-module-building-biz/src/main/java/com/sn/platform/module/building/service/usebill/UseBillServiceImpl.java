@@ -119,15 +119,33 @@ public class UseBillServiceImpl implements UseBillService {
 
                 //2.2 更新资产信息
                 if (PropertyEnum.LY.getValue().equals(createReqVO.getType())){
-                    //领用 -> 资产当前流程状态更新为【领用(待审批)】
+                    //2.2.1 领用
+                    //2.2.1.1 资产当前流程状态更新为【领用(待审批)】
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PENDING);
                 }else if (PropertyEnum.TK.getValue().equals(createReqVO.getType())){
-                    //退库 -> 资产使用状态更新为【闲置中】 资产是否入库修改为【是】
+                    //2.2.2 退库
+                    //2.2.2.1 资产使用状态更新为【闲置中】 资产是否入库修改为【是】
                     //退库不需要审核，直接更新资产位置
                     account.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
                     account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
                     account.setSpaceId(account.getNewSpaceId());
                     account.setSpaceName(account.getNewSpaceName());
+
+                    //2.2.2.2 领用轨迹 【是否退库】字段更新为是
+                    StoreResourceDO lyResource = storeResourceMapper.selectOne(
+                            StoreResourceDO::getUseNumber, createReqVO.getLinkCode(),
+                            StoreResourceDO::getPropertyId, account.getId()
+                    );
+                    lyResource.setReturnType(1);
+                    storeResourceMapper.updateById(lyResource);
+
+                    //2.2.2.3 退库轨迹 【是否展示】字段更新为是
+                    StoreResourceDO tkResource = storeResourceMapper.selectOne(
+                            StoreResourceDO::getUseNumber, userNumber,
+                            StoreResourceDO::getPropertyId, account.getId()
+                    );
+                    tkResource.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
+                    storeResourceMapper.updateById(tkResource);
                 }
                 accountMapper.updateById(account);
 
@@ -243,22 +261,21 @@ public class UseBillServiceImpl implements UseBillService {
         if (CollUtil.isNotEmpty(accountList)) {
             accountList.forEach(account -> {
                 if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(useBillSaveReqVO.getStatus())) {
-                    //审批通过-当前流程修改为【领用(领用中)】
+                    //3.1.1 审批通过-当前流程修改为【领用(领用中)】
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_USE_PROCEEDING);
+                    //3.1.2 审批通过更新资产轨迹(领用)-展示
+                    StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
+                            StoreResourceDO::getUseNumber, useBillSaveReqVO.getUseNumber(),
+                            StoreResourceDO::getPropertyId,account.getId()
+                    );
+                    storeResourceDO.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
+                    storeResourceMapper.updateById(storeResourceDO);
                 }else if (DictTypeConstants.ORDER_REJECT_STATUS.equals(useBillSaveReqVO.getStatus())) {
-                    //审批驳回-当前流程修改为【-】
+                    //3.2 审批驳回-当前流程修改为【-】
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                 }
                 accountMapper.updateById(account);
             });
-        }
-
-        //4、若审批通过更新资产轨迹(领用)-展示
-        if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(useBillSaveReqVO.getStatus())){
-            StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
-                    StoreResourceDO::getUseNumber, useBillSaveReqVO.getUseNumber()
-            );
-            storeResourceDO.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
         }
         return true;
     }

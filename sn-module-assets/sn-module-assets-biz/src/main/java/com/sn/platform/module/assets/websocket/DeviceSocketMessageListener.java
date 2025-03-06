@@ -60,6 +60,9 @@ public class DeviceSocketMessageListener implements WebSocketMessageListener<Dev
             respMessage.setValue(deviceMeta.getValue());
             respMessage.setFormatValue(deviceMeta.getValue());
             respMessage.setProperty(deviceMeta.getProperty());
+            respMessage.setDeviceCode(deviceMeta.getDeviceCode());
+            respMessage.setDeviceName(deviceMeta.getDeviceName());
+            respMessage.setThirdId(deviceMeta.getThirdId());
             // 发送给所有用户
             webSocketMessageSender.sendObject(session.getId(), webSocketProperties.getPrefix() + REPLY_TOPIC, respMessage);
         });

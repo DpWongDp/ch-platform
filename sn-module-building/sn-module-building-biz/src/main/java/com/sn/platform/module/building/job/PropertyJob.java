@@ -1,6 +1,10 @@
 package com.sn.platform.module.building.job;
 
+import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.tenant.core.job.TenantJob;
+import com.sn.platform.module.building.dal.dataobject.depreciationscheme.DepreciationSchemeDO;
+import com.sn.platform.module.building.dal.mysql.depreciationscheme.DepreciationSchemeMapper;
+import com.sn.platform.module.building.event.DepreciationDetailCreateEvent;
 import com.sn.platform.module.building.service.checkorder.CheckOrderService;
 import com.sn.platform.module.building.service.checkplan.CheckPlanService;
 import com.sn.platform.module.building.service.patrolorder.PatrolOrderService;
@@ -9,8 +13,11 @@ import com.xxl.job.core.handler.annotation.XxlJob;
 import jakarta.annotation.Resource;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
 
 @Component
 @AllArgsConstructor
@@ -27,6 +34,10 @@ public class PropertyJob {
     private CheckOrderService checkOrderService;
     @Resource
     private CheckPlanService checkPlanService;
+    @Resource
+    private DepreciationSchemeMapper depreciationSchemeMapper;
+    @Resource
+    private ApplicationEventPublisher eventPublisher;
 
     @TenantJob
     @XxlJob("propertyCreateJob")
@@ -76,6 +87,30 @@ public class PropertyJob {
             checkOrderService.handlerCompleted();
         } catch (Exception e) {
             log.error("[PropertyJob] propertyEndTimeJob 定时任务执行错误: [{}]", e.getLocalizedMessage(), e);
+        }
+    }
+
+    /**
+     * 定时任务-折旧
+     * 触发时间：每月1号 00:00:00
+     */
+    @TenantJob
+    @XxlJob("depreciationJob")
+    public void depreciationJob() {
+        //获取启用的资产方案
+        List<DepreciationSchemeDO> schemeList = depreciationSchemeMapper
+                .selectList(DepreciationSchemeDO::getEnabled, 1);
+        if (CollUtil.isNotEmpty(schemeList)) {
+            schemeList.forEach(
+                    scheme -> {
+                        try{
+                            eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(scheme));
+                        }catch (Exception e){
+                            log.error("[PropertyJob] depreciationJob 定时任务执行错误: [{}],折旧方案id:[{}]",
+                                    e.getLocalizedMessage(), scheme.getId(), e);
+                        }
+                    }
+            );
         }
     }
 }

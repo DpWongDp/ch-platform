@@ -184,13 +184,21 @@ public interface DictTypeConstants {
      */
     Integer CURRENT_PROCESS_STATUS_REPAIR_PROCEEDING = 4;
     /**
-     * 当前流程 领用（领用中）
+     * 当前流程 领用（待领用）
      */
     Integer CURRENT_PROCESS_STATUS_USE_PROCEEDING = 5;
     /**
      * 当前流程 采购(待审批)
      */
     Integer CURRENT_PROCESS_STATUS_PURCHASE_PENDING = 6;
+    /**
+     * 当前流程 借调(审批中)
+     */
+    Integer CURRENT_PROCESS_STATUS_LEND_PENDING = 7;
+    /**
+     * 当前流程 借调(待借调)
+     */
+    Integer CURRENT_PROCESS_STATUS_LEND_PROCEEDING = 8;
 
     /**
      * 资产轨迹是否展示枚举
