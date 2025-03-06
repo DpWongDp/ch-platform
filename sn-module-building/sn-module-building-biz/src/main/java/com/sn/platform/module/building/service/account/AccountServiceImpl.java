@@ -54,6 +54,10 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -138,6 +142,17 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public Long createAccountData(AccountSaveReqVO createReqVO) {
+        //如果采购日期为1970-01-01 08:00:00 就把它刷成null
+        if (ObjectUtil.isNotNull(createReqVO.getPurchaseTime())){
+            LocalDateTime purchaseTime = createReqVO.getPurchaseTime();
+            ZonedDateTime zonedDateTime = purchaseTime.atZone(ZoneId.systemDefault());
+            Instant instant = zonedDateTime.toInstant();
+            long timestamp = instant.toEpochMilli();
+            if (0 == timestamp){
+                createReqVO.setPurchaseTime(null);
+            }
+        }
+
         // 插入
         Long accountId = this.createAccount(createReqVO);
         StoreResourceDO resourceDO = new StoreResourceDO();
