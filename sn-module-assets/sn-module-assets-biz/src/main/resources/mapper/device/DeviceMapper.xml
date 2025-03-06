@@ -468,7 +468,10 @@
         <where>
             1=1
             <if test="reqVO.productCategory != null and reqVO.productCategory !=''">
-                and apc.category_code=#{reqVO.productCategory}
+                and apc.category_code in
+                <foreach item="item" index="index" collection="reqVO.productCategory.split(',')" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
             </if>
             <if test="reqVO.productCodes != null and reqVO.productCodes !=''">
                 and pro.product_code in
