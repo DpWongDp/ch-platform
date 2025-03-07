@@ -21,7 +21,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -104,12 +103,10 @@ public class ProductController {
         return success(ProductConvert.INSTANCE.convert(product));
     }
 
-    @GetMapping("/list")
+    @GetMapping("/get-list")
     @Operation(summary = "获得产品信息列表")
-    @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
-    @PreAuthorize("@ss.hasPermission('assets:product:query')")
-    public CommonResult<List<ProductRespVO>> getProductList(@RequestParam("ids") Collection<Long> ids) {
-        List<ProductDO> list = productService.getProductList(ids);
+    public CommonResult<List<ProductRespVO>> getProductList(ProductExportReqVO vo) {
+        List<ProductDO> list = productService.getProductList(vo);
         return success(ProductConvert.INSTANCE.convertList(list));
     }
 

@@ -28,6 +28,9 @@ public class ProductExportReqVO {
     @Schema(description = "所属品类ID", example = "30860")
     private String classifiedId;
 
+    @Schema(description = "所属品类编码多个支持','隔开", example = "30860")
+    private String categoryCode;
+
     @Schema(description = "所属品类名称", example = "李四")
     private String classifiedName;
 

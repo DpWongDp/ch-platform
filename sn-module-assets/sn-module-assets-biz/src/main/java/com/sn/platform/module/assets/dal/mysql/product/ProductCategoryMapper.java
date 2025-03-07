@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.dal.mysql.product;
 
+import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -13,6 +14,7 @@ import com.sn.platform.module.assets.enums.product.ProductStatusEnum;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
@@ -25,8 +27,12 @@ import java.util.List;
 public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
     
     default PageResult<ProductCategoryDO> selectPage(ProductCategoryPageReqVO reqVO) {
+        List<String> categoryCodes = null;
+        if(StrUtil.isNotBlank(reqVO.getCategoryCode())){
+            categoryCodes = Arrays.asList(reqVO.getCategoryCode().split(","));
+        }
         return selectPage(reqVO, new LambdaQueryWrapperX<ProductCategoryDO>()
-                .eqIfPresent(ProductCategoryDO::getCategoryCode, reqVO.getCategoryCode())
+                .inIfPresent(ProductCategoryDO::getCategoryCode,categoryCodes)
                 .likeIfPresent(ProductCategoryDO::getCategoryName, reqVO.getCategoryName())
                 .eqIfPresent(ProductCategoryDO::getParentId, reqVO.getParentId())
                 .eqIfPresent(ProductCategoryDO::getSortIndex, reqVO.getSortIndex())
@@ -35,8 +41,12 @@ public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
     }
     
     default List<ProductCategoryDO> selectList(ProductCategoryExportReqVO reqVO) {
+        List<String> categoryCodes = null;
+        if(StrUtil.isNotBlank(reqVO.getCategoryCode())){
+            categoryCodes = Arrays.asList(reqVO.getCategoryCode().split(","));
+        }
         return selectList(new LambdaQueryWrapperX<ProductCategoryDO>()
-                .eqIfPresent(ProductCategoryDO::getCategoryCode, reqVO.getCategoryCode())
+                .inIfPresent(ProductCategoryDO::getCategoryCode, categoryCodes)
                 .likeIfPresent(ProductCategoryDO::getCategoryName, reqVO.getCategoryName())
                 .eqIfPresent(ProductCategoryDO::getParentId, reqVO.getParentId())
                 .eqIfPresent(ProductCategoryDO::getSortIndex, reqVO.getSortIndex())
