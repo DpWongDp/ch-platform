@@ -79,4 +79,14 @@ public class AccountLendDO extends BaseDO {
      * 状态(0待审批,1审批驳回,2待借调,3已借调)
      */
     private Integer status;
+
+    /**
+     * 审批意见
+     */
+    private String results;
+
+    /**
+     * 审批时间
+     */
+    private LocalDateTime approveTime;
 }

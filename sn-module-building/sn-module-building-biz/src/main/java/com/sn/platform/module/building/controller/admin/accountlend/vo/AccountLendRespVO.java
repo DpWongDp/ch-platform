@@ -74,4 +74,10 @@ public class AccountLendRespVO {
      * 资产列表
      */
     private List<AccountRespVO> accountList;
+
+    @Schema(description = "审批意见")
+    private String results;
+
+    @Schema(description = "审批时间")
+    private LocalDateTime approveTime;
 }

@@ -50,4 +50,10 @@ public class AccountLendSaveReqVO {
 
     @Schema(description = "状态(0待审批,1审批驳回,2待借调,3已借调)", example = "2")
     private Integer status;
+
+    @Schema(description = "审批意见")
+    private String results;
+
+    @Schema(description = "审批时间")
+    private LocalDateTime approveTime;
 }
