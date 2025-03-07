@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.service.product;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -10,6 +11,7 @@ import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryExportReqVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductCreateReqVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductExportReqVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductPageReqVO;
@@ -179,6 +181,13 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<ProductDO> getProductList(ProductExportReqVO exportReqVO) {
+        ProductCategoryExportReqVO vo = new ProductCategoryExportReqVO();
+        vo.setCategoryCode(exportReqVO.getCategoryCode());
+        List<ProductCategoryDO> productCategoryList = productCategoryService.getProductCategoryList(vo);
+        if(CollUtil.isNotEmpty(productCategoryList)){
+            exportReqVO.setClassifiedId(CollUtil.join(productCategoryList.stream()
+                    .map(ProductCategoryDO::getId).collect(Collectors.toSet()), ","));
+        }
         return productMapper.selectList(exportReqVO);
     }
     

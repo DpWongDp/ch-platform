@@ -197,7 +197,8 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         if (CollectionUtils.isNotEmpty(deviceTreeList)) {
             deviceTreeList.stream()
                     .filter(e -> allDeviceLevel.stream()
-                            .anyMatch(level -> level.getDeviceName().equals(e.getDeviceCode()))
+                            .anyMatch(level -> StrUtil.isNotBlank(level.getDeviceId())
+                                    && level.getDeviceId().equals(e.getId()))
                     ).forEach(removeList::add);
         }
         deviceTreeList.removeAll(removeList);
