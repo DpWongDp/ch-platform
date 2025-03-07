@@ -1,6 +1,7 @@
 package com.sn.platform.module.building.service.depreciationrecord;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -25,6 +26,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 
@@ -52,18 +54,54 @@ public class DepreciationRecordServiceImpl implements DepreciationRecordService 
     @Override
     public String createDepreciationRecord(DepreciationRecordSaveReqVO createReqVO) {
         // 插入
+        BigDecimal total = createReqVO.getTotal();
+        if (ObjectUtil.isNull(total)) {
+            throw exception("处置金额缺失，请重新填写！");
+        }
         DepreciationRecordDO depreciationRecord = BeanUtils.toBean(createReqVO, DepreciationRecordDO.class);
         depreciationRecord.setCode(PropertyEnum.CZ.getAttr() + StrUtil.subSufByLength("" + System.currentTimeMillis(), 8));
         // 如果选择的资产原值/最小残值为null则不允许进行处置
         List<AccountRespVO> accountList = getAccountList(depreciationRecord.getAccounts());
-        List<String> exceptionList = accountList.stream().filter(
-                        account -> ObjectUtil.isNull(account.getOriginalValue())
-                                || ObjectUtil.isNull(account.getLowerSalvageValue())
+        List<String> exceptionList = accountList.stream()
+                .filter(account ->
+                        ObjectUtil.isNull(account.getOriginalValue())
+                        || ObjectUtil.isNull(account.getLowerSalvageValue())
                 )
                 .map(AccountRespVO::getPropertyName)
                 .toList();
         if (CollUtil.isNotEmpty(exceptionList)) {
             throw exception("所选资产存在数据缺漏，异常资产为:[{}]",exceptionList);
+        }
+        List<String> list = accountList.stream()
+                .filter(account -> {
+                    //数据处理
+                    BigDecimal originalValue = BigDecimal.valueOf(Double.parseDouble(account.getOriginalValue()));
+                    BigDecimal lowerSalvageValue = account.getLowerSalvageValue();
+                    //查询当前资产的最新一条折旧记录，获取当前残值
+                    DepreciationDetailDO latestOne = depreciationDetailService.getOne(
+                            Wrappers.<DepreciationDetailDO>lambdaQuery()
+                                    .eq(DepreciationDetailDO::getAccountId, account.getId())
+                                    .orderBy(true, false, DepreciationDetailDO::getDepreciationTime)
+                                    .last("limit 1")
+                    );
+                    if (ObjectUtil.isNull(latestOne)) {
+                        //没有折旧记录
+                        //不够扣减
+                        return NumberUtil.sub(originalValue, total).compareTo(lowerSalvageValue) < 0;
+                    } else {
+                        //获取残值
+                        BigDecimal residualValue = latestOne.getResidualValue();
+                        if (ObjectUtil.isNull(residualValue)) {
+                            //没有残值
+                            return NumberUtil.sub(originalValue, total).compareTo(lowerSalvageValue) < 0;
+                        } else {
+                            //有残值
+                            return NumberUtil.sub(residualValue, total).compareTo(lowerSalvageValue) < 0;
+                        }
+                    }
+                }).map(AccountRespVO::getPropertyName).toList();
+        if (CollUtil.isNotEmpty(list)) {
+            throw exception("所选资产当前残值不够扣减，异常资产为:[{}]",list);
         }
         depreciationRecordMapper.insert(depreciationRecord);
 
