@@ -150,8 +150,10 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
                             StoreResourceDO::getUseNumber, updateReqVO.getCode(),
                             StoreResourceDO::getPropertyId, account.getId()
                     );
-                    storeResource.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
-                    storeResourceMapper.updateById(storeResource);
+                    if (ObjectUtil.isNotNull(storeResource)) {
+                        storeResource.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
+                        storeResourceMapper.updateById(storeResource);
+                    }
                 }
             });
         }
