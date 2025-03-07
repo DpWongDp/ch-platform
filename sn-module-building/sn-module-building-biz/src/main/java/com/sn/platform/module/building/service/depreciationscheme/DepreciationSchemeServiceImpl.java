@@ -156,7 +156,26 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
         if (ObjectUtil.isNotNull(updateReqVO.getCategoryCode())
                 && !updateReqVO.getCategoryCode().equals(oldScheme.getCategoryCode())) {
             //资产品类更新需要先校验
-            existsLegalSchemeOnCategory(updateReqVO.getCategoryCode());
+            String oldCategoryCode = oldScheme.getCategoryCode();
+            String newCategoryCode = updateReqVO.getCategoryCode();
+            if (StrUtil.isNotBlank(oldCategoryCode)) {
+                //如果旧code包含新code则不需要检查
+                if (!oldCategoryCode.contains(newCategoryCode)) {
+                    //将旧有的资产品类拆分
+                    List<String> oldCategoryCodeList = Arrays.stream(oldCategoryCode.split(StrUtil.COMMA))
+                            .map(String::trim)
+                            .filter(StrUtil::isNotBlank)
+                            .distinct()
+                            .toList();
+                    if (CollUtil.isNotEmpty(oldCategoryCodeList)) {
+                        // 在新的资产品类code中移除掉原有的
+                        String finalCode = oldCategoryCodeList.stream()
+                                .reduce(newCategoryCode, (current, code) -> current.replace(code, ""));
+                        existsLegalSchemeOnCategory(finalCode);
+                    }
+
+                }
+            }
         }
         // 更新
         DepreciationSchemeDO updateObj = BeanUtils.toBean(updateReqVO, DepreciationSchemeDO.class);
