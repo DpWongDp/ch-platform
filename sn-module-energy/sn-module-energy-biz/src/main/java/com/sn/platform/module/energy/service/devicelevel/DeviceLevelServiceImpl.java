@@ -192,7 +192,7 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         spaceDevicePageReqDTO.setDeviceName(pageVO.getDeviceName());
         spaceDevicePageReqDTO.setSpaceName(pageVO.getSpaceName());
         List<DeviceRespDTO> deviceTreeList = deviceApi.getDeviceTreeList(spaceDevicePageReqDTO).getUncheckedData();
-        List<DeviceLevelDO> allDeviceLevel = deviceLevelMapper.selectList(Wrappers.<DeviceLevelDO>lambdaQuery().eq(DeviceLevelDO::getDeleted, 0));
+        List<DeviceLevelDO> allDeviceLevel = deviceLevelMapper.selectList();
         List<DeviceRespDTO> removeList = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(deviceTreeList)) {
             deviceTreeList.stream()
