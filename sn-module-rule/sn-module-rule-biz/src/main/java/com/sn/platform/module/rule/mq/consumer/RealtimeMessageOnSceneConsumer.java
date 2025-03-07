@@ -1,5 +1,6 @@
 package com.sn.platform.module.rule.mq.consumer;
 
+import apache.rocketmq.v2.DeadLetterQueueOrBuilder;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
@@ -9,6 +10,8 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.framework.tenant.core.util.TenantUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -31,10 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -90,6 +90,19 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
         //         .subscribe(list -> log.info(JSONUtil.toJsonStr(list)));
 
         // messageFlux.subscribe(customMessage -> {
+        if (ObjectUtil.isNull(customMessage)) {
+            log.warn("[RealtimeMessageOnSceneConsumer] customMessage is null");
+            return;
+        }
+        if (ObjectUtil.isNull(customMessage.getPayload())) {
+            log.warn("[RealtimeMessageOnSceneConsumer] payload is null");
+            return;
+        }
+        Long tenantId = customMessage.getPayload().getTenantId();
+        if (ObjectUtil.isNull(tenantId)) {
+            log.warn("[RealtimeMessageOnSceneConsumer] payload.getTenantId is null");
+            return;
+        }
         try {
             CustomMessage message = customMessage.getPayload();
             String thingId = message.getThingId();
@@ -312,7 +325,13 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
      */
     private List<TriggerBO> getAllMatchRules(String productId) {
         String key = CACHE_PREFIX + "TRIGGER:" + productId;
-        List<TriggerBO> triggerDOList = JSONUtil.toList((String) redisUtil.get(key), TriggerBO.class);
+        String jsonArray = (String) redisUtil.get(key);
+        List<TriggerBO> triggerDOList = new ArrayList<>();
+        boolean ignore = TenantContextHolder.isIgnore();
+        TenantContextHolder.setIgnore(true);
+        if (StrUtil.isNotBlank(jsonArray)) {
+            triggerDOList = JSONUtil.toList(jsonArray, TriggerBO.class);
+        }
         if (CollectionUtil.isEmpty(triggerDOList)) {
             List<SceneTriggerDO> resultList = triggerMapper.selectAllRuleByProductId(productId);
             if (CollectionUtil.isEmpty(resultList)) {
@@ -332,6 +351,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
                 triggerDOList.add(triggerBO);
             }
         }
+        TenantContextHolder.setIgnore(ignore);
         return triggerDOList;
     }
 
