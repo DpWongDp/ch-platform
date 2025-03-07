@@ -19,7 +19,6 @@ import com.sn.platform.module.rule.controller.admin.scenetrigger.bo.TriggerBO;
 import com.sn.platform.module.rule.dal.dataobject.sceneaction.SceneActionDO;
 import com.sn.platform.module.rule.dal.dataobject.scenetrigger.SceneTriggerDO;
 import com.sn.platform.module.rule.dal.domain.scene.trigger.SelectorValue;
-import com.sn.platform.module.rule.dal.mysql.scene.SceneMapper;
 import com.sn.platform.module.rule.dal.mysql.sceneaction.SceneActionMapper;
 import com.sn.platform.module.rule.dal.mysql.scenetrigger.SceneTriggerMapper;
 import com.sn.platform.module.rule.domain.message.CustomMessage;
@@ -62,34 +61,34 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
 
     private final DeviceApi deviceApi;
     private final RedisUtil redisUtil;
-    private final SceneMapper sceneMapper;
     private final SceneTriggerMapper triggerMapper;
     private final SceneActionMapper actionMapper;
     private final QlExpressUtils qlExpressUtils;
 
+    /**
+     * 消息处理器
+     * <pre> <code>
+     * // 消息体：
+     * {
+     *      "messageId": "122223",
+     *      "thingId": "FJ_13D_1F_ZNZM_KGK58_ZM_6",
+     *      "messageType": "rule_engine",
+     *      "payload": {
+     *          "LD": "true"
+     *      },
+     *      "timestamp": 1737008544696,
+     *      "tenantId": 1873561897519247362
+     *  } </code>
+     *  // // 可以实现流式处理
+     *  // messageFlux
+     *  //         .bufferTimeout(10, Duration.ofSeconds(10))
+     *  //         .subscribe(list -> log.info(JSONUtil.toJsonStr(list)));
+     * </pre>
+     *
+     * @param customMessage the input argument
+     */
     @Override
     public void accept(Message<CustomMessage> customMessage) {
-        {
-            String messageBody = """
-                    {
-                                "messageId": "122223",
-                                "thingId": "FJ_13D_1F_ZNZM_KGK58_ZM_6",
-                                "messageType": "rule_engine",
-                                "payload": {
-                                    "LD": "true"
-                                },
-                                "timestamp": 1737008544696,
-                                "tenantId": 1873561897519247362
-                            }
-                    """;
-        }
-
-        // // 可以实现流式处理
-        // messageFlux
-        //         .bufferTimeout(10, Duration.ofSeconds(10))
-        //         .subscribe(list -> log.info(JSONUtil.toJsonStr(list)));
-
-        // messageFlux.subscribe(customMessage -> {
         try {
             CustomMessage message = customMessage.getPayload();
             String thingId = message.getThingId();
@@ -260,7 +259,6 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
         } catch (Exception e) {
             log.error("[RealtimeMessageOnSceneConsumer] 消费失败: [{}]", e.getLocalizedMessage(), e);
         }
-        // });
     }
 
     @NotNull
