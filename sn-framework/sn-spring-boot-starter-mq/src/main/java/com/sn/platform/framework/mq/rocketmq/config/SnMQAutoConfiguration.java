@@ -40,26 +40,7 @@ public class SnMQAutoConfiguration {
         byteArrayMessageConverter.setContentTypeResolver(null);
         messageConverters.add(byteArrayMessageConverter);
         messageConverters.add(new StringMessageConverter());
-        
-        // json 转换
-        MappingJackson2MessageConverter messageConverter = new MappingJackson2MessageConverter();
-        ObjectMapper objectMapper = new ObjectMapper();
-        SimpleModule simpleModule = new SimpleModule();
-        simpleModule
-                // 新增 Long 类型序列化规则，数值超过 2^53-1，在 JS 会出现精度丢失问题，因此 Long 自动序列化为字符串类型
-                .addSerializer(Long.class, NumberSerializer.INSTANCE)
-                .addSerializer(Long.TYPE, NumberSerializer.INSTANCE)
-                .addSerializer(LocalDate.class, LocalDateSerializer.INSTANCE)
-                .addDeserializer(LocalDate.class, LocalDateDeserializer.INSTANCE)
-                .addSerializer(LocalTime.class, LocalTimeSerializer.INSTANCE)
-                .addDeserializer(LocalTime.class, LocalTimeDeserializer.INSTANCE)
-                // 新增 LocalDateTime 序列化、反序列化规则，使用 Long 时间戳
-                .addSerializer(LocalDateTime.class, TimestampLocalDateTimeSerializer.INSTANCE)
-                .addDeserializer(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE);
-        objectMapper.registerModule(simpleModule);
-        messageConverter.setObjectMapper(objectMapper);
-        messageConverters.add(messageConverter);
-        
+        messageConverters.add(new MappingJackson2MessageConverter());
         return new CompositeMessageConverter(messageConverters);
     }
 
