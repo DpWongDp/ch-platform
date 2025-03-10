@@ -99,10 +99,14 @@ public class QRcodebarCodeImageFont {
                 } else if ("规格型号".equals(labelFieName)) {
                     text = "规格型号：" + accountDO.getRcategoryConfigDO().getSpecificationModel();
                 } else if ("采购日期".equals(labelFieName)) {
-                    LocalDateTime purchaseTime = accountDO.getPurchaseTime();
-                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_YEAR_MONTH_DAY);
-                    String purchaseTimeStr = purchaseTime.format(formatter);
-                    text = "采购日期：" + purchaseTimeStr;
+                    if (ObjectUtil.isNotNull(accountDO.getPurchaseTime())){
+                        LocalDateTime purchaseTime = accountDO.getPurchaseTime();
+                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_YEAR_MONTH_DAY);
+                        String purchaseTimeStr = purchaseTime.format(formatter);
+                        text = "采购日期：" + purchaseTimeStr;
+                    }else {
+                        text = "采购日期：";
+                    }
                 } else if ("保修期".equals(labelFieName)) {
                     text = "保修期：" + accountDO.getWarrantyTime();
                 } else if ("所属部门".equals(labelFieName)) {
