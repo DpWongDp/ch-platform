@@ -19,12 +19,15 @@ public class CheckEventAlarmRespVO {
     @Schema(description = "任务编号")
     @ExcelProperty("任务编号")
     private String orderCode;
+
     @Schema(description = "告警编号")
     @ExcelProperty("告警编号")
     private String alarmCode;
+
     @Schema(description = "盘点人名字")
     @ExcelProperty("盘点人名字")
     private String checkUserName;
+
     @Schema(description = "任务名称", example = "芋艿")
     @ExcelProperty("任务名称")
     private String orderName;
@@ -43,7 +46,7 @@ public class CheckEventAlarmRespVO {
 
     @Schema(description = "告警工单状态", example = "1")
     @ExcelProperty("告警工单状态")
-    private String status;
+    private Integer status;
 
     @Schema(description = "资产编号")
     @ExcelProperty("资产编号")
@@ -56,12 +59,11 @@ public class CheckEventAlarmRespVO {
     @Schema(description = "处理人")
     @ExcelProperty("处理人")
     private String handleUser;
-    /**
-     * 处理人名字
-     */
+
     @Schema(description = "处理人名字")
     @ExcelProperty("处理人名字")
     private String handleUserName;
+
     @Schema(description = "处理人电话")
     @ExcelProperty("处理人电话")
     private String handlePhone;

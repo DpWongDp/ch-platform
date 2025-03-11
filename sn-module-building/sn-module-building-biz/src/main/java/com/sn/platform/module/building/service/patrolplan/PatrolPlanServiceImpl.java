@@ -315,6 +315,7 @@ public class PatrolPlanServiceImpl implements PatrolPlanService {
     @Override
     public void updatePatrolOrderStatus() {
         log.info("开始执行工单状态更新");
+        // 查询 当前时间>=任务开始时间 且 状态为【未开始】的盘点工单
         List<PatrolOrderDO> list = patrolOrderMapper.selectList(
                 Wrappers.<PatrolOrderDO>lambdaQuery()
                         .lt(PatrolOrderDO::getCompleteStartTime, LocalDateTime.now())

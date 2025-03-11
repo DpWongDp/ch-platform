@@ -111,7 +111,7 @@ public class CheckEventAlarmServiceImpl implements CheckEventAlarmService {
         eventAlarmDO.setHandleUser(loginUser.getId().toString());
         eventAlarmDO.setHandleRemarks(updateReqVO.getHandleRemarks());
         eventAlarmDO.setHandleUrl(updateReqVO.getHandleUrl());
-        eventAlarmDO.setStatus(DictTypeConstants.ALARM_HANDLE_STATUS.toString());
+        eventAlarmDO.setStatus(DictTypeConstants.ALARM_HANDLE_STATUS);
         LambdaQueryWrapper<CheckEventAlarmDO> lqw= Wrappers.lambdaQuery();
         lqw.eq(true,CheckEventAlarmDO::getId,updateReqVO.getId());
         checkEventAlarmMapper.update(eventAlarmDO,lqw);
@@ -126,7 +126,7 @@ public class CheckEventAlarmServiceImpl implements CheckEventAlarmService {
                 if (ObjectUtil.isNotEmpty(user.getData())){
                     e.setCheckUserName(user.getData().getNickname());
                 }
-                CommonResult<DictDataRespDTO> dictData = dictDataApi.getDictData("property_patrol_alarm_status", e.getStatus());
+                CommonResult<DictDataRespDTO> dictData = dictDataApi.getDictData("property_patrol_alarm_status", e.getStatus().toString());
                 if (dictData.isSuccess()){
                     e.setStatusName(dictData.getData().getLabel());
                 }

@@ -56,7 +56,7 @@ public class CheckEventAlarmDO extends BaseDO {
     /**
      * 告警工单状态
      */
-    private String status;
+    private Integer status;
     /**
      * 资产编号
      */
