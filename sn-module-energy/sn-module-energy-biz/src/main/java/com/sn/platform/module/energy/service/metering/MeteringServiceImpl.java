@@ -864,8 +864,7 @@ public class MeteringServiceImpl implements MeteringService {
                     .indexName(indexNameSet.toArray(new String[0]))
                     .in(ElectricMeterDocument::getDeviceId, deviceIdSet)
                     .between(ElectricMeterDocument::getCollectionTime,
-                            getTimestamp(DateUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss")),
-                            getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")));
+                            reqVO.getStartTime(),reqVO.getEndTime());
             // 构建查询条件
             SearchSourceBuilder sourceBuilder = electricMeterMapper.getSearchSourceBuilder(queryWrapper);
 
