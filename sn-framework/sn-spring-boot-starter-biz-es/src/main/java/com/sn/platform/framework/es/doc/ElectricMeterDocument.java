@@ -65,10 +65,6 @@ public class ElectricMeterDocument implements IDocument {
      */
     private BigDecimal value;
     /**
-     * 设备上报的真实值
-     */
-    private BigDecimal meterReading;
-    /**
      * 花费
      */
     private BigDecimal cost;
