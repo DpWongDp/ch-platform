@@ -4,10 +4,10 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.framework.es.mapper.WaterMeterMapper;
@@ -115,8 +115,8 @@ public class HomeCockpitReportServiceImpl {
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
                                 .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
-                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime),
-                                LocalDateTimeUtils.getTimestamp(endTime))
+                        .between(ElectricMeterDocument::getCollectionTime, LocalDateTimeUtil.format(startTime, "yyyy-MM-dd HH:mm:ss"),
+                                LocalDateTimeUtil.format(endTime, "yyyy-MM-dd HH:mm:ss"))
                         .sum(ElectricMeterDocument::getValue));
                 return BigDecimal.valueOf(((ParsedSum) thisMonth.getAggregations().get("valueSum")).getValue())
                         .setScale(2, RoundingMode.HALF_UP);
@@ -151,8 +151,8 @@ public class HomeCockpitReportServiceImpl {
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
                                 .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
-                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime),
-                                LocalDateTimeUtils.getTimestamp(endTime))
+                        .between(ElectricMeterDocument::getCollectionTime, LocalDateTimeUtil.format(startTime, "yyyy-MM-dd HH:mm:ss"),
+                                LocalDateTimeUtil.format(endTime, "yyyy-MM-dd HH:mm:ss"))
                         .sum(ElectricMeterDocument::getValue));
                 return BigDecimal.valueOf(((ParsedSum) thisMonthWater.getAggregations().get("valueSum")).getValue())
                         .setScale(2, RoundingMode.HALF_UP);
@@ -212,11 +212,12 @@ public class HomeCockpitReportServiceImpl {
         // 聚合查询
         if (CollUtil.isNotEmpty(indexNameList)) {
             // 构建查询条件
+
             LambdaEsQueryWrapper<ElectricMeterDocument> wrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
                     .indexName(indexNameList.toArray(new String[0]))
                     .between(ElectricMeterDocument::getCollectionTime,
-                            LocalDateTimeUtils.getTimestamp(dateTimes[0]),
-                            LocalDateTimeUtils.getTimestamp(dateTimes[1]));
+                            LocalDateTimeUtil.format(dateTimes[0], "yyyy-MM-dd HH:mm:ss"),
+                            LocalDateTimeUtil.format(dateTimes[1], "yyyy-MM-dd HH:mm:ss"));
             // 构建聚合条件
             SearchSourceBuilder searchSourceBuilder = electricMeterMapper.getSearchSourceBuilder(wrapper);
             searchSourceBuilder.aggregation(
@@ -225,9 +226,8 @@ public class HomeCockpitReportServiceImpl {
                             .calendarInterval(interval)
                             .minDocCount(0)
                             .extendedBounds(
-                                    new LongBounds(
-                                            LocalDateTimeUtils.getTimestamp(dateTimes[0]),
-                                            LocalDateTimeUtils.getTimestamp(dateTimes[1]))
+                                    new LongBounds(LocalDateTimeUtil.format(dateTimes[0], "yyyy-MM-dd HH:mm:ss"),
+                                            LocalDateTimeUtil.format(dateTimes[1], "yyyy-MM-dd HH:mm:ss"))
                             )
                             .subAggregation(AggregationBuilders
                                     .sum("sumValue")
