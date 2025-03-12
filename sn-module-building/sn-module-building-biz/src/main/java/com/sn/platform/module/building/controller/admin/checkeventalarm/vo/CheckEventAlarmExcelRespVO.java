@@ -15,6 +15,7 @@ public class CheckEventAlarmExcelRespVO {
     @Schema(description = "告警编号")
     @ExcelProperty("告警编号")
     private String alarmCode;
+
     @Schema(description = "资产编号")
     @ExcelProperty("资产编号")
     private String assetNumber;
@@ -30,6 +31,7 @@ public class CheckEventAlarmExcelRespVO {
     @Schema(description = "告警内容")
     @ExcelProperty("告警内容")
     private String alarmContent;
+
     @Schema(description = "状态", example = "1")
     @ExcelProperty("状态")
     private String statusName;

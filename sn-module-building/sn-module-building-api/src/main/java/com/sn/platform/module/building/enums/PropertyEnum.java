@@ -73,7 +73,17 @@ public enum PropertyEnum {
     /**
      * 归还功能
      */
-    GH(13,"归还","GH");
+    GH(13,"归还","GH"),
+
+    /**
+     * 盘点功能
+     */
+    PD(14,"盘点","PD"),
+
+    /**
+     * 盘点告警功能
+     */
+    GJ(15,"盘点告警","GJ");
 
 
     private final Integer value;

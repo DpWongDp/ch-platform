@@ -24,7 +24,9 @@ import com.sn.platform.module.building.dal.mysql.checkeventalarm.CheckEventAlarm
 import com.sn.platform.module.building.dal.mysql.checkorder.CheckOrderMapper;
 import com.sn.platform.module.building.dal.mysql.checkorderdevice.CheckOrderDeviceMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
+import com.sn.platform.module.building.enums.PropertyEnum;
 import com.sn.platform.module.building.enums.checkorder.CheckOrderStatusEnum;
+import com.sn.platform.module.building.enums.checkorderdevice.CheckOrderDeviceStatusEnum;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
@@ -242,53 +244,66 @@ public class CheckOrderServiceImpl implements CheckOrderService {
             log.error("[handlerMaintenance] 盘点任务不存在: [{}]", handleReqVO.getId());
             throw ServiceExceptionUtil.exception("盘点任务不存在:" + handleReqVO.getId());
         }
-        if (ObjectUtil.equal(currentCheckOrder.getUserId(), SecurityFrameworkUtils.getLoginUserId())) {
+        if (!ObjectUtil.equal(currentCheckOrder.getUserId(), SecurityFrameworkUtils.getLoginUserId())) {
             log.error("[handlerMaintenance] 当前用户({})不是任务执行人({})",
                     SecurityFrameworkUtils.getLoginUserId(), currentCheckOrder.getUserId());
             throw ServiceExceptionUtil.exception("当前用户不是任务执行人");
         }
         // 获取数据，如果是盘亏，需要新增一条告警记录。如果是盘赢和正常，则修改状态，最后全部设备都处理了，则更新工作流数据
-        if (CollUtil.isNotEmpty(handleReqVO.getOrderDeviceDOList())) {
-            handleReqVO.getOrderDeviceDOList().forEach(e -> {
-                if (e.getStatus() == CheckOrderStatusEnum.expired.getOrdinal()) {
-                    // 生成告警记录
-                    CheckEventAlarmDO checkEventAlarmDO = new CheckEventAlarmDO();
-                    checkEventAlarmDO.setStatus(DictTypeConstants.ALARM_HANDLE_NOT_STATUS.toString());
-                    checkEventAlarmDO.setAlarmCode("bp" + System.currentTimeMillis());
-                    checkEventAlarmDO.setKeepWatchTime(LocalDateTime.now());
-                    checkEventAlarmDO.setAlarmContent("[handlerMaintenance] 盘亏数据生成一张工单,内容:" + e.getRemarks() + "!");
-                    checkEventAlarmDO.setAlarmTime(LocalDateTime.now());
-                    checkEventAlarmDO.setStatus("0");
-                    checkEventAlarmDO.setAssetName(e.getAccountDO().getPropertyName());
-                    checkEventAlarmDO.setAssetNumber(e.getAccountDO().getPropertyCode());
-                    checkEventAlarmMapper.insert(checkEventAlarmDO);
-                }
-                // 修改状态
-                CheckOrderDeviceDO checkOrderDeviceDO = new CheckOrderDeviceDO();
-                checkOrderDeviceDO.setStatus(e.getStatus());
-                checkOrderDeviceDO.setCheckStatus(1);
-                checkOrderDeviceDO.setRemarks(e.getRemarks());
-                LambdaQueryWrapper<CheckOrderDeviceDO> lqw = Wrappers.lambdaQuery();
-                lqw.eq(true, CheckOrderDeviceDO::getId, e.getId());
-                checkOrderDeviceMapper.update(checkOrderDeviceDO, lqw);
-            });
+        List<CheckOrderDeviceDO> deviceList = handleReqVO.getOrderDeviceDOList();
+        if (CollUtil.isNotEmpty(deviceList)) {
+            // 需要过滤掉已经盘点过的资产
+            deviceList.stream()
+                    .filter(device -> {
+                        CheckOrderDeviceDO oldDevice = checkOrderDeviceMapper.selectOne(
+                                new LambdaQueryWrapper<CheckOrderDeviceDO>()
+                                        .eq(CheckOrderDeviceDO::getOrderId, handleReqVO.getId())
+                                        .eq(CheckOrderDeviceDO::getPropertyId, device.getPropertyId())
+                                        .ne(CheckOrderDeviceDO::getStatus, CheckOrderDeviceStatusEnum.TO_BE_CHECKED.getOrdinal())
+                        );
+                        //已经盘点过
+                        return ObjectUtil.isNull(oldDevice);
+                    })
+                    .forEach(e -> {
+                        if (e.getStatus() == CheckOrderDeviceStatusEnum.INVENTORY_LOSS.getOrdinal()) {
+                            // 生成告警记录
+                            CheckEventAlarmDO checkEventAlarmDO = new CheckEventAlarmDO();
+                            checkEventAlarmDO.setStatus(DictTypeConstants.ALARM_HANDLE_NOT_STATUS);
+                            checkEventAlarmDO.setAlarmCode(PropertyEnum.GJ.getAttr() + System.currentTimeMillis());
+                            checkEventAlarmDO.setKeepWatchTime(LocalDateTime.now());
+                            checkEventAlarmDO.setAlarmContent("[handlerMaintenance] 盘亏数据生成一张工单,内容:" + e.getRemarks() + "!");
+                            checkEventAlarmDO.setAlarmTime(LocalDateTime.now());
+                            checkEventAlarmDO.setAssetName(e.getAccountDO().getPropertyName());
+                            checkEventAlarmDO.setAssetNumber(e.getAccountDO().getPropertyCode());
+                            checkEventAlarmMapper.insert(checkEventAlarmDO);
+                        }
+                        // 修改状态
+                        CheckOrderDeviceDO checkOrderDeviceDO = new CheckOrderDeviceDO();
+                        checkOrderDeviceDO.setStatus(e.getStatus());
+                        checkOrderDeviceDO.setCheckStatus(1);
+                        checkOrderDeviceDO.setRemarks(e.getRemarks());
+                        LambdaQueryWrapper<CheckOrderDeviceDO> lqw = Wrappers.lambdaQuery();
+                        lqw.eq(true, CheckOrderDeviceDO::getId, e.getId());
+                        checkOrderDeviceMapper.update(checkOrderDeviceDO, lqw);
+                    });
         }
         // 判断是否资产都已经盘点完了。如果盘点完了则更新工作流。再根据时间去确定超时，正常，状态
         LambdaQueryWrapper<CheckOrderDeviceDO> lqw = Wrappers.lambdaQuery();
         lqw.eq(true, CheckOrderDeviceDO::getOrderId, handleReqVO.getId());
-        lqw.eq(true, CheckOrderDeviceDO::getStatus, "0");
+        lqw.eq(true, CheckOrderDeviceDO::getStatus, CheckOrderDeviceStatusEnum.TO_BE_CHECKED.getOrdinal());
         Long total = checkOrderDeviceMapper.selectCount(lqw);
         // 当待盘的数量减少为0.则代表数量都已经盘点了。则可以修改工作流的状态
         if (total < 1) {
-            Integer status = DictTypeConstants.COMPLETED_NORMALLY_STATUS;
-            LocalDateTime now = LocalDateTime.now();
-            if (!now.isBefore(currentCheckOrder.getCompleteEndTime())) {
-                // 超时完成
-                status = DictTypeConstants.TIMEOUT_COMPLETED_STATUS;
-            }
             CheckOrderDO checkOrderDO = new CheckOrderDO();
-            checkOrderDO.setStatus(status);
-            checkOrderDO.setTaskEndTime(LocalDateTime.now());
+            LocalDateTime now = LocalDateTime.now();
+            if (now.isAfter(currentCheckOrder.getCompleteEndTime())) {
+                // 超时完成
+                checkOrderDO.setStatus(CheckOrderStatusEnum.timeOutDone.getOrdinal());
+            }else {
+                // 任务有效期内完成->正常完成
+                checkOrderDO.setStatus(CheckOrderStatusEnum.done.getOrdinal());
+            }
+            checkOrderDO.setTaskEndTime(now);
             LambdaQueryWrapper<CheckOrderDO> checkDO = Wrappers.lambdaQuery();
             checkDO.eq(true, CheckOrderDO::getId, handleReqVO.getId());
             checkOrderMapper.update(checkOrderDO, checkDO);
@@ -406,10 +421,11 @@ public class CheckOrderServiceImpl implements CheckOrderService {
     public void updateCheckOrderStatus() {
         Long tenantId = TenantContextHolder.getTenantId();
         log.info("[updateCheckOrderStatus] 开始执行盘点工单状态更新, 租户ID: [{}]", tenantId);
+        // 查询 当前时间>=任务开始时间 且 状态为【未开始】的盘点工单
         List<CheckOrderDO> checkOrderDOList = checkOrderMapper.selectList(
                 Wrappers.<CheckOrderDO>lambdaQuery()
                         .lt(CheckOrderDO::getCompleteStartTime, LocalDateTime.now())
-                        .eq(CheckOrderDO::getStatus, DictTypeConstants.NOT_START_STATUS)
+                        .eq(CheckOrderDO::getStatus, CheckOrderStatusEnum.waitStart.getOrdinal())
         );
         if (CollUtil.isEmpty(checkOrderDOList)) {
             log.warn("[updateCheckOrderStatus] 当前租户({})没有可生成的资产盘点任务", tenantId);
@@ -417,7 +433,7 @@ public class CheckOrderServiceImpl implements CheckOrderService {
         }
         // 当前时间 > 任务开始时间，则将状态设置为待处理
         checkOrderDOList.forEach(order -> {
-            order.setStatus(DictTypeConstants.PENDING_PROCESS_STATUS);
+            order.setStatus(CheckOrderStatusEnum.waitProcess.getOrdinal());
             checkOrderMapper.updateById(order);
         });
         log.info("[updateCheckOrderStatus] 盘点工单状态更新完成,处理数量:{}", checkOrderDOList.size());

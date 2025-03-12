@@ -4,11 +4,9 @@ import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-import org.apache.poi.ss.formula.functions.T;
 
 import java.time.LocalDateTime;
 
@@ -80,6 +78,7 @@ public class CheckOrderDO extends TenantBaseDO {
      * bpm编号
      */
     private String instanceId;
+
     @Schema(description = "应巡更资产")
     @TableField(exist = false)
     private Integer patrolAssetsTotal;
