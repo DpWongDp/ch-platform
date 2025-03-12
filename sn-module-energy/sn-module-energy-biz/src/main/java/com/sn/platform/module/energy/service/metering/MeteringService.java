@@ -136,7 +136,7 @@ public interface MeteringService {
      * @param reqVO 请求参数
      * @return
      */
-    PageResult<DeviceLevelRespVO> meteringDeviceReportHistory(DeviceReportHistoryReqVO reqVO);
+    List<DeviceLevelRespVO> meteringDeviceReportHistory(DeviceReportHistoryReqVO reqVO);
     /**
      * 区域用能
      *

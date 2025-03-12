@@ -27,7 +27,7 @@ public class DeviceReportHistoryReqVO extends PageParam {
     private Long parentId;
 
     @Schema(description = "设备编码")
-    private List<Long> deviceIds;
+    private List<String> deviceIds;
 
     @Schema(description = "设备名字")
     private String deviceName;

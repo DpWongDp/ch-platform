@@ -18,6 +18,9 @@ public class DeviceLevelRespVO extends DeviceLevelBaseVO {
     @Schema(description = "主键ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "5866")
     private Long id;
 
+    @Schema(description = "设备第三方标识")
+    private String thirdId;
+
     @Schema(description = "创建时间")
     private LocalDateTime createTime;
 
@@ -27,22 +30,26 @@ public class DeviceLevelRespVO extends DeviceLevelBaseVO {
     @Schema(description = "实时抄表数据响应对象")
     private ElectricMeterDocument respVO;
 
-    @Schema(description = "抄表时间")
-    private LocalDateTime collectionTime;
+    @Schema(description = "开始抄表时间")
+    private String startTime;
+
+    @Schema(description = "结束抄表时间")
+    private String endTime;
 
     @Schema(description = "用量")
     private BigDecimal value;
+
     /**
      * 采集电表(水表,气表)读数
      */
     @Schema(description = "采集读数")
     private BigDecimal total;
-    /**
-     * 上一次采集读数
-     */
-    @Schema(description = "上一次采集读数")
-    private BigDecimal lastTotal;
 
+    @Schema(description = "开始采集读数")
+    private BigDecimal startTotal;
+
+    @Schema(description = "结束采集读数")
+    private BigDecimal endTotal;
 
     @Schema(description = "租户ID")
     private Long tenantId;
