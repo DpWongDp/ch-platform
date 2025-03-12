@@ -429,33 +429,10 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      */
     private Integer getIntegerFromRedis(String key) {
         Object val = redisUtil.get(key);
-        if (val == null) {
+        if (ObjectUtil.isNull(val)) {
             return 0;
         }
-        // 如果是字符串，就做一次解析
-        if (val instanceof String) {
-            try {
-                return Integer.parseInt((String) val);
-            } catch (NumberFormatException e) {
-                log.warn("Redis中key={}的value={}无法解析为整数，默认返回0", key, val);
-                return 0;
-            }
-        }
-        // 如果是整型或其他数值类型，尝试直接转
-        if (val instanceof Integer) {
-            return (Integer) val;
-        } else if (val instanceof Long) {
-            Long longVal = (Long) val;
-            // 检查是否超范围，也可以直接做intValue()即可
-            if (longVal > Integer.MAX_VALUE) {
-                log.warn("Redis中key={}的value={}超过Integer范围，默认返回0", key, longVal);
-                return 0;
-            }
-            return longVal.intValue();
-        }
-        // 其他类型则直接给0
-        log.warn("Redis中key={}的value={}类型不匹配，默认返回0", key, val);
-        return 0;
+        return (Integer) val;
     }
     
 }
