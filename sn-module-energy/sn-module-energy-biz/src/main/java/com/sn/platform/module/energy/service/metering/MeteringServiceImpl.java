@@ -501,6 +501,7 @@ public class MeteringServiceImpl implements MeteringService {
                             if (ObjectUtil.isNotEmpty(deviceLevelDO)) {
                                 deviceLevelResp.setParentName(deviceLevelDO.getDeviceName());
                             }
+                            deviceLevelResp.setThirdId(deviceRespDTO.getThirdId());
                             deviceLevelResp.setSpaceName(deviceRespDTO.getSpaceName());
                         }
                     }
