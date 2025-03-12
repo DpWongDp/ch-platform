@@ -156,7 +156,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
 
         if(ObjectUtil.isNotNull(dbRecord)){
             // 8. 当前最新的总量与数据库最新的总量进行比较，小于则说明存在异常数据
-            String negativeKey = RedisKeyConstants.WATER_NEGATIVE_COUNT + deviceRespDTO.getId();
+            String negativeKey = RedisKeyConstants.GAS_NEGATIVE_COUNT + deviceRespDTO.getId();
             if (document.getLastTotal().compareTo(dbRecord.getLastTotal()) < 0) {
                 Integer negativeCount = getIntegerFromRedis(negativeKey);
                 if (negativeCount <= THRESHOLD) {
