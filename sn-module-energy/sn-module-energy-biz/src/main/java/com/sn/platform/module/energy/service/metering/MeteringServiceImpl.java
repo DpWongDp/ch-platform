@@ -805,7 +805,8 @@ public class MeteringServiceImpl implements MeteringService {
         // 获取所有设备 ID
         Set<String> deviceIdSet;
         // 如果没有 deviceIds 或者包含根目录 0，则都需要查询所有参数
-        if (ObjectUtil.isNull(reqVO.getDeviceIds()) || CollUtil.contains(reqVO.getDeviceIds(), 0L)) {
+        if (ObjectUtil.isNull(reqVO.getDeviceIds()) || CollUtil.contains(reqVO.getDeviceIds(), 0L)
+            || CollUtil.isEmpty(reqVO.getDeviceIds())) {
             // 首次进入页面(没有选择具体设备)，默认加载所有数据
             deviceIdSet = deviceLevelMapper.selectList(DeviceLevelDO::getType, reqVO.getType())
                     .stream()
@@ -817,6 +818,9 @@ public class MeteringServiceImpl implements MeteringService {
                     .stream()
                     .filter(StrUtil::isNotBlank)
                     .collect(Collectors.toSet());
+        }
+        if(CollUtil.isEmpty(deviceIdSet)){
+            return ListUtil.empty();
         }
         // 提前查每个设备对应的spaceName
         List<DeviceRespDTO> deviceRespDTOList = deviceApi.getDeviceListByIds(deviceIdSet).getCheckedData();
@@ -1774,16 +1778,6 @@ public class MeteringServiceImpl implements MeteringService {
                     .map(dl -> {
                         MeterDeviceHistoryExcelVO historyExcelVO = new MeterDeviceHistoryExcelVO();
                         BeanUtils.copyProperties(dl, historyExcelVO);
-                        // 整合采集时间、仪表读书、使用量
-                        Optional.ofNullable(dl.getRespVO())
-                                .map(ElectricMeterDocument::getCollectionTime)
-                                .ifPresent(historyExcelVO::setCollectionTime);
-                        Optional.ofNullable(dl.getRespVO())
-                                .map(ElectricMeterDocument::getTotal)
-                                .ifPresent(historyExcelVO::setTotal);
-                        Optional.ofNullable(dl.getRespVO())
-                                .map(ElectricMeterDocument::getValue)
-                                .ifPresent(historyExcelVO::setValue);
                         return historyExcelVO;
                     })
                     .collect(Collectors.toList());
