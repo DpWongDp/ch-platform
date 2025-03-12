@@ -194,7 +194,7 @@ public class DeviceMessageHandler {
             // 记录能源类型，用于区分水电表
             baseMessage.setMeterType(meterType.getId());
             baseMessage.setPayload(JSONUtil.toJsonStr(Maps.of(entry.getKey(), entry.getValue())));
-            baseMessage.setTimestamp(LocalDateTimeUtils.getTimestamp());
+            baseMessage.setTimestamp(event.getTimestamp());
             baseMessage.setThingId(device.getThirdId());
             // 推送到 ES 水电气入库逻辑
             energyMessageProducer.send(baseMessage);
