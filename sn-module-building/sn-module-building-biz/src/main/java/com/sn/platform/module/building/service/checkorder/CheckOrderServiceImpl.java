@@ -443,12 +443,16 @@ public class CheckOrderServiceImpl implements CheckOrderService {
     public void handlerCompleted() {
         log.info("[handlerCompleted] 开始执行盘点工单完成状态处理");
 
-        // 查询待处理和处理中的工单
+        // 查询待派单、待处理、处理中、已暂停的工单
         List<CheckOrderDO> list = checkOrderMapper.selectList(
                 Wrappers.<CheckOrderDO>lambdaQuery()
-                        .eq(CheckOrderDO::getStatus, DictTypeConstants.PENDING_PROCESS_STATUS)
+                        .eq(CheckOrderDO::getStatus, CheckOrderStatusEnum.waitDispatch.getOrdinal())
                         .or()
-                        .eq(CheckOrderDO::getStatus, DictTypeConstants.PROCESS_PROGRESS_STATUS)
+                        .eq(CheckOrderDO::getStatus, CheckOrderStatusEnum.waitProcess.getOrdinal())
+                        .or()
+                        .eq(CheckOrderDO::getStatus, CheckOrderStatusEnum.handing.getOrdinal())
+                        .or()
+                        .eq(CheckOrderDO::getStatus,CheckOrderStatusEnum.paused.getOrdinal())
         );
         if (CollUtil.isEmpty(list)) {
             return;
