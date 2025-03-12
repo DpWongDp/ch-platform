@@ -39,7 +39,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -225,7 +224,6 @@ public class HomeCockpitReportServiceImpl {
                             .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getCollectionTime)))
                             .calendarInterval(interval)
                             .minDocCount(0)
-                            .timeZone(ZoneId.of("Asia/Shanghai"))
                             .extendedBounds(
                                     new LongBounds(
                                             LocalDateTimeUtils.getTimestamp(dateTimes[0]),
