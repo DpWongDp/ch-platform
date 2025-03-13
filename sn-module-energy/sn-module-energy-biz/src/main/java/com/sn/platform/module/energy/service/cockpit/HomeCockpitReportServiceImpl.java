@@ -170,6 +170,7 @@ public class HomeCockpitReportServiceImpl {
         // 数据准备
         List<HomeEnergyStatisticsRespVO> energyDataList = new LinkedList<>();
         Set<String> indexNameList = Set.of();
+        Set<String> deviceCodeList = Set.of();
         if (EnergyTypeEnum.ELECTRICITY.getValue().equals(energyType)) {
             // 电
             // 获取设备
@@ -185,6 +186,8 @@ public class HomeCockpitReportServiceImpl {
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
             }
+            // 获得设备编号
+            deviceCodeList = deviceList.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet());
             // 获取索引
             indexNameList = esUtils.indexNames(productList.stream()
                     .map(product -> String.valueOf(product.getId()))
@@ -204,6 +207,8 @@ public class HomeCockpitReportServiceImpl {
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
             }
+            // 获得设备编号
+            deviceCodeList = deviceList.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet());
             // 获取索引
             indexNameList = esUtils.indexNames(productList.stream()
                     .map(product -> String.valueOf(product.getId()))
@@ -215,6 +220,7 @@ public class HomeCockpitReportServiceImpl {
 
             LambdaEsQueryWrapper<ElectricMeterDocument> wrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
                     .indexName(indexNameList.toArray(new String[0]))
+                    .in(ElectricMeterDocument::getDeviceCode, deviceCodeList)
                     .between(ElectricMeterDocument::getCollectionTime,
                             LocalDateTimeUtil.format(dateTimes[0], "yyyy-MM-dd HH:mm:ss"),
                             LocalDateTimeUtil.format(dateTimes[1], "yyyy-MM-dd HH:mm:ss"));
