@@ -814,7 +814,7 @@ public class DeviceApiImpl implements DeviceApi {
             DeviceDO deviceDO = deviceService.getDeviceByCode(deviceCode);
             if (ObjectUtil.isNotNull(deviceDO)){
                 DeviceMetaReqVO reqVO = new DeviceMetaReqVO();
-                reqVO.setDeviceId(Long.valueOf(deviceDO.getId()));
+                reqVO.setDeviceId(deviceDO.getId());
                 reqVO.setProperty(new ArrayList<>());
                 deviceMetaList = deviceService.getDeviceMetaList(reqVO);
             }

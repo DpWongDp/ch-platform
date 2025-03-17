@@ -44,7 +44,7 @@ public class DeviceSocketMessageListener implements WebSocketMessageListener<Dev
             return;
         }
         DeviceMetaReqVO deviceMetaReqVO = new DeviceMetaReqVO();
-        deviceMetaReqVO.setDeviceId(Long.valueOf(reqMessage.getDeviceId()));
+        deviceMetaReqVO.setDeviceId(reqMessage.getDeviceId());
         deviceMetaReqVO.setProperty(Collections.singletonList(reqMessage.getProperty()));
         Long oldTenantId = TenantContextHolder.getTenantId();
         TenantContextHolder.setIgnore(true);
