@@ -15,7 +15,7 @@ public class DeviceMetaReqVO {
 
     @Schema(description = "设备id",requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "设备id不能为空")
-    private Long deviceId;
+    private String deviceId;
 
     @Schema(description = "设备物模型key")
     @NotNull(message = "设备物模型key不能为空")

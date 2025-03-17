@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import lombok.*;
 
@@ -53,7 +52,7 @@ public class RepairOrderDO extends TenantBaseDO {
     /**
      * 报修设备id
      */
-    private Long repairDeviceId;
+    private String repairDeviceId;
     /**
      * 故障详情描述
      */

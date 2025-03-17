@@ -107,7 +107,7 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
         }
         return this.selectJoinList(TemplateOrderDO.class, mpjLambdaWrapper);
     }
-    default Long selectDeviceOrderCount(Long deviceId) {
+    default Long selectDeviceOrderCount(String deviceId) {
         MPJLambdaWrapper<TemplateOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<TemplateOrderDO>()
                 .select(TemplateOrderDO::getId)
                 .leftJoin(TemplateOrderDeviceDO.class, TemplateOrderDeviceDO::getOrderId, TemplateOrderDO::getId)

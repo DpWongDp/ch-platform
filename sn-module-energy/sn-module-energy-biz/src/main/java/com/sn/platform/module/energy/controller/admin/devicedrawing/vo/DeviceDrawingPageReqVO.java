@@ -21,7 +21,7 @@ public class DeviceDrawingPageReqVO extends PageParam {
     private String energyDrawingName;
 
     @Schema(description = "设备id", example = "25481")
-    private Long deviceId;
+    private String deviceId;
 
     @Schema(description = "附件信息")
     private String file;

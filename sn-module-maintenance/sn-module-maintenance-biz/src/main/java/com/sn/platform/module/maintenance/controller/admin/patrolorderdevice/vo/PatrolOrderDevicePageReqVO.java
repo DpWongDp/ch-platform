@@ -27,7 +27,7 @@ public class PatrolOrderDevicePageReqVO extends PageParam {
     private Long userId;
 
     @Schema(description = "设备id", example = "12795")
-    private Long deviceId;
+    private String deviceId;
 
     @Schema(description = "系统参数CommonOrderDeviceStatus", example = "1")
     private Integer status;
