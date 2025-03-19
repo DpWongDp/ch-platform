@@ -136,7 +136,7 @@ public class DeviceMessageHandler {
         }
         Map<String, Object> properties = event.getPayload().getProperties();
         // 解析物模型数据，1.上报类型不一致的数据丢弃 2.上报不存在的属性丢弃
-        if (analyzeModelData(Long.valueOf(device.getId()), metadata, properties)) {
+        if (analyzeModelData(device.getId(), metadata, properties)) {
             // property_* 所有属性信息,保存单独物模型数据到 ES
             this.saveSingleModelMessageToES(properties, device);
         }
@@ -149,7 +149,7 @@ public class DeviceMessageHandler {
      * @param prop 待解析属性
      * @return 解析结果 true 通过 false 不通过
      */
-    public Boolean analyzeModelData(Long deviceId, TemplateParamVO metadata, Map<String, Object> prop) {
+    public Boolean analyzeModelData(String deviceId, TemplateParamVO metadata, Map<String, Object> prop) {
         List<PropertyTemplateParamVO> metaProperty = metadata.getProperty();
         boolean anyMatch = metaProperty.stream().anyMatch(p -> prop.containsKey(p.getPropertyCode()));
         if (anyMatch) {
