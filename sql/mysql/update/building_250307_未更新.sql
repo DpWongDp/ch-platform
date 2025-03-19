@@ -9,3 +9,9 @@ ALTER TABLE `ch-building`.building_account_lend ADD approve_time DATETIME NULL C
 ALTER TABLE `ch-building`.building_account_lend ADD results varchar(500) NULL COMMENT '审批意见';
 
 ALTER TABLE `ch-building`.building_check_event_alarm MODIFY COLUMN status INT NULL COMMENT '告警工单状态';
+
+ALTER TABLE `ch-building`.building_rfid_config DROP KEY unique_code;
+
+ALTER TABLE `ch-building`.building_rcategory_config DROP KEY unique_code;
+
+ALTER TABLE `ch-building`.building_type_config DROP KEY unique_code;

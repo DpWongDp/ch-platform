@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.rfidconfig;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -9,7 +10,6 @@ import com.sn.platform.module.building.controller.admin.rfidconfig.vo.RfidConfig
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import com.sn.platform.module.building.dal.mysql.rfidconfig.RfidConfigMapper;
 import jakarta.annotation.Resource;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -34,11 +34,11 @@ public class RfidConfigServiceImpl implements RfidConfigService {
     public Long createRfidConfig(RfidConfigSaveReqVO createReqVO) {
         // 插入
         RfidConfigDO rfidConfig = BeanUtils.toBean(createReqVO, RfidConfigDO.class);
-        try {
-            rfidConfigMapper.insert(rfidConfig);
-        }catch (DuplicateKeyException exception){
+        RfidConfigDO rfidConfigDO = rfidConfigMapper.selectOne(RfidConfigDO::getRfidCode, createReqVO.getRfidCode());
+        if (ObjectUtil.isNotNull(rfidConfigDO)) {
             throw exception("RFID编号已存在，请重新输入!");
         }
+        rfidConfigMapper.insert(rfidConfig);
         // 返回
         return rfidConfig.getId();
     }
