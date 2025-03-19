@@ -11,6 +11,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 /**
+ * ES统一操作服务类
+ * 因为存在异步方法，需要将异步AOP处理所以要单独开一个类
  * @author LLD
  * @date 2025/3/19
  */
