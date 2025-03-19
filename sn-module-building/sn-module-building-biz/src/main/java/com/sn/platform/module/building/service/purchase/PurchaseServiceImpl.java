@@ -2,6 +2,7 @@ package com.sn.platform.module.building.service.purchase;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
@@ -84,6 +85,7 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
                         .isDisplay(DictTypeConstants.IS_NO_DISPLAYED)
                         .spaceId(account.getSpaceId())
                         .spaceName(account.getSpaceName()).build();
+                storeResourceDO.setCreateTime(purchaseDO.getApplyTime());
                 //判断是否需要查询rfidCode
                 if (ObjectUtil.isNotNull(account.getRfidId())){
                     RfidConfigDO rfidConfigDO = rfidConfigMapper.selectById(account.getRfidId());
@@ -174,12 +176,10 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
                     //资产状态更新为【已登记】
                     account.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
                     //3、采购中间表(轨迹)更新-展示
-                    StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
-                            StoreResourceDO::getUseNumber, reqVO.getPurchaseNumber(),
-                            StoreResourceDO::getPropertyId, account.getId()
-                    );
-                    storeResourceDO.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
-                    storeResourceMapper.updateById(storeResourceDO);
+                    StoreResourceDO storeResourceDO = StoreResourceDO.builder().isDisplay(DictTypeConstants.IS_YES_DISPLAYED).build();
+                    storeResourceMapper.update(storeResourceDO, new LambdaUpdateWrapper<StoreResourceDO>()
+                            .eq(StoreResourceDO::getPropertyId, account.getId())
+                            .eq(StoreResourceDO::getUseNumber, purchaseDO.getPurchaseNumber()));
                 }
                 //当前流程状态更新为【无状态】
                 account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
