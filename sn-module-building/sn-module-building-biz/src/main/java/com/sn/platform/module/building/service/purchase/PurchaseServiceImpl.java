@@ -170,22 +170,21 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
         if (CollUtil.isNotEmpty(accountList)) {
             accountList.forEach(account -> {
                 if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(reqVO.getStatus())){
+                    //审批通过
                     //资产状态更新为【已登记】
                     account.setStatus(DictTypeConstants.PROPERTY_USE_LEAVE_STATUS);
+                    //3、采购中间表(轨迹)更新-展示
+                    StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
+                            StoreResourceDO::getUseNumber, reqVO.getPurchaseNumber(),
+                            StoreResourceDO::getPropertyId, account.getId()
+                    );
+                    storeResourceDO.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
+                    storeResourceMapper.updateById(storeResourceDO);
                 }
                 //当前流程状态更新为【无状态】
                 account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                 accountMapper.updateById(account);
             });
-        }
-        //3、采购中间表(轨迹)更新-展示
-        if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(reqVO.getStatus())){
-            //审批通过
-            StoreResourceDO storeResourceDO = storeResourceMapper.selectOne(
-                    StoreResourceDO::getUseNumber, reqVO.getPurchaseNumber()
-            );
-            storeResourceDO.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
-            storeResourceMapper.updateById(storeResourceDO);
         }
     }
 
