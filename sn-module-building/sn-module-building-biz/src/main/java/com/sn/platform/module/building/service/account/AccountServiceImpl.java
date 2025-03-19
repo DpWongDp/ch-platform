@@ -198,6 +198,11 @@ public class AccountServiceImpl implements AccountService {
     public void deleteAccount(Long id) {
         // 校验存在
         validateAccountExists(id);
+        //查询资产是否在流程中，若在则不允许删除
+        AccountDO accountDO = accountMapper.selectById(id);
+        if (!DictTypeConstants.CURRENT_PROCESS_STATUS_NULL.equals(accountDO.getExecuteStatus())) {
+            throw exception("当前资产存在正在处理的流程，不允许删除！");
+        }
         // 删除
         accountMapper.deleteById(id);
     }
