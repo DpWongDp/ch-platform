@@ -15,7 +15,6 @@ import com.sn.platform.framework.es.enums.DeviceLogTypeEnum;
 import com.sn.platform.framework.es.enums.EnergyTypeEnum;
 import com.sn.platform.framework.es.mapper.DeviceDocumentMapper;
 import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
-import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.controller.admin.device.vo.PropertyTemplateParamVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.TemplateParamVO;
@@ -27,6 +26,7 @@ import com.sn.platform.module.assets.mq.producer.EnergyMessageProducer;
 import com.sn.platform.module.assets.mq.producer.RulesEngineProducer;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import com.sn.platform.module.assets.service.device.DeviceService;
+import com.sn.platform.module.assets.service.elasticsearch.ElasticsearchService;
 import com.sn.platform.module.rule.domain.message.CustomMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.groovy.util.Maps;
@@ -58,20 +58,19 @@ public class DeviceMessageHandler {
     private final DeviceDocumentMapper deviceDocumentMapper;
     private final PropertyDocumentMapper propertyDocumentMapper;
     private final EnergyMessageProducer energyMessageProducer;
-    private final RedisUtil redisUtil;
+    private final ElasticsearchService elasticsearchService;
 
     @SuppressWarnings("ALL")
     public DeviceMessageHandler(DeviceService deviceService, RulesEngineProducer engineEventProducer,
-                                RedisUtil redisUtil,
                                 DeviceDocumentMapper deviceDocumentMapper, PropertyDocumentMapper propertyDocumentMapper,
-                                EnergyMessageProducer energyMessageProducer){
+                                EnergyMessageProducer energyMessageProducer, ElasticsearchService elasticsearchService){
 
         this.deviceService = deviceService;
         this.engineEventProducer = engineEventProducer;
         this.deviceDocumentMapper = deviceDocumentMapper;
         this.propertyDocumentMapper = propertyDocumentMapper;
-        this.redisUtil = redisUtil;
         this.energyMessageProducer = energyMessageProducer;
+        this.elasticsearchService = elasticsearchService;
     }
 
     /**
@@ -99,9 +98,6 @@ public class DeviceMessageHandler {
 
         // 发送所有规则引擎模块相关的消息
         this.sendRulesMessage(payload, deviceDO.getDeviceCode());
-        
-        // TODO 处理事件上报数据
-        // TODO 处理服务上报数据
     }
 
     /**
@@ -251,17 +247,8 @@ public class DeviceMessageHandler {
             // 保存到 ES(properties_{产品ID}_{yyyy_MM})
             String indexName = PropertyDocumentMapper.getAndFormatIndexNameSupplier2.get(deviceDO.getProductId(), nowDateTime);
 
-            // 保证索引存在，并缓存索引信息，10分钟过期
-            PropertyDocumentMapper.checkAndCreateIndex(
-                    indexName::toString,
-                    deviceDO::getProductId,
-                    redisUtil::hasKey,
-                    deviceDocumentMapper::existsIndex,
-                    redisUtil::set,
-                    propertyDocumentMapper::createIndex
-            );
-            // 保存到 ES
-            propertyDocumentMapper.insert(propertyDocument, indexName);
+            // 异步落库
+            elasticsearchService.asyncToES(propertyDocumentMapper, indexName, deviceDO, propertyDocument);
         }
     }
 
@@ -275,15 +262,6 @@ public class DeviceMessageHandler {
         LocalDateTime nowDateTime = LocalDateTimeUtils.now();
         // 保证索引存在，并缓存索引信息，10分钟过期
         String indexName = DeviceDocumentMapper.getAndFormatIndexNameSupplier2.get(device.getProductId(), nowDateTime);
-        // 检查并创建索引
-        DeviceDocumentMapper.checkAndCreateIndex(
-                indexName::toString,
-                device::getProductId,
-                redisUtil::hasKey,
-                deviceDocumentMapper::existsIndex,
-                redisUtil::set,
-                deviceDocumentMapper::createIndex
-        );
 
         DeviceDocument deviceDocument = new DeviceDocument();
         String id = IdUtil.simpleUUID();
@@ -295,8 +273,7 @@ public class DeviceMessageHandler {
         deviceDocument.setCreateTime(nowDateTime);
         deviceDocument.setTimestamp(LocalDateTimeUtils.getTimestamp(nowDateTime));
 
-        // 保存到 ES(device_log_{产品ID}_{yyyy_MM})
-        deviceDocumentMapper.insert(deviceDocument, indexName);
+        // 异步落库
+        elasticsearchService.asyncToES(deviceDocumentMapper, indexName, device, deviceDocument);
     }
-
 }
