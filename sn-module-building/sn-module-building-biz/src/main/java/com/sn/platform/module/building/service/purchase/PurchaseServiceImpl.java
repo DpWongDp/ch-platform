@@ -30,8 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.sn.platform.module.building.enums.ErrorCodeConstants.PURCHASE_NOT_EXISTS;
-import static com.sn.platform.module.building.enums.ErrorCodeConstants.TASK__NOT_NULL;
+import static com.sn.platform.module.building.enums.ErrorCodeConstants.*;
 
 /**
  * 采购 Service 实现类
@@ -200,7 +199,9 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
             //查询资产信息
             storeResourceDOList.forEach(storeResourceDO -> {
                 AccountDO account = accountService.getAccountById(storeResourceDO.getPropertyId());
-                resultList.add(account);
+                if (ObjectUtil.isNotNull(account)) {
+                    resultList.add(account);
+                }
             });
         }
         return resultList;
