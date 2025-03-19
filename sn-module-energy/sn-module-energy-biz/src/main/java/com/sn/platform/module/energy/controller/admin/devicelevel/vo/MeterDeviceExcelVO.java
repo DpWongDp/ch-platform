@@ -25,6 +25,9 @@ public class MeterDeviceExcelVO {
     @ExcelProperty("安装位置")
     private String spaceName;
 
+    @ExcelProperty("第三方标识")
+    private String deviceCode;
+
     @ExcelProperty("备注")
     private String remarks;
 

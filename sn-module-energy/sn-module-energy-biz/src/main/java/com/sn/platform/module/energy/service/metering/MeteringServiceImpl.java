@@ -1670,21 +1670,15 @@ public class MeteringServiceImpl implements MeteringService {
                     .collect(Collectors.toList());
         }
         // 获取导出 excel 类型
-        Class<?> excelClass = null;
-        switch (reqVO.getType()) {
-            case DataTypeConstants.ELECTRICITY_METER:
-                excelClass = MeterDeviceExcelVO.class;
-                break;
-            case DataTypeConstants.WATER_METERS:
-                excelClass = MeterDeviceWaterExcelVO.class;
-                break;
-            case DataTypeConstants.THE_GAS_METER:
-                excelClass = MeterDeviceGasExcelVO.class;
-                break;
-            default:
+        Class<?> excelClass = switch (reqVO.getType()) {
+            case DataTypeConstants.ELECTRICITY_METER -> MeterDeviceExcelVO.class;
+            case DataTypeConstants.WATER_METERS -> MeterDeviceWaterExcelVO.class;
+            case DataTypeConstants.THE_GAS_METER -> MeterDeviceGasExcelVO.class;
+            default -> {
                 log.error("【实时抄表】设备类型不匹配");
                 throw exception("【实时抄表】传入父节点类型异常！");
-        }
+            }
+        };
 
         try (
                 ExcelWriter excelWriter = EasyExcel.write(response.getOutputStream(), excelClass)
