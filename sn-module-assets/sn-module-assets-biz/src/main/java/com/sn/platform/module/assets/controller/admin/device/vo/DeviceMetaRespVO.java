@@ -15,7 +15,7 @@ import java.util.List;
 public class DeviceMetaRespVO {
 
     @Schema(description = "设备id")
-    private Long deviceId;
+    private String deviceId;
 
     @Schema(description = "设备物模型数据")
     private List<DeviceMetaPropertyVO> property;

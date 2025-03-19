@@ -23,11 +23,13 @@ import com.sn.platform.module.building.dal.mysql.checkorderdevice.CheckOrderDevi
 import com.sn.platform.module.building.dal.mysql.checkplan.CheckPlanMapper;
 import com.sn.platform.module.building.dal.mysql.checkplandevice.CheckPlanDeviceMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
+import com.sn.platform.module.building.enums.PropertyEnum;
 import com.sn.platform.module.building.enums.checkorder.CheckOrderStatusEnum;
 import com.sn.platform.module.building.service.account.AccountService;
 import com.sn.platform.module.building.service.checkorder.CheckOrderService;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
+import io.micrometer.core.instrument.binder.system.ProcessorMetrics;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
@@ -69,6 +71,7 @@ public class CheckPlanServiceImpl implements CheckPlanService {
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     @Autowired
     private AdminUserApi adminUserApi;
+    private ProcessorMetrics processorMetrics;
 
     @Override
     public Long createCheckPlan(CheckPlanSaveReqVO createReqVO) {
@@ -271,6 +274,21 @@ public class CheckPlanServiceImpl implements CheckPlanService {
                     patrolOrderCreateReqVO.setPlanId(planDO.getId());
                     _date.setHours(_date.getHours() + planDO.getProduceOrderTime());
                     patrolOrderCreateReqVO.setCompleteStartTime(_date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
+                    // 判断是否是自动派单
+                    if (1 == planDO.getPatrolStatus()){
+                        //自动派单
+                        if (ObjectUtil.isNull(planDO.getPlanUserId())){
+                            log.error("[createPatrolOrder]-该自动派单的盘点计划未指定处理人，计划id为:[{}]", planDO.getId());
+                            return;
+                        }
+                        AdminUserRespDTO processor = adminUserApi.getUser(planDO.getPlanUserId()).getUncheckedData();
+                        if (ObjectUtil.isNull(processor)){
+                            log.error("[createPatrolOrder]-该自动派单的盘点计划指定处理人不存在，计划id为:[{}]", planDO.getId());
+                            return;
+                        }
+                        patrolOrderCreateReqVO.setUserId(processor.getId());
+                        patrolOrderCreateReqVO.setUserName(processor.getNickname());
+                    }
                     this.createCheckOrderAndDeviceRelationInfo(patrolOrderCreateReqVO);
                 });
             }
@@ -310,11 +328,18 @@ public class CheckPlanServiceImpl implements CheckPlanService {
             log.error("[createPatrolOrderInfo] 当前盘点计划为空: [{}]", checkOrderSaveReqVO.getPlanId());
             return;
         }
-        checkOrderSaveReqVO.setOrderNumber("PD" + System.currentTimeMillis());
+        checkOrderSaveReqVO.setOrderNumber(PropertyEnum.PD.getAttr() + System.currentTimeMillis());
         checkOrderSaveReqVO.setPlanName(patrolPlanDO.getPlanName());
         checkOrderSaveReqVO.setCompleteEndTime(patrolPlanDO.getPeriodEndTime());
         checkOrderSaveReqVO.setPlanId(patrolPlanDO.getId());
-        checkOrderSaveReqVO.setStatus(CheckOrderStatusEnum.waitStart.getOrdinal());
+        // 根据是否有处理人判断状态
+        if (ObjectUtil.isNull(checkOrderSaveReqVO.getUserId())){
+            //手动派单
+            checkOrderSaveReqVO.setStatus(CheckOrderStatusEnum.waitDispatch.getOrdinal());
+        }else{
+            //自动派单 更新为【未开始】
+            checkOrderSaveReqVO.setStatus(CheckOrderStatusEnum.waitStart.getOrdinal());
+        }
         // 创建盘点工单和盘点设备记录
         Long checkOrderId = checkOrderService.createCheckOrder(checkOrderSaveReqVO);
         List<CheckPlanDeviceDO> list = checkPlanDeviceMapper.selectList(

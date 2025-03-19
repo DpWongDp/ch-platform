@@ -8,5 +8,6 @@ import com.sn.platform.module.maintenance.controller.admin.deviceorder.vo.Device
  * @author 广西文船
  */
 public interface DeviceOrderService {
-    DeviceOrderCountRespVO findDevicOrderCount(Long deviceId);
+
+    DeviceOrderCountRespVO findDevicOrderCount(String deviceId);
 }

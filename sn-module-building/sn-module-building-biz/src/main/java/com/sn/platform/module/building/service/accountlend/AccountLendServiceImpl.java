@@ -5,6 +5,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
@@ -73,6 +74,7 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
                         .spaceId(account.getSpaceId())
                         .spaceName(account.getSpaceName())
                         .isDisplay(DictTypeConstants.IS_NO_DISPLAYED).build();
+                storeResource.setCreateTime(accountLend.getRegistrationTime());
                 if (ObjectUtil.isNotEmpty(account.getRfidId())) {
                     RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());
                     storeResource.setRfidCode(rfidConfig.getRfidCode());
@@ -148,14 +150,11 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
                     //审批通过 资产当前流程改为 借调(待借调)  资产轨迹改为展示
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LEND_PROCEEDING);
                     accountMapper.updateById(account);
-                    StoreResourceDO storeResource = storeResourceMapper.selectOne(
-                            StoreResourceDO::getUseNumber, updateReqVO.getCode(),
-                            StoreResourceDO::getPropertyId, account.getId()
-                    );
-                    if (ObjectUtil.isNotNull(storeResource)) {
-                        storeResource.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
-                        storeResourceMapper.updateById(storeResource);
-                    }
+                    //更新资产轨迹为展示
+                    StoreResourceDO storeResourceDO = StoreResourceDO.builder().isDisplay(DictTypeConstants.IS_YES_DISPLAYED).build();
+                    storeResourceMapper.update(storeResourceDO, new LambdaUpdateWrapper<StoreResourceDO>()
+                            .eq(StoreResourceDO::getUseNumber, updateReqVO.getCode())
+                            .eq(StoreResourceDO::getPropertyId, account.getId()));
                 }
             });
         }

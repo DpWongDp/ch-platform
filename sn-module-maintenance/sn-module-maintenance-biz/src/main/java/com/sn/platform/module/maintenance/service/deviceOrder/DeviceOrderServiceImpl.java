@@ -31,8 +31,9 @@ public class DeviceOrderServiceImpl implements DeviceOrderService{
     private TemplateOrderMapper templateOrderMapper;
     @Resource
     private RepairOrderMapper repairOrderMapper;
+
     @Override
-    public DeviceOrderCountRespVO findDevicOrderCount(Long deviceId) {
+    public DeviceOrderCountRespVO findDevicOrderCount(String deviceId) {
         DeviceOrderCountRespVO dto=new DeviceOrderCountRespVO();
         dto.setPatrolOrderNum(new BigDecimal(patrolOrderMapper.selectDeviceOrderCount(deviceId)));
         dto.setMaintenanceOrderNum(new BigDecimal(templateOrderMapper.selectDeviceOrderCount(deviceId)));

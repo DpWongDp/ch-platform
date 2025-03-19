@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 
 import static com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR;
 
@@ -55,7 +56,7 @@ public class MeteringReportController {
     
     @PostMapping("/metering-device-report-history")
     @Operation(summary = "历史抄表")
-    public CommonResult<PageResult<DeviceLevelRespVO>> meteringDeviceReportHistory(@RequestBody DeviceReportHistoryReqVO reqVO) {
+    public CommonResult<List<DeviceLevelRespVO>> meteringDeviceReportHistory(@RequestBody DeviceReportHistoryReqVO reqVO) {
         try {
             return CommonResult.success(meteringService.meteringDeviceReportHistory(reqVO));
         } catch (Exception e) {

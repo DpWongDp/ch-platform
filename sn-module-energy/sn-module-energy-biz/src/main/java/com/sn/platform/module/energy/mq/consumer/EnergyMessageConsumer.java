@@ -18,6 +18,7 @@ import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
+import com.sn.platform.module.energy.dal.redis.RedisKeyConstants;
 import com.sn.platform.module.energy.enums.EnergyUnitPriceTypeEnum;
 import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import jakarta.annotation.Resource;
@@ -34,6 +35,8 @@ import java.util.HashMap;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import static com.alibaba.fastjson2.util.DateUtils.DEFAULT_ZONE_ID;
 
 /**
  * <h1>能源消息消费者</h1>
@@ -54,6 +57,11 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
     private RedisUtil redisUtil;
     @Resource
     private UnitPriceService unitPriceService;
+
+    /**
+     * 连续出现读数倒退的阈值（超过/等于此值，认为是表重置）
+     */
+    private final Integer THRESHOLD = 5;
 
     @Override
     public void accept(BaseMessage message) {
@@ -103,16 +111,20 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
         document.setLogId(IdUtil.fastSimpleUUID());
         document.setDeviceCode(message.getThingId());
         document.setDeviceId(String.valueOf(deviceRespDTO.getId()));
+        document.setCollectionTime(nowDateTime);
         document.setTimestamp(LocalDateTimeUtils.getTimestamp(nowDateTime));
         document.setCreateTime(nowDateTime);
         document.setType(EnergyTypeEnum.gas.getId());
-        document.setTotal(Optional.ofNullable(message.getPayload())
+
+        // 4.最新读数
+        BigDecimal lastTotal = Optional.ofNullable(message.getPayload())
                 .map(p -> JSONUtil.toBean((String) p, HashMap.class))
                 .map(m -> String.valueOf(m.get("WP")))
                 .map(this::formatBigDecimalWithHalfUp)
-                .orElse(BigDecimal.ZERO));
-        
-        // 查询价格
+                .orElse(BigDecimal.ZERO);
+        document.setLastTotal(lastTotal);
+
+        // 5. 查询价格
         UnitPriceDO unitPriceDO = unitPriceService.getEffectUnitPrice(
                 LocalDateTime.now(), EnergyUnitPriceTypeEnum.gas.getType());
         
@@ -121,7 +133,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
                 .map(UnitPriceDO::getUnitPrice)
                 .map(this::formatBigDecimalWithHalfUp)
                 .orElse(BigDecimal.ZERO);
-        // 单价
+        // 6. 单价
         document.setUnitPrice(energyPrice);
         
         // 确保 ES 索引存在
@@ -135,165 +147,214 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
                 electricMeterMapper::createIndex);
         
         // 查询最新的一条数据
-        ElectricMeterDocument latestRecord = electricMeterMapper.selectOne(
+        ElectricMeterDocument dbRecord = electricMeterMapper.selectOne(
                 EsWrappers.lambdaQuery(ElectricMeterDocument.class)
                         .indexName(indexName)
                         .eq(ElectricMeterDocument::getDeviceCode, deviceRespDTO.getDeviceCode())
                         .orderByDesc(ElectricMeterDocument::getTimestamp)
                         .limit(1));
-        
-        if (ObjectUtil.isNull(latestRecord)) {
-            latestRecord = new ElectricMeterDocument();
-            latestRecord.setTotal(BigDecimal.ZERO);
+
+        if(ObjectUtil.isNotNull(dbRecord)){
+            // 8. 当前最新的总量与数据库最新的总量进行比较，小于则说明存在异常数据
+            String negativeKey = RedisKeyConstants.GAS_NEGATIVE_COUNT + deviceRespDTO.getId();
+            if (document.getLastTotal().compareTo(dbRecord.getLastTotal()) < 0) {
+                Integer negativeCount = getIntegerFromRedis(negativeKey);
+                if (negativeCount <= THRESHOLD) {
+                    // 错误数据，并且小于阈值
+                    log.warn("[能源数据入库]存在上报错误数据，并且小于5次阈值，数据丢弃：deviceId:[{}],lastTotal:[{}],dbTotal:[{}]",
+                            deviceRespDTO.getId(), document.getLastCollectionTime(), dbRecord.getLastTotal());
+                    // 错误则直接加一
+                    redisUtil.set(negativeKey, negativeCount + 1);
+                    return;
+                }
+            }
+            // 正常数据落库，重置读数
+            redisUtil.set(negativeKey, 0);
+
+            // 9. 用量计算, 当前的总量-数据库总量
+            BigDecimal usage = document.getLastTotal().subtract(dbRecord.getLastTotal()).max(BigDecimal.ZERO);
+            // total = 最新总量 + 增量
+            BigDecimal total = dbRecord.getTotal().add(usage);
+            document.setTotal(total);
+
+            document.setLastCollectionTime(dbRecord.getCollectionTime());
+
+            // 用量、花费
+            document.setValue(usage);
+            document.setCost(usage.multiply(document.getUnitPrice()));
+        }else {
+            // 说明是最新数据
+            document.setTotal(document.getLastTotal());
+            document.setValue(BigDecimal.ZERO);
+            document.setCost(BigDecimal.ZERO);
         }
-        // 上次记录数据
-        document.setLastCollectionTime(latestRecord.getCollectionTime());
-        document.setLastTotal(latestRecord.getTotal());
-        // 相关计算
-        document.setCollectionTime(Optional.ofNullable(message.getTimestamp())
-                .map(Timestamp::new)
-                .map(Timestamp::toLocalDateTime)
-                .orElse(LocalDateTime.now()));
-        // 用量 = 当前数值 - 上次读数，当电表逻辑归零时，产生误差数值由历史抄表的校准功能修正。
-        document.setValue(document.getTotal().subtract(latestRecord.getTotal()));
-        // 花费
-        document.setCost(document.getValue().multiply(document.getUnitPrice()));
-        
-        // 插入
+
+        // 10. 入库 ES
         Integer insert = electricMeterMapper.insert(document, indexName);
-        log.info("气表成功插入({}): {} 条数据", indexName, insert);
+        log.info("[气表数据]入库成功index:[{}],doc:[{}],insert:[{}]", indexName, JSONUtil.toJsonStr(document), insert);
     }
-    
+
     /**
      * 水表数据落库到ES
      *
      * @param message 原始数据
      */
     private void waterToEs(BaseMessage message) {
+        // 1. 查询设备信息
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByThirdId(message.getThingId());
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
                 .filter(CommonResult::isSuccess)
                 .map(CommonResult::getData)
                 .orElse(null);
         if (ObjectUtil.isNull(deviceRespDTO)) {
-            log.warn("当前设备(thingId:{})不存在", message.getThingId());
+            log.warn("当前设备(thingId:{})不存在, 丢弃数据", message.getThingId());
             return;
         }
+
+        // 2. 使用原始发生时间（若没有则用当前时间作为兜底）
         ZoneId zoneId = ZoneId.of("Asia/Shanghai");
-        LocalDateTime nowDateTime = Optional.ofNullable(message.getTimestamp())
-                .map(t -> LocalDateTimeUtil.of(t,  zoneId))
+        LocalDateTime occurDateTime = Optional.ofNullable(message.getTimestamp())
+                .map(Timestamp::new)
+                .map(Timestamp::toLocalDateTime)
                 .orElse(LocalDateTime.now(zoneId));
+
+        // 3. 初始化文档对象 (这里沿用ElectricMeterDocument，若有WaterMeterDocument也行)
         ElectricMeterDocument document = BeanUtil.copyProperties(message, ElectricMeterDocument.class);
         document.setLogId(IdUtil.fastSimpleUUID());
         document.setDeviceCode(message.getThingId());
         document.setDeviceId(String.valueOf(deviceRespDTO.getId()));
-        document.setTimestamp(LocalDateTimeUtils.getTimestamp(nowDateTime));
-        document.setCreateTime(nowDateTime);
+        document.setCollectionTime(occurDateTime);
+        document.setTimestamp(occurDateTime.atZone(zoneId).toEpochSecond() * 1000);
+        document.setCreateTime(occurDateTime);
         document.setType(EnergyTypeEnum.water.getId());
-        document.setTotal(Optional.ofNullable(message.getPayload())
+
+        // 4.最新读数
+        BigDecimal lastTotal = Optional.ofNullable(message.getPayload())
                 .map(p -> JSONUtil.toBean((String) p, HashMap.class))
                 .map(m -> String.valueOf(m.get("WP")))
                 .map(this::formatBigDecimalWithHalfUp)
-                .orElse(BigDecimal.ZERO));
-        
-        // 查询价格
-        UnitPriceDO unitPriceDO = unitPriceService.getEffectUnitPrice(
-                LocalDateTime.now(), EnergyUnitPriceTypeEnum.water.getType());
-        
-        // 默认价格 0
+                .orElse(BigDecimal.ZERO);
+        document.setLastTotal(lastTotal);
+
+        // 5. 查询水价
+        UnitPriceDO unitPriceDO = unitPriceService.getEffectUnitPrice(LocalDateTime.now(),
+                EnergyUnitPriceTypeEnum.water.getType());
         BigDecimal energyPrice = Optional.ofNullable(unitPriceDO)
                 .map(UnitPriceDO::getUnitPrice)
                 .map(this::formatBigDecimalWithHalfUp)
                 .orElse(BigDecimal.ZERO);
         // 单价
         document.setUnitPrice(energyPrice);
-        
-        // 确保 ES 索引存在
-        String indexName = WaterMeterMapper.getAndFormatIndexNameSupplier2.get(deviceRespDTO.getProductId(), nowDateTime);
+
+        // 6. 确保索引存在
+        String indexName = WaterMeterMapper.getAndFormatIndexNameSupplier2.get(deviceRespDTO.getProductId(), occurDateTime);
         WaterMeterMapper.checkAndCreateIndex(
                 () -> indexName,
                 deviceRespDTO::getProductId,
                 redisUtil::hasKey,
                 electricMeterMapper::existsIndex,
                 redisUtil::set,
-                electricMeterMapper::createIndex);
-        
-        // 查询最新的一条数据
-        ElectricMeterDocument latestRecord = electricMeterMapper.selectOne(
+                electricMeterMapper::createIndex
+        );
+
+        // 7. 查询数据库最新的一条数据
+        ElectricMeterDocument dbRecord = electricMeterMapper.selectOne(
                 EsWrappers.lambdaQuery(ElectricMeterDocument.class)
                         .indexName(indexName)
                         .eq(ElectricMeterDocument::getDeviceCode, deviceRespDTO.getDeviceCode())
                         .orderByDesc(ElectricMeterDocument::getTimestamp)
-                        .limit(1));
-        
-        if (ObjectUtil.isNull(latestRecord)) {
-            latestRecord = new ElectricMeterDocument();
-            latestRecord.setTotal(BigDecimal.ZERO);
+                        .limit(1)
+        );
+
+        if(ObjectUtil.isNotNull(dbRecord)){
+            // 8. 当前最新的总量与数据库最新的总量进行比较，小于则说明存在异常数据
+            String negativeKey = RedisKeyConstants.WATER_NEGATIVE_COUNT + deviceRespDTO.getId();
+            if (document.getLastTotal().compareTo(dbRecord.getLastTotal()) < 0) {
+                Integer negativeCount = getIntegerFromRedis(negativeKey);
+                if (negativeCount <= THRESHOLD) {
+                    // 错误数据，并且小于阈值
+                    log.warn("[能源数据入库]存在上报错误数据，并且小于5次阈值，数据丢弃：deviceId:[{}],lastTotal:[{}],dbTotal:[{}]",
+                            deviceRespDTO.getId(), document.getLastCollectionTime(), dbRecord.getLastTotal());
+                    // 错误则直接加一
+                    redisUtil.set(negativeKey, negativeCount + 1);
+                    return;
+                }
+            }
+            // 正常数据落库，重置读数
+            redisUtil.set(negativeKey, 0);
+
+            // 9. 用量计算, 当前的总量-数据库总量
+            BigDecimal usage = document.getLastTotal().subtract(dbRecord.getLastTotal()).max(BigDecimal.ZERO);
+            // total = 最新总量 + 增量
+            BigDecimal total = dbRecord.getTotal().add(usage);
+            document.setTotal(total);
+
+            document.setLastCollectionTime(dbRecord.getCollectionTime());
+
+            // 用量、花费
+            document.setValue(usage);
+            document.setCost(usage.multiply(document.getUnitPrice()));
+        }else {
+            // 说明是最新数据
+            document.setTotal(document.getLastTotal());
+            document.setValue(BigDecimal.ZERO);
+            document.setCost(BigDecimal.ZERO);
         }
-        // 上次记录数据
-        document.setLastCollectionTime(latestRecord.getCollectionTime());
-        document.setLastTotal(latestRecord.getTotal());
-        // 相关计算
-        document.setCollectionTime(Optional.ofNullable(message.getTimestamp())
-                .map(Timestamp::new)
-                .map(Timestamp::toLocalDateTime)
-                .orElse(LocalDateTime.now()));
-        // 用量 = 当前数值 - 上次读数，当电表逻辑归零时，产生误差数值由历史抄表的校准功能修正。
-        document.setValue(document.getTotal().subtract(latestRecord.getTotal()));
-        // 花费
-        document.setCost(document.getValue().multiply(document.getUnitPrice()));
-        
-        // 插入
+
+        // 10. 入库 ES
         Integer insert = electricMeterMapper.insert(document, indexName);
-        log.info("水表数据成功插入({}): {} 条数据", indexName, insert);
+        log.info("[水表数据]入库成功index:[{}],doc:[{}],insert:[{}]", indexName, JSONUtil.toJsonStr(document), insert);
     }
-    
+
     /**
-     * 电表数据落库到ES
-     *
-     * @param message 原始数据
+     * 电表数据落库到 ES (兼容老数据，没有 meterReading 的场景)
      */
-    private void electToEs(BaseMessage message) {
+    public void electToEs(BaseMessage message) {
+        // 1. 查询设备信息
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByThirdId(message.getThingId());
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
                 .filter(CommonResult::isSuccess)
                 .map(CommonResult::getData)
                 .orElse(null);
         if (ObjectUtil.isNull(deviceRespDTO)) {
-            log.warn("当前设备(thingId:{})不存在", message.getThingId());
+            log.warn("当前设备(thingId:{})不存在, 丢弃数据.", message.getThingId());
             return;
         }
-        ZoneId zoneId = ZoneId.of("Asia/Shanghai");
-        LocalDateTime nowDateTime = Optional.ofNullable(message.getTimestamp())
-                .map(t -> LocalDateTimeUtil.of(t,  zoneId))
-                .orElse(LocalDateTime.now(zoneId));
+
+        // 2. 原始上报时间
+        LocalDateTime occurDateTime = Optional.ofNullable(message.getTimestamp())
+                .map(Timestamp::new)
+                .map(Timestamp::toLocalDateTime)
+                .orElse(LocalDateTime.now(DEFAULT_ZONE_ID));
+
+        // 3. 构建 ElectricMeterDocument
         ElectricMeterDocument document = BeanUtil.copyProperties(message, ElectricMeterDocument.class);
         document.setLogId(IdUtil.fastSimpleUUID());
         document.setDeviceCode(message.getThingId());
         document.setDeviceId(String.valueOf(deviceRespDTO.getId()));
-        document.setTimestamp(LocalDateTimeUtils.getTimestamp(nowDateTime));
-        document.setCreateTime(nowDateTime);
+        document.setCollectionTime(occurDateTime);
+        document.setTimestamp(occurDateTime.atZone(DEFAULT_ZONE_ID).toEpochSecond() * 1000);
+        document.setCreateTime(occurDateTime);
         document.setType(EnergyTypeEnum.electric.getId());
-        document.setTotal(Optional.ofNullable(message.getPayload())
+
+        // 4. 最新读数
+        BigDecimal lastTotal = Optional.ofNullable(message.getPayload())
                 .map(p -> JSONUtil.toBean((String) p, HashMap.class))
                 .map(m -> String.valueOf(m.get("WP")))
-                // 格式化成两位小数，防止精度丢失
                 .map(this::formatBigDecimalWithHalfUp)
-                .orElse(BigDecimal.ZERO));
-        
-        // 查询价格
-        UnitPriceDO unitPriceDO = unitPriceService.getEffectUnitPrice(nowDateTime, EnergyUnitPriceTypeEnum.electric.getType());
-        
-        // 默认价格 0
+                .orElse(BigDecimal.ZERO);
+        document.setLastTotal(lastTotal);
+
+        // 5. 查询电价
+        UnitPriceDO unitPriceDO = unitPriceService.getEffectUnitPrice(occurDateTime, EnergyUnitPriceTypeEnum.electric.getType());
         BigDecimal energyPrice = Optional.ofNullable(unitPriceDO)
                 .map(UnitPriceDO::getUnitPrice)
                 .map(this::formatBigDecimalWithHalfUp)
                 .orElse(BigDecimal.ZERO);
-        // 单价
         document.setUnitPrice(energyPrice);
-        
-        // 确保 ES 索引存在
-        String indexName = ElectricMeterMapper.getAndFormatIndexNameSupplier2.get(deviceRespDTO.getProductId(), nowDateTime);
+
+        // 6. 确保索引
+        String indexName = ElectricMeterMapper.getAndFormatIndexNameSupplier2.get(deviceRespDTO.getProductId(), occurDateTime);
         Supplier<String> getProductIdSupplier = deviceRespDTO::getProductId;
         ElectricMeterMapper.checkAndCreateIndex(
                 () -> indexName,
@@ -301,38 +362,59 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
                 redisUtil::hasKey,
                 electricMeterMapper::existsIndex,
                 redisUtil::set,
-                electricMeterMapper::createIndex);
-        
-        // 查询最新的一条数据
-        ElectricMeterDocument latestRecord = electricMeterMapper.selectOne(
+                electricMeterMapper::createIndex
+        );
+
+        // 7. 查询目前数据库最新的数据
+        ElectricMeterDocument dbRecord = electricMeterMapper.selectOne(
                 EsWrappers.lambdaQuery(ElectricMeterDocument.class)
                         .indexName(indexName)
                         .eq(ElectricMeterDocument::getDeviceCode, deviceRespDTO.getDeviceCode())
                         .orderByDesc(ElectricMeterDocument::getTimestamp)
-                        .limit(1));
-        
-        if (ObjectUtil.isNull(latestRecord)) {
-            latestRecord = new ElectricMeterDocument();
-            latestRecord.setTotal(BigDecimal.ZERO);
+                        .limit(1)
+        );
+
+        if(ObjectUtil.isNotNull(dbRecord)){
+            // 8. 当前最新的总量与数据库最新的总量进行比较，小于则说明存在异常数据
+            String negativeKey = RedisKeyConstants.ELECTRIC_NEGATIVE_COUNT + deviceRespDTO.getId();
+            if (document.getLastTotal().compareTo(dbRecord.getLastTotal()) < 0) {
+                Integer negativeCount = getIntegerFromRedis(negativeKey);
+                if (negativeCount <= THRESHOLD) {
+                    // 错误数据，并且小于阈值
+                    log.warn("[能源数据入库]存在上报错误数据，并且小于5次阈值，数据丢弃：deviceId:[{}],lastTotal:[{}],dbTotal:[{}]",
+                            deviceRespDTO.getId(), document.getLastCollectionTime(), dbRecord.getLastTotal());
+                    // 错误则直接加一
+                    redisUtil.set(negativeKey, negativeCount + 1);
+                    return;
+                }
+            }
+            // 正常数据落库，重置读数
+            redisUtil.set(negativeKey, 0);
+
+            // 9. 用量计算, 当前的总量-数据库总量
+            BigDecimal usage = document.getLastTotal().subtract(dbRecord.getLastTotal()).max(BigDecimal.ZERO);
+            // total = 最新总量 + 增量
+            BigDecimal total = dbRecord.getTotal().add(usage);
+            document.setTotal(total);
+
+            document.setLastCollectionTime(dbRecord.getCollectionTime());
+
+            // 用量、花费
+            document.setValue(usage);
+            document.setCost(usage.multiply(document.getUnitPrice()));
+        }else {
+            // 说明是最新数据
+            document.setTotal(document.getLastTotal());
+            document.setValue(BigDecimal.ZERO);
+            document.setCost(BigDecimal.ZERO);
         }
-        // 上次记录数据
-        document.setLastCollectionTime(latestRecord.getCollectionTime());
-        document.setLastTotal(latestRecord.getTotal());
-        // 相关计算
-        document.setCollectionTime(Optional.ofNullable(message.getTimestamp())
-                .map(Timestamp::new)
-                .map(Timestamp::toLocalDateTime)
-                .orElse(LocalDateTime.now()));
-        // 用量 = 当前数值 - 上次读数，当电表逻辑归零时，产生误差数值由历史抄表的校准功能修正。
-        document.setValue(document.getTotal().subtract(latestRecord.getTotal()));
-        // 花费
-        document.setCost(document.getValue().multiply(document.getUnitPrice()));
-        
-        // 插入
+
+        // 10. 入库 ES
         Integer insert = electricMeterMapper.insert(document, indexName);
-        log.info("电表数据成功插入({}): {} 条数据", indexName, insert);
+        log.info("[电表数据]入库成功index:[{}],doc:[{}],insert:[{}]", indexName, JSONUtil.toJsonStr(document), insert);
     }
-    
+
+
     /**
      * 四舍五入格式化数值字符串
      * @param val 数值字符串
@@ -340,6 +422,17 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      */
     private BigDecimal formatBigDecimalWithHalfUp(String val) {
         return new BigDecimal(val).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * 从 Redis 获取 int 值的辅助方法
+     */
+    private Integer getIntegerFromRedis(String key) {
+        Object val = redisUtil.get(key);
+        if (ObjectUtil.isNull(val)) {
+            return 0;
+        }
+        return (Integer) val;
     }
     
 }

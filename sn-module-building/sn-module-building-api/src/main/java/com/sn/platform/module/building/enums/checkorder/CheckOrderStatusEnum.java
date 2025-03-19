@@ -15,21 +15,45 @@ import lombok.Getter;
 public enum CheckOrderStatusEnum implements IntArrayValuable {
 
     /**
+     * 待派单
+     */
+    waitDispatch,
+
+    /**
      * 未开始
      */
     waitStart,
+
+    /**
+     * 待处理
+     */
+    waitProcess,
+
     /**
      * 处理中
      */
     handing,
+
     /**
-     * 已完成
+     * 已暂停
+     */
+    paused,
+
+    /**
+     * 正常完成
      */
     done,
+
     /**
-     * 已过期
+     * 超时完成
      */
-    expired,
+    timeOutDone,
+
+    /**
+     * 超时未完成
+     */
+    timeOutUnDone,
+
     /**
      * 已取消
      */

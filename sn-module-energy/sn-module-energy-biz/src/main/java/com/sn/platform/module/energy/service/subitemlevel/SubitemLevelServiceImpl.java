@@ -8,6 +8,7 @@ import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.energy.controller.admin.subitemlevel.vo.*;
 import com.sn.platform.module.energy.convert.subitemlevel.SubitemLevelConvert;
 import com.sn.platform.module.energy.dal.dataobject.subitemlevel.SubitemLevelDO;
@@ -176,7 +177,10 @@ public class SubitemLevelServiceImpl implements SubitemLevelService {
     
     @Override
     public List<SubitemLevelDO> getSubitemLevelListByParentId(Long parentId) {
-        return subitemLevelMapper.selectList(SubitemLevelDO::getParentId, parentId);
+        return subitemLevelMapper.selectList(new LambdaQueryWrapperX<SubitemLevelDO>()
+                .eq(SubitemLevelDO::getParentId, parentId)
+                .or()
+                .eq(SubitemLevelDO::getId, parentId));
     }
     
 }

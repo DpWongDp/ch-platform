@@ -4,10 +4,10 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.framework.es.mapper.WaterMeterMapper;
@@ -39,7 +39,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -116,8 +115,8 @@ public class HomeCockpitReportServiceImpl {
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
                                 .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
-                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime),
-                                LocalDateTimeUtils.getTimestamp(endTime))
+                        .between(ElectricMeterDocument::getCollectionTime, LocalDateTimeUtil.format(startTime, "yyyy-MM-dd HH:mm:ss"),
+                                LocalDateTimeUtil.format(endTime, "yyyy-MM-dd HH:mm:ss"))
                         .sum(ElectricMeterDocument::getValue));
                 return BigDecimal.valueOf(((ParsedSum) thisMonth.getAggregations().get("valueSum")).getValue())
                         .setScale(2, RoundingMode.HALF_UP);
@@ -152,8 +151,8 @@ public class HomeCockpitReportServiceImpl {
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
                                 .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
-                        .between(ElectricMeterDocument::getTimestamp, LocalDateTimeUtils.getTimestamp(startTime),
-                                LocalDateTimeUtils.getTimestamp(endTime))
+                        .between(ElectricMeterDocument::getCollectionTime, LocalDateTimeUtil.format(startTime, "yyyy-MM-dd HH:mm:ss"),
+                                LocalDateTimeUtil.format(endTime, "yyyy-MM-dd HH:mm:ss"))
                         .sum(ElectricMeterDocument::getValue));
                 return BigDecimal.valueOf(((ParsedSum) thisMonthWater.getAggregations().get("valueSum")).getValue())
                         .setScale(2, RoundingMode.HALF_UP);
@@ -171,6 +170,7 @@ public class HomeCockpitReportServiceImpl {
         // 数据准备
         List<HomeEnergyStatisticsRespVO> energyDataList = new LinkedList<>();
         Set<String> indexNameList = Set.of();
+        Set<String> deviceCodeList = Set.of();
         if (EnergyTypeEnum.ELECTRICITY.getValue().equals(energyType)) {
             // 电
             // 获取设备
@@ -186,6 +186,8 @@ public class HomeCockpitReportServiceImpl {
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
             }
+            // 获得设备编号
+            deviceCodeList = deviceList.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet());
             // 获取索引
             indexNameList = esUtils.indexNames(productList.stream()
                     .map(product -> String.valueOf(product.getId()))
@@ -205,6 +207,8 @@ public class HomeCockpitReportServiceImpl {
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
             }
+            // 获得设备编号
+            deviceCodeList = deviceList.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet());
             // 获取索引
             indexNameList = esUtils.indexNames(productList.stream()
                     .map(product -> String.valueOf(product.getId()))
@@ -213,11 +217,13 @@ public class HomeCockpitReportServiceImpl {
         // 聚合查询
         if (CollUtil.isNotEmpty(indexNameList)) {
             // 构建查询条件
+
             LambdaEsQueryWrapper<ElectricMeterDocument> wrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
                     .indexName(indexNameList.toArray(new String[0]))
+                    .in(ElectricMeterDocument::getDeviceCode, deviceCodeList)
                     .between(ElectricMeterDocument::getCollectionTime,
-                            LocalDateTimeUtils.getTimestamp(dateTimes[0]),
-                            LocalDateTimeUtils.getTimestamp(dateTimes[1]));
+                            LocalDateTimeUtil.format(dateTimes[0], "yyyy-MM-dd HH:mm:ss"),
+                            LocalDateTimeUtil.format(dateTimes[1], "yyyy-MM-dd HH:mm:ss"));
             // 构建聚合条件
             SearchSourceBuilder searchSourceBuilder = electricMeterMapper.getSearchSourceBuilder(wrapper);
             searchSourceBuilder.aggregation(
@@ -225,11 +231,9 @@ public class HomeCockpitReportServiceImpl {
                             .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getCollectionTime)))
                             .calendarInterval(interval)
                             .minDocCount(0)
-                            .timeZone(ZoneId.of("Asia/Shanghai"))
                             .extendedBounds(
-                                    new LongBounds(
-                                            LocalDateTimeUtils.getTimestamp(dateTimes[0]),
-                                            LocalDateTimeUtils.getTimestamp(dateTimes[1]))
+                                    new LongBounds(LocalDateTimeUtil.format(dateTimes[0], "yyyy-MM-dd HH:mm:ss"),
+                                            LocalDateTimeUtil.format(dateTimes[1], "yyyy-MM-dd HH:mm:ss"))
                             )
                             .subAggregation(AggregationBuilders
                                     .sum("sumValue")

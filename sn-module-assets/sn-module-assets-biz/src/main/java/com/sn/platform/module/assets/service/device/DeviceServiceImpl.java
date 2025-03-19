@@ -1186,13 +1186,13 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public List<DeviceMetaVO> getDeviceMetaList(DeviceMetaReqVO deviceMetaReqVO) {
         List<DeviceMetaVO> deviceMetaVOList = new ArrayList<>();
-        Long deviceId = deviceMetaReqVO.getDeviceId();
+        String deviceId = deviceMetaReqVO.getDeviceId();
         // 没有设备id，不处理
         if (null == deviceId) {
             return deviceMetaVOList;
         }
         List<String> propertyCodeList = deviceMetaReqVO.getProperty();
-        DeviceDO device = getDeviceById(String.valueOf(deviceId));
+        DeviceDO device = getDeviceById(deviceId);
         if (ObjectUtil.isEmpty(device) || StrUtil.isEmpty(device.getDeriveMetadata())) {
             log.error("非法设备：{}", deviceId);
             return deviceMetaVOList;
@@ -1216,7 +1216,7 @@ public class DeviceServiceImpl implements DeviceService {
                         DeviceMetaVO deviceMetaVO = new DeviceMetaVO();
 
                         // 设备相关属性
-                        deviceMetaVO.setDeviceId(Long.valueOf(device.getId()));
+                        deviceMetaVO.setDeviceId(device.getId());
                         deviceMetaVO.setDeviceCode(device.getDeviceCode());
                         deviceMetaVO.setDeviceName(device.getDeviceName());
                         deviceMetaVO.setThirdId(device.getThirdId());

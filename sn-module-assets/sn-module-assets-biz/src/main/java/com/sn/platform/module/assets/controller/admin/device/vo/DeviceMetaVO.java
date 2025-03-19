@@ -11,7 +11,7 @@ import lombok.Data;
 public class DeviceMetaVO {
 
     @Schema(description = "设备id")
-    private Long deviceId;
+    private String deviceId;
 
     @Schema(description = "设备编码")
     private String deviceCode;

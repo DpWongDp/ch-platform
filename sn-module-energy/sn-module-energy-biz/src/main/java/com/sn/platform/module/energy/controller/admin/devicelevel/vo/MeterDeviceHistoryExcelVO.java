@@ -5,7 +5,6 @@ import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 /**
  * 历史抄表管理 Excel VO
@@ -19,8 +18,8 @@ public class MeterDeviceHistoryExcelVO {
     @ExcelProperty("设备名称")
     private String deviceName;
 
-    @ExcelProperty("父节点名称")
-    private String parentName;
+    @ExcelProperty("第三方标识")
+    private String thirdId;
 
     @ExcelProperty("安装位置")
     private String spaceName;
@@ -28,11 +27,17 @@ public class MeterDeviceHistoryExcelVO {
     @ExcelProperty("备注")
     private String remarks;
 
-    @ExcelProperty("抄表时间")
-    private LocalDateTime collectionTime;
+    @ExcelProperty("开始抄表时间")
+    private String startTime;
 
-    @ExcelProperty("电表读数(kwh)")
-    private BigDecimal total;
+    @ExcelProperty("结束抄表时间")
+    private String endTime;
+
+    @ExcelProperty("开始采集读数")
+    private BigDecimal startTotal;
+
+    @ExcelProperty("结束采集读数")
+    private BigDecimal endTotal;
 
     @ExcelProperty("使用量(kwh)")
     private BigDecimal value;

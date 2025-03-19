@@ -1,9 +1,6 @@
 package com.sn.platform.module.building.dal.dataobject.account;
 
-import com.baomidou.mybatisplus.annotation.KeySequence;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.building.dal.dataobject.labelconfig.LabelConfigDO;
@@ -79,6 +76,7 @@ public class AccountDO extends BaseDO {
     /**
      * 采购日期
      */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime purchaseTime;
     /**
      * 保修期(月)
@@ -87,6 +85,7 @@ public class AccountDO extends BaseDO {
     /**
      * 最小残值(保留两位小数)
      */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal lowerSalvageValue;
     /**
      * 摊销时间(月)

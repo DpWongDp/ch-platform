@@ -105,7 +105,7 @@ public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
         }
         return this.selectJoinList( PatrolOrderDO.class, mpjLambdaWrapper);
     }
-    default Long selectDeviceOrderCount(Long deviceId) {
+    default Long selectDeviceOrderCount(String deviceId) {
         MPJLambdaWrapper<PatrolOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<PatrolOrderDO>()
                 .select(PatrolOrderDO::getId)
                 .leftJoin(PatrolOrderDeviceDO.class, PatrolOrderDeviceDO::getOrderId, PatrolOrderDO::getId)

@@ -125,7 +125,7 @@ public class QRcodeImageFont {
                         String purchaseTimeStr = purchaseTime.format(formatter);
                         text = "采购日期：" + purchaseTimeStr;
                     }else {
-                        text = "采购日期：" + accountDO.getPurchaseTime();
+                        text = "采购日期：";
                     }
                 } else if ("保修期".equals(labelFieName)) {
                     text = "保修期：" + accountDO.getWarrantyTime();

@@ -35,8 +35,9 @@ public class CheckEventAlarmPageReqVO extends PageParam {
     private String alarmContent;
     @Schema(description = "告警编号")
     private String alarmCode;
+
     @Schema(description = "告警工单状态", example = "1")
-    private String status;
+    private Integer status;
 
     @Schema(description = "资产编号")
     private String assetNumber;

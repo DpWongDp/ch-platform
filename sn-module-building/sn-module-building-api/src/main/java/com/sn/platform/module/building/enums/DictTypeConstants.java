@@ -103,6 +103,7 @@ public interface DictTypeConstants {
      * 在用
      */
     Integer PROPERTY_EXECUTOR_USER_YES_STATUS = 1;
+
     /**
      * 待派单
      */
@@ -139,6 +140,8 @@ public interface DictTypeConstants {
      * 已取消
      */
     Integer CANCELLED_STATUS = 8;
+
+
     /**
      * 未处理
      */
@@ -147,6 +150,8 @@ public interface DictTypeConstants {
      * 已处理
      */
     Integer ALARM_HANDLE_STATUS = 1;
+
+
     /**
      * 资产入库单类型
      */

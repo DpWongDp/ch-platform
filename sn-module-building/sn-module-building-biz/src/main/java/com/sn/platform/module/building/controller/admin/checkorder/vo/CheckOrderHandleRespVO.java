@@ -53,11 +53,14 @@ public class CheckOrderHandleRespVO {
     @Schema(description = "bpm编号", example = "27002")
     @ExcelProperty("bpm编号")
     private String instanceId;
+
     @Schema(description = "bpm任务编号")
     private String procTaskId;
+
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
+
     @Schema(description = "盘点资产数据", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("盘点资产数据")
     private List<CheckOrderDeviceDO> orderDeviceDOList;

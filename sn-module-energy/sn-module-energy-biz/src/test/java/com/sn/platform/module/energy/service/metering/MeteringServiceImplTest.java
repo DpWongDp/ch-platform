@@ -1,7 +1,6 @@
 package com.sn.platform.module.energy.service.metering;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
@@ -14,7 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @Slf4j
@@ -38,9 +38,9 @@ class MeteringServiceImplTest {
         String params = mockParams();
         DeviceReportHistoryReqVO reqVO = BeanUtil.toBean(params, DeviceReportHistoryReqVO.class);
         assertNotNull(reqVO);
-        PageResult<DeviceLevelRespVO> pageResult = meteringService.meteringDeviceReportHistory(reqVO);
+        List<DeviceLevelRespVO> pageResult = meteringService.meteringDeviceReportHistory(reqVO);
         assertNotNull(pageResult);
-        assertEquals(pageResult.getTotal(), pageResult.getList().size());
+//        assertEquals(pageResult.getTotal(), pageResult.getList().size());
     }
 
     @NotNull
