@@ -256,7 +256,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
                     continue;
                 }
             }
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("[RealtimeMessageOnSceneConsumer] 消费失败: [{}]", e.getLocalizedMessage(), e);
         }
     }

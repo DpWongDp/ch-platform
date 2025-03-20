@@ -107,7 +107,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
                         "ruleEngineChain", message.getPayload(), traceId, customContext);
                 log.debug("[RealTimeMessageConsumer] Liteflow Response execute result: [{}]", JSONUtil.toJsonStr(response));
             }
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("[RealTimeMessageConsumer] receive message error", e);
         }
     }
