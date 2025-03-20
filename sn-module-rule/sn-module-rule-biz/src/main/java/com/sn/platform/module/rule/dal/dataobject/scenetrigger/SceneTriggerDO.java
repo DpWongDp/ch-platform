@@ -51,6 +51,11 @@ public class SceneTriggerDO extends TenantBaseDO {
      * 类型(device,timer,manual)
      */
     private String type;
+
+    /**
+     * 产品分类编码
+     */
+    private String categoryCode;
     /**
      * 产品ID
      */

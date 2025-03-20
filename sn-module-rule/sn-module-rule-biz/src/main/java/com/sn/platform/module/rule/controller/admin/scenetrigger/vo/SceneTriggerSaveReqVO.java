@@ -28,6 +28,9 @@ public class SceneTriggerSaveReqVO {
     @Schema(description = "类型(device,timer,manual)", example = "1")
     private String type;
 
+    @Schema(description = "产品分类编码", example = "26540")
+    private String categoryCode;
+
     @Schema(description = "产品ID", example = "26540")
     private String productId;
 

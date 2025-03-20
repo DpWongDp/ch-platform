@@ -44,6 +44,9 @@ public class SceneTriggerRespVO {
     @ExcelProperty("类型(device,timer,manual)")
     private String type;
 
+    @Schema(description = "产品分类编码", example = "26540")
+    private String categoryCode;
+
     @Schema(description = "产品ID", example = "26540")
     @ExcelProperty("产品ID")
     private String productId;

@@ -9,6 +9,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -90,6 +91,10 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
     @Override
     public void accept(Message<CustomMessage> customMessage) {
         try {
+            // 设置租户
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(customMessage.getPayload().getTenantId());
+
             CustomMessage message = customMessage.getPayload();
             String thingId = message.getThingId();
             DeviceRespDTO deviceInfo = getDeviceWithCache(thingId);

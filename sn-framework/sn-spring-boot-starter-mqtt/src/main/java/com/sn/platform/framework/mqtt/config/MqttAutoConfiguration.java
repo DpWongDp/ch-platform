@@ -31,6 +31,8 @@ public class MqttAutoConfiguration {
             mqttConnectOptions.setCleanSession(true);
             // 设置心跳间隔
             mqttConnectOptions.setKeepAliveInterval(30);
+            // 设置更大分发消息
+            mqttConnectOptions.setMaxInflight(1000);
         }
         factory.setConnectionOptions(mqttConnectOptions);
         return factory;

@@ -1,6 +1,7 @@
 package com.sn.platform.module.building.service.rcategoryconfig;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -17,7 +18,6 @@ import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfig
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.stream.Streams;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
@@ -49,11 +49,12 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
     public Long createRcategoryConfig(RcategoryConfigSaveReqVO createReqVO) {
         // 插入
         RcategoryConfigDO rcategoryConfig = BeanUtils.toBean(createReqVO, RcategoryConfigDO.class);
-        try {
-            rcategoryConfigMapper.insert(rcategoryConfig);
-        }catch (DuplicateKeyException exception){
+        RcategoryConfigDO rcategoryConfigDO = rcategoryConfigMapper
+                .selectOne(RcategoryConfigDO::getRcategoryCode, rcategoryConfig.getRcategoryCode());
+        if (ObjectUtil.isNotNull(rcategoryConfigDO)) {
             throw exception("品类编码已存在，请重新输入！");
         }
+        rcategoryConfigMapper.insert(rcategoryConfig);
         // 返回
         return rcategoryConfig.getId();
     }
