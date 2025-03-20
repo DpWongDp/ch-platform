@@ -68,8 +68,21 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
             log.warn("[handleMessage] MQTT解析原始数据失败，数据丢弃，topic:[{}],原始数据:[{}]", topic, message.getPayload());
             return Mono.empty();
         }
-        return Mono.fromRunnable(() -> consumerMessage.onMessage(topic, baseMessage))
+        return Mono.fromRunnable(() -> {
+                    try {
+                        consumerMessage.onMessage(topic, baseMessage);
+                    } catch (Exception e) {
+                        log.error("[handleMessage] Error processing message. Topic: {}, Payload: {}",
+                                topic, message.getPayload(), e);
+                        throw new RuntimeException("处理消息失败", e); // 传递异常以便后续处理
+                    }
+                })
                 .subscribeOn(scheduler)
+                .onErrorResume(e -> {
+                    // 可在此添加重试逻辑或发送到死信队列
+                    log.error("[handleMessage] 消息处理失败，已忽略. Topic: {}", topic, e);
+                    return Mono.empty();
+                })
                 .then();
     }
 
@@ -81,38 +94,43 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
      * @return BaseMessage
      */
     private BaseMessage buildMessage(ConsumerMessage consumerMessage, Message<?> message) {
-        boolean isJson = JSONUtil.isTypeJSON(JSONUtil.toJsonStr(message.getPayload()));
-        if (!isJson) {
-            // 不是json格式消息，丢弃
-            log.warn("[buildMessage]不是json格式消息，丢弃:[{}]", JSONUtil.toJsonStr(message));
-            return null;
-        }
-        BaseMessage baseMessage = JSONUtil.toBean(JSONUtil.toJsonStr(message.getPayload()), BaseMessage.class);
-        if (ObjectUtil.isNull(baseMessage) || ObjectUtil.isNull(baseMessage.getPayload())) {
-            // 内容为空，丢弃
-            log.warn("[buildMessage]内容为空，丢弃:[{}]", JSONUtil.toJsonStr(message));
-            return null;
-        }
-        Optional.of(message.getHeaders())
-                .map(MessageHeaders::getId)
-                .ifPresentOrElse(
-                        uuid -> baseMessage.setMessageId(uuid.toString()),
-                        () -> baseMessage.setMessageId(IdUtil.fastSimpleUUID())
-                );
-        baseMessage.setMessageId(IdUtil.fastSimpleUUID());
-        baseMessage.setTimestamp(System.currentTimeMillis());
-        if (StrUtil.isNotBlank(baseMessage.getThingId())) {
-            // 填充用户信息
-            BaseMessage userInfo = consumerMessage.getUserInfo(baseMessage.getThingId());
-            if (ObjectUtil.isNull(userInfo)) {
-                // 有三方标识，但是查不到用户信息，丢弃
-                log.warn("[buildMessage]有三方标识，但是查不到用户信息，丢弃:[{}]", JSONUtil.toJsonStr(message));
-            }else {
-                baseMessage.setUserInfo(userInfo.getUserInfo());
-                baseMessage.setExtension(userInfo.getExtension());
+        try {
+            boolean isJson = JSONUtil.isTypeJSON(JSONUtil.toJsonStr(message.getPayload()));
+            if (!isJson) {
+                // 不是json格式消息，丢弃
+                log.warn("[buildMessage]不是json格式消息，丢弃:[{}]", JSONUtil.toJsonStr(message));
+                return null;
             }
+            BaseMessage baseMessage = JSONUtil.toBean(JSONUtil.toJsonStr(message.getPayload()), BaseMessage.class);
+            if (ObjectUtil.isNull(baseMessage) || ObjectUtil.isNull(baseMessage.getPayload())) {
+                // 内容为空，丢弃
+                log.warn("[buildMessage]内容为空，丢弃:[{}]", JSONUtil.toJsonStr(message));
+                return null;
+            }
+            Optional.of(message.getHeaders())
+                    .map(MessageHeaders::getId)
+                    .ifPresentOrElse(
+                            uuid -> baseMessage.setMessageId(uuid.toString()),
+                            () -> baseMessage.setMessageId(IdUtil.fastSimpleUUID())
+                    );
+            baseMessage.setMessageId(IdUtil.fastSimpleUUID());
+            baseMessage.setTimestamp(System.currentTimeMillis());
+            if (StrUtil.isNotBlank(baseMessage.getThingId())) {
+                // 填充用户信息
+                BaseMessage userInfo = consumerMessage.getUserInfo(baseMessage.getThingId());
+                if (ObjectUtil.isNull(userInfo)) {
+                    // 有三方标识，但是查不到用户信息，丢弃
+                    log.warn("[buildMessage]有三方标识，但是查不到用户信息，丢弃:[{}]", JSONUtil.toJsonStr(message));
+                }else {
+                    baseMessage.setUserInfo(userInfo.getUserInfo());
+                    baseMessage.setExtension(userInfo.getExtension());
+                }
+            }
+            return baseMessage;
+        }catch (Exception e) {
+            log.error("[buildMessage]构建消息失败:[{}]",e.getMessage(), e);
+            return null;
         }
-        return baseMessage;
     }
 
 }
