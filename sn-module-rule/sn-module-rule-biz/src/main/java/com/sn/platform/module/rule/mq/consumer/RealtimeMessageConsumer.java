@@ -105,7 +105,8 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
                         .filter(StrUtil::isBlankIfStr).orElse(IdUtil.fastSimpleUUID());
                 LiteflowResponse response = flowExecutor.execute2RespWithRid(
                         "ruleEngineChain", message.getPayload(), traceId, customContext);
-                log.debug("[RealTimeMessageConsumer] Liteflow Response execute result: [{}]", JSONUtil.toJsonStr(response));
+                log.debug("[RealTimeMessageConsumer] Liteflow Response execute chainId:[{}] success:[{}] message:[{}]",
+                        response.getChainId(), response.isSuccess(), response.getMessage());
             }
         } catch (Throwable e) {
             log.error("[RealTimeMessageConsumer] receive message error", e);
