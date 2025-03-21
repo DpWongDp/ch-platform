@@ -184,8 +184,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
                 return result;
             }
         }
-        TenantContextHolder.setIgnore(true);
-        ProductSimpleInfoDTO data = deviceApi.getProductInfo(Long.parseLong(productId)).getUncheckedData();
+        ProductSimpleInfoDTO data = deviceApi.getProductInfo(productId).getUncheckedData();
         if (ObjectUtil.isEmpty(data)) {
             return null;
         }
