@@ -87,6 +87,10 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
     @Override
     public void accept(Message<CustomMessage> customMessage) {
         try {
+            if(ObjectUtil.isNull(customMessage.getPayload()) || ObjectUtil.isNull(customMessage.getPayload().getTenantId())){
+                log.warn("[RealtimeMessageOnSceneConsumer] 非法上报信息 message: [{}]", customMessage.getPayload());
+                return;
+            }
             // 设置租户
             TenantContextHolder.setIgnore(false);
             TenantContextHolder.setTenantId(customMessage.getPayload().getTenantId());

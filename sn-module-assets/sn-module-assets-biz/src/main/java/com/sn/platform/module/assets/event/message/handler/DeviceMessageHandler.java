@@ -199,10 +199,17 @@ public class DeviceMessageHandler {
 
     /**
      * 发送所有规则引擎模块相关的消息
-     * @param payload 原始数据
-     * @param deviceCode 设备code
+     * @param device 设备信息
+     * @param event 原始信息
      */
-    public void sendRulesMessage(DeviceDataChangeVO payload, String deviceCode){
+    public void sendRulesMessage(DeviceDO device, DeviceMessageEvent event){
+        BaseMessage message = event.getMessage();
+        if(ObjectUtil.isNull(message.getUserInfo()) || StrUtil.isBlank(message.getUserInfo().getTenantId())){
+            log.warn("[sendRulesMessage]存在无租户的消息，不推送规则引擎:[{}]", JSONUtil.toJsonStr(message));
+            return;
+        }
+
+        DeviceDataChangeVO payload = event.getPayload();
         // 所有数据都需要发送到规则引擎模块 2024年3月22日
         if (ObjectUtil.isNotNull(payload) && CollUtil.isNotEmpty(payload.getProperties())) {
             // payload : {"attr": "modelCode", "value": "20"}
@@ -210,11 +217,11 @@ public class DeviceMessageHandler {
             CustomMessage ruleMessage = CustomMessage.builder()
                     .messageId(IdUtil.fastSimpleUUID())
                     // 这里传递的值是 deviceCode
-                    .thingId(deviceCode)
+                    .thingId(device.getDeviceCode())
                     .messageType(RULE_MESSAGE)
                     .payload(map)
                     .timestamp(System.currentTimeMillis())
-                    .tenantId(TenantContextHolder.getTenantId())
+                    .tenantId(Long.valueOf(message.getUserInfo().getTenantId()))
                     .build();
             engineEventProducer.sendRulesMessage(ruleMessage);
         }

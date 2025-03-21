@@ -65,7 +65,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
             log.debug("[RealTimeMessageConsumer] receive message: {}, msgTime: [{}]", message,
                     LocalDateTimeUtil.format(LocalDateTimeUtil.of(message.getTimestamp()),
                             FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
-            if (!message.validate()) {
+            if (!message.validate() || ObjectUtil.isNull(message.getTenantId())) {
                 log.warn("[RealTimeMessageConsumer] 非法上报信息 message: [{}]", message);
                 return;
             }
@@ -81,7 +81,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
             }
             // 产品信息
             String productId = deviceInfo.getProductId();
-            ProductSimpleInfoDTO productInfo = getProductInfo(productId);
+            ProductSimpleInfoDTO productInfo = this.getProductInfo(productId);
             if (ObjectUtil.isNull(productInfo)) {
                 log.warn("[RealTimeMessageConsumer] 产品不存在, deviceCode: [{}], productId: [{}]", thingId, productId);
                 return;
