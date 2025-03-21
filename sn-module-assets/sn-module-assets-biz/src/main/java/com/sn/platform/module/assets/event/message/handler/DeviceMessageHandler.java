@@ -97,7 +97,7 @@ public class DeviceMessageHandler {
         this.handlerPropertyMessage(deviceDO, event);
 
         // 发送所有规则引擎模块相关的消息
-        this.sendRulesMessage(payload, deviceDO.getDeviceCode());
+        this.sendRulesMessage(deviceDO, event);
     }
 
     /**
