@@ -67,5 +67,5 @@ public interface RuleInfoService extends IService<RuleInfoDO> {
      * @param deviceCode 设备编号(单个)
      * @return 规则列表
      */
-    List<RuleInfoDO> getLegalRuleInfoList(Long productId, String deviceCode);
+    List<RuleInfoDO> getLegalRuleInfoList(String productId, String deviceCode);
 }

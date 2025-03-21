@@ -82,7 +82,7 @@ public class RuleInfoServiceImpl extends ServiceImpl<RuleInfoMapper, RuleInfoDO>
     }
     
     @Override
-    public List<RuleInfoDO> getLegalRuleInfoList(Long productId, String deviceCode) {
+    public List<RuleInfoDO> getLegalRuleInfoList(String productId, String deviceCode) {
         // 所有设备
         List<RuleInfoDO> ruleInfosByProduct = infoMapper.selectList(
                 Wrappers.<RuleInfoDO>lambdaQuery()

@@ -119,7 +119,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
      * @param deviceCode 设备编号
      * @return 生效的规则列表
      */
-    private List<RuleInfoRespVO> getRuleInfoList(Long productId, String deviceCode) {
+    private List<RuleInfoRespVO> getRuleInfoList(String productId, String deviceCode) {
         String redisKey = CACHE_PREFIX + "RULE_INFO:" + deviceCode;
         if (redisUtil.hasKey(redisKey)) {
             List<RuleInfoRespVO> resultList = JSONUtil.toList(redisUtil.getStr(redisKey), RuleInfoRespVO.class);
@@ -180,7 +180,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
         String redisKey = CACHE_PREFIX + "PRODUCT:" + productId;
         if (redisUtil.hasKey(redisKey)) {
             ProductSimpleInfoDTO result = JSONUtil.toBean(redisUtil.getStr(redisKey), ProductSimpleInfoDTO.class);
-            if (ObjectUtil.isNotNull(result)) {
+            if (ObjectUtil.isNotNull(result) && StrUtil.isNotBlank(result.getId())) {
                 return result;
             }
         }
