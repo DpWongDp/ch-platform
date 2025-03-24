@@ -1,4 +1,5 @@
 package com.sn.platform.module.maintenance.job;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.maintenance.service.patrolorder.PatrolOrderService;
 import com.sn.platform.module.maintenance.service.patrolplan.PatrolPlanService;
 import com.sn.platform.module.maintenance.service.templateorder.TemplateOrderService;
@@ -36,6 +37,7 @@ public class MaintenanceJob {
         templateOrderService.createTemplateOrderByJob();
     }
 
+    @TenantIgnore
     @XxlJob("expirePlanJob")
     public void expirePlanJob() {
         try {
