@@ -109,9 +109,10 @@ public class AlarmReportServiceImpl {
         // 今日已确认
         LocalDateTime[] todayTimes = LocalDateTimeUtils.today();
         LocalDateTime beginOfToday = todayTimes[0];
+        LocalDateTime endOfToday = todayTimes[1];
         long confirmedToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime, formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
+                        .between(AlarmRecordDO::getCreateTime, formatNormal(beginOfToday), formatNormal(endOfToday))
                         .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.confirmed.getCode())
         );
         result.setConfirmedToday(BigDecimal.valueOf(confirmedToday));
@@ -119,14 +120,14 @@ public class AlarmReportServiceImpl {
         // 今日新增告警总数
         long increaseOnToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime, formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
+                        .between(AlarmRecordDO::getCreateTime, formatNormal(beginOfToday), formatNormal(endOfToday))
         );
         result.setIncreaseOnToday(BigDecimal.valueOf(increaseOnToday));
 
         // 非今天的待确认告警总数
         long unconfirmedBeforeToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .lt(AlarmRecordDO::getCreateTime, beginOfToday)
+                        .lt(AlarmRecordDO::getCreateTime, endOfToday)
                         .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode())
         );
         result.setUnconfirmedBeforeToday(BigDecimal.valueOf(unconfirmedBeforeToday));
@@ -185,9 +186,10 @@ public class AlarmReportServiceImpl {
         // 今日已确认
         LocalDateTime[] todayTimes = LocalDateTimeUtils.today();
         LocalDateTime beginOfToday = todayTimes[0];
+        LocalDateTime endOfToday = todayTimes[1];
         long confirmedToday = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
-                        .between(AlarmOrderDO::getCreateTime, formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
+                        .between(AlarmOrderDO::getCreateTime, formatNormal(beginOfToday), formatNormal(endOfToday))
                         .eq(AlarmOrderDO::getState, AlarmOrderStateEnum.HANDLED.getCode())
         );
         result.setConfirmedToday(BigDecimal.valueOf(confirmedToday));
@@ -195,14 +197,14 @@ public class AlarmReportServiceImpl {
         // 今日新增告警总数
         long increaseOnToday = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
-                        .between(AlarmOrderDO::getCreateTime, formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
+                        .between(AlarmOrderDO::getCreateTime, formatNormal(beginOfToday), formatNormal(endOfToday))
         );
         result.setIncreaseOnToday(BigDecimal.valueOf(increaseOnToday));
 
         // 非今天的待确认告警总数
         long unconfirmedBeforeToday = alarmOrderService.count(
                 Wrappers.<AlarmOrderDO>lambdaQuery()
-                        .lt(AlarmOrderDO::getCreateTime, beginOfToday)
+                        .lt(AlarmOrderDO::getCreateTime, endOfToday)
                         .ne(AlarmOrderDO::getState, AlarmOrderStateEnum.HANDLED.getCode())
         );
         result.setUnconfirmedBeforeToday(BigDecimal.valueOf(unconfirmedBeforeToday));
