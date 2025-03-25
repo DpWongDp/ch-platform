@@ -14,10 +14,12 @@ import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.accountback.AccountBackDO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
+import com.sn.platform.module.building.dal.dataobject.storeconfig.StoreConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.accountback.AccountBackMapper;
 import com.sn.platform.module.building.dal.mysql.accountlend.AccountLendMapper;
+import com.sn.platform.module.building.dal.mysql.storeconfig.StoreConfigMapper;
 import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.enums.PropertyEnum;
@@ -54,6 +56,8 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
     private StoreResourceMapper storeResourceMapper;
     @Resource
     private RfidConfigService rfidConfigService;
+    @Resource
+    private StoreConfigMapper storeConfigMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -93,6 +97,17 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
                 //2.3 资产是否在仓库更新为【是】 资产状态改为【闲置中】
                 account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
                 account.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
+                //2.3 资产仓库信息更新，位置更新为仓库所在位置
+                //仓库信息更新
+                account.setStorehouseId(account.getNewSpaceId());
+                account.setStorehouseName(account.getNewSpaceName());
+                //获取仓库信息
+                StoreConfigDO storeConfigDO = storeConfigMapper.selectById(account.getNewSpaceId());
+                if (ObjectUtil.isNotEmpty(storeConfigDO)){
+                    //位置信息更新
+                    account.setSpaceId(storeConfigDO.getLocationId());
+                    account.setSpaceName(storeConfigDO.getLocationName());
+                }
                 accountMapper.updateById(account);
             });
         }

@@ -44,4 +44,10 @@ public class StoreConfigRespVO {
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 
+    @Schema(description = "位置id(空间数据的id)")
+    private String locationId;
+
+    @Schema(description = "位置名称(空间数据的名称)")
+    private String locationName;
+
 }

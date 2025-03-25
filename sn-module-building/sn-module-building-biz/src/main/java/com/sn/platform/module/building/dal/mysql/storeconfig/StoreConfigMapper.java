@@ -27,6 +27,8 @@ public interface StoreConfigMapper extends BaseMapperX<StoreConfigDO> {
                 .eqIfPresent(StoreConfigDO::getRemarks, reqVO.getRemarks())
                 .eqIfPresent(StoreConfigDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(StoreConfigDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(StoreConfigDO::getLocationId, reqVO.getLocationId())
+                .eqIfPresent(StoreConfigDO::getLocationName, reqVO.getLocationName())
                 .orderByDesc(StoreConfigDO::getId));
     }
     default List<StoreConfigDO> selectListByParentId(Collection<Long> parentIds) {

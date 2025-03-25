@@ -8,17 +8,17 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
-import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
-import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.building.controller.admin.scrapbill.vo.ScrapBillPageReqVO;
 import com.sn.platform.module.building.controller.admin.scrapbill.vo.ScrapBillSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import com.sn.platform.module.building.dal.dataobject.scrapbill.ScrapBillDO;
+import com.sn.platform.module.building.dal.dataobject.storeconfig.StoreConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.rfidconfig.RfidConfigMapper;
 import com.sn.platform.module.building.dal.mysql.scrapbill.ScrapBillMapper;
+import com.sn.platform.module.building.dal.mysql.storeconfig.StoreConfigMapper;
 import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.enums.PropertyEnum;
@@ -59,9 +59,7 @@ public class ScrapBillServiceImpl implements ScrapBillService {
     @Resource
     private RfidConfigMapper rfidConfigMapper;
     @Resource
-    private BpmInstanceBizApi bpmInstanceBizApi;
-    @Resource
-    private BpmTaskApi bpmTaskApi;
+    private StoreConfigMapper storeConfigMapper;
     @Resource
     private AdminUserApi adminUserApi;
     @Resource
@@ -124,13 +122,21 @@ public class ScrapBillServiceImpl implements ScrapBillService {
                 }else if (DictTypeConstants.ZY_STATUS.equals(createReqVO.getType())){
                     //转移
                     //资产轨迹展示
-                    //资产位置更新
+                    //资产仓库更新、位置更新为仓库所在位置
                     storeResource.setType(PropertyEnum.ZY.getDescribe());
                     storeResource.setSpaceId(account.getNewSpaceId());
                     storeResource.setSpaceName(account.getNewSpaceName());
                     storeResource.setIsDisplay(DictTypeConstants.IS_YES_DISPLAYED);
-                    account.setSpaceId(account.getNewSpaceId());
-                    account.setSpaceName(account.getNewSpaceName());
+                    //获取仓库信息
+                    //更新仓库信息
+                    account.setStorehouseId(account.getNewSpaceId());
+                    account.setStorehouseName(account.getNewSpaceName());
+                    StoreConfigDO storeConfigDO = storeConfigMapper.selectById(account.getNewSpaceId());
+                    if (ObjectUtil.isNotEmpty(storeConfigDO)){
+                        //更新位置信息
+                        account.setSpaceId(storeConfigDO.getLocationId());
+                        account.setSpaceName(storeConfigDO.getLocationName());
+                    }
                 }
                 storeResourceMapper.insert(storeResource);
                 accountMapper.updateById(account);

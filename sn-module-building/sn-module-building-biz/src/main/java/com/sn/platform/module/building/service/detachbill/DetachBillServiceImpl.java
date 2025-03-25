@@ -12,10 +12,12 @@ import com.sn.platform.module.building.controller.admin.detachbill.vo.DetachBill
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.detachbill.DetachBillDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
+import com.sn.platform.module.building.dal.dataobject.storeconfig.StoreConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.detachbill.DetachBillMapper;
 import com.sn.platform.module.building.dal.mysql.rfidconfig.RfidConfigMapper;
+import com.sn.platform.module.building.dal.mysql.storeconfig.StoreConfigMapper;
 import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.enums.PropertyEnum;
@@ -44,7 +46,6 @@ public class DetachBillServiceImpl implements DetachBillService {
 
     @Resource
     private DetachBillMapper detachBillMapper;
-
     @Resource
     private StoreResourceMapper storeResourceMapper;
     @Resource
@@ -53,6 +54,8 @@ public class DetachBillServiceImpl implements DetachBillService {
     private RedisUtil redisUtil;
     @Resource
     private RfidConfigMapper rfidConfigMapper;
+    @Resource
+    private StoreConfigMapper storeConfigMapper;
     @Resource
     private DictDataApi dictDataApi;
     @Resource
@@ -91,17 +94,31 @@ public class DetachBillServiceImpl implements DetachBillService {
                         storeResourceDO.setRfidCode(rfidConfigDO.getRfidCode());
                     }
                 }
-                accountDO.setSpaceId(accountDO.getNewSpaceId());
-                accountDO.setSpaceName(accountDO.getNewSpaceName());
                 if (PropertyEnum.AZ.getValue().equals(createReqVO.getType())){
                     //安装
                     storeResourceDO.setType(PropertyEnum.AZ.getDescribe());
+                    //位置更新
+                    accountDO.setSpaceId(accountDO.getNewSpaceId());
+                    accountDO.setSpaceName(accountDO.getNewSpaceName());
+                    //仓库信息置空
+                    accountDO.setStorehouseId(null);
+                    accountDO.setStorehouseName(null);
                     //资产状态更新为[在用中] 是否入库更新为[否]
                     accountDO.setStatus(DictTypeConstants.PROPERTY_USE_INSTALL_STATUS);
                     accountDO.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
                 }else if (PropertyEnum.CX.getValue().equals(createReqVO.getType())){
                     //拆卸
                     storeResourceDO.setType(PropertyEnum.CX.getDescribe());
+                    //获取仓库对象
+                    //仓库信息更新
+                    accountDO.setStorehouseId(accountDO.getNewSpaceId());
+                    accountDO.setStorehouseName(accountDO.getNewSpaceName());
+                    StoreConfigDO storeConfigDO = storeConfigMapper.selectById(accountDO.getNewSpaceId());
+                    if (ObjectUtil.isNotEmpty(storeConfigDO)) {
+                        //位置信息更新为仓库位置
+                        accountDO.setSpaceId(storeConfigDO.getLocationId());
+                        accountDO.setSpaceName(storeConfigDO.getLocationName());
+                    }
                     //资产状态更新为[闲置中] 是否入库更新为[是]
                     accountDO.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
                     accountDO.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);

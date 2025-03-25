@@ -14,10 +14,12 @@ import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillPageRe
 import com.sn.platform.module.building.controller.admin.usebill.vo.UseBillSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
+import com.sn.platform.module.building.dal.dataobject.storeconfig.StoreConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
 import com.sn.platform.module.building.dal.dataobject.usebill.UseBillDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.rfidconfig.RfidConfigMapper;
+import com.sn.platform.module.building.dal.mysql.storeconfig.StoreConfigMapper;
 import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
 import com.sn.platform.module.building.dal.mysql.usebill.UseBillMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
@@ -59,6 +61,8 @@ public class UseBillServiceImpl implements UseBillService {
     private RedisUtil redisUtil;
     @Resource
     private RfidConfigMapper rfidConfigMapper;
+    @Resource
+    private StoreConfigMapper storeConfigMapper;
     @Resource
     private DictDataApi dictDataApi;
     @Resource
@@ -125,13 +129,22 @@ public class UseBillServiceImpl implements UseBillService {
                 }else if (PropertyEnum.TK.getValue().equals(createReqVO.getType())){
                     //2.2.2 退库
                     //2.2.2.1 资产使用状态更新为【闲置中】 资产是否入库修改为【是】
-                    //退库不需要审核，直接更新资产位置
                     account.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
                     account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
-                    account.setSpaceId(account.getNewSpaceId());
-                    account.setSpaceName(account.getNewSpaceName());
 
-                    //2.2.2.2 领用轨迹 【是否退库】字段更新为是
+                    //2.2.2.2 资产仓库更新，位置更新为仓库所在位置
+                    //获取仓库对象
+                    //仓库更新
+                    account.setStorehouseId(account.getNewSpaceId());
+                    account.setStorehouseName(account.getNewSpaceName());
+                    StoreConfigDO storeConfigDO = storeConfigMapper.selectById(account.getNewSpaceId());
+                    if (ObjectUtil.isNotEmpty(storeConfigDO)){
+                        //位置更新为仓库所在位置
+                        account.setSpaceId(storeConfigDO.getLocationId());
+                        account.setSpaceName(storeConfigDO.getLocationName());
+                    }
+
+                    //2.2.2.3 领用轨迹 【是否退库】字段更新为是
                     StoreResourceDO lyResource = storeResourceMapper.selectOne(
                             StoreResourceDO::getUseNumber, createReqVO.getLinkCode(),
                             StoreResourceDO::getPropertyId, account.getId()
@@ -139,7 +152,7 @@ public class UseBillServiceImpl implements UseBillService {
                     lyResource.setReturnType(1);
                     storeResourceMapper.updateById(lyResource);
 
-                    //2.2.2.3 退库轨迹 【是否展示】字段更新为是
+                    //2.2.2.4 退库轨迹 【是否展示】字段更新为是
                     StoreResourceDO tkResource = storeResourceMapper.selectOne(
                             StoreResourceDO::getUseNumber, userNumber,
                             StoreResourceDO::getPropertyId, account.getId()

@@ -2,6 +2,7 @@ package com.sn.platform.module.building.service.storebill;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -13,12 +14,14 @@ import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storebill.StoreBillDO;
+import com.sn.platform.module.building.dal.dataobject.storeconfig.StoreConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
 import com.sn.platform.module.building.dal.dataobject.usebill.UseBillDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.dal.mysql.accountlend.AccountLendMapper;
 import com.sn.platform.module.building.dal.mysql.rfidconfig.RfidConfigMapper;
 import com.sn.platform.module.building.dal.mysql.storebill.StoreBillMapper;
+import com.sn.platform.module.building.dal.mysql.storeconfig.StoreConfigMapper;
 import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapper;
 import com.sn.platform.module.building.dal.mysql.usebill.UseBillMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
@@ -29,11 +32,13 @@ import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Optional;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.STORE_BILL_NOT_EXISTS;
@@ -43,6 +48,7 @@ import static com.sn.platform.module.building.enums.ErrorCodeConstants.STORE_BIL
  *
  * @author 顺德农商行
  */
+@Slf4j
 @Service
 @Validated
 public class StoreBillServiceImpl implements StoreBillService {
@@ -65,6 +71,8 @@ public class StoreBillServiceImpl implements StoreBillService {
     private UseBillMapper useBillMapper;
     @Resource
     private AccountLendMapper accountLendMapper;
+    @Resource
+    private StoreConfigMapper storeConfigMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -111,6 +119,17 @@ public class StoreBillServiceImpl implements StoreBillService {
 
         //2、资产处理
         List<AccountDO> accountList = createReqVO.getAccountDOList();
+        //查询当前入库的仓库信息
+        StoreConfigDO storeConfigDO = Optional.ofNullable(createReqVO.getStorageStoreId())
+                .map(id -> {
+                    StoreConfigDO configDO = storeConfigMapper.selectById(id);
+                    return Optional.ofNullable(configDO)
+                            .orElseThrow(() -> {
+                                log.warn("[createStoreBill]-当前所选仓库不存在！入库信息为:[{}]", JSONUtil.toJsonStr(createReqVO));
+                                return exception("当前所选仓库不存在，请重新选择！");
+                            });
+                })
+                .orElse(null);
         if (CollUtil.isNotEmpty(accountList)){
             accountList.forEach(account -> {
                 if (DictTypeConstants.RK_STATUS.equals(storeBill.getType())){
@@ -131,8 +150,14 @@ public class StoreBillServiceImpl implements StoreBillService {
                     }
                     storeResourceMapper.insert(storeResourceDO);
                     //2.1.2 资产更新：位置更新、是否入库->[是]、使用状态->[闲置中]
-                    account.setSpaceId(createReqVO.getStorageStoreId());
-                    account.setSpaceName(createReqVO.getStorageStoreName());
+                    //仓库信息,资产入库时，需要更新仓库字段并把仓库所在位置更新为资产的位置信息
+                    account.setStorehouseId(createReqVO.getStorageStoreId());
+                    account.setStorehouseName(createReqVO.getStorageStoreName());
+                    Optional.ofNullable(storeConfigDO)
+                            .ifPresent(storeConfig -> {
+                                account.setSpaceId(storeConfig.getLocationId());
+                                account.setSpaceName(storeConfig.getLocationName());
+                            });
                     account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
                     account.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
                     accountMapper.updateById(account);
@@ -153,7 +178,9 @@ public class StoreBillServiceImpl implements StoreBillService {
                         }
                     }
                     storeResourceMapper.insert(storeResourceDO);
-                    //2.2.2 资产更新：位置更新、是否入库->[否]、使用状态->[在用中]、当前流程->[-]
+                    //2.2.2 资产更新：仓库信息置空、位置更新、是否入库->[否]、使用状态->[在用中]、当前流程->[-]
+                    account.setStorehouseId(null);
+                    account.setStorehouseName(null);
                     account.setSpaceId(account.getNewSpaceId());
                     account.setSpaceName(account.getNewSpaceName());
                     account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
