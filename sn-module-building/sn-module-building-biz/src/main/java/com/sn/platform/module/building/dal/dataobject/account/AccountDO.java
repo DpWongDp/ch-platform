@@ -53,18 +53,30 @@ public class AccountDO extends BaseDO {
      */
     private Integer status;
     /**
-     * 位置id
+     * 空间位置id
      */
     private Long spaceId;
+    /**
+     * 空间位置名称
+     */
+    private String spaceName;
+
+    /**
+     * 仓库id
+     */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private Long storehouseId;
+
+    /**
+     * 仓库名称
+     */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String storehouseName;
+
     /**
      * 流程状态(0：)
      */
     private Integer executeStatus;
-
-    /**
-     * 位置
-     */
-    private String spaceName;
     /**
      * 配置
      */

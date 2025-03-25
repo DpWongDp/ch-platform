@@ -31,4 +31,10 @@ public class StoreConfigSaveReqVO {
     @Schema(description = "启用状态", example = "2")
     private Integer status;
 
+    @Schema(description = "位置id(空间数据的id)")
+    private Long locationId;
+
+    @Schema(description = "位置名称(空间数据的名称)")
+    private String locationName;
+
 }
