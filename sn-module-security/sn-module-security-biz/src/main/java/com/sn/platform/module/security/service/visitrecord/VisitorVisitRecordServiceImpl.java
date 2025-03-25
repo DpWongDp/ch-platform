@@ -26,6 +26,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -157,6 +158,8 @@ public class VisitorVisitRecordServiceImpl extends ServiceImpl<VisitorVisitRecor
                 list.add(visitRecordRespVO);
             }
         });
+        // 根据passivityTime倒序排序
+        list.sort(Comparator.comparing(VisitRecordRespVO::getPassTime).reversed());
         return list;
     }
 }
