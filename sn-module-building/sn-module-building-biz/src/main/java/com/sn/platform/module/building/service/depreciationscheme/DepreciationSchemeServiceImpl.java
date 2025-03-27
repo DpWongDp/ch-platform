@@ -52,6 +52,7 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
     private AccountMapper accountMapper;
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public String createDepreciationScheme(DepreciationSchemeSaveReqVO createReqVO) {
         // 插入
         DepreciationSchemeDO depreciationScheme = BeanUtils.toBean(createReqVO, DepreciationSchemeDO.class);

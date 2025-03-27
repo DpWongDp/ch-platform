@@ -39,7 +39,7 @@ public class StoreConfigDO extends BaseDO {
      */
     private String parentName;
     /**
-     * 地址
+     * 地址(详细描述)
      */
     private String spaceName;
     /**
@@ -50,5 +50,14 @@ public class StoreConfigDO extends BaseDO {
      * 启用状态
      */
     private Integer status;
+
+    /**
+     * 位置id(空间数据的id)
+     */
+    private Long locationId;
+    /**
+     * 位置名称(空间数据的名称)
+     */
+    private String locationName;
 
 }

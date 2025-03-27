@@ -3,6 +3,7 @@ package com.sn.platform.module.building.event;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -306,10 +307,12 @@ public class DepreciationDetailCreateEventListener {
                         // 残值足够，则扣减
                         createReqVO.setLatestValue(lastValue);
                         createReqVO.setResidualValue(lastValue.subtract(deductResidualValue));
+                        createReqVO.setDepreciationValue(record.getTotal());
                     } else {
-                        // 不够扣减
-                        log.warn("[createDetailEventListener] 创建处置折旧记录失败，当前资产残值不够处置，资产id:[{}]", accountDO.getId());
-                        continue;
+                        // 不够扣减,则扣到最小残值
+                        createReqVO.setLatestValue(lastValue);
+                        createReqVO.setResidualValue(accountDO.getLowerSalvageValue());
+                        createReqVO.setDepreciationValue(NumberUtil.sub(lastValue,accountDO.getLowerSalvageValue()));
                     }
                     //处置折旧不需要扣除月份
                     createReqVO.setRemainingMonths(latestOne.getRemainingMonths());
@@ -324,10 +327,12 @@ public class DepreciationDetailCreateEventListener {
                         // 残值足够，则扣减
                         createReqVO.setLatestValue(originalValue);
                         createReqVO.setResidualValue(originalValue.subtract(deductResidualValue));
+                        createReqVO.setDepreciationValue(record.getTotal());
                     } else {
-                        // 不够扣减
-                        log.warn("[createDetailEventListener] 创建处置折旧记录失败，当前资产残值不够处置，资产id:[{}]", accountDO.getId());
-                        continue;
+                        // 不够扣减,则扣到最小残值
+                        createReqVO.setLatestValue(originalValue);
+                        createReqVO.setResidualValue(accountDO.getLowerSalvageValue());
+                        createReqVO.setDepreciationValue(NumberUtil.sub(originalValue,accountDO.getLowerSalvageValue()));
                     }
                     // 第一条记录为处置记录时，已使用时长和剩余使用时长置空
                     createReqVO.setRemainingMonths(null);
@@ -356,7 +361,6 @@ public class DepreciationDetailCreateEventListener {
                 // 处置记录不需要设置月折扣率
                 createReqVO.setRate(null);
                 createReqVO.setLowerValue(accountDO.getLowerSalvageValue());
-                createReqVO.setDepreciationValue(record.getTotal());
                 createReqVO.setDepreciationTime(LocalDateTimeUtils.now());
                 createReqVO.setOriginalValue(originalValue);
 

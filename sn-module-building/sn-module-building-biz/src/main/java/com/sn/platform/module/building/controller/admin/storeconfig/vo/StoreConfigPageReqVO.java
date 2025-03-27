@@ -39,4 +39,11 @@ public class StoreConfigPageReqVO extends PageParam {
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 
+    @Schema(description = "位置id(空间数据的id)")
+    private Long locationId;
+
+    @Schema(description = "位置名称(空间数据的名称)")
+    private String locationName;
+
+
 }

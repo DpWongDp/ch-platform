@@ -47,19 +47,33 @@ public interface DeviceLevelMapper extends BaseMapperX<DeviceLevelDO> {
                 .betweenIfPresent(DeviceLevelDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(DeviceLevelDO::getId));
     }
-    
+
     default PageResult<DeviceLevelDO> selectPage1(DeviceLevelPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<DeviceLevelDO>()
+        LambdaQueryWrapperX<DeviceLevelDO> wrapper = new LambdaQueryWrapperX<DeviceLevelDO>()
                 .eqIfPresent(DeviceLevelDO::getDeviceId, reqVO.getDeviceId())
                 .likeIfPresent(DeviceLevelDO::getDeviceName, reqVO.getDeviceName())
-                .eqIfPresent(DeviceLevelDO::getParentId, reqVO.getParentId())
-                .likeIfPresent(DeviceLevelDO::getParentName, reqVO.getParentName())
+                // 其他条件保持不变
                 .eqIfPresent(DeviceLevelDO::getType, reqVO.getType())
                 .eqIfPresent(DeviceLevelDO::getRemarks, reqVO.getRemarks())
                 .betweenIfPresent(DeviceLevelDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(DeviceLevelDO::getId));
+                .orderByDesc(DeviceLevelDO::getId);
+
+        // 如果传入了父节点ID，则查询父节点及其子节点
+        if (reqVO.getParentId() != null) {
+            wrapper.and(w -> w.eq(DeviceLevelDO::getId, reqVO.getParentId())
+                    .or().eq(DeviceLevelDO::getParentId, reqVO.getParentId()));
+            // 如果父节点名称也需要模糊查询，可以单独加
+            wrapper.likeIfPresent(DeviceLevelDO::getParentName, reqVO.getParentName());
+        } else {
+            // 如果没有传父节点ID，则按原逻辑处理父节点名称和父节点ID
+            wrapper.eqIfPresent(DeviceLevelDO::getParentId, reqVO.getParentId())
+                    .likeIfPresent(DeviceLevelDO::getParentName, reqVO.getParentName());
+        }
+
+        return selectPage(reqVO, wrapper);
     }
-    
+
+
     default List<DeviceLevelDO> selectLists(DeviceLevelPageReqVO reqVO) {
         return selectList(new LambdaQueryWrapperX<DeviceLevelDO>()
                 .eqIfPresent(DeviceLevelDO::getDeviceId, reqVO.getDeviceId())

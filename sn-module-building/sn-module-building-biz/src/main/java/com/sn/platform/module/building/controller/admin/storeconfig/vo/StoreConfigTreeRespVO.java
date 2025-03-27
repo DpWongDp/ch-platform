@@ -42,6 +42,14 @@ public class StoreConfigTreeRespVO  {
      */
     private String remarks;
 
+    /**
+     * 位置id(空间数据的id)
+     */
+    private Integer locationId;
+    /**
+     * 位置名称(空间数据的名称)
+     */
+    private String locationName;
 
     @Schema(description = "空间结构树", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<StoreConfigTreeRespVO> children;

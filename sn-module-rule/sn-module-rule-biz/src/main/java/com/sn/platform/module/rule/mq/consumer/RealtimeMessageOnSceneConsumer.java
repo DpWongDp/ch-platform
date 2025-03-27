@@ -31,12 +31,8 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -91,6 +87,10 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
     @Override
     public void accept(Message<CustomMessage> customMessage) {
         try {
+            if(ObjectUtil.isNull(customMessage.getPayload()) || ObjectUtil.isNull(customMessage.getPayload().getTenantId())){
+                log.warn("[RealtimeMessageOnSceneConsumer] 非法上报信息 message: [{}]", customMessage.getPayload());
+                return;
+            }
             // 设置租户
             TenantContextHolder.setIgnore(false);
             TenantContextHolder.setTenantId(customMessage.getPayload().getTenantId());
@@ -110,7 +110,7 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
             }
             // 匹配规则
             // 物模型生成 {$productId.$deviceId.$modelCode : $realTimeValue}
-            Map<String, Object> resultMap = new ConcurrentHashMap<>();
+            Map<String, Object> resultMap = new HashMap<>();
             for (Map.Entry<String, Object> entry : payload.entrySet()) {
                 String key = entry.getKey();
                 Object value = entry.getValue();

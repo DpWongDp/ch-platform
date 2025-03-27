@@ -56,6 +56,14 @@ public class AccountRespVO {
     @ExcelProperty("位置")
     private String spaceName;
 
+    @Schema(description = "仓库id")
+    @ExcelProperty("仓库id")
+    private Long storehouseId;
+
+    @Schema(description = "仓库名称")
+    @ExcelProperty("仓库名称")
+    private String storehouseName;
+
     @Schema(description = "配置", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
     @ExcelProperty("配置")
     private String configName;

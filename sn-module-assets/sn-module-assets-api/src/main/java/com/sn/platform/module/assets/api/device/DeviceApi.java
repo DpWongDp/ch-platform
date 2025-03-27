@@ -71,7 +71,7 @@ public interface DeviceApi {
 
     @GetMapping(PREFIX + "/product/get-simple")
     @Operation(summary = "根据产品ID获取简要信息")
-    CommonResult<ProductSimpleInfoDTO> getProductInfo(@RequestParam("id") Long productId);
+    CommonResult<ProductSimpleInfoDTO> getProductInfo(@RequestParam("id") String productId);
 
     @GetMapping(PREFIX + "/device/run/static")
     @Operation(summary = "根据设备code获取运行参数")

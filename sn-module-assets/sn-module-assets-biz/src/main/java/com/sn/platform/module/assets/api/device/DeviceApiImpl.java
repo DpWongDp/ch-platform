@@ -245,8 +245,8 @@ public class DeviceApiImpl implements DeviceApi {
     }
     
     @Override
-    public CommonResult<ProductSimpleInfoDTO> getProductInfo(Long productId) {
-        ProductDO product = productService.getProductById(String.valueOf(productId));
+    public CommonResult<ProductSimpleInfoDTO> getProductInfo(String productId) {
+        ProductDO product = productService.getProductById(productId);
         ProductSimpleInfoDTO result = new ProductSimpleInfoDTO();
         BeanUtil.copyProperties(product, result);
         return success(result);

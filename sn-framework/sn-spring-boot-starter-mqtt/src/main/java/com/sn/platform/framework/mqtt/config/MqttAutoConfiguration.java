@@ -27,8 +27,8 @@ public class MqttAutoConfiguration {
             mqttConnectOptions.setPassword(mqttProperties.getPassword().toCharArray());
             // 自动重连
             mqttConnectOptions.setAutomaticReconnect(true);
-            // 开启新的会话
-            mqttConnectOptions.setCleanSession(true);
+            // 默认不开启新会话，保证数据不丢失
+            mqttConnectOptions.setCleanSession(false);
             // 设置心跳间隔
             mqttConnectOptions.setKeepAliveInterval(30);
             // 设置更大分发消息

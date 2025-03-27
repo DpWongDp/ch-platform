@@ -12,7 +12,7 @@ import java.io.Serializable;
 @Data
 public class ProductSimpleInfoDTO implements Serializable {
     
-    private Long id;
+    private String id;
     /**
      * 产品编码
      */

@@ -31,7 +31,7 @@ public interface AlarmOrderMapper extends BaseMapperX<AlarmOrderDO> {
                 .eqIfPresent(AlarmOrderDO::getState, reqVO.getState())
                 .eqIfPresent(AlarmOrderDO::getRemarks, reqVO.getRemarks())
                 .betweenIfPresent(AlarmOrderDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(AlarmOrderDO::getId));
+                .orderByDesc(AlarmOrderDO::getCreateTime));
     }
 
     default List<AlarmOrderDO> selectAllList(AlarmOrderPageReqVO reqVO) {
