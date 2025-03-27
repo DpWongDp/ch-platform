@@ -21,13 +21,11 @@ import com.sn.platform.module.building.service.account.AccountService;
 import com.sn.platform.module.building.service.depreciationdetail.DepreciationDetailService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.List;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -105,23 +103,11 @@ public class DepreciationRecordServiceImpl implements DepreciationRecordService 
         }
         depreciationRecordMapper.insert(depreciationRecord);
 
-        // 审批通过则进行推送事件
-        if (depreciationRecord.getStatus() == 1) {
-            List<Long> accounts = convertToListByComma(depreciationRecord);
-            eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(depreciationRecord, accounts));
-        }
 
         // 返回
         return depreciationRecord.getId();
     }
 
-    @NotNull
-    private List<Long> convertToListByComma(DepreciationRecordDO depreciationRecord) {
-        return Arrays.stream(depreciationRecord.getAccounts().split(StrUtil.COMMA))
-                .filter(StrUtil::isNotBlank)
-                .map(Long::parseLong)
-                .toList();
-    }
 
     @Override
     public void updateDepreciationRecord(DepreciationRecordSaveReqVO updateReqVO) {
@@ -130,11 +116,6 @@ public class DepreciationRecordServiceImpl implements DepreciationRecordService 
         // 更新
         DepreciationRecordDO updateObj = BeanUtils.toBean(updateReqVO, DepreciationRecordDO.class);
         depreciationRecordMapper.updateById(updateObj);
-
-        // 审批通过则进行推送事件
-        if (updateObj.getStatus() == 1) {
-            eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(updateObj));
-        }
     }
 
     @Override
