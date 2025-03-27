@@ -121,8 +121,8 @@ public class DeviceStatusJob {
         // 使用状态：使用中，状态：在线/离线
         List<DeviceDO> deviceDOList = deviceMapper.selectList(
                 Wrappers.lambdaQuery(DeviceDO.class)
-                        .eq(DeviceDO::getProductId, productIds)
                         .eq(DeviceDO::getUseState, DeviceUseStateEnum.use.getId())
+                        .in(DeviceDO::getProductId, productIds)
                         .in(DeviceDO::getState, List.of(ONLINE.getValue(), OFFLINE.getValue()))
         );
         if (CollUtil.isEmpty(deviceDOList)) {
