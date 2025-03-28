@@ -16,7 +16,7 @@ import java.util.List;
 public class ProductRespVO extends ProductBaseVO {
 
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "20995")
-    private Long id;
+    private String id;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime createTime;
