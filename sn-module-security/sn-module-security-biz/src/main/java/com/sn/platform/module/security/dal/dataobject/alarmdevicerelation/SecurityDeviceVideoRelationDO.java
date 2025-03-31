@@ -3,6 +3,7 @@ package com.sn.platform.module.security.dal.dataobject.alarmdevicerelation;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -12,7 +13,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("security_device_video_relation")
-public class SecurityDeviceVideoRelationDO {
+public class SecurityDeviceVideoRelationDO extends TenantBaseDO {
 
     /**
      * 主键id
@@ -29,14 +30,4 @@ public class SecurityDeviceVideoRelationDO {
      * 设备区域id
      */
     private String spaceId;
-
-    /**
-     * 创建时间
-     */
-    private LocalDateTime createTime;
-
-    /**
-     * 修改时间
-     */
-    private LocalDateTime updateTime;
 }

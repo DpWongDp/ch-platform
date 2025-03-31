@@ -1,6 +1,8 @@
 package com.sn.platform.module.security.controller.admin.alarmdevicerelation;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationPageVO;
 import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationReqVO;
 import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationRespVO;
 import com.sn.platform.module.security.service.alarmdevicerelation.SecurityDeviceVideoRelationService;
@@ -91,16 +93,17 @@ public class SecurityDeviceVideoRelationController {
     }
 
     /**
-     * 获取全部设备与摄像头绑定信息列表
+     * 分页获取设备与摄像头绑定信息列表
      *
-     * @return 返回所有绑定信息的响应 VO 列表
+     * @param pageVO 分页查询参数，继承自 PageParam
+     * @return 返回封装分页数据的响应 VO 对象，包括总记录数、当前页码、每页条数以及数据列表
      */
-    @GetMapping("/all-list")
-    @Operation(summary = "获取全部设备与摄像头绑定信息列表")
+    @PostMapping("/get-page")
+    @Operation(summary = "分页获取设备与摄像头绑定信息列表")
     @PreAuthorize("@ss.hasPermission('security:device-video-relation:query')")
-    public CommonResult<List<SecurityDeviceVideoRelationRespVO>> listRelations() {
-        log.info("接收到查询所有设备与摄像头绑定信息请求");
-        List<SecurityDeviceVideoRelationRespVO> listVO = relationService.listRelations();
-        return CommonResult.success(listVO);
+    public CommonResult<PageResult<SecurityDeviceVideoRelationRespVO>> getRelationPage(@Valid @RequestBody SecurityDeviceVideoRelationPageVO pageVO) {
+        log.info("接收到分页查询设备与摄像头绑定信息请求: {}", pageVO);
+        PageResult<SecurityDeviceVideoRelationRespVO> pageResult = relationService.getRelationPage(pageVO);
+        return CommonResult.success(pageResult);
     }
 }

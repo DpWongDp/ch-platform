@@ -1,5 +1,7 @@
 package com.sn.platform.module.security.service.alarmdevicerelation;
 
+import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationPageVO;
 import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationReqVO;
 import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationRespVO;
 
@@ -43,9 +45,11 @@ public interface SecurityDeviceVideoRelationService {
     SecurityDeviceVideoRelationRespVO getRelationById(Long id);
 
     /**
-     * 查询所有设备与摄像头绑定记录，并转换为响应 VO 列表返回
+     * 分页查询设备与摄像头绑定记录，并转换为响应 VO 列表返回
      *
-     * @return 返回所有绑定信息的响应 VO 列表
+     * @param pageVO 分页查询参数
+     * @return 返回封装分页数据的 PageResult 对象，包含响应 VO 列表、总记录数、当前页码、每页条数等信息
      */
-    List<SecurityDeviceVideoRelationRespVO> listRelations();
+    PageResult<SecurityDeviceVideoRelationRespVO> getRelationPage(SecurityDeviceVideoRelationPageVO pageVO);
+
 }

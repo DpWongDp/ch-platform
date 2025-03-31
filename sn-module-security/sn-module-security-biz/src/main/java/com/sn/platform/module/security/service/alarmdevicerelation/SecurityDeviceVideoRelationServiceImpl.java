@@ -1,6 +1,10 @@
 package com.sn.platform.module.security.service.alarmdevicerelation;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationPageVO;
 import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationReqVO;
 import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationRespVO;
 import com.sn.platform.module.security.dal.dataobject.alarmdevicerelation.SecurityDeviceVideoRelationDO;
@@ -107,16 +111,26 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
     }
 
     /**
-     * 查询所有设备与摄像头绑定记录，并将 DO 列表转换为响应 VO 列表返回。
+     * 分页查询设备与摄像头绑定记录，并将 DO 列表转换为响应 VO 列表返回。
      *
-     * @return 返回所有绑定信息的响应 VO 列表
+     * @param pageVO 分页查询参数
+     * @return 返回封装分页数据的 PageResult 对象，包含响应 VO 列表、总记录数、当前页码、每页条数等信息
      */
     @Override
-    public List<SecurityDeviceVideoRelationRespVO> listRelations() {
-        log.info("查询所有设备与摄像头绑定记录");
-        List<SecurityDeviceVideoRelationDO> listDO = relationMapper.selectList(null);
-        return listDO.stream()
+    public PageResult<SecurityDeviceVideoRelationRespVO> getRelationPage(SecurityDeviceVideoRelationPageVO pageVO) {
+        log.info("分页查询设备与摄像头绑定信息请求: {}", pageVO);
+        // 构造 MybatisPlus 分页对象
+        Page<SecurityDeviceVideoRelationDO> page = new Page<>(pageVO.getPageNo(), pageVO.getPageSize());
+        // 分页查询数据（无其它条件，可根据实际情况添加 QueryWrapper 条件）
+        IPage<SecurityDeviceVideoRelationDO> iPage = relationMapper.selectPage(page, null);
+        // 将 DO 列表转换为 RespVO 列表
+        List<SecurityDeviceVideoRelationRespVO> listVO = iPage.getRecords().stream()
                 .map(doObj -> BeanUtils.toBean(doObj, SecurityDeviceVideoRelationRespVO.class))
                 .collect(Collectors.toList());
+        // 构造并返回分页结果对象
+        PageResult<SecurityDeviceVideoRelationRespVO> pageResult = new PageResult<SecurityDeviceVideoRelationRespVO>();
+        pageResult.setTotal(iPage.getTotal());
+        pageResult.setList(listVO);
+        return pageResult;
     }
 }

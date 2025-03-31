@@ -1,8 +1,8 @@
 package com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
 
 /**
  * 管理后台 - 设备与摄像头绑定新增/修改 Request VO
