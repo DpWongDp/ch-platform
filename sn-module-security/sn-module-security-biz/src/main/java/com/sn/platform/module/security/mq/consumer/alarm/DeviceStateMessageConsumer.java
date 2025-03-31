@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.tenant.core.util.TenantUtils;
 import com.sn.platform.module.security.api.alarm.message.DeviceStateMessage;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordSaveReqVO;
 import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
@@ -34,10 +35,12 @@ public class DeviceStateMessageConsumer implements Consumer<DeviceStateMessage> 
         if (ObjectUtil.isNull(message)) {
             return;
         }
+        Long tenantId = message.getTenantId();
         switch (message.getMessageType()) {
-            case alarm -> createAlarmRecord(message);
-            case cancel -> cancelAlarmRecord(message);
-            default -> log.warn("[DeviceStateMessageConsumer] 未知设备类型数据: [{}]", JSONUtil.toJsonStr(message));
+            case alarm -> TenantUtils.execute(tenantId, () -> createAlarmRecord(message));
+            case cancel -> TenantUtils.execute(tenantId, () -> cancelAlarmRecord(message));
+            default -> log.warn("[DeviceStateMessageConsumer] 租户({})未知设备类型数据: [{}]",
+                    tenantId, JSONUtil.toJsonStr(message));
         }
     }
 
