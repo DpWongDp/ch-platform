@@ -1,0 +1,122 @@
+package com.sn.platform.module.security.service.alarmdevicerelation;
+
+import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationReqVO;
+import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationRespVO;
+import com.sn.platform.module.security.dal.dataobject.alarmdevicerelation.SecurityDeviceVideoRelationDO;
+import com.sn.platform.module.security.dal.mysql.alarmdevicerelation.SecurityDeviceVideoRelationMapper;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 设备与摄像头绑定 Service 实现类
+ */
+@Service
+@Slf4j
+public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVideoRelationService {
+
+    @Autowired
+    private SecurityDeviceVideoRelationMapper relationMapper;
+
+    /**
+     * 创建设备与摄像头绑定记录，将 VO 转换为 DO 后入库。
+     *
+     * @param relationVO 绑定信息的请求 VO，包含设备区域ID和设备第三方标识
+     * @return 如果记录插入成功，则返回 true；否则返回 false
+     */
+    @Override
+    public boolean createRelation(SecurityDeviceVideoRelationReqVO relationVO) {
+        log.info("创建设备与摄像头绑定信息请求: {}", relationVO);
+        SecurityDeviceVideoRelationDO relationDO = new SecurityDeviceVideoRelationDO();
+        if (relationVO.getId() != null && !relationVO.getId().isEmpty()) {
+            try {
+                relationDO.setId(Long.parseLong(relationVO.getId()));
+            } catch (NumberFormatException e) {
+                log.error("转换 id 失败: {}", relationVO.getId(), e);
+                return false;
+            }
+        }
+        relationDO.setSpaceId(relationVO.getSpaceId());
+        relationDO.setThirdId(relationVO.getThirdId());
+        relationDO.setCreateTime(LocalDateTime.now());
+        relationDO.setUpdateTime(LocalDateTime.now());
+        int result = relationMapper.insert(relationDO);
+        return result > 0;
+    }
+
+    /**
+     * 更新设备与摄像头绑定记录，将 VO 转换为 DO 后更新数据库记录。
+     *
+     * @param relationVO 绑定信息的请求 VO，必须包含主键 id 以及待更新字段信息
+     * @return 如果记录更新成功，则返回 true；否则返回 false
+     */
+    @Override
+    public boolean updateRelation(SecurityDeviceVideoRelationReqVO relationVO) {
+        log.info("更新设备与摄像头绑定信息请求: {}", relationVO);
+        SecurityDeviceVideoRelationDO relationDO = new SecurityDeviceVideoRelationDO();
+        if (relationVO.getId() == null || relationVO.getId().isEmpty()) {
+            log.error("更新失败: id 为空");
+            return false;
+        }
+        try {
+            relationDO.setId(Long.parseLong(relationVO.getId()));
+        } catch (NumberFormatException e) {
+            log.error("转换 id 失败: {}", relationVO.getId(), e);
+            return false;
+        }
+        relationDO.setSpaceId(relationVO.getSpaceId());
+        relationDO.setThirdId(relationVO.getThirdId());
+        relationDO.setUpdateTime(LocalDateTime.now());
+        int result = relationMapper.updateById(relationDO);
+        return result > 0;
+    }
+
+    /**
+     * 根据主键 id 删除设备与摄像头绑定记录。
+     *
+     * @param id 记录的主键 id
+     * @return 如果记录删除成功，则返回 true；否则返回 false
+     */
+    @Override
+    public boolean deleteRelation(Long id) {
+        log.info("删除设备与摄像头绑定记录, id: {}", id);
+        int result = relationMapper.deleteById(id);
+        return result > 0;
+    }
+
+    /**
+     * 根据主键 id 查询设备与摄像头绑定记录，并将 DO 转换为响应 VO 返回。
+     *
+     * @param id 记录的主键 id
+     * @return 返回对应的响应 VO 对象，如果未查询到则返回 null
+     */
+    @Override
+    public SecurityDeviceVideoRelationRespVO getRelationById(Long id) {
+        log.info("查询设备与摄像头绑定记录, id: {}", id);
+        SecurityDeviceVideoRelationDO relationDO = relationMapper.selectById(id);
+        if (relationDO == null) {
+            return null;
+        }
+        // 将 DO 转换为 RespVO
+        return BeanUtils.toBean(relationDO, SecurityDeviceVideoRelationRespVO.class);
+    }
+
+    /**
+     * 查询所有设备与摄像头绑定记录，并将 DO 列表转换为响应 VO 列表返回。
+     *
+     * @return 返回所有绑定信息的响应 VO 列表
+     */
+    @Override
+    public List<SecurityDeviceVideoRelationRespVO> listRelations() {
+        log.info("查询所有设备与摄像头绑定记录");
+        List<SecurityDeviceVideoRelationDO> listDO = relationMapper.selectList(null);
+        return listDO.stream()
+                .map(doObj -> BeanUtils.toBean(doObj, SecurityDeviceVideoRelationRespVO.class))
+                .collect(Collectors.toList());
+    }
+}
