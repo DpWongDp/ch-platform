@@ -11,7 +11,7 @@ import java.util.Map;
 @Data
 public class NotifyTemplateBatchSendReqVO {
 
-    @Schema(description = "用户ids", requiredMode = Schema.RequiredMode.REQUIRED, example = "01")
+    @Schema(description = "用户ids,多个使用逗号隔开", requiredMode = Schema.RequiredMode.REQUIRED, example = "01")
     @NotNull(message = "用户ids不能为空")
     private String userIds;
 
