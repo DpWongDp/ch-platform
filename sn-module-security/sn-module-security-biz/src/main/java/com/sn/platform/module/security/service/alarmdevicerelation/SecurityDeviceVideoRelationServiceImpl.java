@@ -128,7 +128,7 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
                 .map(doObj -> BeanUtils.toBean(doObj, SecurityDeviceVideoRelationRespVO.class))
                 .collect(Collectors.toList());
         // 构造并返回分页结果对象
-        PageResult<SecurityDeviceVideoRelationRespVO> pageResult = new PageResult<SecurityDeviceVideoRelationRespVO>();
+        PageResult<SecurityDeviceVideoRelationRespVO> pageResult = new PageResult<>();
         pageResult.setTotal(iPage.getTotal());
         pageResult.setList(listVO);
         return pageResult;
