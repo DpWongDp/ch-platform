@@ -1236,7 +1236,7 @@ public class DeviceServiceImpl implements DeviceService {
                 }
         );
         // 2、拼index
-        String index = PropertyDocumentMapper.getAndFormatIndexNameAlias.get(device.getProductId());
+        String index = PropertyDocumentMapper.getAndFormatIndexNameSupplier.get(device.getProductId());
         if (StringUtils.isBlank(index) || !propertyDocumentMapper.existsIndex(index)) {
             // 索引不存在则直接返回
             return deviceMetaVOList;
@@ -1250,15 +1250,17 @@ public class DeviceServiceImpl implements DeviceService {
         String latestDeviceAggregationName = "latest_devices";
         // 创建一个查询过滤对象
         LambdaEsQueryWrapper<PropertyDocument> queryWrapper = new LambdaEsQueryWrapper<>();
-        queryWrapper.indexName(index);
-        queryWrapper.eq(deviceIdKey, deviceId);
-        queryWrapper.in(CollUtil.isNotEmpty(propertyCodeList), propertyKey, propertyCodeList);
+        queryWrapper.indexName(index)
+                .size(1).eq(deviceIdKey, deviceId)
+                .in(CollUtil.isNotEmpty(propertyCodeList), propertyKey, propertyCodeList)
+                .orderByDesc(timestampKey);
         try {
             // 构建请求参数对象（包括查询条件、过滤条件、聚合条件、排序等）
             SearchSourceBuilder searchSourceBuilder = propertyDocumentMapper.getSearchSourceBuilder(queryWrapper);
             // 构建term聚合
             TermsAggregationBuilder propertiesTermsAggregation = AggregationBuilders.terms(propertyAggregationName)
-                    .field(propertyKey + BaseEsConstants.KEYWORD_SUFFIX);
+                    .field(propertyKey + BaseEsConstants.KEYWORD_SUFFIX)
+                    .size(1000);
             // 构建top_hits聚合
             TopHitsAggregationBuilder latestDevicesAggregation = AggregationBuilders.topHits(latestDeviceAggregationName)
                     .fetchSource(new FetchSourceContext(true, new String[]{valueKey, timestampKey, deviceIdKey}, null))
@@ -1311,16 +1313,11 @@ public class DeviceServiceImpl implements DeviceService {
                 deviceMetaVO.setUnit(propertySingle.getUnit());
 
                 // 有值覆盖，无值返回默认值
-                boolean falg = false;
                 for (DeviceMetaVO mete : deviceMetaVOList) {
                     if (mete.getDeviceId().equals(deviceId) && mete.getProperty().equals(propertyCode)) {
                         BeanUtils.copyProperties(deviceMetaVO, mete);
-                        falg = true;
                         break;
                     }
-                }
-                if (!falg) {
-                    deviceMetaVOList.add(deviceMetaVO);
                 }
             }
         } catch (Exception e) {
