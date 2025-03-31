@@ -68,7 +68,7 @@ defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 spring:
   cloud:
     function:
-      definition: bimSendConsumer;ruleAlarmMessageConsumer;parkingMessageConsumer;personnelMessageConsumer
+      definition: ruleAlarmMessageConsumer;parkingMessageConsumer;personnelMessageConsumer;deviceStateMessageConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       # Binding 配置项，对应 BindingProperties Map
