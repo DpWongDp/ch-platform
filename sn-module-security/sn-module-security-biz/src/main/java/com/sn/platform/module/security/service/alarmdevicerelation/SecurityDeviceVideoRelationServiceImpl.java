@@ -45,8 +45,8 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
                 return false;
             }
         }
-        relationDO.setSpaceId(relationVO.getSpaceId());
-        relationDO.setThirdId(relationVO.getThirdId());
+        relationDO.setCameraId(relationVO.getCameraId());
+        relationDO.setDeviceCode(relationVO.getThirdId());
         relationDO.setCreateTime(LocalDateTime.now());
         relationDO.setUpdateTime(LocalDateTime.now());
         int result = relationMapper.insert(relationDO);
@@ -73,8 +73,8 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
             log.error("转换 id 失败: {}", relationVO.getId(), e);
             return false;
         }
-        relationDO.setSpaceId(relationVO.getSpaceId());
-        relationDO.setThirdId(relationVO.getThirdId());
+        relationDO.setCameraId(relationVO.getCameraId());
+        relationDO.setDeviceCode(relationVO.getThirdId());
         relationDO.setUpdateTime(LocalDateTime.now());
         int result = relationMapper.updateById(relationDO);
         return result > 0;
@@ -111,26 +111,31 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
     }
 
     /**
-     * 分页查询设备与摄像头绑定记录，并将 DO 列表转换为响应 VO 列表返回。
+     * 分页查询设备与摄像头绑定记录：
+     * <ul>
+     *   <li>构造 MyBatis‑Plus 的 Page 对象</li>
+     *   <li>调用 Mapper 层查询方法 queryPage()</li>
+     *   <li>将查询到的 DO 列表转换为响应 VO 列表</li>
+     *   <li>封装为 PageResult 返回</li>
+     * </ul>
      *
-     * @param pageVO 分页查询参数
-     * @return 返回封装分页数据的 PageResult 对象，包含响应 VO 列表、总记录数、当前页码、每页条数等信息
+     * @param reqVO 分页查询请求 VO
+     * @return 返回封装分页数据的 PageResult 对象
      */
     @Override
-    public PageResult<SecurityDeviceVideoRelationRespVO> getRelationPage(SecurityDeviceVideoRelationPageVO pageVO) {
-        log.info("分页查询设备与摄像头绑定信息请求: {}", pageVO);
-        // 构造 MybatisPlus 分页对象
-        Page<SecurityDeviceVideoRelationDO> page = new Page<>(pageVO.getPageNo(), pageVO.getPageSize());
-        // 分页查询数据（无其它条件，可根据实际情况添加 QueryWrapper 条件）
-        IPage<SecurityDeviceVideoRelationDO> iPage = relationMapper.selectPage(page, null);
-        // 将 DO 列表转换为 RespVO 列表
+    public PageResult<SecurityDeviceVideoRelationRespVO> getRelationPage(SecurityDeviceVideoRelationPageVO reqVO) {
+        // 构造分页对象
+        Page<SecurityDeviceVideoRelationDO> page = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+        // 调用 Mapper 层分页查询方法
+        IPage<SecurityDeviceVideoRelationDO> iPage = relationMapper.queryPage(page, reqVO);
+        // DO 转换为 RespVO
         List<SecurityDeviceVideoRelationRespVO> listVO = iPage.getRecords().stream()
                 .map(doObj -> BeanUtils.toBean(doObj, SecurityDeviceVideoRelationRespVO.class))
                 .collect(Collectors.toList());
-        // 构造并返回分页结果对象
+        // 封装并返回分页结果
         PageResult<SecurityDeviceVideoRelationRespVO> pageResult = new PageResult<>();
-        pageResult.setTotal(iPage.getTotal());
         pageResult.setList(listVO);
+        pageResult.setTotal(iPage.getTotal());
         return pageResult;
     }
 }
