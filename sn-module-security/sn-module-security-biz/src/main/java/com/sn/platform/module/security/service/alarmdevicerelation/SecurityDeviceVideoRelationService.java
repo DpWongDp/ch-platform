@@ -18,7 +18,7 @@ public interface SecurityDeviceVideoRelationService {
      * @param relationVO 绑定信息的请求 VO，包含设备区域ID和设备第三方标识
      * @return 如果记录插入成功，则返回 true；否则返回 false
      */
-    boolean createRelation(SecurityDeviceVideoRelationReqVO relationVO);
+    Boolean createRelation(SecurityDeviceVideoRelationReqVO relationVO);
 
     /**
      * 更新设备与摄像头绑定记录
@@ -26,7 +26,7 @@ public interface SecurityDeviceVideoRelationService {
      * @param relationVO 绑定信息的请求 VO，必须包含主键 id 以及待更新字段信息
      * @return 如果记录更新成功，则返回 true；否则返回 false
      */
-    boolean updateRelation(SecurityDeviceVideoRelationReqVO relationVO);
+    Boolean updateRelation(SecurityDeviceVideoRelationReqVO relationVO);
 
     /**
      * 根据主键 id 删除设备与摄像头绑定记录
@@ -34,7 +34,7 @@ public interface SecurityDeviceVideoRelationService {
      * @param id 记录的主键 id
      * @return 如果记录删除成功，则返回 true；否则返回 false
      */
-    boolean deleteRelation(Long id);
+    Boolean deleteRelation(Long id);
 
     /**
      * 根据主键 id 查询设备与摄像头绑定记录，并转换为响应 VO 返回

@@ -34,7 +34,7 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
      * @return 如果记录插入成功，则返回 true；否则返回 false
      */
     @Override
-    public boolean createRelation(SecurityDeviceVideoRelationReqVO relationVO) {
+    public Boolean createRelation(SecurityDeviceVideoRelationReqVO relationVO) {
         log.info("创建设备与摄像头绑定信息请求: {}", relationVO);
         SecurityDeviceVideoRelationDO relationDO = new SecurityDeviceVideoRelationDO();
         if (relationVO.getId() != null && !relationVO.getId().isEmpty()) {
@@ -46,7 +46,7 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
             }
         }
         relationDO.setCameraId(relationVO.getCameraId());
-        relationDO.setDeviceCode(relationVO.getThirdId());
+        relationDO.setDeviceCode(relationVO.getDeviceCode());
         relationDO.setCreateTime(LocalDateTime.now());
         relationDO.setUpdateTime(LocalDateTime.now());
         int result = relationMapper.insert(relationDO);
@@ -60,7 +60,7 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
      * @return 如果记录更新成功，则返回 true；否则返回 false
      */
     @Override
-    public boolean updateRelation(SecurityDeviceVideoRelationReqVO relationVO) {
+    public Boolean updateRelation(SecurityDeviceVideoRelationReqVO relationVO) {
         log.info("更新设备与摄像头绑定信息请求: {}", relationVO);
         SecurityDeviceVideoRelationDO relationDO = new SecurityDeviceVideoRelationDO();
         if (relationVO.getId() == null || relationVO.getId().isEmpty()) {
@@ -74,7 +74,7 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
             return false;
         }
         relationDO.setCameraId(relationVO.getCameraId());
-        relationDO.setDeviceCode(relationVO.getThirdId());
+        relationDO.setDeviceCode(relationVO.getDeviceCode());
         relationDO.setUpdateTime(LocalDateTime.now());
         int result = relationMapper.updateById(relationDO);
         return result > 0;
@@ -87,7 +87,7 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
      * @return 如果记录删除成功，则返回 true；否则返回 false
      */
     @Override
-    public boolean deleteRelation(Long id) {
+    public Boolean deleteRelation(Long id) {
         log.info("删除设备与摄像头绑定记录, id: {}", id);
         int result = relationMapper.deleteById(id);
         return result > 0;

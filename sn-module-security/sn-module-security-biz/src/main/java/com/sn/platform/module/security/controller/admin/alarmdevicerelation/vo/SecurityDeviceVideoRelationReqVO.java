@@ -18,8 +18,8 @@ public class SecurityDeviceVideoRelationReqVO {
     @NotBlank(message = "摄像头第三方标识不能为空")
     private String cameraId;
 
-    @Schema(description = "设备第三方标识", requiredMode = Schema.RequiredMode.REQUIRED, example = "abc123")
-    @NotBlank(message = "设备第三方标识不能为空")
-    private String thirdId;
+    @Schema(description = "设备编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "abc123")
+    @NotBlank(message = "设备编号不能为空")
+    private String deviceCode;
 }
 
