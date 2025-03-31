@@ -11,6 +11,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.TypeReference;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -37,6 +38,7 @@ import com.sn.platform.module.assets.controller.admin.deviceruntime.vo.RunningSt
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmPointRunCountRespVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
+import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductPageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceExportReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
@@ -296,6 +298,29 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public PageResult<DeviceDO> getDevicePage(DevicePageReqVO pageReqVO) {
         return deviceMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public PageResult<DeviceDO> pageNotVideo(DevicePageReqVO pageReqVO) {
+
+        ProductPageReqVO productPageReqVO = new ProductPageReqVO();
+        productPageReqVO.setProductCode("video_channel");
+        List<ProductDO> list = productMapper.selectPage(productPageReqVO).getList();
+        if (ObjectUtil.isNotNull(list) && list.size() > 0){
+            ProductDO productDO = list.get(0);
+            String productId = productDO.getId();
+            // 根据请求中的页码和每页条数构造分页对象
+            Page<DeviceDO> page = new Page<>(pageReqVO.getPageNo(), pageReqVO.getPageSize());
+            LambdaQueryWrapper<DeviceDO> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.ne(DeviceDO::getProductId, productId);
+            // 调用 deviceMapper.selectPage 执行分页查询
+            IPage<DeviceDO> iPage = deviceMapper.selectPage(page, queryWrapper);
+            // 将查询结果封装到 PageResult 中返回
+            return new PageResult<>(iPage.getRecords(), iPage.getTotal());
+        }
+        // 将查询结果封装到 PageResult 中返回
+        return new PageResult<>();
+
     }
 
     @Override
