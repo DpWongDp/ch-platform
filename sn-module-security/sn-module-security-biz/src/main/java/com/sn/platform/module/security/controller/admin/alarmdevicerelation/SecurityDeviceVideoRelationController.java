@@ -11,11 +11,9 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import lombok.extern.slf4j.Slf4j;
-import java.util.List;
 
 /**
  * 管理后台 - 设备与摄像头绑定
@@ -38,7 +36,6 @@ public class SecurityDeviceVideoRelationController {
      */
     @PostMapping("/create")
     @Operation(summary = "创建设备与摄像头绑定信息")
-    @PreAuthorize("@ss.hasPermission('security:device-video-relation:create')")
     public CommonResult<String> createRelation(@Valid @RequestBody SecurityDeviceVideoRelationReqVO relationVO) {
         log.info("接收到创建设备与摄像头绑定信息请求: {}", relationVO);
         boolean result = relationService.createRelation(relationVO);
@@ -53,7 +50,6 @@ public class SecurityDeviceVideoRelationController {
      */
     @PutMapping("/update")
     @Operation(summary = "更新设备与摄像头绑定信息")
-    @PreAuthorize("@ss.hasPermission('security:device-video-relation:update')")
     public CommonResult<Boolean> updateRelation(@Valid @RequestBody SecurityDeviceVideoRelationReqVO relationVO) {
         log.info("接收到更新设备与摄像头绑定信息请求: {}", relationVO);
         boolean result = relationService.updateRelation(relationVO);
@@ -69,7 +65,6 @@ public class SecurityDeviceVideoRelationController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除设备与摄像头绑定信息")
     @Parameter(name = "id", description = "主键id", required = true)
-    @PreAuthorize("@ss.hasPermission('security:device-video-relation:delete')")
     public CommonResult<Boolean> deleteRelation(@RequestParam("id") Long id) {
         log.info("接收到删除设备与摄像头绑定信息请求, id: {}", id);
         relationService.deleteRelation(id);
@@ -85,7 +80,6 @@ public class SecurityDeviceVideoRelationController {
     @GetMapping("/get")
     @Operation(summary = "获取设备与摄像头绑定信息")
     @Parameter(name = "id", description = "主键id", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('security:device-video-relation:query')")
     public CommonResult<SecurityDeviceVideoRelationRespVO> getRelation(@RequestParam("id") Long id) {
         log.info("接收到查询设备与摄像头绑定信息请求, id: {}", id);
         SecurityDeviceVideoRelationRespVO respVO = relationService.getRelationById(id);
@@ -100,7 +94,6 @@ public class SecurityDeviceVideoRelationController {
      */
     @PostMapping("/get-page")
     @Operation(summary = "分页获取设备与摄像头绑定信息列表")
-    @PreAuthorize("@ss.hasPermission('security:device-video-relation:query')")
     public CommonResult<PageResult<SecurityDeviceVideoRelationRespVO>> getRelationPage(@Valid @RequestBody SecurityDeviceVideoRelationPageVO pageVO) {
         log.info("接收到分页查询设备与摄像头绑定信息请求: {}", pageVO);
         PageResult<SecurityDeviceVideoRelationRespVO> pageResult = relationService.getRelationPage(pageVO);
