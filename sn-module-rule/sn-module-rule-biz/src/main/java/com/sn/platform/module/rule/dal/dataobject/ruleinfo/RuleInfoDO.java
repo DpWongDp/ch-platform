@@ -3,7 +3,7 @@ package com.sn.platform.module.rule.dal.dataobject.ruleinfo;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
+import com.sn.platform.framework.tenant.core.db.TenantBaseDO;
 import lombok.*;
 
 /**
@@ -19,7 +19,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class RuleInfoDO extends BaseDO {
+public class RuleInfoDO extends TenantBaseDO {
 
     /**
      * 主键ID

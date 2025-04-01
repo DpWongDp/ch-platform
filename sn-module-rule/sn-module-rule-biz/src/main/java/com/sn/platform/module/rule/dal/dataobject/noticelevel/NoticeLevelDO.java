@@ -52,4 +52,8 @@ public class NoticeLevelDO {
     @TableLogic
     private Boolean deleted;
 
+    /**
+     * 多租户编号
+     */
+    private Long tenantId;
 }
