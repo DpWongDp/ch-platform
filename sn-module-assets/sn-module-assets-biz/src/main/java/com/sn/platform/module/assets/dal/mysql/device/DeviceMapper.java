@@ -8,7 +8,10 @@ import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceOnlineRateRespDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
+import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationPageVO;
+import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
+import com.sn.platform.module.assets.dal.dataobject.devicevideorelation.DeviceVideoRelationDO;
 import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -88,6 +91,14 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @return
      */
     IPage<DeviceDO> selectBatchPage(IPage<DeviceDO> page, @Param("reqVO") DeviceBatchPageReqVO reqVO);
+
+    /**
+     * 分页获取非视频监控设备列表
+     * @param page 分页信息
+     * @param reqVO 入参
+     * @return 结果
+     */
+    IPage<DeviceVideoRelationRespVO> selectNotVideoPage(IPage<DeviceVideoRelationDO> page, @Param("reqVO") DeviceVideoRelationPageVO reqVO);
 
     /**
      * 查询设备列表

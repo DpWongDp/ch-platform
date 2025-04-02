@@ -1,18 +1,18 @@
-package com.sn.platform.module.security.dal.mysql.alarmdevicerelation;
+package com.sn.platform.module.assets.dal.mysql.devicevideorelation;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
-import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationPageVO;
-import com.sn.platform.module.security.dal.dataobject.alarmdevicerelation.SecurityDeviceVideoRelationDO;
+import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationPageVO;
+import com.sn.platform.module.assets.dal.dataobject.devicevideorelation.DeviceVideoRelationDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 设备与摄像头绑定 Mapper 接口
  */
 @Mapper
-public interface SecurityDeviceVideoRelationMapper extends BaseMapperX<SecurityDeviceVideoRelationDO> {
+public interface DeviceVideoRelationMapper extends BaseMapperX<DeviceVideoRelationDO> {
 
     /**
      * 分页查询设备与摄像头绑定记录
@@ -30,10 +30,8 @@ public interface SecurityDeviceVideoRelationMapper extends BaseMapperX<SecurityD
      * @param reqVO 查询请求 VO，包含查询条件
      * @return 返回 MyBatis‑Plus IPage 分页结果
      */
-    default IPage<SecurityDeviceVideoRelationDO> queryPage(Page<SecurityDeviceVideoRelationDO> page, SecurityDeviceVideoRelationPageVO reqVO) {
-        return this.selectPage(page, new LambdaQueryWrapperX<SecurityDeviceVideoRelationDO>()
-                .eqIfPresent(SecurityDeviceVideoRelationDO::getDeviceCode, reqVO.getDeviceCode())
-                .eqIfPresent(SecurityDeviceVideoRelationDO::getCameraId, reqVO.getCameraId())
-                .orderByDesc(SecurityDeviceVideoRelationDO::getId));
+    default IPage<DeviceVideoRelationDO> queryPage(Page<DeviceVideoRelationDO> page, DeviceVideoRelationPageVO reqVO) {
+        return this.selectPage(page, new LambdaQueryWrapperX<DeviceVideoRelationDO>()
+                .orderByDesc(DeviceVideoRelationDO::getId));
     }
 }

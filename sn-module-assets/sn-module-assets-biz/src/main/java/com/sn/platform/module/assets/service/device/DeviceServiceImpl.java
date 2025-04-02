@@ -143,6 +143,9 @@ public class DeviceServiceImpl implements DeviceService {
     org.springframework.core.io.Resource QR;
 
     @Resource
+    private DeviceService deviceService;
+    @Resource
+    @Lazy
     private DeviceMapper deviceMapper;
     @Resource
     @Lazy // 解决循环依赖
@@ -301,53 +304,6 @@ public class DeviceServiceImpl implements DeviceService {
         return deviceMapper.selectPage(pageReqVO);
     }
 
-    @Override
-    public PageResult<DeviceRelationDTO> pageNotVideo(DevicePageReqVO pageReqVO) {
-        // 1. 获取设备与摄像头绑定关系 map
-        Map<String, String> relationMap = securityApi.getRelation().getCheckedData();
-
-        // 2. 查询产品信息，产品代码为 "video_channel"
-        ProductPageReqVO productPageReqVO = new ProductPageReqVO();
-        productPageReqVO.setProductCode("video_channel");
-        List<ProductDO> productList = productMapper.selectPage(productPageReqVO).getList();
-
-        // 3. 如果没有查询到产品信息，则直接返回空的分页结果
-        if (ObjectUtil.isEmpty(productList)) {
-            return new PageResult<>();
-        }
-
-        // 4. 获取查询到的第一个产品的 id，作为视频产品的标识
-        String videoProductId = productList.get(0).getId();
-
-        // 5. 构造分页对象，根据请求中的页码和每页条数进行分页
-        Page<DeviceDO> page = new Page<>(pageReqVO.getPageNo(), pageReqVO.getPageSize());
-
-        // 6. 构造查询条件：排除产品 id 等于 videoProductId 的设备
-        LambdaQueryWrapper<DeviceDO> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.ne(DeviceDO::getProductId, videoProductId);
-
-        // 7. 执行分页查询，获取设备记录
-        IPage<DeviceDO> devicePage = deviceMapper.selectPage(page, queryWrapper);
-        List<DeviceDO> deviceRecords = devicePage.getRecords();
-
-        // 8. 遍历设备记录，转换为 DeviceRelationDTO 对象
-        List<DeviceRelationDTO> resultList = deviceRecords.stream().map(record -> {
-            DeviceRelationDTO dto = new DeviceRelationDTO();
-            // 复制设备基本属性到 DTO 中
-            BeanUtil.copyProperties(record, dto);
-            // 默认绑定状态设为未绑定（0）
-            dto.setBindStatus(0);
-            // 如果绑定关系 map 中存在该设备编码，则更新摄像头 ID 和绑定状态
-            if (relationMap.containsKey(record.getDeviceCode())) {
-                dto.setCameraId(relationMap.get(record.getDeviceCode()));
-                dto.setBindStatus(1);
-            }
-            return dto;
-        }).collect(Collectors.toList());
-
-        // 9. 将结果封装到 PageResult 中返回（包含数据列表和总记录数）
-        return new PageResult<>(resultList, devicePage.getTotal());
-    }
 
     @Override
     public PageResult<DeviceRespVO> getDeviceWithCategoryPage(DevicePageReqVO pageReqVO) {

@@ -1,4 +1,4 @@
-package com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo;
+package com.sn.platform.module.assets.controller.admin.devicevideorelation.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -9,7 +9,7 @@ import lombok.Data;
  */
 @Schema(description = "管理后台 - 设备与摄像头绑定新增/修改 Request VO")
 @Data
-public class SecurityDeviceVideoRelationReqVO {
+public class DeviceVideoRelationReqVO {
 
     @Schema(description = "主键ID", example = "15024")
     private String id;

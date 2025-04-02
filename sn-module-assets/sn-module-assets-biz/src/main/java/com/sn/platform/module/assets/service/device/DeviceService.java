@@ -95,14 +95,6 @@ public interface DeviceService {
     PageResult<DeviceDO> getDevicePage(DevicePageReqVO pageReqVO);
 
     /**
-     * 获得非视频设备信息分页
-     *
-     * @param pageReqVO 分页查询
-     * @return 设备信息分页
-     */
-    PageResult<DeviceRelationDTO> pageNotVideo(DevicePageReqVO pageReqVO);
-
-    /**
      * 获得设备信息分页
      *
      * @param pageReqVO 分页查询
