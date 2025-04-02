@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -137,5 +138,16 @@ public class SecurityDeviceVideoRelationServiceImpl implements SecurityDeviceVid
         pageResult.setList(listVO);
         pageResult.setTotal(iPage.getTotal());
         return pageResult;
+    }
+
+    @Override
+    public Map<String, String> getDeviceRelationMap() {
+        List<SecurityDeviceVideoRelationDO> relationDOList = relationMapper.selectList();
+        return relationDOList.stream()
+                .collect(Collectors.toMap(
+                        SecurityDeviceVideoRelationDO::getDeviceCode,
+                        SecurityDeviceVideoRelationDO::getCameraId,
+                        (existingValue, newValue) -> existingValue  // 当key重复时保留已有的值
+                ));
     }
 }

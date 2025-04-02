@@ -5,7 +5,7 @@ import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.S
 import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationReqVO;
 import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationRespVO;
 
-import java.util.List;
+import java.util.Map;
 
 /**
  * 设备与摄像头绑定 Service 接口
@@ -51,5 +51,13 @@ public interface SecurityDeviceVideoRelationService {
      * @return 返回封装分页数据的 PageResult 对象，包含响应 VO 列表、总记录数、当前页码、每页条数等信息
      */
     PageResult<SecurityDeviceVideoRelationRespVO> getRelationPage(SecurityDeviceVideoRelationPageVO pageVO);
+
+
+    /**
+     * 获取设备与摄像头绑定关系
+     *
+     * @return 返回一个map，key为设备编号，value为关联的摄像头
+     */
+    Map<String, String> getDeviceRelationMap();
 
 }

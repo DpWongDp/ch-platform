@@ -17,6 +17,7 @@ import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlRespMessageDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceRelationDTO;
 import com.sn.platform.module.assets.api.hk.HkBaseApi;
 import com.sn.platform.module.assets.api.hk.vo.CameraV2DTO;
 import com.sn.platform.module.assets.api.hk.vo.DeviceReqVO;
@@ -173,9 +174,9 @@ public class DeviceController {
     @GetMapping("/pageNotVideo")
     @Operation(summary = "获得非视频设备信息分页")
     @PreAuthorize("@ss.hasPermission('assets:device:query')")
-    public CommonResult<PageResult<DeviceRespVO>> pageNotVideo(@Valid DevicePageReqVO pageVO) {
-        PageResult<DeviceDO> pageResult = deviceService.pageNotVideo(pageVO);
-        return success(DeviceConvert.INSTANCE.convertPage(pageResult));
+    public CommonResult<PageResult<DeviceRelationDTO>> pageNotVideo(@Valid DevicePageReqVO pageVO) {
+        PageResult<DeviceRelationDTO> pageResult = deviceService.pageNotVideo(pageVO);
+        return success(pageResult);
     }
 
     @GetMapping("/with-category/page")

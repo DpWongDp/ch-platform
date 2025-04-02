@@ -3,6 +3,7 @@ package com.sn.platform.module.assets.service.device;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.module.assets.api.device.dto.DeviceRelationDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO;
@@ -99,7 +100,7 @@ public interface DeviceService {
      * @param pageReqVO 分页查询
      * @return 设备信息分页
      */
-    PageResult<DeviceDO> pageNotVideo(DevicePageReqVO pageReqVO);
+    PageResult<DeviceRelationDTO> pageNotVideo(DevicePageReqVO pageReqVO);
 
     /**
      * 获得设备信息分页

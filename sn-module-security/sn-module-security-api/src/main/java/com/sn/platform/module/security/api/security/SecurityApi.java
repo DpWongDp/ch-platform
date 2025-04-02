@@ -167,4 +167,8 @@ public interface SecurityApi {
     @Operation(summary = "告警工单完结情况统计(忽略租户)")
     CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(
             @RequestBody AlarmOrderFinishSituationReqDTO reqDTO);
+
+    @GetMapping(PREFIX + "/device-video-relation/getRelation")
+    @Operation(summary = "获取设备与摄像头绑定状态")
+    CommonResult<Map<String, String>> getRelation();
 }

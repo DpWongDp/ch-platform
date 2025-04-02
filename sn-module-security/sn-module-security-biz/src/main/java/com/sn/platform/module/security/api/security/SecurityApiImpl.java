@@ -32,6 +32,7 @@ import com.sn.platform.module.security.dal.mysql.weatherstation.WeatherStationMa
 import com.sn.platform.module.security.enums.DictTypeConstants;
 import com.sn.platform.module.security.enums.security.DictTypeEnum;
 import com.sn.platform.module.security.service.alarm.AlarmEventService;
+import com.sn.platform.module.security.service.alarmdevicerelation.SecurityDeviceVideoRelationService;
 import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
 import com.sn.platform.module.security.service.alarmrecord.report.AlarmReportServiceImpl;
 import com.sn.platform.module.system.api.dict.DictDataApi;
@@ -71,6 +72,9 @@ public class SecurityApiImpl implements SecurityApi {
 
     @Resource
     private WeatherStationMapper weatherStationMapper;
+
+    @Resource
+    private SecurityDeviceVideoRelationService deviceVideoRelationService;
 
     @Resource
     private DictDataApi dictDataApi;
@@ -475,5 +479,10 @@ public class SecurityApiImpl implements SecurityApi {
         CockpitAlarmOrderFinishSituationVO result = alarmReportService.analysisAlarmOrderCockpitByFinishSituationByPark(reqVO);
         AlarmOrderFinishSituationRespDTO respDTO = BeanUtil.toBean(result, AlarmOrderFinishSituationRespDTO.class);
         return success(respDTO);
+    }
+
+    @Override
+    public CommonResult<Map<String, String>> getRelation() {
+        return success(deviceVideoRelationService.getDeviceRelationMap());
     }
 }
