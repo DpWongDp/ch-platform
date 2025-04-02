@@ -45,7 +45,7 @@ public class RuleInfoDO extends TenantBaseDO {
     /**
      * 产品ID
      */
-    private Long productId;
+    private String productId;
     /**
      * 设备信息(取决于rule_type)
      */

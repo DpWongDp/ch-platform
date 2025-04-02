@@ -16,6 +16,7 @@ import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.ProductSimpleInfoDTO;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleInfoRespVO;
 import com.sn.platform.module.rule.dal.dataobject.ruleinfo.RuleInfoDO;
+import com.sn.platform.module.rule.dal.redis.RedisKeyConstants;
 import com.sn.platform.module.rule.domain.message.CustomMessage;
 import com.sn.platform.module.rule.service.ruleinfo.RuleInfoService;
 import com.sn.platform.module.rule.solt.CustomContext;
@@ -43,10 +44,6 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 @Slf4j
 @Component
 public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>> {
-    /**
-     * 缓存 key
-     */
-    private final String CACHE_PREFIX = "RULE_CACHE:REALTIME_MESSAGE:";
 
     @Resource
     private FlowExecutor flowExecutor;
@@ -68,7 +65,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
                 log.warn("[RealTimeMessageConsumer] 非法上报信息 message: [{}]", message);
                 return;
             }
-            TenantUtils.execute(customMessage.getPayload().getTenantId(), () -> {
+            TenantUtils.execute(message.getTenantId(), () -> {
                 // 设备信息
                 String thingId = message.getThingId();
                 DeviceRespDTO deviceInfo = getDevice(thingId);
@@ -115,18 +112,18 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
      * 获取生效的规则
      *
      * @param productId  产品ID
-     * @param deviceCode 设备编号
+     * @param thingId 第三方标识
      * @return 生效的规则列表
      */
-    private List<RuleInfoRespVO> getRuleInfoList(String productId, String deviceCode) {
-        String redisKey = CACHE_PREFIX + "RULE_INFO:" + deviceCode;
+    private List<RuleInfoRespVO> getRuleInfoList(String productId, String thingId) {
+        String redisKey = RedisKeyConstants.CACHE_PREFIX_RULE_INFO + thingId;
         if (redisUtil.hasKey(redisKey)) {
             List<RuleInfoRespVO> resultList = JSONUtil.toList(redisUtil.getStr(redisKey), RuleInfoRespVO.class);
             if (CollectionUtil.isNotEmpty(resultList)) {
                 return resultList;
             }
         }
-        List<RuleInfoDO> legalRuleInfoList = ruleInfoService.getLegalRuleInfoList(productId, deviceCode);
+        List<RuleInfoDO> legalRuleInfoList = ruleInfoService.getLegalRuleInfoList(productId, thingId);
         if (CollectionUtil.isEmpty(legalRuleInfoList)) {
             return List.of();
         }
@@ -141,7 +138,7 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
      * 通过产品ID获取产品信息
      */
     private ProductSimpleInfoDTO getProductInfo(String productId) {
-        String redisKey = CACHE_PREFIX + "PRODUCT:" + productId;
+        String redisKey = RedisKeyConstants.CACHE_PREFIX_PRODUCT + productId;
         if (redisUtil.hasKey(redisKey)) {
             ProductSimpleInfoDTO result = JSONUtil.toBean(redisUtil.getStr(redisKey), ProductSimpleInfoDTO.class);
             if (ObjectUtil.isNotNull(result) && StrUtil.isNotBlank(result.getId())) {
