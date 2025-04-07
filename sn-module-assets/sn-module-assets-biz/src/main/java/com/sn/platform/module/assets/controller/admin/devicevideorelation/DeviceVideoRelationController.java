@@ -80,15 +80,14 @@ public class DeviceVideoRelationController {
     /**
      * 获取设备与摄像头绑定信息
      *
-     * @param id 绑定信息的主键 id，示例值：1024
+     * @param deviceId 设备 id，示例值：1024
      * @return 返回绑定信息的响应 VO
      */
     @GetMapping("/get")
     @Operation(summary = "获取设备与摄像头绑定信息")
-    @Parameter(name = "id", description = "主键id", required = true, example = "1024")
-    public CommonResult<DeviceVideoRelationRespVO> getRelation(@RequestParam("id") Long id) {
-        log.info("接收到查询设备与摄像头绑定信息请求, id: {}", id);
-        DeviceVideoRelationRespVO respVO = relationService.getRelationById(id);
+    @Parameter(name = "deviceId", description = "设备id", required = true, example = "1024")
+    public CommonResult<DeviceVideoRelationRespVO> getRelation(@RequestParam("deviceId") String deviceId) {
+        DeviceVideoRelationRespVO respVO = relationService.getRelationById(deviceId);
         return CommonResult.success(respVO);
     }
 

@@ -44,10 +44,10 @@ public interface DeviceVideoRelationService {
     /**
      * 根据主键 id 查询设备与摄像头绑定记录，并转换为响应 VO 返回
      *
-     * @param id 记录的主键 id
+     * @param deviceId 设备 id
      * @return 返回对应的响应 VO 对象，如果未查询到则返回 null
      */
-    DeviceVideoRelationRespVO getRelationById(Long id);
+    DeviceVideoRelationRespVO getRelationById(String deviceId);
 
     /**
      * 分页查询设备与摄像头绑定记录，并转换为响应 VO 列表返回

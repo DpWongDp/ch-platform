@@ -14,9 +14,7 @@ import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.dataobject.devicevideorelation.DeviceVideoRelationDO;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.mysql.devicevideorelation.DeviceVideoRelationMapper;
-import com.sn.platform.module.assets.service.device.DeviceService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,13 +33,10 @@ public class DeviceVideoRelationServiceImpl implements DeviceVideoRelationServic
 
     private final DeviceVideoRelationMapper deviceVideoRelationMapper;
     private final DeviceMapper deviceMapper;
-    private final DeviceService deviceService;
 
-    public DeviceVideoRelationServiceImpl(DeviceVideoRelationMapper deviceVideoRelationMapper, DeviceMapper deviceMapper,
-                                          @Lazy DeviceService deviceService) {
+    public DeviceVideoRelationServiceImpl(DeviceVideoRelationMapper deviceVideoRelationMapper, DeviceMapper deviceMapper) {
         this.deviceVideoRelationMapper = deviceVideoRelationMapper;
         this.deviceMapper = deviceMapper;
-        this.deviceService = deviceService;
     }
 
     /**
@@ -136,15 +131,17 @@ public class DeviceVideoRelationServiceImpl implements DeviceVideoRelationServic
     /**
      * 根据主键 id 查询设备与摄像头绑定记录，并将 DO 转换为响应 VO 返回。
      *
-     * @param id 记录的主键 id
+     * @param deviceId 设备id
      * @return 返回对应的响应 VO 对象，如果未查询到则返回 null
      */
     @Override
-    public DeviceVideoRelationRespVO getRelationById(Long id) {
-        log.info("查询设备与摄像头绑定记录, id: {}", id);
-        DeviceVideoRelationDO relationDO = deviceVideoRelationMapper.selectById(id);
-        if (relationDO == null) {
-            return null;
+    public DeviceVideoRelationRespVO getRelationById(String deviceId) {
+        DeviceVideoRelationDO relationDO = deviceVideoRelationMapper.selectOne(Wrappers.<DeviceVideoRelationDO>lambdaQuery()
+                .eq(DeviceVideoRelationDO::getDeviceId, deviceId));
+        if (ObjectUtil.isNull(relationDO)) {
+            DeviceVideoRelationRespVO relationVO = new DeviceVideoRelationRespVO();
+            relationVO.setDeviceId(deviceId);
+            return relationVO;
         }
         // 将 DO 转换为 RespVO
         return BeanUtils.toBean(relationDO, DeviceVideoRelationRespVO.class);
