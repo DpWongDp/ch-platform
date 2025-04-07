@@ -98,22 +98,25 @@ public class DeviceVideoRelationServiceImpl implements DeviceVideoRelationServic
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean bindRelation(DeviceVideoRelationReqVO relationVO) {
-        List<DeviceVideoRelationDO> deviceVideoRelationList = deviceVideoRelationMapper.selectList(Wrappers.<DeviceVideoRelationDO>lambdaQuery()
-                .eq(DeviceVideoRelationDO::getDeviceId, relationVO.getDeviceId()));
-        if(CollectionUtil.isNotEmpty(deviceVideoRelationList)){
-            deviceVideoRelationMapper.deleteByIds(deviceVideoRelationList.stream()
-                    .map(DeviceVideoRelationDO::getId).collect(Collectors.toList()));
+        String[] deviceIds = relationVO.getDeviceIds().split(",");
+        for (String deviceId : deviceIds) {
+            List<DeviceVideoRelationDO> deviceVideoRelationList = deviceVideoRelationMapper.selectList(Wrappers.<DeviceVideoRelationDO>lambdaQuery()
+                    .eq(DeviceVideoRelationDO::getDeviceId, deviceId));
+            if(CollectionUtil.isNotEmpty(deviceVideoRelationList)){
+                deviceVideoRelationMapper.deleteByIds(deviceVideoRelationList.stream()
+                        .map(DeviceVideoRelationDO::getId).collect(Collectors.toList()));
+            }
+            DeviceVideoRelationDO deviceVideoRelationDO = new DeviceVideoRelationDO();
+            deviceVideoRelationDO.setDeviceId(deviceId);
+            DeviceDO cameraDevice = deviceMapper.selectById(relationVO.getCameraId());
+            if(ObjectUtil.isNull(cameraDevice)){
+                throw exception("摄像头设备信息不存在");
+            }
+            deviceVideoRelationDO.setCameraId(cameraDevice.getId());
+            deviceVideoRelationDO.setCameraName(cameraDevice.getDeviceName());
+            deviceVideoRelationDO.setCameraThirdId(cameraDevice.getThirdId());
+            deviceVideoRelationMapper.insert(deviceVideoRelationDO);
         }
-        DeviceVideoRelationDO deviceVideoRelationDO = new DeviceVideoRelationDO();
-        deviceVideoRelationDO.setDeviceId(relationVO.getDeviceId());
-        DeviceDO cameraDevice = deviceMapper.selectById(relationVO.getCameraId());
-        if(ObjectUtil.isNull(cameraDevice)){
-            throw exception("摄像头设备信息不存在");
-        }
-        deviceVideoRelationDO.setCameraId(cameraDevice.getId());
-        deviceVideoRelationDO.setCameraName(cameraDevice.getDeviceName());
-        deviceVideoRelationDO.setCameraThirdId(cameraDevice.getThirdId());
-        deviceVideoRelationMapper.insert(deviceVideoRelationDO);
         return true;
     }
 
