@@ -12,6 +12,7 @@ import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.mysql.devicevideorelation.DeviceVideoRelationMapper;
 import com.sn.platform.module.assets.service.device.DeviceService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -28,7 +29,7 @@ public class DeviceVideoRelationServiceImpl implements DeviceVideoRelationServic
     private final DeviceService deviceService;
 
     public DeviceVideoRelationServiceImpl(DeviceVideoRelationMapper deviceVideoRelationMapper, DeviceMapper deviceMapper,
-                                          DeviceService deviceService) {
+                                          @Lazy DeviceService deviceService) {
         this.deviceVideoRelationMapper = deviceVideoRelationMapper;
         this.deviceMapper = deviceMapper;
         this.deviceService = deviceService;

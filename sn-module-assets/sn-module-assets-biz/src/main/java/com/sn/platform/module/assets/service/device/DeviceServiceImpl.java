@@ -11,7 +11,6 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.TypeReference;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -31,7 +30,6 @@ import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
-import com.sn.platform.module.assets.api.device.dto.DeviceRelationDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisStatisticRespVO;
@@ -39,7 +37,6 @@ import com.sn.platform.module.assets.controller.admin.deviceruntime.vo.RunningSt
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmPointRunCountRespVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
-import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductPageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceExportReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
@@ -142,8 +139,6 @@ public class DeviceServiceImpl implements DeviceService {
     @Value("classpath:QR.png")
     org.springframework.core.io.Resource QR;
 
-    @Resource
-    private DeviceService deviceService;
     @Resource
     @Lazy
     private DeviceMapper deviceMapper;
