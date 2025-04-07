@@ -712,7 +712,7 @@
 
     <select id="selectNotVideoPage" resultType="com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationRespVO">
         SELECT dvr.id,d.id deviceId,d.device_name deviceName,d.product_id,d.product_name,
-               d.space_id,d.space_name,dvr.camera_id cameraId,dvr.camera_name cameraName,dvr.camera_third_id cameraThirdId
+               d.space_id,d.space_name,dvr.camera_id,dvr.camera_name,dvr.camera_third_id
         FROM assets_device d
         LEFT JOIN assets_product p ON d.product_id = p.id
         LEFT JOIN assets_product_category pc ON p.classified_id = pc.id
