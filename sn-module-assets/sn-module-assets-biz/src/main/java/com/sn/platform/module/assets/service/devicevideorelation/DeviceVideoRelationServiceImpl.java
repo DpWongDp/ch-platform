@@ -2,6 +2,7 @@ package com.sn.platform.module.assets.service.devicevideorelation;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -104,8 +105,8 @@ public class DeviceVideoRelationServiceImpl implements DeviceVideoRelationServic
             DeviceVideoRelationDO deviceVideoRelationDO = new DeviceVideoRelationDO();
             deviceVideoRelationDO.setDeviceId(deviceId);
             DeviceDO cameraDevice = deviceMapper.selectById(relationVO.getCameraId());
-            if(ObjectUtil.isNull(cameraDevice)){
-                throw exception("摄像头设备信息不存在");
+            if(ObjectUtil.isNull(cameraDevice) || StrUtil.isBlank(cameraDevice.getThirdId())){
+                throw exception("摄像头设备信息不存在或者无第三方标识");
             }
             deviceVideoRelationDO.setCameraId(cameraDevice.getId());
             deviceVideoRelationDO.setCameraName(cameraDevice.getDeviceName());
