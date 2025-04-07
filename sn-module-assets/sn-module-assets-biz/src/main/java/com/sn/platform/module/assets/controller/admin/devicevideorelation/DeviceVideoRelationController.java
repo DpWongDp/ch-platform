@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @Tag(name = "管理后台 - 设备与摄像头绑定")
 @RestController
-@RequestMapping("/device/device-video-relation")
+@RequestMapping("/assets/device-video-relation")
 @Validated
 @Slf4j
 public class DeviceVideoRelationController {
@@ -54,6 +54,12 @@ public class DeviceVideoRelationController {
         log.info("接收到更新设备与摄像头绑定信息请求: {}", relationVO);
         boolean result = relationService.updateRelation(relationVO);
         return CommonResult.success(result);
+    }
+
+    @PutMapping("/bind")
+    @Operation(summary = "绑定设备与摄像头")
+    public CommonResult<Boolean> bindRelation(@Valid @RequestBody DeviceVideoRelationReqVO relationVO) {
+        return CommonResult.success(relationService.bindRelation(relationVO));
     }
 
     /**

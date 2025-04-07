@@ -1,12 +1,16 @@
 package com.sn.platform.module.assets.service.devicevideorelation;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationPageVO;
 import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationReqVO;
 import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationRespVO;
+import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.dal.dataobject.devicevideorelation.DeviceVideoRelationDO;
 import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.mysql.devicevideorelation.DeviceVideoRelationMapper;
@@ -14,8 +18,13 @@ import com.sn.platform.module.assets.service.device.DeviceService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 
 /**
  * 设备与摄像头绑定 Service 实现类
@@ -84,6 +93,28 @@ public class DeviceVideoRelationServiceImpl implements DeviceVideoRelationServic
         relationDO.setUpdateTime(LocalDateTime.now());
         int result = deviceVideoRelationMapper.updateById(relationDO);
         return result > 0;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean bindRelation(DeviceVideoRelationReqVO relationVO) {
+        List<DeviceVideoRelationDO> deviceVideoRelationList = deviceVideoRelationMapper.selectList(Wrappers.<DeviceVideoRelationDO>lambdaQuery()
+                .eq(DeviceVideoRelationDO::getDeviceId, relationVO.getDeviceId()));
+        if(CollectionUtil.isNotEmpty(deviceVideoRelationList)){
+            deviceVideoRelationMapper.deleteByIds(deviceVideoRelationList.stream()
+                    .map(DeviceVideoRelationDO::getId).collect(Collectors.toList()));
+        }
+        DeviceVideoRelationDO deviceVideoRelationDO = new DeviceVideoRelationDO();
+        deviceVideoRelationDO.setDeviceId(relationVO.getDeviceId());
+        DeviceDO cameraDevice = deviceMapper.selectById(relationVO.getCameraId());
+        if(ObjectUtil.isNull(cameraDevice)){
+            throw exception("摄像头设备信息不存在");
+        }
+        deviceVideoRelationDO.setCameraId(cameraDevice.getId());
+        deviceVideoRelationDO.setCameraName(cameraDevice.getDeviceName());
+        deviceVideoRelationDO.setCameraThirdId(cameraDevice.getThirdId());
+        deviceVideoRelationMapper.insert(deviceVideoRelationDO);
+        return true;
     }
 
     /**

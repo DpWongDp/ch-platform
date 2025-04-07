@@ -19,7 +19,7 @@ public class DeviceVideoRelationReqVO {
     private String cameraId;
 
     @Schema(description = "设备编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "abc123")
-    @NotBlank(message = "设备编号不能为空")
-    private String deviceCode;
+    @NotBlank(message = "设备ID不能为空")
+    private String deviceId;
 }
 

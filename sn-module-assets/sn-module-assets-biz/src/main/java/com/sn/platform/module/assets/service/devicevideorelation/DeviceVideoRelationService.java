@@ -27,6 +27,13 @@ public interface DeviceVideoRelationService {
     Boolean updateRelation(DeviceVideoRelationReqVO relationVO);
 
     /**
+     * 绑定设备与摄像头
+     * @param relationVO 绑定信息
+     * @return 结果
+     */
+    Boolean bindRelation(DeviceVideoRelationReqVO relationVO);
+
+    /**
      * 根据主键 id 删除设备与摄像头绑定记录
      *
      * @param id 记录的主键 id
