@@ -9,6 +9,7 @@ import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.Parki
 import com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingSpaceRespVO;
 import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
 import com.sn.platform.module.security.dal.mysql.parkinginfo.ParkingInfoMapper;
+import com.sn.platform.module.security.enums.parking.ParkingInfoEnum;
 import com.sn.platform.module.security.service.parkinginfo.ParkingInfoService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -93,12 +94,25 @@ public class ParkingInfoServiceImpl extends ServiceImpl<ParkingInfoMapper, Parki
         if (CollUtil.isEmpty(parkingInfoList)) {
             return respVO;
         }
-        int total = parkingInfoList.stream().mapToInt(info -> Optional.ofNullable(info.getTotalSpace()).orElse(0)).sum();
-        int remain = parkingInfoList.stream().mapToInt(info -> Optional.ofNullable(info.getRemainSpace()).orElse(0)).sum();
-        int used = total - remain;
-        respVO.setTotal(total);
-        respVO.setRemain(remain);
-        respVO.setUsed(used);
+        respVO.setInTotal(parkingInfoList.stream().filter(e -> ParkingInfoEnum.IN.getCode().equals(e.getCode()))
+                .mapToInt(info -> Optional.ofNullable(info.getTotalSpace())
+                        .orElse(0)).sum());
+        respVO.setOutTotal(parkingInfoList.stream().filter(e -> ParkingInfoEnum.OUT.getCode().equals(e.getCode()))
+                .mapToInt(info -> Optional.ofNullable(info.getTotalSpace())
+                        .orElse(0)).sum());
+        respVO.setTotal(respVO.getInTotal() + respVO.getOutTotal());
+
+        respVO.setInRemain(parkingInfoList.stream().filter(e -> ParkingInfoEnum.IN.getCode().equals(e.getCode()))
+                .mapToInt(info -> Optional.ofNullable(info.getRemainSpace())
+                        .orElse(0)).sum());
+        respVO.setOutRemain(parkingInfoList.stream().filter(e -> ParkingInfoEnum.OUT.getCode().equals(e.getCode()))
+                .mapToInt(info -> Optional.ofNullable(info.getRemainSpace())
+                        .orElse(0)).sum());
+        respVO.setRemain(respVO.getInRemain() + respVO.getOutRemain());
+
+        respVO.setInUsed(respVO.getInTotal() - respVO.getInRemain());
+        respVO.setOutUsed(respVO.getOutTotal() - respVO.getOutRemain());
+        respVO.setUsed(respVO.getTotal() - respVO.getRemain());
         return respVO;
     }
 
