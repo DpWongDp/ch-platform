@@ -70,20 +70,20 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
                 String thingId = message.getThingId();
                 DeviceRespDTO deviceInfo = getDevice(thingId);
                 if (ObjectUtil.isNull(deviceInfo)) {
-                    log.warn("[RealTimeMessageConsumer] 设备不存在, deviceCode: [{}] ", thingId);
+                    log.warn("[RealTimeMessageConsumer] 设备不存在, thirdId: [{}] ", thingId);
                     return;
                 }
                 // 产品信息
                 String productId = deviceInfo.getProductId();
                 ProductSimpleInfoDTO productInfo = this.getProductInfo(productId);
                 if (ObjectUtil.isNull(productInfo)) {
-                    log.warn("[RealTimeMessageConsumer] 产品不存在, deviceCode: [{}], productId: [{}]", thingId, productId);
+                    log.warn("[RealTimeMessageConsumer] 产品不存在, thirdId: [{}], productId: [{}]", thingId, productId);
                     return;
                 }
                 // 生效规则
                 List<RuleInfoRespVO> ruleInfoList = getRuleInfoList(productInfo.getId(), thingId);
                 if (CollectionUtil.isEmpty(ruleInfoList)) {
-                    log.warn("[RealTimeMessageConsumer] 没有生效的规则, deviceCode: [{}], productId: [{}]", thingId, productId);
+                    log.warn("[RealTimeMessageConsumer] 没有生效的规则, thirdId: [{}], productId: [{}]", thingId, productId);
                     return;
                 }
 
@@ -96,7 +96,8 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
 
                     // success
                     String traceId = Optional.ofNullable(message.getMessageId())
-                            .filter(StrUtil::isBlankIfStr).orElse(IdUtil.fastSimpleUUID());
+                            .filter(StrUtil::isBlankIfStr)
+                            .orElse(IdUtil.fastSimpleUUID()) + "_" + info.getId();
                     LiteflowResponse response = flowExecutor.execute2RespWithRid(
                             "ruleEngineChain", message.getPayload(), traceId, customContext);
                     log.debug("[RealTimeMessageConsumer] Liteflow Response execute chainId:[{}] success:[{}] message:[{}]",

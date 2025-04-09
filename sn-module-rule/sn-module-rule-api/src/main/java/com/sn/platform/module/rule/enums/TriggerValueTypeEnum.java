@@ -15,7 +15,9 @@ public enum TriggerValueTypeEnum {
     
     bool,
     
-    number
+    number,
+
+    string,
     ;
     
     public String getId() {

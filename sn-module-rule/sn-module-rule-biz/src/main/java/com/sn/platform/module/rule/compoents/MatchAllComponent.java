@@ -68,20 +68,31 @@ public class MatchAllComponent extends NodeComponent {
                     // for cancel alarm
                     mismatchTriggerList.add(triggerVO);
                 }
-            } else if (StrUtil.equals(TriggerValueTypeEnum.bool.getId(), triggerVO.getType())){
+            } else if (StrUtil.equals(TriggerValueTypeEnum.bool.getId(), triggerVO.getType())) {
                 // bool 类型
                 boolean destination = BooleanUtil.toBoolean(thresholdValue);
                 boolean target = BooleanUtil.toBooleanObject(String.valueOf(value));
-                if (destination == target  && matched) {
+                if (destination == target && matched) {
                     matchTriggerList.add(triggerVO);
                 } else if (context.getAutoCancel()) {
                     // for cancel alarm
                     matched = false;
                     mismatchTriggerList.add(triggerVO);
                 }
+            } else if (StrUtil.equals(TriggerValueTypeEnum.string.getId(), triggerVO.getType())) {
+                // 2025年4月9日: 支持字符串格式（当前类型只支持 == ）
+                String destination = StrUtil.toStringOrNull(thresholdValue);
+                String target = StrUtil.toStringOrNull(value);
+                if (StrUtil.equals(target, destination) && matched) {
+                    matchTriggerList.add(triggerVO);
+                } else if (context.getAutoCancel()) {
+                    matched = false;
+                    // for cancel alarm
+                    mismatchTriggerList.add(triggerVO);
+                }
             } else {
                 // unknown
-                log.warn("[MatchAllComponent] 未知数据类型: [{}]", JSONUtil.toJsonStr(triggerVO));
+                log.warn("[MatchAllComponent] 当前规则类型不匹配: [{}], 详细见 TriggerValueTypeEnum", JSONUtil.toJsonStr(triggerVO));
                 return;
             }
         }
@@ -107,16 +118,6 @@ public class MatchAllComponent extends NodeComponent {
             ending();
         }
     }
-    
-    // @Override
-    // public boolean isAccess() {
-    //     CustomContext context = this.getContextBean(CustomContext.class);
-    //     boolean isEqual = StrUtil.equals(context.getTriggerType(), TriggerTypeEnum.matchAll.getId());
-    //     if (!isEqual) {
-    //         ending();
-    //     }
-    //     return isEqual;
-    // }
     
     private void ending() {
         this.setIsEnd(true);
