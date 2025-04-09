@@ -216,8 +216,8 @@ public class DeviceMessageHandler {
             Map<String, Object> map = payload.getProperties();
             CustomMessage ruleMessage = CustomMessage.builder()
                     .messageId(IdUtil.fastSimpleUUID())
-                    // 这里传递的值是 deviceCode
-                    .thingId(device.getDeviceCode())
+                    // 2025年4月9日： 修改传递的值是 thirdId
+                    .thingId(device.getThirdId())
                     .messageType(RULE_MESSAGE)
                     .payload(map)
                     .timestamp(System.currentTimeMillis())

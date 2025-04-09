@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
@@ -1492,18 +1493,24 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public DeviceDO getDeviceByThirdId(String thirdId) {
-        DeviceDO deviceDO = JSONUtil.toBean(redisUtil.getStr(RedisKeyConstants.DEVICE_INFO + ":" + thirdId), DeviceDO.class);
+        String key = RedisKeyConstants.DEVICE_INFO + ":" + thirdId;
+        DeviceDO deviceDO = JSONUtil.toBean(redisUtil.getStr(key), DeviceDO.class);
         if (ObjectUtil.isNotNull(deviceDO) && StrUtil.isNotBlank(deviceDO.getId())) {
             return deviceDO;
         }
-        List<DeviceDO> deviceList = deviceMapper.selectList(Wrappers.<DeviceDO>lambdaQuery()
-                .eq(DeviceDO::getThirdId, thirdId).eq(DeviceDO::getDeleted, 0));
-        if (CollUtil.isEmpty(deviceList)) {
-            log.warn("[getDeviceByThirdId]当前第三方标识未录入系统:[{}]", thirdId);
+        DeviceDO result = deviceMapper.selectOne(
+                Wrappers.<DeviceDO>lambdaQuery()
+                        .eq(DeviceDO::getThirdId, thirdId)
+                        .eq(DeviceDO::getDeleted, 0)
+        );
+        if (ObjectUtil.isNull(result)) {
+            redisUtil.del(key);
+            log.warn("[getDeviceByThirdId] 当前第三方标识未录入系统:[{}]", thirdId);
             return null;
         }
-        redisUtil.set(RedisKeyConstants.DEVICE_INFO + ":" + thirdId, JSONUtil.toJsonStr(deviceList.get(0)),
-                60 * 60 * 24 * 7);
-        return deviceList.get(0);
+        // 添加随机值，防止批量过期
+        int solt = RandomUtil.randomInt(100, 1000);
+        redisUtil.set(key, JSONUtil.toJsonStr(result), 60 * 60 * 2 + solt);
+        return JSONUtil.toBean(redisUtil.getStr(key), DeviceDO.class);
     }
 }
