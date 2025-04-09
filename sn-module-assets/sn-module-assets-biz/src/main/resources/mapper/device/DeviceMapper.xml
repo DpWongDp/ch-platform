@@ -710,4 +710,28 @@
         ORDER BY onlineRate DESC
     </select>
 
+    <select id="selectNotVideoPage" resultType="com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationRespVO">
+        SELECT dvr.id,d.id deviceId,d.device_name deviceName,d.product_id,d.product_name,
+               d.space_id,d.space_name,dvr.camera_id,dvr.camera_name,dvr.camera_third_id
+        FROM assets_device d
+        LEFT JOIN assets_product p ON d.product_id = p.id
+        LEFT JOIN assets_product_category pc ON p.classified_id = pc.id
+        LEFT JOIN assets_device_video_relation dvr ON d.id = dvr.device_id
+        <where>
+            AND d.deleted = 0 AND p.deleted =0 AND pc.deleted= 0 AND pc.category_code != 'videoSystem'
+            <if test="reqVO.deviceName != null and reqVO.deviceName  !=''">
+                AND d.device_name LIKE CONCAT('%',#{reqVO.deviceName,jdbcType=VARCHAR},'%')
+            </if>
+            <if test="reqVO.productId != null and reqVO.productId  !=''">
+                AND p.id = #{reqVO.productId}
+            </if>
+            <if test="reqVO.spaceId != null and reqVO.spaceId  !=''">
+                and d.space_id = #{reqVO.spaceId}
+            </if>
+            <if test="reqVO.cameraName != null and reqVO.cameraName  !=''">
+                and dvr.camera_name LIKE CONCAT('%',#{reqVO.cameraName},'%')
+            </if>
+        </where>
+    </select>
+
 </mapper>

@@ -170,14 +170,6 @@ public class DeviceController {
         return success(DeviceConvert.INSTANCE.convertPage(pageResult));
     }
 
-    @GetMapping("/pageNotVideo")
-    @Operation(summary = "获得非视频设备信息分页")
-    @PreAuthorize("@ss.hasPermission('assets:device:query')")
-    public CommonResult<PageResult<DeviceRespVO>> pageNotVideo(@Valid DevicePageReqVO pageVO) {
-        PageResult<DeviceDO> pageResult = deviceService.pageNotVideo(pageVO);
-        return success(DeviceConvert.INSTANCE.convertPage(pageResult));
-    }
-
     @GetMapping("/with-category/page")
     @Operation(summary = "获得设备信息分页")
     @PreAuthorize("@ss.hasPermission('assets:device:query')")

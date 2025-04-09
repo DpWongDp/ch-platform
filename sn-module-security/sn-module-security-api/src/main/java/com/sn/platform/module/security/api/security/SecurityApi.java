@@ -167,4 +167,5 @@ public interface SecurityApi {
     @Operation(summary = "告警工单完结情况统计(忽略租户)")
     CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(
             @RequestBody AlarmOrderFinishSituationReqDTO reqDTO);
+
 }

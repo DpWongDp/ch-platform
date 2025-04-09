@@ -1,11 +1,11 @@
-package com.sn.platform.module.security.controller.admin.alarmdevicerelation;
+package com.sn.platform.module.assets.controller.admin.devicevideorelation;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationPageVO;
-import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationReqVO;
-import com.sn.platform.module.security.controller.admin.alarmdevicerelation.vo.SecurityDeviceVideoRelationRespVO;
-import com.sn.platform.module.security.service.alarmdevicerelation.SecurityDeviceVideoRelationService;
+import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationPageVO;
+import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationReqVO;
+import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationRespVO;
+import com.sn.platform.module.assets.service.devicevideorelation.DeviceVideoRelationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,13 +20,13 @@ import org.springframework.web.bind.annotation.*;
  */
 @Tag(name = "管理后台 - 设备与摄像头绑定")
 @RestController
-@RequestMapping("/security/device-video-relation")
+@RequestMapping("/assets/device-video-relation")
 @Validated
 @Slf4j
-public class SecurityDeviceVideoRelationController {
+public class DeviceVideoRelationController {
 
     @Resource
-    private SecurityDeviceVideoRelationService relationService;
+    private DeviceVideoRelationService relationService;
 
     /**
      * 创建设备与摄像头绑定信息
@@ -36,7 +36,7 @@ public class SecurityDeviceVideoRelationController {
      */
     @PostMapping("/create")
     @Operation(summary = "创建设备与摄像头绑定信息")
-    public CommonResult<String> createRelation(@Valid @RequestBody SecurityDeviceVideoRelationReqVO relationVO) {
+    public CommonResult<String> createRelation(@Valid @RequestBody DeviceVideoRelationReqVO relationVO) {
         log.info("接收到创建设备与摄像头绑定信息请求: {}", relationVO);
         boolean result = relationService.createRelation(relationVO);
         return result ? CommonResult.success("创建成功") : CommonResult.success("创建失败");
@@ -50,10 +50,16 @@ public class SecurityDeviceVideoRelationController {
      */
     @PutMapping("/update")
     @Operation(summary = "更新设备与摄像头绑定信息")
-    public CommonResult<Boolean> updateRelation(@Valid @RequestBody SecurityDeviceVideoRelationReqVO relationVO) {
+    public CommonResult<Boolean> updateRelation(@Valid @RequestBody DeviceVideoRelationReqVO relationVO) {
         log.info("接收到更新设备与摄像头绑定信息请求: {}", relationVO);
         boolean result = relationService.updateRelation(relationVO);
         return CommonResult.success(result);
+    }
+
+    @PutMapping("/bind")
+    @Operation(summary = "绑定设备与摄像头")
+    public CommonResult<Boolean> bindRelation(@Valid @RequestBody DeviceVideoRelationReqVO relationVO) {
+        return CommonResult.success(relationService.bindRelation(relationVO));
     }
 
     /**
@@ -74,15 +80,14 @@ public class SecurityDeviceVideoRelationController {
     /**
      * 获取设备与摄像头绑定信息
      *
-     * @param id 绑定信息的主键 id，示例值：1024
+     * @param deviceId 设备 id，示例值：1024
      * @return 返回绑定信息的响应 VO
      */
     @GetMapping("/get")
     @Operation(summary = "获取设备与摄像头绑定信息")
-    @Parameter(name = "id", description = "主键id", required = true, example = "1024")
-    public CommonResult<SecurityDeviceVideoRelationRespVO> getRelation(@RequestParam("id") Long id) {
-        log.info("接收到查询设备与摄像头绑定信息请求, id: {}", id);
-        SecurityDeviceVideoRelationRespVO respVO = relationService.getRelationById(id);
+    @Parameter(name = "deviceId", description = "设备id", required = true, example = "1024")
+    public CommonResult<DeviceVideoRelationRespVO> getRelation(@RequestParam("deviceId") String deviceId) {
+        DeviceVideoRelationRespVO respVO = relationService.getRelationById(deviceId);
         return CommonResult.success(respVO);
     }
 
@@ -92,11 +97,10 @@ public class SecurityDeviceVideoRelationController {
      * @param pageVO 分页查询参数，继承自 PageParam
      * @return 返回封装分页数据的响应 VO 对象，包括总记录数、当前页码、每页条数以及数据列表
      */
-    @PostMapping("/get-page")
+    @PostMapping("/page")
     @Operation(summary = "分页获取设备与摄像头绑定信息列表")
-    public CommonResult<PageResult<SecurityDeviceVideoRelationRespVO>> getRelationPage(@Valid @RequestBody SecurityDeviceVideoRelationPageVO pageVO) {
-        log.info("接收到分页查询设备与摄像头绑定信息请求: {}", pageVO);
-        PageResult<SecurityDeviceVideoRelationRespVO> pageResult = relationService.getRelationPage(pageVO);
+    public CommonResult<PageResult<DeviceVideoRelationRespVO>> getRelationPage(@Valid @RequestBody DeviceVideoRelationPageVO pageVO) {
+        PageResult<DeviceVideoRelationRespVO> pageResult = relationService.getRelationPage(pageVO);
         return CommonResult.success(pageResult);
     }
 }
