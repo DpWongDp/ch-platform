@@ -215,7 +215,11 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
                             .filter(sv -> intersectionDistinct.contains(sv.getKey()))
                             .anyMatch(sv -> matchRule(sv, payload));
                     // anyMatch  == true 就是匹配成功
+                    // 添加规则不匹配原因
                     if (!anyMatch) {
+                        log.debug("[RealtimeMessageOnSceneConsumer] 规则不匹配，原因：条件不满足。规则值:[{}]，上报值:[{}]",
+                                selectorValues.stream().map(SelectorValue::getValue).collect(Collectors.toList()),
+                                selectorValues.stream().map(sv -> payload.get(sv.getKey())).collect(Collectors.toList()));
                         continue;
                     }
                     // 成功生成规则的数据需要进行设备反控(操作 action 里面的数据)
@@ -294,15 +298,25 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
      */
     private boolean matchRule(SelectorValue sv, Map<String, Object> payload) {
         String modelCode = sv.getKey();
-        String realtimeValue = (String) payload.get(modelCode);
+        // 不强制转为String，保留原始类型
+        Object realtimeValue = payload.get(modelCode);
         String termType = sv.getTermType();
         Object targetValue = sv.getValue();
         RuleConditionTypeEnum termTypeEnum = RuleConditionTypeEnum.of(termType);
-        String expression = String.format("%s %s %s", realtimeValue, termTypeEnum.getCondition(), targetValue);
+
+        // 根据不同类型构建表达式
+        String expression;
+        if (realtimeValue instanceof String) {
+            expression = String.format("\"%s\" %s %s", realtimeValue, termTypeEnum.getCondition(), targetValue);
+        } else {
+            expression = String.format("%s %s %s", realtimeValue, termTypeEnum.getCondition(), targetValue);
+        }
+
         try {
             return (Boolean) qlExpressUtils.execute(expression);
         } catch (Exception e) {
-            log.error("[RealtimeMessageOnSceneConsumer] qlExpressUtils execute error, expression:[{}]", expression, e);
+            log.error("[RealtimeMessageOnSceneConsumer] qlExpressUtils execute error, expression:[{}], realtimeValue type:[{}]",
+                    expression, realtimeValue != null ? realtimeValue.getClass().getName() : "null", e);
             return false;
         }
     }
@@ -315,12 +329,21 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
      */
     private List<TriggerBO> getAllMatchRules(String productId) {
         String key = CACHE_PREFIX + "TRIGGER:" + productId;
-        List<TriggerBO> triggerDOList = JSONUtil.toList((String) redisUtil.get(key), TriggerBO.class);
-        if (CollectionUtil.isEmpty(triggerDOList)) {
+        String cacheValue = (String) redisUtil.get(key);
+
+        // 正确使用StrUtil检查字符串
+        List<TriggerBO> triggerDOList = StrUtil.isEmpty(cacheValue) ?
+                new ArrayList<>() : JSONUtil.toList(cacheValue, TriggerBO.class);
+
+        if (CollUtil.isEmpty(triggerDOList)) {
             List<SceneTriggerDO> resultList = triggerMapper.selectAllRuleByProductId(productId);
             if (CollectionUtil.isEmpty(resultList)) {
                 return List.of();
             }
+
+            // 初始化一个新的非null列表
+            triggerDOList = new ArrayList<>();
+
             for (SceneTriggerDO triggerDO : resultList) {
                 // 目前只支持设备触发，暂不支持定时任务触发
                 if (!StrUtil.equals(triggerDO.getType(), "device")) {
@@ -334,7 +357,13 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
                 triggerBO.setDevice(deviceTriggerBO);
                 triggerDOList.add(triggerBO);
             }
+
+            // 写入缓存，避免重复查询
+            if (!CollUtil.isEmpty(triggerDOList)) {
+                redisUtil.set(key, JSONUtil.toJsonStr(triggerDOList), EXPIRED_TIME);
+            }
         }
+
         return triggerDOList;
     }
 
