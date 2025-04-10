@@ -675,6 +675,43 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
 
     @Override
     public List<TemplateOrderDO> exportTemplateOrderExcel(TemplateOrderExportReqVO exportReqVO) {
-        return templateOrderMapper.selectExportList(exportReqVO);
+        // 获取模板订单列表
+        List<TemplateOrderDO> templateOrderDOS = templateOrderMapper.selectExportList(exportReqVO);
+
+        // 取出所有的 userId 集合
+        List<Long> idList = templateOrderDOS.stream()
+                .map(TemplateOrderDO::getUserId)
+                .toList();
+
+        // 获取用户信息列表
+        List<AdminUserRespDTO> userRespList = adminUserApi.getUserList(idList).getCheckedData();
+
+        // 将 userRespList 转换为 Map，key 为 id，value 为 nickName
+        Map<Long, String> userMap = userRespList.stream()
+                .collect(Collectors.toMap(AdminUserRespDTO::getId, AdminUserRespDTO::getNickname));
+
+        // 定义状态的映射关系
+        List<DictDataRespDTO> maintenanceOrderStatus = dictDataApi.getDictDataList("maintenanceOrderStatus").getCheckedData();
+        Map<String, String> statusMap = maintenanceOrderStatus.stream()
+                .collect(Collectors.toMap(DictDataRespDTO::getValue, DictDataRespDTO::getLabel));
+
+        // 使用 parallelStream 遍历模板订单，并更新每个订单的 userName 和 statusText
+        templateOrderDOS.parallelStream().forEach(templateOrderDO -> {
+            // 更新用户昵称
+            Long userId = templateOrderDO.getUserId();
+            String nickName = userMap.get(userId);
+            if (nickName != null) {
+                templateOrderDO.setUserName(nickName);
+            }
+
+            // 转义状态字段
+            Integer status = templateOrderDO.getStatus();
+            String statusText = statusMap.get(status);
+            if (statusText != null) {
+                templateOrderDO.setStatusName(statusText);
+            }
+        });
+
+        return templateOrderDOS;
     }
 }
