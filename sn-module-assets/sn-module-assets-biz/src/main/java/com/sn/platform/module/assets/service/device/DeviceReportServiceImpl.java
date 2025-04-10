@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.service.device;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
@@ -72,8 +73,12 @@ public class DeviceReportServiceImpl implements DeviceReportService{
         parentIdList.add("0");
         for (int i = 1; i <= 3; i++) {
             spaceList = spaceMapper.selectListByParentId(parentIdList);
+            if (CollUtil.isEmpty(spaceList)) {
+                return HomeDeviceCountBySpaceRespVO.builder().build();
+            }
             parentIdList = spaceList.stream().map(SpaceDO::getId).toList();
         }
+
         //响应数据准备
         HomeDeviceCountBySpaceRespVO result = HomeDeviceCountBySpaceRespVO.of(spaceList);
         //获取所有设备
