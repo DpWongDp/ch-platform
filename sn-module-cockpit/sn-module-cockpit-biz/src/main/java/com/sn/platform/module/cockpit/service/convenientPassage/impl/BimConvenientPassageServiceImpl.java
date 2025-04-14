@@ -177,7 +177,7 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         ComeGoIntervalReqDTO reqDTO = ComeGoIntervalReqDTO.builder()
                 .startTime(LocalDateTime.parse(reqVO.getStartTime(), formatter))
                 .endTime(LocalDateTime.parse(reqVO.getEndTime(), formatter))
-                .interval(DateIntervalEnum.HOUR.getInterval()).build();
+                .build();
         //通行类型
         if (ObjectUtil.isNotNull(accessType)){
             reqDTO.setAccessType(accessType);

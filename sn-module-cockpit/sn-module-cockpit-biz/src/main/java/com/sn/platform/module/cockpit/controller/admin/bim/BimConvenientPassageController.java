@@ -107,7 +107,7 @@ public class BimConvenientPassageController {
     }
 
     @GetMapping("/accessControl/countComeGoByHour")
-    @Operation(summary = "人员进出统计", description = "查询一天24小时内的人员出入统计")
+    @Operation(summary = "人员进出统计", description = "根据时间条件查询人员出入统计")
     @PermitAll
     public String accessCountComeGoByHour(ComeGoByHourReqVO reqVO){
         List<Map<String, Object>> list = bimConvenientPassageService.accessCountComeGoByHour(reqVO);
