@@ -2,9 +2,13 @@ package com.sn.platform.module.security.service.personnelaccess.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.json.JsonUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
@@ -29,9 +33,9 @@ import org.elasticsearch.search.aggregations.bucket.histogram.ParsedDateHistogra
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -51,43 +55,124 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
 
     @Override
     public ComeGoStatisticsRespDTO getComeGoStatisticsByDeviceIdList(List<String> deviceIdList) {
-        //数据准备
+        // 数据准备
         ComeGoStatisticsRespDTO result = ComeGoStatisticsRespDTO.of();
-        if(CollUtil.isEmpty(deviceIdList)){
+        if (CollUtil.isEmpty(deviceIdList)) {
             return result;
         }
-        //分类别查询并统计
-        //访客出园人数
-        Long visitorGo = getRecordCount(
-                deviceIdList,
-                PersonnelAccessTypeEnum.EXIT.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode()
-        );
-        result.setVisitorGo(visitorGo);
-        //内部人员出园人数
-        Long insiderGo = getRecordCount(
-                deviceIdList,
-                PersonnelAccessTypeEnum.EXIT.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode()
-        );
-        result.setInsiderGo(insiderGo);
-        //访客入园人数
-        Long visitorCome = getRecordCount(
-                deviceIdList,
-                PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode()
-        );
-        result.setVisitorCome(visitorCome);
-        //内部人员入园人数
-        Long insiderCome = getRecordCount(
-                deviceIdList,
-                PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode()
-        );
-        //总出入人数(前四者相加)
-        result.setTotal(visitorGo + insiderGo + visitorCome + insiderCome);
+
+        // 获取今日的开始和结束时间
+        LocalDateTime[] todayRange = getDayRange();
+        LocalDateTime startOfDay = todayRange[0];
+        LocalDateTime endOfDay = todayRange[1];
+
+        // 今日统计
+        Long totalToday = getTodayStatistics(deviceIdList, startOfDay, endOfDay);
+        result.setTotalToday(totalToday);
+
+        // 获取本月的开始和结束时间
+        LocalDateTime[] thisMonthRange = getMonthRange();
+        LocalDateTime startOfMonth = thisMonthRange[0];
+        LocalDateTime endOfMonth = thisMonthRange[1];
+
+        // 本月统计
+        Long totalThisMonth = getMonthStatistics(deviceIdList, startOfMonth, endOfMonth);
+        result.setTotalMonth(totalThisMonth);
+
+        // 获取本年的开始和结束时间
+        LocalDateTime[] thisYearRange = getYearRange();
+        LocalDateTime startOfYear = thisYearRange[0];
+        LocalDateTime endOfYear = thisYearRange[1];
+
+        // 本年统计
+        Long totalThisYear = getYearStatistics(deviceIdList, startOfYear, endOfYear);
+        result.setTotalYear(totalThisYear);
+
+        // 环比计算（比较）
+        calculateComparisons(result, deviceIdList);
+
         return result;
     }
+
+    // 获取今日的开始和结束时间
+    private LocalDateTime[] getDayRange() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime startOfDay = now.toLocalDate().atStartOfDay();  // 今日开始
+        LocalDateTime endOfDay = startOfDay.plusDays(1).minusNanos(1); // 今日结束，减去1纳秒得到当天的最后时间
+        return new LocalDateTime[]{startOfDay, endOfDay};
+    }
+
+    // 获取本月的开始和结束时间
+    private LocalDateTime[] getMonthRange() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay(); // 本月第一天
+        LocalDateTime endOfMonth = startOfMonth.plusMonths(1).minusNanos(1); // 本月最后一天，减去1纳秒得到月末的最后时间
+        return new LocalDateTime[]{startOfMonth, endOfMonth};
+    }
+
+    // 获取本年的开始和结束时间
+    private LocalDateTime[] getYearRange() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime startOfYear = now.withDayOfYear(1).toLocalDate().atStartOfDay(); // 本年第一天
+        LocalDateTime endOfYear = startOfYear.plusYears(1).minusNanos(1); // 本年最后一天，减去1纳秒得到年末最后时间
+        return new LocalDateTime[]{startOfYear, endOfYear};
+    }
+
+    // 获取今日统计
+    private Long getTodayStatistics(List<String> deviceIdList, LocalDateTime startOfDay, LocalDateTime endOfDay) {
+        Long visitorGoToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
+        Long insiderGoToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+        Long visitorComeToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
+        Long insiderComeToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+        return visitorGoToday + insiderGoToday + visitorComeToday + insiderComeToday;
+    }
+
+    // 获取本月统计
+    private Long getMonthStatistics(List<String> deviceIdList, LocalDateTime startOfMonth, LocalDateTime endOfMonth) {
+        Long visitorGoThisMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
+        Long insiderGoThisMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
+        Long visitorComeThisMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
+        Long insiderComeThisMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
+        return visitorGoThisMonth + insiderGoThisMonth + visitorComeThisMonth + insiderComeThisMonth;
+    }
+
+    // 获取本年统计
+    private Long getYearStatistics(List<String> deviceIdList, LocalDateTime startOfYear, LocalDateTime endOfYear) {
+        Long visitorGoThisYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
+        Long insiderGoThisYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
+        Long visitorComeThisYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
+        Long insiderComeThisYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
+        return visitorGoThisYear + insiderGoThisYear + visitorComeThisYear + insiderComeThisYear;
+    }
+
+    // 环比计算
+    private void calculateComparisons(ComeGoStatisticsRespDTO result, List<String> deviceIdList) {
+        // 今日环比（与昨日比较）
+        LocalDateTime yesterday = LocalDateTime.now().minusDays(1);
+        Long totalYesterday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), yesterday, yesterday.plusDays(1));
+        result.setDayOnDayComparison(calculateComparison(result.getTotalToday(), totalYesterday));
+
+        // 本月环比（与上月比较）
+        LocalDateTime lastMonth = LocalDateTime.now().minusMonths(1);
+        Long totalLastMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), lastMonth, lastMonth.plusMonths(1));
+        result.setMonthOnMonthComparison(calculateComparison(result.getTotalMonth(), totalLastMonth));
+
+        // 本年环比（与去年比较）
+        LocalDateTime lastYear = LocalDateTime.now().minusYears(1);
+        Long totalLastYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), lastYear, lastYear.plusYears(1));
+        result.setYearOnYearComparison(calculateComparison(result.getTotalYear(), totalLastYear));
+    }
+
+    // 计算环比（百分比变化）
+    private Double calculateComparison(Long currentValue, Long previousValue) {
+        if (previousValue == 0) {
+            return currentValue == 0 ? 0.0 : 100.0; // 没有上一数据时，认为是100%的增长
+        }
+        return (currentValue - previousValue) * 100.0 / previousValue;
+    }
+
+
+
 
     @Override
     public List<ComeGoIntervalRespDTO> countComeGoByHour(ComeGoIntervalReqDTO reqDTO) {
@@ -223,31 +308,50 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
      * @param deviceIdList 设备id集合
      * @param accessType 通行类型(0:出;1:进)
      * @param personnelType 人员类型(0:园区普通人员;1:外部访客)
+     * @param startDate 查询的开始日期
+     * @param endDate 查询的结束日期
      * @return 匹配数量
      */
-    private Long getRecordCount(List<String> deviceIdList, Integer accessType, Integer personnelType){
+    private Long getRecordCount(List<String> deviceIdList, Integer accessType, Integer personnelType, LocalDateTime startDate, LocalDateTime endDate) {
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
-        //校验索引存在性
-        if(personnelAccessRecordMapper.existsIndex(indexName)){
-            //过滤条件
+        // 校验索引存在性
+        if (personnelAccessRecordMapper.existsIndex(indexName)) {
+            // 过滤条件
             LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper =
                     new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
                             .indexName(indexName);
-            //设备处理
+
             if (CollUtil.isNotEmpty(deviceIdList)) {
                 queryWrapper.in(PersonnelAccessRecordDocument::getDeviceId, deviceIdList);
             }
-            //通行类型处理
+
             if (ObjectUtil.isNotNull(accessType)) {
                 queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, accessType);
             }
-            //人员类型处理
+
             if (ObjectUtil.isNotNull(personnelType)) {
                 queryWrapper.eq(PersonnelAccessRecordDocument::getPersonnelType, personnelType);
             }
-            //查询
+
+            // 日期范围处理，直接使用 LocalDateTime
+            if (startDate != null && endDate != null) {
+                // 使用 LocalDateTime 的方式进行查询
+                queryWrapper.between(PersonnelAccessRecordDocument::getAccessTime,
+                        LocalDateTimeUtils.getTimestamp(startDate),
+                        LocalDateTimeUtils.getTimestamp(endDate));
+            }
+
+            // 查询
             return personnelAccessRecordMapper.selectCount(queryWrapper);
         }
         return 0L;
     }
+
+    // 将 LocalDateTime 转换为 java.util.Date
+    private Date convertToDate(LocalDateTime localDateTime) {
+        return Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
+    }
+
+
+
 }
