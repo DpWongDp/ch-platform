@@ -55,4 +55,7 @@ public interface ProductMapper extends BaseMapperX<ProductDO> {
     }
 
     List<Long> selectListByProductCategoryId(@Param("productCategoryId") Long productCategoryId);
+
+    List<String> selectIdListByCategoryCode(@Param("categoryCode") String categoryCode);
+
 }
