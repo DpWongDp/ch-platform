@@ -56,6 +56,7 @@ import com.sn.platform.module.assets.service.productplan.ProductPlanService;
 import com.sn.platform.module.assets.service.space.SpaceService;
 import com.sn.platform.module.assets.util.UniversityPlatformUtils;
 import com.sn.platform.module.assets.util.message.MqttMessageGatewayUtil;
+import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -130,6 +131,9 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Resource
     private MqttMessageGatewayUtil mqttMessageGatewayUtil;
+
+    @Resource
+    private SecurityApi securityApi;
 
     private final static String OCCUPATION_OF_PARKING_SPACES = "occupation_of_parking_spaces";
 
@@ -799,9 +803,20 @@ public class DeviceApiImpl implements DeviceApi {
             TenantContextHolder.setTenantId(tenantId);
             TenantContextHolder.setIgnore(false);
         }
+        //响应数据处理
+        DeviceStatisticsRespDTO respDTO = DeviceStatisticsRespDTO.of();
         DeviceBatchPageReqVO reqVO = new DeviceBatchPageReqVO();
+        //统计总数、在线数、离线数
         DeviceStatisticsRespVO statusResult = deviceMapper.countDeviceState(reqVO);
-        return success(BeanUtil.copyProperties(statusResult, DeviceStatisticsRespDTO.class));
+        if (ObjectUtil.isNotNull(statusResult)) {
+            Optional.ofNullable(statusResult.getTotal()).ifPresent(respDTO::setTotal);
+            Optional.ofNullable(statusResult.getOnline()).ifPresent(respDTO::setOnline);
+            Optional.ofNullable(statusResult.getOffline()).ifPresent(respDTO::setOffline);
+        }
+        //统计告警数
+        Long alarm = securityApi.countAlarmDevice(List.of()).getCheckedData();
+        Optional.ofNullable(alarm).ifPresent(respDTO::setAlarm);
+        return success(respDTO);
 
     }
 
