@@ -1,7 +1,6 @@
 package com.sn.platform.module.maintenance.api.repairorder.dto.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.io.Serial;
@@ -34,7 +33,6 @@ public class BaseCountDTO implements Serializable {
     @Schema(description = "系统名称")
     private List<String> systemCategoryName;
 
-    @NotNull(message = "查询维度不能为null")
     @Schema(description = "查询范围(0:今日,1：本月,3:本年)")
     private Integer interval;
 
