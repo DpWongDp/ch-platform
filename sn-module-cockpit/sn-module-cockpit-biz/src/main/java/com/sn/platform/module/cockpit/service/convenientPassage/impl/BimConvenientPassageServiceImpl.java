@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
+import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
@@ -37,6 +38,7 @@ import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReport
 import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
@@ -330,5 +332,18 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         return CollUtil.isNotEmpty(deviceList)
                 ? deviceList.stream().map(DeviceTenantRespDTO::getId).toList()
                 : Collections.emptyList();
+    }
+
+    @Override
+    public PageModel<PersonnelAccessRespDTO> statisticPersonList(PageModel pageModel) {
+        LocalDateTime[] today = LocalDateTimeUtils.today();
+        CommonResult<PageResult<PersonnelAccessRespDTO>> result = personnelAccessReportApi.
+                getTodayRecordList(today, pageModel.getPageNum(), pageModel.getPageSize());
+        PageResult<PersonnelAccessRespDTO> accessRespDTOPageResult = result.getCheckedData();
+        List<PersonnelAccessRespDTO> list = accessRespDTOPageResult.getList();
+        PageModel<PersonnelAccessRespDTO> resultPageModel = new PageModel<>();
+        resultPageModel.setData(list);
+        resultPageModel.setRecordsTotal(accessRespDTOPageResult.getTotal().intValue());
+        return resultPageModel;
     }
 }

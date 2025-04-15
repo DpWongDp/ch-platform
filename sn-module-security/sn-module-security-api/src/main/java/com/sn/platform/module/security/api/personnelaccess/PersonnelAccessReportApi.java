@@ -6,6 +6,7 @@ import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoInterva
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessPageRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
 import com.sn.platform.module.security.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -46,6 +48,13 @@ public interface PersonnelAccessReportApi {
     @Operation(description = "人员通行记录分页查询-根据设备id筛选")
     CommonResult<PageResult<PersonnelAccessPageRespDTO>> getPersonnelPageByDeviceId(
             @RequestParam(value = "deviceId") String deviceId,
+            @RequestParam(value = "pageNo") Integer pageNo,
+            @RequestParam(value = "pageSize") Integer pageSize);
+
+    @GetMapping(PREFIX + "/page/getTodayRecordList")
+    @Operation(description = "人员通行记录分页查询-查询今日通行记录")
+    CommonResult<PageResult<PersonnelAccessRespDTO>> getTodayRecordList(
+            @RequestParam(value = "localDateTimes") LocalDateTime[] localDateTimes,
             @RequestParam(value = "pageNo") Integer pageNo,
             @RequestParam(value = "pageSize") Integer pageSize);
 

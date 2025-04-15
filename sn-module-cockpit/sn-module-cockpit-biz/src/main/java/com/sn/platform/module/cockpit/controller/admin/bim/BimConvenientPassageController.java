@@ -16,6 +16,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -147,6 +148,14 @@ public class BimConvenientPassageController {
         vo.setCode("200");
         vo.setMsg(list);
         return JSONUtil.toJsonStr(vo);
+    }
+
+    @GetMapping("/accessControl/statisticPersonToday")
+    @Operation(summary = "今日出入口通行记录", description = "今日出入口通行记录")
+    @PermitAll
+    public CommonResult<PageModel<PersonnelAccessRespDTO>> statisticPersonToday(PageModel pageModel){
+        PageModel<PersonnelAccessRespDTO> respDTOPageMode = bimConvenientPassageService.statisticPersonList(pageModel);
+        return CommonResult.success(respDTOPageMode);
     }
 
 }

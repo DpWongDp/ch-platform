@@ -38,4 +38,12 @@ public interface PersonnelAccessReportApiService {
      */
     PageResult<PersonnelAccessPageRespDTO> getPersonnelPageDESC(int pageNo, int pageSize);
 
+    /**
+     * 人员通行记录分页查询-查询今日通行记录
+     * @param pageNo 当前页码
+     * @param pageSize 条数
+     * @return 今日通行记录
+     */
+    PageResult<PersonnelAccessPageRespDTO> getTodayRecordList(int pageNo, int pageSize);
+
 }

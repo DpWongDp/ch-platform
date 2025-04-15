@@ -347,6 +347,11 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         return 0L;
     }
 
+    @Override
+    public PageResult<PersonnelAccessPageRespDTO> getTodayRecordList(int pageNo, int pageSize) {
+        return null;
+    }
+
     // 将 LocalDateTime 转换为 java.util.Date
     private Date convertToDate(LocalDateTime localDateTime) {
         return Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());

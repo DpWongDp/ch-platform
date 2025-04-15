@@ -7,6 +7,7 @@ import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoInterva
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessPageRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.req.PersonnelAccessPageReqVO;
 import com.sn.platform.module.security.controller.admin.personnelaccess.vo.resp.PersonnelAccessRespVO;
 import com.sn.platform.module.security.service.personnelaccess.PersonnelAccessReportApiService;
@@ -15,6 +16,8 @@ import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
@@ -63,5 +66,19 @@ public class PersonnelAccessReportApiImpl implements PersonnelAccessReportApi {
 
         // 返回成功结果
         return success(new PageResult<>(respDtoList, recordPage.getTotal()));
+    }
+
+    @Override
+    public CommonResult<PageResult<PersonnelAccessRespDTO>> getTodayRecordList(LocalDateTime[] localDateTimes,
+                                                                               Integer pageNo,
+                                                                               Integer pageSize) {
+        PersonnelAccessPageReqVO reqVO = new PersonnelAccessPageReqVO();
+        reqVO.setPageNo(pageNo);
+        reqVO.setPageSize(pageSize);
+        reqVO.setAccessTime(localDateTimes);
+        PageResult<PersonnelAccessRespVO> recordPage = personnelAccessService.getRecordPage(reqVO);
+        List<PersonnelAccessRespVO> respVOList = recordPage.getList();
+        List<PersonnelAccessRespDTO> accessRespDTOList = BeanUtil.copyToList(respVOList, PersonnelAccessRespDTO.class);
+        return success(new PageResult<>(accessRespDTOList, recordPage.getTotal()));
     }
 }
