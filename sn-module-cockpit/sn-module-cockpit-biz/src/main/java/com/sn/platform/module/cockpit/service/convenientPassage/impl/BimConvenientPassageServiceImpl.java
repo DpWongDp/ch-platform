@@ -21,6 +21,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
+import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.security.api.appointment.VisitorAppointmentReportApi;
 import com.sn.platform.module.security.api.appointment.req.VisitorAppointmentPageReqDTO;
@@ -41,7 +42,6 @@ import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import com.sn.platform.module.security.api.visitrecord.VisitRecordReportApi;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
-import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -194,7 +194,16 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
         LocalDateTime endTime = LocalDateTime.parse(reqVO.getEndTime(), formatter);
         //获取时间范围
-        List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.HOUR);
+        List<LocalDateTime[]> dateRangeList;
+        if (DateIntervalEnum.DAY.getInterval().equals(reqVO.getInterval())) {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.DAY);
+        } else if (DateIntervalEnum.MONTH.getInterval().equals(reqVO.getInterval())) {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.MONTH);
+        } else if (DateIntervalEnum.YEAR.getInterval().equals(reqVO.getInterval())) {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.YEAR);
+        } else {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.HOUR);
+        }
         //处理进出类型
         Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
         CountParkIntervalReqDTO reqDTO = CountParkIntervalReqDTO.builder()
