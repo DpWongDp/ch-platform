@@ -16,6 +16,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.framework.tenant.core.util.TenantUtils;
 import com.sn.platform.module.assets.api.device.dto.*;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
@@ -195,8 +196,7 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Override
     public CommonResult<DeviceRespDTO> getByThirdId(String thirdId) {
-        TenantContextHolder.setIgnore(true);
-        DeviceDO deviceDO = deviceService.getDeviceByThirdId(thirdId);
+        DeviceDO deviceDO = TenantUtils.executeIgnore(() -> deviceService.getDeviceByThirdId(thirdId));
         return CommonResult.success(DeviceConvert.INSTANCE.convertDto(deviceDO));
     }
 
