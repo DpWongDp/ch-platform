@@ -26,4 +26,6 @@ public class ComeGoByHourReqVO {
     @Schema(description = "通行类型(1:进园;2:出园;不填则统计进出总数)")
     private String type;
 
+    @Schema(description = "查询范围（0：今日，1：本月，3：本年）")
+    private Integer interval;
 }

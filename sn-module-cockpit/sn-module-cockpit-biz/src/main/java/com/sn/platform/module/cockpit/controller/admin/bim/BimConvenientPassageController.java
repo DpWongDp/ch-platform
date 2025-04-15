@@ -16,6 +16,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -107,7 +108,7 @@ public class BimConvenientPassageController {
     }
 
     @GetMapping("/accessControl/countComeGoByHour")
-    @Operation(summary = "人员进出统计", description = "查询一天24小时内的人员出入统计")
+    @Operation(summary = "人员进出统计", description = "根据时间条件查询人员出入统计")
     @PermitAll
     public String accessCountComeGoByHour(ComeGoByHourReqVO reqVO){
         List<Map<String, Object>> list = bimConvenientPassageService.accessCountComeGoByHour(reqVO);
@@ -147,6 +148,14 @@ public class BimConvenientPassageController {
         vo.setCode("200");
         vo.setMsg(list);
         return JSONUtil.toJsonStr(vo);
+    }
+
+    @GetMapping("/accessControl/statisticPersonToday")
+    @Operation(summary = "今日出入口通行记录", description = "今日出入口通行记录")
+    @PermitAll
+    public CommonResult<PageModel<PersonnelAccessRespDTO>> statisticPersonToday(PageModel pageModel){
+        PageModel<PersonnelAccessRespDTO> respDTOPageMode = bimConvenientPassageService.statisticPersonList(pageModel);
+        return CommonResult.success(respDTOPageMode);
     }
 
 }

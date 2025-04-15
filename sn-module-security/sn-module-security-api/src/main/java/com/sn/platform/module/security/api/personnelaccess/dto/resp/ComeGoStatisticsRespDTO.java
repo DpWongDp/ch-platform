@@ -13,15 +13,14 @@ import lombok.Data;
 @Data
 @Builder
 public class ComeGoStatisticsRespDTO {
-
     @Schema(description = "访客出园人数")
     private Long visitorGo;
 
     @Schema(description = "内部人员出园人数")
     private Long insiderGo;
 
-    @Schema(description = "总出入人数(出园、入园)")
-    private Long total;
+    @Schema(description = "今日总出入人数")
+    private Long totalToday;
 
     @Schema(description = "访客入园人数")
     private Long visitorCome;
@@ -35,15 +34,35 @@ public class ComeGoStatisticsRespDTO {
     @Schema(description = "黑名单人员出园人数")
     private Long blacklistGo;
 
-    public static ComeGoStatisticsRespDTO of(){
+    @Schema(description = "本月总出入人数")
+    private Long totalMonth;
+
+    @Schema(description = "本年总出入人数")
+    private Long totalYear;
+
+    @Schema(description = "今日环比")
+    private Double dayOnDayComparison;
+
+    @Schema(description = "本月环比")
+    private Double monthOnMonthComparison;
+
+    @Schema(description = "本年环比")
+    private Double yearOnYearComparison;
+
+    public static ComeGoStatisticsRespDTO of() {
         return ComeGoStatisticsRespDTO.builder()
                 .visitorGo(0L)
                 .insiderGo(0L)
-                .total(0L)
+                .totalToday(0L)
                 .visitorCome(0L)
                 .insiderCome(0L)
                 .blacklistCome(0L)
-                .blacklistGo(0L).build();
+                .blacklistGo(0L)
+                .totalMonth(0L)
+                .totalYear(0L)
+                .dayOnDayComparison(0.0)
+                .monthOnMonthComparison(0.0)
+                .yearOnYearComparison(0.0)
+                .build();
     }
-
 }

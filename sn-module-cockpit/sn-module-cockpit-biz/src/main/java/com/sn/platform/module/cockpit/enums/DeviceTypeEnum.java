@@ -8,7 +8,11 @@ public enum DeviceTypeEnum {
 
     HZ_FHM_CB("HZ-FHM-CB", "FHM-CB"),
     HZ_FHM_CK("HZ-FHM-CK", "FHM-CK"),
-    HZ_YT("HZ-YT", "HZYT");
+    HZ_YT("HZ-YT", "HZYT"),
+    MJ_MJTD("MJ-MJTD","doorDevices"),
+    MJ_RLSB("MJ-RLSB", "doorBarrierGate"),
+    TCC_DZ("TCC-DZ","parkingSluice");
+
 
     private final String code;
     private final String name;

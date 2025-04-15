@@ -168,4 +168,7 @@ public interface SecurityApi {
     CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(
             @RequestBody AlarmOrderFinishSituationReqDTO reqDTO);
 
+    @GetMapping
+    @Operation(summary = "统计告警设备数")
+    CommonResult<Long> countAlarmDevice(@RequestParam(required = false, value = "productIdList") List<String> productIdList);
 }

@@ -1379,7 +1379,15 @@ public class DeviceServiceImpl implements DeviceService {
         reqVO.setPageNo(pageReqVO.getPageNo());
         reqVO.setPageSize(pageReqVO.getPageSize());
         reqVO.setCategoryCode(pageReqVO.getCategoryCode());
-        return deviceMapper.countDeviceState(reqVO);
+        //统计设备总数、在线数、离线数
+        DeviceStatisticsRespVO respVO = deviceMapper.countDeviceState(reqVO);
+        //告警数
+        List<String> productIdList = productMapper.selectIdListByCategoryCode(pageReqVO.getCategoryCode());
+        if (CollUtil.isNotEmpty(productIdList)) {
+            Long alarm = securityApi.countAlarmDevice(productIdList).getCheckedData();
+            respVO.setAlarm(alarm);
+        }
+        return respVO;
     }
 
     @Override
@@ -1501,7 +1509,6 @@ public class DeviceServiceImpl implements DeviceService {
         DeviceDO result = deviceMapper.selectOne(
                 Wrappers.<DeviceDO>lambdaQuery()
                         .eq(DeviceDO::getThirdId, thirdId)
-                        .eq(DeviceDO::getDeleted, 0)
         );
         if (ObjectUtil.isNull(result)) {
             redisUtil.del(key);
@@ -1509,8 +1516,8 @@ public class DeviceServiceImpl implements DeviceService {
             return null;
         }
         // 添加随机值，防止批量过期
-        int solt = RandomUtil.randomInt(100, 1000);
-        redisUtil.set(key, JSONUtil.toJsonStr(result), 60 * 60 * 2 + solt);
+        int solt = RandomUtil.randomInt(10, 100);
+        redisUtil.set(key, JSONUtil.toJsonStr(result), 60 * 3 + solt);
         return JSONUtil.toBean(redisUtil.getStr(key), DeviceDO.class);
     }
 }

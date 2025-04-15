@@ -106,7 +106,16 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
         LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
         LocalDateTime endTime = LocalDateTime.parse(reqVO.getEndTime(), formatter);
         //获取时间间隔
-        List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.DAY);
+        List<LocalDateTime[]> dateRangeList;
+        if (DateIntervalEnum.DAY.getInterval().equals(reqVO.getInterval())) {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.DAY);
+        } else if (DateIntervalEnum.MONTH.getInterval().equals(reqVO.getInterval())) {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.MONTH);
+        } else if (DateIntervalEnum.YEAR.getInterval().equals(reqVO.getInterval())) {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.YEAR);
+        } else {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.HOUR);
+        }
         //通行类型处理
         Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
         //封装查询对象

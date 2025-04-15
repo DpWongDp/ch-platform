@@ -1,11 +1,13 @@
 package com.sn.platform.module.security.api.security;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.http.ContentType;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONArray;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants;
 import com.sn.platform.framework.common.pojo.BimPageResult;
 import com.sn.platform.framework.common.pojo.CommonResult;
@@ -30,6 +32,8 @@ import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
 import com.sn.platform.module.security.dal.dataobject.weatherstation.WeatherStationDO;
 import com.sn.platform.module.security.dal.mysql.weatherstation.WeatherStationMapper;
 import com.sn.platform.module.security.enums.DictTypeConstants;
+import com.sn.platform.module.security.enums.alarmrecord.AlarmRecordStatusEnum;
+import com.sn.platform.module.security.enums.alarmrecord.AlarmTypeEnum;
 import com.sn.platform.module.security.enums.security.DictTypeEnum;
 import com.sn.platform.module.security.service.alarm.AlarmEventService;
 import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
@@ -475,5 +479,18 @@ public class SecurityApiImpl implements SecurityApi {
         CockpitAlarmOrderFinishSituationVO result = alarmReportService.analysisAlarmOrderCockpitByFinishSituationByPark(reqVO);
         AlarmOrderFinishSituationRespDTO respDTO = BeanUtil.toBean(result, AlarmOrderFinishSituationRespDTO.class);
         return success(respDTO);
+    }
+
+    @Override
+    public CommonResult<Long> countAlarmDevice(List<String> productIdList) {
+        //统计逻辑：未确认且非故障告警的告警记录数并按设备id去重
+        long count = alarmRecordService.count(
+                Wrappers.<AlarmRecordDO>query()
+                        .select("DISTINCT device_id")
+                        .ne("alarm_type", AlarmTypeEnum.fault)
+                        .eq("status", AlarmRecordStatusEnum.unconfirmed.getCode())
+                        .in(CollUtil.isNotEmpty(productIdList),"device_product_id",productIdList)
+        );
+        return success(count);
     }
 }
