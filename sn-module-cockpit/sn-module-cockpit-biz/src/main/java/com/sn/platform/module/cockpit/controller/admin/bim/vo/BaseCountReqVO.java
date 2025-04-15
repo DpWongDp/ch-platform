@@ -28,4 +28,7 @@ public class BaseCountReqVO implements Serializable {
 
     @Schema(description = "能源类型（1电2水）")
     private Integer energyType;
+
+    @Schema(description = "查询范围(0:今日,1：本月,3:本年)")
+    private Integer interval;
 }

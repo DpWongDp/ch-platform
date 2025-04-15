@@ -69,19 +69,36 @@
         ORDER BY month
     </select>
 
-    <select id="countByDay" resultType="com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO">
+    <select id="countByInterval" resultType="com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO">
+
         SELECT
-        DATE_FORMAT(create_time, '%d') as day,
-        COUNT(*) as count
+        <choose>
+            <when test="dto.interval == 0">
+                DATE_FORMAT(create_time, '%H') as dimension,  -- 按小时分组
+            </when>
+            <when test="dto.interval == 1">
+                DATE_FORMAT(create_time, '%d') as dimension,  -- 按天分组
+            </when>
+            <when test="dto.interval == 3">
+                DATE_FORMAT(create_time, '%m') as dimension,  -- 按月分组
+            </when>
+            <otherwise>
+                DATE_FORMAT(create_time, '%H') as dimension,  -- 默认按小时
+            </otherwise>
+        </choose>
+        COALESCE(COUNT(create_time), 0) as count
+
         FROM maintenance_repair_order
         <where>
             <if test="dto.startTime != null and dto.endTime != null">
                 AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
         </where>
-        GROUP BY day
-        ORDER BY day
+        GROUP BY dimension
+        ORDER BY dimension
+
     </select>
+
     <select id="countBySystemCatoryName"
             resultType="com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO">
         SELECT
