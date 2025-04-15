@@ -336,9 +336,22 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
 
     @Override
     public PageModel<PersonnelAccessRespDTO> statisticPersonList(PageModel pageModel) {
-        LocalDateTime[] today = LocalDateTimeUtils.today();
-        CommonResult<PageResult<PersonnelAccessRespDTO>> result = personnelAccessReportApi.
-                getTodayRecordList(today, pageModel.getPageNum(), pageModel.getPageSize());
+
+        // 获取当前日期的开始时间和结束时间
+        LocalDateTime startOfDay = LocalDateTime.now().toLocalDate().atStartOfDay().withSecond(0).withNano(0); // 当日开始时间
+        LocalDateTime endOfDay = startOfDay.withHour(23).withMinute(59).withSecond(59).withNano(0); // 当日结束时间
+
+        // 格式化为 ISO 8601 格式
+        DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+        String startOfDayStr = startOfDay.format(formatter);  // "2025-04-15T00:00:00"
+        String endOfDayStr = endOfDay.format(formatter);      // "2025-04-15T23:59:59"
+
+        // 将格式化后的字符串作为请求参数传递
+        CommonResult<PageResult<PersonnelAccessRespDTO>> result = personnelAccessReportApi.getTodayRecordList(
+                new String[] { startOfDayStr, endOfDayStr },
+                pageModel.getPageNum(),
+                pageModel.getPageSize()
+        );
         PageResult<PersonnelAccessRespDTO> accessRespDTOPageResult = result.getCheckedData();
         List<PersonnelAccessRespDTO> list = accessRespDTOPageResult.getList();
         PageModel<PersonnelAccessRespDTO> resultPageModel = new PageModel<>();

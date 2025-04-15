@@ -17,7 +17,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
@@ -69,13 +69,21 @@ public class PersonnelAccessReportApiImpl implements PersonnelAccessReportApi {
     }
 
     @Override
-    public CommonResult<PageResult<PersonnelAccessRespDTO>> getTodayRecordList(LocalDateTime[] localDateTimes,
+    public CommonResult<PageResult<PersonnelAccessRespDTO>> getTodayRecordList(String[] localDateTimes,
                                                                                Integer pageNo,
                                                                                Integer pageSize) {
+
+        // 使用DateTimeFormatter解析字符串为LocalDateTime
+        DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+        LocalDateTime[] localDateTimeArray = new LocalDateTime[localDateTimes.length];
+        for (int i = 0; i < localDateTimes.length; i++) {
+            localDateTimeArray[i] = LocalDateTime.parse(localDateTimes[i], formatter);  // 转换为 LocalDateTime
+        }
+
         PersonnelAccessPageReqVO reqVO = new PersonnelAccessPageReqVO();
         reqVO.setPageNo(pageNo);
         reqVO.setPageSize(pageSize);
-        reqVO.setAccessTime(localDateTimes);
+        reqVO.setAccessTime(localDateTimeArray);
         PageResult<PersonnelAccessRespVO> recordPage = personnelAccessService.getRecordPage(reqVO);
         List<PersonnelAccessRespVO> respVOList = recordPage.getList();
         List<PersonnelAccessRespDTO> accessRespDTOList = BeanUtil.copyToList(respVOList, PersonnelAccessRespDTO.class);

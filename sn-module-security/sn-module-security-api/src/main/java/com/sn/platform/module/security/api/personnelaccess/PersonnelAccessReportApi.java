@@ -54,7 +54,7 @@ public interface PersonnelAccessReportApi {
     @GetMapping(PREFIX + "/page/getTodayRecordList")
     @Operation(description = "人员通行记录分页查询-查询今日通行记录")
     CommonResult<PageResult<PersonnelAccessRespDTO>> getTodayRecordList(
-            @RequestParam(value = "localDateTimes") LocalDateTime[] localDateTimes,
+            @RequestParam(value = "localDateTimes") String[] localDateTimes,
             @RequestParam(value = "pageNo") Integer pageNo,
             @RequestParam(value = "pageSize") Integer pageSize);
 
