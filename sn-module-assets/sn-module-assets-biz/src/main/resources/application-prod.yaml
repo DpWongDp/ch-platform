@@ -83,7 +83,7 @@ defaultProducerGroup: ${defaultPrefix}${moduleName}producer_group
 spring:
   cloud:
     function:
-      definition:
+      definition: mqttMessageConsumer
     # Spring Cloud Stream 配置项，对应 BindingServiceProperties 类
     stream:
       bindings:
@@ -111,6 +111,24 @@ spring:
         deviceStateAlarmProducer-out-0:
           destination: ${defaultPrefix}tp_device_state_alarm
           group: ${defaultPrefix}tp_device_state_alarm_group
+        # MQTT 消息中转
+        mqttMessageProducer-out-0:
+          destination: ${defaultPrefix}tp_assets_mqtt_transfer
+          group: ${defaultPrefix}tp_assets_mqtt_transfer_group
+          content-type: application/json
+          producer:
+            partition-count: 4
+            partition-key-expression: headers['partitionKey']
+        # MQTT 中转消息处理
+        mqttMessageConsumer-in-0:
+          destination: ${defaultPrefix}tp_assets_mqtt_transfer
+          group: ${defaultPrefix}tp_assets_mqtt_transfer_group
+          content-type: application/json
+          consumer:
+            instance-count: 4
+            instance-index: 4
+            concurrency: 4
+            max-attempts: 1
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类

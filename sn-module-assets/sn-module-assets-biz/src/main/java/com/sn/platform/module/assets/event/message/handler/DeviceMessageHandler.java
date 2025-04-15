@@ -16,6 +16,7 @@ import com.sn.platform.framework.es.enums.EnergyTypeEnum;
 import com.sn.platform.framework.es.mapper.DeviceDocumentMapper;
 import com.sn.platform.framework.es.mapper.PropertyDocumentMapper;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.framework.tenant.core.util.TenantUtils;
 import com.sn.platform.module.assets.controller.admin.device.vo.PropertyTemplateParamVO;
 import com.sn.platform.module.assets.controller.admin.device.vo.TemplateParamVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.category.ProductCategoryRespVO;
@@ -90,14 +91,16 @@ public class DeviceMessageHandler {
                     JSONUtil.toJsonStr(payload));
             return;
         }
-        // 保存所有设备上报原始数据到ES
-         this.saveMessageToES(deviceDO, JSONUtil.toJsonStr(payload));
+        TenantUtils.execute(deviceDO.getTenantId(), () -> {
+            // 保存所有设备上报原始数据到ES
+            this.saveMessageToES(deviceDO, JSONUtil.toJsonStr(payload));
 
-        // 处理属性上报数据
-        this.handlerPropertyMessage(deviceDO, event);
+            // 处理属性上报数据
+            this.handlerPropertyMessage(deviceDO, event);
 
-        // 发送所有规则引擎模块相关的消息
-        this.sendRulesMessage(deviceDO, event);
+            // 发送所有规则引擎模块相关的消息
+            this.sendRulesMessage(deviceDO, event);
+        });
     }
 
     /**

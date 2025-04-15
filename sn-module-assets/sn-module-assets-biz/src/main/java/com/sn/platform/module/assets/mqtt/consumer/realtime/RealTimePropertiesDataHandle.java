@@ -8,6 +8,7 @@ import com.sn.platform.module.assets.controller.admin.device.vo.DeviceUserRespVO
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
 import com.sn.platform.module.assets.event.message.DeviceStateMessageEvent;
+import com.sn.platform.module.assets.mq.producer.MqttMessageProducer;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import com.sn.platform.module.assets.service.device.DeviceService;
 import lombok.extern.slf4j.Slf4j;
@@ -28,10 +29,14 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
     
     private final ApplicationEventPublisher publisher;
     private final DeviceService deviceService;
+    private final MqttMessageProducer mqttMessageProducer;
     
-    public RealTimePropertiesDataHandle(@Lazy ApplicationEventPublisher publisher, DeviceService deviceService) {
+    public RealTimePropertiesDataHandle(@Lazy ApplicationEventPublisher publisher,
+                                        DeviceService deviceService,
+                                        MqttMessageProducer mqttMessageProducer) {
         this.publisher = publisher;
         this.deviceService = deviceService;
+        this.mqttMessageProducer = mqttMessageProducer;
     }
     
     @Override
@@ -71,7 +76,9 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         payload.setThingId(message.getThingId());
         payload.setProperties(JSONUtil.toBean(String.valueOf(message.getPayload()), Map.class));
         DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(message, payload);
-        publisher.publishEvent(deviceMessageEvent);
+        // publisher.publishEvent(deviceMessageEvent);
+        // 2025年4月15日：将推送事件改为推送 MQ
+        mqttMessageProducer.sendMessage(deviceMessageEvent);
     }
     
     @Override
