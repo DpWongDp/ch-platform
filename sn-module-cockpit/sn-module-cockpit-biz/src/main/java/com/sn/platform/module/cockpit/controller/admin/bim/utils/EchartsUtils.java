@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.pojo.echarts.*;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EchartsComeGoVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.echarts.EchartsRespVO;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -11,6 +12,20 @@ import java.util.*;
 
 public class EchartsUtils {
 	private static SimpleDateFormat sf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
+    public static EchartsRespVO createEchartsRespData(List<Map<String, Object>> list) {
+        //数据处理
+        //x轴数据
+        List<String> xData = list.stream()
+                .flatMap(map -> map.keySet().stream())
+                .toList();
+        //y轴数据
+        List<Object> yData = list.stream()
+                .flatMap(map -> map.values().stream())
+                .toList();
+        return EchartsRespVO.of(xData, yData);
+    }
+
 
 	public static Echarts createMonth(List<Map<String,Object>> list){
 		try{

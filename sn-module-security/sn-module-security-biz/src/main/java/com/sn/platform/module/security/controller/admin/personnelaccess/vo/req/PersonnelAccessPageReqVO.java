@@ -4,6 +4,7 @@ import com.sn.platform.framework.common.pojo.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
@@ -17,6 +18,7 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
  * @date 2024/11/7
  */
 @Data
+@NoArgsConstructor
 @Schema(description = "人员通行记录分页查询请求对象")
 public class PersonnelAccessPageReqVO extends PageParam {
 

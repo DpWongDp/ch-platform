@@ -1379,7 +1379,15 @@ public class DeviceServiceImpl implements DeviceService {
         reqVO.setPageNo(pageReqVO.getPageNo());
         reqVO.setPageSize(pageReqVO.getPageSize());
         reqVO.setCategoryCode(pageReqVO.getCategoryCode());
-        return deviceMapper.countDeviceState(reqVO);
+        //统计设备总数、在线数、离线数
+        DeviceStatisticsRespVO respVO = deviceMapper.countDeviceState(reqVO);
+        //告警数
+        List<String> productIdList = productMapper.selectIdListByCategoryCode(pageReqVO.getCategoryCode());
+        if (CollUtil.isNotEmpty(productIdList)) {
+            Long alarm = securityApi.countAlarmDevice(productIdList).getCheckedData();
+            respVO.setAlarm(alarm);
+        }
+        return respVO;
     }
 
     @Override

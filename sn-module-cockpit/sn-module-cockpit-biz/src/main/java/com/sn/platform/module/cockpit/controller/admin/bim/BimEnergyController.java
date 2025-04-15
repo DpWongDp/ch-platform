@@ -1,9 +1,10 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
-import cn.hutool.core.date.LocalDateTimeUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.echarts.Echarts;
 import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
@@ -14,12 +15,12 @@ import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EnergyRankingVO;
 import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
+import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
 import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
-import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
@@ -108,30 +109,49 @@ public class BimEnergyController {
     }
 
     @GetMapping("/energyLocationAnalysis/countLocationByDay")
-    @Operation(summary = "本月能源用量", description = "根据时间，能源类型和区域类型统计本月每天能源用量")
+    @Operation(summary = "本年/月/日能源用量", description = "根据时间统计维度，能源类型和区域类型统计能源用量")
     @PermitAll
     public String countLocationByDay(@RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode,
-                                     @RequestParam("energyType") Integer energyType) {
-        // 只查询本月
-        LocalDateTime[] thisMonth = LocalDateTimeUtils.thisMonth();
+                                     @RequestParam("energyType") Integer energyType,
+                                     @RequestParam("interval") Integer interval) {
+        LocalDateTime[] date;
+        String dateFormat;
+        String esInterval;
+        if (ObjectUtil.isNull(interval)){
+            return null;
+        }else if (DateIntervalEnum.HOUR.getInterval().equals(interval)){
+            //本日，按小时划分
+            date = LocalDateTimeUtils.today();
+            dateFormat = "HH";
+            esInterval = "1h";
+        }else if (DateIntervalEnum.DAY.getInterval().equals(interval)){
+            //本月，按天划分
+            date = LocalDateTimeUtils.thisMonth();
+            dateFormat = "dd";
+            esInterval = "1d";
+        } else if (DateIntervalEnum.MONTH.getInterval().equals(interval)) {
+            //本年，按月划分
+            date = LocalDateTimeUtils.thisYear();
+            dateFormat = "MM";
+            esInterval = "1M";
+        }else {
+            return null;
+        }
         Long tenantId = null;
         if(StrUtil.isNotBlank(deviceLocationCode)){
             tenantId = ChPlatformTenantEnum.findByCode(deviceLocationCode);
         }
         List<EnergyUsageOverViewDTO> result = meteringOverviewApi.getTimeEnergyUsage(energyType,
-                thisMonth[0],thisMonth[1], tenantId, "1d", "dd").getCheckedData();
+                date[0],date[1], tenantId, esInterval, dateFormat).getCheckedData();
 
-        List<Map<String, Object>> list = Lists.newArrayList();
-        result.forEach(item -> {
-            Map<String, Object> map = new HashMap<>();
-            map.put("total", item.getUsage());
-            map.put("data", item.getName());
-            list.add(map);
-        });
-        Map<String,Object> param = new HashMap<>();
-        param.put("startTime", LocalDateTimeUtil.formatNormal(thisMonth[0]));
-        param.put("endTime", LocalDateTimeUtil.formatNormal(thisMonth[1]));
-        return JSONUtil.toJsonStr(EchartsUtils.createDay(param, list));
+        List<Map<String, Object>> list = result.stream()
+                .map(dto -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put(dto.getName(), dto.getUsage());
+                    return map;
+                })
+                .toList();
+        return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
     }
 
     @GetMapping("/energyLocationAnalysis/countByLocationParentCode")

@@ -590,7 +590,11 @@
     </select>
 
     <select id="countDeviceState" resultType="com.sn.platform.module.assets.controller.admin.device.vo.DeviceStatisticsRespVO">
-        SELECT SUM(t.total) total,SUM(t.online) online,SUM(t.offline) offline FROM
+        SELECT
+            COALESCE(SUM(t.total),0) total,
+            COALESCE(SUM(t.online),0) online,
+            COALESCE(SUM(t.offline),0) offline
+        FROM
         (
         select
             count(1) as total, count(if(d.state = 'online',1,NULL)) as online, count(if(d.state = 'offline',1,NULL)) as offline

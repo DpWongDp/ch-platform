@@ -10,6 +10,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 
@@ -102,4 +103,11 @@ public interface BimConvenientPassageService {
      * @return 某年内的警报次数
      */
     AlarmChartRespDTO abnormalAlarmTrend(BimAlarmQueryReqDTO reqDTO);
+
+    /**
+     * 今日人员通行记录
+     * @param pageModel 分页查询类
+     * @return 人员通行记录
+     */
+    PageModel<PersonnelAccessRespDTO> statisticPersonList(PageModel pageModel);
 }
