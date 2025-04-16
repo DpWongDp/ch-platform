@@ -678,6 +678,7 @@
             ap.product_code AS deviceType,
             SUM(IF(d.state = 'online', 1, 0)) AS online,
             SUM(IF(d.state = 'offline', 1, 0)) AS offline,
+            SUM(IF(d.state = 'fault', 1, 0)) AS fault,
             COUNT(*) AS total,
             CONCAT(ROUND(SUM(IF(d.state = 'online', 1, 0)) / COUNT(*) * 100, 1), '%') AS onlineRate
         FROM

@@ -130,6 +130,7 @@ public class DeviceReportServiceImpl implements DeviceReportService{
                     defaultDto.setDeviceType(code);
                     defaultDto.setOnline(0);
                     defaultDto.setOffline(0);
+                    defaultDto.setFault(0);
                     defaultDto.setTotal(0);
                     defaultDto.setOnlineRate("0.0%");
                     finalResult.add(defaultDto);
