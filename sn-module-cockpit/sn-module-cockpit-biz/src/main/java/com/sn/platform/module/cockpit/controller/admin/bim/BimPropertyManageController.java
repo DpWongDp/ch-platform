@@ -153,7 +153,6 @@ public class BimPropertyManageController {
     @Operation(summary = "设备故障列表", description = "根据条件查询警报列表，并按照最新时间降序排序")
     @PermitAll
     public String alarmList(DeviceAlarmVO vo, PageModel<DeviceAlarmVO> pageModel) {
-        //TODO:待开发
         return bimPropertyManageService.alarmList(vo, pageModel);
     }
 
