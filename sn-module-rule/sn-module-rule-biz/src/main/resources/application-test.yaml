@@ -188,6 +188,10 @@ logging:
     org.apache.rocketmq: debug
     com.alibaba.cloud: debug
     org.springframework.cloud: debug
+  # 启动时清理就日志文件
+  logback:
+    rollingpolicy:
+      clean-history-on-start: true
 
 --- #################### 芋道相关配置 ####################
 

@@ -10,6 +10,7 @@ import com.sn.platform.module.assets.convert.space.SpaceConvert;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceDO;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceDeviceDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.Collection;
 import java.util.List;
@@ -62,4 +63,6 @@ public interface SpaceMapper extends BaseMapperX<SpaceDO> {
     default List<SpaceDeviceDO> selectSpaceDeviceListByParentId(Collection<String> parentIds) {
         return SpaceConvert.INSTANCE.convertList05(selectList(SpaceDO::getParentId, parentIds));
     }
+
+    List<SpaceDO> selectRecursiveSpaceById(@Param(value = "id") String id);
 }

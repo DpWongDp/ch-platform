@@ -1523,28 +1523,40 @@ public class DeviceServiceImpl implements DeviceService {
         return JSONUtil.toBean(redisUtil.getStr(key), DeviceDO.class);
     }
 
+    /**
+     * 根据空间ID和类别代码返回符合条件的设备集合，并统计设备状态（在线、离线、故障）。
+     *
+     * @param spaceId 设备所属的空间ID
+     * @param categoryCode 产品类别的类别代码
+     * @return 返回设备状态统计和设备信息的DTO对象
+     */
     @Override
     public DeviceStatusBimDTO getDevicesBySpaceIdAndCategoryCode(Long spaceId, String categoryCode) {
-        // 1. 查询产品类别，获取匹配 categoryCode 的类别 ID
+        // 1. 查询所有子空间ID，包括自身
+        List<SpaceDO> spaceDOS = spaceMapper.selectRecursiveSpaceById(String.valueOf(spaceId));
+        List<String> allSpaceIds = spaceDOS.stream().map(SpaceDO::getId)
+                .toList();
+
+        // 2. 查询产品类别，获取匹配 categoryCode 的类别 ID
         List<String> matchingCategoryIds = getCategoryIdsByCategoryCode(categoryCode);
 
-        // 2. 查询符合条件的产品
+        // 3. 查询符合条件的产品
         List<String> matchingProductIds = getProductIdsByCategoryIds(matchingCategoryIds);
 
-        // 3. 查询设备
-        List<DeviceDO> devices = getDevicesBySpaceIdAndProductIds(spaceId, matchingProductIds);
+        // 4. 查询设备，同时按空间ID和产品ID进行过滤
+        List<DeviceDO> devices = getDevicesBySpaceIds(allSpaceIds, matchingProductIds);
 
-        // 4. 统计设备状态
+        // 5. 统计设备状态
         long onlineCount = devices.stream().filter(device -> "online".equals(device.getState())).count();
         long offlineCount = devices.stream().filter(device -> "offline".equals(device.getState())).count();
         long faultCount = devices.stream().filter(device -> "fault".equals(device.getState())).count();
 
-        // 5. 将设备集合转换为 DeviceRespDTO 列表
+        // 6. 将设备集合转换为 DeviceRespDTO 列表
         List<DeviceRespDTO> deviceRespDTOList = devices.stream()
                 .map(this::convertToDeviceRespDTO)
                 .collect(Collectors.toList());
 
-        // 6. 返回 DTO
+        // 7. 返回 DTO
         DeviceStatusBimDTO deviceStatusBimDTO = new DeviceStatusBimDTO();
         deviceStatusBimDTO.setDevices(deviceRespDTOList);
         deviceStatusBimDTO.setOnlineCount(onlineCount);
@@ -1582,9 +1594,9 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     // 获取符合条件的设备
-    private List<DeviceDO> getDevicesBySpaceIdAndProductIds(Long spaceId, List<String> matchingProductIds) {
+    private List<DeviceDO> getDevicesBySpaceIds(List<String> spaceIds, List<String> matchingProductIds) {
         LambdaQueryWrapper<DeviceDO> deviceWrapper = new LambdaQueryWrapper<>();
-        deviceWrapper.eq(DeviceDO::getSpaceId, spaceId);
+        deviceWrapper.in(DeviceDO::getSpaceId, spaceIds);
         if (!matchingProductIds.isEmpty()) {
             deviceWrapper.in(DeviceDO::getProductId, matchingProductIds);
         }
@@ -1596,7 +1608,6 @@ public class DeviceServiceImpl implements DeviceService {
         DeviceRespDTO deviceRespDTO = new DeviceRespDTO();
         BeanUtils.copyProperties(deviceDO, deviceRespDTO);
         deviceRespDTO.setLabel(deviceDO.getDeviceName());
-        // 如果有其他需要特殊处理的字段，继续处理
         return deviceRespDTO;
     }
 }

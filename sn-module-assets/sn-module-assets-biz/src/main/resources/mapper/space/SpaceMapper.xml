@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.assets.dal.mysql.space.SpaceMapper">
+
+    <!-- 其它已有的映射 ... -->
+
+    <!-- 根据传入的空间ID递归查询该空间及其所有子空间 -->
+    <select id="selectRecursiveSpaceById" parameterType="java.lang.String"
+            resultType="com.sn.platform.module.assets.dal.dataobject.space.SpaceDO">
+        WITH RECURSIVE SpaceHierarchy AS (
+            -- 基础查询：首先选取传入的空间
+            SELECT
+                id,
+                space_name,
+                space_code,
+                parent_id,
+                area_size,
+                height,
+                title,
+                description,
+                photo_url,
+                sort,
+                creator,
+                create_time,
+                updater,
+                update_time,
+                tenant_id,
+                deleted,
+                space_type
+            FROM assets_space
+            WHERE id = #{id}
+
+            UNION ALL
+
+            -- 递归查询：查找上一步查询结果的子空间
+            SELECT
+                s.id,
+                s.space_name,
+                s.space_code,
+                s.parent_id,
+                s.area_size,
+                s.height,
+                s.title,
+                s.description,
+                s.photo_url,
+                s.sort,
+                s.creator,
+                s.create_time,
+                s.updater,
+                s.update_time,
+                s.tenant_id,
+                s.deleted,
+                s.space_type
+            FROM assets_space s
+                     INNER JOIN SpaceHierarchy sh ON s.parent_id = sh.id
+        )
+        SELECT *
+        FROM SpaceHierarchy
+        ORDER BY sort ASC
+    </select>
+</mapper>
