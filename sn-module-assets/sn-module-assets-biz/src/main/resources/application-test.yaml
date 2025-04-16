@@ -205,7 +205,10 @@ logging:
     com.sn.platform.module.assets.dal.mysql: debug
     com.sn.platform.module.assets.dal.mysql.file.FileConfigMapper: INFO # 配置 FileConfigMapper 的日志级别为 info
     com.sn.platform.framework.mqtt: INFO
-
+  # 启动时清理就日志文件
+  logback:
+    rollingpolicy:
+      clean-history-on-start: true
 
 --- #################### easy-es相关配置 ####################
 easy-es:
