@@ -129,6 +129,10 @@ logging:
     com.sn.platform.module.maintenance.dal.mysql: debug
     com.sn.platform.module.maintenance.dal.mysql.sensitiveword.SensitiveWordMapper: INFO # 配置 SensitiveWordMapper 的日志级别为 info
     com.sn.platform.module.maintenance.dal.mysql.sms.SmsChannelMapper: INFO # 配置 SmsChannelMapper 的日志级别为 info
+  # 启动时清理就日志文件
+  logback:
+    rollingpolicy:
+      clean-history-on-start: true
 
 --- #################### 微信公众号相关配置 ####################
 wx: # 参见 https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-starters/wx-java-mp-spring-boot-starter/README.md 文档

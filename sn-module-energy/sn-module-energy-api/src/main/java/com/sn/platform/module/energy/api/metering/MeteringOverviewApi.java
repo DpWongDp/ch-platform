@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.api.metering;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
@@ -36,8 +37,10 @@ public interface MeteringOverviewApi {
     @GetMapping(value = PREFIX + "/time-energy")
     @Operation(summary = "时间-用水用电概况", description = "根据时间维度获取用能情况")
     CommonResult<List<EnergyUsageOverViewDTO>> getTimeEnergyUsage(@RequestParam("energyType") Integer energyType,
-                                                                  @RequestParam(value = "startTime", required = false) LocalDateTime startTime,
-                                                                  @RequestParam(value = "endTime", required = false) LocalDateTime endTime,
+                                                                  @RequestParam(value = "startTime", required = false)
+                                                                  @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
+                                                                  @RequestParam(value = "endTime", required = false)
+                                                                  @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")LocalDateTime endTime,
                                                                   @RequestParam(value = "tenantId", required = false) Long tenantId,
                                                                   @RequestParam("interval") String interval,
                                                                   @RequestParam("dateformat") String dateformat);
