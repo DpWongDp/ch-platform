@@ -20,7 +20,7 @@ public class TimestampLocalDateTimeSerializer extends JsonSerializer<LocalDateTi
     @Override
     public void serialize(LocalDateTime value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
         // 将 LocalDateTime 对象，转换为 Long 时间戳
-        gen.writeNumber(value.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        gen.writeNumber(value.atZone(ZoneId.of("Asia/Shanghai")).toInstant().toEpochMilli());
     }
 
 }
