@@ -244,4 +244,8 @@ public interface DeviceApi {
     @PostMapping(PREFIX + "/get-real-time-meta")
     CommonResult<List<BimDeviceMetaDTO>> getRealTimeMetaData(@RequestParam(value = "deviceCode") String deviceCode);
 
+    @Operation(summary = "根据空间id获取所属的设备信息以及在线离线故障数")
+    @PostMapping(PREFIX + "/get-device-by-space")
+    CommonResult<DeviceStatusBimDTO> getDeviceBySpaceAndCategoryCode(@RequestParam(value = "spaceId") Long spaceId,
+                                                          @RequestParam("categoryCode") String categoryCode);
 }

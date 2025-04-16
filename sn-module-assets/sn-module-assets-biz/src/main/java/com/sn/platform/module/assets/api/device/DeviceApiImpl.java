@@ -872,4 +872,11 @@ public class DeviceApiImpl implements DeviceApi {
         List<DeviceOnlineRateRespDTO> resultList = deviceMapper.countDeviceOnlineRate();
         return success(resultList);
     }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<DeviceStatusBimDTO> getDeviceBySpaceAndCategoryCode(Long spaceId, String categoryCode){
+        DeviceStatusBimDTO bimDTO = deviceService.getDevicesBySpaceIdAndCategoryCode(spaceId, categoryCode);
+        return success(bimDTO);
+    }
 }
