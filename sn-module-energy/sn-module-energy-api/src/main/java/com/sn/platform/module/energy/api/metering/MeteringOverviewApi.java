@@ -55,8 +55,10 @@ public interface MeteringOverviewApi {
     @Operation(summary = "当前区域-用水用电概况", description = "区域类型统计当前楼栋的用电量")
     CommonResult<BigDecimal> countByLocation(@RequestParam(value = "deviceLocationCode",required = false) String deviceLocationCode,
                                              @RequestParam("energyType") Integer energyType,
-                                             @RequestParam(value = "startTime", required = false) LocalDateTime startTime,
-                                             @RequestParam(value = "endTime", required = false) LocalDateTime endTime);
+                                             @RequestParam(value = "startTime", required = false)
+                                             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
+                                             @RequestParam(value = "endTime", required = false)
+                                             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime);
 
 
     @GetMapping(PREFIX + "/metering-device-report")
