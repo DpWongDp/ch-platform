@@ -59,4 +59,17 @@ public interface BimFireSafetyService {
      * @return 包含子系统设备运行状态统计结果的 BimResultVO 对象
      */
     BimResultVO countRunStatus(BaseCountDTO countDTO);
+
+    /**
+     * 统计今日、本月、本年告警数
+     * @return 统计数据
+     */
+    BimResultVO countAlarmRecord();
+
+    /**
+     * 获取告警排行TOP5
+     * @param type 类型 1：按产品分组 2：按位置分组
+     * @return 统计数据
+     */
+    BimResultVO findAlarmTop5(Integer type);
 }

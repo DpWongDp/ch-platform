@@ -33,15 +33,15 @@ public interface ErrorCodeConstants {
     ErrorCode FILE_IS_EMPTY = new ErrorCode(1_001_003_002, "文件为空");
 
     // ========== 代码生成器 1-001-004-000 ==========
-    ErrorCode CODEGEN_TABLE_EXISTS = new ErrorCode(1_003_001_000, "表定义已经存在");
-    ErrorCode CODEGEN_IMPORT_TABLE_NULL = new ErrorCode(1_003_001_001, "导入的表不存在");
-    ErrorCode CODEGEN_IMPORT_COLUMNS_NULL = new ErrorCode(1_003_001_002, "导入的字段不存在");
-    ErrorCode CODEGEN_TABLE_NOT_EXISTS = new ErrorCode(1_003_001_004, "表定义不存在");
-    ErrorCode CODEGEN_COLUMN_NOT_EXISTS = new ErrorCode(1_003_001_005, "字段义不存在");
-    ErrorCode CODEGEN_SYNC_COLUMNS_NULL = new ErrorCode(1_003_001_006, "同步的字段不存在");
-    ErrorCode CODEGEN_SYNC_NONE_CHANGE = new ErrorCode(1_003_001_007, "同步失败，不存在改变");
-    ErrorCode CODEGEN_TABLE_INFO_TABLE_COMMENT_IS_NULL = new ErrorCode(1_003_001_008, "数据库的表注释未填写");
-    ErrorCode CODEGEN_TABLE_INFO_COLUMN_COMMENT_IS_NULL = new ErrorCode(1_003_001_009, "数据库的表字段({})注释未填写");
+    ErrorCode CODEGEN_TABLE_EXISTS = new ErrorCode(1_001_004_000, "表定义已经存在");
+    ErrorCode CODEGEN_IMPORT_TABLE_NULL = new ErrorCode(1_001_004_001, "导入的表不存在");
+    ErrorCode CODEGEN_IMPORT_COLUMNS_NULL = new ErrorCode(1_001_004_002, "导入的字段不存在");
+    ErrorCode CODEGEN_TABLE_NOT_EXISTS = new ErrorCode(1_001_004_004, "表定义不存在");
+    ErrorCode CODEGEN_COLUMN_NOT_EXISTS = new ErrorCode(1_001_004_005, "字段义不存在");
+    ErrorCode CODEGEN_SYNC_COLUMNS_NULL = new ErrorCode(1_001_004_006, "同步的字段不存在");
+    ErrorCode CODEGEN_SYNC_NONE_CHANGE = new ErrorCode(1_001_004_007, "同步失败，不存在改变");
+    ErrorCode CODEGEN_TABLE_INFO_TABLE_COMMENT_IS_NULL = new ErrorCode(1_001_004_008, "数据库的表注释未填写");
+    ErrorCode CODEGEN_TABLE_INFO_COLUMN_COMMENT_IS_NULL = new ErrorCode(1_001_004_009, "数据库的表字段({})注释未填写");
 
     // ========== 字典类型（测试）1-001-005-000 ==========
     ErrorCode TEST_DEMO_NOT_EXISTS = new ErrorCode(1_001_005_000, "测试示例不存在");
@@ -54,25 +54,4 @@ public interface ErrorCodeConstants {
     ErrorCode DATA_SOURCE_CONFIG_NOT_EXISTS = new ErrorCode(1_001_007_000, "数据源配置不存在");
     ErrorCode DATA_SOURCE_CONFIG_NOT_OK = new ErrorCode(1_001_007_001, "数据源配置不正确，无法进行连接");
 
-    ErrorCode ALARM_EVENT_NOT_EXISTS = new ErrorCode(1_001_007_002, "不存在该数据，无法进行操作");
-
-    ErrorCode ErrorCodeConstants = new ErrorCode(1_001_007_003, "不存在该数据，无法进行操作");
-    ErrorCode CENTER_NOT_EXISTS = new ErrorCode(1_001_007_004, "不存在该数据，无法进行操作");
-    ErrorCode TRAFFIC_RECORD_NOT_EXISTS = new ErrorCode(1_001_007_005, "不存在该数据，无法进行操作");
-
-    ErrorCode SAFE_GROUP_MEMBER_BIND_NOT_EXISTS = new ErrorCode(1_001_007_006, "人员与用户关系不存在");
-
-    ErrorCode SAFE_GROUP_MEMBER_NOT_EXISTS = new ErrorCode(1_001_007_007, "人员组不存在");
-    ErrorCode SAFE_PERSON_NOT_EXISTS = new ErrorCode(1_001_007_008, "人员信息维护不存在");
-    ErrorCode PERSONNEL_GROUP_RELATION_NOT_EXISTS = new ErrorCode(1_001_008_001, "人员与人脸组关系不存在");
-    ErrorCode PERSONNEL_WHITELIST_NOT_EXISTS = new ErrorCode(1_001_008_002, "白名单组信息不存在");
-    ErrorCode PERSONNEL_BLACKLIST_NOT_EXISTS = new ErrorCode(1_001_008_003, "黑名单组信息不存在");
-    ErrorCode PERSONNEL_NOT_EXISTS = new ErrorCode(1_001_008_004, "人员信息不存在");
-    ErrorCode FACE_INFO_NOT_EXISTS = new ErrorCode(1_001_008_005, "人脸信息不存在");
-    ErrorCode FACE_GROUP_NOT_EXISTS = new ErrorCode(1_001_008_006, "人脸组管理不存在");
-    ErrorCode DEPLOY_DEVICE_RELATION_NOT_EXISTS = new ErrorCode(1_001_008_007, "人员与人脸组关系不存在");
-    ErrorCode BLACKLIST_NOT_EXISTS = new ErrorCode(1_001_008_008, "黑名单组不存在");
-    ErrorCode WHITELIST_NOT_EXISTS = new ErrorCode(1_001_008_009, "白名单不存在");
-    ErrorCode FACE_LIST_NOT_EXISTS = new ErrorCode(1_001_008_010, "人脸列不存在");
-    ErrorCode CENTER_ORDER_NOT_EXISTS = new ErrorCode(1_001_008_011, "事件中心不存在");
 }

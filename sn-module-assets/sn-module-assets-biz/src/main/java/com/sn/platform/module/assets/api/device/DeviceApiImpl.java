@@ -16,6 +16,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.framework.tenant.core.util.TenantUtils;
 import com.sn.platform.module.assets.api.device.dto.*;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
@@ -23,6 +24,7 @@ import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisDeviceRespVO;
 import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisStatisticRespVO;
 import com.sn.platform.module.assets.controller.admin.devicerunlogs.vo.DeviceRunLogsExportReqVO;
+import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationRespVO;
 import com.sn.platform.module.assets.controller.admin.processtypelink.vo.ProcessTypeLinkExportReqVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductExportReqVO;
 import com.sn.platform.module.assets.controller.admin.productplan.vo.ProductPlanCountRespVO;
@@ -51,11 +53,13 @@ import com.sn.platform.module.assets.service.device.DeviceService;
 import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
 import com.sn.platform.module.assets.service.devicemodelhis.DeviceModelHisService;
 import com.sn.platform.module.assets.service.devicerunlogs.DeviceRunLogsService;
+import com.sn.platform.module.assets.service.devicevideorelation.DeviceVideoRelationService;
 import com.sn.platform.module.assets.service.product.ProductService;
 import com.sn.platform.module.assets.service.productplan.ProductPlanService;
 import com.sn.platform.module.assets.service.space.SpaceService;
 import com.sn.platform.module.assets.util.UniversityPlatformUtils;
 import com.sn.platform.module.assets.util.message.MqttMessageGatewayUtil;
+import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -131,6 +135,12 @@ public class DeviceApiImpl implements DeviceApi {
     @Resource
     private MqttMessageGatewayUtil mqttMessageGatewayUtil;
 
+    @Resource
+    private SecurityApi securityApi;
+
+    @Resource
+    private DeviceVideoRelationService relationService;
+
     private final static String OCCUPATION_OF_PARKING_SPACES = "occupation_of_parking_spaces";
 
     private final static String PARKING = "parking";
@@ -191,8 +201,7 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Override
     public CommonResult<DeviceRespDTO> getByThirdId(String thirdId) {
-        TenantContextHolder.setIgnore(true);
-        DeviceDO deviceDO = deviceService.getDeviceByThirdId(thirdId);
+        DeviceDO deviceDO = TenantUtils.executeIgnore(() -> deviceService.getDeviceByThirdId(thirdId));
         return CommonResult.success(DeviceConvert.INSTANCE.convertDto(deviceDO));
     }
 
@@ -799,9 +808,20 @@ public class DeviceApiImpl implements DeviceApi {
             TenantContextHolder.setTenantId(tenantId);
             TenantContextHolder.setIgnore(false);
         }
+        //响应数据处理
+        DeviceStatisticsRespDTO respDTO = DeviceStatisticsRespDTO.of();
         DeviceBatchPageReqVO reqVO = new DeviceBatchPageReqVO();
+        //统计总数、在线数、离线数
         DeviceStatisticsRespVO statusResult = deviceMapper.countDeviceState(reqVO);
-        return success(BeanUtil.copyProperties(statusResult, DeviceStatisticsRespDTO.class));
+        if (ObjectUtil.isNotNull(statusResult)) {
+            Optional.ofNullable(statusResult.getTotal()).ifPresent(respDTO::setTotal);
+            Optional.ofNullable(statusResult.getOnline()).ifPresent(respDTO::setOnline);
+            Optional.ofNullable(statusResult.getOffline()).ifPresent(respDTO::setOffline);
+        }
+        //统计告警数
+        Long alarm = securityApi.countAlarmDevice(List.of()).getCheckedData();
+        Optional.ofNullable(alarm).ifPresent(respDTO::setAlarm);
+        return success(respDTO);
 
     }
 
@@ -856,5 +876,59 @@ public class DeviceApiImpl implements DeviceApi {
         //查询并排序
         List<DeviceOnlineRateRespDTO> resultList = deviceMapper.countDeviceOnlineRate();
         return success(resultList);
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<DeviceStatusBimDTO> getDeviceBySpaceAndCategoryCode(Long spaceId, String categoryCode){
+        DeviceStatusBimDTO bimDTO = deviceService.getDevicesBySpaceIdAndCategoryCode(spaceId, categoryCode);
+        return success(bimDTO);
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<Map<String, Object>> getDeviceNumsByBuilding() {
+        Map<String, Object> resultMap = new LinkedHashMap<>();  // 使用 LinkedHashMap 保持插入顺序
+        SpaceDO space = spaceService.getSpaceByCode("F");
+        String id = space.getId();
+
+        // 获取该父空间下所有子空间
+        List<SpaceDO> spaceDOList = spaceService.getSpaceByParentId(id);
+
+        // 创建一个列表来存储空间名和设备数量的映射
+        List<Map<String, Object>> deviceCounts = new ArrayList<>();
+
+        for (SpaceDO spaceDO : spaceDOList) {
+            // 获取每个子空间的设备数量
+            Map<String, Object> deviceCount = spaceService.getDeviceCountByParentSpaceId(spaceDO.getId());
+            deviceCounts.add(new HashMap<>() {{
+                put("spaceName", spaceDO.getSpaceName());
+                put("deviceCount", deviceCount.get("total_devices"));
+            }});
+        }
+
+        // 按照设备数量倒序排序
+        deviceCounts.sort((a, b) -> {
+            // 获取设备数量（Long类型）
+            Long countA = (Long) a.get("deviceCount");
+            Long countB = (Long) b.get("deviceCount");
+            return countB.compareTo(countA);  // 倒序
+        });
+
+        // 将排序后的结果放入 resultMap 中
+        for (Map<String, Object> deviceCount : deviceCounts) {
+            resultMap.put((String) deviceCount.get("spaceName"), deviceCount);
+        }
+
+        return success(resultMap);
+    }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<DeviceVideoRelationBimDTO> getRelation(String deviceId) {
+        DeviceVideoRelationRespVO relation = relationService.getRelationById(deviceId);
+        DeviceVideoRelationBimDTO deviceVideoRelationBimDTO = new DeviceVideoRelationBimDTO();
+        BeanUtil.copyProperties(relation, deviceVideoRelationBimDTO);
+        return success(deviceVideoRelationBimDTO);
     }
 }

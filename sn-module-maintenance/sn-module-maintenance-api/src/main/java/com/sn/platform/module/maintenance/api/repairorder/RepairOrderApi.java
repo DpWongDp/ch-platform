@@ -47,9 +47,9 @@ public interface RepairOrderApi {
     @Operation(summary = "统计每年中每个月的维修工单数")
     CommonResult<List<OrderMonthCountRespDTO>> countByMonth(@RequestBody BaseCountDTO countDTO);
 
-    @PostMapping(PREFIX + "/repairAnalysis/countByDay")
+    @PostMapping(PREFIX + "/repairAnalysis/countByInterval")
     @Operation(summary = "统计某月每一天的维修工单数")
-    CommonResult<List<OrderDayCountRespDTO>> countByDay(@RequestBody BaseCountDTO countDTO);
+    CommonResult<List<OrderDayCountRespDTO>> countByInterval(@RequestBody BaseCountDTO countDTO);
 
     @PostMapping(PREFIX + "/repairAnalysis/countByDeviceType")
     @Operation(summary = "统计各系统维修工单数量")

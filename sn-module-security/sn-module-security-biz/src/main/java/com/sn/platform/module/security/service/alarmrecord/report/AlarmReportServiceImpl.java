@@ -275,8 +275,10 @@ public class AlarmReportServiceImpl {
             throw exception("类型参数不能为空");
         }
         QueryWrapper<AlarmRecordDO> queryWrapper = Wrappers.query();
-        queryWrapper.between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
-                .last("limit 5");
+        if (ObjectUtil.isAllNotEmpty(reqVO.getStartTime(), reqVO.getEndTime())) {
+            queryWrapper.between("create_time", reqVO.getStartTime(), reqVO.getEndTime());
+        }
+        queryWrapper.last("limit 5");
         if (1 == reqVO.getType()) {
             // 1设备：根据产品名称（产品管理）倒序统计告警事件数TOP5
             queryWrapper.select("device_product_id", "device_product_name as _key", "count(*) as _value")

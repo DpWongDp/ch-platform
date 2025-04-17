@@ -488,4 +488,16 @@ public class SpaceServiceImpl implements SpaceService {
         }
         return children;
     }
+
+    @Override
+    public List<SpaceDO> getSpaceByParentId(String parentId) {
+        List<String> parentIdList = new ArrayList<>();
+        parentIdList.add(parentId);
+        return spaceMapper.selectListByParentId(parentIdList);
+    }
+
+    @Override
+    public Map<String, Object> getDeviceCountByParentSpaceId(String parentId) {
+        return spaceMapper.getDeviceCountByParentSpaceId(parentId);
+    }
 }

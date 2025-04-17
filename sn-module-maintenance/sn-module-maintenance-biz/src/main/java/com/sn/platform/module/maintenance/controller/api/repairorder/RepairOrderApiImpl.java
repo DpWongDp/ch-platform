@@ -90,14 +90,14 @@ public class RepairOrderApiImpl implements RepairOrderApi {
     }
 
     @Override
-    public CommonResult<List<OrderDayCountRespDTO>> countByDay(BaseCountDTO countDTO) {
+    public CommonResult<List<OrderDayCountRespDTO>> countByInterval(BaseCountDTO countDTO) {
         if(ObjectUtil.isNotNull(countDTO.getTenantId())){
             TenantContextHolder.setIgnore(false);
             TenantContextHolder.setTenantId(countDTO.getTenantId());
         }else {
             TenantContextHolder.setIgnore(true);
         }
-        return success(repairOrderMapper.countByDay(countDTO));
+        return success(repairOrderMapper.countByInterval(countDTO));
     }
 
     @Override

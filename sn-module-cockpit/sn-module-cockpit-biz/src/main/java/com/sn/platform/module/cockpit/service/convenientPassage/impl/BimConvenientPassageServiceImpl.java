@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
+import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
@@ -21,6 +22,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
+import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.security.api.appointment.VisitorAppointmentReportApi;
 import com.sn.platform.module.security.api.appointment.req.VisitorAppointmentPageReqDTO;
@@ -36,12 +38,12 @@ import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReport
 import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
+import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import com.sn.platform.module.security.api.visitrecord.VisitRecordReportApi;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
-import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -177,7 +179,7 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         ComeGoIntervalReqDTO reqDTO = ComeGoIntervalReqDTO.builder()
                 .startTime(LocalDateTime.parse(reqVO.getStartTime(), formatter))
                 .endTime(LocalDateTime.parse(reqVO.getEndTime(), formatter))
-                .interval(DateIntervalEnum.HOUR.getInterval()).build();
+                .build();
         //通行类型
         if (ObjectUtil.isNotNull(accessType)){
             reqDTO.setAccessType(accessType);
@@ -194,7 +196,16 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
         LocalDateTime endTime = LocalDateTime.parse(reqVO.getEndTime(), formatter);
         //获取时间范围
-        List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.HOUR);
+        List<LocalDateTime[]> dateRangeList;
+        if (DateIntervalEnum.DAY.getInterval().equals(reqVO.getInterval())) {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.DAY);
+        } else if (DateIntervalEnum.MONTH.getInterval().equals(reqVO.getInterval())) {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.MONTH);
+        } else if (DateIntervalEnum.YEAR.getInterval().equals(reqVO.getInterval())) {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.YEAR);
+        } else {
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.HOUR);
+        }
         //处理进出类型
         Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
         CountParkIntervalReqDTO reqDTO = CountParkIntervalReqDTO.builder()
@@ -321,5 +332,31 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         return CollUtil.isNotEmpty(deviceList)
                 ? deviceList.stream().map(DeviceTenantRespDTO::getId).toList()
                 : Collections.emptyList();
+    }
+
+    @Override
+    public PageModel<PersonnelAccessRespDTO> statisticPersonList(PageModel pageModel) {
+
+        // 获取当前日期的开始时间和结束时间
+        LocalDateTime startOfDay = LocalDateTime.now().toLocalDate().atStartOfDay().withSecond(0).withNano(0); // 当日开始时间
+        LocalDateTime endOfDay = startOfDay.withHour(23).withMinute(59).withSecond(59).withNano(0); // 当日结束时间
+
+        // 格式化为 ISO 8601 格式
+        DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+        String startOfDayStr = startOfDay.format(formatter);  // "2025-04-15T00:00:00"
+        String endOfDayStr = endOfDay.format(formatter);      // "2025-04-15T23:59:59"
+
+        // 将格式化后的字符串作为请求参数传递
+        CommonResult<PageResult<PersonnelAccessRespDTO>> result = personnelAccessReportApi.getTodayRecordList(
+                new String[] { startOfDayStr, endOfDayStr },
+                pageModel.getPageNum(),
+                pageModel.getPageSize()
+        );
+        PageResult<PersonnelAccessRespDTO> accessRespDTOPageResult = result.getCheckedData();
+        List<PersonnelAccessRespDTO> list = accessRespDTOPageResult.getList();
+        PageModel<PersonnelAccessRespDTO> resultPageModel = new PageModel<>();
+        resultPageModel.setData(list);
+        resultPageModel.setRecordsTotal(accessRespDTOPageResult.getTotal().intValue());
+        return resultPageModel;
     }
 }

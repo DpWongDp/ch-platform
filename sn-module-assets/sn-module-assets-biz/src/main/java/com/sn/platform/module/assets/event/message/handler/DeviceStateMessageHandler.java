@@ -1,6 +1,7 @@
 package com.sn.platform.module.assets.event.message.handler;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.redis.utils.RedisUtil;
@@ -53,7 +54,7 @@ public class DeviceStateMessageHandler {
         //只要有设备上报，就更新缓存
         boolean result = redisUtil.set(RedisKeyConstants.DEVICE_STATUS + ":" + deviceDO.getId(),
                 deviceDO.getState(),
-                3600
+                3600 + RandomUtil.randomInt(100)
         );
         if (!result){
             log.warn("redis异常，Key新增失败，设备id：[{}]，上报信息为：[{}]",deviceDO.getId(),message);

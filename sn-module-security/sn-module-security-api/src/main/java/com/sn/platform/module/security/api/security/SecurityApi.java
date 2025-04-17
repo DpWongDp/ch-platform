@@ -1,5 +1,6 @@
 package com.sn.platform.module.security.api.security;
 
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.BimPageResult;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
@@ -12,9 +13,11 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -167,5 +170,21 @@ public interface SecurityApi {
     @Operation(summary = "告警工单完结情况统计(忽略租户)")
     CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(
             @RequestBody AlarmOrderFinishSituationReqDTO reqDTO);
+
+    @GetMapping(PREFIX + "/count/alarm/device")
+    @Operation(summary = "统计告警设备数")
+    CommonResult<Long> countAlarmDevice(@RequestParam(required = false, value = "productIdList") List<String> productIdList);
+
+    @GetMapping(PREFIX + "/count/alarm/record/time")
+    @Operation(summary = "根据起止时间统计告警记录数(忽略租户)")
+    CommonResult<Long> countAlarmRecordByTime(
+            @RequestParam(value = "startTime")
+            @DateTimeFormat LocalDateTime startTime,
+            @RequestParam(value = "endTime")
+            @DateTimeFormat LocalDateTime endTime);
+
+    @GetMapping(PREFIX + "get/alarm/group/product")
+    @Operation(summary = "告警排行TOP5 类型：1设备，2位置,3规则(忽略租户)")
+    CommonResult<List<KeyValue<String, BigDecimal>>> alarmRecordTop5(@RequestParam(value = "type") Integer type);
 
 }

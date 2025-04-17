@@ -140,7 +140,7 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
      * 按天统计工单数量
      * @return 每天的工单数量统计
      */
-    List<OrderDayCountRespDTO> countByDay(@Param("dto") BaseCountDTO countDTO);
+    List<OrderDayCountRespDTO> countByInterval(@Param("dto") BaseCountDTO countDTO);
 
     List<DeviceTypeOrderCountRespDTO> countBySystemCatoryName(@Param("dto") BaseCountDTO countDTO);
 

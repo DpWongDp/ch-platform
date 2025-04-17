@@ -1,14 +1,18 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Maps;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.echarts.Echarts;
 import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
 import com.sn.platform.framework.common.pojo.echarts.YAxis;
 import com.sn.platform.framework.common.util.date.DateUtils;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.assets.api.product.ProductCategoryApi;
 import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
@@ -38,6 +42,8 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 
 /**
  * 运营维保分析BIM接口
@@ -182,28 +188,93 @@ public class BimMaintenanceController {
     }
 
     @PostMapping("/repairAnalysis/countByDay")
-    @Operation(summary = "本月维修工单统计", description = "统计某月每一天的维修工单数，并且可用区域编码筛选区域统计")
+    @Operation(summary = "维修工单统计", description = "按维度统计维修工单数，并且可用区域编码筛选区域统计")
     @PermitAll
     public String repairCountByDay(BaseCountReqVO countVO) {
+        //1、入参校验
+        if (ObjectUtil.isNull(countVO) || ObjectUtil.isNull(countVO.getInterval())){
+            throw exception("维修工单统计-非法入参！");
+        }
+        //2、租户处理
         BaseCountDTO countDTO = BeanUtil.toBean(countVO, BaseCountDTO.class);
         if (StrUtil.isNotBlank(countVO.getDeviceLocationCode())) {
             Long tenantId = ChPlatformTenantEnum.findByCode(countVO.getDeviceLocationCode());
             countDTO.setTenantId(tenantId);
         }
-        // 1. 调用服务获取统计数据
-        List<OrderDayCountRespDTO> resultList = repairOrderApi.countByDay(countDTO).getCheckedData();
-        List<Map<String, Object>> chartData = resultList.stream()
-                .map(item -> {
+        //3、日期处理及返回集合数据预处理
+        LocalDateTime startTime;
+        LocalDateTime endTime;
+        List<OrderDayCountRespDTO> resultList;
+        if (DateIntervalEnum.HOUR.getInterval().equals(countVO.getInterval())) {
+            //当天，按小时
+            LocalDateTime[] today = LocalDateTimeUtils.today();
+            startTime = today[0];
+            endTime = today[1];
+            List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, countVO.getInterval());
+            resultList = dateRangeList.stream().map(date -> {
+                LocalDateTime item = date[0];
+                String itemFormat = item.format(DateTimeFormatter.ofPattern("HH"));
+                return OrderDayCountRespDTO.of(itemFormat, 0);
+            }).toList();
+        }else if (DateIntervalEnum.DAY.getInterval().equals(countVO.getInterval())) {
+            //本月，按天
+            LocalDateTime[] month = LocalDateTimeUtils.thisMonth();
+            startTime = month[0];
+            endTime = month[1];
+            List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, countVO.getInterval());
+            resultList = dateRangeList.stream().map(date -> {
+                LocalDateTime item = date[0];
+                String itemFormat = item.format(DateTimeFormatter.ofPattern("dd"));
+                return OrderDayCountRespDTO.of(itemFormat, 0);
+            }).toList();
+        }else if (DateIntervalEnum.MONTH.getInterval().equals(countVO.getInterval())) {
+            //本年，按月
+            LocalDateTime[] year = LocalDateTimeUtils.thisYear();
+            startTime = year[0];
+            endTime = year[1];
+            List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, countVO.getInterval());
+            resultList = dateRangeList.stream().map(date -> {
+                LocalDateTime item = date[0];
+                String itemFormat = item.format(DateTimeFormatter.ofPattern("MM"));
+                return OrderDayCountRespDTO.of(itemFormat, 0);
+            }).toList();
+        }else {
+            throw exception("维修工单统计-统计维度不合法！");
+        }
+
+        //4、查询入参处理
+        countDTO.setStartTime(startTime.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
+        countDTO.setEndTime(endTime.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)));
+        countDTO.setInterval(countVO.getInterval());
+        //5、执行查询统计数据 只有有值才返回
+        List<OrderDayCountRespDTO> respList = repairOrderApi.countByInterval(countDTO).getUncheckedData();
+        //6、填充数据
+        if (CollUtil.isNotEmpty(respList)) {
+            //转成map
+            Map<String, Integer> respMap = respList.stream().collect(
+                    Collectors.toMap(
+                            OrderDayCountRespDTO::getDimension,
+                            OrderDayCountRespDTO::getCount
+                    )
+            );
+            //匹配
+            resultList.forEach(result -> {
+                if (respMap.containsKey(result.getDimension())) {
+                    Integer count = respMap.get(result.getDimension());
+                    result.setCount(count);
+                }
+            });
+        }
+
+        //7、响应数据格式处理
+        List<Map<String, Object>> list = resultList.stream()
+                .map(dto -> {
                     Map<String, Object> map = new HashMap<>();
-                    map.put("total", item.getCount());
-                    map.put("data", item.getDay());
+                    map.put(dto.getDimension(), dto.getCount());
                     return map;
                 })
-                .collect(Collectors.toList());
-
-        return JSONUtil.toJsonStr(EchartsUtils.createDay(
-                JSONUtil.toBean(JSONUtil.toJsonStr(countDTO), Map.class),
-                chartData));
+                .toList();
+        return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
 
     }
 
@@ -323,7 +394,7 @@ public class BimMaintenanceController {
                 .map(item -> {
                     Map<String, Object> map = new HashMap<>();
                     map.put("total", item.getCount());
-                    map.put("data", item.getDay());
+                    map.put("data", item.getDimension());
                     return map;
                 })
                 .collect(Collectors.toList());
@@ -349,7 +420,7 @@ public class BimMaintenanceController {
                 .map(item -> {
                     Map<String, Object> map = new HashMap<>();
                     map.put("total", item.getCount());
-                    map.put("data", item.getDay());
+                    map.put("data", item.getDimension());
                     return map;
                 })
                 .collect(Collectors.toList());
@@ -449,7 +520,7 @@ public class BimMaintenanceController {
         // 3. 计算环比数据
         Map<String, Integer> lastMonthMap = lastMonthData.stream()
                 .collect(Collectors.toMap(
-                        item -> String.format("%02d", item.getDay()),
+                        item -> String.format("%02d", item.getDimension()),
                         OrderDayCountRespDTO::getCount,
                         (a, b) -> a));
 
@@ -464,7 +535,7 @@ public class BimMaintenanceController {
 
             // 获取当月数据
             int currentCount = currentMonthData.stream()
-                    .filter(item -> String.format("%02d", item.getDay()).equals(dayStr))
+                    .filter(item -> String.format("%02d", item.getDimension()).equals(dayStr))
                     .findFirst()
                     .map(OrderDayCountRespDTO::getCount)
                     .orElse(0);

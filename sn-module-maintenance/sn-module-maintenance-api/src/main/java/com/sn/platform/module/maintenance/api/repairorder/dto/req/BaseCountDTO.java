@@ -32,4 +32,8 @@ public class BaseCountDTO implements Serializable {
 
     @Schema(description = "系统名称")
     private List<String> systemCategoryName;
+
+    @Schema(description = "查询范围(0:今日,1：本月,3:本年)")
+    private Integer interval;
+
 }

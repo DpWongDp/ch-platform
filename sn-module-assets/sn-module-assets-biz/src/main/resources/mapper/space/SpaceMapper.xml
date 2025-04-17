@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sn.platform.module.assets.dal.mysql.space.SpaceMapper">
+
+    <!-- 其它已有的映射 ... -->
+
+    <!-- 根据传入的空间ID递归查询该空间及其所有子空间 -->
+    <select id="selectRecursiveSpaceById" parameterType="java.lang.String"
+            resultType="com.sn.platform.module.assets.dal.dataobject.space.SpaceDO">
+        WITH RECURSIVE SpaceHierarchy AS (
+            -- 基础查询：首先选取传入的空间
+            SELECT
+                id,
+                space_name,
+                space_code,
+                parent_id,
+                area_size,
+                height,
+                title,
+                description,
+                photo_url,
+                sort,
+                creator,
+                create_time,
+                updater,
+                update_time,
+                tenant_id,
+                deleted,
+                space_type
+            FROM assets_space
+            WHERE id = #{id}
+
+            UNION ALL
+
+            -- 递归查询：查找上一步查询结果的子空间
+            SELECT
+                s.id,
+                s.space_name,
+                s.space_code,
+                s.parent_id,
+                s.area_size,
+                s.height,
+                s.title,
+                s.description,
+                s.photo_url,
+                s.sort,
+                s.creator,
+                s.create_time,
+                s.updater,
+                s.update_time,
+                s.tenant_id,
+                s.deleted,
+                s.space_type
+            FROM assets_space s
+                     INNER JOIN SpaceHierarchy sh ON s.parent_id = sh.id
+        )
+        SELECT *
+        FROM SpaceHierarchy
+        ORDER BY sort ASC
+    </select>
+
+    <!-- 递归查询父空间下的所有子空间，并统计设备数量 -->
+    <select id="getDeviceCountByParentSpaceId" resultType="java.util.Map">
+        <![CDATA[
+        WITH RECURSIVE space_tree AS (
+            SELECT
+                id,
+                id AS root_id
+            FROM assets_space
+            WHERE id = #{parentSpaceId}  -- 传入的父空间ID
+
+            UNION ALL
+
+            SELECT
+                s.id,
+                st.root_id     -- 始终继承锚点的根ID
+            FROM assets_space s
+                     INNER JOIN space_tree st ON s.parent_id = st.id
+            WHERE s.deleted = 0
+        )
+        SELECT
+            st.root_id AS space_id,
+            COUNT(d.id) AS total_devices
+        FROM space_tree st
+                 LEFT JOIN assets_device d ON st.id = d.space_id
+        GROUP BY st.root_id;
+        ]]>
+    </select>
+</mapper>

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.module.assets.api.device.dto.DeviceRelationDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceStatusBimDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.eventalarm.vo.EventAlarmFaultTypeRespVO;
@@ -385,4 +386,13 @@ public interface DeviceService {
      * @return 设备信息
      */
     DeviceDO getDeviceByThirdId(String thirdId);
+
+    /**
+     * 根据空间ID和类别代码返回符合条件的设备集合，并统计设备状态（在线、离线、故障）。
+     *
+     * @param spaceId 设备所属的空间ID
+     * @param categoryCode 产品类别的类别代码
+     * @return 返回设备状态统计和设备信息的DTO对象
+     */
+    DeviceStatusBimDTO getDevicesBySpaceIdAndCategoryCode(Long spaceId, String categoryCode);
 }

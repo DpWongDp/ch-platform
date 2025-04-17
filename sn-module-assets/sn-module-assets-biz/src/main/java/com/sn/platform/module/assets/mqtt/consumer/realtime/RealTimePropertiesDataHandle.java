@@ -1,13 +1,17 @@
 package com.sn.platform.module.assets.mqtt.consumer.realtime;// package com.sn.platform.module.assets.mqtt.consumer.message;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.mqtt.message.ConsumerMessage;
+import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.assets.controller.admin.device.vo.DeviceUserRespVO;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
 import com.sn.platform.module.assets.event.message.DeviceMessageEvent;
 import com.sn.platform.module.assets.event.message.DeviceStateMessageEvent;
+import com.sn.platform.module.assets.mq.producer.MqttMessageProducer;
 import com.sn.platform.module.assets.mqtt.vo.DeviceDataChangeVO;
 import com.sn.platform.module.assets.service.device.DeviceService;
 import lombok.extern.slf4j.Slf4j;
@@ -28,10 +32,17 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
     
     private final ApplicationEventPublisher publisher;
     private final DeviceService deviceService;
+    private final MqttMessageProducer mqttMessageProducer;
+    private final RedisUtil redisUtil;
     
-    public RealTimePropertiesDataHandle(@Lazy ApplicationEventPublisher publisher, DeviceService deviceService) {
+    public RealTimePropertiesDataHandle(@Lazy ApplicationEventPublisher publisher,
+                                        DeviceService deviceService,
+                                        MqttMessageProducer mqttMessageProducer,
+                                        RedisUtil redisUtil) {
         this.publisher = publisher;
         this.deviceService = deviceService;
+        this.mqttMessageProducer = mqttMessageProducer;
+        this.redisUtil = redisUtil;
     }
     
     @Override
@@ -71,20 +82,27 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         payload.setThingId(message.getThingId());
         payload.setProperties(JSONUtil.toBean(String.valueOf(message.getPayload()), Map.class));
         DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(message, payload);
-        publisher.publishEvent(deviceMessageEvent);
+        // publisher.publishEvent(deviceMessageEvent);
+        // 2025年4月15日：将推送事件改为推送 MQ
+        mqttMessageProducer.sendMessage(deviceMessageEvent);
     }
-    
+
     @Override
     public BaseMessage getUserInfo(String deviceCode) {
+        String key = "REALTIME_PROPERTIES_CACHE:" + deviceCode;
+        String baseMessageJson = redisUtil.getStr(key);
+        if (StrUtil.isNotBlank(baseMessageJson)) {
+            return JSONUtil.toBean(baseMessageJson, BaseMessage.class);
+        }
         DeviceUserRespVO deviceUser = deviceService.getDeviceUser(deviceCode);
-        if(ObjectUtil.isNull(deviceUser)) {
+        if (ObjectUtil.isNull(deviceUser)) {
             return null;
         }
         BaseMessage.UserInfo userInfo = BaseMessage.UserInfo.of();
         userInfo.setUserId(deviceUser.getUserId());
         userInfo.setNickname(deviceUser.getNickname());
         userInfo.setTenantId(deviceUser.getTenantId());
-        
+
         BaseMessage baseMessage = BaseMessage.of();
         baseMessage.setUserInfo(userInfo);
         Map<String, Object> extension = new HashMap<>();
@@ -96,6 +114,7 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         extension.put("spaceId", deviceUser.getSpaceId());
         extension.put("spaceName", deviceUser.getSpaceName());
         baseMessage.setExtension(extension);
+        redisUtil.set(key, JSONUtil.toJsonStr(baseMessage), 300 + RandomUtil.randomInt(100));
         return baseMessage;
     }
 }

@@ -113,4 +113,20 @@ public class BimFireSafetyController {
         BimResultVO vo = bimFireSafetyService.countRunStatus(countDTO);
         return JSONUtil.toJsonStr(vo);
     }
+
+    @GetMapping("/alarm/record/count")
+    @Operation(summary = "统计今日、本月、本年告警数")
+    @PermitAll
+    public String countAlarmRecord(){
+        BimResultVO vo = bimFireSafetyService.countAlarmRecord();
+        return JSONUtil.toJsonStr(vo);
+    }
+
+    @GetMapping("/alarm/top5")
+    @Operation(summary = "按类型获取告警排行top5('type' 1:设备;2:位置)")
+    @PermitAll
+    public String findAlarmTop5(Integer type){
+        BimResultVO vo = bimFireSafetyService.findAlarmTop5(type);
+        return JSONUtil.toJsonStr(vo);
+    }
 }

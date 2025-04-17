@@ -31,6 +31,8 @@ import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceStatusBimDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisStatisticRespVO;
@@ -1379,7 +1381,15 @@ public class DeviceServiceImpl implements DeviceService {
         reqVO.setPageNo(pageReqVO.getPageNo());
         reqVO.setPageSize(pageReqVO.getPageSize());
         reqVO.setCategoryCode(pageReqVO.getCategoryCode());
-        return deviceMapper.countDeviceState(reqVO);
+        //统计设备总数、在线数、离线数
+        DeviceStatisticsRespVO respVO = deviceMapper.countDeviceState(reqVO);
+        //告警数
+        List<String> productIdList = productMapper.selectIdListByCategoryCode(pageReqVO.getCategoryCode());
+        if (CollUtil.isNotEmpty(productIdList)) {
+            Long alarm = securityApi.countAlarmDevice(productIdList).getCheckedData();
+            respVO.setAlarm(alarm);
+        }
+        return respVO;
     }
 
     @Override
@@ -1501,7 +1511,6 @@ public class DeviceServiceImpl implements DeviceService {
         DeviceDO result = deviceMapper.selectOne(
                 Wrappers.<DeviceDO>lambdaQuery()
                         .eq(DeviceDO::getThirdId, thirdId)
-                        .eq(DeviceDO::getDeleted, 0)
         );
         if (ObjectUtil.isNull(result)) {
             redisUtil.del(key);
@@ -1509,8 +1518,96 @@ public class DeviceServiceImpl implements DeviceService {
             return null;
         }
         // 添加随机值，防止批量过期
-        int solt = RandomUtil.randomInt(100, 1000);
-        redisUtil.set(key, JSONUtil.toJsonStr(result), 60 * 60 * 2 + solt);
+        int solt = RandomUtil.randomInt(10, 100);
+        redisUtil.set(key, JSONUtil.toJsonStr(result), 60 * 3 + solt);
         return JSONUtil.toBean(redisUtil.getStr(key), DeviceDO.class);
+    }
+
+    /**
+     * 根据空间ID和类别代码返回符合条件的设备集合，并统计设备状态（在线、离线、故障）。
+     *
+     * @param spaceId 设备所属的空间ID
+     * @param categoryCode 产品类别的类别代码
+     * @return 返回设备状态统计和设备信息的DTO对象
+     */
+    @Override
+    public DeviceStatusBimDTO getDevicesBySpaceIdAndCategoryCode(Long spaceId, String categoryCode) {
+        // 1. 查询所有子空间ID，包括自身
+        List<SpaceDO> spaceDOS = spaceMapper.selectRecursiveSpaceById(String.valueOf(spaceId));
+        List<String> allSpaceIds = spaceDOS.stream().map(SpaceDO::getId)
+                .toList();
+
+        // 2. 查询产品类别，获取匹配 categoryCode 的类别 ID
+        List<String> matchingCategoryIds = getCategoryIdsByCategoryCode(categoryCode);
+
+        // 3. 查询符合条件的产品
+        List<String> matchingProductIds = getProductIdsByCategoryIds(matchingCategoryIds);
+
+        // 4. 查询设备，同时按空间ID和产品ID进行过滤
+        List<DeviceDO> devices = getDevicesBySpaceIds(allSpaceIds, matchingProductIds);
+
+        // 5. 统计设备状态
+        long onlineCount = devices.stream().filter(device -> "online".equals(device.getState())).count();
+        long offlineCount = devices.stream().filter(device -> "offline".equals(device.getState())).count();
+        long faultCount = devices.stream().filter(device -> "fault".equals(device.getState())).count();
+
+        // 6. 将设备集合转换为 DeviceRespDTO 列表
+        List<DeviceRespDTO> deviceRespDTOList = devices.stream()
+                .map(this::convertToDeviceRespDTO)
+                .collect(Collectors.toList());
+
+        // 7. 返回 DTO
+        DeviceStatusBimDTO deviceStatusBimDTO = new DeviceStatusBimDTO();
+        deviceStatusBimDTO.setDevices(deviceRespDTOList);
+        deviceStatusBimDTO.setOnlineCount(onlineCount);
+        deviceStatusBimDTO.setOfflineCount(offlineCount);
+        deviceStatusBimDTO.setFaultCount(faultCount);
+
+        return deviceStatusBimDTO;
+    }
+
+    // 获取符合 categoryCode 的产品类别 IDs
+    private List<String> getCategoryIdsByCategoryCode(String categoryCode) {
+        if (categoryCode != null && !categoryCode.isEmpty()) {
+            LambdaQueryWrapper<ProductCategoryDO> categoryWrapper = new LambdaQueryWrapper<>();
+            categoryWrapper.eq(ProductCategoryDO::getCategoryCode, categoryCode);
+            List<ProductCategoryDO> matchingCategories = productCategoryService.getBaseMapper().selectList(categoryWrapper);
+            return matchingCategories.stream()
+                    .map(ProductCategoryDO::getId)
+                    .map(String::valueOf)
+                    .collect(Collectors.toList());
+        }
+        return List.of();
+    }
+
+    // 获取符合条件的产品 IDs
+    private List<String> getProductIdsByCategoryIds(List<String> matchingCategoryIds) {
+        if (!matchingCategoryIds.isEmpty()) {
+            LambdaQueryWrapper<ProductDO> productWrapper = new LambdaQueryWrapper<>();
+            productWrapper.in(ProductDO::getClassifiedId, matchingCategoryIds);
+            List<ProductDO> matchingProducts = productService.getBaseMapper().selectList(productWrapper);
+            return matchingProducts.stream()
+                    .map(ProductDO::getId)
+                    .collect(Collectors.toList());
+        }
+        return List.of();
+    }
+
+    // 获取符合条件的设备
+    private List<DeviceDO> getDevicesBySpaceIds(List<String> spaceIds, List<String> matchingProductIds) {
+        LambdaQueryWrapper<DeviceDO> deviceWrapper = new LambdaQueryWrapper<>();
+        deviceWrapper.in(DeviceDO::getSpaceId, spaceIds);
+        if (!matchingProductIds.isEmpty()) {
+            deviceWrapper.in(DeviceDO::getProductId, matchingProductIds);
+        }
+        return deviceMapper.selectList(deviceWrapper);
+    }
+
+    // 转换 DeviceDO 为 DeviceRespDTO
+    private DeviceRespDTO convertToDeviceRespDTO(DeviceDO deviceDO) {
+        DeviceRespDTO deviceRespDTO = new DeviceRespDTO();
+        BeanUtils.copyProperties(deviceDO, deviceRespDTO);
+        deviceRespDTO.setLabel(deviceDO.getDeviceName());
+        return deviceRespDTO;
     }
 }

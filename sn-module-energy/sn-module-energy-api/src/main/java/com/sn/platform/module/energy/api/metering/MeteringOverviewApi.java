@@ -9,6 +9,7 @@ import com.sn.platform.module.energy.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -36,8 +37,10 @@ public interface MeteringOverviewApi {
     @GetMapping(value = PREFIX + "/time-energy")
     @Operation(summary = "时间-用水用电概况", description = "根据时间维度获取用能情况")
     CommonResult<List<EnergyUsageOverViewDTO>> getTimeEnergyUsage(@RequestParam("energyType") Integer energyType,
-                                                                  @RequestParam(value = "startTime", required = false) LocalDateTime startTime,
-                                                                  @RequestParam(value = "endTime", required = false) LocalDateTime endTime,
+                                                                  @RequestParam(value = "startTime", required = false)
+                                                                  @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
+                                                                  @RequestParam(value = "endTime", required = false)
+                                                                  @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime,
                                                                   @RequestParam(value = "tenantId", required = false) Long tenantId,
                                                                   @RequestParam("interval") String interval,
                                                                   @RequestParam("dateformat") String dateformat);
@@ -52,8 +55,10 @@ public interface MeteringOverviewApi {
     @Operation(summary = "当前区域-用水用电概况", description = "区域类型统计当前楼栋的用电量")
     CommonResult<BigDecimal> countByLocation(@RequestParam(value = "deviceLocationCode",required = false) String deviceLocationCode,
                                              @RequestParam("energyType") Integer energyType,
-                                             @RequestParam(value = "startTime", required = false) LocalDateTime startTime,
-                                             @RequestParam(value = "endTime", required = false) LocalDateTime endTime);
+                                             @RequestParam(value = "startTime", required = false)
+                                             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
+                                             @RequestParam(value = "endTime", required = false)
+                                             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime);
 
 
     @GetMapping(PREFIX + "/metering-device-report")

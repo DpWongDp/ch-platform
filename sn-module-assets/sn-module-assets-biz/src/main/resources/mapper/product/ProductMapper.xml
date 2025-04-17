@@ -16,4 +16,12 @@
             </if>
           </where>
      </select>
+
+    <select id="selectIdListByCategoryCode" resultType="java.lang.String">
+        select ap.id
+        from assets_product ap
+        left join assets_product_category as apc on ap.classified_id = apc.id
+        where apc.category_code = #{categoryCode}
+    </select>
+
 </mapper>

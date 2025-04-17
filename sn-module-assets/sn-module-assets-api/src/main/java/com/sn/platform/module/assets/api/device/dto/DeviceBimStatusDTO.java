@@ -30,6 +30,12 @@ public class DeviceBimStatusDTO {
     private int offline;
 
     /**
+     * 故障设备数量。
+     */
+    @Schema(description = "故障设备数量")
+    private int fault;
+
+    /**
      * 设备的总数量。
      */
     @Schema(description = "设备总数")
