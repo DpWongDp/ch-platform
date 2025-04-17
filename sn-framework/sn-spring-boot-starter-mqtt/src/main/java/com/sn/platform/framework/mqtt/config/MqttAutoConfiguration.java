@@ -10,6 +10,7 @@ import org.springframework.integration.mqtt.core.MqttPahoClientFactory;
 
 /**
  * mqtt连接工厂构建
+ *
  * @author LLD
  * @date 2024-10-28
  */
@@ -21,7 +22,7 @@ public class MqttAutoConfiguration {
     public MqttPahoClientFactory mqttPahoClientFactory(MqttProperties mqttProperties) {
         DefaultMqttPahoClientFactory factory = new DefaultMqttPahoClientFactory();
         MqttConnectOptions mqttConnectOptions = new MqttConnectOptions();
-        if(StrUtil.isNotBlank(mqttProperties.getUrls())){
+        if (StrUtil.isNotBlank(mqttProperties.getUrls())) {
             mqttConnectOptions.setServerURIs(mqttProperties.getUrls().split(","));
             mqttConnectOptions.setUserName(mqttProperties.getUsername());
             mqttConnectOptions.setPassword(mqttProperties.getPassword().toCharArray());

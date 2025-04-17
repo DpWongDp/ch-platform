@@ -2,6 +2,7 @@ package com.sn.platform.module.assets.mqtt.config;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.mqtt.config.MqttProperties;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlRespMessageDTO;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
@@ -41,7 +42,8 @@ public class FunctionInvokeConfiguration {
 
     @Bean("inbound2")
     public MessageProducer inbound(MqttPahoClientFactory mqttPahoClientFactory,
-                                   MqttProperties mqttProperties, MessageChannel mqttInputChannel2) {
+                                   MqttProperties mqttProperties,
+                                   MessageChannel mqttInputChannel2) {
         String clientId = mqttProperties.getClientId() + "-consumer2-" + System.currentTimeMillis();
         MqttPahoMessageDrivenChannelAdapter adapter =
                 new MqttPahoMessageDrivenChannelAdapter(clientId, mqttPahoClientFactory);
@@ -56,40 +58,67 @@ public class FunctionInvokeConfiguration {
     public ReactiveMessageHandler handler2(MessageProducer inbound2) {
         // 设置监听 topic
         ((MqttPahoMessageDrivenChannelAdapter) inbound2).addTopic(
-                SubscribeTopicEnum.IOT_FUNCTION_INVOKE_REPLY_TOPIC.getSubscribeTopic(), 1);
+                SubscribeTopicEnum.IOT_FUNCTION_INVOKE_REPLY_TOPIC.getSubscribeTopic(), 2);
         // 消息处理
         return message -> Mono.defer(() -> {
                     String response = (String) message.getPayload();
                     String topic = message.getHeaders().get("mqtt_receivedTopic", String.class);
 
                     if (!StrUtil.equals(SubscribeTopicEnum.IOT_FUNCTION_INVOKE_REPLY_TOPIC.getSubscribeTopic(), topic)) {
-                        log.debug("不处理当前 topic: [{}]", topic);
+                        log.debug("[mqttInputChannel2] 不处理当前 topic: [{}]", topic);
                         return Mono.empty(); // 无需处理，返回空信号
                     }
 
-                    try {
-                        DeviceControlRespMessageDTO controlMessage = JSONUtil.toBean(response, DeviceControlRespMessageDTO.class);
-                        if (controlMessage != null) {
-                            String messageId = controlMessage.getMessageId();
-                            CompletableFuture<String> future = FUNC_INVOKE_MAP.remove(messageId);
+                    return Mono.fromCallable(() -> {
+                                DeviceControlRespMessageDTO controlRespMessageDTO = JSONUtil.toBean(response, DeviceControlRespMessageDTO.class);
+                                if (controlRespMessageDTO == null) {
+                                    throw ServiceExceptionUtil.exception("无法解析响应消息: " + response);
+                                }
+                                return controlRespMessageDTO;
+                            })
+                            .flatMap(controlMessage -> {
+                                String messageId = controlMessage.getMessageId();
+                                CompletableFuture<String> future = FUNC_INVOKE_MAP.remove(messageId);
 
-                            if (future != null) {
-                                log.debug("[mqttInputChannel2] 正常返回了: messageId: [{}], response: [{}]", messageId, response);
-                                future.complete(response);
-                                // 转换为 Mono<Void>
-                                return Mono.fromFuture(future).then();
-                            } else {
-                                log.debug("[mqttInputChannel2] 不存在当前缓存值，messageId: [{}]", messageId);
+                                if (future != null) {
+                                    log.info("收到设备功能调用响应: messageId={}, success={}",
+                                            messageId, controlMessage.getSuccess());
+                                    future.complete(response);
+                                } else {
+                                    log.debug("找不到对应的请求: messageId={}", messageId);
+                                }
+                                // 成功处理，返回空信号
                                 return Mono.empty();
-                            }
-                        } else {
-                            log.debug("[mqttInputChannel2] 反序列化成 DeviceControlMessage 失败, 原对象: [{}]", response);
-                            return Mono.empty();
-                        }
-                    } catch (Exception e) {
-                        log.error("[mqttInputChannel2] 处理消息异常: [{}]", e.getMessage(), e);
-                        return Mono.error(e); // 返回异常信号
-                    }
+                            })
+                            .onErrorResume(e -> {
+                                log.error("处理设备功能调用响应失败: {}", e.getMessage(), e);
+                                // 可以在此处添加消息重试或者告警逻辑
+                                return Mono.empty(); // 错误处理后继续处理下一条消息
+                            });
+
+                    // try {
+                    //     DeviceControlRespMessageDTO controlMessage = JSONUtil.toBean(response, DeviceControlRespMessageDTO.class);
+                    //     if (controlMessage != null) {
+                    //         String messageId = controlMessage.getMessageId();
+                    //         CompletableFuture<String> future = FUNC_INVOKE_MAP.remove(messageId);
+                    //
+                    //         if (future != null) {
+                    //             log.debug("[mqttInputChannel2] 正常返回了: messageId: [{}], response: [{}]", messageId, response);
+                    //             future.complete(response);
+                    //             // 转换为 Mono<Void>
+                    //             return Mono.fromFuture(future).then();
+                    //         } else {
+                    //             log.debug("[mqttInputChannel2] 不存在当前缓存值，messageId: [{}]", messageId);
+                    //             return Mono.empty();
+                    //         }
+                    //     } else {
+                    //         log.debug("[mqttInputChannel2] 反序列化成 DeviceControlMessage 失败, 原对象: [{}]", response);
+                    //         return Mono.empty();
+                    //     }
+                    // } catch (Exception e) {
+                    //     log.error("[mqttInputChannel2] 处理消息异常: [{}]", e.getMessage(), e);
+                    //     return Mono.error(e); // 返回异常信号
+                    // }
                 })
                 .then();
     }
