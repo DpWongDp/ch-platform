@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.util.Set;
+
 @Schema(description = "管理后台 - 角色创建/更新 Request VO")
 @Data
 public class RoleSaveReqVO {
@@ -37,5 +39,8 @@ public class RoleSaveReqVO {
     @Schema(description = "备注", example = "我是一个角色")
     @DiffLogField(name = "备注")
     private String remark;
+
+    @Schema(description = "移动端权限（指定字典数据）", example = "[1,2]")
+    private Set<Long> dataScopeDeptIds;
 
 }

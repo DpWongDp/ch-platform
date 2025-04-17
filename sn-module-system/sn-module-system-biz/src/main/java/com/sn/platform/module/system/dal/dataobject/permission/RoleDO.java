@@ -75,4 +75,12 @@ public class RoleDO extends TenantBaseDO {
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Set<Long> dataScopeDeptIds;
 
+    /**
+     * 移动端权限（指定字典数据）
+     *
+     * 用于移动端/H5端 服务功能模块权限控制
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Set<String> appPermissionsIds;
+
 }

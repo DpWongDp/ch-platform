@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Schema(description = "管理后台 - 角色信息 Response VO")
 @Data
@@ -50,6 +51,9 @@ public class RoleRespVO {
 
 //    @Schema(description = "数据范围(指定部门数组)", example = "1")
 //    private Set<Long> dataScopeDeptIds;
+
+    @Schema(description = "移动端权限（指定字典数据）", example = "[1,2]")
+    private Set<Long> dataScopeDeptIds;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED, example = "时间戳格式")
     private LocalDateTime createTime;
