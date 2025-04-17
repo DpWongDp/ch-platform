@@ -4,6 +4,9 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * BimFireSafetyService 接口定义了BIM驾驶舱-消防安全分析模块的业务逻辑方法。
  * 该接口提供了统计异常报警多发地点、获取值班人员信息、区域设备在线/离线状况统计、
@@ -72,4 +75,11 @@ public interface BimFireSafetyService {
      * @return 统计数据
      */
     BimResultVO findAlarmTop5(Integer type);
+
+    /**
+     * 根据时间维度统计告警数
+     * @param interval 时间维度
+     * @return 统计结果
+     */
+    List<Map<String, Object>> findAlarmTrend(Integer interval);
 }

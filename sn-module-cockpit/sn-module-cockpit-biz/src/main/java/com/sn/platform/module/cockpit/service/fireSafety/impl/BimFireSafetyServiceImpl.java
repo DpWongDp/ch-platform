@@ -1,9 +1,11 @@
 package com.sn.platform.module.cockpit.service.fireSafety.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.sn.platform.framework.common.core.KeyValue;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
@@ -16,6 +18,7 @@ import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
+import com.sn.platform.module.security.api.security.dto.AlarmTrendReqDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -153,5 +156,36 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
         List<KeyValue<String, BigDecimal>> list = securityApi.alarmRecordTop5(type).getCheckedData();
         vo.setMsg(list);
         return vo;
+    }
+
+    @Override
+    public List<Map<String, Object>> findAlarmTrend(Integer interval) {
+        LocalDateTime[] dateTime;
+        if (DateIntervalEnum.HOUR.getInterval().equals(interval)) {
+            //获取当天起止时间
+            dateTime = LocalDateTimeUtils.today();
+        }else if (DateIntervalEnum.DAY.getInterval().equals(interval)) {
+            //获取本月起止时间
+            dateTime = LocalDateTimeUtils.thisMonth();
+        } else if (DateIntervalEnum.MONTH.getInterval().equals(interval)) {
+            //获取本年起止时间
+            dateTime = LocalDateTimeUtils.thisYear();
+        }else {
+            return List.of();
+        }
+        AlarmTrendReqDTO reqDTO = AlarmTrendReqDTO.builder()
+                .startTime(dateTime[0])
+                .endTime(dateTime[1])
+                .interval(interval).build();
+        List<KeyValue<String, BigDecimal>> list = securityApi.trendAlarmRecord(reqDTO).getCheckedData();
+        //数据处理
+        if (CollUtil.isEmpty(list)) {
+            return List.of();
+        }
+        return list.stream().map(e -> {
+            Map<String, Object> map = Maps.newHashMap();
+            map.put(e.getKey(), e.getValue());
+            return map;
+        }).toList();
     }
 }

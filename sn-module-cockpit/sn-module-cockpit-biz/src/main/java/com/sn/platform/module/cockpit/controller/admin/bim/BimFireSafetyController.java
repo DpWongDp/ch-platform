@@ -1,6 +1,7 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.json.JSONUtil;
+import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
@@ -11,10 +12,10 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * BimFireSafetyController 负责处理BIM驾驶舱-消防安全分析相关的HTTP请求。
@@ -128,5 +129,13 @@ public class BimFireSafetyController {
     public String findAlarmTop5(Integer type){
         BimResultVO vo = bimFireSafetyService.findAlarmTop5(type);
         return JSONUtil.toJsonStr(vo);
+    }
+
+    @GetMapping("/alarm/trend")
+    @Operation(summary = "根据时间维度统计告警数")
+    @PermitAll
+    public String findAlarmTrend(@RequestParam("interval") Integer interval){
+        List<Map<String, Object>> list = bimFireSafetyService.findAlarmTrend(interval);
+        return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
     }
 }

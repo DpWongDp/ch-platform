@@ -518,4 +518,13 @@ public class SecurityApiImpl implements SecurityApi {
         reqVO.setType(type);
         return success(alarmReportService.alarmRecordTop5(reqVO));
     }
+
+    @Override
+    public CommonResult<List<KeyValue<String, BigDecimal>>> trendAlarmRecord(AlarmTrendReqDTO reqDTO) {
+        ReportAlarmReqVO reqVO = new ReportAlarmReqVO();
+        reqVO.setStartTime(LocalDateTimeUtil.formatNormal(reqDTO.getStartTime()));
+        reqVO.setEndTime(LocalDateTimeUtil.formatNormal(reqDTO.getEndTime()));
+        reqVO.setInterval(reqDTO.getInterval());
+        return success(alarmReportService.trendAlarmRecordByMonth(reqVO));
+    }
 }

@@ -184,7 +184,11 @@ public interface SecurityApi {
             @DateTimeFormat LocalDateTime endTime);
 
     @GetMapping(PREFIX + "get/alarm/group/product")
-    @Operation(summary = "告警排行TOP5 类型：1设备，2位置,3规则(忽略租户)")
+    @Operation(summary = "告警排行TOP5 类型：1设备，2位置,3规则")
     CommonResult<List<KeyValue<String, BigDecimal>>> alarmRecordTop5(@RequestParam(value = "type") Integer type);
+
+    @PostMapping(PREFIX + "/record/trend")
+    @Operation(summary = "根据起止时间和时间维度获取告警趋势")
+    CommonResult<List<KeyValue<String, BigDecimal>>> trendAlarmRecord(@RequestBody AlarmTrendReqDTO reqDTO);
 
 }
