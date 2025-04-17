@@ -41,6 +41,6 @@ public class RoleSaveReqVO {
     private String remark;
 
     @Schema(description = "移动端权限（指定字典数据）", example = "[1,2]")
-    private Set<Long> dataScopeDeptIds;
+    private Set<String> appPermissionsIds;
 
 }

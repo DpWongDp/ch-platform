@@ -53,7 +53,7 @@ public class RoleRespVO {
 //    private Set<Long> dataScopeDeptIds;
 
     @Schema(description = "移动端权限（指定字典数据）", example = "[1,2]")
-    private Set<Long> dataScopeDeptIds;
+    private Set<String> appPermissionsIds;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED, example = "时间戳格式")
     private LocalDateTime createTime;
