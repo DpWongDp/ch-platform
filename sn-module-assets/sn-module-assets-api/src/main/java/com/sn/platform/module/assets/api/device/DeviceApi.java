@@ -252,4 +252,7 @@ public interface DeviceApi {
     @Operation(summary = "获取房建下，各个楼栋的设备数量，倒序排列返回")
     @PostMapping(PREFIX + "/get-devicenums-by-building")
     CommonResult<Map<String, Object>> getDeviceNumsByBuilding();
+
+    @GetMapping(PREFIX + "/getRelation")
+    CommonResult<DeviceVideoRelationBimDTO> getRelation(@RequestParam("deviceId") String deviceId);
 }

@@ -2,7 +2,9 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 
 
 import cn.hutool.json.JSONUtil;
+import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceVideoRelationBimDTO;
 import com.sn.platform.module.cockpit.service.device.DeviceInfoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.*;
 public class BimDeviceController {
 
     private final DeviceInfoService deviceInfoService;
+
+    private final DeviceApi deviceApi;
 
     /**
      * 根据设备编号获取设备详情信息。
@@ -57,5 +61,20 @@ public class BimDeviceController {
     @PermitAll
     public String invoke(@RequestBody DeviceControlReqMessageDTO deviceControlReqMessageDTO) {
         return JSONUtil.toJsonStr(deviceInfoService.invoke(deviceControlReqMessageDTO));
+    }
+
+
+    /**
+     * 获取设备与摄像头绑定关系
+     *
+     * @param deviceId 设备id
+     * @return JSON格式的关联关系
+     */
+    @GetMapping("/device/getRelation")
+    @Operation(summary = "获取设备与摄像头绑定关系", description = "获取设备与摄像头绑定关系")
+    @PermitAll
+    public String getRelation(@RequestParam(value = "deviceId") String deviceId) {
+        DeviceVideoRelationBimDTO bimDTO = deviceApi.getRelation(deviceId).getCheckedData();
+        return JSONUtil.toJsonStr(bimDTO);
     }
 }
