@@ -3,6 +3,7 @@ package com.sn.platform.module.cockpit.service.fireSafety.impl;
 import cn.hutool.core.util.ArrayUtil;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
@@ -10,15 +11,16 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.OfficerOnDutyVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.ProductTypeDeviceVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.firesafety.AlarmRecordCountRespVO;
 import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
+import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
-import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -141,6 +143,15 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
         }
         vo.setCode("200");
         vo.setMsg(respVO);
+        return vo;
+    }
+
+    @Override
+    public BimResultVO findAlarmTop5(Integer type) {
+        BimResultVO vo = new BimResultVO();
+        vo.setCode("200");
+        List<KeyValue<String, BigDecimal>> list = securityApi.alarmRecordTop5(type).getCheckedData();
+        vo.setMsg(list);
         return vo;
     }
 }

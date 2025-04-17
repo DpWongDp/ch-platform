@@ -65,4 +65,11 @@ public interface BimFireSafetyService {
      * @return 统计数据
      */
     BimResultVO countAlarmRecord();
+
+    /**
+     * 获取告警排行TOP5
+     * @param type 类型 1：按产品分组 2：按位置分组
+     * @return 统计数据
+     */
+    BimResultVO findAlarmTop5(Integer type);
 }
