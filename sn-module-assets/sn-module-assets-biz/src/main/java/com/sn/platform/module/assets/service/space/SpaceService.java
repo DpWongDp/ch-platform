@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -139,7 +140,7 @@ public interface SpaceService {
      * @param productCategoryCode 产品类别编码
      * @return 子空间列表
      */
-    public List<SpaceDeviceDO> getChildSpaceFullDeviceList(String id, String productCategoryCode);
+    List<SpaceDeviceDO> getChildSpaceFullDeviceList(String id, String productCategoryCode);
 
     /**
      * 按产品分类获取区域树（带设备）
@@ -148,4 +149,13 @@ public interface SpaceService {
      * @return 区域树（带设备）
      */
     List<SpaceTreeRespVO> getFullTreeDevice(Long id, String productCategoryCode);
+
+    /**
+     * 根据父节点ID获取空间信息
+     * @param parentId 区域父类ID
+     * @return 区域id集合
+     */
+    List<SpaceDO> getSpaceByParentId(String parentId);
+
+    Map<String, Object> getDeviceCountByParentSpaceId(String parentId);
 }

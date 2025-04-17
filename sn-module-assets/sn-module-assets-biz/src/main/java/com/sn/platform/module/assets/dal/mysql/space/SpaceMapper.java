@@ -14,6 +14,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 空间信息 Mapper
@@ -65,4 +66,6 @@ public interface SpaceMapper extends BaseMapperX<SpaceDO> {
     }
 
     List<SpaceDO> selectRecursiveSpaceById(@Param(value = "id") String id);
+
+    Map<String, Object> getDeviceCountByParentSpaceId(@Param(value = "parentSpaceId") String parentSpaceId);
 }
