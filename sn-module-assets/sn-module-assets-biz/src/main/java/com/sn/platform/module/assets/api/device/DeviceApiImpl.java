@@ -879,4 +879,44 @@ public class DeviceApiImpl implements DeviceApi {
         DeviceStatusBimDTO bimDTO = deviceService.getDevicesBySpaceIdAndCategoryCode(spaceId, categoryCode);
         return success(bimDTO);
     }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<Map<String, Object>> getDeviceNumsByBuilding() {
+        Map<String, Object> resultMap = new LinkedHashMap<>();  // 使用 LinkedHashMap 保持插入顺序
+        SpaceDO space = spaceService.getSpaceByCode("F");
+        String id = space.getId();
+
+        // 获取该父空间下所有子空间
+        List<SpaceDO> spaceDOList = spaceService.getSpaceByParentId(id);
+
+        // 创建一个列表来存储空间名和设备数量的映射
+        List<Map<String, Object>> deviceCounts = new ArrayList<>();
+
+        for (SpaceDO spaceDO : spaceDOList) {
+            // 获取每个子空间的设备数量
+            Map<String, Object> deviceCount = spaceService.getDeviceCountByParentSpaceId(spaceDO.getId());
+            deviceCounts.add(new HashMap<>() {{
+                put("spaceName", spaceDO.getSpaceName());
+                put("deviceCount", deviceCount.get("total_devices"));
+            }});
+        }
+
+        // 按照设备数量倒序排序
+        deviceCounts.sort((a, b) -> {
+            // 获取设备数量（Long类型）
+            Long countA = (Long) a.get("deviceCount");
+            Long countB = (Long) b.get("deviceCount");
+            return countB.compareTo(countA);  // 倒序
+        });
+
+        // 将排序后的结果放入 resultMap 中
+        for (Map<String, Object> deviceCount : deviceCounts) {
+            resultMap.put((String) deviceCount.get("spaceName"), deviceCount);
+        }
+
+        return success(resultMap);
+    }
+
+
 }
