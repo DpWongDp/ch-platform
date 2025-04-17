@@ -1,10 +1,12 @@
 package com.sn.platform.framework.mqtt.config;
 
 import com.sn.platform.framework.mqtt.message.CustomReactiveMessageHandler;
+import org.aspectj.weaver.ast.Var;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.channel.DirectChannel;
+import org.springframework.integration.channel.ExecutorChannel;
 import org.springframework.integration.core.MessageProducer;
 import org.springframework.integration.dsl.IntegrationFlow;
 import org.springframework.integration.mqtt.core.MqttPahoClientFactory;
@@ -13,6 +15,8 @@ import org.springframework.integration.mqtt.support.DefaultPahoMessageConverter;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.ReactiveMessageHandler;
 import org.springframework.stereotype.Component;
+
+import java.util.concurrent.Executors;
 
 /**
  * MQTT 消费者通道
@@ -26,7 +30,7 @@ public class MqttConsumerConfiguration {
 
     @Bean
     public MessageChannel mqttInputChannel() {
-        return new DirectChannel();
+        return new ExecutorChannel(Executors.newFixedThreadPool(4));
     }
 
     @Bean
