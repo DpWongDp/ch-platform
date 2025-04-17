@@ -24,6 +24,7 @@ import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisDeviceRespVO;
 import com.sn.platform.module.assets.controller.admin.devicemodelhis.vo.DeviceModelHisStatisticRespVO;
 import com.sn.platform.module.assets.controller.admin.devicerunlogs.vo.DeviceRunLogsExportReqVO;
+import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationRespVO;
 import com.sn.platform.module.assets.controller.admin.processtypelink.vo.ProcessTypeLinkExportReqVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductExportReqVO;
 import com.sn.platform.module.assets.controller.admin.productplan.vo.ProductPlanCountRespVO;
@@ -52,6 +53,7 @@ import com.sn.platform.module.assets.service.device.DeviceService;
 import com.sn.platform.module.assets.service.device.dto.DeviceStatisticsResultDTO;
 import com.sn.platform.module.assets.service.devicemodelhis.DeviceModelHisService;
 import com.sn.platform.module.assets.service.devicerunlogs.DeviceRunLogsService;
+import com.sn.platform.module.assets.service.devicevideorelation.DeviceVideoRelationService;
 import com.sn.platform.module.assets.service.product.ProductService;
 import com.sn.platform.module.assets.service.productplan.ProductPlanService;
 import com.sn.platform.module.assets.service.space.SpaceService;
@@ -135,6 +137,9 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Resource
     private SecurityApi securityApi;
+
+    @Resource
+    private DeviceVideoRelationService relationService;
 
     private final static String OCCUPATION_OF_PARKING_SPACES = "occupation_of_parking_spaces";
 
@@ -918,5 +923,12 @@ public class DeviceApiImpl implements DeviceApi {
         return success(resultMap);
     }
 
-
+    @Override
+    @TenantIgnore
+    public CommonResult<DeviceVideoRelationBimDTO> getRelation(String deviceId) {
+        DeviceVideoRelationRespVO relation = relationService.getRelationById(deviceId);
+        DeviceVideoRelationBimDTO deviceVideoRelationBimDTO = new DeviceVideoRelationBimDTO();
+        BeanUtil.copyProperties(relation, deviceVideoRelationBimDTO);
+        return success(deviceVideoRelationBimDTO);
+    }
 }
