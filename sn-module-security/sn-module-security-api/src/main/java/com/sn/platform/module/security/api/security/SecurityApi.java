@@ -1,5 +1,6 @@
 package com.sn.platform.module.security.api.security;
 
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.BimPageResult;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
@@ -181,4 +182,9 @@ public interface SecurityApi {
             @DateTimeFormat LocalDateTime startTime,
             @RequestParam(value = "endTime")
             @DateTimeFormat LocalDateTime endTime);
+
+    @GetMapping(PREFIX + "get/alarm/group/product")
+    @Operation(summary = "告警排行TOP5 类型：1设备，2位置,3规则(忽略租户)")
+    CommonResult<List<KeyValue<String, BigDecimal>>> alarmRecordTop5(@RequestParam(value = "type") Integer type);
+
 }

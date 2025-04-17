@@ -10,6 +10,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants;
 import com.sn.platform.framework.common.pojo.BimPageResult;
 import com.sn.platform.framework.common.pojo.CommonResult;
@@ -509,5 +510,12 @@ public class SecurityApiImpl implements SecurityApi {
         }
         Long count = alarmRecordMapper.selectCount(wrapper);
         return success(count);
+    }
+
+    @Override
+    public CommonResult<List<KeyValue<String, BigDecimal>>> alarmRecordTop5(Integer type) {
+        ReportAlarmReqVO reqVO = new ReportAlarmReqVO();
+        reqVO.setType(type);
+        return success(alarmReportService.alarmRecordTop5(reqVO));
     }
 }
