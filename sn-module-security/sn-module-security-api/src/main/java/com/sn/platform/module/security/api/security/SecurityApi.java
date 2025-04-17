@@ -12,9 +12,11 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -171,4 +173,12 @@ public interface SecurityApi {
     @GetMapping(PREFIX + "/count/alarm/device")
     @Operation(summary = "统计告警设备数")
     CommonResult<Long> countAlarmDevice(@RequestParam(required = false, value = "productIdList") List<String> productIdList);
+
+    @GetMapping(PREFIX + "/count/alarm/record/time")
+    @Operation(summary = "根据起止时间统计告警记录数(忽略租户)")
+    CommonResult<Long> countAlarmRecordByTime(
+            @RequestParam(value = "startTime")
+            @DateTimeFormat LocalDateTime startTime,
+            @RequestParam(value = "endTime")
+            @DateTimeFormat LocalDateTime endTime);
 }
