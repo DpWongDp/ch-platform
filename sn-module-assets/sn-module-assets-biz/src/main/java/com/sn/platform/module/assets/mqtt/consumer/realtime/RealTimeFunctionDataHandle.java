@@ -29,4 +29,10 @@ public class RealTimeFunctionDataHandle implements ConsumerMessage {
     public BaseMessage getUserInfo(String thingId) {
         return ConsumerMessage.super.getUserInfo(thingId);
     }
+
+
+    @Override
+    public Integer getQoS() {
+        return 2;
+    }
 }

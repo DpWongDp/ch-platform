@@ -126,7 +126,6 @@ spring:
           content-type: application/json
           consumer:
             instance-count: 4
-            instance-index: 4
             concurrency: 4
             max-attempts: 1
       # Spring Cloud Stream RocketMQ 配置项

@@ -1,5 +1,6 @@
 package com.sn.platform.framework.mqtt.message;
 
+import cn.hutool.core.date.StopWatch;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -48,8 +49,11 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
         Map<String, ConsumerMessage> consumerBeans = applicationContext.getBeansOfType(ConsumerMessage.class);
         for (Map.Entry<String, ConsumerMessage> entry : consumerBeans.entrySet()) {
             ConsumerMessage message = entry.getValue();
-            adapter.addTopic(message.subscribeTopic(), 2);
+            // 需要保证消息抵达，所以将 qos 设置为 2
+            int qos = Optional.of(message.getQoS()).orElse(0);
+            adapter.addTopic(message.subscribeTopic(), qos);
             consumerMessageMap.put(message.subscribeTopic(), message);
+            log.info("[CustomReactiveMessageHandler] 订阅MQTT主题: {}, QoS: {}", message.subscribeTopic(), qos);
         }
     }
 
@@ -58,22 +62,34 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
         if (ObjectUtil.isEmpty(message)) {
             return Mono.empty();
         }
+
         String topic = String.valueOf(message.getHeaders().get("mqtt_receivedTopic"));
         if (StrUtil.isBlank(topic)) {
             return Mono.empty();
         }
+
         ConsumerMessage consumerMessage = consumerMessageMap.get(topic);
         BaseMessage baseMessage = buildMessage(consumerMessage, message);
         if (ObjectUtil.isNull(baseMessage)) {
             log.warn("[handleMessage] MQTT解析原始数据失败，数据丢弃，topic:[{}],原始数据:[{}]", topic, message.getPayload());
             return Mono.empty();
         }
+
+        StopWatch stopwatch = new StopWatch();
+        stopwatch.start();
         return Mono.fromRunnable(() -> {
                     try {
                         consumerMessage.onMessage(topic, baseMessage);
+
+                        // 记录处理成功的日志和性能数据
+                        if (log.isDebugEnabled()) {
+                            stopwatch.stop();
+                            log.debug("消息处理成功 - 主题: {}, 消息ID: {}, 处理时间: {}ms",
+                                    topic, baseMessage.getMessageId(), stopwatch.getTotalTimeMillis());
+                        }
                     } catch (Exception e) {
-                        log.error("[handleMessage] Error processing message. Topic: {}, Payload: {}",
-                                topic, message.getPayload(), e);
+                        log.error("[handleMessage] 处理消息异常. 主题: {}, 消息ID: {}, 负载: {}",
+                                topic, baseMessage.getMessageId(), baseMessage.getPayload(), e);
                         throw new RuntimeException("处理消息失败", e); // 传递异常以便后续处理
                     }
                 })
@@ -86,7 +102,7 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
                 .then();
     }
 
-     /**
+    /**
      * 构建统一消息
      *
      * @param consumerMessage 消费者信息
@@ -95,40 +111,40 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
      */
     private BaseMessage buildMessage(ConsumerMessage consumerMessage, Message<?> message) {
         try {
-            boolean isJson = JSONUtil.isTypeJSON(JSONUtil.toJsonStr(message.getPayload()));
-            if (!isJson) {
-                // 不是json格式消息，丢弃
-                log.warn("[buildMessage]不是json格式消息，丢弃:[{}]", JSONUtil.toJsonStr(message));
+            String payload = message.getPayload().toString();
+            if (!JSONUtil.isTypeJSON(payload)) {
+                log.warn("[buildMessage] 非JSON格式消息，丢弃: {}", payload);
                 return null;
             }
-            BaseMessage baseMessage = JSONUtil.toBean(JSONUtil.toJsonStr(message.getPayload()), BaseMessage.class);
+
+            BaseMessage baseMessage = JSONUtil.toBean(payload, BaseMessage.class);
             if (ObjectUtil.isNull(baseMessage) || ObjectUtil.isNull(baseMessage.getPayload())) {
-                // 内容为空，丢弃
-                log.warn("[buildMessage]内容为空，丢弃:[{}]", JSONUtil.toJsonStr(message));
+                log.warn("[buildMessage] 消息内容为空，丢弃: {}", payload);
                 return null;
             }
-            Optional.of(message.getHeaders())
-                    .map(MessageHeaders::getId)
-                    .ifPresentOrElse(
-                            uuid -> baseMessage.setMessageId(uuid.toString()),
-                            () -> baseMessage.setMessageId(IdUtil.fastSimpleUUID())
-                    );
-            baseMessage.setMessageId(IdUtil.fastSimpleUUID());
+
+            // 设置消息ID，优先使用消息头ID
+            baseMessage.setMessageId(Optional.ofNullable(message.getHeaders().getId())
+                    .map(Object::toString)
+                    .orElseGet(IdUtil::fastSimpleUUID));
+
             baseMessage.setTimestamp(System.currentTimeMillis());
+
+            // 填充用户信息
             if (StrUtil.isNotBlank(baseMessage.getThingId())) {
-                // 填充用户信息
                 BaseMessage userInfo = consumerMessage.getUserInfo(baseMessage.getThingId());
                 if (ObjectUtil.isNull(userInfo)) {
-                    // 有三方标识，但是查不到用户信息，丢弃
-                    log.warn("[buildMessage]有三方标识，但是查不到用户信息，丢弃:[{}]", JSONUtil.toJsonStr(message));
-                }else {
+                    log.warn("[buildMessage] 设备ID: {} 查询不到用户信息，消息将缺少用户上下文",
+                            baseMessage.getThingId());
+                } else {
                     baseMessage.setUserInfo(userInfo.getUserInfo());
                     baseMessage.setExtension(userInfo.getExtension());
                 }
             }
+
             return baseMessage;
-        }catch (Exception e) {
-            log.error("[buildMessage]构建消息失败:[{}]",e.getMessage(), e);
+        } catch (Exception e) {
+            log.error("[buildMessage]构建消息失败:[{}]", e.getMessage(), e);
             return null;
         }
     }
