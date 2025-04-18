@@ -28,4 +28,7 @@ public class CountOrderStatusReqDTO {
     @Schema(description = "结束时间")
     private LocalDateTime endTime;
 
+    @Schema(description = "日期格式")
+    private String dateFormat;
+
 }

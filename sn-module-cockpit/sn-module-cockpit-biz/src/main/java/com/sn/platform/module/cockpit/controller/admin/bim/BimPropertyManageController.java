@@ -122,11 +122,11 @@ public class BimPropertyManageController {
     }
 
     @GetMapping("/maintenanceOrderAnalysis/countOrderFinishRateByDay")
-    @Operation(summary = "设备维保完成率", description = "查询某月内园区，房建，洞库的在线趋势")
+    @Operation(summary = "设备维保完成率", description = "根据时间维度查询当天、本月、本年设备维保完成率")
     @PermitAll
-    public String countOrderFinishRateByDay(CountFinishRateByDayReqVO reqVO) {
-        List<Map<String, Object>> list = bimPropertyManageService.countOrderFinishRateByDay(reqVO);
-        return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO), list));
+    public String countOrderFinishRateByDay(@RequestParam("interval") Integer interval) {
+        List<Map<String, Object>> list = bimPropertyManageService.countOrderFinishRateByDay(interval);
+        return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
     }
 
     @GetMapping("/repairAnalysis/countFinishRateByDay")

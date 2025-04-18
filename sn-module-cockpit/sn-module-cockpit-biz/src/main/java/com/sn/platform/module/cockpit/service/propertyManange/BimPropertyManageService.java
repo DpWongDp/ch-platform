@@ -95,10 +95,10 @@ public interface BimPropertyManageService {
 
     /**
      * 查询设备修复完成率，统计某月内园区、房建、洞库的设备工单修复完成情况。
-     * @param reqVO 请求参数(包括：区域编码、开始时间、结束时间)
+     * @param interval 时间维度
      * @return 统计结果
      */
-    List<Map<String, Object>> countOrderFinishRateByDay(CountFinishRateByDayReqVO reqVO);
+    List<Map<String, Object>> countOrderFinishRateByDay(Integer interval);
 
     /**
      * 查询设备修复完成率，统计某月内园区、房建、洞库的设备工单修复完成情况。

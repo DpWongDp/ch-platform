@@ -15,7 +15,6 @@ import lombok.Data;
 @Builder
 public class CountFinishRateByDayReqVO {
 
-    @NotBlank(message = "区域编码不可为空(1:整个园区;F:房建;D:洞库)")
     @Schema(description = "区域编码")
     private String deviceLocationCode;
 
