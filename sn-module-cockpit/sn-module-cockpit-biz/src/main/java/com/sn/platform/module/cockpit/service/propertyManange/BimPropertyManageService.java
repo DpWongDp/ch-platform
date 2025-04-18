@@ -93,11 +93,12 @@ public interface BimPropertyManageService {
     String countDeviceStatusRate(BaseCountDTO countDTO);
 
     /**
-     * 查询设备修复完成率，统计某月内园区、房建、洞库的设备工单修复完成情况。
+     * 查询维保巡检完成率，统计某月内园区、房建、洞库的设备工单修复完成情况。
      * @param interval 时间维度
+     * @param orderType 工单类型（1：维保，2：巡检）
      * @return 统计结果
      */
-    List<Map<String, Object>> countOrderFinishRateByDay(Integer interval);
+    List<Map<String, Object>> countOrderFinishRateByDay(Integer interval, Integer orderType);
 
     /**
      * 查询设备修复完成率，统计某月内园区、房建、洞库的设备工单修复完成情况。

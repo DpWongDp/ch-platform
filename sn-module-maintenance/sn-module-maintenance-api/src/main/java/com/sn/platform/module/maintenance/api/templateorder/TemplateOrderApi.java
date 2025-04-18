@@ -55,6 +55,6 @@ public interface TemplateOrderApi {
     CommonResult<List<DeviceTypeOrderCountRespDTO>> countByDeviceTypeRank(@RequestBody BaseCountDTO countDTO);
 
     @PostMapping(PREFIX + "/count/rate/day")
-    @Operation(summary = "统计某月每一天的维修完成率")
+    @Operation(summary = "统计某月每一天的维保工单完成率")
     CommonResult<List<OrderCompletedRateRespDTO>> countRateByDay(@RequestBody CountOrderStatusReqDTO reqDTO);
 }

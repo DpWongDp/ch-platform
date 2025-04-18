@@ -245,7 +245,7 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     }
 
     @Override
-    public List<Map<String, Object>> countOrderFinishRateByDay(Integer interval) {
+    public List<Map<String, Object>> countOrderFinishRateByDay(Integer interval, Integer orderType) {
         //1、日期处理及返回集合数据预处理
         LocalDateTime startTime;
         LocalDateTime endTime;
@@ -302,7 +302,12 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
                 .endTime(endTime)
                 .dateFormat(dateFormat).build();
         //3、查询
-        List<OrderCompletedRateRespDTO> rateList = templateOrderApi.countRateByDay(reqDTO).getCheckedData();
+        List<OrderCompletedRateRespDTO> rateList;
+        if (orderType == 1){
+            rateList = templateOrderApi.countRateByDay(reqDTO).getCheckedData();
+        } else {
+            rateList = repairOrderApi.countRateByDay(reqDTO).getCheckedData();
+        }
         //4、数据处理
         if (CollUtil.isNotEmpty(rateList)) {
             //转成map
