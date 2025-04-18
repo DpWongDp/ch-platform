@@ -1,17 +1,21 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.firesafety.AlarmRecordPageReqVO;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.security.api.security.dto.AlarmRecordPageReqDTO;
+import com.sn.platform.module.security.api.security.dto.AlarmRecordRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import lombok.AllArgsConstructor;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -132,10 +136,19 @@ public class BimFireSafetyController {
     }
 
     @GetMapping("/alarm/trend")
-    @Operation(summary = "根据时间维度统计告警数")
+    @Operation(summary = "根据时间维度统计告警趋势")
     @PermitAll
     public String findAlarmTrend(@RequestParam("interval") Integer interval){
         List<Map<String, Object>> list = bimFireSafetyService.findAlarmTrend(interval);
         return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
+    }
+
+    @PostMapping("/page/alarm")
+    @Operation(summary = "分页获取告警记录")
+    @PermitAll
+    public String findAlarmRecordPage(@RequestBody AlarmRecordPageReqVO reqVO){
+        AlarmRecordPageReqDTO reqDTO = BeanUtil.toBean(reqVO, AlarmRecordPageReqDTO.class);
+        PageResult<AlarmRecordRespDTO> alarmRecordPage = bimFireSafetyService.getAlarmRecordPage(reqDTO);
+        return JSONUtil.toJsonStr(alarmRecordPage);
     }
 }

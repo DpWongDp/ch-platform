@@ -7,6 +7,7 @@ import com.google.common.collect.Maps;
 import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.OfficerOnDutyVO;
@@ -17,9 +18,7 @@ import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
-import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
-import com.sn.platform.module.security.api.security.dto.AlarmTrendReqDTO;
-import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
+import com.sn.platform.module.security.api.security.dto.*;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -218,5 +217,10 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
             map.put(e.getKey(), e.getValue());
             return map;
         }).toList();
+    }
+
+    @Override
+    public PageResult<AlarmRecordRespDTO> getAlarmRecordPage(AlarmRecordPageReqDTO reqDTO) {
+        return securityApi.getAlarmRecordPage(reqDTO).getCheckedData();
     }
 }

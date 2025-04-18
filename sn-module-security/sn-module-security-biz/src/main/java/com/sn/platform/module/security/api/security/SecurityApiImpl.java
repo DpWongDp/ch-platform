@@ -527,4 +527,11 @@ public class SecurityApiImpl implements SecurityApi {
         reqVO.setInterval(reqDTO.getInterval());
         return success(alarmReportService.trendAlarmRecordByMonth(reqVO));
     }
+
+    @Override
+    public CommonResult<PageResult<AlarmRecordRespDTO>> getAlarmRecordPage(AlarmRecordPageReqDTO reqDTO) {
+        AlarmRecordPageReqVO reqVO = com.sn.platform.framework.common.util.object.BeanUtils.toBean(reqDTO, AlarmRecordPageReqVO.class);
+        PageResult<AlarmRecordDO> pageResult = alarmRecordService.getAlarmRecordPage(reqVO);
+        return success(com.sn.platform.framework.common.util.object.BeanUtils.toBean(pageResult, AlarmRecordRespDTO.class));
+    }
 }
