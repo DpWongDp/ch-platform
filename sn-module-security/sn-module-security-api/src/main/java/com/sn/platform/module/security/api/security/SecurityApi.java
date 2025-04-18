@@ -3,6 +3,7 @@ package com.sn.platform.module.security.api.security;
 import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.pojo.BimPageResult;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
 import com.sn.platform.module.security.api.security.dto.*;
@@ -190,5 +191,13 @@ public interface SecurityApi {
     @PostMapping(PREFIX + "/record/trend")
     @Operation(summary = "根据起止时间和时间维度获取告警趋势")
     CommonResult<List<KeyValue<String, BigDecimal>>> trendAlarmRecord(@RequestBody AlarmTrendReqDTO reqDTO);
+
+    @PostMapping(PREFIX + "/page/record")
+    @Operation(summary = "分页获取告警记录")
+    CommonResult<PageResult<AlarmRecordRespDTO>> getAlarmRecordPage(@RequestBody AlarmRecordPageReqDTO reqDTO);
+
+    @GetMapping(PREFIX + "/get/record")
+    @Operation(summary = "获取告警记录详情")
+    CommonResult<AlarmRecordRespDTO> getAlarmRecord(@RequestParam("id") String id);
 
 }

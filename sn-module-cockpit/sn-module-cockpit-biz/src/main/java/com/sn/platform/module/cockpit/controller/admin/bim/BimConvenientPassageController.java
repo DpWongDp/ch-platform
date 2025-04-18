@@ -112,7 +112,7 @@ public class BimConvenientPassageController {
     @PermitAll
     public String accessCountComeGoByHour(ComeGoByHourReqVO reqVO){
         List<Map<String, Object>> list = bimConvenientPassageService.accessCountComeGoByHour(reqVO);
-        return JSONUtil.toJsonStr(EchartsUtils.createHourComeGo(list));
+        return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
     }
 
     @GetMapping("/comeGo/countComeGoByHour")

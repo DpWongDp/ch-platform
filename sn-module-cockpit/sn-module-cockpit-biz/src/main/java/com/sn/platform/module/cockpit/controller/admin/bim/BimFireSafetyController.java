@@ -1,15 +1,17 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
+import com.sn.platform.module.cockpit.controller.admin.bim.vo.firesafety.AlarmRecordPageReqVO;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.security.api.security.dto.AlarmRecordPageReqDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
-import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -34,14 +36,14 @@ public class BimFireSafetyController {
     /**
      * 统计异常报警多发地点，根据区域编号和时间统计异常报警多发地点。
      *
-     * @param reqDTO 包含统计条件的请求对象
+     * @param interval 时间区间
      * @return JSON格式的统计结果字符串
      */
     @GetMapping("/alarm/countByLocationParentCode")
     @Operation(summary = "统计异常报警多发地点", description = "根据区域编号和时间统计异常报警多发地点")
     @PermitAll
-    public String countByLocationParentCode(@Valid BimAlarmQueryReqDTO reqDTO) {
-        BimResultVO vo = bimFireSafetyService.countByLocationParentCode(reqDTO);
+    public String countByLocationParentCode(@RequestParam(value = "interval") Integer interval) {
+        BimResultVO vo = bimFireSafetyService.countByLocationParentCode(interval);
         return JSONUtil.toJsonStr(vo);
     }
 
@@ -132,10 +134,25 @@ public class BimFireSafetyController {
     }
 
     @GetMapping("/alarm/trend")
-    @Operation(summary = "根据时间维度统计告警数")
+    @Operation(summary = "根据时间维度统计告警趋势")
     @PermitAll
     public String findAlarmTrend(@RequestParam("interval") Integer interval){
         List<Map<String, Object>> list = bimFireSafetyService.findAlarmTrend(interval);
         return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
+    }
+
+    @PostMapping("/alarm/page")
+    @Operation(summary = "分页获取告警记录")
+    @PermitAll
+    public String findAlarmRecordPage(@RequestBody AlarmRecordPageReqVO reqVO){
+        AlarmRecordPageReqDTO reqDTO = BeanUtil.toBean(reqVO, AlarmRecordPageReqDTO.class);
+        return JSONUtil.toJsonStr(bimFireSafetyService.getAlarmRecordPage(reqDTO));
+    }
+
+    @GetMapping("/alarm/get")
+    @Operation(summary = "获取告警记录详情")
+    @PermitAll
+    public String getAlarmRecord(@RequestParam("id") String id){
+        return JSONUtil.toJsonStr(bimFireSafetyService.getAlarmRecord(id));
     }
 }

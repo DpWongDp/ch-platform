@@ -1,7 +1,6 @@
 package com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;
 import lombok.Data;
 
@@ -15,11 +14,9 @@ import lombok.Data;
 @Builder
 public class ComeGoByHourReqVO {
 
-    @NotBlank
     @Schema(description = "开始时间")
     private String startTime;
 
-    @NotBlank
     @Schema(description = "结束时间")
     private String endTime;
 

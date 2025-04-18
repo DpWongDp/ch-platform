@@ -2,6 +2,7 @@ package com.sn.platform.module.cockpit.service.fireSafety;
 
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.security.api.security.dto.AlarmRecordPageReqDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 
 import java.util.List;
@@ -18,10 +19,10 @@ public interface BimFireSafetyService {
     /**
      * 统计异常报警多发地点，根据区域编号和时间统计异常报警多发地点。
      *
-     * @param reqDTO 包含统计条件的请求对象
+     * @param interval 时间类型
      * @return 包含统计结果的 BimResultVO 对象
      */
-    BimResultVO countByLocationParentCode(BimAlarmQueryReqDTO reqDTO);
+    BimResultVO countByLocationParentCode(Integer interval);
 
     /**
      * 获取值班人员信息。
@@ -82,4 +83,18 @@ public interface BimFireSafetyService {
      * @return 统计结果
      */
     List<Map<String, Object>> findAlarmTrend(Integer interval);
+
+    /**
+     * 分页获取告警记录
+     * @param reqDTO 请求参数
+     * @return 分页结果
+     */
+    BimResultVO getAlarmRecordPage(AlarmRecordPageReqDTO reqDTO);
+
+    /**
+     * 获取告警记录详情
+     * @param id 告警记录id
+     * @return 告警记录信息
+     */
+    BimResultVO getAlarmRecord(String id);
 }

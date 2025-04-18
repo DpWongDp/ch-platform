@@ -7,6 +7,7 @@ import com.google.common.collect.Maps;
 import com.sn.platform.framework.common.core.KeyValue;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.OfficerOnDutyVO;
@@ -17,14 +18,14 @@ import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
-import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
-import com.sn.platform.module.security.api.security.dto.AlarmTrendReqDTO;
-import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
+import com.sn.platform.module.security.api.security.dto.*;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,9 +41,38 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
 
     private final SecurityApi securityApi;
 
-    @Override
-    public BimResultVO countByLocationParentCode(BimAlarmQueryReqDTO reqDTO) {
-        reqDTO.setAlarmType(AlarmTypeEnum.getValueByCode(reqDTO.getAlarmType()));
+    public BimResultVO countByLocationParentCode(Integer interval) {
+        BimAlarmQueryReqDTO reqDTO = new BimAlarmQueryReqDTO();
+        reqDTO.setDeviceLocationCode("F");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        // 获取当前日期
+        LocalDateTime now = LocalDateTime.now();
+
+        if (DateIntervalEnum.DAY.getInterval().equals(interval)) {
+            // 今天的开始时间和结束时间
+            reqDTO.setStartTime(now.toLocalDate().atStartOfDay().format(formatter));  // 今天的开始时间
+            reqDTO.setEndTime(now.withHour(23).withMinute(59).withSecond(59).format(formatter));  // 今天的结束时间
+        } else if (DateIntervalEnum.MONTH.getInterval().equals(interval)) {
+            // 本月的开始时间和结束时间
+            LocalDate firstDayOfMonth = now.toLocalDate().withDayOfMonth(1);  // 本月的第一天
+            reqDTO.setStartTime(LocalDateTime.of(firstDayOfMonth, java.time.LocalTime.MIN).format(formatter));  // 本月第一天 00:00:00
+            reqDTO.setEndTime(now.withDayOfMonth(now.toLocalDate().lengthOfMonth()).withHour(23).withMinute(59).withSecond(59).format(formatter));  // 本月的最后一天 23:59:59
+        } else if (DateIntervalEnum.YEAR.getInterval().equals(interval)) {
+            // 本年的开始时间和结束时间
+            LocalDate firstDayOfYear = LocalDate.from(now.withMonth(1).withDayOfMonth(1));  // 本年1月1日
+            reqDTO.setStartTime(LocalDateTime.of(firstDayOfYear, java.time.LocalTime.MIN).format(formatter));  // 本年1月1日 00:00:00
+
+            LocalDate lastDayOfYear = LocalDate.from(now.withMonth(12).withDayOfMonth(31));  // 本年12月31日
+            reqDTO.setEndTime(LocalDateTime.of(lastDayOfYear, java.time.LocalTime.MAX).format(formatter));  // 本年12月31日 23:59:59
+        }
+        else {
+            // 默认情况（可以根据需求调整）
+            reqDTO.setStartTime(now.toLocalDate().atStartOfDay().format(formatter));
+            reqDTO.setEndTime(now.withHour(23).withMinute(59).withSecond(59).format(formatter));
+        }
+
+        // 调用查询接口
         CommonResult<AlarmChartRespDTO> result = securityApi.countByLocationParentCode(reqDTO);
         BimResultVO vo = new BimResultVO();
         if (result != null && 0 == result.getCode()) {
@@ -187,5 +217,23 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
             map.put(e.getKey(), e.getValue());
             return map;
         }).toList();
+    }
+
+    @Override
+    public BimResultVO getAlarmRecordPage(AlarmRecordPageReqDTO reqDTO) {
+        BimResultVO vo = new BimResultVO();
+        vo.setCode("200");
+        PageResult<AlarmRecordRespDTO> pageResult = securityApi.getAlarmRecordPage(reqDTO).getCheckedData();
+        vo.setMsg(pageResult);
+        return vo;
+    }
+
+    @Override
+    public BimResultVO getAlarmRecord(String id) {
+        BimResultVO vo = new BimResultVO();
+        vo.setCode("200");
+        AlarmRecordRespDTO data = securityApi.getAlarmRecord(id).getCheckedData();
+        vo.setMsg(data);
+        return vo;
     }
 }
