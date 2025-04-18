@@ -34,4 +34,7 @@ public class ComeGoIntervalReqDTO {
 
     @Schema(description = "间隔类型")
     private Integer interval;
+
+    @Schema(description = "日期格式化")
+    private String dateFormat;
 }

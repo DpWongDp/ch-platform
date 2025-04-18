@@ -109,7 +109,8 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
                     .startTime(LocalDateTime.parse(reqVO.getStartTime(), formatter))
                     .endTime(LocalDateTime.parse(reqVO.getEndTime(), formatter))
                     .personnelType(PersonnelTypeEnum.VISITOR.getCode())
-                    .interval(DateIntervalEnum.DAY.getInterval()).build();
+                    .interval(DateIntervalEnum.DAY.getInterval())
+                    .dateFormat("dd").build();
             //通行类型
             if (ObjectUtil.isNotNull(accessType)){
                 reqDTO.setAccessType(accessType);
@@ -174,11 +175,29 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
     @Override
     public List<Map<String, Object>> accessCountComeGoByHour(ComeGoByHourReqVO reqVO) {
         Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
+        //根据时间统计维度查询起止时间
+        LocalDateTime[] dateTime;
+        String dateFormat;
+        if (DateIntervalEnum.HOUR.getInterval().equals(reqVO.getInterval())){
+            //获取当天起止时间
+            dateTime = LocalDateTimeUtils.today();
+            dateFormat = "HH";
+        } else if (DateIntervalEnum.DAY.getInterval().equals(reqVO.getInterval())) {
+            //获取本月起止时间
+            dateTime = LocalDateTimeUtils.thisMonth();
+            dateFormat = "dd";
+        } else if (DateIntervalEnum.MONTH.getInterval().equals(reqVO.getInterval())) {
+            dateTime = LocalDateTimeUtils.thisYear();
+            dateFormat = "MM";
+        }else {
+            return List.of();
+        }
         //执行查询
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         ComeGoIntervalReqDTO reqDTO = ComeGoIntervalReqDTO.builder()
-                .startTime(LocalDateTime.parse(reqVO.getStartTime(), formatter))
-                .endTime(LocalDateTime.parse(reqVO.getEndTime(), formatter))
+                .startTime(dateTime[0])
+                .endTime(dateTime[1])
+                .interval(reqVO.getInterval())
+                .dateFormat(dateFormat)
                 .build();
         //通行类型
         if (ObjectUtil.isNotNull(accessType)){
@@ -186,7 +205,14 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         }
         List<ComeGoIntervalRespDTO> countList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
         //数据处理
-        return bimProcessDataUtil.processEchartsCreateHourComeGoData(countList);
+        if (CollUtil.isEmpty(countList)){
+            return List.of();
+        }
+        return countList.stream().map(e -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put(e.getLabel(), e.getValue());
+            return map;
+        }).toList();
     }
 
     @Override

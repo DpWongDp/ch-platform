@@ -1,8 +1,12 @@
 package com.sn.platform.module.cockpit.service.fireSafety;
 
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.security.api.security.dto.AlarmRecordPageReqDTO;
+import com.sn.platform.module.security.api.security.dto.AlarmRecordRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 import java.util.Map;
@@ -82,4 +86,11 @@ public interface BimFireSafetyService {
      * @return 统计结果
      */
     List<Map<String, Object>> findAlarmTrend(Integer interval);
+
+    /**
+     * 分页获取告警记录
+     * @param reqDTO 请求参数
+     * @return 分页结果
+     */
+    PageResult<AlarmRecordRespDTO> getAlarmRecordPage(@RequestBody AlarmRecordPageReqDTO reqDTO);
 }

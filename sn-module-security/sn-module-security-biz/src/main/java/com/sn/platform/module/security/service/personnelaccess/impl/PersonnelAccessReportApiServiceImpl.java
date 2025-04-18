@@ -2,17 +2,14 @@ package com.sn.platform.module.security.service.personnelaccess.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateField;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.json.JsonUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
 import com.sn.platform.framework.es.mapper.PersonnelAccessRecordMapper;
+import com.sn.platform.module.energy.enums.DateIntervalEnum;
 import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
@@ -35,7 +32,11 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.*;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -180,7 +181,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         if (ObjectUtil.isNull(reqDTO)
                 || ObjectUtil.isNull(reqDTO.getStartTime())
                 || ObjectUtil.isNull(reqDTO.getEndTime())
-                || ObjectUtil.isNull(reqDTO.getInterval())) {
+                || ObjectUtil.isNull(reqDTO.getInterval())
+                || ObjectUtil.isNull(reqDTO.getDateFormat())) {
             return null;
         }
         //使用日期直方图统计
@@ -247,10 +249,15 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
                 SearchResponse response = personnelAccessRecordMapper.search(queryWrapper);
                 ParsedDateHistogram dateHistogram = (ParsedDateHistogram) response.getAggregations().asMap().get("dateHistogram");
                 if (ObjectUtil.isNotEmpty(dateHistogram)){
+                    DateTimeFormatter formatter = DateIntervalEnum.getCustomFormatter(reqDTO.getDateFormat());
                     dateHistogram.getBuckets().forEach(
                             bucket -> {
+                                String label = ((ZonedDateTime) bucket.getKey())
+                                        .withZoneSameInstant(ZoneId.of("Asia/Shanghai"))
+                                        .toLocalDateTime()
+                                        .format(formatter);
                                 ComeGoIntervalRespDTO groupResp = ComeGoIntervalRespDTO.builder()
-                                        .label(bucket.getKeyAsString())
+                                        .label(label)
                                         .value(bucket.getDocCount()).build();
                                 result.add(groupResp);
                             }
