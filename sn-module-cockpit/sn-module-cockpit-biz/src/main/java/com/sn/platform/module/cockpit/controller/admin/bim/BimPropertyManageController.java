@@ -9,7 +9,6 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.CountFinishRateByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.PersonnelComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountChildrenDeviceRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountDeviceStatusRespVO;
@@ -132,9 +131,9 @@ public class BimPropertyManageController {
     @GetMapping("/repairAnalysis/countFinishRateByDay")
     @Operation(summary = "设备修复完成率", description = "查询某月内园区，房建，洞库的设备（工单）修复完成率")
     @PermitAll
-    public String countFinishRateByDay(CountFinishRateByDayReqVO reqVO) {
-        List<Map<String, Object>> list = bimPropertyManageService.countFinishRateByDay(reqVO);
-        return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO), list));
+    public String countFinishRateByDay(@RequestParam("interval") Integer interval) {
+        List<Map<String, Object>> list = bimPropertyManageService.countFinishRateByDay(interval);
+        return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
     }
 
     @GetMapping("/deviceAnalysis/countAllRunStatus")

@@ -5,7 +5,6 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateAccessControl;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.CountFinishRateByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.PersonnelComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountChildrenDeviceRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountDeviceStatusRespVO;
@@ -102,10 +101,10 @@ public interface BimPropertyManageService {
 
     /**
      * 查询设备修复完成率，统计某月内园区、房建、洞库的设备工单修复完成情况。
-     * @param reqVO 请求参数(包括：区域编码、开始时间、结束时间)
+     * @param interval 时间维度
      * @return 统计结果
      */
-    List<Map<String, Object>> countFinishRateByDay(CountFinishRateByDayReqVO reqVO);
+    List<Map<String, Object>> countFinishRateByDay(Integer interval);
 
     /**
      * 根据区域编码统计所有子系统下设备的运行状态，包括在线、离线、运行、停止、故障、报警等状态。

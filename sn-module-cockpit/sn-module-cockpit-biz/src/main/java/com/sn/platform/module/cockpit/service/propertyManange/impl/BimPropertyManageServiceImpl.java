@@ -9,7 +9,6 @@ import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.BimPageResult;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.DeviceOverviewApi;
@@ -24,7 +23,6 @@ import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.*;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.req.ComeGoByHourReqVO;
-import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.CountFinishRateByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.req.PersonnelComeGoByDayReqVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountChildrenDeviceRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.CountDeviceStatusRespVO;
@@ -331,30 +329,89 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     }
 
     @Override
-    public List<Map<String, Object>> countFinishRateByDay(CountFinishRateByDayReqVO reqVO) {
-        //时间处理
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
-        LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
-        LocalDateTime endTime = LocalDateTime.parse(reqVO.getEndTime(), formatter);
-        //租户处理
-        Long tenantId = null;
-        if(! "1".equals(reqVO.getDeviceLocationCode())){
-            //查询
-            SpaceRespDTO space = spaceApi.getSpaceByCodeIgnoreTenant(reqVO.getDeviceLocationCode()).getCheckedData();
-            if (ObjectUtil.isNotNull(space)){
-                tenantId = space.getTenantId();
-            }
+    public List<Map<String, Object>> countFinishRateByDay(Integer interval) {
+        //1、日期处理及返回集合数据预处理
+        LocalDateTime startTime;
+        LocalDateTime endTime;
+        String dateFormat;
+        List<OrderCompletedRateRespDTO> resultList;
+        if (DateIntervalEnum.HOUR.getInterval().equals(interval)) {
+            //当天，按小时
+            LocalDateTime[] today = LocalDateTimeUtils.today();
+            startTime = today[0];
+            endTime = today[1];
+            dateFormat = "HH";
+            List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, interval);
+            resultList = dateRangeList.stream().map(date -> {
+                LocalDateTime item = date[0];
+                String itemFormat = item.format(DateTimeFormatter.ofPattern(dateFormat));
+                return OrderCompletedRateRespDTO.builder()
+                        .label(itemFormat)
+                        .rate(BigDecimal.ZERO).build();
+            }).toList();
+        }else if (DateIntervalEnum.DAY.getInterval().equals(interval)) {
+            //本月，按天
+            LocalDateTime[] month = LocalDateTimeUtils.thisMonth();
+            startTime = month[0];
+            endTime = month[1];
+            dateFormat = "dd";
+            List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, interval);
+            resultList = dateRangeList.stream().map(date -> {
+                LocalDateTime item = date[0];
+                String itemFormat = item.format(DateTimeFormatter.ofPattern(dateFormat));
+                return OrderCompletedRateRespDTO.builder()
+                        .label(itemFormat)
+                        .rate(BigDecimal.ZERO).build();
+            }).toList();
+        }else if (DateIntervalEnum.MONTH.getInterval().equals(interval)) {
+            //本年，按月
+            LocalDateTime[] year = LocalDateTimeUtils.thisYear();
+            startTime = year[0];
+            endTime = year[1];
+            dateFormat = "MM";
+            List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, interval);
+            resultList = dateRangeList.stream().map(date -> {
+                LocalDateTime item = date[0];
+                String itemFormat = item.format(DateTimeFormatter.ofPattern(dateFormat));
+                return OrderCompletedRateRespDTO.builder()
+                        .label(itemFormat)
+                        .rate(BigDecimal.ZERO).build();
+            }).toList();
+        }else {
+            throw exception("维修工单统计-统计维度不合法！");
         }
-        //封装请求对象
+
+        //2、封装请求对象
         CountOrderStatusReqDTO reqDTO = CountOrderStatusReqDTO.builder()
                 .startTime(startTime)
                 .endTime(endTime)
-                .tenantId(tenantId).build();
-        //查询
+                .dateFormat(dateFormat).build();
+        //3、查询
         List<OrderCompletedRateRespDTO> rateList = repairOrderApi.countRateByDay(reqDTO).getCheckedData();
-        //数据处理
-        List<BigDecimal> valueList = rateList.stream().map(OrderCompletedRateRespDTO::getRate).toList();
-        return bimProcessDataUtil.processEchartsCreateDayData(valueList);
+
+        //4、数据处理
+        if (CollUtil.isNotEmpty(rateList)) {
+            //转成map
+            Map<String, BigDecimal> respMap = rateList.stream().collect(
+                    Collectors.toMap(
+                            OrderCompletedRateRespDTO::getLabel,
+                            OrderCompletedRateRespDTO::getRate
+                    )
+            );
+            //匹配
+            resultList.forEach(result -> {
+                if (respMap.containsKey(result.getLabel())) {
+                    BigDecimal count = respMap.get(result.getLabel());
+                    result.setRate(count);
+                }
+            });
+        }
+        //5、响应数据格式处理
+        return resultList.stream().map(e -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put(e.getLabel(), e.getRate());
+            return map;
+        }).toList();
     }
 
     @Override

@@ -16,7 +16,7 @@ import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
-import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -54,6 +54,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -483,19 +484,24 @@ public class RepairOrderServiceImpl implements RepairOrderService {
 
     @Override
     public List<OrderCompletedRateRespDTO> countRateByDay(CountOrderStatusReqDTO reqDTO) {
-        //设置租户信息
-        if (ObjectUtils.isNotEmpty(reqDTO.getTenantId())) {
-            TenantContextHolder.setTenantId(reqDTO.getTenantId());
-            TenantContextHolder.setIgnore(false);
-        }else {
-            TenantContextHolder.setIgnore(true);
-        }
         //构建请求对象
         String value = MaintenanceEnums.REPAIR_ORDER_TYPE_3.getValue();
         RepairOrderCountReqBO reqBO = RepairOrderCountReqBO.builder().status(value).build();
         Optional.of(reqDTO.getStartTime()).ifPresent(reqBO::setStartTime);
         Optional.of(reqDTO.getEndTime()).ifPresent(reqBO::setEndTime);
         //调用查询
-        return repairOrderMapper.countRateByDay(reqBO);
+        List<OrderCompletedRateRespDTO> rateList = repairOrderMapper.countRateByDay(reqBO);
+        if (CollUtil.isEmpty(rateList)) {
+            return Collections.emptyList();
+        }
+        rateList.forEach(e -> {
+            //日期截取
+            String label = e.getLabel();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
+            LocalDateTime labelTime = LocalDateTime.parse(label, formatter);
+            String newLabel = labelTime.format(DateTimeFormatter.ofPattern(reqDTO.getDateFormat()));
+            e.setLabel(newLabel);
+        });
+        return rateList;
     }
 }
