@@ -31,6 +31,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.re
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.propertyManager.resp.FinishRateRespVO;
 import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
 import com.sn.platform.module.cockpit.enums.DeviceTypeEnum;
+import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.cockpit.service.propertyManange.BimPropertyManageService;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
@@ -49,7 +50,6 @@ import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.AlarmBimRecordRtspDTO;
 import com.sn.platform.module.security.api.security.dto.DeviceAlarmReqDTO;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
-import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -101,32 +101,45 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
 
     @Override
     public List<Map<String, Object>> countComeGoByDay(ComeGoByHourReqVO reqVO) {
-        //时间处理
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
-        LocalDateTime startTime = LocalDateTime.parse(reqVO.getStartTime(), formatter);
-        LocalDateTime endTime = LocalDateTime.parse(reqVO.getEndTime(), formatter);
         //获取时间间隔
         List<LocalDateTime[]> dateRangeList;
-        if (DateIntervalEnum.DAY.getInterval().equals(reqVO.getInterval())) {
-            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.DAY);
+        String dateFormat;
+        if (DateIntervalEnum.HOUR.getInterval().equals(reqVO.getInterval())){
+            //当天，按小时划分
+            LocalDateTime[] today = LocalDateTimeUtils.today();
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(today[0],today[1],DateIntervalEnum.HOUR);
+            dateFormat = "HH";
+        } else if (DateIntervalEnum.DAY.getInterval().equals(reqVO.getInterval())) {
+            //本月，按天划分
+            LocalDateTime[] month = LocalDateTimeUtils.thisMonth();
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(month[0],month[1],DateIntervalEnum.DAY);
+            dateFormat = "dd";
         } else if (DateIntervalEnum.MONTH.getInterval().equals(reqVO.getInterval())) {
-            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.MONTH);
-        } else if (DateIntervalEnum.YEAR.getInterval().equals(reqVO.getInterval())) {
-            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.YEAR);
-        } else {
-            dateRangeList = LocalDateTimeUtils.getDateRangeList(startTime, endTime, DateIntervalEnum.HOUR);
+            //本年，按月划分
+            LocalDateTime[] year = LocalDateTimeUtils.thisYear();
+            dateRangeList = LocalDateTimeUtils.getDateRangeList(year[0], year[1],DateIntervalEnum.MONTH);
+            dateFormat = "MM";
+        }else{
+            return Collections.emptyList();
         }
         //通行类型处理
         Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
         //封装查询对象
         CountParkIntervalReqDTO reqDTO = CountParkIntervalReqDTO.builder()
                 .dateRangeList(dateRangeList)
-                .accessType(accessType).build();
+                .accessType(accessType)
+                .dateFormat(dateFormat).build();
         //查询
         List<ComeGoIntervalRespDTO> countList = parkingReportApi.countParkInterval(reqDTO).getCheckedData();
         //数据处理
-        List<Long> valueList = countList.stream().map(ComeGoIntervalRespDTO::getValue).toList();
-        return bimProcessDataUtil.processEchartsCreateDayData(valueList);
+        if (CollUtil.isEmpty(countList)) {
+            return Collections.emptyList();
+        }
+        return countList.stream().map(e -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put(e.getLabel(), e.getValue());
+            return map;
+        }).toList();
     }
 
     @Override

@@ -2,7 +2,6 @@ package com.sn.platform.module.security.service.parkingrecord.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
@@ -45,7 +44,7 @@ public class ParkingRecordReportServiceImpl implements ParkingRecordReportServic
         return reqDTO.getDateRangeList().stream().map(
                 dateTimes -> {
                     String label = dateTimes[0].format(
-                            DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+                            DateTimeFormatter.ofPattern(reqDTO.getDateFormat())
                     );
                     ComeGoIntervalRespDTO respDTO = ComeGoIntervalRespDTO.builder().label(label).build();
                     //统计进园数

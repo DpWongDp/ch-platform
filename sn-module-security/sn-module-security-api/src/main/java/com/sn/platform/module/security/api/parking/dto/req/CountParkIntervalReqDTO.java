@@ -23,4 +23,7 @@ public class CountParkIntervalReqDTO {
     @Schema(description = "通行类型")
     private Integer accessType;
 
+    @Schema(description = "日期格式")
+    private String dateFormat;
+
 }

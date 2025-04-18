@@ -39,11 +39,11 @@ public class BimPropertyManageController {
     private BimPropertyManageService bimPropertyManageService;
 
     @GetMapping("/comeGo/countComeGoByDay")
-    @Operation(summary = "车辆出入情况", description = "车辆出入按天的月统计")
+    @Operation(summary = "车辆出入情况", description = "车辆出入按时间维度统计今日、本月、本年")
     @PermitAll
     public String countComeGoByDay(ComeGoByHourReqVO reqVO) {
         List<Map<String, Object>> list = bimPropertyManageService.countComeGoByDay(reqVO);
-        return JSONUtil.toJsonStr(EchartsUtils.createDay(BeanUtil.beanToMap(reqVO),list));
+        return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
     }
 
     @GetMapping("/personnelPass/countComeGoByDay")
