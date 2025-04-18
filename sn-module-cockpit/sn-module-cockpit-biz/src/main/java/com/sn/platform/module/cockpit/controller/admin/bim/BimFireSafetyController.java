@@ -143,7 +143,7 @@ public class BimFireSafetyController {
         return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
     }
 
-    @PostMapping("/page/alarm")
+    @PostMapping("/alarm/page")
     @Operation(summary = "分页获取告警记录")
     @PermitAll
     public String findAlarmRecordPage(@RequestBody AlarmRecordPageReqVO reqVO){
