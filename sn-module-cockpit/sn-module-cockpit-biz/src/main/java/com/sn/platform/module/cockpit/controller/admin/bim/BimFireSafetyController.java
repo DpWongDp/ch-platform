@@ -9,9 +9,9 @@ import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
-import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,14 +34,14 @@ public class BimFireSafetyController {
     /**
      * 统计异常报警多发地点，根据区域编号和时间统计异常报警多发地点。
      *
-     * @param reqDTO 包含统计条件的请求对象
+     * @param interval 时间区间
      * @return JSON格式的统计结果字符串
      */
     @GetMapping("/alarm/countByLocationParentCode")
     @Operation(summary = "统计异常报警多发地点", description = "根据区域编号和时间统计异常报警多发地点")
     @PermitAll
-    public String countByLocationParentCode(@Valid BimAlarmQueryReqDTO reqDTO) {
-        BimResultVO vo = bimFireSafetyService.countByLocationParentCode(reqDTO);
+    public String countByLocationParentCode(@RequestParam(value = "interval") Integer interval) {
+        BimResultVO vo = bimFireSafetyService.countByLocationParentCode(interval);
         return JSONUtil.toJsonStr(vo);
     }
 

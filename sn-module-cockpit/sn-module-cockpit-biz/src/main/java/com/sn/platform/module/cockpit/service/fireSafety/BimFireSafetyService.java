@@ -18,10 +18,10 @@ public interface BimFireSafetyService {
     /**
      * 统计异常报警多发地点，根据区域编号和时间统计异常报警多发地点。
      *
-     * @param reqDTO 包含统计条件的请求对象
+     * @param interval 时间类型
      * @return 包含统计结果的 BimResultVO 对象
      */
-    BimResultVO countByLocationParentCode(BimAlarmQueryReqDTO reqDTO);
+    BimResultVO countByLocationParentCode(Integer interval);
 
     /**
      * 获取值班人员信息。
