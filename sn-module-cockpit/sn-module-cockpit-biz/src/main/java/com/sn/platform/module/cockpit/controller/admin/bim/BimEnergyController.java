@@ -103,6 +103,10 @@ public class BimEnergyController {
                 item.setLastMonth(li.getUsage());
             }
         }));
+
+        // 根据总用量倒序
+        result.sort((a, b) -> b.getTotal().compareTo(a.getTotal()));
+
         vo.setCode("200");
         vo.setMsg(result);
         return JSONUtil.toJsonStr(vo);

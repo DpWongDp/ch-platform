@@ -31,8 +31,10 @@ public interface MeteringOverviewApi {
     @GetMapping(PREFIX + "/energy-overview")
     @Operation(summary = "区域-用水用电总概况")
     CommonResult<List<EnergyUsageOverViewDTO>> getBuildingEnergyUsage(@RequestParam("energyType") Integer energyType,
-                                                                      @RequestParam(value = "startTime", required = false) LocalDateTime startTime,
-                                                                      @RequestParam(value = "endTime", required = false) LocalDateTime endTime);
+                                                                      @RequestParam(value = "startTime", required = false)
+                                                                      @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
+                                                                      @RequestParam(value = "endTime", required = false)
+                                                                      @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime);
 
     @GetMapping(value = PREFIX + "/time-energy")
     @Operation(summary = "时间-用水用电概况", description = "根据时间维度获取用能情况")
