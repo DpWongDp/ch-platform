@@ -220,7 +220,20 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
     }
 
     @Override
-    public PageResult<AlarmRecordRespDTO> getAlarmRecordPage(AlarmRecordPageReqDTO reqDTO) {
-        return securityApi.getAlarmRecordPage(reqDTO).getCheckedData();
+    public BimResultVO getAlarmRecordPage(AlarmRecordPageReqDTO reqDTO) {
+        BimResultVO vo = new BimResultVO();
+        vo.setCode("200");
+        PageResult<AlarmRecordRespDTO> pageResult = securityApi.getAlarmRecordPage(reqDTO).getCheckedData();
+        vo.setMsg(pageResult);
+        return vo;
+    }
+
+    @Override
+    public BimResultVO getAlarmRecord(String id) {
+        BimResultVO vo = new BimResultVO();
+        vo.setCode("200");
+        AlarmRecordRespDTO data = securityApi.getAlarmRecord(id).getCheckedData();
+        vo.setMsg(data);
+        return vo;
     }
 }

@@ -2,14 +2,12 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
-import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.firesafety.AlarmRecordPageReqVO;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.security.api.security.dto.AlarmRecordPageReqDTO;
-import com.sn.platform.module.security.api.security.dto.AlarmRecordRespDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -148,7 +146,13 @@ public class BimFireSafetyController {
     @PermitAll
     public String findAlarmRecordPage(@RequestBody AlarmRecordPageReqVO reqVO){
         AlarmRecordPageReqDTO reqDTO = BeanUtil.toBean(reqVO, AlarmRecordPageReqDTO.class);
-        PageResult<AlarmRecordRespDTO> alarmRecordPage = bimFireSafetyService.getAlarmRecordPage(reqDTO);
-        return JSONUtil.toJsonStr(alarmRecordPage);
+        return JSONUtil.toJsonStr(bimFireSafetyService.getAlarmRecordPage(reqDTO));
+    }
+
+    @GetMapping("/alarm/get")
+    @Operation(summary = "获取告警记录详情")
+    @PermitAll
+    public String getAlarmRecord(@RequestParam("id") String id){
+        return JSONUtil.toJsonStr(bimFireSafetyService.getAlarmRecord(id));
     }
 }

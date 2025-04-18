@@ -196,4 +196,8 @@ public interface SecurityApi {
     @Operation(summary = "分页获取告警记录")
     CommonResult<PageResult<AlarmRecordRespDTO>> getAlarmRecordPage(@RequestBody AlarmRecordPageReqDTO reqDTO);
 
+    @GetMapping(PREFIX + "/get/record")
+    @Operation(summary = "获取告警记录详情")
+    CommonResult<AlarmRecordRespDTO> getAlarmRecord(@RequestParam("id") String id);
+
 }

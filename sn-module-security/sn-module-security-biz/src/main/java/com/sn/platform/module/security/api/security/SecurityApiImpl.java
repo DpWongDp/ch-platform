@@ -28,6 +28,7 @@ import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventGroup
 import com.sn.platform.module.security.controller.admin.alarmrecord.report.CockpitAlarmOrderFinishSituationVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.report.ReportAlarmReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordRespVO;
 import com.sn.platform.module.security.convert.alarm.AlarmEventConvert;
 import com.sn.platform.module.security.convert.weatherstation.WeatherStationConvert;
 import com.sn.platform.module.security.dal.dataobject.alarm.AlarmEventDO;
@@ -533,5 +534,11 @@ public class SecurityApiImpl implements SecurityApi {
         AlarmRecordPageReqVO reqVO = com.sn.platform.framework.common.util.object.BeanUtils.toBean(reqDTO, AlarmRecordPageReqVO.class);
         PageResult<AlarmRecordDO> pageResult = alarmRecordService.getAlarmRecordPage(reqVO);
         return success(com.sn.platform.framework.common.util.object.BeanUtils.toBean(pageResult, AlarmRecordRespDTO.class));
+    }
+
+    @Override
+    public CommonResult<AlarmRecordRespDTO> getAlarmRecord(String id) {
+        AlarmRecordRespVO alarmRecord = alarmRecordService.getAlarmRecord(id);
+        return success(BeanUtil.toBean(alarmRecord, AlarmRecordRespDTO.class));
     }
 }
