@@ -12,7 +12,9 @@ import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
 import com.sn.platform.module.security.enums.alarmrecord.AlarmRecordStatusEnum;
 import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
 import java.util.function.Consumer;
@@ -25,22 +27,29 @@ import java.util.function.Consumer;
  */
 @Slf4j
 @Component
-@AllArgsConstructor
-public class DeviceStateMessageConsumer implements Consumer<DeviceStateMessage> {
+@RequiredArgsConstructor
+public class DeviceStateMessageConsumer implements Consumer<Message<DeviceStateMessage>> {
 
     private final AlarmRecordService alarmRecordService;
 
     @Override
-    public void accept(DeviceStateMessage message) {
+    public void accept(Message<DeviceStateMessage> stateMessageMessage) {
+        DeviceStateMessage message = stateMessageMessage.getPayload();
         if (ObjectUtil.isNull(message)) {
             return;
         }
         Long tenantId = message.getTenantId();
-        switch (message.getMessageType()) {
-            case alarm -> TenantUtils.execute(tenantId, () -> createAlarmRecord(message));
-            case cancel -> TenantUtils.execute(tenantId, () -> cancelAlarmRecord(message));
-            default -> log.warn("[DeviceStateMessageConsumer] 租户({})未知设备类型数据: [{}]",
-                    tenantId, JSONUtil.toJsonStr(message));
+        try {
+            switch (message.getMessageType()) {
+                case alarm -> TenantUtils.execute(tenantId, () -> createAlarmRecord(message));
+                case cancel -> TenantUtils.execute(tenantId, () -> cancelAlarmRecord(message));
+                default -> log.warn("[DeviceStateMessageConsumer] 租户({})未知设备类型数据: [{}]",
+                        tenantId, JSONUtil.toJsonStr(message));
+            }
+        } catch (Exception e) {
+            String HEADERS_TOPIC_KEY = "rocketmq_TOPIC";
+            log.error("[DeviceStateMessageConsumer] 消息处理失败 topic: [{}], messageId: [{}]",
+                    stateMessageMessage.getHeaders().get(HEADERS_TOPIC_KEY), stateMessageMessage.getHeaders().getId(), e);
         }
     }
 

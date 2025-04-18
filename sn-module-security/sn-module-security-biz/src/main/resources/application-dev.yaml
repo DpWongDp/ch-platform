@@ -89,6 +89,8 @@ spring:
           destination: ${defaultPrefix}tp_device_state_alarm
           content-type: application/json
           group: ${defaultPrefix}tp_device_state_alarm_group
+          consumer:
+            concurrency: 4
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类

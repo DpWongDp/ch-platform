@@ -125,10 +125,7 @@ spring:
           group: ${defaultPrefix}tp_assets_mqtt_transfer_group
           content-type: application/json
           consumer:
-            instance-count: 4
-            instance-index: 4
             concurrency: 4
-            max-attempts: 1
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
@@ -139,11 +136,30 @@ spring:
             group: ${defaultProducerGroup} # 生产者分组
             sync: true # 发送模式，SYNC 同步
             send-type: SYNC # 发送模式，SYNC 同步
+            # 添加全局生产者并发和超时配置
+            producerConcurrency: 4       # 增加生产者并发数
+            sendMsgTimeout: 10000         # 消息发送超时时间10秒(原默认3秒)
+            retryTimesWhenSendFailed: 1   # 同步发送失败重试次数
+            retryTimesWhenSendAsyncFailed: 3  # 异步发送失败重试次数
+            # 生产环境可以启用异步发送来提高性能和吞吐量
+            # asyncEnabled: true
+            # asyncSendThreadPoolSize: 32
+            # asyncSendThreadPoolQueueSize: 500
         bindings:
           springCloudBusInput:
             consumer:
               message-model: BROADCASTING # 重要，解决 Spring Cloud Bus RocketMQ 默认不是 BROADCASTING 广播消费的问题
-
+          # 特别配置设备状态告警生产者
+          deviceStateAlarmProducer-out-0:
+            producer:
+              # 针对设备状态告警特别配置较高的并发和超时时间
+              producerConcurrency: 4     # 为设备状态告警设置更高并发
+              sendMsgTimeout: 15000       # 提高超时时间为15秒
+              retryTimesWhenSendFailed: 1 # 增加重试次数
+              # 启用发送批量处理以提高吞吐量
+              batchEnabled: true
+              batchSize: 50
+              batchTimeout: 100
     # Spring Cloud Bus 配置项，对应 BusProperties 类
     bus:
       enabled: true # 是否开启，默认为 true
@@ -154,6 +170,11 @@ rocketmq:
   name-server: ${spring.cloud.stream.rocketmq.binder.name-server} # RocketMQ Namesrv 地址
   producer:
     group: ${defaultProducerGroup}
+    # 添加全局RocketMQ原生生产者配置
+    send-message-timeout: 10000  # 与stream配置保持一致
+    retry-times-when-send-failed: 1
+    retry-times-when-send-async-failed: 3
+    max-message-size: 4194304  # 最大消息大小4MB
 
 --- #################### 定时任务相关配置 ####################
 xxl:
