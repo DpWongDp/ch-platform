@@ -125,7 +125,7 @@ spring:
           group: ${defaultPrefix}tp_assets_mqtt_transfer_group
           content-type: application/json
           consumer:
-            concurrency: 16
+            concurrency: 4
       # Spring Cloud Stream RocketMQ 配置项
       rocketmq:
         # RocketMQ Binder 配置项，对应 RocketMQBinderConfigurationProperties 类
