@@ -491,13 +491,19 @@ public class SecurityApiImpl implements SecurityApi {
 
     @Override
     public CommonResult<Long> countAlarmDevice(List<String> productIdList) {
-        //统计逻辑：未确认且非故障告警的告警记录数并按设备id去重
+        // 统计逻辑：未确认且非故障告警的告警记录数并按设备id去重
         long count = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>query()
                         .select("DISTINCT device_id")
-                        .ne("alarm_type", AlarmTypeEnum.fault)
+                        .in("alarm_type",
+                                List.of(
+                                        AlarmTypeEnum.security.getCode(),
+                                        AlarmTypeEnum.energy.getCode(),
+                                        AlarmTypeEnum.deviceOffline.getCode()
+                                )
+                        )
                         .eq("status", AlarmRecordStatusEnum.unconfirmed.getCode())
-                        .in(CollUtil.isNotEmpty(productIdList),"device_product_id",productIdList)
+                        .in(CollUtil.isNotEmpty(productIdList), "device_product_id", productIdList)
         );
         return success(count);
     }
