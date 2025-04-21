@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.VehicleCountRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import com.sn.platform.module.security.dal.mysql.parkingrecord.ParkingRecordMapper;
@@ -41,6 +42,9 @@ public class ParkingRecordReportServiceImpl implements ParkingRecordReportServic
         if (CollUtil.isEmpty(reqDTO.getDateRangeList())){
             return CollUtil.newArrayList();
         }
+        if (reqDTO.getDateFormat() == null){
+            reqDTO.setDateFormat("yyyy-MM-dd HH:mm:ss");
+        }
         return reqDTO.getDateRangeList().stream().map(
                 dateTimes -> {
                     String label = dateTimes[0].format(
@@ -72,5 +76,10 @@ public class ParkingRecordReportServiceImpl implements ParkingRecordReportServic
                     return respDTO;
                 }
         ).toList();
+    }
+
+    @Override
+    public VehicleCountRespDTO getVehicleCountsAndComparisons() {
+        return parkingRecordMapper.getVehicleCountsAndComparisons();
     }
 }

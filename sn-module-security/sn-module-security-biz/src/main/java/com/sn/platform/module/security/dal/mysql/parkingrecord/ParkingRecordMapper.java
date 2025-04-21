@@ -4,6 +4,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.VehicleCountRespDTO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordPageReqVO;
 import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import org.apache.ibatis.annotations.Mapper;
@@ -58,5 +59,7 @@ public interface ParkingRecordMapper extends BaseMapperX<ParkingRecordDO> {
      * @return 统计结果
      */
     ParkingRecordTypeStatisticsRespDTO selectCountByType();
+
+    VehicleCountRespDTO getVehicleCountsAndComparisons();
 
 }

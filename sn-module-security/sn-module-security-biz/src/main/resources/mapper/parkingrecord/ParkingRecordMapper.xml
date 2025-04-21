@@ -23,4 +23,80 @@
         where deleted = 0
     </select>
 
+    <!-- 查询今日、本月和本年通行车辆数以及环比 -->
+    <select id="getVehicleCountsAndComparisons" resultType="com.sn.platform.module.security.api.parking.dto.resp.VehicleCountRespDTO">
+        SELECT
+        <!-- 今日通行车辆数 -->
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE DATE(in_time) = CURDATE()) AS today_count,
+
+        <!-- 今日环比（与昨天相比），保留 1 位小数 -->
+        ROUND(
+        COALESCE(
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE DATE(in_time) = CURDATE()) -
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE DATE(in_time) = CURDATE() - INTERVAL 1 DAY),
+        0
+        ) /
+        COALESCE(
+        NULLIF(
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE DATE(in_time) = CURDATE() - INTERVAL 1 DAY), 0),
+        1
+        ) * 100, 1) AS today_percentage_change,
+
+        <!-- 本月通行车辆数 -->
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE())) AS month_count,
+
+        <!-- 本月环比（与上个月相比），保留 1 位小数 -->
+        ROUND(
+        COALESCE(
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE())) -
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE()) - 1),
+        0
+        ) /
+        COALESCE(
+        NULLIF(
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE()) - 1), 0),
+        1
+        ) * 100, 1) AS month_percentage_change,
+
+        <!-- 本年通行车辆数 -->
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE YEAR(in_time) = YEAR(CURDATE())) AS year_count,
+
+        <!-- 本年环比（与去年同期相比），保留 1 位小数 -->
+        ROUND(
+        COALESCE(
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE YEAR(in_time) = YEAR(CURDATE())) -
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE YEAR(in_time) = YEAR(CURDATE()) - 1),
+        0
+        ) /
+        COALESCE(
+        NULLIF(
+        (SELECT COUNT(*)
+        FROM security_parking_record
+        WHERE YEAR(in_time) = YEAR(CURDATE()) - 1), 0),
+        1
+        ) * 100, 1) AS year_percentage_change;
+    </select>
+
 </mapper>

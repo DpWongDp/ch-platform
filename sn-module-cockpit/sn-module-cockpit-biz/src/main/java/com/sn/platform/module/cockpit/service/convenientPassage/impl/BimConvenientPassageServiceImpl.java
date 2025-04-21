@@ -30,10 +30,7 @@ import com.sn.platform.module.security.api.appointment.resp.VisitorAppointmentPa
 import com.sn.platform.module.security.api.parking.ParkingReportApi;
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.parking.dto.req.ParkingRecordPageReqDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordPageRespDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingSpaceRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.*;
 import com.sn.platform.module.security.api.personnelaccess.PersonnelAccessReportApi;
 import com.sn.platform.module.security.api.personnelaccess.dto.req.ComeGoIntervalReqDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
@@ -384,5 +381,10 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         resultPageModel.setData(list);
         resultPageModel.setRecordsTotal(accessRespDTOPageResult.getTotal().intValue());
         return resultPageModel;
+    }
+
+    @Override
+    public VehicleCountRespDTO vehicleCount() {
+        return parkingReportApi.vehicleCount().getCheckedData();
     }
 }

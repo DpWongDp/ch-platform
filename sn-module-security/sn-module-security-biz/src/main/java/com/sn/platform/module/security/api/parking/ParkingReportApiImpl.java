@@ -7,10 +7,7 @@ import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.parking.dto.req.ParkingRecordPageReqDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordPageRespDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingSpaceRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.*;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoPageReqVO;
 import com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingSpaceRespVO;
@@ -85,5 +82,11 @@ public class ParkingReportApiImpl implements ParkingReportApi {
         ParkingInfoPageReqVO reqVO = new ParkingInfoPageReqVO();
         List<ParkingInfoDO> resultList = parkingInfoService.getAllParkingInfoList(reqVO);
         return success(BeanUtils.toBean(resultList, ParkingInfoListRespDTO.class));
+    }
+
+    @Override
+    public CommonResult<VehicleCountRespDTO> vehicleCount() {
+        VehicleCountRespDTO vehicleCountsAndComparisons = parkingRecordReportService.getVehicleCountsAndComparisons();
+        return success(vehicleCountsAndComparisons);
     }
 }

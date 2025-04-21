@@ -9,6 +9,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.VehicleCountRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
@@ -110,4 +111,10 @@ public interface BimConvenientPassageService {
      * @return 人员通行记录
      */
     PageModel<PersonnelAccessRespDTO> statisticPersonList(PageModel pageModel);
+
+    /**
+     * 查看今日、本月、本年的车辆进出情况以及环比
+     * @return 今日、本月、本年的车辆进出情况以及环比
+     */
+    VehicleCountRespDTO vehicleCount();
 }

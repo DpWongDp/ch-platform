@@ -4,10 +4,7 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.parking.dto.req.ParkingRecordPageReqDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordPageRespDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
-import com.sn.platform.module.security.api.parking.dto.resp.ParkingSpaceRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.*;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 import com.sn.platform.module.security.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,4 +48,7 @@ public interface ParkingReportApi {
     @Operation(summary = "获取停车场信息集合")
     CommonResult<List<ParkingInfoListRespDTO>> getParkingInfoList();
 
+    @GetMapping(value = PREFIX + "/count/vehicle")
+    @Operation(summary = "获取今日、本月、本年进出场数量以及环比")
+    CommonResult<VehicleCountRespDTO> vehicleCount();
 }

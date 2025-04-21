@@ -2,6 +2,7 @@ package com.sn.platform.module.security.service.parkingrecord;
 
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.VehicleCountRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoIntervalRespDTO;
 
 import java.util.List;
@@ -26,4 +27,11 @@ public interface ParkingRecordReportService {
      * @return 统计信息
      */
     List<ComeGoIntervalRespDTO> countParkInterval(CountParkIntervalReqDTO reqDTO);
+
+    /**
+     * 统计
+     * @return 统计信息
+     */
+    VehicleCountRespDTO getVehicleCountsAndComparisons();
+
 }

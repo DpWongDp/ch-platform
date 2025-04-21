@@ -15,6 +15,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.VehicleCountRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
 import com.sn.platform.module.security.api.security.dto.AlarmChartRespDTO;
@@ -115,12 +116,12 @@ public class BimConvenientPassageController {
         return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
     }
 
-    @GetMapping("/comeGo/countComeGoByHour")
-    @Operation(summary = "车辆进出统计", description = "查询一天24小时内的车辆出入统计")
+    @GetMapping("/comeGo/vehicleCount")
+    @Operation(summary = "车辆进出统计", description = "查看今日、本月、本年的车辆进出情况以及环比")
     @PermitAll
-    public String countComeGoByHour(ComeGoByHourReqVO reqVO){
-        List<Map<String, Object>> list = bimConvenientPassageService.parkingCountComeGoByHour(reqVO);
-        return JSONUtil.toJsonStr(EchartsUtils.createHourComeGo(list));
+    public String vehicleCount(){
+        VehicleCountRespDTO list = bimConvenientPassageService.vehicleCount();
+        return JSONUtil.toJsonStr(CommonResult.success(list));
     }
 
     @GetMapping("/visitor/findList")
