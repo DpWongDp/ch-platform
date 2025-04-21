@@ -85,6 +85,7 @@ public class ParkingReportApiImpl implements ParkingReportApi {
     }
 
     @Override
+    @TenantIgnore
     public CommonResult<VehicleCountRespDTO> vehicleCount() {
         VehicleCountRespDTO vehicleCountsAndComparisons = parkingRecordReportService.getVehicleCountsAndComparisons();
         return success(vehicleCountsAndComparisons);
