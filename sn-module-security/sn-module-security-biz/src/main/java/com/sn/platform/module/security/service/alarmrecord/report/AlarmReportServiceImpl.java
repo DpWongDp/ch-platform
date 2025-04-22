@@ -784,7 +784,7 @@ public class AlarmReportServiceImpl {
         LocalDateTime[] todayTimes = LocalDateTimeUtils.today();
         long totalToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime,
+                        .between(AlarmRecordDO::getAlarmTime,
                                 formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
         );
         result.setTotalToday(BigDecimal.valueOf(totalToday));
@@ -792,7 +792,7 @@ public class AlarmReportServiceImpl {
         LocalDateTime[] yesterdayTimes = LocalDateTimeUtils.yesterday();
         long totalYesterday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime,
+                        .between(AlarmRecordDO::getAlarmTime,
                                 formatNormal(yesterdayTimes[0]), formatNormal(yesterdayTimes[1]))
         );
         result.setTotalYesterday(BigDecimal.valueOf(totalYesterday));

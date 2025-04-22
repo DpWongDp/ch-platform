@@ -32,6 +32,7 @@ import com.sn.platform.module.rule.domain.message.CustomMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.groovy.util.Maps;
 import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -79,6 +80,7 @@ public class DeviceMessageHandler {
      * NOTICE: <h1>当前事件处理禁止使用异步</h1>
      * @param event 事件entity
      */
+    @Async("taskExecutor")
     @EventListener
     public void deviceMessageHandler(DeviceMessageEvent event){
         // 忽略租户
