@@ -27,14 +27,14 @@ public class MqttMessageConsumer implements Consumer<DeviceMessageEvent> {
             // 获取设备ID或其他相关标识，用于日志记录
             String thingId = deviceMessageEvent.getMessage().getThingId();
             if (log.isDebugEnabled()) {
-                log.debug("接收到设备消息, thingId: {}, 消息内容: {}", thingId, JSONUtil.toJsonStr(deviceMessageEvent));
+                log.debug("[MqttMessageConsumer] 接收到设备消息, thingId: {}, 消息内容: {}", thingId, JSONUtil.toJsonStr(deviceMessageEvent));
             }
 
             // 实现业务处理逻辑
             processDeviceMessage(deviceMessageEvent);
 
         } catch (Exception e) {
-            log.error("处理MQTT消息异常", e);
+            log.error("[MqttMessageConsumer] 处理MQTT消息异常", e);
             // 考虑异常处理策略 - 记录、重试或死信队列
         }
     }
