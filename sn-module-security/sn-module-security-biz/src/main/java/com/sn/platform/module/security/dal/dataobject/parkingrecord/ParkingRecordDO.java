@@ -86,4 +86,14 @@ public class ParkingRecordDO extends BaseDO {
      */
     private String outAccessLocation;
 
+    /**
+     * 入场卡口相机通道编码
+     */
+    private String enterItcDevChnid;
+
+    /**
+     * 出场卡口相机通道编码
+     */
+    private String exitItcDevChnid;
+
 }

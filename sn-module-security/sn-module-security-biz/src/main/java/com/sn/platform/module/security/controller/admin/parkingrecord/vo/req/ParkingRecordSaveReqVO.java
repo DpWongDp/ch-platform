@@ -45,4 +45,10 @@ public class ParkingRecordSaveReqVO {
     @Schema(description = "出场通行位置")
     private String outAccessLocation;
 
+    @Schema(description = "入场卡口相机通道编码")
+    private String enterItcDevChnid;
+
+    @Schema(description = "出场卡口相机通道编码")
+    private String exitItcDevChnid;
+
 }

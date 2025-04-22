@@ -78,4 +78,14 @@ public class RecordInfoBO {
      */
     private Long tenantId;
 
+    /**
+     * 入场卡口相机通道编码
+     */
+    private String enterItcDevChnid;
+
+    /**
+     * 出场卡口相机通道编码
+     */
+    private String exitItcDevChnid;
+
 }
