@@ -2,4 +2,27 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.sn.platform.module.energy.dal.mysql.subitemdevicerelation.SubitemDeviceRelationMapper">
 
+    <!-- 通过subitem_id递归查询所有相关设备 -->
+    <select id="selectAllRelatedDevices" resultType="com.sn.platform.module.energy.dal.dataobject.subitemdevicerelation.SubitemDeviceRelationDO">
+        <![CDATA[
+            SELECT id, subitem_id, device_id, type, tenant_id, device_name, creator, create_time, updater, update_time, deleted
+            FROM energy_subitem_device_relation
+            WHERE subitem_id IN (
+                WITH RECURSIVE SubitemHierarchy AS (
+                    -- 获取所有递归子项
+                    SELECT id, parent_id
+                    FROM energy_subitem_level
+                    WHERE id = #{subItemId}
+
+                    UNION ALL
+
+                    -- 递归查询子项
+                    SELECT esl.id, esl.parent_id
+                    FROM energy_subitem_level esl
+                             INNER JOIN SubitemHierarchy sh ON esl.parent_id = sh.id
+                )
+                SELECT id FROM SubitemHierarchy
+            );
+        ]]>
+    </select>
 </mapper>

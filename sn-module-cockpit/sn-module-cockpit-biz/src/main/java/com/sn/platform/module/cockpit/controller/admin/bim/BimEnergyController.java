@@ -159,7 +159,7 @@ public class BimEnergyController {
     }
 
     @GetMapping("/energyLocationAnalysis/countByLocationParentCode")
-    @Operation(summary = "各楼栋用水量", description = "根据能源类型和区域类型统计各楼栋的用水量")
+    @Operation(summary = "各楼栋能耗用量", description = "根据能源类型和区域类型统计各楼栋的能源用量")
     @PermitAll
     public String countByLocationParentCode(@RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode,
                                             @RequestParam("energyType") Integer energyType) {
@@ -178,6 +178,34 @@ public class BimEnergyController {
                 .getCheckedData();
         List<BigDecimal> data = countDTO.getData();
         List<String> xAxisList = countDTO.getXAxisList();
+
+        xAxis.setData(xAxisList);
+        series.setData(data);
+        seriesList.add(series);
+        YAxis yAxis = new YAxis();
+        yAxis.setType("value");
+        echarts.setyAxis(yAxis);
+        echarts.setxAxis(xAxis);
+        echarts.setSeries(seriesList);
+        return JSONUtil.toJsonStr(echarts);
+    }
+
+    @GetMapping("/energyLocationAnalysis/countByItemization")
+    @Operation(summary = "分项能耗用量", description = "根据能源类型和区域类型统计各分项的能源用量")
+    @PermitAll
+    public String countByItemization(@RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode,
+                                            @RequestParam("energyType") Integer energyType) {
+        Echarts echarts = new Echarts();
+        XAxis xAxis = new XAxis();
+        xAxis.setType("category");
+        List<Series> seriesList = Lists.newArrayList();
+        Series series = new Series();
+        series.setType("bar");
+
+        List<EnergyUsageOverViewDTO> countDTO = meteringOverviewApi.getItemizationEnergyUsage(energyType)
+                .getCheckedData();
+        List<String> xAxisList = countDTO.stream().map(EnergyUsageOverViewDTO::getName).toList();
+        List<BigDecimal> data = countDTO.stream().map(EnergyUsageOverViewDTO::getUsage).toList();
 
         xAxis.setData(xAxisList);
         series.setData(data);

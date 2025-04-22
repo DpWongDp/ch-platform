@@ -100,4 +100,11 @@ public interface SubitemLevelService {
      * @return 分项层级配置列表
      */
     List<SubitemLevelDO> getSubitemLevelListByParentId(Long parentId);
+
+    /**
+     * 获取第一级分项列表
+     * @return 第一级分项列表
+     */
+    List<SubitemLevelDO> getDirectChildren();
+
 }

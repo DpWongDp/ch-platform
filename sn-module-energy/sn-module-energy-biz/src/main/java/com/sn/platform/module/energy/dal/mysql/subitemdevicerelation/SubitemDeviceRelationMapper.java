@@ -7,6 +7,7 @@ import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.S
 import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceRelationPageReqVO;
 import com.sn.platform.module.energy.dal.dataobject.subitemdevicerelation.SubitemDeviceRelationDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -33,5 +34,12 @@ public interface SubitemDeviceRelationMapper extends BaseMapperX<SubitemDeviceRe
                 .eqIfPresent(SubitemDeviceRelationDO::getType, reqVO.getType())
                 .orderByDesc(SubitemDeviceRelationDO::getId));
     }
+
+    /**
+     * 通过subitem_id递归查询所有相关设备
+     * @param subItemId 分项ID
+     * @return 相关的设备分项关系
+     */
+    List<SubitemDeviceRelationDO> selectAllRelatedDevices(@Param("subItemId") Long subItemId);
 
 }

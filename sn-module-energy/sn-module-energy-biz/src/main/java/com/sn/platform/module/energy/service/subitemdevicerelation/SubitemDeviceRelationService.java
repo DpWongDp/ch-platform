@@ -118,4 +118,11 @@ public interface SubitemDeviceRelationService {
      * @return 编号
      */
     Boolean createBatchSubitemDeviceRelation(SubitemDeviceRelationCreateBatchReqVO batchReqVO);
+
+    /**
+     * 获取第一级分项下边的所有设备关联关系
+     * @return 第一级分项下边的所有设备关联关系
+     */
+    List<SubitemDeviceRelationDO> selectAllRelatedDevices(Long subItemId);
+
 }

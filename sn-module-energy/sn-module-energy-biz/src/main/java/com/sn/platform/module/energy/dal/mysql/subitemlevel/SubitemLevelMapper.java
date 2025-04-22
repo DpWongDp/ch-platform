@@ -45,4 +45,20 @@ public interface SubitemLevelMapper extends BaseMapperX<SubitemLevelDO> {
                 .orderByDesc(SubitemLevelDO::getId));
     }
 
+    /**
+     * 获取父级为0的记录，并获取其子级记录
+     * @return 所有子级记录
+     */
+    default List<SubitemLevelDO> selectDirectChildren() {
+        List<SubitemLevelDO> rootItems = selectList(new LambdaQueryWrapperX<SubitemLevelDO>()
+                .eq(SubitemLevelDO::getParentId, 0));
+
+        List<Long> rootIds = rootItems.stream()
+                .map(SubitemLevelDO::getId)
+                .toList();
+
+        return selectList(new LambdaQueryWrapperX<SubitemLevelDO>()
+                .inIfPresent(SubitemLevelDO::getParentId, rootIds));
+    }
+
 }

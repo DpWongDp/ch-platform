@@ -27,6 +27,8 @@ import com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevel
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
+import com.sn.platform.module.energy.dal.dataobject.subitemdevicerelation.SubitemDeviceRelationDO;
+import com.sn.platform.module.energy.dal.dataobject.subitemlevel.SubitemLevelDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
 import com.sn.platform.module.energy.dal.mysql.location.LocationMapper;
 import com.sn.platform.module.energy.dal.mysql.locationdevicerelation.LocationDeviceRelationMapper;
@@ -34,6 +36,8 @@ import com.sn.platform.module.energy.enums.DateIntervalEnum;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.service.cockpit.CockpitReportOperator;
 import com.sn.platform.module.energy.service.metering.MeteringService;
+import com.sn.platform.module.energy.service.subitemdevicerelation.SubitemDeviceRelationService;
+import com.sn.platform.module.energy.service.subitemlevel.SubitemLevelService;
 import com.sn.platform.module.energy.utils.CalUtils;
 import com.xingyuv.captcha.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -82,10 +86,21 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
     private final WaterMeterMapper waterMeterMapper;
     private final GasMeterMapper gasMeterMapper;
     private final MeteringService meteringService;
+    private final SubitemLevelService subitemLevelService;
+    private final SubitemDeviceRelationService subitemDeviceRelationService;
 
-    public MeteringOverviewApiImpl(LocationMapper locationMapper, LocationDeviceRelationMapper locationDeviceRelationMapper,
-                                   DeviceApi deviceApi, CockpitReportOperator cockpitReportOperator, DeviceLevelMapper deviceLevelMapper,
-                                   EsUtils esUtils, ElectricMeterMapper electricMeterMapper, WaterMeterMapper waterMeterMapper, GasMeterMapper gasMeterMapper, MeteringService meteringService) {
+    public MeteringOverviewApiImpl(LocationMapper locationMapper,
+                                   LocationDeviceRelationMapper locationDeviceRelationMapper,
+                                   DeviceApi deviceApi,
+                                   CockpitReportOperator cockpitReportOperator,
+                                   DeviceLevelMapper deviceLevelMapper,
+                                   EsUtils esUtils,
+                                   ElectricMeterMapper electricMeterMapper,
+                                   WaterMeterMapper waterMeterMapper,
+                                   GasMeterMapper gasMeterMapper,
+                                   MeteringService meteringService,
+                                   SubitemLevelService subitemLevelService,
+                                   SubitemDeviceRelationService subitemDeviceRelationService) {
         this.locationMapper = locationMapper;
         this.locationDeviceRelationMapper = locationDeviceRelationMapper;
         this.deviceApi = deviceApi;
@@ -96,6 +111,8 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
         this.waterMeterMapper = waterMeterMapper;
         this.gasMeterMapper = gasMeterMapper;
         this.meteringService = meteringService;
+        this.subitemLevelService = subitemLevelService;
+        this.subitemDeviceRelationService = subitemDeviceRelationService;
     }
 
     @Override
@@ -574,5 +591,52 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
         return CommonResult.success(result);
     }
 
+    @Override
+    @TenantIgnore
+    public CommonResult<List<EnergyUsageOverViewDTO>> getItemizationEnergyUsage(Integer energyType) {
+        List<EnergyUsageOverViewDTO> result = new ArrayList<>();
+        List<SubitemLevelDO> directChildren = subitemLevelService.getDirectChildren();
+        for (SubitemLevelDO subitemLevelDO : directChildren) {
+            List<SubitemDeviceRelationDO> subItemDeviceRelationDOS = subitemDeviceRelationService.selectAllRelatedDevices(subitemLevelDO.getId());
+            List<String> deviceIdList = subItemDeviceRelationDOS.stream().map(SubitemDeviceRelationDO::getDeviceId).toList();
+            if (CollUtil.isEmpty(deviceIdList)){
+                result.add(new EnergyUsageOverViewDTO()
+                        .setName(subitemLevelDO.getName())
+                        .setUsage(BigDecimal.ZERO));
+                continue;
+            }
+            List<DeviceRespDTO> deviceRespList = deviceApi.getDeviceListByIds(deviceIdList).getCheckedData();
+            // 转换为设备编码
+            List<String> deviceCodes = CollUtil.isEmpty(deviceRespList) ? Collections.emptyList() :
+                    deviceRespList.stream()
+                            .map(DeviceRespDTO::getDeviceCode)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
+            String firstDeviceCode = deviceCodes.stream().filter(StrUtil::isNotBlank).findFirst().orElse(null);
+
+            // 获取索引名称
+            String indexName = cockpitReportOperator.getEsIndexName(firstDeviceCode, energyType);
+            if (StrUtil.isBlank(indexName)) {
+                result.add(new EnergyUsageOverViewDTO()
+                        .setName(subitemLevelDO.getName())
+                        .setUsage(BigDecimal.ZERO));
+                continue;
+            }
+
+            Long startTimeStamp = LocalDateTimeUtils.getTimestamp(LocalDateTimeUtils.beginOfMonth(LocalDateTime.now()));
+            Long endTimeStamp = LocalDateTimeUtils.getTimestamp(LocalDateTimeUtils.endOfMonth(LocalDateTime.now()));
+            BigDecimal usage = cockpitReportOperator.calculatePeriodUsage(deviceCodes, indexName,
+                    startTimeStamp,
+                    endTimeStamp, energyType);
+
+            result.add(new EnergyUsageOverViewDTO()
+                    .setName(subitemLevelDO.getName())
+                    .setUsage(usage));
+        }
+
+        // 对result根据usage进行倒序排序
+        result.sort(Comparator.comparing(EnergyUsageOverViewDTO::getUsage).reversed());
+        return CommonResult.success(result);
+    }
 
 }

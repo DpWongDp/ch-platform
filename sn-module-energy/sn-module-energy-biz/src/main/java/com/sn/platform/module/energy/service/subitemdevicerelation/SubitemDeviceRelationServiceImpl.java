@@ -217,5 +217,9 @@ public class SubitemDeviceRelationServiceImpl implements SubitemDeviceRelationSe
         // 返回
         return true;
     }
-    
+
+    @Override
+    public List<SubitemDeviceRelationDO> selectAllRelatedDevices(Long subItemId) {
+        return subitemDeviceRelationMapper.selectAllRelatedDevices(subItemId);
+    }
 }

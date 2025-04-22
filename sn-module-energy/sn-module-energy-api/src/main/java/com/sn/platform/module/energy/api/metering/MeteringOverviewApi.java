@@ -35,6 +35,9 @@ public interface MeteringOverviewApi {
                                                                       @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
                                                                       @RequestParam(value = "endTime", required = false)
                                                                       @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime);
+    @GetMapping(PREFIX + "/energy-overview-itemization")
+    @Operation(summary = "分项用能排名")
+    CommonResult<List<EnergyUsageOverViewDTO>> getItemizationEnergyUsage(@RequestParam("energyType") Integer energyType);
 
     @GetMapping(value = PREFIX + "/time-energy")
     @Operation(summary = "时间-用水用电概况", description = "根据时间维度获取用能情况")

@@ -182,5 +182,9 @@ public class SubitemLevelServiceImpl implements SubitemLevelService {
                 .or()
                 .eq(SubitemLevelDO::getId, parentId));
     }
-    
+
+    @Override
+    public List<SubitemLevelDO> getDirectChildren() {
+        return subitemLevelMapper.selectDirectChildren();
+    }
 }
