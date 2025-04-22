@@ -23,6 +23,7 @@ import reactor.core.scheduler.Schedulers;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * 消费者消息处理类
@@ -40,7 +41,13 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
 
     public CustomReactiveMessageHandler(MqttPahoMessageDrivenChannelAdapter adapter) {
         this.adapter = adapter;
-        this.scheduler = Schedulers.boundedElastic();
+        this.scheduler = Schedulers.newBoundedElastic(
+                Runtime.getRuntime().availableProcessors() * 2,
+                1000,
+                "mqtt-rxhandler",
+                60,
+                true
+        );
     }
 
     @Override
@@ -71,7 +78,7 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
         ConsumerMessage consumerMessage = consumerMessageMap.get(topic);
         BaseMessage baseMessage = buildMessage(consumerMessage, message);
         if (ObjectUtil.isNull(baseMessage)) {
-            log.warn("[handleMessage] MQTT解析原始数据失败，数据丢弃，topic:[{}],原始数据:[{}]", topic, message.getPayload());
+            log.warn("[CustomReactiveMessageHandler] MQTT解析原始数据失败，数据丢弃，topic:[{}],原始数据:[{}]", topic, message.getPayload());
             return Mono.empty();
         }
 
@@ -88,15 +95,18 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
                                     topic, baseMessage.getMessageId(), stopwatch.getTotalTimeMillis());
                         }
                     } catch (Exception e) {
-                        log.error("[handleMessage] 处理消息异常. 主题: {}, 消息ID: {}, 负载: {}",
+                        log.error("[CustomReactiveMessageHandler] 处理消息异常. 主题: {}, 消息ID: {}, 负载: {}",
                                 topic, baseMessage.getMessageId(), baseMessage.getPayload(), e);
                         throw new RuntimeException("处理消息失败", e); // 传递异常以便后续处理
                     }
                 })
                 .subscribeOn(scheduler)
                 .onErrorResume(e -> {
+                    if (e instanceof RejectedExecutionException) {
+                        log.warn("[CustomReactiveMessageHandler] 任务队列已满，消息丢弃: [{}]", topic);
+                    }
                     // 可在此添加重试逻辑或发送到死信队列
-                    log.error("[handleMessage] 消息处理失败，已忽略. Topic: {}", topic, e);
+                    log.error("[CustomReactiveMessageHandler] 消息处理失败，已忽略. Topic: {}", topic, e);
                     return Mono.empty();
                 })
                 .then();
@@ -119,7 +129,7 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
 
             BaseMessage baseMessage = JSONUtil.toBean(payload, BaseMessage.class);
             if (ObjectUtil.isNull(baseMessage) || ObjectUtil.isNull(baseMessage.getPayload())) {
-                log.warn("[buildMessage] 消息内容为空，丢弃: {}", payload);
+                log.warn("[CustomReactiveMessageHandler] 消息内容为空，丢弃: {}", payload);
                 return null;
             }
 
@@ -134,7 +144,7 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
             if (StrUtil.isNotBlank(baseMessage.getThingId())) {
                 BaseMessage userInfo = consumerMessage.getUserInfo(baseMessage.getThingId());
                 if (ObjectUtil.isNull(userInfo)) {
-                    log.warn("[buildMessage] 设备ID: {} 查询不到用户信息，消息将缺少用户上下文",
+                    log.warn("[CustomReactiveMessageHandler] 设备ID: {} 查询不到用户信息，消息将缺少用户上下文",
                             baseMessage.getThingId());
                 } else {
                     baseMessage.setUserInfo(userInfo.getUserInfo());
@@ -144,7 +154,7 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
 
             return baseMessage;
         } catch (Exception e) {
-            log.error("[buildMessage]构建消息失败:[{}]", e.getMessage(), e);
+            log.error("[CustomReactiveMessageHandler]构建消息失败:[{}]", e.getMessage(), e);
             return null;
         }
     }
