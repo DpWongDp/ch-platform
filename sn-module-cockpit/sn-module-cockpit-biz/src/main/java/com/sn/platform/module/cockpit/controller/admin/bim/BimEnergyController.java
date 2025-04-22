@@ -193,8 +193,7 @@ public class BimEnergyController {
     @GetMapping("/energyLocationAnalysis/countByItemization")
     @Operation(summary = "分项能耗用量", description = "根据能源类型和区域类型统计各分项的能源用量")
     @PermitAll
-    public String countByItemization(@RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode,
-                                            @RequestParam("energyType") Integer energyType) {
+    public String countByItemization(@RequestParam("energyType") Integer energyType) {
         Echarts echarts = new Echarts();
         XAxis xAxis = new XAxis();
         xAxis.setType("category");
