@@ -1,13 +1,13 @@
 package com.sn.platform.module.security.dal.mysql.alarmrecord;
 
-import java.util.*;
-
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
 import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
 import org.apache.ibatis.annotations.Mapper;
-import com.sn.platform.module.security.controller.admin.alarmrecord.vo.*;
+
+import java.util.List;
 
 /**
  * 告警记录 Mapper
@@ -40,8 +40,7 @@ public interface AlarmRecordMapper extends BaseMapperX<AlarmRecordDO> {
                 .eqIfPresent(AlarmRecordDO::getRuleId, reqVO.getRuleId())
                 .eqIfPresent(AlarmRecordDO::getAlarmRule, reqVO.getAlarmRule())
                 .eqIfPresent(AlarmRecordDO::getRuleType, reqVO.getRuleType())
-                .betweenIfPresent(AlarmRecordDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(AlarmRecordDO::getId));
+                .betweenIfPresent(AlarmRecordDO::getCreateTime, reqVO.getCreateTime()));
     }
 
     default List<AlarmRecordDO> selectAllList(AlarmRecordPageReqVO reqVO) {
