@@ -3,6 +3,7 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.ComeGo;
@@ -15,6 +16,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.cockpit.service.convenientPassage.BimConvenientPassageService;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordPageRespDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.VehicleCountRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
@@ -157,6 +159,15 @@ public class BimConvenientPassageController {
     public CommonResult<PageModel<PersonnelAccessRespDTO>> statisticPersonToday(PageModel pageModel){
         PageModel<PersonnelAccessRespDTO> respDTOPageMode = bimConvenientPassageService.statisticPersonList(pageModel);
         return CommonResult.success(respDTOPageMode);
+    }
+
+    @GetMapping("/car/get-record-list")
+    @Operation(summary = "根据道闸编码获取通行记录", description = "根据道闸编码获取通行记录")
+    @PermitAll
+    public CommonResult<PageResult<ParkingRecordPageRespDTO>> getCarRecordList(PageModel pageModel,
+                                                                            @RequestParam(value = "deviceCode") String deviceCode){
+        PageResult<ParkingRecordPageRespDTO> pageResult = bimConvenientPassageService.getVehicleRecordByDeviceCode(pageModel, deviceCode);
+        return CommonResult.success(pageResult);
     }
 
 }

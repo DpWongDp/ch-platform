@@ -72,6 +72,9 @@ public class ParkingReportApiImpl implements ParkingReportApi {
         ParkingRecordPageReqVO pageReqVO = new ParkingRecordPageReqVO();
         Optional.ofNullable(reqDTO.getCarNumber()).ifPresent(pageReqVO::setCarNumber);
         Optional.ofNullable(reqDTO.getCarType()).ifPresent(pageReqVO::setCarType);
+        Optional.ofNullable(reqDTO.getChannelNumber()).ifPresent(pageReqVO::setChannelNumber);
+        Optional.ofNullable(reqDTO.getPageNo()).ifPresent(pageReqVO::setPageNo);
+        Optional.ofNullable(reqDTO.getPageSize()).ifPresent(pageReqVO::setPageSize);
         PageResult<ParkingRecordDO> parkingRecordPage = parkingRecordService.getParkingRecordPage(pageReqVO);
         return success(BeanUtils.toBean(parkingRecordPage, ParkingRecordPageRespDTO.class));
     }

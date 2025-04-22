@@ -32,6 +32,9 @@ public class ParkingRecordPageReqVO extends PageParam {
     @Schema(description = "进出类型(0:出;1:进)",example = "1")
     private Integer accessType;
 
+    @Schema(description = "通行道闸编号")
+    private String channelNumber;
+
     @Schema(description = "入场时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] inTime;

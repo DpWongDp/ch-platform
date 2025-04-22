@@ -26,4 +26,7 @@ public class ParkingRecordPageReqDTO {
     @Schema(description = "车辆类型(0:月保车辆;1:临时车辆)")
     private Integer carType;
 
+    @Schema(description = "通道号")
+    private String channelNumber;
+
 }

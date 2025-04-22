@@ -1,5 +1,6 @@
 package com.sn.platform.module.cockpit.service.convenientPassage;
 
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.ComeGo;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateVisitorRegisterRecord;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
@@ -9,6 +10,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.CountByPassTypeRespVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.convenientPassage.resp.ParkingComeGoStatisticsRespVO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingInfoListRespDTO;
+import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordPageRespDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.VehicleCountRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.ComeGoStatisticsRespDTO;
 import com.sn.platform.module.security.api.personnelaccess.dto.resp.PersonnelAccessRespDTO;
@@ -117,4 +119,12 @@ public interface BimConvenientPassageService {
      * @return 今日、本月、本年的车辆进出情况以及环比
      */
     VehicleCountRespDTO vehicleCount();
+
+    /**
+     * 分页获取通道编码下的车辆通行记录
+     * @param deviceCode 设备通道编码
+     * @param pageModel 分页查询参数
+     * @return 车辆通行记录
+     */
+    PageResult<ParkingRecordPageRespDTO> getVehicleRecordByDeviceCode(PageModel pageModel, String deviceCode);
 }

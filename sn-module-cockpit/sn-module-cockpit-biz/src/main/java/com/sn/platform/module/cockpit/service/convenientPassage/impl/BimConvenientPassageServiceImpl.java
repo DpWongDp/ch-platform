@@ -387,4 +387,14 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
     public VehicleCountRespDTO vehicleCount() {
         return parkingReportApi.vehicleCount().getCheckedData();
     }
+
+    @Override
+    public PageResult<ParkingRecordPageRespDTO>  getVehicleRecordByDeviceCode(PageModel pageModel, String deviceCode) {
+        ParkingRecordPageReqDTO reqDTO = ParkingRecordPageReqDTO.builder()
+                .channelNumber(deviceCode)
+                .pageNo(pageModel.getPageNum())
+                .pageSize(pageModel.getPageSize())
+                .build();
+        return parkingReportApi.getParkingRecordPage(reqDTO).getCheckedData();
+    }
 }
