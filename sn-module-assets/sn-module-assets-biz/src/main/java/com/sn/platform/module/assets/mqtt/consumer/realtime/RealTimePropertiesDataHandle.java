@@ -82,9 +82,9 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         payload.setThingId(message.getThingId());
         payload.setProperties(JSONUtil.toBean(String.valueOf(message.getPayload()), Map.class));
         DeviceMessageEvent deviceMessageEvent = DeviceMessageEvent.of(message, payload);
-        // publisher.publishEvent(deviceMessageEvent);
+        publisher.publishEvent(deviceMessageEvent);
         // 2025年4月15日：将推送事件改为推送 MQ
-        mqttMessageProducer.sendMessage(deviceMessageEvent);
+//        mqttMessageProducer.sendMessage(deviceMessageEvent);
     }
 
     @Override
