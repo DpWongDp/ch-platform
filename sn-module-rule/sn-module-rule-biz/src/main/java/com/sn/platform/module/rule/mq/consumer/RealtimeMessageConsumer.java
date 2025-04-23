@@ -25,11 +25,15 @@ import com.yomahub.liteflow.flow.LiteflowResponse;
 import jakarta.annotation.Resource;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -53,9 +57,20 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
     private RuleInfoService ruleInfoService;
     @Resource
     private RedisUtil redisUtil;
+    @Autowired
+    @Qualifier("messageProcessorPool")
+    private Executor messageProcessorExecutor;
 
     @Override
     public void accept(Message<CustomMessage> customMessage) {
+        CompletableFuture.runAsync(() -> processMessage(customMessage), messageProcessorExecutor)
+                .exceptionally(ex -> {
+                    log.error("[RealTimeMessageConsumer] 规则执行异常", ex);
+                    return null;
+                });
+    }
+
+    private void processMessage(Message<CustomMessage> customMessage) {
         try {
             CustomMessage message = customMessage.getPayload();
             log.debug("[RealTimeMessageConsumer] receive message: {}, msgTime: [{}]", message,
@@ -112,8 +127,8 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
     /**
      * 获取生效的规则
      *
-     * @param productId  产品ID
-     * @param thingId 第三方标识
+     * @param productId 产品ID
+     * @param thingId   第三方标识
      * @return 生效的规则列表
      */
     private List<RuleInfoRespVO> getRuleInfoList(String productId, String thingId) {
