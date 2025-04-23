@@ -59,10 +59,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -390,6 +387,9 @@ public class SecurityApiImpl implements SecurityApi {
             xDataList.add(spaceName);
             dataList.add(numObj != null ? ((Number) numObj).longValue() : 0L);
         });
+
+        // 倒序排列
+        dataList.sort(Collections.reverseOrder());
 
         series.setData(dataList);
         seriesList.add(series);
