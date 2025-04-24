@@ -14,6 +14,8 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.DeviceOverviewApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
+import com.sn.platform.module.assets.api.product.ProductApi;
+import com.sn.platform.module.assets.api.product.dto.ProductRespDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
 import com.sn.platform.module.building.api.meeting.MeetingApi;
@@ -96,6 +98,9 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
 
     @Resource
     private MeetingApi meetingApi;
+
+    @Resource
+    private ProductApi productApi;
 
     @Resource
     private BimConvenientPassageService bimConvenientPassageService;
@@ -447,7 +452,9 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     }
 
     @Override
-    public String countDeviceOnlineRate(String deviceTypeCodes, String deviceLocationCode) {
+    public String countDeviceOnlineRate(String categoryCode, String deviceLocationCode) {
+        List<ProductRespDTO> productRespDTOS = productApi.getProductByCategoryCode(categoryCode).getCheckedData();
+        List<String> deviceTypeCodes = productRespDTOS.stream().map(ProductRespDTO::getProductCode).toList();
         return generateDeviceOnlineStatusResponse(deviceTypeCodes, deviceLocationCode);
     }
 
@@ -615,18 +622,8 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
         return JSONUtil.toJsonStr(resultVO);
     }
 
-    private String generateDeviceOnlineStatusResponse(String deviceTypeCodes, String deviceLocationCode) {
+    private String generateDeviceOnlineStatusResponse(List<String> deviceTypeCodeList, String deviceLocationCode) {
         deviceLocationCode = TenantMeanEnum.getTenantIdByCode(deviceLocationCode);
-        List<String> deviceTypeCodeList = new ArrayList<>();
-        if (StringUtils.isNotBlank(deviceTypeCodes)) {
-            String[] typeCodeArray = deviceTypeCodes.split(",");
-            for (String typeCode : typeCodeArray) {
-                String nameByCode = DeviceTypeEnum.getNameByCode(typeCode);
-                if (StringUtils.isNotBlank(nameByCode)) {
-                    deviceTypeCodeList.add(nameByCode);
-                }
-            }
-        }
         CommonResult<List<DeviceBimStatusDTO>> result = deviceOverviewApi.countDeviceRunStatusByDeviceTypes(deviceLocationCode, deviceTypeCodeList);
         if (result != null && result.getCode() == 0) {
             return generateSuccessResponse(result.getData());

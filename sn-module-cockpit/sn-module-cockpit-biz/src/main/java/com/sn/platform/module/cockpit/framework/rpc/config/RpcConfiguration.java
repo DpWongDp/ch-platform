@@ -2,6 +2,7 @@ package com.sn.platform.module.cockpit.framework.rpc.config;
 
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.DeviceOverviewApi;
+import com.sn.platform.module.assets.api.product.ProductApi;
 import com.sn.platform.module.assets.api.product.ProductCategoryApi;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.building.api.meeting.MeetingApi;
@@ -23,7 +24,7 @@ import org.springframework.context.annotation.Configuration;
         RepairOrderApi.class, PatrolOrderApi.class, TemplateOrderApi.class, ProductCategoryApi.class,
         MeteringOverviewApi.class, SecurityApi.class, DeviceApi.class, SpaceApi.class, PersonnelAccessReportApi.class,
         DeviceOverviewApi.class, VisitRecordReportApi.class, ParkingReportApi.class, VisitorAppointmentReportApi.class,
-        RepairOrderApi.class, MeetingApi.class, EnergyCockpitApi.class
+        RepairOrderApi.class, MeetingApi.class, EnergyCockpitApi.class, ProductApi.class
 })
 public class RpcConfiguration {
 }

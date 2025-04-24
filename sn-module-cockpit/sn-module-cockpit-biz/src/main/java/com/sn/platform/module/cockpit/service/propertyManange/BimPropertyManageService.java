@@ -125,13 +125,13 @@ public interface BimPropertyManageService {
     String alarmList(DeviceAlarmVO vo, PageModel<DeviceAlarmVO> pageModel);
 
     /**
-     * 根据设备类型编号和区域编号统计所有子系统下设备的在线状况。
+     * 根据系统分类编码和区域编号统计所有子系统下设备的在线状况。
      *
-     * @param deviceTypeCodes 设备类型编码，多个类型用逗号分隔
+     * @param categoryCode 系统分类编码
      * @param deviceLocationCode 设备所在区域编码
      * @return JSON格式的设备在线状况统计结果字符串
      */
-    String countDeviceOnlineRate(String deviceTypeCodes, String deviceLocationCode);
+    String countDeviceOnlineRate(String categoryCode, String deviceLocationCode);
 
     /**
      * 查询父级区域下一级各区域的设备总数，根据区域编码统计所有其下一层子区域下的设备总数。
