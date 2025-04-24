@@ -26,7 +26,7 @@ public class ElasticsearchServiceImpl implements ElasticsearchService {
         this.redisUtil = redisUtil;
     }
 
-    @Async("taskExecutor")
+    @Async("elasticsearchTaskExecutor")
     @Override
     public void asyncToES(BaseEsMapper mapper, String indexName, DeviceDO device, IDocument document) {
         // 检查并创建索引

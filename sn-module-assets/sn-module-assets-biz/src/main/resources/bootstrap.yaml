@@ -3,7 +3,7 @@ spring:
     name: assets-server
 
   profiles:
-    active: @profiles.active@
+    active: prod106
 
 server:
   port: 48090

@@ -77,10 +77,10 @@ public class DeviceMessageHandler {
 
     /**
      * 设备消息事件处理 <br>
-     * NOTICE: <h1>当前事件处理禁止使用异步</h1>
+     *
      * @param event 事件entity
      */
-    @Async("taskExecutor")
+    @Async("deviceMessageExecutor")
     @EventListener
     public void deviceMessageHandler(DeviceMessageEvent event){
         // 忽略租户
