@@ -166,9 +166,9 @@ public class BimPropertyManageController {
     @GetMapping("/deviceAnalysis/countDeviceOnlineRate")
     @Operation(summary = "设备在线状况查询", description = "根据设备类型编号,区域编号统计所有子系统下设备在线状况")
     @PermitAll
-    public String countDeviceOnlineRate(@RequestParam(value = "deviceTypeCodes", required = false) String deviceTypeCodes,
+    public String countDeviceOnlineRate(@RequestParam(value = "deviceTypeCodes", required = false) String categoryCode,
                                         @RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode) {
-        return bimPropertyManageService.countDeviceOnlineRate(deviceTypeCodes, deviceLocationCode);
+        return bimPropertyManageService.countDeviceOnlineRate(categoryCode, deviceLocationCode);
     }
 
     @GetMapping("/deviceAnalysis/countChildrenDevice")
