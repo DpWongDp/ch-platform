@@ -38,7 +38,7 @@ public class AsyncConfiguration {
         executor.setQueueCapacity(queueCapacity);
         executor.setKeepAliveSeconds(60);
         executor.setThreadNamePrefix("deviceMessageExecutor-");
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
 
         // 强制预热核心线程
         executor.setAllowCoreThreadTimeOut(false);
@@ -66,7 +66,7 @@ public class AsyncConfiguration {
         executor.setQueueCapacity(queueCapacity);
         executor.setKeepAliveSeconds(60);
         executor.setThreadNamePrefix("elasticsearchTaskExecutor-");
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
 
         // 强制预热核心线程
         executor.setAllowCoreThreadTimeOut(false);
