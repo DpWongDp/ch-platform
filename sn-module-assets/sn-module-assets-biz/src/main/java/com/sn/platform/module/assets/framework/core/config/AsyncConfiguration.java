@@ -31,7 +31,7 @@ public class AsyncConfiguration {
         int maxPoolSize = cpuCores * 4;
 
         // 固定2000
-        int queueCapacity = 2000;
+        int queueCapacity = 10000;
 
         executor.setCorePoolSize(corePoolSize);
         executor.setMaxPoolSize(maxPoolSize);
@@ -59,7 +59,7 @@ public class AsyncConfiguration {
         int maxPoolSize = cpuCores * 4;
 
         // 固定2000
-        int queueCapacity = 2000;
+        int queueCapacity = 10000;
 
         executor.setCorePoolSize(corePoolSize);
         executor.setMaxPoolSize(maxPoolSize);
