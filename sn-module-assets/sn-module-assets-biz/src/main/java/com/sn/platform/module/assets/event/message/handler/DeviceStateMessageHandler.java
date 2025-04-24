@@ -38,7 +38,7 @@ public class DeviceStateMessageHandler {
      * 设备消息事件处理
      * @param event 事件entity
      */
-    @Async("taskExecutor")
+    @Async("deviceMessageExecutor")
     @EventListener
     public void deviceMessageHandler(DeviceStateMessageEvent event){
         // 忽略租户

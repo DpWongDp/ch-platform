@@ -21,8 +21,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 @EnableAsync
 public class AsyncConfiguration {
 
-    @Bean(name = "taskExecutor")
-    public Executor taskExecutor() {
+    @Bean("deviceMessageExecutor")
+    public Executor deviceMessageExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
 
         // 动态获取服务器 CPU 核心数
@@ -38,7 +38,60 @@ public class AsyncConfiguration {
         executor.setMaxPoolSize(maxPoolSize);
         executor.setQueueCapacity(Math.max(100, queueCapacity));  // 最小队列容量100
         executor.setKeepAliveSeconds(60);
-        executor.setThreadNamePrefix("Async-");
+        executor.setThreadNamePrefix("deviceMessageExecutor-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+
+        // 初始化前执行自定义校验
+        validateConfiguration(executor);
+        executor.initialize();
+        return executor;
+    }
+
+    @Bean(name = "elasticsearchTaskExecutor")
+    public Executor elasticsearchTaskExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+
+        // 动态获取服务器 CPU 核心数
+        int cpuCores = Runtime.getRuntime().availableProcessors();
+        int corePoolSize = Math.max(2, cpuCores / 2);  // 最低2核，不超过实际核心数的一半
+        int maxPoolSize = corePoolSize * 2;           // 最大线程数设为 CPU 核心数的2倍
+
+        // 动态计算队列容量（基于内存的 1/100）
+        long maxMemory = Runtime.getRuntime().maxMemory();
+        int queueCapacity = (int) (maxMemory / (1024 * 1024)) / 100;  // 转换为MB后取1/100
+
+        executor.setCorePoolSize(corePoolSize);
+        executor.setMaxPoolSize(maxPoolSize);
+        executor.setQueueCapacity(Math.max(100, queueCapacity));  // 最小队列容量100
+        executor.setKeepAliveSeconds(60);
+        executor.setThreadNamePrefix("elasticsearchTaskExecutor-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+
+        // 初始化前执行自定义校验
+        validateConfiguration(executor);
+        executor.initialize();
+        return executor;
+    }
+
+
+    @Bean(name = "commonTaskExecutor")
+    public Executor commonTaskExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+
+        // 动态获取服务器 CPU 核心数
+        int cpuCores = Runtime.getRuntime().availableProcessors();
+        int corePoolSize = Math.max(2, cpuCores / 2);  // 最低2核，不超过实际核心数的一半
+        int maxPoolSize = corePoolSize * 2;           // 最大线程数设为 CPU 核心数的2倍
+
+        // 动态计算队列容量（基于内存的 1/100）
+        long maxMemory = Runtime.getRuntime().maxMemory();
+        int queueCapacity = (int) (maxMemory / (1024 * 1024)) / 100;  // 转换为MB后取1/100
+
+        executor.setCorePoolSize(corePoolSize);
+        executor.setMaxPoolSize(maxPoolSize);
+        executor.setQueueCapacity(Math.max(100, queueCapacity));  // 最小队列容量100
+        executor.setKeepAliveSeconds(60);
+        executor.setThreadNamePrefix("commonTaskExecutor-");
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
 
         // 初始化前执行自定义校验
