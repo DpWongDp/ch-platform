@@ -106,7 +106,7 @@ public class ProductServiceImpl implements ProductService {
         // 删除
         productMapper.deleteById(id);
     }
-    @VisibleForTesting
+
     private void validateProductExists(Long id) {
         if (productMapper.selectById(id) == null) {
             throw exception(PRODUCT_NOT_EXISTS);
