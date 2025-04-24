@@ -28,13 +28,13 @@ import com.sn.platform.module.rule.util.QlExpressUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -61,6 +61,9 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
     private final SceneTriggerMapper triggerMapper;
     private final SceneActionMapper actionMapper;
     private final QlExpressUtils qlExpressUtils;
+    @Autowired
+    @Qualifier("messageSceneProcessorExecutor")
+    private Executor messageSceneProcessorExecutor;
 
     /**
      * 消息处理器
@@ -86,8 +89,16 @@ public class RealtimeMessageOnSceneConsumer implements Consumer<Message<CustomMe
      */
     @Override
     public void accept(Message<CustomMessage> customMessage) {
+        CompletableFuture.runAsync(() -> processMessage(customMessage), messageSceneProcessorExecutor)
+                .exceptionally(ex -> {
+                    log.error("[RealTimeMessageConsumer] 规则执行异常", ex);
+                    return null;
+                });
+    }
+
+    private void processMessage(Message<CustomMessage> customMessage) {
         try {
-            if(ObjectUtil.isNull(customMessage.getPayload()) || ObjectUtil.isNull(customMessage.getPayload().getTenantId())){
+            if (ObjectUtil.isNull(customMessage.getPayload()) || ObjectUtil.isNull(customMessage.getPayload().getTenantId())) {
                 log.warn("[RealtimeMessageOnSceneConsumer] 非法上报信息 message: [{}]", customMessage.getPayload());
                 return;
             }

@@ -53,6 +53,6 @@ public interface ConsumerMessage {
      * </pre>
      */
     default Integer getQoS() {
-        return 0;
+        return 2;
     }
 }
