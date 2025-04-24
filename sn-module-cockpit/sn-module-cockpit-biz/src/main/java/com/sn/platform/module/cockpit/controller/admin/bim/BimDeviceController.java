@@ -4,6 +4,8 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceVideoRelationBimDTO;
 import com.sn.platform.module.cockpit.service.device.DeviceInfoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -74,7 +76,10 @@ public class BimDeviceController {
     @Operation(summary = "获取设备与摄像头绑定关系", description = "获取设备与摄像头绑定关系")
     @PermitAll
     public String getRelation(@RequestParam(value = "deviceId") String deviceId) {
-        DeviceVideoRelationBimDTO bimDTO = deviceApi.getRelation(deviceId).getCheckedData();
+        DeviceQueryRespDTO queryRespDTO = new DeviceQueryRespDTO();
+        queryRespDTO.setDeviceCode(deviceId);
+        DeviceRespDTO device = deviceApi.getByDeviceCode(queryRespDTO).getCheckedData();
+        DeviceVideoRelationBimDTO bimDTO = deviceApi.getRelation(device.getId()).getCheckedData();
         return JSONUtil.toJsonStr(bimDTO);
     }
 }
