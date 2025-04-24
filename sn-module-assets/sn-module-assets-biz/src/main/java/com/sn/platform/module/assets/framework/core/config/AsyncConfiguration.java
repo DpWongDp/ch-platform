@@ -27,22 +27,25 @@ public class AsyncConfiguration {
 
         // 动态获取服务器 CPU 核心数
         int cpuCores = Runtime.getRuntime().availableProcessors();
-        int corePoolSize = Math.max(2, cpuCores / 2);  // 最低2核，不超过实际核心数的一半
-        int maxPoolSize = corePoolSize * 2;           // 最大线程数设为 CPU 核心数的2倍
+        int corePoolSize = cpuCores * 2;
+        int maxPoolSize = cpuCores * 4;
 
         // 动态计算队列容量（基于内存的 1/100）
-        long maxMemory = Runtime.getRuntime().maxMemory();
-        int queueCapacity = (int) (maxMemory / (1024 * 1024)) / 100;  // 转换为MB后取1/100
+        long maxMemory = Runtime.getRuntime().maxMemory() / (1024 * 1024);
+        int queueCapacity = Math.min((int) (maxMemory / 100), 10000);
 
         executor.setCorePoolSize(corePoolSize);
         executor.setMaxPoolSize(maxPoolSize);
-        executor.setQueueCapacity(Math.max(100, queueCapacity));  // 最小队列容量100
+        executor.setQueueCapacity(queueCapacity);
         executor.setKeepAliveSeconds(60);
         executor.setThreadNamePrefix("deviceMessageExecutor-");
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
 
-        // 初始化前执行自定义校验
-        validateConfiguration(executor);
+        // 强制预热核心线程
+        executor.setAllowCoreThreadTimeOut(false);
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(60);
+
         executor.initialize();
         return executor;
     }
@@ -53,63 +56,55 @@ public class AsyncConfiguration {
 
         // 动态获取服务器 CPU 核心数
         int cpuCores = Runtime.getRuntime().availableProcessors();
-        int corePoolSize = Math.max(2, cpuCores / 2);  // 最低2核，不超过实际核心数的一半
-        int maxPoolSize = corePoolSize * 2;           // 最大线程数设为 CPU 核心数的2倍
+        int corePoolSize = cpuCores * 2;
+        int maxPoolSize = cpuCores * 4;
 
         // 动态计算队列容量（基于内存的 1/100）
-        long maxMemory = Runtime.getRuntime().maxMemory();
-        int queueCapacity = (int) (maxMemory / (1024 * 1024)) / 100;  // 转换为MB后取1/100
+        long maxMemory = Runtime.getRuntime().maxMemory() / (1024 * 1024);
+        int queueCapacity = Math.min((int) (maxMemory / 100), 10000);
 
         executor.setCorePoolSize(corePoolSize);
         executor.setMaxPoolSize(maxPoolSize);
-        executor.setQueueCapacity(Math.max(100, queueCapacity));  // 最小队列容量100
+        executor.setQueueCapacity(queueCapacity);
         executor.setKeepAliveSeconds(60);
         executor.setThreadNamePrefix("elasticsearchTaskExecutor-");
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
 
-        // 初始化前执行自定义校验
-        validateConfiguration(executor);
+        // 强制预热核心线程
+        executor.setAllowCoreThreadTimeOut(false);
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(60);
+
         executor.initialize();
         return executor;
     }
 
 
-    @Bean(name = "commonTaskExecutor")
-    public Executor commonTaskExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+//    @Bean(name = "commonTaskExecutor")
+//    public Executor commonTaskExecutor() {
+//        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+//
+//        // 动态获取服务器 CPU 核心数
+//        int cpuCores = Runtime.getRuntime().availableProcessors();
+//        int corePoolSize = cpuCores * 2;
+//        int maxPoolSize = cpuCores * 4;
+//
+//        // 动态计算队列容量（基于内存的 1/100）
+//        long maxMemory = Runtime.getRuntime().maxMemory() / (1024 * 1024);
+//        int queueCapacity = Math.min((int) (maxMemory / 100), 10000);
+//
+//        executor.setCorePoolSize(corePoolSize);
+//        executor.setMaxPoolSize(maxPoolSize);
+//        executor.setQueueCapacity(queueCapacity);
+//        executor.setKeepAliveSeconds(60);
+//        executor.setThreadNamePrefix("commonTaskExecutor-");
+//        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
+//
+//        // 初始化前执行自定义校验
+//        validateConfiguration(executor);
+//        executor.initialize();
+//        return executor;
+//    }
 
-        // 动态获取服务器 CPU 核心数
-        int cpuCores = Runtime.getRuntime().availableProcessors();
-        int corePoolSize = Math.max(2, cpuCores / 2);  // 最低2核，不超过实际核心数的一半
-        int maxPoolSize = corePoolSize * 2;           // 最大线程数设为 CPU 核心数的2倍
-
-        // 动态计算队列容量（基于内存的 1/100）
-        long maxMemory = Runtime.getRuntime().maxMemory();
-        int queueCapacity = (int) (maxMemory / (1024 * 1024)) / 100;  // 转换为MB后取1/100
-
-        executor.setCorePoolSize(corePoolSize);
-        executor.setMaxPoolSize(maxPoolSize);
-        executor.setQueueCapacity(Math.max(100, queueCapacity));  // 最小队列容量100
-        executor.setKeepAliveSeconds(60);
-        executor.setThreadNamePrefix("commonTaskExecutor-");
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
-
-        // 初始化前执行自定义校验
-        validateConfiguration(executor);
-        executor.initialize();
-        return executor;
-    }
-
-    // 配置校验逻辑
-    private void validateConfiguration(ThreadPoolTaskExecutor executor) {
-        if (executor.getCorePoolSize() < 2) {
-            log.warn("检测到异常核心线程数配置，已重置为最小值2");
-            executor.setCorePoolSize(2);
-        }
-        if (executor.getQueueCapacity() < 100) {
-            log.warn("队列容量过小，已重置为100");
-            executor.setQueueCapacity(100);
-        }
-    }
 
 }
