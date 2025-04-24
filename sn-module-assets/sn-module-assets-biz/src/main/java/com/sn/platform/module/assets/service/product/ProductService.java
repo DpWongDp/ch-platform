@@ -40,13 +40,13 @@ public interface ProductService {
      *
      * @param id 编号
      */
-    void deleteProduct(Long id);
+    void deleteProduct(String id);
 
     /**
     * 批量删除产品信息
     * @param ids ids
     */
-    void deleteBatchProduct(Set<Long> ids);
+    void deleteBatchProduct(Set<String> ids);
 
     /**
      * 获得产品信息

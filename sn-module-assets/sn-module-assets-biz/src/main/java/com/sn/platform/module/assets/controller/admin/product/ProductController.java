@@ -80,7 +80,7 @@ public class ProductController {
     @Operation(summary = "删除产品信息")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('assets:product:delete')")
-    public CommonResult<Boolean> deleteProduct(@RequestParam("id") Long id) {
+    public CommonResult<Boolean> deleteProduct(@RequestParam("id") String id) {
         productService.deleteProduct(id);
         return success(true);
     }
@@ -89,7 +89,7 @@ public class ProductController {
     @Operation(summary = "批量产品信息")
     @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('assets:product:delete')")
-    public CommonResult<Boolean> deleteBatchProduct(@RequestParam("ids") Set<Long> ids) {
+    public CommonResult<Boolean> deleteBatchProduct(@RequestParam("ids") Set<String> ids) {
         productService.deleteBatchProduct(ids);
         return success(true);
     }

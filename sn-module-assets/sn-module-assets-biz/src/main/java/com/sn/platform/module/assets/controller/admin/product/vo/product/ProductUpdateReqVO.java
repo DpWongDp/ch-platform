@@ -14,6 +14,6 @@ public class ProductUpdateReqVO extends ProductBaseVO {
 
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "20995")
     @NotNull(message = "主键不能为空")
-    private Long id;
+    private String id;
 
 }

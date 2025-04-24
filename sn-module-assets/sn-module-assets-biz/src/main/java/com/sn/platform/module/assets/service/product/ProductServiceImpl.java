@@ -96,7 +96,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void deleteProduct(Long id) {
+    public void deleteProduct(String id) {
         // 校验存在
         validateProductExists(id);
         List<DeviceDO> deviceList = deviceService.getDeviceList(null, null, id.toString());
@@ -107,21 +107,21 @@ public class ProductServiceImpl implements ProductService {
         productMapper.deleteById(id);
     }
 
-    private void validateProductExists(Long id) {
+    private void validateProductExists(String id) {
         if (productMapper.selectById(id) == null) {
             throw exception(PRODUCT_NOT_EXISTS);
         }
     }
 
     @Override
-    public void deleteBatchProduct(Set<Long> ids) {
+    public void deleteBatchProduct(Set<String> ids) {
         // 校验存在
         validateProductExists(ids);
         // 删除
         productMapper.deleteBatchIds(ids);
     }
 
-    private void validateProductExists(Set<Long> ids) {
+    private void validateProductExists(Set<String> ids) {
         Set<String> idResult = productMapper
             .selectList(ProductDO::getId, ids)
             .stream()
