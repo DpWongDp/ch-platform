@@ -30,9 +30,8 @@ public class AsyncConfiguration {
         int corePoolSize = cpuCores * 2;
         int maxPoolSize = cpuCores * 4;
 
-        // 动态计算队列容量（基于内存的 1/100）
-        long maxMemory = Runtime.getRuntime().maxMemory() / (1024 * 1024);
-        int queueCapacity = Math.min((int) (maxMemory / 100), 10000);
+        // 固定2000
+        int queueCapacity = 2000;
 
         executor.setCorePoolSize(corePoolSize);
         executor.setMaxPoolSize(maxPoolSize);
@@ -59,9 +58,8 @@ public class AsyncConfiguration {
         int corePoolSize = cpuCores * 2;
         int maxPoolSize = cpuCores * 4;
 
-        // 动态计算队列容量（基于内存的 1/100）
-        long maxMemory = Runtime.getRuntime().maxMemory() / (1024 * 1024);
-        int queueCapacity = Math.min((int) (maxMemory / 100), 10000);
+        // 固定2000
+        int queueCapacity = 2000;
 
         executor.setCorePoolSize(corePoolSize);
         executor.setMaxPoolSize(maxPoolSize);
