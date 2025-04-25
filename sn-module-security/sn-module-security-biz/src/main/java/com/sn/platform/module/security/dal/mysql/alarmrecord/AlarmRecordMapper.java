@@ -40,7 +40,8 @@ public interface AlarmRecordMapper extends BaseMapperX<AlarmRecordDO> {
                 .eqIfPresent(AlarmRecordDO::getRuleId, reqVO.getRuleId())
                 .eqIfPresent(AlarmRecordDO::getAlarmRule, reqVO.getAlarmRule())
                 .eqIfPresent(AlarmRecordDO::getRuleType, reqVO.getRuleType())
-                .betweenIfPresent(AlarmRecordDO::getCreateTime, reqVO.getCreateTime()));
+                .betweenIfPresent(AlarmRecordDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(AlarmRecordDO::getAlarmTime));
     }
 
     default List<AlarmRecordDO> selectAllList(AlarmRecordPageReqVO reqVO) {
