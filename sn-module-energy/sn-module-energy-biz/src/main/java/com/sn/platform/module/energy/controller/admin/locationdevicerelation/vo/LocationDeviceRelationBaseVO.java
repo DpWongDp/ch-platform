@@ -19,7 +19,7 @@ public class LocationDeviceRelationBaseVO {
     @Schema(description = "设备名称")
     private String deviceName;
 
-    @Schema(description = "设备类型(1水表,2电表)", example = "1")
+    @Schema(description = "设备类型(1电表,2水表,3气表)", example = "1")
     private Integer type;
 
 }

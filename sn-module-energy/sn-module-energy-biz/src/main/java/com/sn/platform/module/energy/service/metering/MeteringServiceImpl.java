@@ -638,8 +638,11 @@ public class MeteringServiceImpl implements MeteringService {
             // 最终赋值
             MeteringTypeOrderlyRespVO respVO = new MeteringTypeOrderlyRespVO();
             BigDecimal value = BigDecimal.ZERO;
-            List<LocationDeviceRelationDO> list = locationDeviceRelationMapper.selectList(Wrappers.<LocationDeviceRelationDO>lambdaQuery()
-                    .in(LocationDeviceRelationDO::getLocationId, ids));
+            List<LocationDeviceRelationDO> list = locationDeviceRelationMapper.selectList(
+                    Wrappers.<LocationDeviceRelationDO>lambdaQuery()
+                            .in(LocationDeviceRelationDO::getLocationId, ids)
+                            .eq(LocationDeviceRelationDO::getType, reqVO.getType())
+            );
             Set<String> deviceIds = list.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
             // 没有设备则赋值0
             if (deviceIds.size() <= 0) {
@@ -706,6 +709,7 @@ public class MeteringServiceImpl implements MeteringService {
             List<LocationDeviceRelationDO> locationDeviceRelationDOS = locationDeviceRelationMapper.selectList(
                     Wrappers.<LocationDeviceRelationDO>lambdaQuery()
                             .in(LocationDeviceRelationDO::getLocationId, ids)
+                            .eq(LocationDeviceRelationDO::getType, reqVO.getType())
             );
             // 区域信息
             Set<LocationDO> locationDOSet = locationDeviceRelationDOS.stream()
@@ -1265,7 +1269,7 @@ public class MeteringServiceImpl implements MeteringService {
         for (List<String> deviceIdList : reqVO.getLocalIds()) {
             // 每个对比项
             // 实际上是传入deviceId
-            if (deviceIdList.size() == 0) {
+            if (deviceIdList.isEmpty()) {
                 log.info("非法设备IDS: [{}}", JSONUtil.toJsonStr(reqVO));
                 throw exception(METERING_DEVICE_ILLEGAL_DEVICE);
             }
@@ -1309,7 +1313,7 @@ public class MeteringServiceImpl implements MeteringService {
                         .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
             }
             // 如果没有索引则全部赋0
-            if (null != indexNames && indexNames.size() > 0) {
+            if (CollUtil.isNotEmpty(indexNames)) {
                 SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceId, deviceIdList)
