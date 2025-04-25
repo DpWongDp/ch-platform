@@ -643,11 +643,12 @@ public class MeteringServiceImpl implements MeteringService {
                             .in(LocationDeviceRelationDO::getLocationId, ids)
                             .eq(LocationDeviceRelationDO::getType, reqVO.getType())
             );
-            Set<String> deviceIds = list.stream().map(LocationDeviceRelationDO::getDeviceId).collect(Collectors.toSet());
+            Set<String> deviceIds = CollectionUtils.convertSet(list, LocationDeviceRelationDO::getDeviceId);
+            respVO.setName(stringBuffer.toString());
+            respVO.setValue(value);
             // 没有设备则赋值0
             if (deviceIds.size() <= 0) {
-                respVO.setName(stringBuffer.toString());
-                respVO.setValue(value);
+                respVO.setList(List.of());
                 mapList.add(respVO);
                 continue;
             }
@@ -670,7 +671,7 @@ public class MeteringServiceImpl implements MeteringService {
                         .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
             }
             // 如果没有索引则全部赋0
-            if (null != indexNames && indexNames.size() > 0) {
+            if (CollUtil.isNotEmpty(indexNames)) {
                 SearchResponse response = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
                         .in(ElectricMeterDocument::getDeviceId, deviceIds)
@@ -682,7 +683,6 @@ public class MeteringServiceImpl implements MeteringService {
                         .setScale(2, RoundingMode.HALF_UP);
 
             }
-            respVO.setName(stringBuffer.toString());
             respVO.setValue(value);
             mapList.add(respVO);
         }
@@ -718,7 +718,7 @@ public class MeteringServiceImpl implements MeteringService {
                     .map(locationService::getById)
                     .collect(Collectors.toSet());
             // 组装维度名称
-            String dimensionName = String.join("+", locationDOSet.stream().map(LocationDO::getName).collect(Collectors.toSet()));
+            String dimensionName = CollUtil.join(CollectionUtils.convertSet(locationDOSet, LocationDO::getName), "+");
             MeteringTypeOrderlyRespVO respVO = new MeteringTypeOrderlyRespVO();
             BigDecimal value = BigDecimal.ZERO;
             // 获取设备信息
