@@ -150,7 +150,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
         ElectricMeterDocument dbRecord = electricMeterMapper.selectOne(
                 EsWrappers.lambdaQuery(ElectricMeterDocument.class)
                         .indexName(indexName)
-                        .eq(ElectricMeterDocument::getDeviceCode, deviceRespDTO.getDeviceCode())
+                        .eq(ElectricMeterDocument::getDeviceId, deviceRespDTO.getId())
                         .orderByDesc(ElectricMeterDocument::getTimestamp)
                         .limit(1));
 
@@ -261,7 +261,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
         ElectricMeterDocument dbRecord = electricMeterMapper.selectOne(
                 EsWrappers.lambdaQuery(ElectricMeterDocument.class)
                         .indexName(indexName)
-                        .eq(ElectricMeterDocument::getDeviceCode, deviceRespDTO.getDeviceCode())
+                        .eq(ElectricMeterDocument::getDeviceId, deviceRespDTO.getId())
                         .orderByDesc(ElectricMeterDocument::getTimestamp)
                         .limit(1)
         );
@@ -369,7 +369,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
         ElectricMeterDocument dbRecord = electricMeterMapper.selectOne(
                 EsWrappers.lambdaQuery(ElectricMeterDocument.class)
                         .indexName(indexName)
-                        .eq(ElectricMeterDocument::getDeviceCode, deviceRespDTO.getDeviceCode())
+                        .eq(ElectricMeterDocument::getDeviceId, deviceRespDTO.getId())
                         .orderByDesc(ElectricMeterDocument::getTimestamp)
                         .limit(1)
         );
