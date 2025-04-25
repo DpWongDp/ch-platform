@@ -706,7 +706,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
 
             // 转义状态字段
             Integer status = templateOrderDO.getStatus();
-            String statusText = statusMap.get(status);
+            String statusText = statusMap.get(String.valueOf(status));
             if (statusText != null) {
                 templateOrderDO.setStatusName(statusText);
             }
