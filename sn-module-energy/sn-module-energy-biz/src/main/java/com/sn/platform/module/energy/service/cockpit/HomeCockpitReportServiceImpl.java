@@ -181,13 +181,12 @@ public class HomeCockpitReportServiceImpl {
             if (CollUtil.isEmpty(deviceList)) {
                 return energyDataList;
             }
-            List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
-                    .map(DeviceLevelDO::getDeviceId).toList()).getUncheckedData();
+            // 获得设备ID
+            deviceIdList = deviceList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
+            List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getUncheckedData();
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
             }
-            // 获得设备ID
-            deviceIdList = deviceList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
             // 获取索引
             indexNameList = esUtils.indexNames(productList.stream()
                     .map(product -> String.valueOf(product.getId()))
@@ -202,13 +201,12 @@ public class HomeCockpitReportServiceImpl {
             if (CollUtil.isEmpty(deviceList)) {
                 return energyDataList;
             }
-            List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceList.stream()
-                    .map(DeviceLevelDO::getDeviceId).toList()).getCheckedData();
+            // 获得设备ID
+            deviceIdList = deviceList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
+            List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getCheckedData();
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
             }
-            // 获得设备ID
-            deviceIdList = deviceList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
             // 获取索引
             indexNameList = esUtils.indexNames(productList.stream()
                     .map(product -> String.valueOf(product.getId()))
