@@ -113,8 +113,8 @@ public class HomeCockpitReportServiceImpl {
             if (CollectionUtil.isNotEmpty(indexNames)) {
                 SearchResponse thisMonth = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
-                        .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
-                                .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
+                        .in(ElectricMeterDocument::getDeviceId, deviceList.stream()
+                                .map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet()))
                         .between(ElectricMeterDocument::getCollectionTime, LocalDateTimeUtil.format(startTime, "yyyy-MM-dd HH:mm:ss"),
                                 LocalDateTimeUtil.format(endTime, "yyyy-MM-dd HH:mm:ss"))
                         .sum(ElectricMeterDocument::getValue));
@@ -149,8 +149,8 @@ public class HomeCockpitReportServiceImpl {
             if (CollectionUtil.isNotEmpty(indexNames)) {
                 SearchResponse thisMonthWater = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
-                        .in(ElectricMeterDocument::getDeviceCode, deviceList.stream()
-                                .map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet()))
+                        .in(ElectricMeterDocument::getDeviceId, deviceList.stream()
+                                .map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet()))
                         .between(ElectricMeterDocument::getCollectionTime, LocalDateTimeUtil.format(startTime, "yyyy-MM-dd HH:mm:ss"),
                                 LocalDateTimeUtil.format(endTime, "yyyy-MM-dd HH:mm:ss"))
                         .sum(ElectricMeterDocument::getValue));
@@ -170,7 +170,7 @@ public class HomeCockpitReportServiceImpl {
         // 数据准备
         List<HomeEnergyStatisticsRespVO> energyDataList = new LinkedList<>();
         Set<String> indexNameList = Set.of();
-        Set<String> deviceCodeList = Set.of();
+        Set<String> deviceIdList = Set.of();
         if (EnergyTypeEnum.ELECTRICITY.getValue().equals(energyType)) {
             // 电
             // 获取设备
@@ -186,8 +186,8 @@ public class HomeCockpitReportServiceImpl {
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
             }
-            // 获得设备编号
-            deviceCodeList = deviceList.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet());
+            // 获得设备ID
+            deviceIdList = deviceList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
             // 获取索引
             indexNameList = esUtils.indexNames(productList.stream()
                     .map(product -> String.valueOf(product.getId()))
@@ -207,8 +207,8 @@ public class HomeCockpitReportServiceImpl {
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
             }
-            // 获得设备编号
-            deviceCodeList = deviceList.stream().map(DeviceLevelDO::getDeviceCode).collect(Collectors.toSet());
+            // 获得设备ID
+            deviceIdList = deviceList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
             // 获取索引
             indexNameList = esUtils.indexNames(productList.stream()
                     .map(product -> String.valueOf(product.getId()))
@@ -220,7 +220,7 @@ public class HomeCockpitReportServiceImpl {
 
             LambdaEsQueryWrapper<ElectricMeterDocument> wrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
                     .indexName(indexNameList.toArray(new String[0]))
-                    .in(ElectricMeterDocument::getDeviceCode, deviceCodeList)
+                    .in(ElectricMeterDocument::getDeviceId, deviceIdList)
                     .between(ElectricMeterDocument::getCollectionTime,
                             LocalDateTimeUtil.format(dateTimes[0], "yyyy-MM-dd HH:mm:ss"),
                             LocalDateTimeUtil.format(dateTimes[1], "yyyy-MM-dd HH:mm:ss"));
