@@ -86,7 +86,7 @@ public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
                 .eq(ObjectUtil.isNotEmpty(reqVO.getUserId()),PatrolOrderDO::getUserId,reqVO.getUserId());
         if (reqVO.getCompleteStartTime()!=null &&reqVO.getCompleteStartTime().length>0){
             mpjLambdaWrapper.ge(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()[0]),PatrolOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[0]);
-            mpjLambdaWrapper.lt(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()[1]),PatrolOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
+            mpjLambdaWrapper.le(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()[1]),PatrolOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
         }
         IPage<PatrolOrderDO> page = this.selectJoinPage(new Page<PatrolOrderDO>(reqVO.getPageNo(), reqVO.getPageSize()), PatrolOrderDO.class, mpjLambdaWrapper);
         return new PageResult<>(page.getRecords(), page.getTotal());
