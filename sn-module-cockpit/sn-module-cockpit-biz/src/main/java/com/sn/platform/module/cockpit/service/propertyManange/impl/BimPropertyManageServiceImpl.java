@@ -319,7 +319,8 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
             Map<String, BigDecimal> respMap = rateList.stream().collect(
                     Collectors.toMap(
                             OrderCompletedRateRespDTO::getLabel,
-                            OrderCompletedRateRespDTO::getRate
+                            OrderCompletedRateRespDTO::getRate,
+                            (oldValue, newValue) -> oldValue  // 如果重复，保留旧值
                     )
             );
             //匹配
@@ -405,7 +406,8 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
             Map<String, BigDecimal> respMap = rateList.stream().collect(
                     Collectors.toMap(
                             OrderCompletedRateRespDTO::getLabel,
-                            OrderCompletedRateRespDTO::getRate
+                            OrderCompletedRateRespDTO::getRate,
+                            (oldValue, newValue) -> oldValue // 如果重复，保留旧值
                     )
             );
             //匹配
