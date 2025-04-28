@@ -113,8 +113,13 @@ public class HomeCockpitReportServiceImpl {
             if (CollectionUtil.isNotEmpty(indexNames)) {
                 SearchResponse thisMonth = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
-                        .in(ElectricMeterDocument::getDeviceId, deviceList.stream()
-                                .map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet()))
+                        .in(
+                                ElectricMeterDocument::getDeviceId,
+                                deviceList.stream()
+                                        .map(DeviceLevelDO::getDeviceId)
+                                        .filter(ObjectUtil::isNotNull)
+                                        .collect(Collectors.toSet())
+                        )
                         .between(ElectricMeterDocument::getCollectionTime, LocalDateTimeUtil.format(startTime, "yyyy-MM-dd HH:mm:ss"),
                                 LocalDateTimeUtil.format(endTime, "yyyy-MM-dd HH:mm:ss"))
                         .sum(ElectricMeterDocument::getValue));
@@ -149,8 +154,13 @@ public class HomeCockpitReportServiceImpl {
             if (CollectionUtil.isNotEmpty(indexNames)) {
                 SearchResponse thisMonthWater = electricMeterMapper.search(new LambdaEsQueryWrapper<ElectricMeterDocument>()
                         .indexName(indexNames.toArray(new String[0]))
-                        .in(ElectricMeterDocument::getDeviceId, deviceList.stream()
-                                .map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet()))
+                        .in(
+                                ElectricMeterDocument::getDeviceId,
+                                deviceList.stream()
+                                        .map(DeviceLevelDO::getDeviceId)
+                                        .filter(ObjectUtil::isNotNull)
+                                        .collect(Collectors.toSet())
+                        )
                         .between(ElectricMeterDocument::getCollectionTime, LocalDateTimeUtil.format(startTime, "yyyy-MM-dd HH:mm:ss"),
                                 LocalDateTimeUtil.format(endTime, "yyyy-MM-dd HH:mm:ss"))
                         .sum(ElectricMeterDocument::getValue));
@@ -182,7 +192,10 @@ public class HomeCockpitReportServiceImpl {
                 return energyDataList;
             }
             // 获得设备ID
-            deviceIdList = deviceList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
+            deviceIdList = deviceList.stream()
+                    .map(DeviceLevelDO::getDeviceId)
+                    .filter(ObjectUtil::isNotNull)
+                    .collect(Collectors.toSet());
             List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getUncheckedData();
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
@@ -202,7 +215,10 @@ public class HomeCockpitReportServiceImpl {
                 return energyDataList;
             }
             // 获得设备ID
-            deviceIdList = deviceList.stream().map(DeviceLevelDO::getDeviceId).collect(Collectors.toSet());
+            deviceIdList = deviceList.stream()
+                    .map(DeviceLevelDO::getDeviceId)
+                    .filter(ObjectUtil::isNotNull)
+                    .collect(Collectors.toSet());
             List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdList).getCheckedData();
             if (CollUtil.isEmpty(productList)) {
                 return energyDataList;
