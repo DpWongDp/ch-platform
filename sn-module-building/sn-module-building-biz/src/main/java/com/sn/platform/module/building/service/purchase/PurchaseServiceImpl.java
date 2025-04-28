@@ -13,6 +13,7 @@ import com.sn.platform.module.building.controller.admin.purchase.vo.PurchaseResp
 import com.sn.platform.module.building.controller.admin.purchase.vo.PurchaseSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.purchase.PurchaseDO;
+import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO;
 import com.sn.platform.module.building.dal.dataobject.rfidconfig.RfidConfigDO;
 import com.sn.platform.module.building.dal.dataobject.storeresource.StoreResourceDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
@@ -22,6 +23,7 @@ import com.sn.platform.module.building.dal.mysql.storeresource.StoreResourceMapp
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.enums.PropertyEnum;
 import com.sn.platform.module.building.service.account.AccountService;
+import com.sn.platform.module.building.service.rcategoryconfig.RcategoryConfigService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,6 +61,9 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
 
     @Resource
     private RedisUtil redisUtil;
+
+    @Resource
+    private RcategoryConfigService rcategoryConfigService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -198,9 +203,15 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
             //查询资产信息
             storeResourceDOList.forEach(storeResourceDO -> {
                 AccountDO account = accountService.getAccountById(storeResourceDO.getPropertyId());
-                if (ObjectUtil.isNotNull(account)) {
-                    resultList.add(account);
+                if (ObjectUtil.isNull(account)){
+                    //资产已经被删除了
+                    account = accountMapper.selectAccountDODeleted(storeResourceDO.getPropertyId());
+                    if (ObjectUtil.isNotNull(account) && ObjectUtil.isNotNull(account.getPropertyTypeId())) {
+                        RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(account.getPropertyTypeId());
+                        account.setRcategoryConfigDO(rcategoryConfig);
+                    }
                 }
+                resultList.add(account);
             });
         }
         return resultList;

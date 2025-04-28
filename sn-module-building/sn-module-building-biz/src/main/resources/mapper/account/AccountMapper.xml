@@ -186,4 +186,10 @@
         where ba.id = #{id}
     </select>
 
+    <select id="selectAccountDODeleted" resultType="com.sn.platform.module.building.dal.dataobject.account.AccountDO">
+        select *
+        from building_account
+        where id = #{id} and deleted = 1
+    </select>
+
 </mapper>

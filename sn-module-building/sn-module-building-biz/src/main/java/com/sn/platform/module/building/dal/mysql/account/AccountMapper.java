@@ -160,4 +160,11 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
     }
 
     AccountRespVO selectAccountRespVO(@Param("id") Long id);
+
+    /**
+     * 查询已经被逻辑删除的资产
+     * @param id 资产id
+     * @return 资产信息
+     */
+    AccountDO selectAccountDODeleted(@Param("id") Long id);
 }
