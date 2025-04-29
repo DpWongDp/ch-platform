@@ -40,7 +40,7 @@ public interface VisitorAppointmentMapper extends BaseMapperX<VisitorAppointment
                 .eqIfPresent(VisitorAppointmentDO::getState, reqVO.getState())
                 .eqIfPresent(VisitorAppointmentDO::getRemark, reqVO.getRemark())
                 .betweenIfPresent(VisitorAppointmentDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(VisitorAppointmentDO::getId));
+                .orderByDesc(VisitorAppointmentDO::getPassivityTime));
     }
 
     default List<VisitorAppointmentDO> selectAllList(VisitorAppointmentPageReqVO reqVO) {
