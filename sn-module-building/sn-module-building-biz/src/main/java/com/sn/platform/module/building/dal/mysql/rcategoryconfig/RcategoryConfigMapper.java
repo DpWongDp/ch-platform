@@ -66,6 +66,7 @@ public interface RcategoryConfigMapper extends BaseMapperX<RcategoryConfigDO> {
                 .eqIfPresent(RcategoryConfigDO::getUnit, reqVO.getUnit())
                 .eqIfPresent(RcategoryConfigDO::getRemarks, reqVO.getRemarks())
                 .eqIfPresent(RcategoryConfigDO::getStatus, reqVO.getStatus())
+                .eqIfPresent(RcategoryConfigDO::getHasDepreciationScheme,reqVO.getHasDepreciationScheme())
                 .betweenIfPresent(RcategoryConfigDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(RcategoryConfigDO::getId));
     }

@@ -3,6 +3,7 @@ package com.sn.platform.module.building.service.depreciationscheme;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.building.controller.admin.depreciationscheme.vo.DepreciationSchemePageReqVO;
@@ -16,7 +17,6 @@ import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfig
 import com.sn.platform.module.building.enums.depreciationscheme.DepreciationSchemeTypeEnums;
 import com.sn.platform.module.building.event.DepreciationDetailCreateEvent;
 import jakarta.annotation.Resource;
-import jodd.util.StringUtil;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -26,8 +26,6 @@ import org.springframework.validation.annotation.Validated;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.DEPRECIATION_SCHEME_NOT_EXISTS;
@@ -56,127 +54,84 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
     public String createDepreciationScheme(DepreciationSchemeSaveReqVO createReqVO) {
         // 插入
         DepreciationSchemeDO depreciationScheme = BeanUtils.toBean(createReqVO, DepreciationSchemeDO.class);
-        // 检查资产品类方案
-        existsLegalSchemeOnCategory(depreciationScheme.getCategoryCode());
         depreciationSchemeMapper.insert(depreciationScheme);
 
-        // 当状态为【启动】且首次折旧时间为【采购登记当月】 推送创建折旧明细事件
-        if (depreciationScheme.getEnabled() == 1
-                && DepreciationSchemeTypeEnums.CURRENT_MONTH.getCode().equals(depreciationScheme.getFirstTimeDepreciation())) {
-            eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(depreciationScheme));
+        // 当状态为【启动】
+        if (depreciationScheme.getEnabled() == 1) {
+            //更新资产品类【是否有折旧方案】状态->是
+            String categoryCode = depreciationScheme.getCategoryCode();
+            List<String> categoryCodeList = Arrays.stream(categoryCode.split(StrUtil.COMMA))
+                    .map(String::trim)
+                    .filter(StrUtil::isNotBlank)
+                    .distinct()
+                    .toList();
+            RcategoryConfigDO rcategoryConfigDO = new RcategoryConfigDO();
+            rcategoryConfigDO.setHasDepreciationScheme(1);
+            rcategoryConfigMapper.update(
+                    rcategoryConfigDO,
+                    new LambdaQueryWrapper<RcategoryConfigDO>()
+                            .in(RcategoryConfigDO::getRcategoryCode, categoryCodeList));
+            if (DepreciationSchemeTypeEnums.CURRENT_MONTH.getCode().equals(depreciationScheme.getFirstTimeDepreciation())){
+                //首次折旧时间为【采购登记当月】 推送创建折旧明细事件
+                eventPublisher.publishEvent(DepreciationDetailCreateEvent.of(depreciationScheme));
+            }
         }
 
         // 返回
         return depreciationScheme.getId();
     }
 
-    /**
-     * 判断是否存在生效的资产品类的方案
-     */
-    void existsLegalSchemeOnCategory(String category) {
-        if (StringUtil.isBlank(category)) {
-            throw exception("资产分类不能为空!");
-        }
-        //例如传入："a,b,e"
-        List<String> categoryList = Arrays.stream(category.split(StrUtil.COMMA))
+    @Override
+    public void updateDepreciationScheme(DepreciationSchemeSaveReqVO updateReqVO) {
+        // 获取旧对象
+        DepreciationSchemeDO oldScheme = validateDepreciationSchemeExists(updateReqVO.getId());
+        String categoryCode = updateReqVO.getCategoryCode();
+        List<String> categoryCodeList = Arrays.stream(categoryCode.split(StrUtil.COMMA))
                 .map(String::trim)
                 .filter(StrUtil::isNotBlank)
                 .distinct()
                 .toList();
-        if (CollUtil.isEmpty(categoryList)) {
-            throw exception("资产分类不能为空!");
-        }
-        //已存在的资产分类code
-        //可能查出 “a,c,d” "d,b"
-        List<String> existCodeList = depreciationSchemeMapper.findExistCategoryCode(categoryList);
-        if (CollUtil.isEmpty(existCodeList)) {
-            //没有已存在的资产
-            return;
-        }
-        //拆分并去重
-        //结果："a" "b" "c" "d"
-        Set<String> collectSet = existCodeList.stream()
-                .flatMap(e -> Arrays.stream(e.split(StrUtil.COMMA)))
-                .map(String::trim)
-                .filter(StrUtil::isNotBlank)
-                .collect(Collectors.toSet());
-        //筛选出重复的code
-        //结果: "a" "b"
-        List<String> existList = categoryList.stream()
-                .filter(collectSet::contains)
-                .toList();
-
-        if (CollUtil.isNotEmpty(existList)) {
-            List<String> categoryNameList = existList.stream().map(categoryCode -> {
-                RcategoryConfigDO rcategoryConfigDO = rcategoryConfigMapper.selectOne(
-                        RcategoryConfigDO::getRcategoryCode, categoryCode
-                );
-                if (ObjectUtil.isNotNull(rcategoryConfigDO)) {
-                    return rcategoryConfigDO.getRcategoryName();
+        if (1 == oldScheme.getEnabled() && 0 == updateReqVO.getEnabled()) {
+            // 【启用】->【停用】
+            if (CollUtil.isNotEmpty(categoryCodeList)) {
+                //根据资产品类code查出资产品类id
+                List<AccountDO> accountList = categoryCodeList.stream()
+                        .map(code -> rcategoryConfigMapper.selectOne(RcategoryConfigDO::getRcategoryCode, code))
+                        .filter(ObjectUtil::isNotEmpty)
+                        .map(RcategoryConfigDO::getId)
+                        .map(categoryId -> accountMapper.selectList(AccountDO::getPropertyTypeId, categoryId))
+                        .filter(CollUtil::isNotEmpty)
+                        .flatMap(Collection::stream)
+                        .toList();
+                if (CollUtil.isNotEmpty(accountList)) {
+                    throw exception("当前资产品类存在资产，不允许停用！");
                 }
-                return null;
-            }).toList();
-            throw exception("存在正在生效的资产分类,该资产分类为:[{}]", categoryNameList.toString());
-        }
-
-    }
-
-    @Override
-    public void updateDepreciationScheme(DepreciationSchemeSaveReqVO updateReqVO) {
-        // 校验存在
-        DepreciationSchemeDO oldScheme = validateDepreciationSchemeExists(updateReqVO.getId());
-        if (1 == oldScheme.getEnabled()) {
-            //当前方案的状态为【启用】，只允许禁用，不允许有其他修改
-            if (0 == updateReqVO.getEnabled()){
-                //停用 需要校验当前资产品类下是否有资产，只有没有资产，才可以停用
-                String categoryCode = oldScheme.getCategoryCode();
-                if (StrUtil.isNotBlank(categoryCode)){
-                    List<String> categoryCodeList = Arrays.stream(categoryCode.split(StrUtil.COMMA))
-                            .map(String::trim)
-                            .filter(StrUtil::isNotBlank)
-                            .distinct()
-                            .toList();
-                    if (CollUtil.isNotEmpty(categoryCodeList)) {
-                        //根据资产品类code查出资产品类id
-                        List<AccountDO> accountList = categoryCodeList.stream()
-                                .map(code -> rcategoryConfigMapper.selectOne(RcategoryConfigDO::getRcategoryCode, code))
-                                .filter(ObjectUtil::isNotEmpty)
-                                .map(RcategoryConfigDO::getId)
-                                .map(categoryId -> accountMapper.selectList(AccountDO::getPropertyTypeId, categoryId))
-                                .filter(CollUtil::isNotEmpty)
-                                .flatMap(Collection::stream)
-                                .toList();
-                        if (CollUtil.isNotEmpty(accountList)) {
-                            throw exception("当前资产品类存在资产，不允许停用！");
-                        }
-                    }
-                }
+                //允许停用
+                //更新资产品类【是否有折旧方案】状态->否
+                RcategoryConfigDO rcategoryConfigDO = new RcategoryConfigDO();
+                rcategoryConfigDO.setHasDepreciationScheme(0);
+                rcategoryConfigMapper.update(
+                        rcategoryConfigDO,
+                        new LambdaQueryWrapper<RcategoryConfigDO>()
+                                .in(RcategoryConfigDO::getRcategoryCode, categoryCodeList));
             }
-        }
-        // 检查资产品类方案
-        if (ObjectUtil.isNotNull(updateReqVO.getCategoryCode())
-                && !updateReqVO.getCategoryCode().equals(oldScheme.getCategoryCode())) {
-            //资产品类更新需要先校验
-            String oldCategoryCode = oldScheme.getCategoryCode();
-            String newCategoryCode = updateReqVO.getCategoryCode();
-            if (StrUtil.isNotBlank(oldCategoryCode)) {
-                //如果旧code包含新code则不需要检查
-                if (!oldCategoryCode.contains(newCategoryCode)) {
-                    //将旧有的资产品类拆分
-                    List<String> oldCategoryCodeList = Arrays.stream(oldCategoryCode.split(StrUtil.COMMA))
-                            .map(String::trim)
-                            .filter(StrUtil::isNotBlank)
-                            .distinct()
-                            .toList();
-                    if (CollUtil.isNotEmpty(oldCategoryCodeList)) {
-                        // 在新的资产品类code中移除掉原有的
-                        String finalCode = oldCategoryCodeList.stream()
-                                .reduce(newCategoryCode, (current, code) -> current.replace(code, ""));
-                        existsLegalSchemeOnCategory(finalCode);
-                    }
-
-                }
+        } else if (0 == oldScheme.getEnabled() && 1 == updateReqVO.getEnabled()) {
+            //【停用】->【启用】
+            //校验当前资产品类是否都没有折旧方案
+            List<RcategoryConfigDO> exitList = categoryCodeList.stream()
+                    .map(code -> rcategoryConfigMapper.selectOne(RcategoryConfigDO::getRcategoryCode, code))
+                    .filter(category -> category.getHasDepreciationScheme() == 1)
+                    .toList();
+            if (CollUtil.isNotEmpty(exitList)) {
+                throw exception("当前所选资产品类存在折旧方案，不允许启用！");
             }
+            //更新资产品类【是否有折旧方案】状态->是
+            RcategoryConfigDO rcategoryConfigDO = new RcategoryConfigDO();
+            rcategoryConfigDO.setHasDepreciationScheme(1);
+            rcategoryConfigMapper.update(
+                    rcategoryConfigDO,
+                    new LambdaQueryWrapper<RcategoryConfigDO>()
+                            .in(RcategoryConfigDO::getRcategoryCode, categoryCodeList));
         }
         // 更新
         DepreciationSchemeDO updateObj = BeanUtils.toBean(updateReqVO, DepreciationSchemeDO.class);

@@ -74,5 +74,9 @@ public class RcategoryConfigDO extends BaseDO {
      * 启用状态
      */
     private Integer status;
+    /**
+     * 是否有折旧方案(0:否;1:是)
+     */
+    private Integer hasDepreciationScheme;
 
 }

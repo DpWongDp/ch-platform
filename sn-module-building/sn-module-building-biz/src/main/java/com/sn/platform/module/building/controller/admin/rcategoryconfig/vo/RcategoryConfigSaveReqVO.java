@@ -52,4 +52,7 @@ public class RcategoryConfigSaveReqVO {
     @Schema(description = "启用状态", example = "1")
     private Integer status;
 
+    @Schema(description = "是否有折旧方案(0:否;1:是)")
+    private Integer hasDepreciationScheme;
+
 }

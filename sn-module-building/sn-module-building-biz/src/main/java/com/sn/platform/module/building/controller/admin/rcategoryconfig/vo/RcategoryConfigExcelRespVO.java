@@ -29,9 +29,11 @@ public class RcategoryConfigExcelRespVO {
     @Schema(description = "规格型号")
     @ExcelProperty("规格型号")
     private String specificationModel;
+
     @Schema(description = "计量单位", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("计量单位")
     private String unit;
+
     @Schema(description = "安全库存上限")
     @ExcelProperty("安全库存上限")
     private Integer inventoryUpLimit;
@@ -39,7 +41,12 @@ public class RcategoryConfigExcelRespVO {
     @Schema(description = "安全库存下限")
     @ExcelProperty("安全库存下限")
     private Integer inventoryLowerLimit;
+
     @Schema(description = "当前库存")
     @ExcelProperty("当前库存")
     private Integer currentInventory;
+
+    @Schema(description = "是否有折旧方案(0:否;1:是)")
+    @ExcelProperty("是否有折旧方案")
+    private Integer hasDepreciationScheme;
 }

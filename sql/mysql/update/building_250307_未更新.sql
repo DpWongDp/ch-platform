@@ -18,6 +18,3 @@ ALTER TABLE `ch-building`.building_rcategory_config DROP KEY unique_code;
 ALTER TABLE `ch-building`.building_type_config DROP KEY unique_code;
 
 
-# 资产表新增仓库id和仓库名称字段 当前价值和冻结值字段
-
-# 仓库管理新增位置id和位置名称字段
