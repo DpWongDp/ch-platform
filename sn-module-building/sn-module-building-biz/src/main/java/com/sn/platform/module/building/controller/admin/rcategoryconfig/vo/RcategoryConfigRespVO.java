@@ -65,6 +65,10 @@ public class RcategoryConfigRespVO {
     @ExcelProperty("启用状态")
     private Integer status;
 
+    @Schema(description = "是否有折旧方案(0:否;1:是)")
+    @ExcelProperty("是否有折旧方案")
+    private Integer hasDepreciationScheme;
+
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;

@@ -57,4 +57,7 @@ public class RcategoryConfigPageReqVO extends PageParam {
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 
+    @Schema(description = "是否有折旧方案(0:否;1:是)")
+    private Integer hasDepreciationScheme;
+
 }
