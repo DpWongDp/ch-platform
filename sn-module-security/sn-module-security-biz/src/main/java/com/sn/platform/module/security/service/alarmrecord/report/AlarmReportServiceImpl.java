@@ -67,28 +67,28 @@ public class AlarmReportServiceImpl {
         LocalDateTime beginOfToday = todayTimes[0];
         long totalToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime,
+                        .between(AlarmRecordDO::getAlarmTime,
                                 formatNormal(todayTimes[0]), formatNormal(todayTimes[1]))
         );
         // 昨天
         LocalDateTime[] yesterdayTimes = LocalDateTimeUtils.yesterday();
         long totalYesterday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime,
+                        .between(AlarmRecordDO::getAlarmTime,
                                 formatNormal(yesterdayTimes[0]), formatNormal(yesterdayTimes[1]))
         );
         // 当月
         LocalDateTime[] currMonthTimes = LocalDateTimeUtils.currentMonth(beginOfToday);
         long totalCurrMonth = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime,
+                        .between(AlarmRecordDO::getAlarmTime,
                                 formatNormal(currMonthTimes[0]), formatNormal(currMonthTimes[1]))
         );
         // 当年
         LocalDateTime[] currentYearTimes = LocalDateTimeUtils.currentYear(beginOfToday);
         long totalCurrYear = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime,
+                        .between(AlarmRecordDO::getAlarmTime,
                                 formatNormal(currentYearTimes[0]), formatNormal(currentYearTimes[1]))
         );
 
@@ -112,7 +112,7 @@ public class AlarmReportServiceImpl {
         LocalDateTime endOfToday = todayTimes[1];
         long confirmedToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime, formatNormal(beginOfToday), formatNormal(endOfToday))
+                        .between(AlarmRecordDO::getAlarmTime, formatNormal(beginOfToday), formatNormal(endOfToday))
                         .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.confirmed.getCode())
         );
         result.setConfirmedToday(BigDecimal.valueOf(confirmedToday));
@@ -120,14 +120,14 @@ public class AlarmReportServiceImpl {
         // 今日新增告警总数
         long increaseOnToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .between(AlarmRecordDO::getCreateTime, formatNormal(beginOfToday), formatNormal(endOfToday))
+                        .between(AlarmRecordDO::getAlarmTime, formatNormal(beginOfToday), formatNormal(endOfToday))
         );
         result.setIncreaseOnToday(BigDecimal.valueOf(increaseOnToday));
 
         // 非今天的待确认告警总数
         long unconfirmedBeforeToday = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
-                        .lt(AlarmRecordDO::getCreateTime, endOfToday)
+                        .lt(AlarmRecordDO::getAlarmTime, endOfToday)
                         .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode())
         );
         result.setUnconfirmedBeforeToday(BigDecimal.valueOf(unconfirmedBeforeToday));
@@ -258,7 +258,7 @@ public class AlarmReportServiceImpl {
                         BigDecimal.valueOf(
                                 alarmRecordService.count(
                                         Wrappers.<AlarmRecordDO>lambdaQuery()
-                                                .between(AlarmRecordDO::getCreateTime, dateTimes[0], dateTimes[1])
+                                                .between(AlarmRecordDO::getAlarmTime, dateTimes[0], dateTimes[1])
                                 )
                         )
                 ))
@@ -394,13 +394,13 @@ public class AlarmReportServiceImpl {
             String key = dr[0].getHour() + HOUR.getName();
             // 已确认数
             long confirmedTotal = alarmRecordService.count(Wrappers.<AlarmRecordDO>lambdaQuery()
-                    .between(AlarmRecordDO::getCreateTime, dr[0], dr[1])
+                    .between(AlarmRecordDO::getAlarmTime, dr[0], dr[1])
                     .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.confirmed.getCode()));
             KeyValue<String, BigDecimal> confirmed = new KeyValue<>(key, BigDecimal.valueOf(confirmedTotal));
             resultVO.getConfirmedList().add(confirmed);
             // 未确认数
             long unconfirmedTotal = alarmRecordService.count(Wrappers.<AlarmRecordDO>lambdaQuery()
-                    .between(AlarmRecordDO::getCreateTime, dr[0], dr[1])
+                    .between(AlarmRecordDO::getAlarmTime, dr[0], dr[1])
                     .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode()));
             KeyValue<String, BigDecimal> unconfirmed = new KeyValue<>(key, BigDecimal.valueOf(unconfirmedTotal));
             resultVO.getUnconfirmedList().add(unconfirmed);
@@ -606,7 +606,7 @@ public class AlarmReportServiceImpl {
         long todayUnconfirmed = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
                         .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.unconfirmed.getCode())
-                        .between(AlarmRecordDO::getCreateTime, times[0], times[1])
+                        .between(AlarmRecordDO::getAlarmTime, times[0], times[1])
         );
         resultVO.setTodayUnconfirmed(BigDecimal.valueOf(todayUnconfirmed));
 
@@ -614,7 +614,7 @@ public class AlarmReportServiceImpl {
         long todayConfirmed = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
                         .eq(AlarmRecordDO::getStatus, AlarmRecordStatusEnum.confirmed.getCode())
-                        .between(AlarmRecordDO::getCreateTime, times[0], times[1])
+                        .between(AlarmRecordDO::getAlarmTime, times[0], times[1])
         );
         resultVO.setTodayConfirmed(BigDecimal.valueOf(todayConfirmed));
 
