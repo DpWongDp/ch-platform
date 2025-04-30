@@ -555,6 +555,16 @@
           and apc.deleted = 0
     </select>
 
+    <select id="selectDeviceListByProductCode"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select d.*
+        from assets_device d
+                 LEFT JOIN assets_product pro on d.product_id = pro.id
+        where pro.product_code = #{productCode}
+          and d.deleted = 0
+          and pro.deleted = 0
+    </select>
+
     <select id="getBIMCount"
             resultType="Map">
         SELECT

@@ -102,6 +102,15 @@ public interface SpaceService {
     List<SpaceDO> getSpaceList(String id);
 
     /**
+     * 获取只包含设备的空间列表
+     * @param spaceId 空间id
+     * @param productCode 产品编码
+     * @param categoryCode 分类编码
+     * @return 空间列表
+     */
+    List<SpaceDO> getSpaceListWithDevice(String spaceId, String productCode, String categoryCode);
+
+    /**
      * 获取带设备的空间位置树
      * @param id 空间id
      * @param productCategoryCode 产品类别编码

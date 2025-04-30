@@ -98,6 +98,18 @@ public class SpaceController {
         return success(SpaceConvert.INSTANCE.buildSpaceTree(id, list));
     }
 
+    @GetMapping("/tree-with-device")
+    @Operation(summary = "获得只含设备的空间树信息")
+    @Parameter(name = "id", description = "编号", required = true, example = "0")
+    @PreAuthorize("@ss.hasPermission('assets:space:query')")
+    public CommonResult<List<SpaceTreeRespVO>> getSpaceTree(@RequestParam(name = "id", required = false) String id,
+                                                            @RequestParam(name = "productCode", required = false) String productCode,
+                                                            @RequestParam(name = "categoryCode") String categoryCode) {
+        List<SpaceDO> list = spaceService.getSpaceListWithDevice(id, productCode, categoryCode);
+        list.sort(Comparator.comparing(SpaceDO::getSort));
+        return success(SpaceConvert.INSTANCE.buildSpaceTree(id, list));
+    }
+
     @GetMapping("/list")
     @Operation(summary = "获得空间信息列表")
     @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")

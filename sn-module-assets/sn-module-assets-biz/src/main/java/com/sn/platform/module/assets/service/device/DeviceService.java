@@ -330,6 +330,13 @@ public interface DeviceService {
     List<DeviceDO> getDeviceListByCategoryCode(String productCategoryCode);
 
     /**
+     * 通过产品编码查找设备信息
+     * @param productCode 产品编码
+     * @return 设备信息
+     */
+    List<DeviceDO> getDeviceListByProductCode(String productCode);
+
+    /**
      * 通过设备id和物模型key查找设备物模型信息
      * @param deviceMetaReqVO 包含设备id和物模型key，如物模型key为null，则查询所有物模型信息
      * @return

@@ -159,6 +159,13 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      */
     List<DeviceDO> selectDeviceListByCategoryCode(@Param("categoryCode")String productCategoryCode);
 
+    /**
+     * 通过产品编码 code 查询设备
+     * @param productCode 产品编码 code
+     * @return 设备信息
+     */
+    List<DeviceDO> selectDeviceListByProductCode(@Param("productCode") String productCode);
+
     List<Map<String, Object>> getBIMCount(@Param("categoryCode")String productCategoryCode);
     /**
      * 根据产品分类code和分页查询设备

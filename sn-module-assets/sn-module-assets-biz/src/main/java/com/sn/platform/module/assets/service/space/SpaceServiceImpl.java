@@ -188,6 +188,63 @@ public class SpaceServiceImpl implements SpaceService {
         return this.getChildSpaceDeviceList(id, productCategoryCode);
     }
 
+    @Override
+    public List<SpaceDO> getSpaceListWithDevice(String spaceId, String productCode, String categoryCode) {
+        // 1. 处理根节点
+        if (ObjectUtil.isNull(spaceId)) {
+            spaceId = "0"; // 根据表中 parent_id 根节点值为 '0' 的约定
+        }
+
+        // 2. 递归获取当前空间下所有子空间（包含自身）
+        List<SpaceDO> allSpaces = new ArrayList<>();
+        SpaceDO currentSpace = spaceMapper.selectById(spaceId);
+        if (currentSpace != null) {
+            allSpaces.add(currentSpace);
+            allSpaces.addAll(getChildSpaceList(spaceId)); // 包含所有子孙空间
+        }
+
+        // 3. 根据条件查询设备列表
+        List<DeviceDO> deviceList;
+        if (StrUtil.isNotBlank(productCode)) {
+            deviceList = deviceService.getDeviceListByProductCode(productCode);
+        } else {
+            deviceList = deviceService.getDeviceListByCategoryCode(categoryCode);
+        }
+
+        // 4. 收集需要保留的空间ID（设备所在空间及其祖先）
+        Set<String> requiredSpaceIds = new HashSet<>();
+        for (DeviceDO device : deviceList) {
+            String deviceSpaceId = device.getSpaceId();
+            collectAncestorSpaceIds(deviceSpaceId, requiredSpaceIds, allSpaces);
+        }
+
+        // 5. 过滤出需要保留的空间（包括父路径）
+        List<SpaceDO> filteredSpaces = allSpaces.stream()
+                .filter(space -> requiredSpaceIds.contains(space.getId()))
+                .collect(Collectors.toList());
+
+        // 6. 按原始层级关系构建树形列表（平铺结构，通过 parentId 隐含层级）
+        return filteredSpaces;
+    }
+
+    // 辅助方法：递归收集设备空间及其父空间ID
+    private void collectAncestorSpaceIds(String spaceId, Set<String> requiredSpaceIds, List<SpaceDO> allSpaces) {
+        if (StrUtil.isBlank(spaceId) || requiredSpaceIds.contains(spaceId)) {
+            return;
+        }
+
+        // 在本地缓存的空间列表中查找
+        Optional<SpaceDO> currentSpaceOpt = allSpaces.stream()
+                .filter(s -> s.getId().equals(spaceId))
+                .findFirst();
+
+        if (currentSpaceOpt.isPresent()) {
+            requiredSpaceIds.add(spaceId);
+            // 递归处理父空间
+            collectAncestorSpaceIds(currentSpaceOpt.get().getParentId(), requiredSpaceIds, allSpaces);
+        }
+    }
+
     /**
      * 根据上级Id向下递归生成树结构
      * @param parentId 上级目录ID

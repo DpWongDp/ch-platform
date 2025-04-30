@@ -1189,6 +1189,11 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
+    public List<DeviceDO> getDeviceListByProductCode(String productCode) {
+        return deviceMapper.selectDeviceListByProductCode(productCode);
+    }
+
+    @Override
     public List<DeviceMetaVO> getDeviceMetaList(DeviceMetaReqVO deviceMetaReqVO) {
         List<DeviceMetaVO> deviceMetaVOList = new ArrayList<>();
         String deviceId = deviceMetaReqVO.getDeviceId();
