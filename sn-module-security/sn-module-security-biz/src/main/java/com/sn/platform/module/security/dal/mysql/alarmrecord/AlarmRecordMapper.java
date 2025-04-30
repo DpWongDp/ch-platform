@@ -40,7 +40,6 @@ public interface AlarmRecordMapper extends BaseMapperX<AlarmRecordDO> {
                 .eqIfPresent(AlarmRecordDO::getRuleId, reqVO.getRuleId())
                 .eqIfPresent(AlarmRecordDO::getAlarmRule, reqVO.getAlarmRule())
                 .eqIfPresent(AlarmRecordDO::getRuleType, reqVO.getRuleType())
-                .betweenIfPresent(AlarmRecordDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(AlarmRecordDO::getAlarmTime));
     }
 
@@ -67,7 +66,6 @@ public interface AlarmRecordMapper extends BaseMapperX<AlarmRecordDO> {
                 .eqIfPresent(AlarmRecordDO::getRuleId, reqVO.getRuleId())
                 .eqIfPresent(AlarmRecordDO::getAlarmRule, reqVO.getAlarmRule())
                 .eqIfPresent(AlarmRecordDO::getRuleType, reqVO.getRuleType())
-                .betweenIfPresent(AlarmRecordDO::getCreateTime, reqVO.getCreateTime())
             .orderByDesc(AlarmRecordDO::getId));
     }
 

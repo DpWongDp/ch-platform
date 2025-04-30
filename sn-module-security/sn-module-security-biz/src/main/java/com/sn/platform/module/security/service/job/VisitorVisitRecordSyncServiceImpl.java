@@ -88,7 +88,7 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
             log.info("[synchronizeByTenant]-同步访客记录job-当前租户无设备信息！不处理！租户id为:[{}]", tenantId);
             return;
         }
-        //es查询：只查近15天(可能跨月)
+        //es查询：只查近7天(可能跨月)
         //索引获取
         Set<String> indexNames = new HashSet<>();
         //本月索引
@@ -103,7 +103,7 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
         }
         //获取近15天的起止时间
         LocalDateTime endTime = LocalDateTime.now();
-        LocalDateTime startTime = endTime.minusDays(15);
+        LocalDateTime startTime = endTime.minusDays(7);
         if (CollUtil.isNotEmpty(indexNames)) {
             List<PersonnelAccessRecordDocument> recordList = new ArrayList<>();
             String scrollId = null;
