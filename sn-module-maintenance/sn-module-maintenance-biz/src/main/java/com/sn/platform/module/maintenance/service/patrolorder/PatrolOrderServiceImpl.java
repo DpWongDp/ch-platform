@@ -151,7 +151,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
         BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
         processInstanceCreateReqDTO.setBusinessKey(String.valueOf(patrolOrder.getId()));
-        processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.MAINTENANCE_TASK_FLOW.getKey());
+        processInstanceCreateReqDTO.setProcessDefinitionKey(ProcessKeyEnum.PATROL_TASK_FLOW.getKey());
         processInstanceCreateReqDTO.setVariables(variables);
 
         String InstanceId = bpmInstanceBizApi.createProcessInstance(processInstanceCreateReqDTO).getCheckedData();

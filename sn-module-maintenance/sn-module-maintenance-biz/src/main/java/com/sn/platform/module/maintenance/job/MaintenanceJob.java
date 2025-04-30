@@ -33,7 +33,9 @@ public class MaintenanceJob {
     @XxlJob("maintenanceJob")
     public void maintenanceJob() {
         //处理计划生成工单
+        //巡检
         patrolOrderService.createPatrolOrderByJob();
+        //保养
         templateOrderService.createTemplateOrderByJob();
     }
 
