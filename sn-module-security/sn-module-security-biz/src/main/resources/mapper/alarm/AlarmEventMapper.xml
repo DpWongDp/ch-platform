@@ -345,7 +345,7 @@
         ON a.device_space_id = sh.space_id
         AND a.deleted = 0
         <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
-            AND a.create_time BETWEEN #{startTime} AND #{endTime}
+            AND a.alarm_time BETWEEN #{startTime} AND #{endTime}
         </if>
         <if test="alarmType != null and alarmType != ''">
             AND a.alarm_type = #{alarmType}
@@ -418,7 +418,7 @@
                 FROM
                     security_alarm_record
                 WHERE
-                    create_time BETWEEN #{startTime} AND #{endTime}
+                    alarm_time BETWEEN #{startTime} AND #{endTime}
                 <if test="alarmType != null and alarmType != ''">
                     AND alarm_type = #{alarmType}
                 </if>
@@ -426,7 +426,7 @@
                     AND tenant_id = #{deviceLocationCode}
                 </if>
                 GROUP BY
-                    MONTH(create_time)
+                    MONTH(alarm_time)
             ) r
             ON months.month = r.month
         ORDER BY months.month;
