@@ -422,6 +422,10 @@ public class MeteringServiceImpl implements MeteringService {
                     .stream().map(DeviceLevelRespVO::getDeviceId)
                     .filter(StrUtil::isNotBlank)
                     .collect(Collectors.toSet());
+            if (CollUtil.isEmpty(deviceIdSet)){
+                // 设备不存在
+                return deviceLevelRespVOPageResult;
+            }
             List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdSet).getCheckedData();
             if (CollUtil.isEmpty(productList)) {
                 // 产品不存在
