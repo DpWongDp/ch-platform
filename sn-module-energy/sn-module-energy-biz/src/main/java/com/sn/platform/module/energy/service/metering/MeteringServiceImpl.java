@@ -459,7 +459,8 @@ public class MeteringServiceImpl implements MeteringService {
                             .in(ElectricMeterDocument::getDeviceId, deviceIdSet);
                     SearchSourceBuilder searchSourceBuilder = electricMeterMapper.getSearchSourceBuilder(queryWrapper);
                     TermsAggregationBuilder deviceIdTermAggregation = AggregationBuilders.terms(deviceIdAggregationName)
-                            .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)) + BaseEsConstants.KEYWORD_SUFFIX);
+                            .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)) + BaseEsConstants.KEYWORD_SUFFIX)
+                            .size(10000);
                     TopHitsAggregationBuilder newestTotalAggregation = AggregationBuilders.topHits(realTimeTopHitsName)
                             .fetchSource(true)
                             .sort(new FieldSortBuilder(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getCollectionTime))).order(SortOrder.DESC))
