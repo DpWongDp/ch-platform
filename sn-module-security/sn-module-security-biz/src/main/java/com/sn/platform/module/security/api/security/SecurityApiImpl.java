@@ -478,7 +478,6 @@ public class SecurityApiImpl implements SecurityApi {
     }
 
     @Override
-    @TenantIgnore
     public CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(
             AlarmOrderFinishSituationReqDTO reqDTO) {
         ReportAlarmReqVO reqVO = new ReportAlarmReqVO();

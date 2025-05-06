@@ -168,7 +168,7 @@ public interface SecurityApi {
     CommonResult<AlarmChartRespDTO> abnormalAlarmTrend(@RequestBody BimAlarmQueryReqDTO bimAlarmQueryReqDTO);
 
     @PostMapping(PREFIX + "/alarm/order/finish")
-    @Operation(summary = "告警工单完结情况统计(忽略租户)")
+    @Operation(summary = "告警工单完结情况统计(只统计房建)")
     CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(
             @RequestBody AlarmOrderFinishSituationReqDTO reqDTO);
 

@@ -125,7 +125,6 @@ public class RepairOrderApiImpl implements RepairOrderApi {
     }
 
     @Override
-    @TenantIgnore
     public CommonResult<List<OrderTrendRespDTO>> countRepairOrderTrend(CountOrderStatusReqDTO reqDTO) {
         //数据准备
         List<LocalDateTime[]> dateRangeList = LocalDateTimeUtils

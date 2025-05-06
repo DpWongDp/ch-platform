@@ -2,9 +2,11 @@ package com.sn.platform.module.cockpit.controller.admin.cockpit;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceOnlineRateRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatusCountRespDTO;
+import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.CountOrderStatusRespDTO;
@@ -52,6 +54,9 @@ public class DeviceCockpitController {
     @Operation(summary = "各产品分类下设备状态数统计")
     @PermitAll
     public CommonResult<DeviceStatusCountRespDTO> countDeviceStatusByCategory() {
+        // 目前只统计房建的，只有房建有能源数据
+        TenantContextHolder.setIgnore(false);
+        TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
         return success(deviceApi.countDeviceStatusByCategory().getCheckedData());
     }
 
@@ -59,6 +64,9 @@ public class DeviceCockpitController {
     @Operation(summary = "各产品分类下设备在线率(降序排)")
     @PermitAll
     public CommonResult<List<DeviceOnlineRateRespDTO>> countDeviceOnlineRate(){
+        // 目前只统计房建的，只有房建有能源数据
+        TenantContextHolder.setIgnore(false);
+        TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
         return success(deviceApi.countDeviceOnlineRate().getCheckedData());
     }
 
@@ -66,6 +74,9 @@ public class DeviceCockpitController {
     @Operation(summary = "各类维保工单状态数统计")
     @PermitAll
     public CommonResult<CountOrderStatusRespDTO> countOrderStatus(@RequestParam("type") Integer type){
+        // 目前只统计房建的，只有房建有能源数据
+        TenantContextHolder.setIgnore(false);
+        TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
         //入参不需要时间，这里获取到本周的起止时间
         LocalDateTime[] week = LocalDateTimeUtils.currentWeek(LocalDateTime.now());
         CountOrderStatusReqDTO reqDTO = CountOrderStatusReqDTO.builder()
@@ -79,6 +90,9 @@ public class DeviceCockpitController {
     @Operation(summary = "统计本周中每天维保工单状态数")
     @PermitAll
     public CommonResult<List<OrderTrendRespDTO>> countOrderTrend(@RequestParam("type") Integer type){
+        // 目前只统计房建的，只有房建有能源数据
+        TenantContextHolder.setIgnore(false);
+        TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
         //入参不需要时间，获取本周的起止时间
         //根据type判断调用的api
         LocalDateTime[] week = LocalDateTimeUtils.currentWeek(LocalDateTime.now());
@@ -94,6 +108,9 @@ public class DeviceCockpitController {
     @Operation(summary = "统计近30天的告警工单完结状况")
     @PermitAll
     public CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(){
+        // 目前只统计房建的，只有房建有能源数据
+        TenantContextHolder.setIgnore(false);
+        TenantContextHolder.setTenantId(ChPlatformTenantEnum.F.getTenantId());
         //获取近30天
         LocalDateTime[] month = LocalDateTimeUtils.last30days();
         AlarmOrderFinishSituationReqDTO reqDTO = new AlarmOrderFinishSituationReqDTO();

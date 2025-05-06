@@ -852,7 +852,6 @@ public class DeviceApiImpl implements DeviceApi {
     }
 
     @Override
-    @TenantIgnore
     public CommonResult<DeviceStatusCountRespDTO> countDeviceStatusByCategory() {
         //获取各产品分类的设备状态数
         List<DeviceStatisticsResultDTO> statusTotal = deviceReportService.getStatusTotal(null);
@@ -871,7 +870,6 @@ public class DeviceApiImpl implements DeviceApi {
     }
 
     @Override
-    @TenantIgnore
     public CommonResult<List<DeviceOnlineRateRespDTO>> countDeviceOnlineRate() {
         //查询并排序
         List<DeviceOnlineRateRespDTO> resultList = deviceMapper.countDeviceOnlineRate();
