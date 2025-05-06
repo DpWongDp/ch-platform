@@ -854,9 +854,9 @@ public class DeviceApiImpl implements DeviceApi {
     @Override
     public CommonResult<DeviceStatusCountRespDTO> countDeviceStatusByCategory() {
         //获取各产品分类的设备状态数
-        List<DeviceStatisticsResultDTO> statusTotal = deviceReportService.getStatusTotal(null);
+        List<DeviceStatisticsResultDTO> statusTotal = deviceReportService.getStatusTotal(TenantContextHolder.getTenantId());
         //获取设备总数、总在线数、总离线数
-        DeviceStatisticsRespDTO statisticsRespDTO = countDeviceStatusSpecifiedTenant(null).getCheckedData();
+        DeviceStatisticsRespDTO statisticsRespDTO = countDeviceStatusSpecifiedTenant(TenantContextHolder.getTenantId()).getCheckedData();
         //数据处理
         DeviceStatusCountRespDTO respDTO = DeviceStatusCountRespDTO.builder()
                 .sum(statisticsRespDTO.getTotal())
