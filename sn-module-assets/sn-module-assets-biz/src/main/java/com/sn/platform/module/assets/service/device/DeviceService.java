@@ -3,7 +3,6 @@ package com.sn.platform.module.assets.service.device;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
-import com.sn.platform.module.assets.api.device.dto.DeviceRelationDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatusBimDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
@@ -346,7 +345,7 @@ public interface DeviceService {
     /**
      * 低碳工厂-报修获取设备
      */
-    PageResult<DeviceDO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO);
+    PageResult<DeviceRespVO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO);
 
     /**
      * 统计设备各状态总数

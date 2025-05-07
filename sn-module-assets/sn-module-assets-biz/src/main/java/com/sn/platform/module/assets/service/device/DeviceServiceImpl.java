@@ -1349,13 +1349,14 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public PageResult<DeviceDO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO) {
-        PageResult<DeviceDO> pageResult = new PageResult<>();
-        IPage<DeviceDO> iPage = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
-        IPage<DeviceDO> deviceDOIPage;
-        deviceDOIPage = deviceMapper.selectRepairDeviceDataPage(iPage, reqVO.getDeviceName());
-        pageResult.setList(deviceDOIPage.getRecords());
-        pageResult.setTotal(deviceDOIPage.getTotal());
+    public PageResult<DeviceRespVO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO) {
+        PageResult<DeviceRespVO> pageResult = new PageResult<>();
+        DevicePageReqVO pageReqVO = BeanUtil.copyProperties(reqVO, DevicePageReqVO.class);
+
+        IPage<DeviceRespVO> iPage = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+        IPage<DeviceRespVO> pageData = deviceMapper.selectWithCategoryPageSql(iPage, pageReqVO);
+        pageResult.setList(pageData.getRecords());
+        pageResult.setTotal(pageData.getTotal());
         return pageResult;
     }
 
