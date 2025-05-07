@@ -645,7 +645,7 @@
         FROM assets_device d
         INNER JOIN assets_product pro on pro.id = d.product_id
         INNER JOIN assets_product_category ca on pro.classified_id = ca.id
-        WHERE ca.category_code != 'all'
+        WHERE ca.category_code != 'all' AND d.deleted = 0
         GROUP BY ca.category_code
     </select>
 

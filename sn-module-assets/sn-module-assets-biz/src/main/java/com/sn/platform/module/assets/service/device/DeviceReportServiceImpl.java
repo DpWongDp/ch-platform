@@ -40,7 +40,6 @@ public class DeviceReportServiceImpl implements DeviceReportService{
     private SpaceService spaceService;
 
     @Override
-    @TenantIgnore
     public List<DeviceStatisticsResultDTO> getStatusTotal(Long tenantId) {
         if(ObjectUtil.isNull(tenantId)){
             //如果入参为null,默认查全部
