@@ -69,4 +69,14 @@ public class DeviceRespDTO implements Serializable {
      * 租户id
      */
     private String tenantId;
+
+    /**
+     * 产品分类编码
+     */
+    private String categoryCode;
+
+    /**
+     * 产品分类名称
+     */
+    private String categoryName;
 }
