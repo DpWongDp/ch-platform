@@ -18,9 +18,9 @@ public class RepairDevicePageReqVO extends PageParam {
     @Schema(description = "品类编码")
     private String categoryCode;
 
-
     @Schema(description = "查询类型")
     private Integer type;
+
     @Schema(description = "设备名字")
     private String deviceName;
 }

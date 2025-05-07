@@ -529,8 +529,7 @@ public class DeviceController {
     @GetMapping("/get-repair-device-page")
     public CommonResult<PageResult<DeviceRespVO>> getRepairDeviceDataPage( @Valid RepairDevicePageReqVO reqVO){
         try{
-            PageResult<DeviceDO> pageResult = deviceService.getRepairDeviceDataPage(reqVO);
-            return success(DeviceConvert.INSTANCE.convertPage(pageResult));
+            return success(deviceService.getRepairDeviceDataPage(reqVO));
         }catch (Exception e){
             log.error("根据报修类型获取设备查询失败！",e);
             return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),e.getMessage());

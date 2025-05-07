@@ -20,6 +20,8 @@ import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.assets.api.product.ProductCategoryApi;
+import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
@@ -91,6 +93,8 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     private SpaceApi spaceApi;
     @Resource
     private DeviceApi deviceApi;
+    @Resource
+    private ProductCategoryApi productCategoryApi;
 
     @Override
     public Long createRepairOrder(RepairOrderCreateReqVO createReqVO) {
@@ -196,7 +200,15 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         if (repairOrderRespVO.getRepairDeviceId() != null) {
             CommonResult<DeviceRespDTO> deviceRespDTO = deviceApi.getDevice(repairOrderRespVO.getRepairDeviceId());
             if (ObjectUtils.isNotEmpty(deviceRespDTO.getData())) {
-                repairOrderRespVO.setDeviceRespDTO(deviceRespDTO.getData());
+                //查询产品分类信息
+                DeviceRespDTO deviceRespData = deviceRespDTO.getData();
+                ProductCategoryRespDTO categoryRespDTO = productCategoryApi
+                        .getProductCategoryByDeviceId(deviceRespData.getId()).getUncheckedData();
+                if (ObjectUtils.isNotEmpty(categoryRespDTO)) {
+                    deviceRespData.setCategoryCode(categoryRespDTO.getCategoryCode());
+                    deviceRespData.setCategoryName(categoryRespDTO.getCategoryName());
+                }
+                repairOrderRespVO.setDeviceRespDTO(deviceRespData);
             }
         }
         return repairOrderRespVO;
