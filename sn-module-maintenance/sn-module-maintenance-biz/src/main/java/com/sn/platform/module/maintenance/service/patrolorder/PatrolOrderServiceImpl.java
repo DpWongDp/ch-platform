@@ -1,5 +1,6 @@
 package com.sn.platform.module.maintenance.service.patrolorder;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUtil;
@@ -20,6 +21,7 @@ import com.sn.platform.framework.common.exception.ServiceException;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
@@ -72,8 +74,6 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -145,7 +145,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         }
 
         // 插入
-        PatrolOrderDO patrolOrder = PatrolOrderConvert.INSTANCE.convert(createReqVO);
+        PatrolOrderDO patrolOrder = BeanUtil.copyProperties(createReqVO, PatrolOrderDO.class);
         patrolOrder.setStatus(Integer.valueOf(status));
         patrolOrderMapper.insert(patrolOrder);
 
@@ -646,8 +646,8 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
         LocalDateTime startTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MIN);
         LocalDateTime endTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
         // 转换为毫秒级时间戳
-        long startTimestampMillis = startTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
-        long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
+        Long startTimestampMillis = LocalDateTimeUtils.getTimestamp(startTime);
+        Long endTimestampMillis = LocalDateTimeUtils.getTimestamp(endTime);
         list.forEach(e -> {
             if (log.isDebugEnabled()) {
                 log.info("正在执行job: [{}], planId: [{}], planContent: [{}]", e.getPatrolName(), e.getId(), e.getCronString());
@@ -659,9 +659,6 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
             }
             //获取cron
             CronPattern cronPattern = CronPattern.of(cron);
-            Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC+8")));
-            calendar.setTime(new Date());
-            calendar.add(Calendar.DAY_OF_MONTH, -1);
             List<Date> matchedDates = CronPatternUtil.matchedDates(cronPattern,
                     startTimestampMillis,
                     endTimestampMillis,
@@ -675,7 +672,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
                     //根据返回的时间列表,增加工单数据
                     PatrolOrderCreateReqVO patrolOrderCreateReqVO = new PatrolOrderCreateReqVO();
                     patrolOrderCreateReqVO.setPlanId(e.getId());
-                    m.setHours(m.getHours() + e.getRemindTime());
+                    m.setHours(m.getHours() - e.getRemindTime());
                     patrolOrderCreateReqVO.setCompleteStartTime(m);
                     this.createMaintenance(patrolOrderCreateReqVO);
                 });

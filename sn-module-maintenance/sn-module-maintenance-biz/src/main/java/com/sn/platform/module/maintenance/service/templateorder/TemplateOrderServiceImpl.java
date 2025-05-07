@@ -1,5 +1,6 @@
 package com.sn.platform.module.maintenance.service.templateorder;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUtil;
@@ -19,6 +20,7 @@ import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
@@ -69,8 +71,6 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -138,7 +138,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         }
 
         // 插入
-        TemplateOrderDO templateOrder = TemplateOrderConvert.INSTANCE.convert(createReqVO);
+        TemplateOrderDO templateOrder = BeanUtil.copyProperties(createReqVO, TemplateOrderDO.class);
         templateOrder.setStatus(Integer.valueOf(status));
         templateOrderMapper.insert(templateOrder);
 
@@ -632,8 +632,8 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         LocalDateTime startTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MIN);
         LocalDateTime endTime = LocalDateTime.of(now.toLocalDate(), LocalTime.MAX);
         // 转换为毫秒级时间戳
-        long startTimestampMillis = startTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
-        long endTimestampMillis = endTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
+        Long startTimestampMillis = LocalDateTimeUtils.getTimestamp(startTime);
+        Long endTimestampMillis = LocalDateTimeUtils.getTimestamp(endTime);
         list.forEach(e -> {
             String cron = e.getCronString();
             if (StrUtil.isBlankIfStr(cron)) {
@@ -642,9 +642,6 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
             }
             //获取cron
             CronPattern cronPattern = CronPattern.of(cron);
-            Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC+8")));
-            calendar.setTime(new Date());
-            calendar.add(Calendar.DAY_OF_MONTH, -1);
             List<Date> matchedDates = CronPatternUtil.matchedDates(cronPattern,
                     startTimestampMillis,
                     endTimestampMillis,
@@ -658,7 +655,7 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
                     //根据返回的时间列表,增加工单数据
                     TemplateOrderCreateReqVO createReqVO = new TemplateOrderCreateReqVO();
                     createReqVO.setPlanId(e.getId());
-                    m.setHours(m.getHours() + e.getRemindTime());
+                    m.setHours(m.getHours() - e.getRemindTime());
                     createReqVO.setCompleteStartTime(m);
                     this.createMaintenance(createReqVO);
                 });

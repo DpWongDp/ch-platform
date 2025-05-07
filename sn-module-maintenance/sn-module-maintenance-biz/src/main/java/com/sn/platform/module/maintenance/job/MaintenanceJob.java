@@ -34,9 +34,17 @@ public class MaintenanceJob {
     public void maintenanceJob() {
         //处理计划生成工单
         //巡检
-        patrolOrderService.createPatrolOrderByJob();
+        try {
+            patrolOrderService.createPatrolOrderByJob();
+        }catch (Exception e) {
+            log.error("巡检工单生成失败！异常信息:[{}]",e.getMessage());
+        }
         //保养
-        templateOrderService.createTemplateOrderByJob();
+        try{
+            templateOrderService.createTemplateOrderByJob();
+        }catch (Exception e) {
+            log.error("保养工单生成失败！异常信息:[{}]",e.getMessage());
+        }
     }
 
     @TenantIgnore
