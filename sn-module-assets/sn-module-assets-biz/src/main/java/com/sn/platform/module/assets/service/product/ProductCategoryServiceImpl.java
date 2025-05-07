@@ -20,13 +20,13 @@ import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.mysql.product.ProductCategoryMapper;
 import com.sn.platform.module.assets.dal.mysql.product.ProductMapper;
 import com.sn.platform.module.assets.enums.product.ProductStatusEnum;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -67,6 +67,12 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     public void updateProductCategory(ProductCategoryUpdateReqVO updateReqVO) {
         // 校验存在
         validateProductCategoryExists(updateReqVO.getId());
+        Set<String> childSpaceList = getChildProductCategoryList(String.valueOf(updateReqVO.getId()), null)
+                .stream().map(ProductCategoryTreeDO::getId).collect(Collectors.toSet());
+        childSpaceList.add(String.valueOf(updateReqVO.getId()));
+        if(StrUtil.isNotBlank(updateReqVO.getParentId()) && childSpaceList.contains(updateReqVO.getParentId())){
+            throw exception("上级区域不能是自己和自己子级，请重新选择");
+        }
         // 更新
         ProductCategoryDO updateObj = ProductCategoryConvert.INSTANCE.convert(updateReqVO);
         validateProductCategoryRepeat(updateObj);
