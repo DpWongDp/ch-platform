@@ -13,14 +13,13 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum AlarmTypeEnum {
 
-    security("安防告警"),
-    energy("能源报警"),
-    fault("故障告警"),
-    deviceOffline("设备故障告警")
+    security(1,"安防报警"),
+    energy(2,"能源报警"),
+    fault(3,"故障报警")
     ;
 
-    private final String label;
+    private final Integer code;
 
-    public Integer getCode(){return ordinal();}
+    private final String label;
 
 }
