@@ -219,10 +219,30 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                     .toList();
         }
 
+        // 统计去重后的进出人数
+        Set<String> exitPersonIds = exitList.stream()
+                .map(PersonnelAccessRespVO::getPersonnelName)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        int exitCount = exitPersonIds.size();
+
+        Set<String> enterPersonIds = enterList.stream()
+                .map(PersonnelAccessRespVO::getPersonnelName)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        int enterCount = enterPersonIds.size();
+
+        // 计算总人数（合并进出人员姓名并去重）
+        Set<String> totalPersonIds = new HashSet<>();
+        totalPersonIds.addAll(exitPersonIds);
+        totalPersonIds.addAll(enterPersonIds);
+        int totalCount = totalPersonIds.size();
+
         return PersonnelAccessCountRespVO.builder()
-                .exit(exitList.size())
-                .enter(enterList.size())
-                .total(exitList.size() + enterList.size()).build();
+                .exit(exitCount)
+                .enter(enterCount)
+                .total(totalCount)
+                .build();
     }
 
 
