@@ -497,8 +497,7 @@ public class SecurityApiImpl implements SecurityApi {
                         .in("alarm_type",
                                 List.of(
                                         AlarmTypeEnum.security.getCode(),
-                                        AlarmTypeEnum.energy.getCode(),
-                                        AlarmTypeEnum.deviceOffline.getCode()
+                                        AlarmTypeEnum.energy.getCode()
                                 )
                         )
                         .eq("status", AlarmRecordStatusEnum.unconfirmed.getCode())
