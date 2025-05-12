@@ -1,5 +1,6 @@
 package com.sn.platform.module.rule.util;
 
+import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.module.rule.enums.RuleConditionTypeEnum;
@@ -41,9 +42,18 @@ public class ExpressUtils {
                 return tar < lower || tar > upper;
             }
             case eq -> {
-                double tar = NumberUtil.parseDouble(target);
-                double dest = NumberUtil.parseDouble(destination);
-                return tar == dest;
+                // 2025年5月9日：兼容比较字符串中含有 "false" "true" "1", "0" 的情况
+                if (NumberUtil.isNumber(target) && NumberUtil.isNumber(destination)) {
+                    double tar = NumberUtil.parseDouble(target);
+                    double dest = NumberUtil.parseDouble(destination);
+                    return tar == dest;
+                }
+                Boolean targetObj = BooleanUtil.toBooleanObject(target);
+                Boolean destObj = BooleanUtil.toBooleanObject(destination);
+                if (targetObj != null && destObj != null) {
+                    return targetObj == destObj;
+                }
+                return false;
             }
             case lt -> {
                 double tar = NumberUtil.parseDouble(target);

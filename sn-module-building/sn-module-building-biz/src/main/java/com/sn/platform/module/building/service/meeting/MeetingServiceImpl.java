@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.service.meeting;
 
+import cn.hutool.core.collection.CollUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -94,23 +95,24 @@ public class MeetingServiceImpl implements MeetingService {
     @Override
     public PageResult<MeetingRespVO> getMeetingPage(MeetingPageReqVO pageReqVO) {
         List<MeetingRespVO> respVOS = new ArrayList<>();
-        PageResult<MeetingRespVO> pageResult = new PageResult<>();
-        PageResult<MeetingDO> meetingDOPageResult = meetingMapper.selectPage(pageReqVO);
-        List<SpaceRespDTO> spaceData = new ArrayList<>();
+        List<MeetingRespVO> resultList;
+        List<MeetingDO> meetingList = meetingMapper.selectList(pageReqVO);
+        List<String> existSpaceIds = new ArrayList<>();
         if (pageReqVO.getLocationId() != null) {
-            spaceData = spaceApi.getSpacesByParentId(Long.valueOf(pageReqVO.getLocationId())).getCheckedData();
+            List<SpaceRespDTO> spaceData = spaceApi.getTree(pageReqVO.getLocationId()).getCheckedData();
+            getTreeAllIds(existSpaceIds, spaceData);
         }
-        pageResult = BeanUtils.toBean(meetingDOPageResult, MeetingRespVO.class);
+        resultList = BeanUtils.toBean(meetingList, MeetingRespVO.class);
         Date now = new Date();
-        for (MeetingRespVO meetingDO : pageResult.getList()) {
-            boolean space = spaceData.stream().anyMatch(a -> a.getId().toString().equals(meetingDO.getLocationId()));
+        for (MeetingRespVO meetingDO : resultList) {
+            boolean space = existSpaceIds.stream().anyMatch(spaceId -> spaceId.equals(meetingDO.getLocationId()));
             if (pageReqVO.getLocationId() == null || space || meetingDO.getLocationId().equals(pageReqVO.getLocationId())) {
                 LambdaQueryWrapperX<MeetingOrderDO> meetingOrderDOLambdaQueryWrapperX = new LambdaQueryWrapperX<MeetingOrderDO>()
                         .eq(MeetingOrderDO::getMeetingId, meetingDO.getId());
                 List<MeetingOrderDO> meetingOrderDOS = meetingOrderMapper.selectList(meetingOrderDOLambdaQueryWrapperX);
                 int during = 0;
                 int booked = 0;
-                if (meetingOrderDOS.size() > 0) {
+                if (CollUtil.isNotEmpty(meetingOrderDOS)) {
                     for (MeetingOrderDO orderDO : meetingOrderDOS) {
                         if (orderDO.getEndTime().compareTo(now) >= 0 && orderDO.getStartTime().compareTo(now) <= 0) {
                             // 会议中
@@ -138,9 +140,24 @@ public class MeetingServiceImpl implements MeetingService {
                 respVOS.add(meetingDO);
             }
         }
+        PageResult<MeetingRespVO> pageResult = PageResult.empty();
         pageResult.setList(respVOS);
         pageResult.setTotal((long) respVOS.size());
         return pageResult;
+    }
+
+    /**
+     * 获取树的所有区域Id
+     * @param existSpaceIds 区域Ids
+     * @param spaceData 待取树
+     */
+    private void getTreeAllIds(List<String> existSpaceIds, List<SpaceRespDTO> spaceData){
+        for (SpaceRespDTO spaceRespDTO : spaceData) {
+            if(CollUtil.isNotEmpty(spaceRespDTO.getChildren())){
+                getTreeAllIds(existSpaceIds, spaceRespDTO.getChildren());
+            }
+            existSpaceIds.add(String.valueOf(spaceRespDTO.getId()));
+        }
     }
 
     @Override
@@ -158,7 +175,7 @@ public class MeetingServiceImpl implements MeetingService {
             List<MeetingOrderDO> meetingOrderDOS = meetingOrderMapper.selectList(meetingOrderDOLambdaQueryWrapperX);
             int during = 0;
             int booked = 0;
-            if (meetingOrderDOS.size() > 0) {
+            if (CollUtil.isNotEmpty(meetingOrderDOS)) {
                 for (MeetingOrderDO orderDO : meetingOrderDOS) {
                     if (orderDO.getEndTime().compareTo(now) >= 0 && orderDO.getStartTime().compareTo(now) <= 0) {
                         // 会议中
@@ -193,8 +210,7 @@ public class MeetingServiceImpl implements MeetingService {
         List<MeetingDeviceDO> meetingDeviceDOS = deviceMapper.selectList();
         List<String> deviceList = meetingDeviceDOS.stream().map(MeetingDeviceDO::getDeviceId).distinct().toList();
         pageVO.setDeviceIdList(deviceList);
-        PageResult<DeviceRespDTO> result = deviceApi.getDeviceListBatch(pageVO).getCheckedData();
-        return result;
+        return deviceApi.getDeviceListBatch(pageVO).getCheckedData();
     }
 
     @Override
@@ -202,8 +218,7 @@ public class MeetingServiceImpl implements MeetingService {
         List<MeetingDeviceDO> meetingDeviceDOS = deviceMapper.selectList();
         List<String> deviceList = meetingDeviceDOS.stream().map(MeetingDeviceDO::getDeviceId).distinct().toList();
         pageVO.setDeviceIdList(deviceList);
-        DeviceStatisticsRespDTO result = deviceApi.countDeviceState(pageVO).getCheckedData();
-        return result;
+        return deviceApi.countDeviceState(pageVO).getCheckedData();
     }
 
 }
