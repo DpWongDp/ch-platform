@@ -122,7 +122,7 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                 SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(queryWrapper);
                 searchSourceBuilder.size(SCROLL_SIZE);
                 SearchRequest searchRequest = new SearchRequest();
-                searchRequest.scroll(TimeValue.timeValueSeconds(1L));
+                searchRequest.scroll(TimeValue.timeValueMinutes(3));
                 searchRequest.source(searchSourceBuilder);
                 SearchResponse searchResponse = personnelAccessRecordMapper.search(searchRequest, RequestOptions.DEFAULT);
                 //结果处理
