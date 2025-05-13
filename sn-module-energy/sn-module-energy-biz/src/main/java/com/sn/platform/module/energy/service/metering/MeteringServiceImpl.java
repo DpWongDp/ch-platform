@@ -1403,7 +1403,7 @@ public class MeteringServiceImpl implements MeteringService {
                 daysBetween = duration.toHours();
             }
 
-            for (int i = 0; i < daysBetween + 1; i++) {
+            for (int i = 0; i < daysBetween; i++) {
                 LocalDateTime startTime = null;
                 LocalDateTime endTime = null;
                 if (DateTypeEnum.DAY.equals(countType)) {
