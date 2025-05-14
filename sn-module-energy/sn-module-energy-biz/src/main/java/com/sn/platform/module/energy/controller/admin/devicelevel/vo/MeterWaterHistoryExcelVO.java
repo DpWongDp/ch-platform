@@ -19,8 +19,8 @@ public class MeterWaterHistoryExcelVO {
     @ExcelProperty("设备名称")
     private String deviceName;
 
-    @ExcelProperty("父节点名称")
-    private String parentName;
+    @ExcelProperty("第三方标识")
+    private String thirdId;
 
     @ExcelProperty("安装位置")
     private String spaceName;
