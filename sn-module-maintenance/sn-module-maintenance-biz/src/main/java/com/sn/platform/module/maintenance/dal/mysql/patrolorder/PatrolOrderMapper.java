@@ -80,6 +80,7 @@ public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
         MPJLambdaWrapper<PatrolOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<PatrolOrderDO>()
                 .selectAll(PatrolOrderDO.class)
                 .leftJoin(PatrolOrderDeviceDO.class, PatrolOrderDeviceDO::getOrderId, PatrolOrderDO::getId)
+                .eq(ObjectUtil.isNotEmpty(reqVO.getStatus()), PatrolOrderDO::getStatus, reqVO.getStatus())
                 .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), PatrolOrderDeviceDO::getDeviceId, reqVO.getDeviceId())
                 .like(ObjectUtil.isNotEmpty(reqVO.getOrderCode()),PatrolOrderDO::getOrderCode,reqVO.getOrderCode())
                 .like(ObjectUtil.isNotEmpty(reqVO.getName()),PatrolOrderDO::getName,reqVO.getName())
@@ -96,6 +97,7 @@ public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
                 .selectAll(PatrolOrderDO.class)
                 .leftJoin(PatrolOrderDeviceDO.class, PatrolOrderDeviceDO::getOrderId, PatrolOrderDO::getId)
                 .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), PatrolOrderDeviceDO::getDeviceId, reqVO.getDeviceId())
+                .eq(ObjectUtil.isNotEmpty(reqVO.getStatus()), PatrolOrderDO::getStatus, reqVO.getStatus())
                 .like(ObjectUtil.isNotEmpty(reqVO.getOrderCode()),PatrolOrderDO::getOrderCode,reqVO.getOrderCode())
                 .like(ObjectUtil.isNotEmpty(reqVO.getName()),PatrolOrderDO::getName,reqVO.getName())
                 .eq(ObjectUtil.isNotEmpty(reqVO.getUserId()),PatrolOrderDO::getUserId,reqVO.getUserId());
