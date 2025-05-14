@@ -28,11 +28,17 @@ public class MeterWaterHistoryExcelVO {
     @ExcelProperty("备注")
     private String remarks;
 
-    @ExcelProperty("抄表时间")
-    private LocalDateTime collectionTime;
+    @ExcelProperty("开始抄表时间")
+    private String startTime;
 
-    @ExcelProperty("水表读数(m³)")
-    private BigDecimal total;
+    @ExcelProperty("结束抄表时间")
+    private String endTime;
+
+    @ExcelProperty("开始采集读数")
+    private BigDecimal startTotal;
+
+    @ExcelProperty("结束采集读数")
+    private BigDecimal endTotal;
 
     @ExcelProperty("使用量(m³)")
     private BigDecimal value;
