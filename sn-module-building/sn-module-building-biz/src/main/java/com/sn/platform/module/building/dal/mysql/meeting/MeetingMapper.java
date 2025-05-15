@@ -27,6 +27,7 @@ public interface MeetingMapper extends BaseMapperX<MeetingDO> {
                 .eqIfPresent(MeetingDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(MeetingDO::getCreateTime, reqVO.getCreateTime())
                 .eqIfPresent(MeetingDO::getRemarks, reqVO.getRemarks())
+                .eq(MeetingDO::getDeleted, 0)
                 .orderByDesc(MeetingDO::getId));
     }
 
@@ -39,6 +40,7 @@ public interface MeetingMapper extends BaseMapperX<MeetingDO> {
                 .eqIfPresent(MeetingDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(MeetingDO::getCreateTime, reqVO.getCreateTime())
                 .eqIfPresent(MeetingDO::getRemarks, reqVO.getRemarks())
+                .eq(MeetingDO::getDeleted, 0)
                 .orderByDesc(MeetingDO::getId));
     }
 
