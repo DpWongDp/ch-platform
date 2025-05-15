@@ -171,12 +171,13 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
                 .selectAll(TemplateOrderDO.class)
                 .leftJoin(TemplateOrderDeviceDO.class, TemplateOrderDeviceDO::getOrderId, TemplateOrderDeviceDO::getId)
                 .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), TemplateOrderDeviceDO::getDeviceId, reqVO.getDeviceId())
+                .eq(ObjectUtil.isNotEmpty(reqVO.getStatus()), TemplateOrderDeviceDO::getStatus, reqVO.getStatus())
                 .like(ObjectUtil.isNotEmpty(reqVO.getOrderCode()), TemplateOrderDO::getOrderCode,reqVO.getOrderCode())
                 .like(ObjectUtil.isNotEmpty(reqVO.getName()),TemplateOrderDO::getName,reqVO.getName())
                 .eq(ObjectUtil.isNotEmpty(reqVO.getUserId()),TemplateOrderDO::getUserId,reqVO.getUserId());
         if (reqVO.getCompleteStartTime()!=null&&reqVO.getCompleteStartTime().length>0){
             mpjLambdaWrapper.ge(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[0]);
-            mpjLambdaWrapper.lt(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
+            mpjLambdaWrapper.le(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
         }
         return selectJoinList(TemplateOrderDO.class, mpjLambdaWrapper);
     }

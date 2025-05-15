@@ -1403,7 +1403,7 @@ public class MeteringServiceImpl implements MeteringService {
                 daysBetween = duration.toHours();
             }
 
-            for (int i = 0; i < daysBetween; i++) {
+            for (int i = 0; i < daysBetween + 1; i++) {
                 LocalDateTime startTime = null;
                 LocalDateTime endTime = null;
                 if (DateTypeEnum.DAY.equals(countType)) {
@@ -1413,6 +1413,10 @@ public class MeteringServiceImpl implements MeteringService {
                 } else if (DateTypeEnum.HOUR.equals(countType)) {
                     startTime = LocalDateTime.parse(reqVO.getStartTime(), dateTimeFormatter).plusHours(i);
                     endTime = LocalDateTime.parse(reqVO.getStartTime(), dateTimeFormatter).plusHours(i + 1);
+                    // 如果是最后一个时间点，则让结束时间等于开始时间，否则会出现，统计多一个小时数据的情况
+                    if (i >= daysBetween){
+                        endTime = startTime;
+                    }
                 }
                 // 初始化MeteringDeviceRespVO
                 MeteringDeviceRespVO meteringDeviceRespVO = new MeteringDeviceRespVO();
