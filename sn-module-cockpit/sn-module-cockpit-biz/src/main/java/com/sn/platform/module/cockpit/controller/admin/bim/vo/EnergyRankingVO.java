@@ -30,4 +30,7 @@ public class EnergyRankingVO {
 
     @Schema(description = "上月区域总用水/电量")
     private BigDecimal lastMonth;
+
+    @Schema(description = "当日区域总用水/电量")
+    private BigDecimal today;
 }

@@ -73,7 +73,7 @@ public class BimEnergyController {
                 thisYear[0], thisYear[1]).getCheckedData();
         result.forEach(item -> currentYearList.forEach(li -> {
             if(item.getName().equals(li.getName())){
-                item.setCurrentMonth(li.getUsage());
+                item.setCurrentYear(li.getUsage());
             }
         }));
         // lastYear
@@ -103,7 +103,15 @@ public class BimEnergyController {
                 item.setLastMonth(li.getUsage());
             }
         }));
-
+        // today
+        LocalDateTime[] today = LocalDateTimeUtils.today();
+        List<EnergyUsageOverViewDTO> todayList = meteringOverviewApi.getBuildingEnergyUsage(energyType,
+                today[0],today[1]).getCheckedData();
+        result.forEach(item -> todayList.forEach(li -> {
+            if(item.getName().equals(li.getName())){
+                item.setToday(li.getUsage());
+            }
+        }));
         // 根据总用量倒序
         result.sort((a, b) -> b.getTotal().compareTo(a.getTotal()));
 
