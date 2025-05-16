@@ -74,7 +74,7 @@ public class TriggerResultComponent extends NodeComponent {
         } else if (StrUtil.equals(triggerType, TriggerTypeEnum.matchAny.getId())) {
             if (CollectionUtil.isNotEmpty(matchTriggerVOList)) {
                 // 存在匹配的规则，则需要产生告警记录，处理 matchTriggerVOList
-                RuleAlarmMessageDTO alarmMessageDTO = convert(context, mismatchTriggerVOList, false);
+                RuleAlarmMessageDTO alarmMessageDTO = convert(context, matchTriggerVOList, false);
                 resultProducer.send(alarmMessageDTO);
             } else if (autoCancel && CollectionUtil.isNotEmpty(mismatchTriggerVOList)) {
                 // 有自动消警 + 不匹配队列中也有数据，处理 mismatchTriggerVOList
