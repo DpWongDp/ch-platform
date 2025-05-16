@@ -344,6 +344,7 @@ public class DeviceServiceImpl implements DeviceService {
         reqVO.setPageNo(pageReqVO.getPageNo());
         reqVO.setPageSize(pageReqVO.getPageSize());
         reqVO.setCategoryCode(pageReqVO.getCategoryCode());
+        reqVO.setSpaceName(pageReqVO.getSpaceName());
         PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectBatchPage(reqVO);
         return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
     }

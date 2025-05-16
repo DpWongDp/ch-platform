@@ -361,6 +361,9 @@
                     #{item}
                 </foreach>
             </if>
+            <if test="reqVO.spaceName != null and reqVO.spaceName  !=''">
+                and d.space_name LIKE CONCAT('%',#{reqVO.spaceName},'%')
+            </if>
             <if test="reqVO.deviceIdList != null and !reqVO.deviceIdList.isEmpty()">
                 and d.id in
                 <foreach item="item" index="index" collection="reqVO.deviceIdList" open="(" separator="," close=")">
