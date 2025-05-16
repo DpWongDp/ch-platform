@@ -18,4 +18,9 @@ public class AlarmRecordHandleReqVO {
     @Schema(description = "处理意见")
     private String handleSuggestion;
 
+    @Schema(description = "处理人ID")
+    private String handlerId;
+
+    @Schema(description = "处理人名字")
+    private String handlerName;
 }

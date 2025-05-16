@@ -87,6 +87,8 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
             alarmRecordDO.setHandleResult(handleReqVO.getHandleResult());
             alarmRecordDO.setHandleSuggestion(handleReqVO.getHandleSuggestion());
             alarmRecordDO.setHandleTime(LocalDateTime.now());
+            alarmRecordDO.setHandlerId(handleReqVO.getHandlerId());
+            alarmRecordDO.setHandlerName(handleReqVO.getHandlerName());
             list.add(alarmRecordDO);
         });
         alarmRecordMapper.updateBatch(list);
