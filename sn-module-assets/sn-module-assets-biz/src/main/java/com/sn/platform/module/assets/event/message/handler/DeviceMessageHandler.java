@@ -39,6 +39,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.RejectedExecutionException;
 
 import static com.sn.platform.module.rule.enums.MessageTypeEnum.RULE_MESSAGE;
 
@@ -94,8 +95,15 @@ public class DeviceMessageHandler {
             return;
         }
         TenantUtils.execute(deviceDO.getTenantId(), () -> {
-            // 保存所有设备上报原始数据到ES
-            this.saveMessageToES(deviceDO, JSONUtil.toJsonStr(payload));
+            try {
+                // 保存所有设备上报原始数据到ES（可能触发拒绝异常）
+                this.saveMessageToES(deviceDO, JSONUtil.toJsonStr(payload));
+            } catch (RejectedExecutionException e) {
+                // 捕获线程池拒绝异常，记录日志但继续后续流程
+                log.error("ES 写入任务被拒绝，设备ID：[{}]，原因：[{}]", deviceDO.getId(), e.getMessage());
+            } catch (Exception e) {
+                log.error("保存设备数据到ES异常", e);
+            }
 
             // 处理属性上报数据
             this.handlerPropertyMessage(deviceDO, event);
@@ -117,8 +125,15 @@ public class DeviceMessageHandler {
             log.debug("收到没有设备属性数据的消息，属性方法不做处理！原始数据:[{}]",JSONUtil.toJsonStr(event));
             return;
         }
-        // ================设备数据-单个物模型落库ES===========================
-         this.handlerPropertiesData(event, device);
+        // ================ 设备数据-单个物模型落库ES ===========================
+        try {
+            this.handlerPropertiesData(event, device);
+        } catch (RejectedExecutionException e) {
+            // 捕获线程池拒绝异常，记录设备ID和错误信息
+            log.error("设备属性处理任务被拒绝，设备ID：[{}]，原因：[{}]", device.getId(), e.getMessage());
+        } catch (Exception e) {
+            log.error("处理设备属性数据异常，设备ID：[{}]", device.getId(), e);
+        }
 
         // ================能源数据处理落库ES===========================
         this.handlerEnergyData(event, device);
