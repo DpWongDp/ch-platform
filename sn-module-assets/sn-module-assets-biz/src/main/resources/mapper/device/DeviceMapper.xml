@@ -211,6 +211,7 @@
         d.derive_metadata,
         d.product_id,
         pro.product_name,
+        pro.product_code,
         d.parent_id,
         d.state,
         d.tenant_id,
@@ -299,7 +300,7 @@
         order by d.id desc
     </select>
 
-    <select id="selectBatchPage" resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+    <select id="selectBatchPage" resultType="com.sn.platform.module.assets.controller.admin.device.vo.DeviceBatchPageVO">
         select
         <include refid="Base_Column_List"/>
         from assets_device d

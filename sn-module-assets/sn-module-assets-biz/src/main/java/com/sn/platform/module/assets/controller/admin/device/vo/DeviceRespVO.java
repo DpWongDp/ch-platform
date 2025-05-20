@@ -30,6 +30,12 @@ public class DeviceRespVO extends DeviceBaseVO {
     @Schema(description = "分类名称")
     private String  categoryName;
 
+    /**
+     * 产品编号
+     */
+    @Schema(description = "产品编号")
+    private String productCode;
+
     @Schema(description = "最后更新时间")
     private LocalDateTime updateTime;
 }

@@ -44,8 +44,8 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @param reqVO
      * @return
      */
-    default PageResult<DeviceDO> selectBatchPage(DeviceBatchPageReqVO reqVO){
-        IPage<DeviceDO> page = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+    default PageResult<DeviceBatchPageVO> selectBatchPage(DeviceBatchPageReqVO reqVO){
+        IPage<DeviceBatchPageVO> page = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
         selectBatchPage(page,reqVO);
         return new PageResult<>(page.getRecords(),page.getTotal());
     }
@@ -90,7 +90,7 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @param reqVO 请求参数
      * @return
      */
-    IPage<DeviceDO> selectBatchPage(IPage<DeviceDO> page, @Param("reqVO") DeviceBatchPageReqVO reqVO);
+    IPage<DeviceBatchPageVO> selectBatchPage(IPage<DeviceBatchPageVO> page, @Param("reqVO") DeviceBatchPageReqVO reqVO);
 
     /**
      * 分页获取非视频监控设备列表

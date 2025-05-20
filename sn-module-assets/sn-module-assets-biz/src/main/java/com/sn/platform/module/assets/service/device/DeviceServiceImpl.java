@@ -43,6 +43,7 @@ import com.sn.platform.module.assets.controller.admin.product.vo.category.Produc
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceExportReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
+import com.sn.platform.module.assets.convert.device.DeviceBatchConvert;
 import com.sn.platform.module.assets.convert.device.DeviceConvert;
 import com.sn.platform.module.assets.convert.space.SpaceConvert;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
@@ -345,8 +346,8 @@ public class DeviceServiceImpl implements DeviceService {
         reqVO.setPageSize(pageReqVO.getPageSize());
         reqVO.setCategoryCode(pageReqVO.getCategoryCode());
         reqVO.setSpaceName(pageReqVO.getSpaceName());
-        PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectBatchPage(reqVO);
-        return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
+        PageResult<DeviceBatchPageVO> deviceDOPageResult = deviceMapper.selectBatchPage(reqVO);
+        return DeviceBatchConvert.INSTANCE.convertPage(deviceDOPageResult);
     }
 
     @Override
