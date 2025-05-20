@@ -511,6 +511,36 @@ public class DeviceController {
         List<DeviceMetaRespVO> deviceMetaRespVOList = new ArrayList<>();
         deviceMetaReqVOList.forEach(
                 vo -> {
+                    List<DeviceMetaVO> deviceMetaList = deviceService.getDeviceMetaList(vo);
+                    //数据处理
+                    DeviceMetaRespVO deviceMetaRespVO = new DeviceMetaRespVO();
+                    deviceMetaRespVO.setDeviceId(vo.getDeviceId());
+                    List<DeviceMetaPropertyVO> propertyList = new ArrayList<>();
+                    deviceMetaList.forEach(
+                            meta -> {
+                                DeviceMetaPropertyVO deviceMeta = new DeviceMetaPropertyVO();
+                                deviceMeta.setPropertyCode(meta.getProperty());
+                                deviceMeta.setValue(meta.getValue());
+                                deviceMeta.setStrValue(meta.getStrValue());
+                                deviceMeta.setTimestamp(meta.getTimestamp());
+                                deviceMeta.setPropertyName(meta.getPropertyName());
+                                deviceMeta.setUnit(meta.getUnit());
+                                propertyList.add(deviceMeta);
+                            }
+                    );
+                    deviceMetaRespVO.setProperty(propertyList);
+                    deviceMetaRespVOList.add(deviceMetaRespVO);
+                }
+        );
+        return success(deviceMetaRespVOList);
+    }
+
+    @Operation(summary = "批量查询设备指定物模型数据(从redis拿)")
+    @PostMapping("/get-meta-data-batch-redis")
+    public CommonResult<List<DeviceMetaRespVO>> getMetaDataBatchRedis(@Valid @RequestBody List<DeviceMetaReqVO> deviceMetaReqVOList){
+        List<DeviceMetaRespVO> deviceMetaRespVOList = new ArrayList<>();
+        deviceMetaReqVOList.forEach(
+                vo -> {
                     List<DeviceMetaVO> deviceMetaList = deviceService.getDeviceMetaListFromRedis(vo);
                     //数据处理
                     DeviceMetaRespVO deviceMetaRespVO = new DeviceMetaRespVO();
@@ -534,6 +564,7 @@ public class DeviceController {
         );
         return success(deviceMetaRespVOList);
     }
+
     /**
      * 低碳工厂-报修获取设备
      */
