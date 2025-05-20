@@ -511,7 +511,7 @@ public class DeviceController {
         List<DeviceMetaRespVO> deviceMetaRespVOList = new ArrayList<>();
         deviceMetaReqVOList.forEach(
                 vo -> {
-                    List<DeviceMetaVO> deviceMetaList = deviceService.getDeviceMetaList(vo);
+                    List<DeviceMetaVO> deviceMetaList = deviceService.getDeviceMetaListFromRedis(vo);
                     //数据处理
                     DeviceMetaRespVO deviceMetaRespVO = new DeviceMetaRespVO();
                     deviceMetaRespVO.setDeviceId(vo.getDeviceId());
