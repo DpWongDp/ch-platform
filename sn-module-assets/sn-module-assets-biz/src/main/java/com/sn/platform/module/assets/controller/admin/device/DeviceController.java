@@ -493,6 +493,18 @@ public class DeviceController {
         }
     }
 
+    @Operation(summary = "根据设备id和物模型参数获取实时物模型数据(从redis拿)")
+    @PostMapping("/get-real-time-meta-redis")
+    public CommonResult<List<DeviceMetaVO>> getRealTimeMetaDataRedis(@Valid @RequestBody DeviceMetaReqVO deviceMetaReq){
+        try{
+            List<DeviceMetaVO> deviceMetaList = deviceService.getDeviceMetaListFromRedis(deviceMetaReq);
+            return success(deviceMetaList);
+        }catch (Exception e){
+            log.error("实时物模型查询失败！",e);
+            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(),e.getMessage());
+        }
+    }
+
     @Operation(summary = "批量查询设备指定物模型数据")
     @PostMapping("/get-meta-data-batch")
     public CommonResult<List<DeviceMetaRespVO>> getMetaDataBatch(@Valid @RequestBody List<DeviceMetaReqVO> deviceMetaReqVOList){

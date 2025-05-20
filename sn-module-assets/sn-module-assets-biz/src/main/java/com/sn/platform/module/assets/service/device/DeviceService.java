@@ -343,6 +343,13 @@ public interface DeviceService {
     List<DeviceMetaVO> getDeviceMetaList(DeviceMetaReqVO deviceMetaReqVO);
 
     /**
+     * 通过设备id和物模型key查找设备物模型信息(从redis拿)
+     * @param deviceMetaReqVO 包含设备id和物模型key，如物模型key为null，则查询所有物模型信息
+     * @return
+     */
+    List<DeviceMetaVO> getDeviceMetaListFromRedis(DeviceMetaReqVO deviceMetaReqVO);
+
+    /**
      * 低碳工厂-报修获取设备
      */
     PageResult<DeviceRespVO> getRepairDeviceDataPage(RepairDevicePageReqVO reqVO);

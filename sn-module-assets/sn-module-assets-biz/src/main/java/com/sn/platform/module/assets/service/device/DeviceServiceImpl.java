@@ -2,6 +2,7 @@ package com.sn.platform.module.assets.service.device;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -1339,6 +1340,100 @@ public class DeviceServiceImpl implements DeviceService {
         return deviceMetaVOList;
     }
 
+    @Override
+    public List<DeviceMetaVO> getDeviceMetaListFromRedis(DeviceMetaReqVO deviceMetaReqVO) {
+        List<DeviceMetaVO> deviceMetaVOList = new ArrayList<>();
+        String deviceId = deviceMetaReqVO.getDeviceId();
+        List<String> propertyCodeList = deviceMetaReqVO.getProperty();
+
+        // 1. 获取设备基础信息
+        DeviceDO device = getDeviceById(deviceId);
+        if (ObjectUtil.isEmpty(device) || StrUtil.isEmpty(device.getDeriveMetadata())) {
+            log.error("非法设备：{}", deviceId);
+            return deviceMetaVOList;
+        }
+
+        // 2. 解析物模型配置
+        TemplateParamVO proMe = JSON.parseObject(JSON.parse(device.getDeriveMetadata()).toString(), TemplateParamVO.class);
+        if (ObjectUtil.isNull(proMe)) {
+            throw exception("设备物模型配置不存在，请补充物模型配置信息！设备Id:[" + deviceId + "]");
+        }
+
+        // 3. 处理属性列表
+        if (CollUtil.isEmpty(propertyCodeList)) {
+            proMe.getProperty().forEach(property -> propertyCodeList.add(property.getPropertyCode()));
+        }
+
+        // 4. 构建Redis键
+        String redisKey = "device:properties:" + device.getProductId() + ":" + device.getDeviceCode();
+        Map<String, String> redisProperties = null;
+        try {
+            // 5. 批量获取Redis属性数据
+            redisProperties = redisUtil.redisTemplate.opsForHash().entries(redisKey);
+        } catch (Exception e) {
+            log.error("从Redis获取设备[{}]属性数据失败: {}", deviceId, e.getMessage());
+        }
+
+        // 6. 构建元数据列表（含Redis覆盖）
+        Map<String, String> finalRedisProperties = redisProperties;
+        propertyCodeList.forEach(propertyCode -> {
+            try {
+                PropertyTemplateParamVO propertySingle = proMe.getPropertySingle(propertyCode);
+                DeviceMetaVO deviceMetaVO = new DeviceMetaVO();
+
+                // 基础设备信息
+                deviceMetaVO.setDeviceId(device.getId());
+                deviceMetaVO.setDeviceCode(device.getDeviceCode());
+                deviceMetaVO.setDeviceName(device.getDeviceName());
+                deviceMetaVO.setThirdId(device.getThirdId());
+
+                // 物模型元数据
+                deviceMetaVO.setProperty(propertySingle.getPropertyCode());
+                deviceMetaVO.setPropertyName(propertySingle.getPropertyName());
+                deviceMetaVO.setUnit(propertySingle.getUnit());
+
+                // 默认值初始化
+                Object defaultValue = propertySingle.getDefaultValue();
+                String strValue = String.valueOf(proMe.getPropertyValue(propertyCode, defaultValue));
+
+                // 7. 尝试用Redis值覆盖默认值
+                if (finalRedisProperties != null && finalRedisProperties.containsKey(propertyCode)) {
+                    try {
+                        String redisValue = finalRedisProperties.get(propertyCode);
+                        Map<String, Object> redisData = JSONUtil.parseObj(redisValue);
+
+                        // 覆盖值
+                        Object realValue = redisData.get("value");
+                        Long timestamp = Convert.toLong(redisData.get("timestamp"));
+
+                        // 处理数值类型转换
+                        strValue = String.valueOf(proMe.getPropertyValue(propertyCode, realValue));
+
+                        // 设置实际值和时间戳
+                        deviceMetaVO.setValue((String) realValue);
+                        deviceMetaVO.setStrValue(strValue);
+                        deviceMetaVO.setTimestamp(timestamp);
+                    } catch (Exception e) {
+                        log.error("解析Redis属性[{}]数据失败: {}", propertyCode, e.getMessage());
+                        // 保留默认值
+                        deviceMetaVO.setValue((String) defaultValue);
+                        deviceMetaVO.setStrValue(strValue);
+                    }
+                } else {
+                    // 保留默认值
+                    deviceMetaVO.setValue((String) defaultValue);
+                    deviceMetaVO.setStrValue(strValue);
+                }
+
+                deviceMetaVOList.add(deviceMetaVO);
+            } catch (Exception e) {
+                log.error("处理属性[{}]异常: {}", propertyCode, e.getMessage());
+                throw exception("设备物模型信息查询失败!失败日志[{}]", e.getMessage());
+            }
+        });
+
+        return deviceMetaVOList;
+    }
     private void validateDeviceRepeat(DeviceDO deviceDO) {
         List<DeviceDO> spaceDOS = deviceMapper.selectList(new LambdaQueryWrapperX<DeviceDO>()
                 .eqIfPresent(DeviceDO::getDeviceCode, deviceDO.getDeviceCode()));

@@ -32,14 +32,17 @@ import com.sn.platform.module.rule.domain.message.CustomMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.groovy.util.Maps;
 import org.springframework.context.event.EventListener;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 
 import static com.sn.platform.module.rule.enums.MessageTypeEnum.RULE_MESSAGE;
 
@@ -63,10 +66,13 @@ public class DeviceMessageHandler {
     private final EnergyMessageProducer energyMessageProducer;
     private final ElasticsearchService elasticsearchService;
 
+    private final RedisTemplate<String, Object> redisTemplate;
+
     @SuppressWarnings("ALL")
     public DeviceMessageHandler(DeviceService deviceService, RulesEngineProducer engineEventProducer,
                                 DeviceDocumentMapper deviceDocumentMapper, PropertyDocumentMapper propertyDocumentMapper,
-                                EnergyMessageProducer energyMessageProducer, ElasticsearchService elasticsearchService){
+                                EnergyMessageProducer energyMessageProducer, ElasticsearchService elasticsearchService,
+                                RedisTemplate<String, Object> redisTemplate){
 
         this.deviceService = deviceService;
         this.engineEventProducer = engineEventProducer;
@@ -74,6 +80,7 @@ public class DeviceMessageHandler {
         this.propertyDocumentMapper = propertyDocumentMapper;
         this.energyMessageProducer = energyMessageProducer;
         this.elasticsearchService = elasticsearchService;
+        this.redisTemplate = redisTemplate;
     }
 
     /**
@@ -153,6 +160,12 @@ public class DeviceMessageHandler {
         Map<String, Object> properties = event.getPayload().getProperties();
         // 解析物模型数据，1.上报类型不一致的数据丢弃 2.上报不存在的属性丢弃
         if (analyzeModelData(device.getId(), metadata, properties)) {
+            try {
+                // 将有效属性写入Redis
+                updateRedisProperties(device, properties);
+            } catch (Exception e) {
+                log.error("更新Redis属性失败，设备ID：[{}]", device.getId(), e);
+            }
             // property_* 所有属性信息,保存单独物模型数据到 ES
             this.saveSingleModelMessageToES(properties, device);
         }
@@ -302,5 +315,29 @@ public class DeviceMessageHandler {
 
         // 异步落库
         elasticsearchService.asyncToES(deviceDocumentMapper, indexName, device, deviceDocument);
+    }
+
+    private void updateRedisProperties(DeviceDO device, Map<String, Object> properties) {
+        String redisKey = "device:properties:" + device.getProductId() + ":" + device.getDeviceCode();
+        long timestamp = System.currentTimeMillis(); // 统一时间戳
+
+        Map<String, String> redisData = new HashMap<>();
+        for (Map.Entry<String, Object> entry : properties.entrySet()) {
+            String propertyKey = entry.getKey();
+            Object value = entry.getValue();
+
+            // 构建包含值和时间戳的JSON对象
+            Map<String, Object> valueWithTs = new HashMap<>();
+            valueWithTs.put("value", value);  // 保留原始类型
+            valueWithTs.put("timestamp", timestamp);
+
+            // 序列化为JSON字符串
+            String jsonValue = JSONUtil.toJsonStr(valueWithTs);
+            redisData.put(propertyKey, jsonValue);
+        }
+
+        // 批量写入Redis
+        redisTemplate.opsForHash().putAll(redisKey, redisData);
+        redisTemplate.expire(redisKey, 30, TimeUnit.MINUTES);
     }
 }
