@@ -338,6 +338,6 @@ public class DeviceMessageHandler {
 
         // 批量写入Redis
         redisTemplate.opsForHash().putAll(redisKey, redisData);
-        redisTemplate.expire(redisKey, 30, TimeUnit.MINUTES);
+        redisTemplate.expire(redisKey, 30, TimeUnit.DAYS);
     }
 }
