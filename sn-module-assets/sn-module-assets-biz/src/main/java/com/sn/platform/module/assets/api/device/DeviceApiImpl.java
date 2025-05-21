@@ -836,7 +836,7 @@ public class DeviceApiImpl implements DeviceApi {
                 DeviceMetaReqVO reqVO = new DeviceMetaReqVO();
                 reqVO.setDeviceId(deviceDO.getId());
                 reqVO.setProperty(new ArrayList<>());
-                deviceMetaList = deviceService.getDeviceMetaList(reqVO);
+                deviceMetaList = deviceService.getDeviceMetaListFromRedis(reqVO);
             }
             for (DeviceMetaVO deviceMetaVO : deviceMetaList) {
                 BimDeviceMetaDTO bimDeviceMetaDTO = new BimDeviceMetaDTO();
