@@ -133,15 +133,7 @@ public class DeviceMessageHandler {
             return;
         }
         // ================ 设备数据-单个物模型落库ES ===========================
-        try {
-            this.handlerPropertiesData(event, device);
-        } catch (RejectedExecutionException e) {
-            // 捕获线程池拒绝异常，记录设备ID和错误信息
-            log.error("设备属性处理任务被拒绝，设备ID：[{}]，原因：[{}]", device.getId(), e.getMessage());
-        } catch (Exception e) {
-            log.error("处理设备属性数据异常，设备ID：[{}]", device.getId(), e);
-        }
-
+        this.handlerPropertiesData(event, device);
         // ================能源数据处理落库ES===========================
         this.handlerEnergyData(event, device);
     }
