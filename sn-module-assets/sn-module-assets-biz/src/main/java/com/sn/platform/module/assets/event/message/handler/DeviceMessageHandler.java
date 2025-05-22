@@ -135,7 +135,7 @@ public class DeviceMessageHandler {
         // ================ 设备数据-单个物模型落库ES ===========================
         this.handlerPropertiesData(event, device);
         // ================能源数据处理落库ES===========================
-        this.handlerEnergyData(event, device);
+//        this.handlerEnergyData(event, device);
     }
 
     /**
