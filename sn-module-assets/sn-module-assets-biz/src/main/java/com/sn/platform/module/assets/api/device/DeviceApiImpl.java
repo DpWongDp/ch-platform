@@ -929,4 +929,23 @@ public class DeviceApiImpl implements DeviceApi {
         BeanUtil.copyProperties(relation, deviceVideoRelationBimDTO);
         return success(deviceVideoRelationBimDTO);
     }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<List<DeviceTenantRespDTO>> getDeviceByProductCodeIgnoreTenant(List<String> productCodeList) {
+        List<DeviceDO> deviceDOList = new ArrayList<>();
+        for (String productCode : productCodeList) {
+            List<DeviceDO> deviceList = deviceService.getDeviceListByProductCode(productCode);
+            deviceDOList.addAll(deviceList);
+        }
+        return success(
+                deviceDOList.stream().map(
+                        deviceDO -> {
+                            DeviceTenantRespDTO respDTO = new DeviceTenantRespDTO();
+                            BeanUtil.copyProperties(deviceDO, respDTO);
+                            return respDTO;
+                        }
+                ).toList()
+        );
+    }
 }

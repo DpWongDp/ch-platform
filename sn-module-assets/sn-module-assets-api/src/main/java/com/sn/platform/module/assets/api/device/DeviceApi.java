@@ -255,4 +255,9 @@ public interface DeviceApi {
 
     @GetMapping(PREFIX + "/getRelation")
     CommonResult<DeviceVideoRelationBimDTO> getRelation(@RequestParam("deviceId") String deviceId);
+
+    @GetMapping(PREFIX + "/list/productCode-ignore-tenant")
+    @Operation(summary = "根据产品类型code集合获取设备列表(忽略租户)")
+    @Parameter(name = "productCodeList", description = "产品类型code集合",required = true)
+    CommonResult<List<DeviceTenantRespDTO>> getDeviceByProductCodeIgnoreTenant(@RequestParam("productCodeList") List<String> productCodeList);
 }
