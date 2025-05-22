@@ -91,7 +91,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      *
      * @param message 原始数据
      */
-    private void gasToEs(BaseMessage message) {
+    public void gasToEs(BaseMessage message) {
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByThirdId(message.getThingId());
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
                 .filter(CommonResult::isSuccess)
@@ -199,7 +199,7 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
      *
      * @param message 原始数据
      */
-    private void waterToEs(BaseMessage message) {
+    public void waterToEs(BaseMessage message) {
         // 1. 查询设备信息
         CommonResult<DeviceRespDTO> deviceCommonResult = deviceApi.getByThirdId(message.getThingId());
         DeviceRespDTO deviceRespDTO = Optional.ofNullable(deviceCommonResult)
