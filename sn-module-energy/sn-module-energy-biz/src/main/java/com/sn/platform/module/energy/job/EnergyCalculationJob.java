@@ -1,6 +1,7 @@
 package com.sn.platform.module.energy.job;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.json.JSONException;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.common.pojo.CommonResult;
@@ -177,12 +178,30 @@ public class EnergyCalculationJob {
      * 从物模型数据提取读数（示例实现）
      */
     private BigDecimal extractMeterReading(Object properties) throws Exception {
-        // 实际解析逻辑根据物模型数据结构调整
-        Map<?, ?> model = JSONUtil.toBean(JSONUtil.toJsonStr(properties), Map.class);
-        Object value = model.get("WP");
-        if (ObjectUtil.isNull(value)){
-            throw new Exception("没有对应WP属性，本次不予落库");
+        try {
+            // 解析第一层属性
+            Map<?, ?> outerMap = JSONUtil.toBean(JSONUtil.toJsonStr(properties), Map.class);
+            Object wpValue = outerMap.get("WP");
+
+            if (ObjectUtil.isNull(wpValue)) {
+                throw new Exception("物模型缺少WP属性");
+            }
+
+            // 解析嵌套的value结构
+            Map<?, ?> innerMap = JSONUtil.toBean(wpValue.toString(), Map.class);
+            Object realValue = innerMap.get("value");
+
+            if (ObjectUtil.isNull(realValue)) {
+                throw new Exception("WP属性中缺少value字段");
+            }
+
+            return new BigDecimal(realValue.toString())
+                    .setScale(2, RoundingMode.HALF_UP);
+
+        } catch (JSONException e) {
+            throw new Exception("JSON解析失败: " + e.getMessage());
+        } catch (NumberFormatException e) {
+            throw new Exception("数值格式错误: " + e.getMessage());
         }
-        return new BigDecimal(value.toString()).setScale(2, RoundingMode.HALF_UP);
     }
 }
