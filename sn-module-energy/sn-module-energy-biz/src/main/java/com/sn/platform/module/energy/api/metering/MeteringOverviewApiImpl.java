@@ -18,6 +18,7 @@ import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceTenantRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
 import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
@@ -346,7 +347,8 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
     @Override
     public CommonResult<List<EnergyUsageOverViewDTO>> getTimeEnergyUsage(Integer energyType, LocalDateTime startTime,
                                                                          LocalDateTime endTime,
-                                                                         Long tenantId, String interval, String dateformat) {
+                                                                         Long tenantId, String interval, String dateformat,
+                                                                         String locationId) {
         if (ObjectUtil.isNotNull(tenantId)) {
             TenantContextHolder.setIgnore(false);
             TenantContextHolder.setTenantId(tenantId);
@@ -364,6 +366,20 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
             log.warn("没有找到需要查询的设备ID");
             return CommonResult.success(Collections.emptyList());
         }
+
+        if (StrUtil.isNotBlank(locationId)) {
+            // 获取该位置下的设备列表
+            List<DeviceTenantRespDTO> deviceTenantRespDTOList = deviceApi.getDeviceListByLocation(locationId).getCheckedData();
+
+            // 提取设备ID列表并转换为Set
+            Set<String> locationDeviceIds = deviceTenantRespDTOList.stream()
+                    .map(DeviceTenantRespDTO::getId)
+                    .collect(Collectors.toSet());
+
+            // 取交集：保留同时存在于deviceIds和locationDeviceIds中的设备ID
+            deviceIds.retainAll(locationDeviceIds);
+        }
+
         List<DeviceRespDTO> deviceRespList = deviceApi.getDeviceListByIds(deviceIds).getCheckedData();
 
         // 根据设备类型直接获取对应索引名

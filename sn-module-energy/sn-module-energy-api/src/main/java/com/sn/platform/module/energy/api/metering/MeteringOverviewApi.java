@@ -48,7 +48,8 @@ public interface MeteringOverviewApi {
                                                                   @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime,
                                                                   @RequestParam(value = "tenantId", required = false) Long tenantId,
                                                                   @RequestParam("interval") String interval,
-                                                                  @RequestParam("dateformat") String dateformat);
+                                                                  @RequestParam("dateformat") String dateformat,
+                                                                  @RequestParam(value = "locationId", required = false) String locationId);
 
     @GetMapping(value = PREFIX + "/count-locations-usage")
     @Operation(summary = "各区域-用水用电概况", description = "区域类型统计各楼栋的用电量")
