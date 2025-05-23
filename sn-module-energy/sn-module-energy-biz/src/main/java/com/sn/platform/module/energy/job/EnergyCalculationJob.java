@@ -71,11 +71,16 @@ public class EnergyCalculationJob {
      * @param productCodes 产品编码列表
      */
     private void processEnergyData(EnergyTypeEnum energyType, List<String> productCodes) {
+        long startTime = System.currentTimeMillis();
+        log.info("[{}] ====== 任务开始执行 ======", energyType.getId());
+        boolean success = false;
+
         try {
             // 1. 获取设备列表
             List<DeviceTenantRespDTO> devices = getDevices(productCodes);
             if (devices.isEmpty()) {
-                log.info("[{}]未查询到可用设备", energyType.getId());
+                log.info("[{}] 未查询到可用设备，任务正常结束", energyType.getId());
+                success = true;
                 return;
             }
 
@@ -89,9 +94,18 @@ public class EnergyCalculationJob {
                 }
             });
 
+            success = true;
         } catch (Exception e) {
-            log.error("[{}]数据处理任务异常: {}", energyType.getId(), e.getMessage());
+            log.error("[{}] 数据处理任务异常: {}", energyType.getId(), e.getMessage());
             XxlJobHelper.handleFail(e.getMessage());
+        } finally {
+            long duration = System.currentTimeMillis() - startTime;
+            String status = success ? "成功" : "失败";
+            log.info("[{}] ====== 任务执行{} ======", energyType.getId(), status);
+            log.info("[{}] 执行时长: {} 毫秒 (约 {} 秒)",
+                    energyType.getId(),
+                    duration,
+                    BigDecimal.valueOf(duration).divide(BigDecimal.valueOf(1000), 2, RoundingMode.HALF_UP));
         }
     }
 
