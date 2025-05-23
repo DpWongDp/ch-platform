@@ -260,4 +260,8 @@ public interface DeviceApi {
     @Operation(summary = "根据产品类型code集合获取设备列表(忽略租户)")
     @Parameter(name = "productCodeList", description = "产品类型code集合",required = true)
     CommonResult<List<DeviceTenantRespDTO>> getDeviceByProductCodeIgnoreTenant(@RequestParam("productCodeList") List<String> productCodeList);
+
+    @Operation(summary = "根据空间id，获取空间节点下的所有设备(忽略租户)")
+    @GetMapping(PREFIX + "/get-device-list-by-location")
+    CommonResult<List<DeviceTenantRespDTO>> getDeviceListByLocation(@RequestParam(value = "locationId") String locationId);
 }

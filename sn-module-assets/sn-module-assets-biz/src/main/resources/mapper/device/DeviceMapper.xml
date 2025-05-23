@@ -21,6 +21,26 @@
         group by d.id
     </select>
 
+    <select id="getDeviceListBySpaceWithChild"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        WITH RECURSIVE space_tree AS (
+        SELECT id, space_name, parent_id
+        FROM assets_space
+        WHERE id = #{spaceId}
+        AND deleted = 0
+        UNION ALL
+        SELECT child.id, child.space_name, child.parent_id
+        FROM assets_space AS child
+        INNER JOIN space_tree AS parent ON child.parent_id = parent.id
+        WHERE child.deleted = 0
+        )
+        SELECT d.*
+        FROM space_tree st
+        JOIN assets_device d ON st.id = d.space_id
+        WHERE d.deleted = 0
+    </select>
+
+
     <select id="getDeviceListBySpaceAndProduct"
             resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
         select d.*

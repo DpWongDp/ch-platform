@@ -948,4 +948,19 @@ public class DeviceApiImpl implements DeviceApi {
                 ).toList()
         );
     }
+
+    @Override
+    @TenantIgnore
+    public CommonResult<List<DeviceTenantRespDTO>> getDeviceListByLocation(String locationId) {
+        List<DeviceDO> deviceDOList = deviceMapper.getDeviceListBySpaceWithChild(locationId);
+        return success(
+                deviceDOList.stream().map(
+                        deviceDO -> {
+                            DeviceTenantRespDTO respDTO = new DeviceTenantRespDTO();
+                            BeanUtil.copyProperties(deviceDO, respDTO);
+                            return respDTO;
+                        }
+                ).toList()
+        );
+    }
 }

@@ -62,6 +62,14 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
     List<DeviceDO> getDeviceListBySpace(@Param("spaceId") Long spaceId);
 
     /**
+     * 通过空间id获取设备列表(递归获取)
+     * @param spaceId 空间ID
+     * @return 设备信息列表
+     */
+    List<DeviceDO> getDeviceListBySpaceWithChild(@Param("spaceId") String spaceId);
+
+
+    /**
      * 通过空间id获取设备列表
      * @param spaceId 空间ID
      * @return 设备信息列表
