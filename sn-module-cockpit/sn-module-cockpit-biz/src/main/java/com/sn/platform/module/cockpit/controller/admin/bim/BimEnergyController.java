@@ -125,7 +125,8 @@ public class BimEnergyController {
     @PermitAll
     public String countLocationByDay(@RequestParam(value = "deviceLocationCode", required = false) String deviceLocationCode,
                                      @RequestParam("energyType") Integer energyType,
-                                     @RequestParam("interval") Integer interval) {
+                                     @RequestParam("interval") Integer interval,
+                                     @RequestParam(value = "locationId", required = false) String locationId) {
         LocalDateTime[] date;
         String dateFormat;
         String esInterval;
@@ -154,7 +155,7 @@ public class BimEnergyController {
             tenantId = ChPlatformTenantEnum.findByCode(deviceLocationCode);
         }
         List<EnergyUsageOverViewDTO> result = meteringOverviewApi.getTimeEnergyUsage(energyType,
-                date[0],date[1], tenantId, esInterval, dateFormat).getCheckedData();
+                date[0],date[1], tenantId, esInterval, dateFormat, locationId).getCheckedData();
 
         List<Map<String, Object>> list = result.stream()
                 .map(dto -> {
@@ -279,7 +280,7 @@ public class BimEnergyController {
             tenantId = ChPlatformTenantEnum.findByCode(deviceLocationCode);
         }
         List<EnergyUsageOverViewDTO> result = meteringOverviewApi.getTimeEnergyUsage(energyType,
-                today[0],today[1], tenantId, "1h", "HH").getCheckedData();
+                today[0],today[1], tenantId, "1h", "HH", null).getCheckedData();
 
         List<Map<String, Object>> list = Lists.newArrayList();
         result.forEach(item -> {
