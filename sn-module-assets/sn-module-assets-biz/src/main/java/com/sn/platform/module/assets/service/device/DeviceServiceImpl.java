@@ -296,6 +296,9 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public List<DeviceDO> getDeviceList(Collection<String> ids) {
+        if (CollUtil.isEmpty(ids)){
+            return new ArrayList<>();
+        }
         return deviceMapper.selectBatchIds(ids);
     }
 
