@@ -88,7 +88,7 @@ public class EnergyCalculationJob {
             devices.forEach(device -> {
                 try {
                     TenantContextHolder.setTenantId(Long.valueOf(device.getTenantId()));
-                    processSingleDevice(device, energyType);
+                    processSingleDevice(device, energyType, startTime);
                 } finally {
                     TenantContextHolder.clear();
                 }
@@ -121,7 +121,7 @@ public class EnergyCalculationJob {
         return result.getData();
     }
 
-    private void processSingleDevice(DeviceTenantRespDTO device, EnergyTypeEnum energyType) {
+    private void processSingleDevice(DeviceTenantRespDTO device, EnergyTypeEnum energyType, long startTime) {
         try {
             // 1. 构建Redis Key
             String redisKey = String.format("%s:%s:%s",
@@ -137,7 +137,7 @@ public class EnergyCalculationJob {
             }
 
             // 3. 构造消息对象
-            BaseMessage message = buildMessage(device, propertiesMap, energyType);
+            BaseMessage message = buildMessage(device, propertiesMap, energyType, startTime);
 
             // 4. 调用对应处理方法
             dispatchToConsumer(message, energyType);
@@ -149,11 +149,11 @@ public class EnergyCalculationJob {
     }
 
     private BaseMessage buildMessage(DeviceTenantRespDTO device, Map<Object, Object> propertiesMap,
-                                     EnergyTypeEnum energyType) throws Exception {
+                                     EnergyTypeEnum energyType, long startTime) throws Exception {
         BaseMessage message = new BaseMessage();
         message.setThingId(device.getThirdId());
         message.setMeterType(energyType.getId());
-        message.setTimestamp(System.currentTimeMillis());
+        message.setTimestamp(startTime);
 
         // 从Hash直接提取数值
         Map<String, Object> payload = new HashMap<>();
