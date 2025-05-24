@@ -489,7 +489,7 @@ public class SecurityApiImpl implements SecurityApi {
     }
 
     @Override
-    public CommonResult<Long> countAlarmDevice(List<String> productIdList) {
+    public CommonResult<Long> countAlarmDevice(List<String> deviceIds) {
         // 统计逻辑：未确认且非故障告警的告警记录数并按设备id去重
         long count = alarmRecordService.count(
                 Wrappers.<AlarmRecordDO>query()
@@ -497,13 +497,32 @@ public class SecurityApiImpl implements SecurityApi {
                         .in("alarm_type",
                                 List.of(
                                         AlarmTypeEnum.security.getCode(),
-                                        AlarmTypeEnum.energy.getCode()
+                                        AlarmTypeEnum.energy.getCode(),
+                                        AlarmTypeEnum.offline.getCode()
                                 )
                         )
                         .eq("status", AlarmRecordStatusEnum.unconfirmed.getCode())
-                        .in(CollUtil.isNotEmpty(productIdList), "device_product_id", productIdList)
+                        .in(CollUtil.isNotEmpty(deviceIds), "device_id", deviceIds)
         );
         return success(count);
+    }
+
+    @Override
+    public CommonResult<List<String>> listAlarmDeviceId(List<String> deviceIds) {
+        List<String> dataList = alarmRecordService.listObjs(
+                Wrappers.<AlarmRecordDO> query()
+                        .select("DISTINCT device_id")
+                        .in("alarm_type",
+                                List.of(
+                                        AlarmTypeEnum.security.getCode(),
+                                        AlarmTypeEnum.energy.getCode(),
+                                        AlarmTypeEnum.offline.getCode()
+                                )
+                        )
+                        .eq("status", AlarmRecordStatusEnum.unconfirmed.getCode())
+                        .in(CollUtil.isNotEmpty(deviceIds), "device_id", deviceIds)
+        );
+        return success(dataList);
     }
 
     @Override

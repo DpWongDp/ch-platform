@@ -172,9 +172,18 @@ public interface SecurityApi {
     CommonResult<AlarmOrderFinishSituationRespDTO> analysisAlarmOrderCockpitByFinishSituation(
             @RequestBody AlarmOrderFinishSituationReqDTO reqDTO);
 
-    @GetMapping(PREFIX + "/count/alarm/device")
+    @PostMapping(PREFIX + "/count/alarm/device")
     @Operation(summary = "统计告警设备数")
-    CommonResult<Long> countAlarmDevice(@RequestParam(required = false, value = "productIdList") List<String> productIdList);
+    CommonResult<Long> countAlarmDevice(@RequestBody List<String> productIdList);
+
+    /**
+     * 通过设备IDS获取告警的设备，ids 是为了过滤数据
+     * @param deviceIds [选填] 设备数据
+     * @return 有告警的设备列表ids
+     */
+    @PostMapping(PREFIX + "/alarm/device/_list")
+    @Operation(summary = "获取告警设备ID")
+    CommonResult<List<String>> listAlarmDeviceId(@RequestBody(required = false) List<String> deviceIds);
 
     @GetMapping(PREFIX + "/count/alarm/record/time")
     @Operation(summary = "根据起止时间统计告警记录数(忽略租户)")

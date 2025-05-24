@@ -15,7 +15,8 @@ public enum AlarmTypeEnum {
 
     security(1,"安防报警"),
     energy(2,"能源报警"),
-    fault(3,"故障报警")
+    fault(3,"故障报警"),
+    offline(4,"离线报警")
     ;
 
     private final Integer code;

@@ -327,9 +327,6 @@ public class DeviceServiceImpl implements DeviceService {
             if (CollUtil.isNotEmpty(tenantIdList)) {
                 TenantContextHolder.setTenantIdList(tenantIdList);
             }
-            // 分页查询
-            //            PageResult<DeviceDO> deviceDOPageResult = deviceMapper.selectPage(pageReqVO);
-            //            return DeviceConvert.INSTANCE.convertPage(deviceDOPageResult);
         }
         DeviceBatchPageReqVO reqVO = DeviceConvert.INSTANCE.convert(pageReqVO);
         if (StrUtil.isNotBlank(pageReqVO.getSpaceId())) {
@@ -350,6 +347,20 @@ public class DeviceServiceImpl implements DeviceService {
         reqVO.setPageSize(pageReqVO.getPageSize());
         reqVO.setCategoryCode(pageReqVO.getCategoryCode());
         reqVO.setSpaceName(pageReqVO.getSpaceName());
+        if (StrUtil.isNotBlank(pageReqVO.getState()) && StrUtil.equals(pageReqVO.getState(), "alarm")) {
+            // 告警设备
+            reqVO.setState(null);
+            List<String> deviceIds = deviceMapper.getDeviceIdsByCategoryCode(List.of(reqVO.getCategoryCode()));
+            // 所有告警设备
+            CommonResult<List<String>> listCommonResult = securityApi.listAlarmDeviceId(deviceIds);
+            List<String> alarmDeviceIds = listCommonResult.getData();
+            if (CollUtil.isEmpty(alarmDeviceIds)) {
+                return PageResult.empty();
+            }
+            Optional.of(alarmDeviceIds)
+                    .filter(CollUtil::isNotEmpty)
+                    .ifPresent(reqVO::setDeviceIdList);
+        }
         PageResult<DeviceBatchPageVO> deviceDOPageResult = deviceMapper.selectBatchPage(reqVO);
         return DeviceBatchConvert.INSTANCE.convertPage(deviceDOPageResult);
     }
@@ -1491,8 +1502,14 @@ public class DeviceServiceImpl implements DeviceService {
         DeviceStatisticsRespVO respVO = deviceMapper.countDeviceState(reqVO);
         //告警数
         List<String> productIdList = productMapper.selectIdListByCategoryCode(pageReqVO.getCategoryCode());
+        List<String> deviceIds = deviceMapper.selectObjs(
+                Wrappers.<DeviceDO> lambdaQuery()
+                        .select(DeviceDO::getId)
+                        .in(DeviceDO::getProductId, productIdList)
+                        .eq(DeviceDO::getDeleted, 0)
+        );
         if (CollUtil.isNotEmpty(productIdList)) {
-            Long alarm = securityApi.countAlarmDevice(productIdList).getCheckedData();
+            Long alarm = securityApi.countAlarmDevice(deviceIds).getCheckedData();
             respVO.setAlarm(alarm);
         }
         return respVO;

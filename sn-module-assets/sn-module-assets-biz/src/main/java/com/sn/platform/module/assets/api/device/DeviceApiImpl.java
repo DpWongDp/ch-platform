@@ -8,6 +8,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Maps;
 import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
@@ -818,8 +819,13 @@ public class DeviceApiImpl implements DeviceApi {
             Optional.ofNullable(statusResult.getOnline()).ifPresent(respDTO::setOnline);
             Optional.ofNullable(statusResult.getOffline()).ifPresent(respDTO::setOffline);
         }
+        // 设备ID
+        List<String> deviceIds = deviceMapper.selectObjs(
+                Wrappers.<DeviceDO> lambdaQuery()
+                        .select(DeviceDO::getId)
+        );
         //统计告警数
-        Long alarm = securityApi.countAlarmDevice(List.of()).getCheckedData();
+        Long alarm = securityApi.countAlarmDevice(deviceIds).getCheckedData();
         Optional.ofNullable(alarm).ifPresent(respDTO::setAlarm);
         return success(respDTO);
 
