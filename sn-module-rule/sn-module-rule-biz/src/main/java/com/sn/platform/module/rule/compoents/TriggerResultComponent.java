@@ -50,7 +50,7 @@ public class TriggerResultComponent extends NodeComponent {
         }
         String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId();
         // 如果为-1，则不设置频率限制
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(rateLimiterCmpKey))) {
+        if (redisTemplate.hasKey(rateLimiterCmpKey)) {
             log.warn("[TriggerSwitchComponent], 限流， key: [{}]，不执行后续逻辑", rateLimiterCmpKey);
             ending();
             return;
@@ -154,12 +154,18 @@ public class TriggerResultComponent extends NodeComponent {
         StringBuilder sb = new StringBuilder();
         // [设备位置]【[产品名称][设备编号]】
         sb.append(device.getSpaceName()).append("【").append(productName).append(device.getDeviceCode()).append("】");
-        triggers.forEach(tri -> {
-            sb.append(tri.getName()).append(tri.getSymbol()).append(tri.getThreshold()).append("则触发告警，");
-        });
-        triggers.forEach(tri -> {
-            sb.append("当前").append(tri.getName()).append(tri.getValue()).append(tri.getUnit()).append("超出正常范围").append(";");
-        });
+        triggers.forEach(tri -> sb.append(tri.getName())
+                .append(tri.getSymbol())
+                .append(tri.getThreshold())
+                .append("则触发告警，")
+        );
+        triggers.forEach(tri -> sb.append("当前")
+                .append(tri.getName())
+                .append(tri.getValue())
+                .append(tri.getUnit())
+                .append("超出正常范围")
+                .append(";")
+        );
         return sb.toString();
     }
     
