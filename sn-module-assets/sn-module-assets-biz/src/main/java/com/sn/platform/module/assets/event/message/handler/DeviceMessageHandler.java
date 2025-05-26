@@ -328,8 +328,9 @@ public class DeviceMessageHandler {
             redisData.put(propertyKey, jsonValue);
         }
 
+        log.info("准备写入redis,设备编号：{}， 属性：{}", device.getDeviceCode(), JSONUtil.toJsonStr(redisData));
         // 批量写入Redis
         redisTemplate.opsForHash().putAll(redisKey, redisData);
-        redisTemplate.expire(redisKey, 30, TimeUnit.DAYS);
+        log.info("写入redis成功, redis_key:{}", redisKey);
     }
 }
