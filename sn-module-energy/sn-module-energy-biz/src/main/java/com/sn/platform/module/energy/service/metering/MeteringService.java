@@ -116,6 +116,16 @@ public interface MeteringService {
      * @return
      */
     PageResult<DeviceLevelRespVO> meteringDeviceReport(DeviceLevelPageReqVO reqVO);
+
+    /**
+     * 实时抄表 （从redis获取数据）
+     *
+     * @param reqVO 请求参数
+     * @return
+     */
+    PageResult<DeviceLevelRespVO> meteringDeviceReportFromRedis(DeviceLevelPageReqVO reqVO);
+
+
     /**
      * 区域(电,水,气)对比-饼图,排名
      *

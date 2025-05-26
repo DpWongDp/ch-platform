@@ -37,7 +37,7 @@ public class MeteringReportController {
     @Operation(summary = "实时抄表")
     public CommonResult<PageResult<DeviceLevelRespVO>> meteringDeviceReport(@RequestBody DeviceLevelPageReqVO reqVO) {
         try {
-            return CommonResult.success(meteringService.meteringDeviceReport(reqVO));
+            return CommonResult.success(meteringService.meteringDeviceReportFromRedis(reqVO));
         } catch (Exception e) {
             log.error("实时抄表统计异常", e);
             return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(), e.getMessage());

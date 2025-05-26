@@ -8,6 +8,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONException;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
@@ -165,6 +166,8 @@ public class MeteringServiceImpl implements MeteringService {
     private LocationService locationService;
 
     private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private static final String PROPERTIES_KEY_PREFIX = "device:properties";
 
     @Override
     public Long createMetering(MeteringCreateReqVO createReqVO) {
@@ -513,6 +516,83 @@ public class MeteringServiceImpl implements MeteringService {
                 }
             }
         }
+        return deviceLevelRespVOPageResult;
+    }
+
+    @Override
+    public PageResult<DeviceLevelRespVO> meteringDeviceReportFromRedis(DeviceLevelPageReqVO reqVO) {
+        // 根据传进的父节点id拿到当前父节点下的所有设备信息
+        PageResult<DeviceLevelDO> listPageResult = deviceLevelMapper.selectPage1(reqVO);
+        // 转换成响应对象
+        PageResult<DeviceLevelRespVO> deviceLevelRespVOPageResult = DeviceLevelConvert.INSTANCE.convertPage(listPageResult);
+
+        if (!deviceLevelRespVOPageResult.getList().isEmpty()) {
+            // 拿到所有设备的产品id
+            Set<String> deviceIdSet = deviceLevelRespVOPageResult.getList()
+                    .stream().map(DeviceLevelRespVO::getDeviceId)
+                    .filter(StrUtil::isNotBlank)
+                    .collect(Collectors.toSet());
+            if (CollUtil.isEmpty(deviceIdSet)) {
+                // 设备不存在
+                return deviceLevelRespVOPageResult;
+            }
+
+            List<DeviceRespDTO> deviceRespDTOList = deviceApi.getDeviceListByIds(deviceIdSet).getCheckedData();
+            if (CollUtil.isEmpty(deviceRespDTOList)) {
+                // 设备不存在
+                return deviceLevelRespVOPageResult;
+            }
+
+            List<ElectricMeterDocument> electricMeterDocumentList = new ArrayList<>();
+            for (DeviceRespDTO respDTO : deviceRespDTOList) {
+                String redisKey = String.format("%s:%s:%s",
+                        PROPERTIES_KEY_PREFIX,
+                        respDTO.getProductId(),
+                        respDTO.getDeviceCode());
+                Map<Object, Object> propertiesMap = redisUtil.hmget(redisKey);
+                try {
+                    Map<String, Object> map = this.extractMeterReading(propertiesMap);
+                    // 将value属性赋值给ElectricMeterDocument对象
+                    ElectricMeterDocument electricMeterDocument = new ElectricMeterDocument();
+                    electricMeterDocument.setDeviceId(respDTO.getId());
+                    electricMeterDocument.setDeviceCode(respDTO.getDeviceCode());
+                    electricMeterDocument.setTotal((BigDecimal) map.get("value"));
+                    Object timeObj = map.get("timeStamp");
+
+                    if (ObjectUtil.isNotNull(timeObj)){
+                        LocalDateTime collectionTime = Instant.ofEpochMilli(((Number) timeObj).longValue())
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDateTime();
+                        electricMeterDocument.setCollectionTime(collectionTime);
+                    }
+
+                    electricMeterDocumentList.add(electricMeterDocument);
+                } catch (Exception e){
+                    log.error("物模型属性解析失败，异常原因：{}", e.getMessage());
+                    return deviceLevelRespVOPageResult;
+                }
+            }
+
+            List<DeviceLevelRespVO> respVOPageResultList = deviceLevelRespVOPageResult.getList();
+            respVOPageResultList.forEach(deviceLevelResp -> {
+                // 遍历并找到deviceId相同的
+                for (ElectricMeterDocument currentElectric : electricMeterDocumentList) {
+                    if (!StrUtil.equals(deviceLevelResp.getDeviceId(), currentElectric.getDeviceId())) {
+                        continue;
+                    }
+                    deviceLevelResp.setRespVO(currentElectric);
+                }
+
+                for (DeviceRespDTO respDTO : deviceRespDTOList) {
+                    if (!StrUtil.equals(deviceLevelResp.getDeviceId(), respDTO.getId())) {
+                        continue;
+                    }
+                    deviceLevelResp.setSpaceName(respDTO.getSpaceName());
+                    deviceLevelResp.setThirdId(respDTO.getThirdId());
+                }
+            });
+        }
+
         return deviceLevelRespVOPageResult;
     }
 
@@ -2458,6 +2538,43 @@ public class MeteringServiceImpl implements MeteringService {
         return allValue;
     }
 
+    private Map<String, Object> extractMeterReading(Object properties) throws Exception {
+        try {
+            // 解析第一层属性
+            Map<?, ?> outerMap = JSONUtil.toBean(JSONUtil.toJsonStr(properties), Map.class);
+            Object wpValue = outerMap.get("WP");
 
+            Map<String, Object> resultMap = new HashMap<>();
+            resultMap.put("value", new BigDecimal(0));
+
+            if (ObjectUtil.isNull(wpValue)) {
+                log.error("物模型缺少WP属性");
+                return resultMap;
+            }
+
+            // 解析嵌套的value结构
+            Map<?, ?> innerMap = JSONUtil.toBean(wpValue.toString(), Map.class);
+            Object realValue = innerMap.get("value");
+            Object timeStamp = innerMap.get("timestamp");
+
+            resultMap.put("timeStamp", timeStamp);
+
+            if (ObjectUtil.isNull(realValue)) {
+                log.error("WP属性中缺少value字段");
+                return resultMap;
+            }
+
+            BigDecimal value = new BigDecimal(realValue.toString())
+                    .setScale(2, RoundingMode.HALF_UP);
+            resultMap.put("value", value);
+            resultMap.put("timeStamp", timeStamp);
+            return resultMap;
+
+        } catch (JSONException e) {
+            throw new Exception("JSON解析失败: " + e.getMessage());
+        } catch (NumberFormatException e) {
+            throw new Exception("数值格式错误: " + e.getMessage());
+        }
+    }
 }
 
