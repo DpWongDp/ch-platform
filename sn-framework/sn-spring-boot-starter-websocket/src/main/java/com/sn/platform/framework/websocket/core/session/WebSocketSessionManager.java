@@ -50,4 +50,9 @@ public interface WebSocketSessionManager {
      */
     Collection<WebSocketSession> getSessionList(Integer userType, Long userId);
 
+    /**
+     * 获取所有匿名的 session 列表
+     * @return session 列表
+     */
+    Collection<WebSocketSession> getAnonymousSessionList();
 }

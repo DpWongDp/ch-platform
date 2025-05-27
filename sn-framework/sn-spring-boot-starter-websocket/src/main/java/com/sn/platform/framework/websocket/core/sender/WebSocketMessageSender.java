@@ -49,4 +49,14 @@ public interface WebSocketMessageSender {
         send(sessionId, messageType, JsonUtils.toJsonString(messageContent));
     }
 
+    /**
+     * 发送消息给匿名用户 (广播到所有不需要认证的用户)
+     * @param messageType 消息类型
+     * @param messageContent 消息内容，JSON 格式
+     */
+    default void sendObject(String messageType, Object messageContent) {
+        send(null, null, messageType, JsonUtils.toJsonString(messageContent));
+    }
+
+
 }

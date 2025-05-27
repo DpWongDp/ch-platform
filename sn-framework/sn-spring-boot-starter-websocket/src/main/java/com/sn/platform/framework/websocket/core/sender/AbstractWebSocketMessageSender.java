@@ -62,6 +62,9 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
             sessions = (List<WebSocketSession>) sessionManager.getSessionList(userType, userId);
         } else if (userType != null) {
             sessions = (List<WebSocketSession>) sessionManager.getSessionList(userType);
+        } else if (userType == null && userId == null) {
+            // 不需要登录的用户
+            sessions = (List<WebSocketSession>) sessionManager.getAnonymousSessionList();
         }
         if (CollUtil.isEmpty(sessions)) {
             log.info("[send][sessionId({}) userType({}) userId({}) messageType({}) messageContent({}) 未匹配到会话]",

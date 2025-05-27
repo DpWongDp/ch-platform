@@ -1,6 +1,7 @@
 package com.sn.platform.framework.websocket.core.session;
 
 import cn.hutool.core.collection.CollUtil;
+import com.fasterxml.jackson.databind.introspect.Annotated;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.framework.websocket.core.util.WebSocketFrameworkUtils;
@@ -37,6 +38,12 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
     private final ConcurrentMap<Integer, ConcurrentMap<Long, CopyOnWriteArrayList<WebSocketSession>>> userSessions
             = new ConcurrentHashMap<>();
 
+    /**
+     * 匿名用户会话映射（未登录用户）
+     */
+    protected final ConcurrentMap<String, WebSocketSession> anonymousUserSessions = new ConcurrentHashMap<>();
+
+
     @Override
     public void addSession(WebSocketSession session) {
         // 添加到 idSessions 中
@@ -44,6 +51,7 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
         // 添加到 userSessions 中
         LoginUser user = WebSocketFrameworkUtils.getLoginUser(session);
         if (user == null) {
+            anonymousUserSessions.put(session.getId(), session);
             return;
         }
         ConcurrentMap<Long, CopyOnWriteArrayList<WebSocketSession>> userSessionsMap = userSessions.get(user.getUserType());
@@ -70,6 +78,7 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
         // 移除从 idSessions 中
         LoginUser user = WebSocketFrameworkUtils.getLoginUser(session);
         if (user == null) {
+            anonymousUserSessions.remove(session.getId());
             return;
         }
         ConcurrentMap<Long, CopyOnWriteArrayList<WebSocketSession>> userSessionsMap = userSessions.get(user.getUserType());
@@ -120,6 +129,11 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
         }
         CopyOnWriteArrayList<WebSocketSession> sessions = userSessionsMap.get(userId);
         return CollUtil.isNotEmpty(sessions) ? new ArrayList<>(sessions) : new ArrayList<>();
+    }
+
+    @Override
+    public Collection<WebSocketSession> getAnonymousSessionList() {
+        return new ArrayList<>(anonymousUserSessions.values());
     }
 
 }
