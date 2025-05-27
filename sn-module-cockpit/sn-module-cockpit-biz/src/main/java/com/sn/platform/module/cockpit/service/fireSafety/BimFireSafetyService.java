@@ -2,6 +2,7 @@ package com.sn.platform.module.cockpit.service.fireSafety;
 
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.security.api.alarm.dto.AlarmRecordSaveReqDTO;
 import com.sn.platform.module.security.api.security.dto.AlarmRecordPageReqDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 
@@ -97,4 +98,11 @@ public interface BimFireSafetyService {
      * @return 告警记录信息
      */
     BimResultVO getAlarmRecord(String id);
+
+    /**
+     * 处理告警记录
+     * @param alarmRecordSaveReqDTO 处理信息实体类
+     * @return 处理结果
+     */
+    BimResultVO dealAlarmRecord(AlarmRecordSaveReqDTO alarmRecordSaveReqDTO);
 }

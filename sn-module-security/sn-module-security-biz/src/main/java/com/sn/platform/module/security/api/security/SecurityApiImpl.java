@@ -21,6 +21,7 @@ import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonProportionDataRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
+import com.sn.platform.module.security.api.alarm.dto.AlarmRecordSaveReqDTO;
 import com.sn.platform.module.security.api.security.dto.*;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmCountRespVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventExportReqVO;
@@ -29,6 +30,7 @@ import com.sn.platform.module.security.controller.admin.alarmrecord.report.Cockp
 import com.sn.platform.module.security.controller.admin.alarmrecord.report.ReportAlarmReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordRespVO;
+import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordSaveReqVO;
 import com.sn.platform.module.security.convert.alarm.AlarmEventConvert;
 import com.sn.platform.module.security.convert.weatherstation.WeatherStationConvert;
 import com.sn.platform.module.security.dal.dataobject.alarm.AlarmEventDO;
@@ -563,5 +565,13 @@ public class SecurityApiImpl implements SecurityApi {
     public CommonResult<AlarmRecordRespDTO> getAlarmRecord(String id) {
         AlarmRecordRespVO alarmRecord = alarmRecordService.getAlarmRecord(id);
         return success(BeanUtil.toBean(alarmRecord, AlarmRecordRespDTO.class));
+    }
+
+    @Override
+    public CommonResult<Boolean> dealAlarmRecord(AlarmRecordSaveReqDTO alarmRecordSaveReqDTO) {
+        AlarmRecordSaveReqVO alarmRecordSaveReqVO = new AlarmRecordSaveReqVO();
+        BeanUtil.copyProperties(alarmRecordSaveReqDTO, alarmRecordSaveReqVO);
+        alarmRecordService.updateAlarmRecord(alarmRecordSaveReqVO);
+        return CommonResult.success(true);
     }
 }

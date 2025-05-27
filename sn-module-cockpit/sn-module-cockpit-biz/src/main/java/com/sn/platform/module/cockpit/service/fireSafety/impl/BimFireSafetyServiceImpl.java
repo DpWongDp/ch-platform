@@ -15,8 +15,10 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.ProductTypeDeviceV
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.firesafety.AlarmRecordCountRespVO;
 import com.sn.platform.module.cockpit.enums.AlarmTypeEnum;
 import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
+import com.sn.platform.module.cockpit.enums.UserEnum;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.security.api.alarm.dto.AlarmRecordSaveReqDTO;
 import com.sn.platform.module.security.api.security.SecurityApi;
 import com.sn.platform.module.security.api.security.dto.*;
 import lombok.AllArgsConstructor;
@@ -234,6 +236,18 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
         vo.setCode("200");
         AlarmRecordRespDTO data = securityApi.getAlarmRecord(id).getCheckedData();
         vo.setMsg(data);
+        return vo;
+    }
+
+    @Override
+    public BimResultVO dealAlarmRecord(AlarmRecordSaveReqDTO alarmRecordSaveReqDTO) {
+        alarmRecordSaveReqDTO.setHandlerId(UserEnum.FJ_ADMIN.getUserId());
+        alarmRecordSaveReqDTO.setHandlerName(UserEnum.FJ_ADMIN.getUserName());
+        Boolean dealResult = securityApi.dealAlarmRecord(alarmRecordSaveReqDTO).getCheckedData();
+
+        BimResultVO vo = new BimResultVO();
+        vo.setCode("200");
+        vo.setMsg(dealResult);
         return vo;
     }
 }

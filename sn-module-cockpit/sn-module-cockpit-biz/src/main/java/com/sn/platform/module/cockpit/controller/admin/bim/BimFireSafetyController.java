@@ -7,6 +7,7 @@ import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.firesafety.AlarmRecordPageReqVO;
 import com.sn.platform.module.cockpit.service.fireSafety.BimFireSafetyService;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
+import com.sn.platform.module.security.api.alarm.dto.AlarmRecordSaveReqDTO;
 import com.sn.platform.module.security.api.security.dto.AlarmRecordPageReqDTO;
 import com.sn.platform.module.security.api.security.dto.BimAlarmQueryReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -154,5 +155,12 @@ public class BimFireSafetyController {
     @PermitAll
     public String getAlarmRecord(@RequestParam("id") String id){
         return JSONUtil.toJsonStr(bimFireSafetyService.getAlarmRecord(id));
+    }
+
+    @PostMapping("/alarm/deal-alarm-record")
+    @Operation(summary = "告警记录处理")
+    @PermitAll
+    public String dealAlarmRecord(@RequestBody AlarmRecordSaveReqDTO alarmRecordSaveReqDTO){
+        return JSONUtil.toJsonStr(bimFireSafetyService.dealAlarmRecord(alarmRecordSaveReqDTO));
     }
 }

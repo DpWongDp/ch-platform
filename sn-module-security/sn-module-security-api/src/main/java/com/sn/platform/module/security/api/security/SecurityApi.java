@@ -6,6 +6,7 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
+import com.sn.platform.module.security.api.alarm.dto.AlarmRecordSaveReqDTO;
 import com.sn.platform.module.security.api.security.dto.*;
 import com.sn.platform.module.security.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
@@ -208,5 +209,9 @@ public interface SecurityApi {
     @GetMapping(PREFIX + "/get/record")
     @Operation(summary = "获取告警记录详情")
     CommonResult<AlarmRecordRespDTO> getAlarmRecord(@RequestParam("id") String id);
+
+    @PostMapping(PREFIX + "/alarm/deal-alarm-record")
+    @Operation(summary = "获取告警记录详情")
+    CommonResult<Boolean> dealAlarmRecord(@RequestBody AlarmRecordSaveReqDTO alarmRecordSaveReqDTO);
 
 }
