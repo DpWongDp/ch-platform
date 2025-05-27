@@ -16,6 +16,7 @@ import com.alibaba.fastjson.TypeReference;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -1505,7 +1506,8 @@ public class DeviceServiceImpl implements DeviceService {
         List<String> deviceIds = deviceMapper.selectObjs(
                 Wrappers.<DeviceDO> lambdaQuery()
                         .select(DeviceDO::getId)
-                        .in(DeviceDO::getProductId, productIdList)
+                        // 添加非空判断：仅当 productIdList 非空时，添加 in 条件
+                        .in(CollectionUtils.isNotEmpty(productIdList), DeviceDO::getProductId, productIdList)
                         .eq(DeviceDO::getDeleted, 0)
         );
         if (CollUtil.isNotEmpty(productIdList)) {
