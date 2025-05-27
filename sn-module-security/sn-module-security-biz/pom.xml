@@ -126,6 +126,12 @@
             <artifactId>sn-spring-boot-starter-mq</artifactId>
         </dependency>
 
+        <!-- websocket -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-websocket</artifactId>
+        </dependency>
+
         <!-- Test 测试相关 -->
         <dependency>
             <groupId>com.sn.platform</groupId>
