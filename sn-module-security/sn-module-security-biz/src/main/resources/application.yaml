@@ -99,6 +99,20 @@ sn:
     description: 提供管理员管理的所有功能
     version: ${sn.info.version}
     base-package: ${sn.info.base-package}
+  websocket:
+    enable: true # websocket的开关
+    prefix: ch_
+    path: /security/ws # 路径
+    sender-type: redis # 消息发送的类型，可选值为 local、redis、rocketmq、kafka、rabbitmq
+    sender-rocketmq:
+      topic: ${spring.application.name}-websocket # 消息发送的 RocketMQ Topic
+      consumer-group: ${spring.application.name}-websocket-consumer # 消息发送的 RocketMQ Consumer Group
+    sender-rabbitmq:
+      exchange: ${spring.application.name}-websocket-exchange # 消息发送的 RabbitMQ Exchange
+      queue: ${spring.application.name}-websocket-queue # 消息发送的 RabbitMQ Queue
+    sender-kafka:
+      topic: ${spring.application.name}-websocket # 消息发送的 Kafka Topic
+      consumer-group: ${spring.application.name}-websocket-consumer # 消息发送的 Kafka Consumer Group
   codegen:
     base-package: com.sn.platform
     db-schemas: ${spring.datasource.dynamic.datasource.master.name}
