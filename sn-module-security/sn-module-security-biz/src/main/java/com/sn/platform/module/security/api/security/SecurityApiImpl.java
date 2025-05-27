@@ -52,6 +52,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -490,6 +491,12 @@ public class SecurityApiImpl implements SecurityApi {
         return success(respDTO);
     }
 
+    @Cacheable(
+            value = "security_alarm",
+            key = "'count_alarm_device:' + T(org.apache.commons.codec.digest.DigestUtils).md5Hex(" +
+                    "#deviceIds?.isEmpty() ? 'none' : #deviceIds.stream().sorted().collect(T(java.util.stream.Collectors).joining(',')))",
+            unless = "#result == null"
+    )
     @Override
     public CommonResult<Long> countAlarmDevice(List<String> deviceIds) {
         // 统计逻辑：未确认且非故障告警的告警记录数并按设备id去重
