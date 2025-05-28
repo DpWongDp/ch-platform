@@ -59,6 +59,15 @@ public class EnergyCalculationJob {
     }
 
     /**
+     * 当天水电表起始读数处理任务
+     */
+    @XxlJob("processElectricAndWaterJob")
+    public void processElectricAndWaterJob() {
+        processEnergyData(EnergyTypeEnum.electric, Arrays.asList(ELECTRIC_PRODUCT, ELECTRIC_METER));
+        processEnergyData(EnergyTypeEnum.water, Collections.singletonList(WATER_METER));
+    }
+
+    /**
      * 统一能源数据处理方法
      */
     private void processEnergyData(EnergyTypeEnum energyType, List<String> productCodes) {
