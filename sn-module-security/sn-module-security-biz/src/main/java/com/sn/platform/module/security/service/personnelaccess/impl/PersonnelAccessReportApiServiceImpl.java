@@ -68,7 +68,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         LocalDateTime endOfDay = todayRange[1];
 
         // 今日统计
-        Long totalToday = getTodayStatistics(deviceIdList, startOfDay, endOfDay);
+        Long totalToday = getTodayStatistics(deviceIdList, startOfDay, endOfDay, result);
         result.setTotalToday(totalToday);
 
         // 获取本月的开始和结束时间
@@ -120,11 +120,13 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
     }
 
     // 获取今日统计
-    private Long getTodayStatistics(List<String> deviceIdList, LocalDateTime startOfDay, LocalDateTime endOfDay) {
+    private Long getTodayStatistics(List<String> deviceIdList, LocalDateTime startOfDay, LocalDateTime endOfDay, ComeGoStatisticsRespDTO result) {
         Long visitorGoToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
         Long insiderGoToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
         Long visitorComeToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
         Long insiderComeToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+        result.setVisitorGo(visitorGoToday);
+        result.setVisitorCome(visitorComeToday);
         return visitorGoToday + insiderGoToday + visitorComeToday + insiderComeToday;
     }
 
