@@ -24,6 +24,7 @@ import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,6 +45,7 @@ import java.util.Map;
 @RequestMapping("/cockpit/bim")
 @RestController
 @Validated
+@Slf4j
 public class BimEnergyController {
 
     private final MeteringOverviewApi meteringOverviewApi;
@@ -55,10 +57,51 @@ public class BimEnergyController {
     @GetMapping("/energyLocationAnalysis/countRateByBuilding")
     @Operation(summary = "能耗排名", description = "能源类型获取房建、洞库下各区域的用电量，排名及其占比")
     @PermitAll
-    public String countCarportStateList(@RequestParam("energyType") Integer energyType) {
+    public String countCarportStateList(@RequestParam("energyType") Integer energyType,
+                                        @RequestParam(value = "interval") String interval) {
         BimResultVO vo = new BimResultVO();
         List<EnergyRankingVO> result = Lists.newArrayList();
-        // total
+
+
+        DateIntervalEnum intervalEnum = DateIntervalEnum.valueOf(Integer.parseInt(interval));
+        switch (intervalEnum) {
+            case DAY:    // 天级统计
+                LocalDateTime[] today = LocalDateTimeUtils.today();
+                List<EnergyUsageOverViewDTO> todayList = meteringOverviewApi.getBuildingEnergyUsage(energyType,
+                        today[0],today[1]).getCheckedData();
+                todayList.forEach(item -> {
+                    EnergyRankingVO energyRankingVO = new EnergyRankingVO();
+                    energyRankingVO.setName(item.getName());
+                    energyRankingVO.setTotal(item.getUsage());
+                    result.add(energyRankingVO);
+                });
+                break;
+            case MONTH:  // 月级统计
+                LocalDateTime[] thisMonth = LocalDateTimeUtils.thisMonth();
+                List<EnergyUsageOverViewDTO> thisMonthList = meteringOverviewApi.getBuildingEnergyUsage(energyType,
+                        thisMonth[0],thisMonth[1]).getCheckedData();
+                thisMonthList.forEach(item -> {
+                    EnergyRankingVO energyRankingVO = new EnergyRankingVO();
+                    energyRankingVO.setName(item.getName());
+                    energyRankingVO.setTotal(item.getUsage());
+                    result.add(energyRankingVO);
+                });
+                break;
+            case YEAR:   // 年级统计
+                LocalDateTime[] thisYear = LocalDateTimeUtils.thisYear();
+                List<EnergyUsageOverViewDTO> currentYearList = meteringOverviewApi.getBuildingEnergyUsage(energyType,
+                        thisYear[0], thisYear[1]).getCheckedData();
+                currentYearList.forEach(item -> {
+                    EnergyRankingVO energyRankingVO = new EnergyRankingVO();
+                    energyRankingVO.setName(item.getName());
+                    energyRankingVO.setTotal(item.getUsage());
+                    result.add(energyRankingVO);
+                });
+                break;
+        }
+
+
+      /*  // total
         List<EnergyUsageOverViewDTO> totalList = meteringOverviewApi.getBuildingEnergyUsage(energyType,
                 null, null).getCheckedData();
         totalList.forEach(item -> {
@@ -111,7 +154,7 @@ public class BimEnergyController {
             if(item.getName().equals(li.getName())){
                 item.setToday(li.getUsage());
             }
-        }));
+        }));*/
         // 根据总用量倒序
         result.sort((a, b) -> b.getTotal().compareTo(a.getTotal()));
 
