@@ -986,11 +986,11 @@ public class MeteringServiceImpl implements MeteringService {
 
                 // 提取第一个total
                 TopHits firstHitsAgg = bucket.getAggregations().get("first_total");
-                BigDecimal firstTotal = extractTotalFromHits(firstHitsAgg).setScale(2,RoundingMode.HALF_UP);
+                BigDecimal firstTotal = extractTotalFromHits(firstHitsAgg, true).setScale(2,RoundingMode.HALF_UP);
 
                 // 提取最后一个total
                 TopHits lastHitsAgg = bucket.getAggregations().get("last_total");
-                BigDecimal lastTotal = extractTotalFromHits(lastHitsAgg).setScale(2,RoundingMode.HALF_UP);
+                BigDecimal lastTotal = extractTotalFromHits(lastHitsAgg, false).setScale(2,RoundingMode.HALF_UP);
 
                 DeviceLevelRespVO deviceLevelRespVO = new DeviceLevelRespVO();
                 // 获取 id
@@ -1046,18 +1046,43 @@ public class MeteringServiceImpl implements MeteringService {
         return result;
     }
 
-    private BigDecimal extractTotalFromHits(TopHits hitsAgg) {
+    private BigDecimal extractTotalFromHits(TopHits hitsAgg, Boolean isFirstTotal) {
         if (hitsAgg.getHits().getHits().length == 0) {
-            // 根据需求处理无数据情况
-            return BigDecimal.ZERO;
+            return BigDecimal.ZERO; // 无数据时返回零或根据需求处理
         }
-        Object totalValue = hitsAgg.getHits().getHits()[0].getSourceAsMap().get("total");
-        if (totalValue instanceof Integer) {
-            return BigDecimal.valueOf((Integer) totalValue);
-        } else if (totalValue instanceof Double) {
-            return BigDecimal.valueOf((Double) totalValue);
+
+        // 获取 total 和 value 字段的值
+        Map<String, Object> source = hitsAgg.getHits().getHits()[0].getSourceAsMap();
+        Object totalValue = source.get("total");
+        Object usedValue = source.get("value");
+
+        // 统一转换为 BigDecimal 并计算
+        try {
+            BigDecimal total = convertToBigDecimal(totalValue);
+            BigDecimal used = convertToBigDecimal(usedValue);
+
+            // 根据 isLastTotal 决定是否减去 usedValue
+            return isFirstTotal ? total.subtract(used) : total;
+
+        } catch (Exception e) {
+            throw new RuntimeException("[extractTotalFromHits] 数据解析失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 统一转换数值为 BigDecimal（支持 Integer、Long、Double、String 等类型）
+     */
+    private BigDecimal convertToBigDecimal(Object value) {
+        if (value instanceof Integer) {
+            return BigDecimal.valueOf((Integer) value);
+        } else if (value instanceof Long) {
+            return BigDecimal.valueOf((Long) value);
+        } else if (value instanceof Double) {
+            return BigDecimal.valueOf((Double) value);
+        } else if (value instanceof String) {
+            return new BigDecimal((String) value);
         } else {
-            throw exception("[extractTotalFromHits]数据类型转换失败");
+            throw new IllegalArgumentException("不支持的数据类型: " + value.getClass().getName());
         }
     }
 
