@@ -125,6 +125,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         Long insiderGoToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
         Long visitorComeToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
         Long insiderComeToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+        result.setInsiderCome(insiderComeToday);
+        result.setInsiderGo(insiderGoToday);
         result.setVisitorGo(visitorGoToday);
         result.setVisitorCome(visitorComeToday);
         return visitorGoToday + insiderGoToday + visitorComeToday + insiderComeToday;
