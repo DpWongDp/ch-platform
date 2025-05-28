@@ -42,13 +42,36 @@
 
     <select id="countFinishRate" resultType="com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO">
         SELECT COUNT(*) total,
-        COUNT(IF(status = 3,1,NULL)) complete,
+        COUNT(IF(status = 3,1,NULL)) completed,
         COUNT(IF(status != 3,1,NULL)) uncompleted
         FROM maintenance_template_order
         <where>
-            <if test="dto.startTime != null and dto.endTime != null">
-                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
-            </if>
+            <choose>
+                <!-- 今日 -->
+                <when test="dto.interval == 0">
+                    AND create_time BETWEEN
+                    DATE_FORMAT(CURDATE(), '%Y-%m-%d 00:00:00')
+                    AND DATE_FORMAT(CURDATE(), '%Y-%m-%d 23:59:59')
+                </when>
+                <!-- 本月 -->
+                <when test="dto.interval == 1">
+                    AND create_time BETWEEN
+                    DATE_FORMAT(CURDATE(), '%Y-%m-01 00:00:00')
+                    AND LAST_DAY(CURDATE()) + INTERVAL 1 DAY - INTERVAL 1 SECOND
+                </when>
+                <!-- 本年 -->
+                <when test="dto.interval == 3">
+                    AND create_time BETWEEN
+                    DATE_FORMAT(CURDATE(), '%Y-01-01 00:00:00')
+                    AND DATE_FORMAT(CURDATE(), '%Y-12-31 23:59:59')
+                </when>
+                <!-- 默认保留原始时间范围参数 -->
+                <otherwise>
+                    <if test="dto.startTime != null and dto.endTime != null">
+                        AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+                    </if>
+                </otherwise>
+            </choose>
         </where>
     </select>
     <select id="countByMonth"
