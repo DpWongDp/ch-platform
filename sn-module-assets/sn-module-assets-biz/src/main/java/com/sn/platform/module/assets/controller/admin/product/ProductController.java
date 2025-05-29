@@ -8,6 +8,7 @@ import com.sn.platform.framework.operatelog.core.annotations.OperateLog;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.*;
 import com.sn.platform.module.assets.convert.product.ProductConvert;
+import com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO;
 import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
 import com.sn.platform.module.assets.service.product.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -140,4 +141,11 @@ public class ProductController {
         ExcelUtils.write(response, "产品信息.xls", "数据", ProductExcelVO.class, datas);
     }
 
+    @GetMapping("/get-category-by-id")
+    @Operation(summary = "根据产品id获取分类信息", description = "根据产品id获取分类信息")
+    @PreAuthorize("@ss.hasPermission('assets:product:query')")
+    public CommonResult<ProductCategoryDO> getCategoryById(@RequestParam(value = "productId") String productId ) {
+        ProductCategoryDO productCategory = productService.getCategoryByProductId(productId);
+        return success(productCategory);
+    }
 }

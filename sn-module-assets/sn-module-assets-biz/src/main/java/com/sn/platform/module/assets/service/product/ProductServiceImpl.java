@@ -220,4 +220,9 @@ public class ProductServiceImpl implements ProductService {
         }
     }
 
+    @Override
+    public ProductCategoryDO getCategoryByProductId(String productId) {
+        return productMapper.getCategoryById(productId);
+    }
+
 }

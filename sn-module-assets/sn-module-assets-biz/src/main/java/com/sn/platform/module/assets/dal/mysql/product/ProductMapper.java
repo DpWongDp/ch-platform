@@ -6,6 +6,7 @@ import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductExportReqVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductPageReqVO;
+import com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO;
 import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -57,5 +58,7 @@ public interface ProductMapper extends BaseMapperX<ProductDO> {
     List<Long> selectListByProductCategoryId(@Param("productCategoryId") Long productCategoryId);
 
     List<String> selectIdListByCategoryCode(@Param("categoryCode") String categoryCode);
+
+    ProductCategoryDO getCategoryById(@Param(value = "productId") String productId);
 
 }

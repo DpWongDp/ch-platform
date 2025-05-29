@@ -6,8 +6,10 @@ import com.sn.platform.module.assets.controller.admin.product.vo.product.Product
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductExportReqVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductPageReqVO;
 import com.sn.platform.module.assets.controller.admin.product.vo.product.ProductUpdateReqVO;
+import com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO;
 import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
 import jakarta.validation.Valid;
+import org.apache.commons.math3.stat.descriptive.summary.Product;
 
 import java.util.Collection;
 import java.util.List;
@@ -107,4 +109,6 @@ public interface ProductService {
      * 获取 baseMapper
      */
     BaseMapperX<ProductDO> getBaseMapper();
+
+    ProductCategoryDO getCategoryByProductId(String productId);
 }

@@ -24,4 +24,13 @@
         where apc.category_code = #{categoryCode}
     </select>
 
+    <select id="getCategoryById" resultType="com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO">
+        SELECT
+            APC.*
+        FROM
+            assets_product AP
+                INNER JOIN assets_product_category APC ON AP.classified_id = APC.id
+        WHERE
+            AP.id = #{productId}
+    </select>
 </mapper>
