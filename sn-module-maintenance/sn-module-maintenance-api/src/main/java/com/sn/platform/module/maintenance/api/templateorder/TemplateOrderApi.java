@@ -57,4 +57,8 @@ public interface TemplateOrderApi {
     @PostMapping(PREFIX + "/count/rate/day")
     @Operation(summary = "统计某月每一天的维保工单完成率")
     CommonResult<List<OrderCompletedRateRespDTO>> countRateByDay(@RequestBody CountOrderStatusReqDTO reqDTO);
+
+    @PostMapping(PREFIX + "/repairAnalysis/countByInterval")
+    @Operation(summary = "统计某月每一天的维保工单数")
+    CommonResult<List<OrderDayCountRespDTO>> countByInterval(@RequestBody BaseCountDTO countDTO);
 }

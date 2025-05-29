@@ -41,4 +41,8 @@ public interface PatrolOrderApi {
     @Operation(summary = "统计某月下每天巡检工单数")
     CommonResult<List<OrderDayCountRespDTO>> countByDay(@RequestBody BaseCountDTO countDTO);
 
+    @PostMapping(PREFIX + "/repairAnalysis/countByInterval")
+    @Operation(summary = "统计某月每一天的巡检工单数")
+    CommonResult<List<OrderDayCountRespDTO>> countByInterval(@RequestBody BaseCountDTO countDTO);
+
 }

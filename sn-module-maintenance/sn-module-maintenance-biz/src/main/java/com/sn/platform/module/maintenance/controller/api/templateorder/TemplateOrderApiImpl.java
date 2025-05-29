@@ -102,4 +102,15 @@ public class TemplateOrderApiImpl implements TemplateOrderApi {
         });
         return success(resultList);
     }
+
+    @Override
+    public CommonResult<List<OrderDayCountRespDTO>> countByInterval(BaseCountDTO countDTO) {
+        if(ObjectUtil.isNotNull(countDTO.getTenantId())){
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(countDTO.getTenantId());
+        }else {
+            TenantContextHolder.setIgnore(true);
+        }
+        return success(templateOrderMapper.countByInterval(countDTO));
+    }
 }

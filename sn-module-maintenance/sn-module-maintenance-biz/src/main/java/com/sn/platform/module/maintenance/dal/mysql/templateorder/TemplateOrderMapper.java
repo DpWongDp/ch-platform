@@ -213,4 +213,10 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
      * @return 统计结果
      */
     List<OrderCompletedRateRespDTO> countRateByDay(@Param("reqBO") RepairOrderCountReqBO reqBO);
+
+    /**
+     * 按天统计工单数量
+     * @return 每天的工单数量统计
+     */
+    List<OrderDayCountRespDTO> countByInterval(@Param("dto") BaseCountDTO countDTO);
 }

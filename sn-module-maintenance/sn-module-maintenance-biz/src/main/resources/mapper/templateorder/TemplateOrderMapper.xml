@@ -164,4 +164,33 @@
         IN ('0', '1', '2')
     </select>
 
+    <select id="countByInterval" resultType="com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO">
+
+        SELECT
+        <choose>
+            <when test="dto.interval == 0">
+                DATE_FORMAT(create_time, '%H') as dimension,  -- 按小时分组
+            </when>
+            <when test="dto.interval == 1">
+                DATE_FORMAT(create_time, '%d') as dimension,  -- 按天分组
+            </when>
+            <when test="dto.interval == 3">
+                DATE_FORMAT(create_time, '%m') as dimension,  -- 按月分组
+            </when>
+            <otherwise>
+                DATE_FORMAT(create_time, '%H') as dimension,  -- 默认按小时
+            </otherwise>
+        </choose>
+        COALESCE(COUNT(create_time), 0) as count
+
+        FROM maintenance_template_order
+        <where>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+        GROUP BY dimension
+        ORDER BY dimension
+
+    </select>
 </mapper>

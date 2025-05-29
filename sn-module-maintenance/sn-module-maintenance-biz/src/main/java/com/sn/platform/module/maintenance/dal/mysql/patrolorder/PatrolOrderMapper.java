@@ -172,4 +172,10 @@ public interface PatrolOrderMapper extends BaseMapperX<PatrolOrderDO> {
      * @return 统计结果
      */
     List<OrderTrendRespDTO> countOrderTrend(@Param("reqBO") RepairOrderCountReqBO reqBO);
+
+    /**
+     * 按天统计工单数量
+     * @return 每天的工单数量统计
+     */
+    List<OrderDayCountRespDTO> countByInterval(@Param("dto") BaseCountDTO countDTO);
 }

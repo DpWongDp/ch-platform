@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import static com.sn.platform.framework.common.pojo.CommonResult.success;
+
 
 /**
  * @author LLD
@@ -56,5 +58,16 @@ public class PatrolOrderApiImpl implements PatrolOrderApi {
             TenantContextHolder.setIgnore(true);
         }
         return CommonResult.success(patrolOrderMapper.countByDay(countDTO));
+    }
+
+    @Override
+    public CommonResult<List<OrderDayCountRespDTO>> countByInterval(BaseCountDTO countDTO) {
+        if(ObjectUtil.isNotNull(countDTO.getTenantId())){
+            TenantContextHolder.setIgnore(false);
+            TenantContextHolder.setTenantId(countDTO.getTenantId());
+        }else {
+            TenantContextHolder.setIgnore(true);
+        }
+        return success(patrolOrderMapper.countByInterval(countDTO));
     }
 }
