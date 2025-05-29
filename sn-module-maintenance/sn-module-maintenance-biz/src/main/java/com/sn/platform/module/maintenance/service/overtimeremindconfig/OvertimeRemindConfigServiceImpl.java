@@ -3,6 +3,7 @@ package com.sn.platform.module.maintenance.service.overtimeremindconfig;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.maintenance.controller.admin.overtimeremindconfig.vo.OvertimeRemindConfigPageReqVO;
 import com.sn.platform.module.maintenance.controller.admin.overtimeremindconfig.vo.OvertimeRemindConfigSaveReqVO;
 import com.sn.platform.module.maintenance.dal.dataobject.overtimeremindconfig.OvertimeRemindConfigDO;
@@ -73,6 +74,7 @@ public class OvertimeRemindConfigServiceImpl extends ServiceImpl<OvertimeRemindC
     }
 
     @Override
+    @TenantIgnore
     public List<OvertimeRemindConfigDO> getAllOvertimeRemindConfigList(OvertimeRemindConfigPageReqVO pageReqVO) {
         return overtimeRemindConfigMapper.selectAllList(pageReqVO);
     }

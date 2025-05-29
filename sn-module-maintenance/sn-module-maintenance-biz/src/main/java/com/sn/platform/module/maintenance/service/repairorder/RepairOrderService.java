@@ -139,4 +139,10 @@ public interface RepairOrderService {
      */
     List<OrderCompletedRateRespDTO> countRateByDay(CountOrderStatusReqDTO reqDTO);
 
+    /**
+     * 获取需要提醒的工单列表
+     * @return 统计结果
+     */
+    List<RepairOrderDO> getOrderNeedRemind();
+
 }

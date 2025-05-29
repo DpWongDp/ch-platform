@@ -48,6 +48,7 @@ import com.sn.platform.module.maintenance.dal.dataobject.patrolplan.PatrolPlanDO
 import com.sn.platform.module.maintenance.dal.dataobject.patrolplandevice.PatrolPlanDeviceDO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolstandard.PatrolStandardDO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolstandarditems.PatrolStandardItemsDO;
+import com.sn.platform.module.maintenance.dal.dataobject.templateorder.TemplateOrderDO;
 import com.sn.platform.module.maintenance.dal.mysql.patrolorder.PatrolOrderMapper;
 import com.sn.platform.module.maintenance.dal.mysql.patrolorderdeitems.PatrolOrderDeitemsMapper;
 import com.sn.platform.module.maintenance.dal.mysql.patrolorderdevice.PatrolOrderDeviceMapper;
@@ -710,4 +711,8 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
 
     }
 
+    @Override
+    public List<PatrolOrderDO> getOrderListNeedRemind() {
+        return patrolOrderMapper.selectOrderNeedRemind();
+    }
 }

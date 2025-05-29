@@ -42,6 +42,8 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
      */
     OrderCountDTO countFinishRate(@Param("dto") BaseCountDTO countDTO);
 
+    List<RepairOrderDO> selectOrderNeedRemind();
+
     default PageResult<RepairOrderDO> selectPage(RepairOrderPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<RepairOrderDO>()
                 .likeIfPresent(RepairOrderDO::getCaseNo, reqVO.getCaseNo())

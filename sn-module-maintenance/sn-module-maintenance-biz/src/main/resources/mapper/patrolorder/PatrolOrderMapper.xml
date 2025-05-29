@@ -116,4 +116,13 @@
         GROUP BY label
         ORDER BY label
     </select>
+
+    <select id="selectOrderNeedRemind" resultType="com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO">
+        SELECT
+            *
+        FROM
+            maintenance_patrol_order
+        WHERE
+            status IN ('0', '1', '2')
+    </select>
 </mapper>

@@ -155,4 +155,6 @@ public interface TemplateOrderService {
      * 导出数据
      */
     List<TemplateOrderDO> exportTemplateOrderExcel(@Valid TemplateOrderExportReqVO exportReqVO);
+
+    List<TemplateOrderDO> getOrderListNeedRemind();
 }

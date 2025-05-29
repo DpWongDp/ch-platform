@@ -175,4 +175,9 @@
         ORDER BY label
     </select>
 
+    <select id="selectOrderNeedRemind" resultType="com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO">
+        SELECT * FROM maintenance_repair_order
+        WHERE
+            order_status IN ('0', '1')
+    </select>
 </mapper>

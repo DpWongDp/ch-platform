@@ -8,6 +8,7 @@ import com.sn.platform.module.bpm.api.task.BpmTaskApi;
 import com.sn.platform.module.system.api.dept.DeptApi;
 import com.sn.platform.module.system.api.dept.PostApi;
 import com.sn.platform.module.system.api.dict.DictDataApi;
+import com.sn.platform.module.system.api.notify.NotifyMessageSendApi;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Configuration;
@@ -15,7 +16,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 @EnableFeignClients(clients = {
         DictDataApi.class, AdminUserApi.class, DeviceApi.class, ProductCategoryApi.class, BpmInstanceBizApi.class,
-        BpmTaskApi.class, DeptApi.class, SpaceApi.class, PostApi.class
+        BpmTaskApi.class, DeptApi.class, SpaceApi.class, PostApi.class, NotifyMessageSendApi.class
 })
 public class RpcConfiguration {
 }

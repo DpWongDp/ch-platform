@@ -516,4 +516,9 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         });
         return rateList;
     }
+
+    @Override
+    public List<RepairOrderDO> getOrderNeedRemind() {
+        return repairOrderMapper.selectOrderNeedRemind();
+    }
 }

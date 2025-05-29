@@ -6,6 +6,7 @@ import com.sn.platform.module.maintenance.controller.admin.patrolorderdevice.vo.
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.MaintenanceDeviceRespVO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorderdeitems.PatrolOrderDeitemsDO;
+import com.sn.platform.module.maintenance.dal.dataobject.templateorder.TemplateOrderDO;
 import jakarta.validation.Valid;
 
 import java.util.Collection;
@@ -172,4 +173,7 @@ public interface PatrolOrderService {
      * 定时任务
      * */
     public void updatePatrolOrderByJob();
+
+    List<PatrolOrderDO> getOrderListNeedRemind();
+
 }

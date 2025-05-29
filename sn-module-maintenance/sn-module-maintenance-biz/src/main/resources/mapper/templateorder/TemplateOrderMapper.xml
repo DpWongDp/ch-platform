@@ -154,4 +154,14 @@
         ORDER BY label
     </select>
 
+    <select id="selectOrderNeedRemind" resultType="com.sn.platform.module.maintenance.dal.dataobject.templateorder.TemplateOrderDO">
+        SELECT 
+            * 
+        FROM 
+            maintenance_template_order 
+        WHERE 
+            status 
+        IN ('0', '1', '2')
+    </select>
+
 </mapper>

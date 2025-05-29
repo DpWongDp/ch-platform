@@ -49,6 +49,8 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
      */
     OrderCountDTO countFinishRate(@Param("dto") BaseCountDTO countDTO);
 
+    List<TemplateOrderDO> selectOrderNeedRemind();
+
     default PageResult<TemplateOrderDO> selectPage(TemplateOrderPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<TemplateOrderDO>()
                 .eqIfPresent(TemplateOrderDO::getPlanId, reqVO.getPlanId())
