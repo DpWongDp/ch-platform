@@ -31,7 +31,7 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 工单超时配置")
 @RestController
-@RequestMapping("/order/overtime-remind-config")
+@RequestMapping("/maintenance/overtime-remind-config")
 @Validated
 public class OvertimeRemindConfigController {
 
@@ -40,14 +40,12 @@ public class OvertimeRemindConfigController {
 
     @PostMapping("/create")
     @Operation(summary = "创建工单超时配置")
-    @PreAuthorize("@ss.hasPermission('order:overtime-remind-config:create')")
     public CommonResult<Long> createOvertimeRemindConfig(@Valid @RequestBody OvertimeRemindConfigSaveReqVO createReqVO) {
         return success(overtimeRemindConfigService.createOvertimeRemindConfig(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新工单超时配置")
-    @PreAuthorize("@ss.hasPermission('order:overtime-remind-config:update')")
     public CommonResult<Boolean> updateOvertimeRemindConfig(@Valid @RequestBody OvertimeRemindConfigSaveReqVO updateReqVO) {
         overtimeRemindConfigService.updateOvertimeRemindConfig(updateReqVO);
         return success(true);
@@ -56,7 +54,6 @@ public class OvertimeRemindConfigController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除工单超时配置")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('order:overtime-remind-config:delete')")
     public CommonResult<Boolean> deleteOvertimeRemindConfig(@RequestParam("id") Long id) {
         overtimeRemindConfigService.deleteOvertimeRemindConfig(id);
         return success(true);
@@ -65,7 +62,6 @@ public class OvertimeRemindConfigController {
     @GetMapping("/get")
     @Operation(summary = "获得工单超时配置")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('order:overtime-remind-config:query')")
     public CommonResult<OvertimeRemindConfigRespVO> getOvertimeRemindConfig(@RequestParam("id") Long id) {
         OvertimeRemindConfigDO overtimeRemindConfig = overtimeRemindConfigService.getOvertimeRemindConfig(id);
         return success(BeanUtils.toBean(overtimeRemindConfig, OvertimeRemindConfigRespVO.class));
@@ -73,7 +69,6 @@ public class OvertimeRemindConfigController {
 
     @GetMapping("/list/no-paging")
     @Operation(summary = "获得全部工单超时配置列表")
-    @PreAuthorize("@ss.hasPermission('order:overtime-remind-config:query')")
     public CommonResult<List<OvertimeRemindConfigRespVO>> getAllOvertimeRemindConfigList(@Valid OvertimeRemindConfigPageReqVO pageReqVO) {
     List<OvertimeRemindConfigDO> result = overtimeRemindConfigService.getAllOvertimeRemindConfigList(pageReqVO);
         return success(BeanUtils.toBean(result, OvertimeRemindConfigRespVO.class));
@@ -81,7 +76,6 @@ public class OvertimeRemindConfigController {
 
     @GetMapping("/page")
     @Operation(summary = "获得工单超时配置分页")
-    @PreAuthorize("@ss.hasPermission('order:overtime-remind-config:query')")
     public CommonResult<PageResult<OvertimeRemindConfigRespVO>> getOvertimeRemindConfigPage(@Valid OvertimeRemindConfigPageReqVO pageReqVO) {
         PageResult<OvertimeRemindConfigDO> pageResult = overtimeRemindConfigService.getOvertimeRemindConfigPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, OvertimeRemindConfigRespVO.class));
@@ -89,7 +83,6 @@ public class OvertimeRemindConfigController {
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出工单超时配置 Excel")
-    @PreAuthorize("@ss.hasPermission('order:overtime-remind-config:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportOvertimeRemindConfigExcel(@Valid OvertimeRemindConfigPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {

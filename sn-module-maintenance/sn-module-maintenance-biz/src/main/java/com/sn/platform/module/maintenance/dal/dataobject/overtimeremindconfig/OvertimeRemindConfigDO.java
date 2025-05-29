@@ -1,5 +1,6 @@
 package com.sn.platform.module.maintenance.dal.dataobject.overtimeremindconfig;
 
+import com.sn.platform.framework.mybatis.core.dataobject.BaseNotDeletedDO;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
@@ -20,7 +21,7 @@ import com.sn.platform.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class OvertimeRemindConfigDO extends BaseDO {
+public class OvertimeRemindConfigDO extends BaseNotDeletedDO {
 
     /**
      * 主键id
