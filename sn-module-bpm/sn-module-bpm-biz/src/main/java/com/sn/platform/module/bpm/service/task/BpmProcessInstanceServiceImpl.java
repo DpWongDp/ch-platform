@@ -33,6 +33,8 @@ import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.history.HistoricProcessInstanceQuery;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.runtime.ProcessInstance;
+import org.flowable.task.api.history.HistoricTaskInstance;
+import org.flowable.task.api.history.HistoricTaskInstanceQuery;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -318,4 +320,9 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
         runtimeService.deleteProcessInstance(id, reason);
     }
 
+    @Override
+    public List<HistoricTaskInstance> getProcessTaskInstancePage(String instanceId) {
+        HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery().processInstanceId(instanceId);
+        return historicTaskInstanceQuery.list();
+    }
 }

@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.flowable.engine.delegate.event.FlowableCancelledEvent;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.runtime.ProcessInstance;
+import org.flowable.task.api.history.HistoricTaskInstance;
 
 import java.util.List;
 import java.util.Map;
@@ -146,4 +147,11 @@ public interface BpmProcessInstanceService {
      */
     void updateProcessInstanceReject(String id, String reason);
 
+    /**
+     * 获得流程实例列表
+     *
+     * @param instanceId 流程ID
+     * @return 流程实例的分页
+     */
+    List<HistoricTaskInstance> getProcessTaskInstancePage(String instanceId);
 }

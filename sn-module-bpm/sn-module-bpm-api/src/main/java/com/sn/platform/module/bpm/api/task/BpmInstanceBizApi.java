@@ -3,12 +3,15 @@ package com.sn.platform.module.bpm.api.task;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceRespDTO;
+import com.sn.platform.module.bpm.api.task.dto.BpmProcessTaskInstanceDTO;
 import com.sn.platform.module.bpm.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -36,5 +39,9 @@ public interface BpmInstanceBizApi {
     @DeleteMapping("/delete")
     @Operation(summary = "删除工作流中的实例和历史", description = "供业务方进行调用")
     CommonResult<Boolean> deleteProcessInstance(@Valid @RequestParam("instanceId") String instanceId);
+
+    @GetMapping(PREFIX + "/get-task-instance")
+    @Operation(summary = "获取工作流中的流程信息", description = "供业务方进行调用")
+    CommonResult<List<BpmProcessTaskInstanceDTO>> getTaskInstance(@Valid @RequestParam(value = "instanceId") String instanceId);
 
 }
