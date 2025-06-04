@@ -51,4 +51,6 @@ public interface AlarmOrderMapper extends BaseMapperX<AlarmOrderDO> {
             .orderByDesc(AlarmOrderDO::getId));
     }
 
+    List<AlarmOrderDO> selectUnfinishedOrder();
+
 }

@@ -71,4 +71,11 @@ public interface AlarmOrderService extends IService<AlarmOrderDO> {
      */
     PageResult<AlarmOrderDO> getAlarmOrderPage(AlarmOrderPageReqVO pageReqVO);
 
+    /**
+     * 获得所有未完成的告警工单
+     *
+     * @return 告警工单列表
+     */
+    List<AlarmOrderDO> getUnfinishedAlarmOrderList();
+
 }

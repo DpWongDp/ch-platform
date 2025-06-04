@@ -157,4 +157,8 @@ public class AlarmOrderServiceImpl extends ServiceImpl<AlarmOrderMapper, AlarmOr
         return alarmOrderMapper.selectAllList(pageReqVO);
     }
 
+    @Override
+    public List<AlarmOrderDO> getUnfinishedAlarmOrderList() {
+        return alarmOrderMapper.selectUnfinishedOrder();
+    }
 }

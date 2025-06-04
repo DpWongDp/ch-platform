@@ -9,4 +9,15 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="selectUnfinishedOrder" resultType="com.sn.platform.module.security.dal.dataobject.alarmorder.AlarmOrderDO">
+        SELECT
+            *
+        FROM
+            `security_alarm_order`
+        WHERE
+            state IN ( '0', '1' )
+        AND
+            deleted = 0
+    </select>
+
 </mapper>
