@@ -322,7 +322,10 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
 
     @Override
     public List<HistoricTaskInstance> getProcessTaskInstancePage(String instanceId) {
-        HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery().processInstanceId(instanceId);
-        return historicTaskInstanceQuery.list();
+        return historyService.createHistoricTaskInstanceQuery()
+                .processInstanceId(instanceId)
+                .orderByTaskCreateTime()
+                .desc()
+                .list();
     }
 }
