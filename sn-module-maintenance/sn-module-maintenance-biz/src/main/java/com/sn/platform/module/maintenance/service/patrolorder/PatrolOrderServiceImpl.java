@@ -24,6 +24,7 @@ import com.sn.platform.framework.common.util.date.DateOrderUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.security.core.LoginUser;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -712,6 +713,7 @@ public class PatrolOrderServiceImpl implements PatrolOrderService {
     }
 
     @Override
+    @TenantIgnore
     public List<PatrolOrderDO> getOrderListNeedRemind() {
         return patrolOrderMapper.selectOrderNeedRemind();
     }

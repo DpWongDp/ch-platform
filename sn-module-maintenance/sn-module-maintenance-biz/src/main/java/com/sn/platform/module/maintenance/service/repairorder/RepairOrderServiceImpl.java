@@ -17,6 +17,7 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateOrderUtils;
 import com.sn.platform.framework.common.util.date.DateUtils;
+import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.web.core.util.WebFrameworkUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -518,6 +519,7 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     }
 
     @Override
+    @TenantIgnore
     public List<RepairOrderDO> getOrderNeedRemind() {
         return repairOrderMapper.selectOrderNeedRemind();
     }

@@ -97,4 +97,9 @@ public class TemplateOrderDO extends BaseDO {
     @TableField(exist = false)
     private String statusName;
 
+    /**
+     * 租户id
+     */
+    private String tenantId;
+
 }

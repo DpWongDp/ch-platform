@@ -46,6 +46,11 @@
             <artifactId>sn-module-maintenance-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-module-security-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 业务组件 -->
         <dependency>
             <groupId>com.sn.platform</groupId>

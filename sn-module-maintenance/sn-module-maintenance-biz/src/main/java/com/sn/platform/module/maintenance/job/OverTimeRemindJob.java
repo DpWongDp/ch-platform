@@ -1,12 +1,13 @@
 package com.sn.platform.module.maintenance.job;
 
+import com.sn.platform.framework.common.enums.UserTypeEnum;
 import com.sn.platform.framework.common.enums.WorkOrderType;
-import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.security.core.LoginUser;
+import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.bpm.api.task.BpmInstanceBizApi;
-import com.sn.platform.module.bpm.api.task.dto.BpmProcessInstanceRespDTO;
+import com.sn.platform.module.bpm.api.task.dto.BpmProcessTaskInstanceDTO;
 import com.sn.platform.module.maintenance.controller.admin.overtimeremindconfig.vo.OvertimeRemindConfigPageReqVO;
-import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderExportReqVO;
 import com.sn.platform.module.maintenance.dal.dataobject.overtimeremindconfig.OvertimeRemindConfigDO;
 import com.sn.platform.module.maintenance.dal.dataobject.patrolorder.PatrolOrderDO;
 import com.sn.platform.module.maintenance.dal.dataobject.repairorder.RepairOrderDO;
@@ -15,15 +16,21 @@ import com.sn.platform.module.maintenance.service.overtimeremindconfig.OvertimeR
 import com.sn.platform.module.maintenance.service.patrolorder.PatrolOrderService;
 import com.sn.platform.module.maintenance.service.repairorder.RepairOrderService;
 import com.sn.platform.module.maintenance.service.templateorder.TemplateOrderService;
+import com.sn.platform.module.security.api.security.SecurityApi;
+import com.sn.platform.module.security.api.security.dto.AlarmOrderRespDTO;
 import com.sn.platform.module.system.api.notify.NotifyMessageSendApi;
 import com.sn.platform.module.system.api.notify.dto.NotifySendSingleToUserReqDTO;
+import com.sn.platform.module.system.api.user.AdminUserApi;
+import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @AllArgsConstructor
@@ -41,6 +48,10 @@ public class OverTimeRemindJob {
     private NotifyMessageSendApi notifyMessageSendApi;
 
     private BpmInstanceBizApi bpmInstanceBizApi;
+
+    private AdminUserApi adminUserApi;
+
+    private SecurityApi securityApi;
 
     @XxlJob("overTimeRemindJob")
     public void overTimeRemindJob() {
@@ -79,14 +90,27 @@ public class OverTimeRemindJob {
     private void handleMaintenanceOrders(Integer remindTime) {
         List<TemplateOrderDO> templateOrderList = templateOrderService.getOrderListNeedRemind();
         templateOrderList.forEach(order -> {
-            LocalDateTime updateTime = order.getUpdateTime();
-            if (!shouldRemind(updateTime, remindTime)) {
+            // 获取默认流程发起人
+            TenantContextHolder.setTenantId(Long.valueOf(order.getTenantId()));
+            TenantContextHolder.setIgnore(false);
+            AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
+            LoginUser loginUser = new LoginUser();
+            loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
+            loginUser.setId(userRespDTO.getId());
+            SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
+            List<BpmProcessTaskInstanceDTO> taskInstanceList = bpmInstanceBizApi.getTaskInstance(order.getInstanceId()).getCheckedData();
+            BpmProcessTaskInstanceDTO instanceDTO = taskInstanceList.get(0);
+            LocalDateTime startTime = instanceDTO.getStartTime();
+            if (shouldRemind(startTime, remindTime)) {
                 // 执行提醒逻辑（如发送通知）
-                TenantContextHolder.setTenantId(1862435255707201537L);
-                TenantContextHolder.setIgnore(true);
-                CommonResult<BpmProcessInstanceRespDTO> myProcessInstance = bpmInstanceBizApi.getMyProcessInstance(order.getInstanceId());
-//                BpmProcessInstanceRespDTO respDTO = bpmInstanceBizApi.getMyProcessInstance(order.getInstanceId()).getCheckedData();
-                sendRemind(order);
+                NotifySendSingleToUserReqDTO reqDTO = new NotifySendSingleToUserReqDTO();
+                reqDTO.setUserId(Long.valueOf(instanceDTO.getAssignee()));
+                reqDTO.setTemplateCode("OVER_TIME_ORDER");
+                Map<String, Object> paramMap = new HashMap<>();
+                paramMap.put("orderId", order.getId());
+                paramMap.put("orderType", 1);
+                reqDTO.setTemplateParams(paramMap);
+                sendRemind(reqDTO);
             }
         });
     }
@@ -95,10 +119,27 @@ public class OverTimeRemindJob {
     private void handleInspectionOrders(Integer remindTime) {
         List<PatrolOrderDO> patrolOrderList = patrolOrderService.getOrderListNeedRemind();
         patrolOrderList.forEach(order -> {
-            LocalDateTime updateTime = order.getUpdateTime();
-            if (shouldRemind(updateTime, remindTime)) {
-                // 执行提醒逻辑
-                sendRemind(order);
+            // 获取默认流程发起人
+            TenantContextHolder.setTenantId(Long.valueOf(order.getTenantId()));
+            TenantContextHolder.setIgnore(false);
+            AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
+            LoginUser loginUser = new LoginUser();
+            loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
+            loginUser.setId(userRespDTO.getId());
+            SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
+            List<BpmProcessTaskInstanceDTO> taskInstanceList = bpmInstanceBizApi.getTaskInstance(order.getInstanceId()).getCheckedData();
+            BpmProcessTaskInstanceDTO instanceDTO = taskInstanceList.get(0);
+            LocalDateTime startTime = instanceDTO.getStartTime();
+            if (shouldRemind(startTime, remindTime)) {
+                // 执行提醒逻辑（如发送通知）
+                NotifySendSingleToUserReqDTO reqDTO = new NotifySendSingleToUserReqDTO();
+                reqDTO.setUserId(Long.valueOf(instanceDTO.getAssignee()));
+                reqDTO.setTemplateCode("OVER_TIME_ORDER");
+                Map<String, Object> paramMap = new HashMap<>();
+                paramMap.put("orderId", order.getId());
+                paramMap.put("orderType", 2);
+                reqDTO.setTemplateParams(paramMap);
+                sendRemind(reqDTO);
             }
         });
     }
@@ -107,17 +148,49 @@ public class OverTimeRemindJob {
     private void handleRepairOrders(Integer remindTime) {
         List<RepairOrderDO> repairOrderList = repairOrderService.getOrderNeedRemind();
         repairOrderList.forEach(order -> {
-            LocalDateTime updateTime = order.getUpdateTime();
-            if (shouldRemind(updateTime, remindTime)) {
-                // 执行提醒逻辑
-                sendRemind(order);
+            // 获取默认流程发起人
+            TenantContextHolder.setTenantId(order.getTenantId());
+            TenantContextHolder.setIgnore(false);
+            AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
+            LoginUser loginUser = new LoginUser();
+            loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
+            loginUser.setId(userRespDTO.getId());
+            SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
+            List<BpmProcessTaskInstanceDTO> taskInstanceList = bpmInstanceBizApi.getTaskInstance(order.getInstanceId()).getCheckedData();
+            BpmProcessTaskInstanceDTO instanceDTO = taskInstanceList.get(0);
+            LocalDateTime startTime = instanceDTO.getStartTime();
+            if (shouldRemind(startTime, remindTime)) {
+                // 执行提醒逻辑（如发送通知）
+                NotifySendSingleToUserReqDTO reqDTO = new NotifySendSingleToUserReqDTO();
+                reqDTO.setUserId(Long.valueOf(instanceDTO.getAssignee()));
+                reqDTO.setTemplateCode("OVER_TIME_ORDER");
+                Map<String, Object> paramMap = new HashMap<>();
+                paramMap.put("orderId", order.getId());
+                paramMap.put("orderType", 3);
+                reqDTO.setTemplateParams(paramMap);
+                sendRemind(reqDTO);
             }
         });
     }
 
-    // 告警工单处理（根据实际需求实现）
+    // 告警工单处理
     private void handleAlarmOrders(Integer remindTime) {
         // 实现逻辑类似上述工单类型
+        List<AlarmOrderRespDTO> alarmOrderList = securityApi.getUnfinishedOrder().getCheckedData();
+        alarmOrderList.forEach(order -> {
+            LocalDateTime startTime = order.getCreateTime();
+            if (!shouldRemind(startTime, remindTime)) {
+                // 执行提醒逻辑（如发送通知）
+                NotifySendSingleToUserReqDTO reqDTO = new NotifySendSingleToUserReqDTO();
+                reqDTO.setUserId(Long.valueOf(order.getHandlerId()));
+                reqDTO.setTemplateCode("OVER_TIME_ORDER");
+                Map<String, Object> paramMap = new HashMap<>();
+                paramMap.put("orderId", order.getId());
+                paramMap.put("orderType", 4);
+                reqDTO.setTemplateParams(paramMap);
+                sendRemind(reqDTO);
+            }
+        });
     }
 
     // 通用时间判断方法
@@ -130,16 +203,8 @@ public class OverTimeRemindJob {
     }
 
     // 通用提醒方法
-    private void sendRemind(Object order) {
-        // 实现具体的提醒逻辑，例如：
-        // 1. 通过消息队列发送通知
-        // 2. 更新工单提醒状态
-        // 3. 记录提醒日志等
-        log.info("触发工单提醒：{}", order);
-       /* NotifySendSingleToUserReqDTO reqDTO = new NotifySendSingleToUserReqDTO();
-        reqDTO.setUserId();
-        reqDTO.setTemplateCode();
-        reqDTO.setTemplateParams();
-        notifyMessageSendApi.sendSingleMessageToMember(reqDTO);*/
+    private void sendRemind(NotifySendSingleToUserReqDTO reqDTO) {
+        log.info("触发工单提醒：{}", reqDTO);
+        notifyMessageSendApi.sendSingleMessageToAdmin(reqDTO);
     }
 }

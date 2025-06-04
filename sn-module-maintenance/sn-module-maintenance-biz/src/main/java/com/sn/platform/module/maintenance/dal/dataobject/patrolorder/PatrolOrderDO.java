@@ -75,4 +75,9 @@ public class PatrolOrderDO extends BaseDO {
      * bpm编号
      */
     private String instanceId;
+
+    /**
+     * 租户id
+     */
+    private String tenantId;
 }
