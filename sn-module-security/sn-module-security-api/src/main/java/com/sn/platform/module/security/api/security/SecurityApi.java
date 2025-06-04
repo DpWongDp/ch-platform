@@ -214,4 +214,7 @@ public interface SecurityApi {
     @Operation(summary = "获取告警记录详情")
     CommonResult<Boolean> dealAlarmRecord(@RequestBody AlarmRecordSaveReqDTO alarmRecordSaveReqDTO);
 
+    @GetMapping(PREFIX + "/alarm/get-unfinished-order")
+    @Operation(summary = "获取告警记录详情")
+    CommonResult<List<AlarmOrderRespDTO>> getUnfinishedOrder();
 }

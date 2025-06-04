@@ -26,6 +26,7 @@ import com.sn.platform.module.security.api.security.dto.*;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmCountRespVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventExportReqVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventGroupShowVO;
+import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderPageReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.report.CockpitAlarmOrderFinishSituationVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.report.ReportAlarmReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
@@ -34,6 +35,7 @@ import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmReco
 import com.sn.platform.module.security.convert.alarm.AlarmEventConvert;
 import com.sn.platform.module.security.convert.weatherstation.WeatherStationConvert;
 import com.sn.platform.module.security.dal.dataobject.alarm.AlarmEventDO;
+import com.sn.platform.module.security.dal.dataobject.alarmorder.AlarmOrderDO;
 import com.sn.platform.module.security.dal.dataobject.alarmrecord.AlarmRecordDO;
 import com.sn.platform.module.security.dal.dataobject.weatherstation.WeatherStationDO;
 import com.sn.platform.module.security.dal.mysql.alarmrecord.AlarmRecordMapper;
@@ -43,6 +45,7 @@ import com.sn.platform.module.security.enums.alarmrecord.AlarmRecordStatusEnum;
 import com.sn.platform.module.security.enums.alarmrecord.AlarmTypeEnum;
 import com.sn.platform.module.security.enums.security.DictTypeEnum;
 import com.sn.platform.module.security.service.alarm.AlarmEventService;
+import com.sn.platform.module.security.service.alarmorder.AlarmOrderService;
 import com.sn.platform.module.security.service.alarmrecord.AlarmRecordService;
 import com.sn.platform.module.security.service.alarmrecord.report.AlarmReportServiceImpl;
 import com.sn.platform.module.system.api.dict.DictDataApi;
@@ -95,6 +98,9 @@ public class SecurityApiImpl implements SecurityApi {
 
     @Resource
     private AlarmReportServiceImpl alarmReportService;
+
+    @Resource
+    private AlarmOrderService alarmOrderService;
 
     @Resource
     private AlarmRecordMapper alarmRecordMapper;
@@ -580,5 +586,12 @@ public class SecurityApiImpl implements SecurityApi {
         BeanUtil.copyProperties(alarmRecordSaveReqDTO, alarmRecordSaveReqVO);
         alarmRecordService.updateAlarmRecord(alarmRecordSaveReqVO);
         return CommonResult.success(true);
+    }
+
+    @Override
+    public CommonResult<List<AlarmOrderRespDTO>> getUnfinishedOrder() {
+        List<AlarmOrderDO> allAlarmOrderList = alarmOrderService.getUnfinishedAlarmOrderList();
+        List<AlarmOrderRespDTO> alarmOrderRespDTOS = BeanUtil.copyToList(allAlarmOrderList, AlarmOrderRespDTO.class);
+        return success(alarmOrderRespDTOS);
     }
 }
