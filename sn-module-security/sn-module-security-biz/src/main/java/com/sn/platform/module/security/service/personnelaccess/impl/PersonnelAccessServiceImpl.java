@@ -350,7 +350,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 .endTime(endTime)
                 .categoryCode(categoryCode)
                 .enterDeviceIdList(enterDeviceIdList)
-                .accessType(PersonnelAccessTypeEnum.EXIT.getCode())
+                .accessType(PersonnelAccessTypeEnum.ENTER.getCode())
                 .productType(PersonnelAccessProductTypeEnum.PARK.getCode()).build();
         List<PersonnelAccessTrendRespVO> enterParkList = getHistogramDataList(enterParkReqBO);
         //查询出园数
