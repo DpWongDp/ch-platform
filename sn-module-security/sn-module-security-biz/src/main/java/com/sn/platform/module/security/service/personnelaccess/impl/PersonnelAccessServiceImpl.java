@@ -451,7 +451,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             deviceIdList = reqBO.getExitDeviceIdList();
         }
         // 如果都为空则按产品分类查询
-        if(CollUtil.isEmpty(reqBO.getEnterDeviceIdList()) || CollUtil.isEmpty(reqBO.getExitDeviceIdList())){
+        if(CollUtil.isEmpty(reqBO.getEnterDeviceIdList()) && CollUtil.isEmpty(reqBO.getExitDeviceIdList())){
             CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList(reqBO.getCategoryCode());
             if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())){
                 log.error("[根据起止时间统计人员通行记录集合]-当前租户无有效设备，不处理！");
