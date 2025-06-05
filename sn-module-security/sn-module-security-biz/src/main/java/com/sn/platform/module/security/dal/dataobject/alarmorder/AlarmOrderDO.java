@@ -79,4 +79,9 @@ public class AlarmOrderDO extends BaseDO {
      * 耗时(ms)
      */
     private Long costTime;
+
+    /**
+     * 租户ID
+     */
+    private String tenantId;
 }

@@ -52,4 +52,9 @@ public class AlarmOrderRespDTO {
      * 工单创建时间
      */
     private LocalDateTime createTime;
+
+    /**
+     * 租户ID
+     */
+    private String tenantId;
 }
