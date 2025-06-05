@@ -232,11 +232,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 .collect(Collectors.toSet());
         int enterCount = enterPersonIds.size();
 
-        // 计算总人数（合并进出人员姓名并去重）
-        Set<String> totalPersonIds = new HashSet<>();
-        totalPersonIds.addAll(exitPersonIds);
-        totalPersonIds.addAll(enterPersonIds);
-        int totalCount = totalPersonIds.size();
+        int totalCount = exitCount + enterCount;
 
         return PersonnelAccessCountRespVO.builder()
                 .exit(exitCount)
