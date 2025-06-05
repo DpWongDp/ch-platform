@@ -589,6 +589,7 @@ public class SecurityApiImpl implements SecurityApi {
     }
 
     @Override
+    @TenantIgnore
     public CommonResult<List<AlarmOrderRespDTO>> getUnfinishedOrder() {
         List<AlarmOrderDO> allAlarmOrderList = alarmOrderService.getUnfinishedAlarmOrderList();
         List<AlarmOrderRespDTO> alarmOrderRespDTOS = BeanUtil.copyToList(allAlarmOrderList, AlarmOrderRespDTO.class);
