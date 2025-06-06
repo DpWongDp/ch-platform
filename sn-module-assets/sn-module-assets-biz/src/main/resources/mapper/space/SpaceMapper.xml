@@ -67,7 +67,8 @@
         WITH RECURSIVE space_tree AS (
             SELECT
                 id,
-                id AS root_id
+                id AS root_id,
+                tenant_id
             FROM assets_space
             WHERE id = #{parentSpaceId}  -- 传入的父空间ID
 
@@ -75,7 +76,8 @@
 
             SELECT
                 s.id,
-                st.root_id     -- 始终继承锚点的根ID
+                st.root_id,     -- 始终继承锚点的根ID
+                s.tenant_id
             FROM assets_space s
                      INNER JOIN space_tree st ON s.parent_id = st.id
             WHERE s.deleted = 0

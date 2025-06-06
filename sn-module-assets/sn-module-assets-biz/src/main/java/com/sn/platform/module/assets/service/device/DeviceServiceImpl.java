@@ -1510,8 +1510,32 @@ public class DeviceServiceImpl implements DeviceService {
                         .in(CollectionUtils.isNotEmpty(productIdList), DeviceDO::getProductId, productIdList)
                         .eq(DeviceDO::getDeleted, 0)
         );
-        if (CollUtil.isNotEmpty(productIdList)) {
-            Long alarm = securityApi.countAlarmDevice(deviceIds).getCheckedData();
+        if (CollUtil.isNotEmpty(deviceIds)) {
+            // 1. 查询所有子空间ID，包括自身
+            pageReqVO.setSpaceId(StrUtil.isNotBlank(pageReqVO.getSpaceId()) ? pageReqVO.getSpaceId() : "1");
+            List<SpaceDO> spaceDOS = spaceMapper.selectRecursiveSpaceById(String.valueOf(pageReqVO.getSpaceId()));
+            List<String> allSpaceIds = spaceDOS.stream().map(SpaceDO::getId)
+                    .toList();
+
+            // 2. 查询产品类别，获取匹配 categoryCode 的类别 ID
+            List<String> matchingCategoryIds = getCategoryIdsByCategoryCode(pageReqVO.getCategoryCode());
+
+            // 3. 查询符合条件的产品
+            List<String> matchingProductIds = getProductIdsByCategoryIds(matchingCategoryIds);
+
+            // 4. 查询设备，同时按空间ID和产品ID进行过滤
+            List<DeviceDO> devices = getDevicesBySpaceIds(allSpaceIds, matchingProductIds);
+            // 使用Set提高contains()的效率
+            Set<String> truelyDeviceIdSet = devices.stream()
+                    .map(DeviceDO::getId)
+                    .collect(Collectors.toSet());
+
+            // 取交集
+            List<String> intersectionList = deviceIds.stream()
+                    .filter(truelyDeviceIdSet::contains)
+                    .collect(Collectors.toList());
+
+            Long alarm = securityApi.countAlarmDevice(intersectionList).getCheckedData();
             respVO.setAlarm(alarm);
         }
         return respVO;

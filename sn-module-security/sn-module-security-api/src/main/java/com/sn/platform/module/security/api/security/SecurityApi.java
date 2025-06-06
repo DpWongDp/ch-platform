@@ -175,7 +175,7 @@ public interface SecurityApi {
 
     @PostMapping(PREFIX + "/count/alarm/device")
     @Operation(summary = "统计告警设备数")
-    CommonResult<Long> countAlarmDevice(@RequestBody List<String> productIdList);
+    CommonResult<Long> countAlarmDevice(@RequestBody List<String> deviceIds);
 
     /**
      * 通过设备IDS获取告警的设备，ids 是为了过滤数据

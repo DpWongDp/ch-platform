@@ -415,7 +415,6 @@ public class SecurityApiImpl implements SecurityApi {
         return CommonResult.success(map);
     }
 
-    @TenantIgnore
     @Override
     public CommonResult<BimPageResult<AlarmBimRecordRtspDTO>> getAlarmRecordPage(DeviceAlarmReqDTO pageReqVO) {
         AlarmRecordPageReqVO reqVO = new AlarmRecordPageReqVO();
@@ -541,7 +540,6 @@ public class SecurityApiImpl implements SecurityApi {
     }
 
     @Override
-    @TenantIgnore
     public CommonResult<Long> countAlarmRecordByTime(LocalDateTime startTime, LocalDateTime endTime) {
         LambdaQueryWrapper<AlarmRecordDO> wrapper = new LambdaQueryWrapper<>();
         if (ObjectUtil.isAllNotEmpty(startTime, endTime)) {

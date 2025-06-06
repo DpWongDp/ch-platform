@@ -890,7 +890,6 @@ public class DeviceApiImpl implements DeviceApi {
     }
 
     @Override
-    @TenantIgnore
     public CommonResult<Map<String, Object>> getDeviceNumsByBuilding() {
         Map<String, Object> resultMap = new LinkedHashMap<>();  // 使用 LinkedHashMap 保持插入顺序
         SpaceDO space = spaceService.getSpaceByCode("F");
