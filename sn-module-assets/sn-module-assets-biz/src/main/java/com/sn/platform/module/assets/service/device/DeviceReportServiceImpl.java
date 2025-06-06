@@ -86,14 +86,8 @@ public class DeviceReportServiceImpl implements DeviceReportService{
         List<HomeDeviceCountBySpaceRespVO.DeviceSpaceData> dataList = result.getData();
         dataList.forEach(
                 data -> {
-                    //查询当前区域的子区域
-                    List<String> childSpaceIdList = new ArrayList<>(spaceService.getChildSpaceList(data.getSpaceId()).stream()
-                            .map(spaceDO -> String.valueOf(spaceDO.getId()))
-                            .toList());
-                    childSpaceIdList.add(String.valueOf(data.getSpaceId()));
-                    long count = deviceList.stream()
-                            .filter(deviceDO -> childSpaceIdList.contains(deviceDO.getSpaceId()))
-                            .count();
+                    Map<String, Object> resultMap = spaceMapper.getDeviceCountByParentSpaceId(data.getSpaceId());
+                    Long count = (Long) resultMap.get("total_devices");
                     data.setCount(count);
                 }
         );
