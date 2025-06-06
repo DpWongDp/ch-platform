@@ -64,6 +64,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -104,6 +105,7 @@ public class SecurityApiImpl implements SecurityApi {
 
     @Resource
     private AlarmRecordMapper alarmRecordMapper;
+    private AlarmRecordSaveReqVO alarmRecordSaveReqVO;
 
 
     @Override
@@ -541,13 +543,26 @@ public class SecurityApiImpl implements SecurityApi {
     }
 
     @Override
-    public CommonResult<Long> countAlarmRecordByTime(LocalDateTime startTime, LocalDateTime endTime) {
-        LambdaQueryWrapper<AlarmRecordDO> wrapper = new LambdaQueryWrapper<>();
-        if (ObjectUtil.isAllNotEmpty(startTime, endTime)) {
-            wrapper.between(AlarmRecordDO::getCreateTime, startTime, endTime);
+    public CommonResult<Long> countAlarmRecordByTime(String startTimeStr, String endTimeStr) {
+
+        // 创建日期格式化器
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        try {
+            // 解析日期时间
+            LocalDateTime startTime = LocalDateTime.parse(startTimeStr, formatter);
+            LocalDateTime endTime = LocalDateTime.parse(endTimeStr, formatter);
+
+            LambdaQueryWrapper<AlarmRecordDO> wrapper = new LambdaQueryWrapper<>();
+            if (ObjectUtil.isAllNotEmpty(startTime, endTime)) {
+                wrapper.between(AlarmRecordDO::getCreateTime, startTime, endTime);
+            }
+            Long count = alarmRecordMapper.selectCount(wrapper);
+            return success(count);
+        } catch (DateTimeParseException e) {
+            // 处理日期格式错误
+            return CommonResult.error(400, "日期格式错误，请使用 yyyy-MM-dd HH:mm:ss 格式");
         }
-        Long count = alarmRecordMapper.selectCount(wrapper);
-        return success(count);
     }
 
     @Override
@@ -581,7 +596,7 @@ public class SecurityApiImpl implements SecurityApi {
 
     @Override
     public CommonResult<Boolean> dealAlarmRecord(AlarmRecordSaveReqDTO alarmRecordSaveReqDTO) {
-        AlarmRecordSaveReqVO alarmRecordSaveReqVO = new AlarmRecordSaveReqVO();
+        AlarmRecordSaveReqVO larmRecordSaveReqVO = new AlarmRecordSaveReqVO();
         BeanUtil.copyProperties(alarmRecordSaveReqDTO, alarmRecordSaveReqVO);
         alarmRecordService.updateAlarmRecord(alarmRecordSaveReqVO);
         return CommonResult.success(true);

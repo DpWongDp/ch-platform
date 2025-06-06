@@ -158,24 +158,46 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
     public BimResultVO countAlarmRecord() {
         BimResultVO vo = new BimResultVO();
         AlarmRecordCountRespVO respVO = AlarmRecordCountRespVO.of();
-        //获取今日起止时间
+
+        // 创建日期时间格式化器，使用接口要求的格式
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        // 获取今日起止时间
         LocalDateTime[] today = LocalDateTimeUtils.today();
         if (ArrayUtil.isNotEmpty(today)) {
-            Long todayTotal = securityApi.countAlarmRecordByTime(today[0], today[1]).getUncheckedData();
+            // 将 LocalDateTime 格式化为字符串
+            String startToday = today[0].format(formatter);
+            String endToday = today[1].format(formatter);
+
+            // 使用字符串参数调用接口
+            Long todayTotal = securityApi.countAlarmRecordByTime(startToday, endToday).getUncheckedData();
             Optional.ofNullable(todayTotal).ifPresent(respVO::setTodayTotal);
         }
-        //获取本月起止时间
+
+        // 获取本月起止时间
         LocalDateTime[] month = LocalDateTimeUtils.thisMonth();
         if (ArrayUtil.isNotEmpty(month)) {
-            Long thisMonthTotal = securityApi.countAlarmRecordByTime(month[0], month[1]).getUncheckedData();
+            // 将 LocalDateTime 格式化为字符串
+            String startMonth = month[0].format(formatter);
+            String endMonth = month[1].format(formatter);
+
+            // 使用字符串参数调用接口
+            Long thisMonthTotal = securityApi.countAlarmRecordByTime(startMonth, endMonth).getUncheckedData();
             Optional.ofNullable(thisMonthTotal).ifPresent(respVO::setThisMonthTotal);
         }
-        //获取本年起止时间
+
+        // 获取本年起止时间
         LocalDateTime[] year = LocalDateTimeUtils.thisYear();
         if (ArrayUtil.isNotEmpty(year)) {
-            Long thisYearTotal = securityApi.countAlarmRecordByTime(year[0], year[1]).getUncheckedData();
+            // 将 LocalDateTime 格式化为字符串
+            String startYear = year[0].format(formatter);
+            String endYear = year[1].format(formatter);
+
+            // 使用字符串参数调用接口
+            Long thisYearTotal = securityApi.countAlarmRecordByTime(startYear, endYear).getUncheckedData();
             Optional.ofNullable(thisYearTotal).ifPresent(respVO::setThisYearTotal);
         }
+
         vo.setCode("200");
         vo.setMsg(respVO);
         return vo;

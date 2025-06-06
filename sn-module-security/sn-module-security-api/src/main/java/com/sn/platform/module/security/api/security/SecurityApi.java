@@ -189,10 +189,8 @@ public interface SecurityApi {
     @GetMapping(PREFIX + "/count/alarm/record/time")
     @Operation(summary = "根据起止时间统计告警记录数(忽略租户)")
     CommonResult<Long> countAlarmRecordByTime(
-            @RequestParam(value = "startTime")
-            @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
-            @RequestParam(value = "endTime")
-            @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime);
+            @RequestParam(value = "startTime") String startTime,
+            @RequestParam(value = "endTime") String endTime);
 
     @GetMapping(PREFIX + "get/alarm/group/product")
     @Operation(summary = "告警排行TOP5 类型：1设备，2位置,3规则")
