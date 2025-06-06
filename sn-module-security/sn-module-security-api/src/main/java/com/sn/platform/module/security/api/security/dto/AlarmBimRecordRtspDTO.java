@@ -20,6 +20,12 @@ public class AlarmBimRecordRtspDTO {
     private String eventCode;
 
     /**
+     * 报警事件名称。
+     */
+    @Schema(description = "告警名称")
+    private String alarmName;
+
+    /**
      * 报警类型。
      * 例如 XFAlarm: 消防报警、YNAlarm: 用能报警等。
      */

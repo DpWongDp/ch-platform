@@ -80,8 +80,6 @@ public class DeviceReportServiceImpl implements DeviceReportService{
 
         //响应数据准备
         HomeDeviceCountBySpaceRespVO result = HomeDeviceCountBySpaceRespVO.of(spaceList);
-        //获取所有设备
-        List<DeviceDO> deviceList = deviceMapper.selectList();
         //根据区域过滤
         List<HomeDeviceCountBySpaceRespVO.DeviceSpaceData> dataList = result.getData();
         dataList.forEach(

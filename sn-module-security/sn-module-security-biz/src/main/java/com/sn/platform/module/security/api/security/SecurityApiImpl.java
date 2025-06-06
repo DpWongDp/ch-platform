@@ -439,6 +439,7 @@ public class SecurityApiImpl implements SecurityApi {
         for (AlarmRecordDO recordDO : list) {
             AlarmBimRecordRtspDTO rtspDTO = new AlarmBimRecordRtspDTO();
             rtspDTO.setEventCode(recordDO.getId());
+            rtspDTO.setAlarmName(recordDO.getAlarmName());
             rtspDTO.setAlarmType(String.valueOf(recordDO.getAlarmType()));
             rtspDTO.setAlarmTime(recordDO.getAlarmTime());
             rtspDTO.setAlarmLevel(String.valueOf(recordDO.getAlarmLevel()));
