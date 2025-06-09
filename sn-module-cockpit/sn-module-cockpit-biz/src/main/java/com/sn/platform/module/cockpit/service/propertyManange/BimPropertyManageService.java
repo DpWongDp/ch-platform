@@ -1,6 +1,7 @@
 package com.sn.platform.module.cockpit.service.propertyManange;
 
 import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceSubSystemRespDTO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.DeviceAlarmVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EstateAccessControl;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.PageModel;
@@ -146,4 +147,11 @@ public interface BimPropertyManageService {
      * @return 设备在离线数量
      */
      DeviceStatisticsRespDTO countDeviceStatusSpecifiedTenant(String deviceLocationCode);
+
+
+     /**
+     * 统计子系统设备在离线数量（按子系统分组）
+     * @return 设备在离线数量
+     */
+     String countSubSystemDevice();
 }

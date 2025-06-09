@@ -773,4 +773,25 @@
         </where>
     </select>
 
+    <select id="countDeviceBySubSystem" resultType="com.sn.platform.module.assets.api.device.dto.DeviceSubSystemRespDTO">
+        SELECT
+            apc.id AS category_id,
+            apc.category_name,
+            COUNT(CASE WHEN ad.state = 'online' THEN 1 END) AS online_count,
+            COUNT(CASE WHEN ad.state = 'offline' THEN 1 END) AS offline_count,
+            GROUP_CONCAT(DISTINCT ad.id ORDER BY ad.device_name) AS device_ids
+        FROM
+            assets_product_category apc
+                LEFT JOIN assets_product ap
+                          ON ap.classified_id = apc.id
+                LEFT JOIN assets_device ad
+                          ON ad.product_id = ap.id
+                              AND ad.state IN ('online', 'offline')
+        GROUP BY
+            apc.id,
+            apc.category_name
+        ORDER BY
+            apc.id;
+    </select>
+
 </mapper>

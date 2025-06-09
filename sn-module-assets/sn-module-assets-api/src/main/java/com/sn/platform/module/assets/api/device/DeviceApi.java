@@ -264,4 +264,8 @@ public interface DeviceApi {
     @Operation(summary = "根据空间id，获取空间节点下的所有设备(忽略租户)")
     @GetMapping(PREFIX + "/get-device-list-by-location")
     CommonResult<List<DeviceTenantRespDTO>> getDeviceListByLocation(@RequestParam(value = "locationId") String locationId);
+
+    @Operation(summary = "统计各个子系统下的设备数量")
+    @GetMapping(PREFIX + "/count-device-subsystem")
+    CommonResult<List<DeviceSubSystemRespDTO >> countSubSystemDevice();
 }

@@ -6,6 +6,7 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceOnlineRateRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceSubSystemRespDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationPageVO;
@@ -224,4 +225,10 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @return 各产品分类的设备在线率(降序排)
      */
     List<DeviceOnlineRateRespDTO> countDeviceOnlineRate();
+
+    /**
+     * 统计每个子系统下设备的在线离线数
+     * @return 每个子系统下设备的在线离线数
+     */
+    List<DeviceSubSystemRespDTO> countDeviceBySubSystem();
 }

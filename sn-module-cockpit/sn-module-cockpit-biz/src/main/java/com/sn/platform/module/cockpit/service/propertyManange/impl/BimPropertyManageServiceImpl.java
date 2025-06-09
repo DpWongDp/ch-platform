@@ -14,6 +14,7 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.DeviceOverviewApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatisticsRespDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceSubSystemRespDTO;
 import com.sn.platform.module.assets.api.product.ProductApi;
 import com.sn.platform.module.assets.api.product.dto.ProductRespDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
@@ -539,6 +540,11 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
         return deviceApi.countDeviceStatusSpecifiedTenant(Long.valueOf(tenantId)).getCheckedData();
     }
 
+    @Override
+    public String countSubSystemDevice() {
+        List<DeviceSubSystemRespDTO> resultList = deviceApi.countSubSystemDevice().getCheckedData();
+        return generateSuccessResponse(resultList);
+    }
 
     // 假数据方法，用于生成未开发的接口数据
 

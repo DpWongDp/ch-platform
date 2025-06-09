@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -967,5 +968,24 @@ public class DeviceApiImpl implements DeviceApi {
                         }
                 ).toList()
         );
+    }
+
+    @Override
+    public CommonResult<List<DeviceSubSystemRespDTO >> countSubSystemDevice() {
+        //查询并排序
+        List<DeviceSubSystemRespDTO> resultList = deviceMapper.countDeviceBySubSystem();
+        resultList.forEach(deviceSubSystemRespDTO -> {
+            String deviceIds = deviceSubSystemRespDTO.getDeviceIds();
+            if (StrUtil.isBlank(deviceIds)){
+                deviceSubSystemRespDTO.setAlarmCount(0L);
+            } else {
+                String[] deviceList = deviceIds.split(",");
+                Long alarmNum = securityApi.countAlarmDevice(List.of(deviceList)).getCheckedData();
+                deviceSubSystemRespDTO.setAlarmCount(alarmNum);
+                deviceSubSystemRespDTO.setDeviceIds(null);
+            }
+        });
+
+        return success(resultList);
     }
 }

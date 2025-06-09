@@ -171,6 +171,13 @@ public class BimPropertyManageController {
         return bimPropertyManageService.countDeviceOnlineRate(categoryCode, deviceLocationCode);
     }
 
+    @GetMapping("/deviceAnalysis/countSubSystemDevice")
+    @Operation(summary = "统计所有子系统下设备在线状况", description = "统计所有子系统下设备在线状况")
+    @PermitAll
+    public String countSubSystemDevice() {
+        return bimPropertyManageService.countSubSystemDevice();
+    }
+
     @GetMapping("/deviceAnalysis/countChildrenDevice")
     @Operation(summary = "查询父级区域下一级各区域设备总数", description = "根据区域编码统计所有其下一层子区域下的设备总数")
     @PermitAll
