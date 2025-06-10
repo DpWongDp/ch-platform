@@ -69,15 +69,15 @@ public class BimDeviceController {
     /**
      * 获取设备与摄像头绑定关系
      *
-     * @param deviceId 设备id
+     * @param deviceCode 设备编号
      * @return JSON格式的关联关系
      */
     @GetMapping("/device/getRelation")
     @Operation(summary = "获取设备与摄像头绑定关系", description = "获取设备与摄像头绑定关系")
     @PermitAll
-    public String getRelation(@RequestParam(value = "deviceId") String deviceId) {
+    public String getRelation(@RequestParam(value = "deviceCode") String deviceCode) {
         DeviceQueryRespDTO queryRespDTO = new DeviceQueryRespDTO();
-        queryRespDTO.setDeviceCode(deviceId);
+        queryRespDTO.setDeviceCode(deviceCode);
         DeviceRespDTO device = deviceApi.getByDeviceCode(queryRespDTO).getCheckedData();
         DeviceVideoRelationBimDTO bimDTO = deviceApi.getRelation(device.getId()).getCheckedData();
         return JSONUtil.toJsonStr(bimDTO);
