@@ -105,8 +105,6 @@ public class SecurityApiImpl implements SecurityApi {
 
     @Resource
     private AlarmRecordMapper alarmRecordMapper;
-    private AlarmRecordSaveReqVO alarmRecordSaveReqVO;
-
 
     @Override
     public CommonResult<List<SecurityAlarmCountRespDTO>> analysisSecurityAlarmCount(SecurityAlarmCountQueryDTO query) {
@@ -596,7 +594,7 @@ public class SecurityApiImpl implements SecurityApi {
 
     @Override
     public CommonResult<Boolean> dealAlarmRecord(AlarmRecordSaveReqDTO alarmRecordSaveReqDTO) {
-        AlarmRecordSaveReqVO larmRecordSaveReqVO = new AlarmRecordSaveReqVO();
+        AlarmRecordSaveReqVO alarmRecordSaveReqVO = new AlarmRecordSaveReqVO();
         BeanUtil.copyProperties(alarmRecordSaveReqDTO, alarmRecordSaveReqVO);
         alarmRecordService.updateAlarmRecord(alarmRecordSaveReqVO);
         return CommonResult.success(true);
