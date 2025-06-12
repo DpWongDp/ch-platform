@@ -5,6 +5,8 @@ import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.Dev
 import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationReqVO;
 import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationRespVO;
 
+import java.util.List;
+
 /**
  * 设备与摄像头绑定 Service 接口
  */
@@ -56,5 +58,14 @@ public interface DeviceVideoRelationService {
      * @return 返回封装分页数据的 PageResult 对象，包含响应 VO 列表、总记录数、当前页码、每页条数等信息
      */
     PageResult<DeviceVideoRelationRespVO> getRelationPage(DeviceVideoRelationPageVO pageVO);
+
+    /**
+     * 根据设备id查找关联的摄像头通道信息，如果不存在绑定关系，则拿空间id去拿该空间下的所有摄像头信息，并转换为响应 VO 返回
+     *
+     * @param deviceId 设备 id
+     * @param spaceId 空间id
+     * @return 返回对应的响应 VO 对象，如果未查询到则返回 null
+     */
+    List<DeviceVideoRelationRespVO> getVideoListByRelation(String deviceId, String spaceId);
 
 }

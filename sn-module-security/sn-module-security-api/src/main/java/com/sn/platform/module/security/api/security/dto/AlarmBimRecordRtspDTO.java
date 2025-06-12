@@ -26,6 +26,12 @@ public class AlarmBimRecordRtspDTO {
     private String alarmName;
 
     /**
+     * 报警位置id。
+     */
+    @Schema(description = "报警位置id")
+    private String spaceId;
+
+    /**
      * 报警类型。
      * 例如 XFAlarm: 消防报警、YNAlarm: 用能报警等。
      */

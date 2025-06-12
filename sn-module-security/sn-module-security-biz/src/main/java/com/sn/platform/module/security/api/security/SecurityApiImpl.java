@@ -449,6 +449,7 @@ public class SecurityApiImpl implements SecurityApi {
             rtspDTO.setHandler(recordDO.getHandlerName());
             rtspDTO.setHandleTime(recordDO.getHandleTime());
             rtspDTO.setDeviceCode(recordDO.getDeviceCode());
+            rtspDTO.setSpaceId(recordDO.getDeviceSpaceId());
             rtspList.add(rtspDTO);
         }
         BimPageResult<AlarmBimRecordRtspDTO> pageResult = new BimPageResult<>();

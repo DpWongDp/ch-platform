@@ -231,4 +231,11 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @return 每个子系统下设备的在线离线数
      */
     List<DeviceSubSystemRespDTO> countDeviceBySubSystem();
+
+    /**
+     * 通过空间id获取设备列表
+     * @param spaceId 空间ID
+     * @return 设备信息列表
+     */
+    List<DeviceDO> getVideoListBySpaceId(@Param(value = "spaceId") String spaceId);
 }

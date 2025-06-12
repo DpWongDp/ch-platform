@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.service.devicevideorelation;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -170,5 +172,31 @@ public class DeviceVideoRelationServiceImpl implements DeviceVideoRelationServic
         pageResult.setList(iPage.getRecords());
         pageResult.setTotal(iPage.getTotal());
         return pageResult;
+    }
+
+    @Override
+    public List<DeviceVideoRelationRespVO> getVideoListByRelation(String deviceId, String spaceId) {
+        List<DeviceVideoRelationRespVO> resultList = new ArrayList<>();
+        DeviceVideoRelationDO relationDO = deviceVideoRelationMapper.selectOne(Wrappers.<DeviceVideoRelationDO>lambdaQuery()
+                .eq(DeviceVideoRelationDO::getDeviceId, deviceId));
+        // 如果不存在绑定关系，则通过空间id查找
+        if (ObjectUtil.isNull(relationDO)) {
+            List<DeviceDO> videoDOList = deviceMapper.getVideoListBySpaceId(spaceId);
+            videoDOList.forEach(deviceDO -> {
+                DeviceVideoRelationRespVO respVO = new DeviceVideoRelationRespVO();
+                respVO.setDeviceId(deviceDO.getId());
+                respVO.setDeviceName(deviceDO.getDeviceName());
+                respVO.setProductId(deviceDO.getProductId());
+                respVO.setSpaceId(deviceDO.getSpaceId());
+                respVO.setSpaceName(deviceDO.getSpaceName());
+                respVO.setCameraId(deviceDO.getThirdId());
+                resultList.add(respVO);
+            });
+            return resultList;
+        }
+        // 将 DO 转换为 RespVO
+        DeviceVideoRelationRespVO respVO = BeanUtils.toBean(relationDO, DeviceVideoRelationRespVO.class);
+        resultList.add(respVO);
+        return resultList;
     }
 }

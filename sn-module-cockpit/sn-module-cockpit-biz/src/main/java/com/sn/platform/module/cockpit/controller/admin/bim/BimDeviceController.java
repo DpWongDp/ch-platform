@@ -15,6 +15,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Tag(name = "BIM驾驶舱-设备信息")
 @RequestMapping("/cockpit/bim")
 @RestController
@@ -75,11 +77,12 @@ public class BimDeviceController {
     @GetMapping("/device/getRelation")
     @Operation(summary = "获取设备与摄像头绑定关系", description = "获取设备与摄像头绑定关系")
     @PermitAll
-    public String getRelation(@RequestParam(value = "deviceCode") String deviceCode) {
+    public String getRelation(@RequestParam(value = "deviceCode") String deviceCode,
+                              @RequestParam(value = "spaceId") String spaceId) {
         DeviceQueryRespDTO queryRespDTO = new DeviceQueryRespDTO();
         queryRespDTO.setDeviceCode(deviceCode);
         DeviceRespDTO device = deviceApi.getByDeviceCode(queryRespDTO).getCheckedData();
-        DeviceVideoRelationBimDTO bimDTO = deviceApi.getRelation(device.getId()).getCheckedData();
-        return JSONUtil.toJsonStr(bimDTO);
+        List<DeviceVideoRelationBimDTO> bimDTOList = deviceApi.getRelation(device.getId(), spaceId).getCheckedData();
+        return JSONUtil.toJsonStr(bimDTOList);
     }
 }

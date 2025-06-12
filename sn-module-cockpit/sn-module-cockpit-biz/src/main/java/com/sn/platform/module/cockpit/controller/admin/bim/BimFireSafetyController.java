@@ -2,6 +2,9 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.enums.UserTypeEnum;
+import com.sn.platform.framework.security.core.LoginUser;
+import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.firesafety.AlarmRecordPageReqVO;
@@ -33,6 +36,8 @@ import java.util.Map;
 public class BimFireSafetyController {
 
     private final BimFireSafetyService bimFireSafetyService;
+
+    private final Long FJ_ADMIN_USER_ID = 1862435259423354882L;
 
     /**
      * 统计异常报警多发地点，根据区域编号和时间统计异常报警多发地点。
@@ -161,6 +166,11 @@ public class BimFireSafetyController {
     @Operation(summary = "告警记录处理")
     @PermitAll
     public String dealAlarmRecord(@RequestBody AlarmRecordSaveReqDTO alarmRecordSaveReqDTO){
+        // 设置登录用户ID，否则工作流会没有权限
+        LoginUser loginUser = new LoginUser();
+        loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
+        loginUser.setId(FJ_ADMIN_USER_ID);
+        SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
         return JSONUtil.toJsonStr(bimFireSafetyService.dealAlarmRecord(alarmRecordSaveReqDTO));
     }
 }

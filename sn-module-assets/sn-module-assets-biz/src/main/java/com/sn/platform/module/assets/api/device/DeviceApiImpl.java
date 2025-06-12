@@ -929,11 +929,11 @@ public class DeviceApiImpl implements DeviceApi {
 
     @Override
     @TenantIgnore
-    public CommonResult<DeviceVideoRelationBimDTO> getRelation(String deviceId) {
-        DeviceVideoRelationRespVO relation = relationService.getRelationById(deviceId);
-        DeviceVideoRelationBimDTO deviceVideoRelationBimDTO = new DeviceVideoRelationBimDTO();
-        BeanUtil.copyProperties(relation, deviceVideoRelationBimDTO);
-        return success(deviceVideoRelationBimDTO);
+    public CommonResult<List<DeviceVideoRelationBimDTO>> getRelation(String deviceId, String spaceId) {
+        List<DeviceVideoRelationBimDTO> deviceVideoRelationBimDTOS;
+        List<DeviceVideoRelationRespVO> videoList = relationService.getVideoListByRelation(deviceId, spaceId);
+        deviceVideoRelationBimDTOS = BeanUtil.copyToList(videoList, DeviceVideoRelationBimDTO.class);
+        return success(deviceVideoRelationBimDTOS);
     }
 
     @Override

@@ -794,4 +794,14 @@
             apc.id;
     </select>
 
+    <select id="getVideoListBySpaceId"
+            resultType="com.sn.platform.module.assets.dal.dataobject.device.DeviceDO">
+        select d.*
+        from assets_device d
+        INNER JOIN assets_product ap ON d.product_id = ap.id
+        <where>
+            d.space_id = #{spaceId} AND ap.product_code = 'video_channel'
+        </where>
+    </select>
+
 </mapper>
