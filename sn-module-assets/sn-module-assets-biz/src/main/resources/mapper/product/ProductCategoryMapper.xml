@@ -24,4 +24,14 @@
             </if>
         </where>
     </select>
+
+    <select id="getFirstLevelCategoryList"
+            resultType="com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO">
+        SELECT
+            *
+        FROM
+            `assets_product_category`
+        WHERE
+            parent_id = 0 AND category_code != 'all'
+    </select>
 </mapper>

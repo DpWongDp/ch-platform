@@ -82,4 +82,6 @@ public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
      * @return {@link ProductCategoryDO} 产品分类信息
      */
     ProductCategoryDO getProductCategoryByDeviceId(@Param("deviceId") String deviceId);
+
+    List<ProductCategoryDO> getFirstLevelCategoryList();
 }

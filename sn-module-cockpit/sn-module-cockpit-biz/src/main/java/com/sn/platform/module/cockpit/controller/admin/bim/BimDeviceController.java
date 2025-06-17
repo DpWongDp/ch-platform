@@ -7,6 +7,8 @@ import com.sn.platform.module.assets.api.device.dto.DeviceControlReqMessageDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceVideoRelationBimDTO;
+import com.sn.platform.module.assets.api.product.ProductCategoryApi;
+import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.cockpit.service.device.DeviceInfoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,6 +29,8 @@ public class BimDeviceController {
     private final DeviceInfoService deviceInfoService;
 
     private final DeviceApi deviceApi;
+
+    private final ProductCategoryApi productCategoryApi;
 
     /**
      * 根据设备编号获取设备详情信息。
@@ -84,5 +88,19 @@ public class BimDeviceController {
         DeviceRespDTO device = deviceApi.getByDeviceCode(queryRespDTO).getCheckedData();
         List<DeviceVideoRelationBimDTO> bimDTOList = deviceApi.getRelation(device.getId(), spaceId).getCheckedData();
         return JSONUtil.toJsonStr(bimDTOList);
+    }
+
+
+    /**
+     * 获取所有子系统信息
+     *
+     * @return 所有子系统信息
+     */
+    @GetMapping("/device/category/info")
+    @Operation(summary = "获取所有子系统信息", description = "获取所有子系统信息")
+    @PermitAll
+    public String getSubSystemInfo() {
+        List<ProductCategoryRespDTO> categoryList = productCategoryApi.getFirstLevelList().getCheckedData();
+        return JSONUtil.toJsonStr(categoryList);
     }
 }

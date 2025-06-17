@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.api.product;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -143,4 +144,10 @@ public class ProductCategoryApiImpl implements ProductCategoryApi {
         return success(resultList);
     }
 
+    @Override
+    public CommonResult<List<ProductCategoryRespDTO>> getFirstLevelList() {
+        List<ProductCategoryDO> categoryList = productCategoryService.getFirstLevelProductCategory();
+        List<ProductCategoryRespDTO> resultList = BeanUtil.copyToList(categoryList, ProductCategoryRespDTO.class);
+        return success(resultList);
+    }
 }

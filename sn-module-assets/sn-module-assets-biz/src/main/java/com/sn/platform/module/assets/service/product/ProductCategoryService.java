@@ -140,6 +140,13 @@ public interface ProductCategoryService {
      * @return
      */
     ProductCategoryDO getProductCategoryByDeviceId(String deviceId);
+
+    /**
+     * 获得第一级产品分类信息
+     *
+     * @return 第一级产品分类信息
+     */
+    List<ProductCategoryDO> getFirstLevelProductCategory();
     
     /**
      * 获取 baseMapper

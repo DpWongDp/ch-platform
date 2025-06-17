@@ -257,7 +257,12 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     public ProductCategoryDO getProductCategoryByDeviceId(String deviceId) {
         return productCategoryMapper.getProductCategoryByDeviceId(deviceId);
     }
-    
+
+    @Override
+    public List<ProductCategoryDO> getFirstLevelProductCategory() {
+        return productCategoryMapper.getFirstLevelCategoryList();
+    }
+
     @Override
     public BaseMapperX<ProductCategoryDO> getBaseMapper() {
         return productCategoryMapper;

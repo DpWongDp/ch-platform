@@ -53,4 +53,8 @@ public interface ProductCategoryApi {
     @Operation(summary = "获取当前产品分类一级子类")
     CommonResult<List<ProductDeviceRespDTO>> getSonProductCategory(
             @Valid @RequestBody ProductCategoryAndDeviceReqDTO reqDTO);
+
+    @GetMapping(PREFIX + "/list-first-level")
+    @Operation(summary = "获取第一级产品分类信息")
+    CommonResult<List<ProductCategoryRespDTO>> getFirstLevelList();
 }
