@@ -21,12 +21,12 @@ import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.module.assets.api.driver.model.LatestWeatherStation;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonProportionDataRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringCommonRankResDTO;
+import com.sn.platform.module.security.api.alarm.dto.AlarmRecordBimDTO;
 import com.sn.platform.module.security.api.alarm.dto.AlarmRecordSaveReqDTO;
 import com.sn.platform.module.security.api.security.dto.*;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmCountRespVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventExportReqVO;
 import com.sn.platform.module.security.controller.admin.alarm.vo.AlarmEventGroupShowVO;
-import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderPageReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.report.CockpitAlarmOrderFinishSituationVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.report.ReportAlarmReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
@@ -423,40 +423,45 @@ public class SecurityApiImpl implements SecurityApi {
         }
         if (StringUtils.isNotBlank(pageReqVO.getStartTime())
                 && StringUtils.isNotBlank(pageReqVO.getEndTime())){
-            LocalDateTime[] localDateTimes = new LocalDateTime[]{
-                    LocalDateTime.parse(pageReqVO.getStartTime()),
-                    LocalDateTime.parse(pageReqVO.getEndTime())
-            };
-            reqVO.setAlarmTime(localDateTimes);
+            reqVO.setStartTime(pageReqVO.getStartTime());
+            reqVO.setEndTime(pageReqVO.getEndTime());
+        }
+        if (StringUtils.isNotBlank(pageReqVO.getCategoryName())){
+            reqVO.setCategoryName(pageReqVO.getCategoryName());
+        }
+        if (ObjectUtil.isNotNull(pageReqVO.getStatus())){
+            reqVO.setStatus(pageReqVO.getStatus());
         }
         reqVO.setPageNo(pageReqVO.getPageNum());
         reqVO.setPageSize(pageReqVO.getPageSize());
         // 查库
-        PageResult<AlarmRecordDO> alarmRecordPage = alarmRecordService.getAlarmRecordPage(reqVO);
+        Long totalRecords = alarmRecordMapper.countRecordListForBim(reqVO);
+        List<AlarmRecordBimDTO> list = alarmRecordService.getAlarmRecordPageForBim(reqVO);
         // 拆分类，组装成BIM需要的类后，返回
-        List<AlarmRecordDO> list = alarmRecordPage.getList();
         List<AlarmBimRecordRtspDTO> rtspList = new ArrayList<>();
-        for (AlarmRecordDO recordDO : list) {
+        for (AlarmRecordBimDTO recordBimDTO : list) {
             AlarmBimRecordRtspDTO rtspDTO = new AlarmBimRecordRtspDTO();
-            rtspDTO.setEventCode(recordDO.getId());
-            rtspDTO.setAlarmName(recordDO.getAlarmName());
-            rtspDTO.setAlarmType(String.valueOf(recordDO.getAlarmType()));
-            rtspDTO.setAlarmTime(recordDO.getAlarmTime());
-            rtspDTO.setAlarmLevel(String.valueOf(recordDO.getAlarmLevel()));
-            rtspDTO.setAlarmLocation(recordDO.getDeviceSpace());
-            rtspDTO.setAlarmDesc(recordDO.getAlarmDesc());
-            rtspDTO.setDeviceName(recordDO.getDeviceName());
-            rtspDTO.setHandler(recordDO.getHandlerName());
-            rtspDTO.setHandleTime(recordDO.getHandleTime());
-            rtspDTO.setDeviceCode(recordDO.getDeviceCode());
-            rtspDTO.setSpaceId(recordDO.getDeviceSpaceId());
+            rtspDTO.setEventCode(recordBimDTO.getId());
+            rtspDTO.setAlarmName(recordBimDTO.getAlarmName());
+            rtspDTO.setAlarmType(String.valueOf(recordBimDTO.getAlarmType()));
+            rtspDTO.setAlarmTime(recordBimDTO.getAlarmTime());
+            rtspDTO.setAlarmLevel(String.valueOf(recordBimDTO.getAlarmLevel()));
+            rtspDTO.setAlarmLocation(recordBimDTO.getDeviceSpace());
+            rtspDTO.setAlarmDesc(recordBimDTO.getAlarmDesc());
+            rtspDTO.setDeviceName(recordBimDTO.getDeviceName());
+            rtspDTO.setHandler(recordBimDTO.getHandlerName());
+            rtspDTO.setHandleTime(recordBimDTO.getHandleTime());
+            rtspDTO.setDeviceCode(recordBimDTO.getDeviceCode());
+            rtspDTO.setSpaceId(recordBimDTO.getDeviceSpaceId());
+            rtspDTO.setCategoryName(recordBimDTO.getCategoryName());
+            rtspDTO.setStatus(AlarmRecordStatusEnum.getLabelByCode(recordBimDTO.getStatus()));
             rtspList.add(rtspDTO);
         }
         BimPageResult<AlarmBimRecordRtspDTO> pageResult = new BimPageResult<>();
         pageResult.setData(rtspList);
         pageResult.setPageNum(pageReqVO.getPageNum());
         pageResult.setPageSize(pageReqVO.getPageSize());
-        pageResult.setRecordsTotal(alarmRecordPage.getTotal());
+        pageResult.setRecordsTotal(totalRecords);
         return CommonResult.success(pageResult);
     }
 

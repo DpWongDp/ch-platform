@@ -3,6 +3,7 @@ package com.sn.platform.module.security.service.alarmrecord;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.module.security.api.alarm.dto.AlarmRecordBimDTO;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderSaveReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordHandleReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
@@ -126,4 +127,13 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
         return alarmRecordMapper.selectAllList(pageReqVO);
     }
 
+    @Override
+    public List<AlarmRecordBimDTO> getAlarmRecordPageForBim(AlarmRecordPageReqVO pageReqVO) {
+        return alarmRecordMapper.getRecordListForBim(pageReqVO);
+    }
+
+    @Override
+    public Long countRecordListForBim(AlarmRecordPageReqVO reqVO) {
+        return alarmRecordMapper.countRecordListForBim(reqVO);
+    }
 }

@@ -89,4 +89,21 @@ public class AlarmRecordPageReqVO extends PageParam {
     
     @Schema(description = "耗时(ms)")
     private Long costTime;
+
+    @Schema(description = "系统名称", example = "视频监控系统")
+    private String categoryName;
+
+    @Schema(description = "告警开始时间", example = "2025-06-14 11:51:04")
+    private String startTime;
+
+    @Schema(description = "告警结束时间", example = "2025-06-14 11:55:00")
+    private String endTime;
+
+    // 计算偏移量 - MyBatis会调用这个方法
+    public int getOffset() {
+        if (getPageNo() == null || getPageSize() == null) {
+            return 0;
+        }
+        return (getPageNo() - 1) * getPageSize();
+    }
 }

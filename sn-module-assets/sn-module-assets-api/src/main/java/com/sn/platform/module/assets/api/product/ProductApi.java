@@ -1,6 +1,7 @@
 package com.sn.platform.module.assets.api.product;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.assets.api.product.dto.ProductRespDTO;
 import com.sn.platform.module.assets.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+
 
 /**
  * @author lg
@@ -39,4 +41,9 @@ public interface ProductApi {
     @Operation(summary = "根据产品code集合获得产品信息")
     @Parameter(name = "productCodeList", description = "产品codeList")
     CommonResult<List<ProductRespDTO>> getProductInfoListByCodeList(@RequestParam("productCodeList") List<String> productCodeList);
+
+    @GetMapping(PREFIX + "/get-category-by-id")
+    @Operation(summary = "根据产品id获取分类信息", description = "根据产品id获取分类信息")
+    CommonResult<ProductCategoryRespDTO> getCategoryById(@RequestParam(value = "productId") String productId );
+
 }

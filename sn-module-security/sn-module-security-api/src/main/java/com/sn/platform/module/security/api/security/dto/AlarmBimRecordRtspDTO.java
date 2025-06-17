@@ -164,5 +164,11 @@ public class AlarmBimRecordRtspDTO {
     @Schema(description = "备注信息")
     private String remarks;
 
+    /**
+     * 系统名称
+     */
+    @Schema(description = "系统名称")
+    private String categoryName;
+
 }
 

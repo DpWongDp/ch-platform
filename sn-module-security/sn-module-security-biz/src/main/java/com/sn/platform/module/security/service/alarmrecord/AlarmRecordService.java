@@ -2,6 +2,7 @@ package com.sn.platform.module.security.service.alarmrecord;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sn.platform.framework.common.pojo.PageResult;
+import com.sn.platform.module.security.api.alarm.dto.AlarmRecordBimDTO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordHandleReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordRespVO;
@@ -69,5 +70,20 @@ public interface AlarmRecordService extends IService<AlarmRecordDO> {
      * @return 告警记录分页
      */
     PageResult<AlarmRecordDO> getAlarmRecordPage(AlarmRecordPageReqVO pageReqVO);
+
+    /**
+     * 获得告警记录分页（带系统名称，BIM端使用）
+     *
+     * @param pageReqVO 分页查询
+     * @return 告警记录分页
+     */
+    List<AlarmRecordBimDTO> getAlarmRecordPageForBim(AlarmRecordPageReqVO pageReqVO);
+
+    /**
+     * 获取告警记录总条数（带系统名称，BIM端使用）
+     *
+     * @return 告警记录总条数
+     */
+    Long countRecordListForBim(AlarmRecordPageReqVO reqVO);
 
 }

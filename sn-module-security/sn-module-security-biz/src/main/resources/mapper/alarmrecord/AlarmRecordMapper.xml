@@ -9,4 +9,46 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="getRecordListForBim" parameterType="com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordPageReqVO"
+            resultType="com.sn.platform.module.security.api.alarm.dto.AlarmRecordBimDTO">
+        SELECT
+            sar.*,
+            apc.category_name
+        FROM
+            `security_alarm_record` sar
+                INNER JOIN `ch-assets`.assets_product ap ON sar.device_product_id = ap.id
+                INNER JOIN `ch-assets`.assets_product_category apc ON ap.classified_id = apc.id
+        <where>
+            <if test="categoryName != null and categoryName != ''">
+                AND apc.category_name = #{categoryName}
+            </if>
+            <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+                AND sar.alarm_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+            <if test="status != null">
+                AND sar.status = #{status}
+            </if>
+        </where>
+        ORDER BY sar.alarm_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countRecordListForBim" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM
+        `security_alarm_record` sar
+        INNER JOIN `ch-assets`.assets_product ap ON sar.device_product_id = ap.id
+        INNER JOIN `ch-assets`.assets_product_category apc ON ap.classified_id = apc.id
+        <where>
+            <if test="categoryName != null and categoryName != ''">
+                AND apc.category_name = #{categoryName}
+            </if>
+            <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+                AND sar.alarm_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+            <if test="status != null">
+                AND sar.status = #{status}
+            </if>
+        </where>
+    </select>
 </mapper>

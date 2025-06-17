@@ -604,6 +604,8 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
                 .alarmType(AlarmTypeEnum.getValueByCode(vo.getAlarmType()))
                 .startTime(vo.getStartTime())
                 .endTime(vo.getEndTime())
+                .categoryName(vo.getCategoryName())
+                .status(vo.getStatus())
                 .pageNum(pageModel.getPageNum())
                 .pageSize(pageModel.getPageSize())
                 .build();

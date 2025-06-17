@@ -20,6 +20,18 @@ public class DeviceAlarmReqDTO {
     private String alarmType;
 
     /**
+     * 系统名称
+     */
+    @Schema(description = "系统名称", example = "视频监控系统")
+    private String categoryName;
+
+    /**
+     * 系统名称
+     */
+    @Schema(description = "处理状态", example = "0")
+    private Integer status;
+
+    /**
      * 查询的开始时间，格式为字符串（例如：2022-03-16 10:57:19）。
      */
     @Schema(description = "开始时间", example = "2022-03-16 10:57:19")

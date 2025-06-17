@@ -1,8 +1,11 @@
 package com.sn.platform.module.assets.api.product;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.assets.api.product.dto.ProductRespDTO;
 import com.sn.platform.module.assets.convert.product.ProductConvert;
+import com.sn.platform.module.assets.dal.dataobject.product.ProductCategoryDO;
 import com.sn.platform.module.assets.dal.dataobject.product.ProductDO;
 import com.sn.platform.module.assets.service.product.ProductService;
 import org.springframework.validation.annotation.Validated;
@@ -10,6 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.annotation.Resource;
 import java.util.List;
+
+import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 /**
  * @author lg
@@ -44,5 +49,13 @@ public class ProductApiImpl implements  ProductApi{
                                 ProductDO::getProductCode,productCodeList
                         )
         ));
+    }
+
+    @Override
+    public CommonResult<ProductCategoryRespDTO> getCategoryById(String productId) {
+        ProductCategoryDO productCategory = productService.getCategoryByProductId(productId);
+        ProductCategoryRespDTO productCategoryRespDTO = new ProductCategoryRespDTO();
+        BeanUtil.copyProperties(productCategory, productCategoryRespDTO);
+        return success(productCategoryRespDTO);
     }
 }
