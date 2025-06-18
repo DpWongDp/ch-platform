@@ -20,6 +20,9 @@ public class DeviceVideoRelationRespVO {
     @Schema(description = "设备名称", example = "2108")
     private String deviceName;
 
+    @Schema(description = "设备编号", example = "sn-123")
+    private String deviceCode;
+
     @Schema(description = "产品Id", example = "2108")
     private String productId;
 
