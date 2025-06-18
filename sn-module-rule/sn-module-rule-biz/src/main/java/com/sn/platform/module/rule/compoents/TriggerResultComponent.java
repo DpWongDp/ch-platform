@@ -154,17 +154,9 @@ public class TriggerResultComponent extends NodeComponent {
         StringBuilder sb = new StringBuilder();
         // [设备位置]【[产品名称][设备编号]】
         sb.append(device.getSpaceName()).append("【").append(productName).append(device.getDeviceCode()).append("】");
-        triggers.forEach(tri -> sb.append(tri.getName())
-                .append(tri.getSymbol())
-                .append(tri.getThreshold())
-                .append("则触发告警，")
-        );
-        triggers.forEach(tri -> sb.append("当前")
+        triggers.forEach(tri -> sb.append("状态为")
                 .append(tri.getName())
-                .append(tri.getValue())
-                .append(tri.getUnit())
-                .append("超出正常范围")
-                .append(";")
+                .append("，触发告警")
         );
         return sb.toString();
     }
