@@ -13,6 +13,9 @@ public class DeviceVideoRelationPageVO extends PageParam {
     @Schema(description = "设备名称")
     private String deviceName;
 
+    @Schema(description = "设备编号")
+    private String deviceCode;
+
     @Schema(description = "产品Id")
     private String productId;
 
