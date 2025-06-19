@@ -9,6 +9,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sn.platform.framework.common.enums.ChannelEnum;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
@@ -32,10 +33,8 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.security.enums.ErrorCodeConstants.PARKING_RECORD_NOT_EXISTS;
@@ -190,10 +189,18 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
         }
         LocalDateTime startTime = reqVO.getStartTime();
         LocalDateTime endTime = reqVO.getEndTime();
+        List<String> channelValues = Arrays.stream(ChannelEnum.values())
+                .map(ChannelEnum::getValue)
+                .collect(Collectors.toList());
         //统计进场数
         LambdaQueryWrapper<ParkingRecordDO> enterWrapper = new LambdaQueryWrapperX<ParkingRecordDO>()
                 .between(ParkingRecordDO::getInTime, startTime, endTime)
-                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode());
+                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode())
+                .and(wrapper -> wrapper
+                        .in(ParkingRecordDO::getEnterItcDevChnid, channelValues)
+                        .or()
+                        .in(ParkingRecordDO::getExitItcDevChnid, channelValues)
+                );
         if(StrUtil.isNotBlank(reqVO.getParkingCodes())){
             enterWrapper.in(ParkingRecordDO::getParkCode, StrUtil.split(reqVO.getParkingCodes(), ","));
         }
@@ -201,7 +208,12 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
         //统计出场数
         LambdaQueryWrapper<ParkingRecordDO> exitWrapper = new LambdaQueryWrapperX<ParkingRecordDO>()
                 .between(ParkingRecordDO::getInTime, startTime, endTime)
-                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode());
+                .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode())
+                .and(wrapper -> wrapper
+                        .in(ParkingRecordDO::getEnterItcDevChnid, channelValues)
+                        .or()
+                        .in(ParkingRecordDO::getExitItcDevChnid, channelValues)
+                );
         if(StrUtil.isNotBlank(reqVO.getParkingCodes())){
             exitWrapper.in(ParkingRecordDO::getParkCode, StrUtil.split(reqVO.getParkingCodes(), ","));
         }

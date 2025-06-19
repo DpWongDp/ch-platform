@@ -8,6 +8,7 @@ import com.sn.platform.module.security.api.parking.dto.resp.VehicleCountRespDTO;
 import com.sn.platform.module.security.controller.admin.parkingrecord.vo.req.ParkingRecordPageReqVO;
 import com.sn.platform.module.security.dal.dataobject.parkingrecord.ParkingRecordDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -65,6 +66,6 @@ public interface ParkingRecordMapper extends BaseMapperX<ParkingRecordDO> {
      */
     ParkingRecordTypeStatisticsRespDTO selectCountByType();
 
-    VehicleCountRespDTO getVehicleCountsAndComparisons();
+    VehicleCountRespDTO getVehicleCountsAndComparisons(@Param(value = "channelList") List<String> channelList);
 
 }

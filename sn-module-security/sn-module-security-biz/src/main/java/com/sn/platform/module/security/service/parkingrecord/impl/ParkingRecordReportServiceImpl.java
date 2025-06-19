@@ -2,6 +2,7 @@ package com.sn.platform.module.security.service.parkingrecord.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.sn.platform.framework.common.enums.ChannelEnum;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
@@ -16,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -80,6 +82,9 @@ public class ParkingRecordReportServiceImpl implements ParkingRecordReportServic
 
     @Override
     public VehicleCountRespDTO getVehicleCountsAndComparisons() {
-        return parkingRecordMapper.getVehicleCountsAndComparisons();
+        List<String> channelList = Arrays.stream(ChannelEnum.values())
+                .map(ChannelEnum::getValue)
+                .toList();
+        return parkingRecordMapper.getVehicleCountsAndComparisons(channelList);
     }
 }

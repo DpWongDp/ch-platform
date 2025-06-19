@@ -29,72 +29,204 @@
         <!-- 今日通行车辆数 -->
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE DATE(in_time) = CURDATE()) AS today_count,
+        WHERE DATE(in_time) = CURDATE()
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ) AS today_count,
 
         <!-- 今日环比（与昨天相比），保留 1 位小数 -->
         ROUND(
         COALESCE(
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE DATE(in_time) = CURDATE()) -
+        WHERE DATE(in_time) = CURDATE()
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ) -
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE DATE(in_time) = CURDATE() - INTERVAL 1 DAY),
+        WHERE DATE(in_time) = CURDATE() - INTERVAL 1 DAY
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ),
         0
         ) /
         COALESCE(
         NULLIF(
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE DATE(in_time) = CURDATE() - INTERVAL 1 DAY), 0),
+        WHERE DATE(in_time) = CURDATE() - INTERVAL 1 DAY
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ), 0),
         1
         ) * 100, 1) AS today_percentage_change,
 
         <!-- 本月通行车辆数 -->
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE())) AS month_count,
+        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE())
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ) AS month_count,
 
         <!-- 本月环比（与上个月相比），保留 1 位小数 -->
         ROUND(
         COALESCE(
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE())) -
+        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE())
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ) -
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE()) - 1),
+        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE()) - 1
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ),
         0
         ) /
         COALESCE(
         NULLIF(
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE()) - 1), 0),
+        WHERE YEAR(in_time) = YEAR(CURDATE()) AND MONTH(in_time) = MONTH(CURDATE()) - 1
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ), 0),
         1
         ) * 100, 1) AS month_percentage_change,
 
         <!-- 本年通行车辆数 -->
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE YEAR(in_time) = YEAR(CURDATE())) AS year_count,
+        WHERE YEAR(in_time) = YEAR(CURDATE())
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ) AS year_count,
 
         <!-- 本年环比（与去年同期相比），保留 1 位小数 -->
         ROUND(
         COALESCE(
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE YEAR(in_time) = YEAR(CURDATE())) -
+        WHERE YEAR(in_time) = YEAR(CURDATE())
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ) -
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE YEAR(in_time) = YEAR(CURDATE()) - 1),
+        WHERE YEAR(in_time) = YEAR(CURDATE()) - 1
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ),
         0
         ) /
         COALESCE(
         NULLIF(
         (SELECT COUNT(*)
         FROM security_parking_record
-        WHERE YEAR(in_time) = YEAR(CURDATE()) - 1), 0),
+        WHERE YEAR(in_time) = YEAR(CURDATE()) - 1
+        AND ( enter_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+        OR
+        exit_itc_dev_chnid IN
+        <foreach collection="channelList" separator="," open="(" close=")" item="channel">
+            #{channel}
+        </foreach>
+            )
+        ), 0),
         1
         ) * 100, 1) AS year_percentage_change;
     </select>
