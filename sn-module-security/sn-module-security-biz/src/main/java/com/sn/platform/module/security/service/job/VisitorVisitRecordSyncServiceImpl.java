@@ -221,7 +221,8 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                             .appointmentId(appointmentDO.getId())
                             .passAddress(record.getAccessLocation())
                             .passTime(accessTime)
-                            .type(0).build();
+                            .type(0)
+                            .thirdId(record.getThirdId()).build();
                     //事务处理
                     DefaultTransactionDefinition definition = new DefaultTransactionDefinition();
                     definition.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRED);

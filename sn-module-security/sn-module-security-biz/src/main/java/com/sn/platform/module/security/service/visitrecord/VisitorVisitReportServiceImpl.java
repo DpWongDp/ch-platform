@@ -3,6 +3,7 @@ package com.sn.platform.module.security.service.visitrecord;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.core.KeyValue;
+import com.sn.platform.framework.common.enums.VisitorDeviceEnum;
 import com.sn.platform.framework.common.util.date.DateIosUtils;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.number.NumberUtils;
@@ -25,6 +26,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -121,11 +123,19 @@ public class VisitorVisitReportServiceImpl implements VisitorVisitReportService{
     @Override
     public HomeVisitRecordDayRespVO statisticsVisitRecordHome() {
         HomeVisitRecordDayRespVO result = HomeVisitRecordDayRespVO.of();
+        List<String> channelValues = Arrays.stream(VisitorDeviceEnum.values())
+                .map(VisitorDeviceEnum::getDeviceId)
+                .collect(Collectors.toList());
         //今日到访数
         LocalDateTime[] today = LocalDateTimeUtils.today();
         Long todayCount = visitorVisitRecordMapper.selectCount(
                 new LambdaQueryWrapperX<VisitorVisitRecordDO>()
                         .betweenIfPresent(VisitorVisitRecordDO::getPassTime, today[0], today[1])
+                        .and(wrapper -> wrapper
+                                .in(VisitorVisitRecordDO::getThirdId, channelValues)
+                                .or()
+                                .in(VisitorVisitRecordDO::getThirdId, channelValues)
+                        )
         );
         result.setToday(todayCount);
         //昨日到访数
@@ -133,6 +143,11 @@ public class VisitorVisitReportServiceImpl implements VisitorVisitReportService{
         Long yesterdayCount = visitorVisitRecordMapper.selectCount(
                 new LambdaQueryWrapperX<VisitorVisitRecordDO>()
                         .betweenIfPresent(VisitorVisitRecordDO::getPassTime, yesterday[0], yesterday[1])
+                        .and(wrapper -> wrapper
+                                .in(VisitorVisitRecordDO::getThirdId, channelValues)
+                                .or()
+                                .in(VisitorVisitRecordDO::getThirdId, channelValues)
+                        )
         );
         result.setYesterday(yesterdayCount);
         //环比

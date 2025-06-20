@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.sn.platform.framework.common.enums.VisitorDeviceEnum;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.common.util.json.JsonUtils;
@@ -35,6 +36,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -343,6 +345,12 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             if (ObjectUtil.isNotNull(personnelType)) {
                 queryWrapper.eq(PersonnelAccessRecordDocument::getPersonnelType, personnelType);
             }
+
+            // 获取枚举类中的所有设备ID值
+            List<String> enumDeviceIds = Arrays.stream(VisitorDeviceEnum.values())
+                    .map(VisitorDeviceEnum::getDeviceId)
+                    .toList();
+            queryWrapper.in(PersonnelAccessRecordDocument::getThirdId, enumDeviceIds);
 
             // 日期范围处理，直接使用 LocalDateTime
             if (startDate != null && endDate != null) {

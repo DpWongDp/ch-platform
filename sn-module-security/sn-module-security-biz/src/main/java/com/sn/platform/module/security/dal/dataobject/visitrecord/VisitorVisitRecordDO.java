@@ -47,4 +47,9 @@ public class VisitorVisitRecordDO extends TenantBaseDO {
      */
     private Integer type;
 
+    /**
+     * 通行设备编号
+     */
+    private String thirdId;
+
 }
