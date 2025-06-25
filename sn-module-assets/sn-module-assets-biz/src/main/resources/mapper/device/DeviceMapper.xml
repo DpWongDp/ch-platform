@@ -807,4 +807,28 @@
         </where>
     </select>
 
+    <select id="selectOfflineByCategoryCode" resultType="com.sn.platform.module.assets.api.device.dto.DeviceOfflineStatusDTO">
+        SELECT
+            d.device_name,
+            apc.category_name,
+            d.space_name AS deviceLocation,
+            CASE d.state
+                WHEN 'notActive' THEN '禁用'
+                WHEN 'online' THEN '在线'
+                WHEN 'offline' THEN '离线'
+                WHEN 'fault' THEN '故障'
+                ELSE d.state
+            END AS state
+        FROM assets_device d
+        INNER JOIN assets_product ap on d.product_id = ap.id
+        INNER JOIN assets_product_category apc on ap.classified_id = apc.id
+        <where>
+            <if test="categoryCode != null and categoryCode != ''">
+               AND apc.category_code = #{categoryCode}
+            </if>
+            AND d.state = 'offline'
+            AND d.tenant_id = #{tenantId}
+        </where>
+    </select>
+
 </mapper>

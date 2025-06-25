@@ -269,4 +269,10 @@ public interface DeviceApi {
     @Operation(summary = "统计各个子系统下的设备数量")
     @GetMapping(PREFIX + "/count-device-subsystem")
     CommonResult<List<DeviceSubSystemRespDTO >> countSubSystemDevice();
+
+    @Operation(summary = "设备离线列表（BIM端使用）")
+    @GetMapping(PREFIX + "/device-offline-list")
+    CommonResult<PageResult<DeviceOfflineStatusDTO>> deviceOfflineList(@RequestParam(value = "categoryCode", required = false) String categoryCode,
+                                                                             @RequestParam(value = "pageNum") Integer pageNum,
+                                                                             @RequestParam(value = "pageSize") Integer pageSize);
 }

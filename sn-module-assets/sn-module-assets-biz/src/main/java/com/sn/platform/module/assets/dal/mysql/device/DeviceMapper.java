@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
+import com.sn.platform.module.assets.api.device.dto.DeviceOfflineStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceOnlineRateRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceSubSystemRespDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
@@ -238,4 +239,11 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @return 设备信息列表
      */
     List<DeviceDO> getVideoListBySpaceId(@Param(value = "spaceId") String spaceId);
+
+    /**
+     * 根据分类ID，查询离线设备
+     * @param categoryCode 分类编码 categoryCode
+     * @return 设备信息
+     */
+    IPage<DeviceOfflineStatusDTO> selectOfflineByCategoryCode(IPage<DeviceDO> page, @Param("categoryCode") String categoryCode, @Param("tenantId") Long tenantId);
 }

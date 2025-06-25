@@ -988,4 +988,9 @@ public class DeviceApiImpl implements DeviceApi {
 
         return success(resultList);
     }
+
+    @Override
+    public CommonResult<PageResult<DeviceOfflineStatusDTO>> deviceOfflineList(String categoryCode, Integer pageNum, Integer pageSize) {
+        return CommonResult.success(deviceService.getOfflineDevicePage(categoryCode, pageNum, pageSize));
+    }
 }

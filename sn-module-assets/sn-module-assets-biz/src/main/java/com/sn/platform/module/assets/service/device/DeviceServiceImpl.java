@@ -33,6 +33,7 @@ import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.assets.api.device.dto.DeviceOfflineStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatusBimDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
@@ -1713,6 +1714,19 @@ public class DeviceServiceImpl implements DeviceService {
         deviceStatusBimDTO.setFaultCount(faultCount);
 
         return deviceStatusBimDTO;
+    }
+
+    @Override
+    public PageResult<DeviceOfflineStatusDTO> getOfflineDevicePage(String categoryCode, Integer pageNum, Integer pageSize) {
+        // 查询设备，同时按空间ID和产品ID进行过滤
+        IPage<DeviceDO> page = new Page<>();
+        page.setSize(pageSize);
+        page.setCurrent(pageNum);
+        IPage<DeviceOfflineStatusDTO> deviceOfflineStatusDTOS = deviceMapper.selectOfflineByCategoryCode(page, categoryCode, TenantContextHolder.getTenantId());
+        PageResult<DeviceOfflineStatusDTO> resultPage = new PageResult<>();
+        resultPage.setList(deviceOfflineStatusDTOS.getRecords());
+        resultPage.setTotal(deviceOfflineStatusDTOS.getTotal());
+        return resultPage;
     }
 
     // 获取符合 categoryCode 的产品类别 IDs

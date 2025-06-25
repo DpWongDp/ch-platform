@@ -3,6 +3,7 @@ package com.sn.platform.module.assets.service.device;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.module.assets.api.device.dto.DeviceOfflineStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatusBimDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
@@ -408,4 +409,13 @@ public interface DeviceService {
      * @return 返回设备状态统计和设备信息的DTO对象
      */
     DeviceStatusBimDTO getDevicesBySpaceIdAndCategoryCode(Long spaceId, String categoryCode);
+
+
+    /**
+     * 重点设备房(环境监测)分页
+     *
+     * @param
+     * @return 重点设备房
+     */
+    PageResult<DeviceOfflineStatusDTO> getOfflineDevicePage(String categoryCode, Integer pageNum, Integer pageSize);
 }

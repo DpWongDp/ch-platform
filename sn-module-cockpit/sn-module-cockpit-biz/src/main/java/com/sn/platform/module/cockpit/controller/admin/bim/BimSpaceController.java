@@ -1,7 +1,9 @@
 package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.json.JSONUtil;
+import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceOfflineStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatusBimDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
@@ -51,6 +53,23 @@ public class BimSpaceController {
                                                      @RequestParam(value = "categoryCode") String categoryCode){
         DeviceStatusBimDTO bimDTO = deviceApi.getDeviceBySpaceAndCategoryCode(spaceId, categoryCode).getCheckedData();
         return JSONUtil.toJsonStr(bimDTO);
+    }
+
+    /**
+     * 获取离线设备列表
+     * @param pageNum 页码
+     * @param pageSize 每页显示条数
+     * @param categoryCode 分类编号
+     * @return JSON字符串格式的设备信息
+     */
+    @Operation(summary = "分页离线设备列表", description = "可以根据产品分类过滤")
+    @PermitAll
+    @PostMapping(value="/offlineDevicePage")
+    public String offlineDevicePage(@RequestParam(value = "pageNum") Integer pageNum,
+                                                     @RequestParam(value = "pageSize") Integer pageSize,
+                                                     @RequestParam(value = "categoryCode", required = false) String categoryCode){
+        PageResult<DeviceOfflineStatusDTO> pageResult = deviceApi.deviceOfflineList(categoryCode, pageNum, pageSize).getCheckedData();
+        return JSONUtil.toJsonStr(pageResult);
     }
 
     /**
