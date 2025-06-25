@@ -831,6 +831,7 @@
             </if>
             AND d.state = 'offline'
             AND d.tenant_id = #{tenantId}
+            AND d.deleted = 0
         </where>
     </select>
 
