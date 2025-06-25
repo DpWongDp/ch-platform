@@ -790,6 +790,8 @@
                 LEFT JOIN assets_device ad
                           ON ad.product_id = ap.id
                               AND ad.state IN ('online', 'offline')
+        WHERE
+            ad.deleted = 0
         GROUP BY
             apc.id,
             apc.category_name
