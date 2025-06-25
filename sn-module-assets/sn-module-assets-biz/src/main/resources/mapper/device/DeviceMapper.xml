@@ -810,6 +810,7 @@
     <select id="selectOfflineByCategoryCode" resultType="com.sn.platform.module.assets.api.device.dto.DeviceOfflineStatusDTO">
         SELECT
             d.device_name,
+            d.device_code,
             apc.category_name,
             d.space_name AS deviceLocation,
             CASE d.state

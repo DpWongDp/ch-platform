@@ -412,9 +412,11 @@ public interface DeviceService {
 
 
     /**
-     * 重点设备房(环境监测)分页
+     * 离线设备分页
      *
-     * @param
+     * @param categoryCode 分类编码
+     * @param pageNum 页码
+     * @param pageSize 显示条数
      * @return 重点设备房
      */
     PageResult<DeviceOfflineStatusDTO> getOfflineDevicePage(String categoryCode, Integer pageNum, Integer pageSize);
