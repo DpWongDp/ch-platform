@@ -350,8 +350,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 .endTime(endTime)
                 .categoryCode(categoryCode)
                 .enterDeviceIdList(enterDeviceIdList)
-                .accessType(PersonnelAccessTypeEnum.ENTER.getCode())
-                .productType(PersonnelAccessProductTypeEnum.PARK.getCode()).build();
+                .accessType(PersonnelAccessTypeEnum.ENTER.getCode()).build();
         List<PersonnelAccessTrendRespVO> enterParkList = getHistogramDataList(enterParkReqBO);
         //查询出园数
         PersonnelAccessHistogramReqBO exitParkReqBO = PersonnelAccessHistogramReqBO.builder()
@@ -360,8 +359,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 .endTime(endTime)
                 .categoryCode(categoryCode)
                 .exitDeviceIdList(exitDeviceIdList)
-                .accessType(PersonnelAccessTypeEnum.EXIT.getCode())
-                .productType(PersonnelAccessProductTypeEnum.PARK.getCode()).build();
+                .accessType(PersonnelAccessTypeEnum.EXIT.getCode()).build();
         List<PersonnelAccessTrendRespVO> exitParkList = getHistogramDataList(exitParkReqBO);
         //数据处理
         if (CollUtil.isNotEmpty(enterParkList)){
@@ -480,7 +478,6 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         if(CollUtil.isNotEmpty(deviceIdList)){
             wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
             wrapper.eq(PersonnelAccessRecordDocument::getAccessType,reqBO.getAccessType());
-            wrapper.eq(PersonnelAccessRecordDocument::getProductType,reqBO.getProductType());
         }
         SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(wrapper);
         searchSourceBuilder.aggregation(

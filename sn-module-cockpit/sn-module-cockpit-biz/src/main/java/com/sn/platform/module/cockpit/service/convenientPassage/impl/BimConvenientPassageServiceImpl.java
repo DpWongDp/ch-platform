@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
+import com.sn.platform.framework.common.enums.ParkingGateConfigEnum;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
@@ -390,8 +391,9 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
 
     @Override
     public PageResult<ParkingRecordPageRespDTO>  getVehicleRecordByDeviceCode(PageModel pageModel, String deviceCode) {
+        ParkingGateConfigEnum platformDeviceCode = ParkingGateConfigEnum.findByPlatformDeviceCode(deviceCode);
         ParkingRecordPageReqDTO reqDTO = ParkingRecordPageReqDTO.builder()
-                .channelNumber(deviceCode)
+                .channelNumber(platformDeviceCode != null ? platformDeviceCode.getVideoChannelCode() : deviceCode)
                 .pageNo(pageModel.getPageNum())
                 .pageSize(pageModel.getPageSize())
                 .build();
