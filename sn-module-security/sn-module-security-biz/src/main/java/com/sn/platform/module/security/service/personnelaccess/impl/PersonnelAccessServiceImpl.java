@@ -233,12 +233,25 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                     .filter(record -> existDevice(record.getDeviceId(), enterDeviceIdList))
                     .toList();
         }else {
-            // 否则正常统计
+            // 否则根据accessType和deviceName辅助判断
             exitList = list.stream()
-                    .filter(record -> PersonnelAccessTypeEnum.EXIT.getCode().equals(record.getAccessType()))
+                    .filter(record -> {
+                        if (PersonnelAccessTypeEnum.EXIT.getCode().equals(record.getAccessType())) {
+                            return true;
+                        }
+                        // accessType=3时，且deviceName包含“出”，归为出园
+                        return record.getAccessType() == 3 && record.getDeviceName() != null && record.getDeviceName().contains("出");
+                    })
                     .toList();
+
             enterList = list.stream()
-                    .filter(record -> PersonnelAccessTypeEnum.ENTER.getCode().equals(record.getAccessType()))
+                    .filter(record -> {
+                        if (PersonnelAccessTypeEnum.ENTER.getCode().equals(record.getAccessType())) {
+                            return true;
+                        }
+                        // accessType=3时，且deviceName包含“进”，归为进园
+                        return record.getAccessType() == 3 && record.getDeviceName() != null && record.getDeviceName().contains("进");
+                    })
                     .toList();
         }
 
@@ -348,7 +361,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
 
     @Override
     public List<PersonnelAccessTrendRespVO> countDayTrend(String categoryCode, String enterDeviceIds, String exitDeviceIds) {
-        //时间处理
+        // 时间处理
         LocalDateTime endTime = LocalDateTime.now();
         LocalDateTime temporary = endTime.minusHours(23);
         LocalDateTime startTime = temporary.toLocalDate().atTime(temporary.getHour(), 0, 0);
@@ -359,59 +372,94 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                 )
         ).collect(Collectors.toList());
 
-        // 构建出入设备信息
+        // 构建设备ID列表
         List<String> enterDeviceIdList = null;
         List<String> exitDeviceIdList = null;
-        if(StrUtil.isNotBlank(enterDeviceIds) && StrUtil.isNotBlank(exitDeviceIds)){
+        if (StrUtil.isNotBlank(enterDeviceIds) && StrUtil.isNotBlank(exitDeviceIds)) {
             enterDeviceIdList = Arrays.asList(enterDeviceIds.split(","));
             exitDeviceIdList = Arrays.asList(exitDeviceIds.split(","));
         }
-        //查询进园数
-        PersonnelAccessHistogramReqBO enterParkReqBO = PersonnelAccessHistogramReqBO.builder()
+
+        // 查询accessType=ENTER的进园数
+        PersonnelAccessHistogramReqBO enterReqBO = PersonnelAccessHistogramReqBO.builder()
                 .interval(DateHistogramInterval.HOUR)
                 .startTime(startTime)
                 .endTime(endTime)
                 .categoryCode(categoryCode)
                 .enterDeviceIdList(enterDeviceIdList)
-                .accessType(PersonnelAccessTypeEnum.ENTER.getCode()).build();
-        List<PersonnelAccessTrendRespVO> enterParkList = getHistogramDataList(enterParkReqBO);
-        //查询出园数
-        PersonnelAccessHistogramReqBO exitParkReqBO = PersonnelAccessHistogramReqBO.builder()
+                .accessType(PersonnelAccessTypeEnum.ENTER.getCode())
+                .build();
+        List<PersonnelAccessTrendRespVO> enterList = getHistogramDataList(enterReqBO);
+
+        // 查询accessType=EXIT的出园数
+        PersonnelAccessHistogramReqBO exitReqBO = PersonnelAccessHistogramReqBO.builder()
                 .interval(DateHistogramInterval.HOUR)
                 .startTime(startTime)
                 .endTime(endTime)
                 .categoryCode(categoryCode)
                 .exitDeviceIdList(exitDeviceIdList)
-                .accessType(PersonnelAccessTypeEnum.EXIT.getCode()).build();
-        List<PersonnelAccessTrendRespVO> exitParkList = getHistogramDataList(exitParkReqBO);
-        //数据处理
-        if (CollUtil.isNotEmpty(enterParkList)){
-            enterParkList.forEach(enter -> {
-                LocalDateTime dateTime = LocalDateTime.parse(
-                        enter.getTime(),
-                        DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-                );
-                String time = dateTime.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_HOUR_MINUTE));
-                resultList.stream()
-                        .filter(result -> time.equals(result.getTime()))
-                        .findFirst()
-                        .ifPresent(result -> result.setEnter(enter.getTotal()));
-            });
-        }
-        if (CollUtil.isNotEmpty(exitParkList)){
-            exitParkList.forEach(exit -> {
-                LocalDateTime dateTime = LocalDateTime.parse(
-                        exit.getTime(),
-                        DateTimeFormatter.ofPattern(DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-                );
-                String time = dateTime.format(DateTimeFormatter.ofPattern(DateUtils.FORMAT_HOUR_MINUTE));
-                resultList.stream()
-                        .filter(result -> time.equals(result.getTime()))
-                        .findFirst()
-                        .ifPresent(result -> result.setExit(exit.getTotal()));
-            });
-        }
+                .accessType(PersonnelAccessTypeEnum.EXIT.getCode())
+                .build();
+        List<PersonnelAccessTrendRespVO> exitList = getHistogramDataList(exitReqBO);
+
+        // 查询accessType=3且deviceName包含“进”的进园数
+        PersonnelAccessHistogramReqBO enterType3ReqBO = PersonnelAccessHistogramReqBO.builder()
+                .interval(DateHistogramInterval.HOUR)
+                .startTime(startTime)
+                .endTime(endTime)
+                .categoryCode(categoryCode)
+                .enterDeviceIdList(enterDeviceIdList)
+                .accessType(3)
+                .deviceNameKeyword("进") // 假设getHistogramDataList支持按deviceName模糊查询
+                .build();
+        List<PersonnelAccessTrendRespVO> enterType3List = getHistogramDataList(enterType3ReqBO);
+
+        // 查询accessType=3且deviceName包含“出”的出园数
+        PersonnelAccessHistogramReqBO exitType3ReqBO = PersonnelAccessHistogramReqBO.builder()
+                .interval(DateHistogramInterval.HOUR)
+                .startTime(startTime)
+                .endTime(endTime)
+                .categoryCode(categoryCode)
+                .exitDeviceIdList(exitDeviceIdList)
+                .accessType(3)
+                .deviceNameKeyword("出")
+                .build();
+        List<PersonnelAccessTrendRespVO> exitType3List = getHistogramDataList(exitType3ReqBO);
+
+        // 合并accessType=ENTER和accessType=3进园数据
+        mergeTrendData(resultList, enterList);
+        mergeTrendData(resultList, enterType3List);
+
+        // 合并accessType=EXIT和accessType=3出园数据
+        mergeTrendData(resultList, exitList);
+        mergeTrendData(resultList, exitType3List);
+
         return resultList;
+    }
+
+    /**
+     * 合并趋势数据，将sourceList的total累加到resultList对应时间点
+     */
+    private void mergeTrendData(List<PersonnelAccessTrendRespVO> resultList, List<PersonnelAccessTrendRespVO> sourceList) {
+        if (CollUtil.isEmpty(sourceList)) {
+            return;
+        }
+        sourceList.forEach(source -> {
+            resultList.stream()
+                    .filter(r -> r.getTime().equals(source.getTime()))
+                    .findFirst()
+                    .ifPresent(r -> {
+                        int currentEnter = r.getEnter() == null ? 0 : r.getEnter();
+                        int currentExit = r.getExit() == null ? 0 : r.getExit();
+                        // 根据source是进还是出，累加对应字段
+                        if (source.getEnter() != null) {
+                            r.setEnter(currentEnter + source.getEnter());
+                        }
+                        if (source.getExit() != null) {
+                            r.setExit(currentExit + source.getExit());
+                        }
+                    });
+        });
     }
 
     @Override
@@ -501,6 +549,9 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         if(CollUtil.isNotEmpty(deviceIdList)){
             wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
             wrapper.eq(PersonnelAccessRecordDocument::getAccessType,reqBO.getAccessType());
+        }
+        if (StrUtil.isNotBlank(reqBO.getDeviceNameKeyword())) {
+            wrapper.like(PersonnelAccessRecordDocument::getDeviceName, reqBO.getDeviceNameKeyword());
         }
         SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(wrapper);
         searchSourceBuilder.aggregation(

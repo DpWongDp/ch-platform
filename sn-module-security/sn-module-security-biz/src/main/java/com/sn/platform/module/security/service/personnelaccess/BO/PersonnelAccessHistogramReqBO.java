@@ -43,4 +43,6 @@ public class PersonnelAccessHistogramReqBO {
     @Schema(description = "产品类型，用于判断是否是进出园记录")
     private Integer productType;
 
+    @Schema(description = "用于模糊匹配deviceName")
+    private String deviceNameKeyword;
 }
