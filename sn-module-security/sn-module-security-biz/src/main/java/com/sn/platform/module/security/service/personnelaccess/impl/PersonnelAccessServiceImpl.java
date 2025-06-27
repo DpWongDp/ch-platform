@@ -143,8 +143,28 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         Optional.ofNullable(reqVO.getAccessLocation())
                 .filter(StrUtil::isNotBlank)
                 .ifPresent(location -> wrapper.like(PersonnelAccessRecordDocument::getAccessLocation,location));
+        // 修改accessType查询条件部分
         Optional.ofNullable(reqVO.getAccessType())
-                .ifPresent(accessType -> wrapper.eq(PersonnelAccessRecordDocument::getAccessType,accessType));
+                .ifPresent(accessType -> {
+                    wrapper.and(w -> {
+                        if (accessType == 1) {
+                            // 查询进入：accessType=1 OR (accessType=3 AND deviceName包含"进")
+                            w.eq(PersonnelAccessRecordDocument::getAccessType, 1)
+                                    .or()
+                                    .and(innerW -> innerW.eq(PersonnelAccessRecordDocument::getAccessType, 3)
+                                            .and(deviceW -> deviceW.like(PersonnelAccessRecordDocument::getDeviceName, "进")));
+                        } else if (accessType == 0) {
+                            // 查询离开：accessType=0 OR (accessType=3 AND deviceName包含"出")
+                            w.eq(PersonnelAccessRecordDocument::getAccessType, 0)
+                                    .or()
+                                    .and(innerW -> innerW.eq(PersonnelAccessRecordDocument::getAccessType, 3)
+                                            .and(deviceW -> deviceW.like(PersonnelAccessRecordDocument::getDeviceName, "出")));
+                        } else {
+                            // 其他类型直接查询
+                            w.eq(PersonnelAccessRecordDocument::getAccessType, accessType);
+                        }
+                    });
+                });
         wrapper.orderByDesc(PersonnelAccessRecordDocument::getAccessTime);
         //分页查询 pageQuery
         personnelAccessEsPageInfo = personnelAccessRecordMapper.pageQuery(wrapper, reqVO.getPageNo(), reqVO.getPageSize());
@@ -160,6 +180,11 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         List<PersonnelAccessRespVO> result = list.stream()
                 .map(document -> {
                     PersonnelAccessRespVO respVO = BeanUtil.toBean(document, PersonnelAccessRespVO.class);
+                    if (document.getAccessType() == 3 && document.getDeviceName().contains("进")){
+                        respVO.setAccessType(1);
+                    } else if (document.getAccessType() == 3 && document.getDeviceName().contains("出")){
+                        respVO.setAccessType(0);
+                    }
                     respVO.setId(document.getLogId());
                     return respVO;
                 })
@@ -210,12 +235,10 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         }else {
             // 否则正常统计
             exitList = list.stream()
-                    .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
-                            PersonnelAccessTypeEnum.EXIT.getCode().equals(record.getAccessType()))
+                    .filter(record -> PersonnelAccessTypeEnum.EXIT.getCode().equals(record.getAccessType()))
                     .toList();
             enterList = list.stream()
-                    .filter(record -> PersonnelAccessProductTypeEnum.PARK.getCode().equals(record.getProductType()) &&
-                            PersonnelAccessTypeEnum.ENTER.getCode().equals(record.getAccessType()))
+                    .filter(record -> PersonnelAccessTypeEnum.ENTER.getCode().equals(record.getAccessType()))
                     .toList();
         }
 
