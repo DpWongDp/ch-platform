@@ -246,4 +246,9 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * @return 设备信息
      */
     IPage<DeviceOfflineStatusDTO> selectOfflineByCategoryCode(IPage<DeviceDO> page, @Param("categoryCode") String categoryCode, @Param("tenantId") Long tenantId);
+
+    /**
+     * 设置 group_concat_max_len 参数
+     */
+    void setGroupConcatMaxLen();
 }

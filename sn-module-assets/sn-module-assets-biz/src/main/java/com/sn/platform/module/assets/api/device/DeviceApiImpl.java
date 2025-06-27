@@ -973,6 +973,7 @@ public class DeviceApiImpl implements DeviceApi {
     @Override
     public CommonResult<List<DeviceSubSystemRespDTO >> countSubSystemDevice() {
         //查询并排序
+        deviceMapper.setGroupConcatMaxLen();
         List<DeviceSubSystemRespDTO> resultList = deviceMapper.countDeviceBySubSystem();
         resultList.forEach(deviceSubSystemRespDTO -> {
             String deviceIds = deviceSubSystemRespDTO.getDeviceIds();

@@ -835,4 +835,9 @@
         </where>
     </select>
 
+    <update id="setGroupConcatMaxLen">
+        SET SESSION group_concat_max_len = 1000000
+    </update>
+
+
 </mapper>
