@@ -63,7 +63,7 @@ public class TriggerResultComponent extends NodeComponent {
                 // 存在消警 + 不匹配队列中也有数据，则只需要处理不匹配队列即可
                 RuleAlarmMessageDTO alarmMessageDTO = convert(context, mismatchTriggerVOList, true);
                 resultProducer.send(alarmMessageDTO);
-            } else if (!autoCancel && CollectionUtil.isNotEmpty(matchTriggerVOList)) {
+            } else if (CollectionUtil.isNotEmpty(matchTriggerVOList)) {
                 // 存则匹配成功，只需要产生告警信息即可
                 RuleAlarmMessageDTO alarmMessageDTO = convert(context, matchTriggerVOList, false);
                 resultProducer.send(alarmMessageDTO);
