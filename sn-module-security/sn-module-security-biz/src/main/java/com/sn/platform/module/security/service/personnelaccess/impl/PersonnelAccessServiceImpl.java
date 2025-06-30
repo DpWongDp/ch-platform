@@ -444,14 +444,20 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         if (CollUtil.isEmpty(sourceList)) {
             return;
         }
+        DateTimeFormatter sourceFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        DateTimeFormatter targetFormatter = DateTimeFormatter.ofPattern("HH:mm");
+
         sourceList.forEach(source -> {
+            // 解析source时间并格式化成HH:mm
+            LocalDateTime sourceDateTime = LocalDateTime.parse(source.getTime(), sourceFormatter);
+            String sourceTimeFormatted = sourceDateTime.format(targetFormatter);
+
             resultList.stream()
-                    .filter(r -> r.getTime().equals(source.getTime()))
+                    .filter(r -> sourceTimeFormatted.equals(r.getTime()))
                     .findFirst()
                     .ifPresent(r -> {
                         int currentEnter = r.getEnter() == null ? 0 : r.getEnter();
                         int currentExit = r.getExit() == null ? 0 : r.getExit();
-                        // 根据source是进还是出，累加对应字段
                         if (source.getEnter() != null) {
                             r.setEnter(currentEnter + source.getEnter());
                         }
@@ -461,6 +467,7 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                     });
         });
     }
+
 
     @Override
     public List<PersonnelAccessTrendRespVO> countYearTrend(String categoryCode, String enterDeviceIds) {
@@ -570,22 +577,33 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         wrapper.setSearchSourceBuilder(searchSourceBuilder);
         //执行查询
         List<PersonnelAccessTrendRespVO> resultList = new ArrayList<>();
-        try{
+        try {
             SearchResponse response = personnelAccessRecordMapper.search(wrapper);
             Map<String, Aggregation> aggregationMap = response.getAggregations().asMap();
             ParsedDateHistogram dateHistogramAggregation = (ParsedDateHistogram) aggregationMap.get("dateHistogramAggregation");
-            if (ObjectUtil.isEmpty(dateHistogramAggregation)){
+
+            if (ObjectUtil.isEmpty(dateHistogramAggregation)) {
                 return new ArrayList<>();
             }
-            for (Histogram.Bucket bucket : dateHistogramAggregation.getBuckets()){
+
+            Integer accessType = reqBO.getAccessType();
+            String deviceNameKeyword = reqBO.getDeviceNameKeyword();
+
+            for (Histogram.Bucket bucket : dateHistogramAggregation.getBuckets()) {
                 String time = bucket.getKeyAsString();
+                int docCount = (int) bucket.getDocCount();
+
                 PersonnelAccessTrendRespVO respVO = PersonnelAccessTrendRespVO.builder()
                         .time(time)
-                        .total((int) bucket.getDocCount()).build();
+                        .total(docCount)
+                        .build();
+
+                // 根据accessType设置enter或exit
+                setEnterExitCount(respVO, accessType, deviceNameKeyword, docCount);
                 resultList.add(respVO);
             }
-        }catch (Exception e){
-            log.error("[根据起止时间统计人员通行记录集合]-总能耗日期直方图信息获取失败，异常信息为：{}",e.getMessage());
+        } catch (Exception e) {
+            log.error("[根据起止时间统计人员通行记录集合]-ES聚合查询失败，异常信息为：{}", e.getMessage());
             return resultList;
         }
         return resultList;
@@ -753,6 +771,24 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         }
         return respList;
     }
+
+    /**
+     * 根据accessType和deviceNameKeyword设置进出数量
+     */
+    private void setEnterExitCount(PersonnelAccessTrendRespVO respVO, Integer accessType, String deviceNameKeyword, int docCount) {
+        if (PersonnelAccessTypeEnum.EXIT.getCode().equals(accessType)) {
+            respVO.setExit(docCount);
+        } else if (PersonnelAccessTypeEnum.ENTER.getCode().equals(accessType)) {
+            respVO.setEnter(docCount);
+        } else if (accessType == 3 && StrUtil.isNotBlank(deviceNameKeyword)) {
+            if ("进".equals(deviceNameKeyword)) {
+                respVO.setEnter(docCount);
+            } else if ("出".equals(deviceNameKeyword)) {
+                respVO.setExit(docCount);
+            }
+        }
+    }
+
 
 }
 
