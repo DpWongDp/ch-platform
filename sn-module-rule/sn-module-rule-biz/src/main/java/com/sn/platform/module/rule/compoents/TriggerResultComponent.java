@@ -48,7 +48,7 @@ public class TriggerResultComponent extends NodeComponent {
             log.info("matchTriggerVOList size: [{}], mismatchTriggerVOList size: [{}]",
                     CollectionUtil.size(matchTriggerVOList), CollectionUtil.size(mismatchTriggerVOList));
         }
-        String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId();
+        String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId() + StrUtil.COLON + context.getDeviceRespDTO().getDeviceCode();
         // 如果为-1，则不设置频率限制
         if (redisTemplate.hasKey(rateLimiterCmpKey)) {
             log.warn("[TriggerSwitchComponent], 限流， key: [{}]，不执行后续逻辑", rateLimiterCmpKey);
