@@ -1426,7 +1426,11 @@ public class DeviceServiceImpl implements DeviceService {
                         strValue = String.valueOf(proMe.getPropertyValue(propertyCode, realValue));
 
                         // 设置实际值和时间戳
-                        deviceMetaVO.setValue((String) realValue);
+                        /*if (realValue instanceof Boolean){
+                            deviceMetaVO.setValue(strValue);
+                        } else {
+                            deviceMetaVO.setValue((String) realValue);
+                        }*/
                         deviceMetaVO.setStrValue(strValue);
                         deviceMetaVO.setTimestamp(timestamp);
                     } catch (Exception e) {
