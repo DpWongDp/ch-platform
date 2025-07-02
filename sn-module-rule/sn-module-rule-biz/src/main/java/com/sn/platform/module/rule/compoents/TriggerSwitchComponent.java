@@ -23,6 +23,8 @@ public class TriggerSwitchComponent extends NodeSwitchComponent {
     final String PREFIX = "limiterCmp:ruleInfo";
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
+    @Resource
+    private RuleRateLimiterUtils ruleRateLimiterUtils;
     
     JSONConfig jsonConfig = new JSONConfig() {{
         setIgnoreNullValue(true);
@@ -54,7 +56,7 @@ public class TriggerSwitchComponent extends NodeSwitchComponent {
         if (expireSecond <= 0) {
             return true;
         }
-        String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId();
+        String rateLimiterCmpKey = ruleRateLimiterUtils.generateLimitKey(context,this.getRequestData());
         // 如果为-1，则不设置频率限制
         if (Boolean.TRUE.equals(redisTemplate.hasKey(rateLimiterCmpKey))) {
             log.warn("[TriggerSwitchComponent], 限流， key: [{}]，没有进入节点", rateLimiterCmpKey);

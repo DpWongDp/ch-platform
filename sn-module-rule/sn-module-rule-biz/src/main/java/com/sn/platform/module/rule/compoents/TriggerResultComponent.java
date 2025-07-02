@@ -34,10 +34,11 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class TriggerResultComponent extends NodeComponent {
     
-    final String PREFIX = "limiterCmp:ruleInfo";
+    //final String PREFIX = "limiterCmp:ruleInfo";
     private final MessageResultProducer<RuleAlarmMessageDTO> resultProducer;
     private final RedisTemplate<String, Object> redisTemplate;
     private final NoticeLevelService noticeLevelService;
+    private final RuleRateLimiterUtils ruleRateLimiterUtils;
     
     @Override
     public void process() throws Exception {
@@ -48,9 +49,10 @@ public class TriggerResultComponent extends NodeComponent {
             log.info("matchTriggerVOList size: [{}], mismatchTriggerVOList size: [{}]",
                     CollectionUtil.size(matchTriggerVOList), CollectionUtil.size(mismatchTriggerVOList));
         }
-        String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId() + StrUtil.COLON + context.getDeviceRespDTO().getDeviceCode();
+        //String rateLimiterCmpKey = PREFIX + StrUtil.COLON + context.getId();
+        String rateLimiterCmpKey = ruleRateLimiterUtils.generateLimitKey(context,this.getRequestData());
         // 如果为-1，则不设置频率限制
-        if (redisTemplate.hasKey(rateLimiterCmpKey)) {
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(rateLimiterCmpKey))) {
             log.warn("[TriggerSwitchComponent], 限流， key: [{}]，不执行后续逻辑", rateLimiterCmpKey);
             ending();
             return;
@@ -63,7 +65,7 @@ public class TriggerResultComponent extends NodeComponent {
                 // 存在消警 + 不匹配队列中也有数据，则只需要处理不匹配队列即可
                 RuleAlarmMessageDTO alarmMessageDTO = convert(context, mismatchTriggerVOList, true);
                 resultProducer.send(alarmMessageDTO);
-            } else if (CollectionUtil.isNotEmpty(matchTriggerVOList)) {
+            } else if (autoCancel && CollectionUtil.isNotEmpty(matchTriggerVOList)) {
                 // 存则匹配成功，只需要产生告警信息即可
                 RuleAlarmMessageDTO alarmMessageDTO = convert(context, matchTriggerVOList, false);
                 resultProducer.send(alarmMessageDTO);
@@ -91,12 +93,14 @@ public class TriggerResultComponent extends NodeComponent {
             ending();
             return;
         }
-        long expireSecond = Optional.ofNullable(context.getFrequency()).orElse(-1L);
-        if (expireSecond <= 0) {
-            return;
-        }
+
+        ruleRateLimiterUtils.ruleRateLimit(context,this.getRequestData());
+       // long expireSecond = Optional.ofNullable(context.getFrequency()).orElse(-1L);
+       // if (expireSecond <= 0) {
+       //     return;
+       // }
         // 进行限流
-        redisTemplate.opsForValue().set(rateLimiterCmpKey, 1, expireSecond, TimeUnit.SECONDS);
+       // redisTemplate.opsForValue().set(rateLimiterCmpKey, 1, expireSecond, TimeUnit.SECONDS);
     }
     
     private RuleAlarmMessageDTO convert(CustomContext context, List<RuleTriggerVO> triggerVOS, Boolean cancel) {
@@ -133,7 +137,7 @@ public class TriggerResultComponent extends NodeComponent {
      */
     private NoticeLevelDO getNoticeLevel(String id) {
         String cacheKey = "rule:notice_level:" + StrUtil.COLON + id;
-        if (redisTemplate.hasKey(PREFIX + id)) {
+        if (redisTemplate.hasKey(cacheKey)) {
             return JSONUtil.toBean((String) redisTemplate.opsForValue().get(cacheKey), NoticeLevelDO.class);
         }
         NoticeLevelDO noticeLevel = noticeLevelService.getNoticeLevel(id);
@@ -154,10 +158,12 @@ public class TriggerResultComponent extends NodeComponent {
         StringBuilder sb = new StringBuilder();
         // [设备位置]【[产品名称][设备编号]】
         sb.append(device.getSpaceName()).append("【").append(productName).append(device.getDeviceCode()).append("】");
-        triggers.forEach(tri -> sb.append("状态为")
-                .append(tri.getName())
-                .append("，触发告警")
-        );
+        triggers.forEach(tri -> {
+            sb.append(tri.getName()).append(tri.getSymbol()).append(tri.getThreshold()).append("则触发告警，");
+        });
+        triggers.forEach(tri -> {
+            sb.append("当前").append(tri.getName()).append(tri.getValue()).append(tri.getUnit()).append("超出正常范围").append(";");
+        });
         return sb.toString();
     }
     

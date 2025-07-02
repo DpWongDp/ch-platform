@@ -44,7 +44,7 @@ public class MatchAnyComponent extends NodeComponent {
         List<RuleTriggerVO> mismatchTriggerList = new ArrayList<>();
         for (RuleTriggerVO triggerVO : triggerVOList) {
             if (!payload.containsKey(triggerVO.getCode())) {
-                return;
+                continue;
             }
             String value = MapUtil.getStr(payload, triggerVO.getCode());
             String thresholdValue = String.valueOf(triggerVO.getThreshold());
@@ -99,7 +99,7 @@ public class MatchAnyComponent extends NodeComponent {
         }
         // 都匹配失败，并且设置了消警，则生成消警信息
         if (context.getAutoCancel() && CollectionUtil.isNotEmpty(mismatchTriggerList)
-                && mismatchTriggerList.size() == triggerVOList.size()) {
+               /** && mismatchTriggerList.size() == triggerVOList.size()*/) {
             matchTriggerList.clear();
             context.setMismatchTriggerVOList(mismatchTriggerList);
             return;
