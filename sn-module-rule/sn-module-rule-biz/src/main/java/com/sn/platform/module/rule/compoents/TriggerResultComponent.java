@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
@@ -39,10 +40,16 @@ public class TriggerResultComponent extends NodeComponent {
     private final RedisTemplate<String, Object> redisTemplate;
     private final NoticeLevelService noticeLevelService;
     private final RuleRateLimiterUtils ruleRateLimiterUtils;
-    
+
     @Override
     public void process() throws Exception {
         CustomContext context = this.getContextBean(CustomContext.class);
+        Map<String, Object> payload = this.getRequestData();
+
+        // **添加消息打印**
+        log.info("[TriggerResultComponent] 处理触发结果: payload={}, ruleId={}",
+                JSONUtil.toJsonStr(payload), context.getId());
+
         List<RuleTriggerVO> matchTriggerVOList = context.getMatchTriggerVOList();
         List<RuleTriggerVO> mismatchTriggerVOList = context.getMismatchTriggerVOList();
         if (log.isDebugEnabled()) {
@@ -65,7 +72,7 @@ public class TriggerResultComponent extends NodeComponent {
                 // 存在消警 + 不匹配队列中也有数据，则只需要处理不匹配队列即可
                 RuleAlarmMessageDTO alarmMessageDTO = convert(context, mismatchTriggerVOList, true);
                 resultProducer.send(alarmMessageDTO);
-            } else if (autoCancel && CollectionUtil.isNotEmpty(matchTriggerVOList)) {
+            } else if (CollectionUtil.isNotEmpty(matchTriggerVOList)) {
                 // 存则匹配成功，只需要产生告警信息即可
                 RuleAlarmMessageDTO alarmMessageDTO = convert(context, matchTriggerVOList, false);
                 resultProducer.send(alarmMessageDTO);
@@ -158,12 +165,10 @@ public class TriggerResultComponent extends NodeComponent {
         StringBuilder sb = new StringBuilder();
         // [设备位置]【[产品名称][设备编号]】
         sb.append(device.getSpaceName()).append("【").append(productName).append(device.getDeviceCode()).append("】");
-        triggers.forEach(tri -> {
-            sb.append(tri.getName()).append(tri.getSymbol()).append(tri.getThreshold()).append("则触发告警，");
-        });
-        triggers.forEach(tri -> {
-            sb.append("当前").append(tri.getName()).append(tri.getValue()).append(tri.getUnit()).append("超出正常范围").append(";");
-        });
+        triggers.forEach(tri -> sb.append("状态为")
+                .append(tri.getName())
+                .append("，触发告警")
+        );
         return sb.toString();
     }
     

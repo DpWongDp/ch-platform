@@ -32,6 +32,12 @@ public class MessageCheckComponent extends NodeComponent {
     public void process() throws Exception {
         // 组装/转换 ctx 内容
         CustomContext context = this.getContextBean(CustomContext.class);
+
+        Map<String, Object> payload = this.getRequestData();
+        // **添加消息打印**
+        log.info("[MessageCheckComponent] 处理消息: payload={}, context={}",
+                JSONUtil.toJsonStr(payload), JSONUtil.toJsonStr(context));
+
         List<RuleTriggerVO> ruleTriggerVOS = context.covertTriggerVOList();
         if (CollectionUtil.isEmpty(ruleTriggerVOS)) {
             ending();

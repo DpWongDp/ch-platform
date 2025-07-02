@@ -30,14 +30,19 @@ public class MatchAllComponent extends NodeComponent {
     @Override
     public void process() throws Exception {
         CustomContext context = this.getContextBean(CustomContext.class);
+        // 获取上报消息体
+        Map<String, Object> payload = this.getRequestData();
+        // **添加消息打印**
+        log.info("[MatchAllComponent] 处理消息: payload={}, 规则条件数量: {}",
+                JSONUtil.toJsonStr(payload),
+                CollectionUtil.size(context.getTriggerVOList()));
+
         List<RuleTriggerVO> triggerVOList = context.getTriggerVOList();
         if (CollectionUtil.isEmpty(triggerVOList)) {
             ending();
             log.warn("[MatchAllComponent] triggerVOList is empty, ruleInfoId: [{}]", context.getId());
             return;
         }
-        // 获取上报消息体
-        Map<String, Object> payload = this.getRequestData();
         // 超过阈值结果
         List<RuleTriggerVO> matchTriggerList = new ArrayList<>();
         // 未超过阈值结果
