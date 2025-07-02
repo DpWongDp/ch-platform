@@ -112,8 +112,12 @@ public class DeviceMessageHandler {
                 log.error("保存设备数据到ES异常", e);
             }
 
-            // 处理属性上报数据
-            this.handlerPropertyMessage(deviceDO, event);
+            try {
+                // 处理属性上报数据
+                this.handlerPropertyMessage(deviceDO, event);
+            } catch (Exception e){
+                log.error("处理属性上报数据失败，设备ID：[{}]，原因：[{}]", deviceDO.getId(), e.getMessage());
+            }
 
             // 发送所有规则引擎模块相关的消息
             this.sendRulesMessage(deviceDO, event);
