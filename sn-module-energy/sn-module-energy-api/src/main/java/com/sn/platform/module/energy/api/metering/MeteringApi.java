@@ -2,6 +2,7 @@ package com.sn.platform.module.energy.api.metering;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.energy.api.metering.dto.DeviceElectricityReqDTO;
+import com.sn.platform.module.energy.api.metering.dto.EnergyLocationDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringReqDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringStatisticsRespDTO;
 import com.sn.platform.module.energy.enums.ApiConstants;
@@ -35,4 +36,8 @@ public interface MeteringApi {
     @GetMapping(PREFIX + "/overview/energy")
     @Operation(summary = "设备统计-能耗分析-根据日期类型统计能耗(图表)")
     CommonResult<List<MeteringStatisticsRespDTO>> overviewEnergy(@RequestParam("deviceCode")  String deviceCode);
+
+    @GetMapping(PREFIX + "/level/config")
+    @Operation(summary = "获取楼栋信息")
+    CommonResult<List<EnergyLocationDTO>> levelConfig();
 }

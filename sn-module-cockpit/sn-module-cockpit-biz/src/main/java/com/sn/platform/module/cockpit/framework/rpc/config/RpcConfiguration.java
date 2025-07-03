@@ -7,6 +7,7 @@ import com.sn.platform.module.assets.api.product.ProductCategoryApi;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.building.api.meeting.MeetingApi;
 import com.sn.platform.module.energy.api.metering.EnergyCockpitApi;
+import com.sn.platform.module.energy.api.metering.MeteringApi;
 import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
 import com.sn.platform.module.maintenance.api.patrolorder.PatrolOrderApi;
 import com.sn.platform.module.maintenance.api.repairorder.RepairOrderApi;
@@ -24,7 +25,7 @@ import org.springframework.context.annotation.Configuration;
         RepairOrderApi.class, PatrolOrderApi.class, TemplateOrderApi.class, ProductCategoryApi.class,
         MeteringOverviewApi.class, SecurityApi.class, DeviceApi.class, SpaceApi.class, PersonnelAccessReportApi.class,
         DeviceOverviewApi.class, VisitRecordReportApi.class, ParkingReportApi.class, VisitorAppointmentReportApi.class,
-        RepairOrderApi.class, MeetingApi.class, EnergyCockpitApi.class, ProductApi.class
+        RepairOrderApi.class, MeetingApi.class, EnergyCockpitApi.class, ProductApi.class, MeteringApi.class
 })
 public class RpcConfiguration {
 }

@@ -9,17 +9,21 @@ import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.DeviceElectricityReqDTO;
+import com.sn.platform.module.energy.api.metering.dto.EnergyLocationDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringReqDTO;
 import com.sn.platform.module.energy.api.metering.dto.MeteringStatisticsRespDTO;
 import com.sn.platform.module.energy.controller.admin.metering.vo.MeteringStatisticsRespVO;
 import com.sn.platform.module.energy.convert.metering.MeteringConvert;
+import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.metering.MeteringDO;
 import com.sn.platform.module.energy.dal.dataobject.productdevicerelation.ProductDeviceRelationDO;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
+import com.sn.platform.module.energy.dal.mysql.location.LocationMapper;
 import com.sn.platform.module.energy.dal.mysql.metering.MeteringMapper;
 import com.sn.platform.module.energy.dal.mysql.productdevicerelation.ProductDeviceRelationMapper;
 import com.sn.platform.module.energy.service.metering.MeteringService;
 import com.sn.platform.module.energy.service.productdevicerelation.ProductDeviceRelationService;
+import jakarta.annotation.Resource;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.dromara.easyes.core.toolkit.FieldUtils;
 import org.elasticsearch.action.search.SearchResponse;
@@ -28,9 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -57,6 +61,10 @@ public class MeteringApiImpl implements MeteringApi{
    private ProductDeviceRelationService productDeviceRelationService;
    @Resource
    private ElectricMeterMapper electricMeterMapper;
+
+   @Resource
+   private LocationMapper locationMapper;
+
     private DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     @Override
     public CommonResult<Double> getDeviceElectricity(DeviceElectricityReqDTO deviceElectricityReqDTO) {
@@ -103,4 +111,18 @@ public class MeteringApiImpl implements MeteringApi{
         List<MeteringStatisticsRespVO> result = meteringService.meteringStatistics(deviceCode);
         return CommonResult.success(MeteringConvert.INSTANCE.convertListStaticDTO(result));
     }
+
+    @Override
+    public CommonResult<List<EnergyLocationDTO>> levelConfig() {
+        List<EnergyLocationDTO> resultList = new ArrayList<>();
+        List<LocationDO> locationDOS = locationMapper.selectByParentId("0");
+        for (LocationDO locationDO : locationDOS) {
+            EnergyLocationDTO energyLocationDTO = new EnergyLocationDTO();
+            energyLocationDTO.setLocationId(locationDO.getId());
+            energyLocationDTO.setLocationName(locationDO.getName());
+            resultList.add(energyLocationDTO);
+        }
+        return CommonResult.success(resultList);
+    }
 }
+

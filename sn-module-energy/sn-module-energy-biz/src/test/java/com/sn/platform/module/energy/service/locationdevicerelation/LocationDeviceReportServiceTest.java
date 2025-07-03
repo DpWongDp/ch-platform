@@ -11,7 +11,7 @@ import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceProductInfoDTO;
 import com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevelExportReqVO;
-import com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo.LocationDeviceBannerRespVO;
+import com.sn.platform.module.energy.api.metering.vo.LocationDeviceBannerRespVO;
 import com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo.LocationDeviceRelationExportReqVO;
 import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceRelationExportReqVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;

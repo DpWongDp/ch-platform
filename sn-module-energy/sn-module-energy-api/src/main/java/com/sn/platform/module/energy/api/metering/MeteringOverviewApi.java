@@ -1,16 +1,16 @@
 package com.sn.platform.module.energy.api.metering;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
-import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
+import com.sn.platform.module.energy.api.metering.dto.*;
+import com.sn.platform.module.energy.api.metering.vo.LocationEnergyUsageRespVO;
 import com.sn.platform.module.energy.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.math.BigDecimal;
@@ -75,4 +75,8 @@ public interface MeteringOverviewApi {
     @Operation(summary = "能耗成本占比")
     CommonResult<EnergyTendencyDTO> countAnalysisByLocation(@RequestParam(value = "tenantId", required = false) Long tenantId,
                                                             @RequestParam("energyType") Integer energyType);
+
+    @PostMapping(PREFIX + "/energy-overview-bim")
+    @Operation(summary = "BIM->区域-用水用电总概况")
+    CommonResult<List<LocationEnergyUsageRespVO>> getBuildingEnergyUsageForBim(@RequestBody LocationDeviceReportReqDTO reqDTO);
 }

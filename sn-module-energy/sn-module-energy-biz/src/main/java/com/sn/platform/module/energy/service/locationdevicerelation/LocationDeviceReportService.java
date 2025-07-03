@@ -17,6 +17,7 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceProductInfoDTO;
 import com.sn.platform.module.assets.api.space.SpaceApi;
 import com.sn.platform.module.assets.api.space.dto.SpaceRespDTO;
+import com.sn.platform.module.energy.api.metering.vo.LocationDeviceBannerRespVO;
 import com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo.*;
 import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceReportRespVO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;

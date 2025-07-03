@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.api.metering;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ArrayUtil;
@@ -19,12 +20,12 @@ import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceTenantRespDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
+import com.sn.platform.module.energy.api.metering.dto.*;
+import com.sn.platform.module.energy.api.metering.vo.LocationEnergyUsageRespVO;
 import com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevelPageReqVO;
 import com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevelRespVO;
+import com.sn.platform.module.energy.api.metering.vo.LocationDeviceBannerRespVO;
+import com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo.LocationDeviceReportReqVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
 import com.sn.platform.module.energy.dal.dataobject.locationdevicerelation.LocationDeviceRelationDO;
@@ -36,11 +37,13 @@ import com.sn.platform.module.energy.dal.mysql.locationdevicerelation.LocationDe
 import com.sn.platform.module.energy.enums.DateIntervalEnum;
 import com.sn.platform.module.energy.enums.EnergyTypeConstants;
 import com.sn.platform.module.energy.service.cockpit.CockpitReportOperator;
+import com.sn.platform.module.energy.service.locationdevicerelation.LocationDeviceReportService;
 import com.sn.platform.module.energy.service.metering.MeteringService;
 import com.sn.platform.module.energy.service.subitemdevicerelation.SubitemDeviceRelationService;
 import com.sn.platform.module.energy.service.subitemlevel.SubitemLevelService;
 import com.sn.platform.module.energy.utils.CalUtils;
 import com.xingyuv.captcha.util.StringUtils;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.dromara.easyes.core.toolkit.FieldUtils;
@@ -65,6 +68,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * 能耗概览API
@@ -89,6 +93,8 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
     private final MeteringService meteringService;
     private final SubitemLevelService subitemLevelService;
     private final SubitemDeviceRelationService subitemDeviceRelationService;
+    @Resource
+    private LocationDeviceReportService reportService;
 
     public MeteringOverviewApiImpl(LocationMapper locationMapper,
                                    LocationDeviceRelationMapper locationDeviceRelationMapper,
@@ -653,6 +659,40 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
         // 对result根据usage进行倒序排序
         result.sort(Comparator.comparing(EnergyUsageOverViewDTO::getUsage).reversed());
         return CommonResult.success(result);
+    }
+
+    @Override
+    public CommonResult<List<LocationEnergyUsageRespVO>> getBuildingEnergyUsageForBim(LocationDeviceReportReqDTO reqDTO) {
+        List<String> locationIdList = reqDTO.getLocationIdList();
+        List<String> locationNameList = reqDTO.getLocationNameList();
+
+        if (CollUtil.isEmpty(locationIdList)) {
+            return CommonResult.success(Collections.emptyList());
+        }
+
+        List<LocationEnergyUsageRespVO> resultList = IntStream.range(0, locationIdList.size())
+                .mapToObj(i -> {
+                    String locationId = locationIdList.get(i);
+                    String locationName = (locationNameList != null && i < locationNameList.size())
+                            ? locationNameList.get(i) : null;
+
+                    LocationDeviceReportReqVO reqVO = LocationDeviceReportReqVO.of();
+                    BeanUtil.copyProperties(reqDTO, reqVO);
+                    reqVO.setLocationId(locationId);
+                    reqVO.setLocationName(locationName);
+
+                    try {
+                        LocationDeviceBannerRespVO bannerRespVO = reportService.getFixedBanner(reqVO);
+                        return LocationEnergyUsageRespVO.of(locationId, locationName, bannerRespVO);
+                    } catch (Exception e) {
+                        log.error("统计区域[{}]能源使用数据失败", locationId, e);
+                        return LocationEnergyUsageRespVO.of(locationId, locationName, LocationDeviceBannerRespVO.of());
+                    }
+                })
+                .sorted() // 使用Comparable接口的compareTo方法排序
+                .collect(Collectors.toList());
+
+        return CommonResult.success(resultList);
     }
 
 }
