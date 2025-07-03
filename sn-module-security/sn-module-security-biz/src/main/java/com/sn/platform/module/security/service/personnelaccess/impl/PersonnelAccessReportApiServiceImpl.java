@@ -57,10 +57,10 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
     private PersonnelAccessRecordMapper personnelAccessRecordMapper;
 
     @Override
-    public ComeGoStatisticsRespDTO getComeGoStatisticsByDeviceIdList(List<String> deviceIdList) {
+    public ComeGoStatisticsRespDTO getComeGoStatisticsByDeviceIdList(List<String> enterDeviceIdList, List<String> exitDeviceIdList) {
         // 数据准备
         ComeGoStatisticsRespDTO result = ComeGoStatisticsRespDTO.of();
-        if (CollUtil.isEmpty(deviceIdList)) {
+        if (CollUtil.isEmpty(enterDeviceIdList) || CollUtil.isEmpty(exitDeviceIdList)) {
             return result;
         }
 
@@ -70,7 +70,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         LocalDateTime endOfDay = todayRange[1];
 
         // 今日统计
-        Long totalToday = getTodayStatistics(deviceIdList, startOfDay, endOfDay, result);
+        Long totalToday = getTodayStatistics(enterDeviceIdList, exitDeviceIdList, startOfDay, endOfDay, result);
         result.setTotalToday(totalToday);
 
         // 获取本月的开始和结束时间
@@ -79,7 +79,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         LocalDateTime endOfMonth = thisMonthRange[1];
 
         // 本月统计
-        Long totalThisMonth = getMonthStatistics(deviceIdList, startOfMonth, endOfMonth);
+        Long totalThisMonth = getMonthStatistics(enterDeviceIdList, exitDeviceIdList, startOfMonth, endOfMonth);
         result.setTotalMonth(totalThisMonth);
 
         // 获取本年的开始和结束时间
@@ -88,12 +88,11 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         LocalDateTime endOfYear = thisYearRange[1];
 
         // 本年统计
-        Long totalThisYear = getYearStatistics(deviceIdList, startOfYear, endOfYear);
+        Long totalThisYear = getYearStatistics(enterDeviceIdList, exitDeviceIdList, startOfYear, endOfYear);
         result.setTotalYear(totalThisYear);
 
         // 环比计算（比较）
-        calculateComparisons(result, deviceIdList);
-
+        calculateComparisons(result, enterDeviceIdList);
         return result;
     }
 
@@ -122,52 +121,99 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
     }
 
     // 获取今日统计
-    private Long getTodayStatistics(List<String> deviceIdList, LocalDateTime startOfDay, LocalDateTime endOfDay, ComeGoStatisticsRespDTO result) {
-        Long visitorGoToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
-        Long insiderGoToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
-        Long visitorComeToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
-        Long insiderComeToday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
-        result.setInsiderCome(insiderComeToday);
-        result.setInsiderGo(insiderGoToday);
-        result.setVisitorGo(visitorGoToday);
-        result.setVisitorCome(visitorComeToday);
-        return visitorGoToday + insiderGoToday + visitorComeToday + insiderComeToday;
+    private Long getTodayStatistics(List<String> enterDeviceIdList, List<String> exitDeviceIdList, LocalDateTime startOfDay, LocalDateTime endOfDay, ComeGoStatisticsRespDTO result) {
+        Long visitorGoToday = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
+        Long insiderGoToday = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+        Long visitorComeToday = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
+        Long insiderComeToday = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+
+        Long visitorGoTodayOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
+        Long insiderGoTodayOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+        Long visitorComeTodayOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
+        Long insiderComeTodayOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+
+        result.setInsiderCome(insiderComeToday + insiderComeTodayOtherType);
+        result.setInsiderGo(insiderGoToday + insiderGoTodayOtherType);
+        result.setVisitorGo(visitorGoToday + visitorGoTodayOtherType);
+        result.setVisitorCome(visitorComeToday + visitorComeTodayOtherType);
+        return visitorGoToday + insiderGoToday + visitorComeToday + insiderComeToday + insiderGoTodayOtherType + insiderGoTodayOtherType + visitorComeTodayOtherType + insiderComeTodayOtherType;
     }
 
     // 获取本月统计
-    private Long getMonthStatistics(List<String> deviceIdList, LocalDateTime startOfMonth, LocalDateTime endOfMonth) {
-        Long visitorGoThisMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
-        Long insiderGoThisMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
-        Long visitorComeThisMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
-        Long insiderComeThisMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
-        return visitorGoThisMonth + insiderGoThisMonth + visitorComeThisMonth + insiderComeThisMonth;
+    private Long getMonthStatistics(List<String> enterDeviceIdList, List<String> exitDeviceIdList,
+                                    LocalDateTime startOfMonth, LocalDateTime endOfMonth) {
+        // 正常类型统计
+        Long visitorGoThisMonth = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
+        Long insiderGoThisMonth = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
+        Long visitorComeThisMonth = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
+        Long insiderComeThisMonth = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
+
+        // OTHER_TYPE类型统计
+        Long visitorGoThisMonthOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
+        Long insiderGoThisMonthOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
+        Long visitorComeThisMonthOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
+        Long insiderComeThisMonthOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
+
+        return visitorGoThisMonth + insiderGoThisMonth + visitorComeThisMonth + insiderComeThisMonth +
+                visitorGoThisMonthOtherType + insiderGoThisMonthOtherType + visitorComeThisMonthOtherType + insiderComeThisMonthOtherType;
     }
+
 
     // 获取本年统计
-    private Long getYearStatistics(List<String> deviceIdList, LocalDateTime startOfYear, LocalDateTime endOfYear) {
-        Long visitorGoThisYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
-        Long insiderGoThisYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
-        Long visitorComeThisYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
-        Long insiderComeThisYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
-        return visitorGoThisYear + insiderGoThisYear + visitorComeThisYear + insiderComeThisYear;
+    private Long getYearStatistics(List<String> enterDeviceIdList, List<String> exitDeviceIdList,
+                                   LocalDateTime startOfYear, LocalDateTime endOfYear) {
+        // 正常类型统计
+        Long visitorGoThisYear = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
+        Long insiderGoThisYear = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
+        Long visitorComeThisYear = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
+        Long insiderComeThisYear = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
+
+        // OTHER_TYPE类型统计
+        Long visitorGoThisYearOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
+        Long insiderGoThisYearOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
+        Long visitorComeThisYearOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
+        Long insiderComeThisYearOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
+
+        return visitorGoThisYear + insiderGoThisYear + visitorComeThisYear + insiderComeThisYear +
+                visitorGoThisYearOtherType + insiderGoThisYearOtherType + visitorComeThisYearOtherType + insiderComeThisYearOtherType;
     }
 
+
     // 环比计算
-    private void calculateComparisons(ComeGoStatisticsRespDTO result, List<String> deviceIdList) {
+    private void calculateComparisons(ComeGoStatisticsRespDTO result, List<String> enterDeviceIdList) {
         // 今日环比（与昨日比较）
         LocalDateTime yesterday = LocalDateTime.now().minusDays(1);
-        Long totalYesterday = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), yesterday, yesterday.plusDays(1));
-        result.setDayOnDayComparison(calculateComparison(result.getTotalToday(), totalYesterday));
+        Long totalYesterday = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), yesterday, yesterday.plusDays(1));
+        Long totalYesterdayOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.VISITOR.getCode(), yesterday, yesterday.plusDays(1));
+        result.setDayOnDayComparison(calculateComparison(result.getTotalToday(), totalYesterday + totalYesterdayOtherType));
 
         // 本月环比（与上月比较）
         LocalDateTime lastMonth = LocalDateTime.now().minusMonths(1);
-        Long totalLastMonth = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), lastMonth, lastMonth.plusMonths(1));
-        result.setMonthOnMonthComparison(calculateComparison(result.getTotalMonth(), totalLastMonth));
+        Long totalLastMonth = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), lastMonth, lastMonth.plusMonths(1));
+        Long totalLastMonthOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.VISITOR.getCode(), lastMonth, lastMonth.plusMonths(1));
+        result.setMonthOnMonthComparison(calculateComparison(result.getTotalMonth(), totalLastMonth + totalLastMonthOtherType));
 
         // 本年环比（与去年比较）
         LocalDateTime lastYear = LocalDateTime.now().minusYears(1);
-        Long totalLastYear = getRecordCount(deviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), lastYear, lastYear.plusYears(1));
-        result.setYearOnYearComparison(calculateComparison(result.getTotalYear(), totalLastYear));
+        Long totalLastYear = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), lastYear, lastYear.plusYears(1));
+        Long totalLastYearOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.VISITOR.getCode(), lastYear, lastYear.plusYears(1));
+        result.setYearOnYearComparison(calculateComparison(result.getTotalYear(), totalLastYear + totalLastYearOtherType));
     }
 
     // 计算环比（百分比变化）

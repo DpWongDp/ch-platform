@@ -18,10 +18,11 @@ public interface PersonnelAccessReportApiService {
 
     /**
      * 根据设备列表统计各类通行记录
-     * @param deviceIdList 设备id集合
+     * @param enterDeviceIdList 进的闸机集合
+     * @param exitDeviceIdList  出的闸机集合
      * @return 统计数据
      */
-    ComeGoStatisticsRespDTO getComeGoStatisticsByDeviceIdList(List<String> deviceIdList);
+    ComeGoStatisticsRespDTO getComeGoStatisticsByDeviceIdList(List<String> enterDeviceIdList, List<String> exitDeviceIdList);
 
     /**
      * 按日统计人员通行数量

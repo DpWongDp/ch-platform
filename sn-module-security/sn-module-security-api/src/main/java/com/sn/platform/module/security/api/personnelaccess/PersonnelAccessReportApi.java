@@ -33,7 +33,8 @@ public interface PersonnelAccessReportApi {
 
     @PostMapping(value = PREFIX + "/statistics/com-go/device")
     @Operation(summary = "根据设备id集合统计通行记录信息")
-    CommonResult<ComeGoStatisticsRespDTO> getComeGoStatisticsByDeviceIdList(@RequestBody List<String> deviceIdList);
+    CommonResult<ComeGoStatisticsRespDTO> getComeGoStatisticsByDeviceIdList(@RequestParam(value = "enterDeviceIdList") List<String> enterDeviceIdList,
+                                                                            @RequestParam(value = "exitDeviceIdList") List<String> exitDeviceIdList);
 
     @PostMapping(value = PREFIX + "/count/com-go/interval")
     @Operation(summary = "按时间间隔统计人员通行记录")

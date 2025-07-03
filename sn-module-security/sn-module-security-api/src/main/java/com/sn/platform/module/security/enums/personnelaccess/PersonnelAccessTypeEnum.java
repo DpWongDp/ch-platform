@@ -18,7 +18,9 @@ public enum PersonnelAccessTypeEnum {
      */
     EXIT(0, "出"),
 
-    ENTER(1, "进");
+    ENTER(1, "进"),
+
+    OTHER_TYPE(3, "进/出");
 
     private final Integer code;
 

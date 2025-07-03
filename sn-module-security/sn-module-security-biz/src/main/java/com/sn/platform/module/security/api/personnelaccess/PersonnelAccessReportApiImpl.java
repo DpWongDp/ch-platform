@@ -39,8 +39,8 @@ public class PersonnelAccessReportApiImpl implements PersonnelAccessReportApi {
     private PersonnelAccessService personnelAccessService;
 
     @Override
-    public CommonResult<ComeGoStatisticsRespDTO> getComeGoStatisticsByDeviceIdList(List<String> deviceIdList) {
-        return success(personnelAccessReportApiService.getComeGoStatisticsByDeviceIdList(deviceIdList));
+    public CommonResult<ComeGoStatisticsRespDTO> getComeGoStatisticsByDeviceIdList(List<String> enterDeviceIdList, List<String> exitDeviceIdList) {
+        return success(personnelAccessReportApiService.getComeGoStatisticsByDeviceIdList(enterDeviceIdList, exitDeviceIdList));
     }
 
     @Override

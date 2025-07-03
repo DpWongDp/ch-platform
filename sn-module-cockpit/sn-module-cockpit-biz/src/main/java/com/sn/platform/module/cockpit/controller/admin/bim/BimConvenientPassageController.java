@@ -60,9 +60,10 @@ public class BimConvenientPassageController {
     @PostMapping("/accessControl/countComeGoStatistics")
     @Operation(summary = "东，西侧出口人员出入统计", description = "根据区域编码统计园区内访客和内部人员的出入人数")
     @PermitAll
-    public String countComeGoStatistics(@RequestParam(value = "deviceLocationCode",required = false) String deviceLocationCode){
+    public String countComeGoStatistics(@RequestParam(value = "enterDeviceIds") String enterDeviceIds,
+                                        @RequestParam(value = "exitDeviceIds") String exitDeviceIds){
         BimResultVO vo = new BimResultVO();
-        ComeGoStatisticsRespDTO data = bimConvenientPassageService.countComeGoStatistics(deviceLocationCode);
+        ComeGoStatisticsRespDTO data = bimConvenientPassageService.countComeGoStatistics(enterDeviceIds, exitDeviceIds);
         vo.setCode("200");
         vo.setMsg(data);
         return JSONUtil.toJsonStr(vo);

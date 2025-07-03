@@ -32,10 +32,11 @@ public interface BimConvenientPassageService {
      * 人员出入统计
      * 入参为null则查所有区域的统计信息
      * 如果不为null，则按指定区域code进行统计
-     * @param deviceLocationCode 区域编码
+     * @param enterDeviceIds 进闸机
+     * @param exitDeviceIds 出闸机
      * @return 统计信息
      */
-    ComeGoStatisticsRespDTO countComeGoStatistics(String deviceLocationCode);
+    ComeGoStatisticsRespDTO countComeGoStatistics(String enterDeviceIds, String exitDeviceIds);
 
     /**
      * 园区访客出入情况(1个月内按日统计)

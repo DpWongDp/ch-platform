@@ -83,11 +83,12 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
     private BimProcessDataUtil bimProcessDataUtil;
 
     @Override
-    public ComeGoStatisticsRespDTO countComeGoStatistics(String deviceLocationCode) {
-        // 根据 deviceLocationCode 是否为空，查询设备列表
-        List<String> deviceIdList = getDeviceIdList(deviceLocationCode);
+    public ComeGoStatisticsRespDTO countComeGoStatistics(String enterDeviceIds, String exitDeviceIds) {
+        // 将字符串根据逗号分隔转换为List<String>
+        List<String> enterDeviceIdList = Arrays.asList(enterDeviceIds.split(","));
+        List<String> exitDeviceIdList = Arrays.asList(exitDeviceIds.split(","));
         // 统计人员进出数据
-        return personnelAccessReportApi.getComeGoStatisticsByDeviceIdList(deviceIdList).getCheckedData();
+        return personnelAccessReportApi.getComeGoStatisticsByDeviceIdList(enterDeviceIdList, exitDeviceIdList).getCheckedData();
     }
 
     @Override
