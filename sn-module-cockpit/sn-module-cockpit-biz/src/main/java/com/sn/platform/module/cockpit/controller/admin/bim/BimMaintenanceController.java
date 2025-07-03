@@ -2,6 +2,7 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.copier.Copier;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -125,6 +126,27 @@ public class BimMaintenanceController {
         List<String> topSystemName = productCategories.stream().map(ProductCategoryRespDTO::getCategoryName).toList();
 
         countDTO.setSystemCategoryName(topSystemName);
+
+        // 设置时间范围：
+        if (ObjectUtil.isNotNull(countVO.getInterval())) {
+            // 0:今日,1：本月,3:本年
+            LocalDateTime[] timeRange = switch (countVO.getInterval()) {
+                case 0 -> LocalDateTimeUtils.today();
+                case 1 -> LocalDateTimeUtils.thisMonth();
+                case 2 -> LocalDateTimeUtils.thisYear();
+                default -> null;
+            };
+            if (ObjectUtil.isNotNull(timeRange)) {
+                try {
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                    countVO.setStartTime(formatter.format(timeRange[0]));
+                    countVO.setEndTime(formatter.format(timeRange[1]));
+                } catch (Exception ignored) {
+                    // ignored exception
+                }
+            }
+        }
+
         // 1. 获取设备类型统计数据
         List<DeviceTypeOrderCountRespDTO> deviceTypeCounts = repairOrderApi.countByDeviceType(countDTO).getCheckedData();
 
