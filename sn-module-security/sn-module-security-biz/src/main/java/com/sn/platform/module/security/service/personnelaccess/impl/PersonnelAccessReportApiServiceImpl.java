@@ -31,6 +31,8 @@ import org.elasticsearch.search.aggregations.bucket.histogram.ParsedDateHistogra
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -219,9 +221,12 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
     // 计算环比（百分比变化）
     private Double calculateComparison(Long currentValue, Long previousValue) {
         if (previousValue == 0) {
-            return currentValue == 0 ? 0.0 : 100.0; // 没有上一数据时，认为是100%的增长
+            return currentValue == 0 ? 0.0 : 100.0;
         }
-        return (currentValue - previousValue) * 100.0 / previousValue;
+        double result = (currentValue - previousValue) * 100.0 / previousValue;
+        return BigDecimal.valueOf(result)
+                .setScale(1, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
 
