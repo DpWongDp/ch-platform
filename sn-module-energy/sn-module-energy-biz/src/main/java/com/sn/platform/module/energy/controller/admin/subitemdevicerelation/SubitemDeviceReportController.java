@@ -5,7 +5,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
-import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceBannerRespVO;
+import com.sn.platform.module.energy.api.metering.vo.SubitemDeviceBannerRespVO;
 import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceRelationAggsRespVO;
 import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceReportDataExcelVO;
 import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceReportReqVO;

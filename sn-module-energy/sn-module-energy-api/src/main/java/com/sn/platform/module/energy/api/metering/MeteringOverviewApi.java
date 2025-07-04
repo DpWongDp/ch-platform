@@ -3,6 +3,7 @@ package com.sn.platform.module.energy.api.metering;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.energy.api.metering.dto.*;
 import com.sn.platform.module.energy.api.metering.vo.LocationEnergyUsageRespVO;
+import com.sn.platform.module.energy.api.metering.vo.LocationSubitemEnergyUsageRespVO;
 import com.sn.platform.module.energy.enums.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -78,5 +79,9 @@ public interface MeteringOverviewApi {
 
     @PostMapping(PREFIX + "/energy-overview-bim")
     @Operation(summary = "BIM->区域-用水用电总概况")
-    CommonResult<List<LocationEnergyUsageRespVO>> getBuildingEnergyUsageForBim(@RequestBody LocationDeviceReportReqDTO reqDTO);
+    CommonResult<List<LocationEnergyUsageRespVO>> getBuildingEnergyLocationForBim(@RequestBody LocationDeviceReportReqDTO reqDTO);
+
+    @PostMapping(PREFIX + "/energy-usage-bim")
+    @Operation(summary = "BIM->分项-用水用电总概况")
+    CommonResult<List<LocationSubitemEnergyUsageRespVO>> getBuildingEnergyUsageForBim(@RequestBody LocationDeviceReportReqDTO reqDTO);
 }

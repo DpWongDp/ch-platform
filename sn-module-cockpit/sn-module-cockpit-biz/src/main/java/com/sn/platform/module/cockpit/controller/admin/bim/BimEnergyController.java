@@ -20,6 +20,7 @@ import com.sn.platform.module.energy.api.metering.MeteringApi;
 import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
 import com.sn.platform.module.energy.api.metering.dto.*;
 import com.sn.platform.module.energy.api.metering.vo.LocationEnergyUsageRespVO;
+import com.sn.platform.module.energy.api.metering.vo.LocationSubitemEnergyUsageRespVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
@@ -80,19 +81,19 @@ public class BimEnergyController {
                 LocalDateTime[] today = LocalDateTimeUtils.today();
                 reqDTO.setStartTime(today[0]);
                 reqDTO.setEndTime(today[1]);
-                energyUsageRespVOList = meteringOverviewApi.getBuildingEnergyUsageForBim(reqDTO).getCheckedData();
+                energyUsageRespVOList = meteringOverviewApi.getBuildingEnergyLocationForBim(reqDTO).getCheckedData();
                 break;
             case MONTH:  // 月级统计
                 LocalDateTime[] thisMonth = LocalDateTimeUtils.thisMonth();
                 reqDTO.setStartTime(thisMonth[0]);
                 reqDTO.setEndTime(thisMonth[1]);
-                energyUsageRespVOList = meteringOverviewApi.getBuildingEnergyUsageForBim(reqDTO).getCheckedData();
+                energyUsageRespVOList = meteringOverviewApi.getBuildingEnergyLocationForBim(reqDTO).getCheckedData();
                 break;
             case YEAR:   // 年级统计
                 LocalDateTime[] thisYear = LocalDateTimeUtils.thisYear();
                 reqDTO.setStartTime(thisYear[0]);
                 reqDTO.setEndTime(thisYear[1]);
-                energyUsageRespVOList = meteringOverviewApi.getBuildingEnergyUsageForBim(reqDTO).getCheckedData();
+                energyUsageRespVOList = meteringOverviewApi.getBuildingEnergyLocationForBim(reqDTO).getCheckedData();
                 break;
         }
 
@@ -234,7 +235,28 @@ public class BimEnergyController {
         Series series = new Series();
         series.setType("bar");
 
-        List<EnergyUsageOverViewDTO> countDTO = meteringOverviewApi.getItemizationEnergyUsage(energyType)
+        List<EnergyLocationDTO> energyLocationDTOList = meteringApi.usageConfig().getCheckedData();
+        List<String> idList = energyLocationDTOList.stream().map(EnergyLocationDTO::getLocationId).toList();
+        List<String> nameList = energyLocationDTOList.stream().map(EnergyLocationDTO::getLocationName).toList();
+
+        LocationDeviceReportReqDTO reqDTO = new LocationDeviceReportReqDTO();
+        reqDTO.setLocationIdList(idList);
+        reqDTO.setLocationNameList(nameList);
+        List<LocationSubitemEnergyUsageRespVO> respVOList = meteringOverviewApi.getBuildingEnergyUsageForBim(reqDTO).getCheckedData();
+        List<String> xAxisList = respVOList.stream().map(LocationSubitemEnergyUsageRespVO::getLocationName).toList();
+        xAxis.setData(xAxisList);
+        ArrayList<BigDecimal> seriesData = new ArrayList<>();
+        respVOList.forEach(subItemEnergyUsage -> {
+            BigDecimal currentMonthTotal = subItemEnergyUsage.getBannerRespVO().getCurrentMonthTotal();
+            seriesData.add(currentMonthTotal);
+        });
+        series.setData(seriesData);
+        seriesList.add(series);
+        // 赋值
+        echarts.setxAxis(xAxis);
+        echarts.setSeries(seriesList);
+        return JSONUtil.toJsonStr(echarts);
+       /* List<EnergyUsageOverViewDTO> countDTO = meteringOverviewApi.getItemizationEnergyUsage(energyType)
                 .getCheckedData();
         List<String> xAxisList = countDTO.stream().map(EnergyUsageOverViewDTO::getName).toList();
         List<BigDecimal> data = countDTO.stream().map(EnergyUsageOverViewDTO::getUsage).toList();
@@ -247,7 +269,7 @@ public class BimEnergyController {
         echarts.setyAxis(yAxis);
         echarts.setxAxis(xAxis);
         echarts.setSeries(seriesList);
-        return JSONUtil.toJsonStr(echarts);
+        return JSONUtil.toJsonStr(echarts);*/
     }
 
     @GetMapping("/energyLocationAnalysis/countAnalysisByLocation")

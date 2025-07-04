@@ -12,7 +12,7 @@ import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceProductInfoDTO;
-import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceBannerRespVO;
+import com.sn.platform.module.energy.api.metering.vo.SubitemDeviceBannerRespVO;
 import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceRelationAggsRespVO;
 import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceReportReqVO;
 import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceReportRespVO;

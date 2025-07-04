@@ -42,6 +42,7 @@ public interface SubitemLevelMapper extends BaseMapperX<SubitemLevelDO> {
                 .likeIfPresent(SubitemLevelDO::getParentName, reqVO.getParentName())
                 .eqIfPresent(SubitemLevelDO::getParentCode, reqVO.getParentCode())
                 .eqIfPresent(SubitemLevelDO::getRemarks, reqVO.getRemarks())
+                .eqIfPresent(SubitemLevelDO::getParentId, reqVO.getParentId())
                 .orderByDesc(SubitemLevelDO::getId));
     }
 

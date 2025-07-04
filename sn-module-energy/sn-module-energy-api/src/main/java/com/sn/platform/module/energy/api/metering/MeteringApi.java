@@ -40,4 +40,8 @@ public interface MeteringApi {
     @GetMapping(PREFIX + "/level/config")
     @Operation(summary = "获取楼栋信息")
     CommonResult<List<EnergyLocationDTO>> levelConfig();
+
+    @GetMapping(PREFIX + "/usage/config")
+    @Operation(summary = "获取分项信息")
+    CommonResult<List<EnergyLocationDTO>> usageConfig();
 }

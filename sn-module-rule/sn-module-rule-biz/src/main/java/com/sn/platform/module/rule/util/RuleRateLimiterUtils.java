@@ -1,4 +1,4 @@
-package com.sn.platform.module.rule.compoents;
+package com.sn.platform.module.rule.util;
 
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
@@ -32,12 +32,12 @@ public class RuleRateLimiterUtils {
         sb.append(context.getId());
         sb.append(StrUtil.COLON);
         sb.append(deviceId);
-        payload.entrySet().stream().forEachOrdered(d->{
-            sb.append(StrUtil.COLON);
-            sb.append(d.getKey());
-            sb.append(StrUtil.COLON);
-            sb.append(d.getValue());
-        });
+//        payload.entrySet().stream().forEachOrdered(d->{
+//            sb.append(StrUtil.COLON);
+//            sb.append(d.getKey());
+//            sb.append(StrUtil.COLON);
+//            sb.append(d.getValue());
+//        });
         return sb.toString();
     }
 
