@@ -63,7 +63,8 @@ public interface MeteringOverviewApi {
                                                                       @RequestParam(value = "tenantId", required = false) Long tenantId,
                                                                       @RequestParam("interval") String interval,
                                                                       @RequestParam("dateformat") String dateformat,
-                                                                      @RequestParam(value = "locationId", required = false) String locationId);
+                                                                      @RequestParam(value = "locationId", required = false) String locationId,
+                                                                      @RequestParam(value = "locationIdList", required = false) List<String> locationIdList);
 
     @GetMapping(value = PREFIX + "/count-locations-usage")
     @Operation(summary = "各区域-用水用电概况", description = "区域类型统计各楼栋的用电量")

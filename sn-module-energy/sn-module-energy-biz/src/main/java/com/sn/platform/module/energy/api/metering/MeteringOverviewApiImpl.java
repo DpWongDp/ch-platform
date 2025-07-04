@@ -21,14 +21,10 @@ import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceTenantRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.*;
-import com.sn.platform.module.energy.api.metering.vo.LocationEnergyUsageRespVO;
-import com.sn.platform.module.energy.api.metering.vo.LocationSubitemEnergyUsageRespVO;
+import com.sn.platform.module.energy.api.metering.vo.*;
 import com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevelPageReqVO;
 import com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevelRespVO;
-import com.sn.platform.module.energy.api.metering.vo.LocationDeviceBannerRespVO;
 import com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo.LocationDeviceReportReqVO;
-import com.sn.platform.module.energy.api.metering.vo.SubitemDeviceBannerRespVO;
-import com.sn.platform.module.energy.api.metering.vo.LocationDeviceReportRespVO;
 import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceReportReqVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
@@ -418,15 +414,179 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
     }
 
     @Override
-    public CommonResult<LocationDeviceReportRespVO> getTimeEnergyUsageForBim(Integer energyType, LocalDateTime startTime, LocalDateTime endTime, Long tenantId, String interval, String dateformat, String locationId) {
-        LocationDeviceReportReqVO reqVO = LocationDeviceReportReqVO.of();
-        reqVO.setType(energyType);
-        reqVO.setInterval(interval);
-        reqVO.setLocationId(locationId);
-        reqVO.setStartTime(startTime);
-        reqVO.setEndTime(endTime);
-        return CommonResult.success(reportService.getDataList(reqVO));
+    public CommonResult<LocationDeviceReportRespVO> getTimeEnergyUsageForBim(Integer energyType, LocalDateTime startTime, LocalDateTime endTime
+            , Long tenantId, String interval, String dateformat, String locationId
+            , List<String> locationIdList) {
+
+        if (CollUtil.isNotEmpty(locationIdList)) {
+            // 多个位置累加逻辑
+            LocationDeviceReportRespVO resultRespVO = locationIdList.stream()
+                    .map(id -> {
+                        LocationDeviceReportReqVO reqVO = LocationDeviceReportReqVO.of();
+                        reqVO.setType(energyType);
+                        reqVO.setInterval(interval);
+                        reqVO.setLocationId(id);
+                        reqVO.setStartTime(startTime);
+                        reqVO.setEndTime(endTime);
+
+                        try {
+                            return reportService.getDataList(reqVO);
+                        } catch (Exception e) {
+                            log.error("获取位置[{}]的能源数据失败", id, e);
+                            return LocationDeviceReportRespVO.of();
+                        }
+                    })
+                    .reduce(LocationDeviceReportRespVO.of(), this::addRespVO);
+
+            return CommonResult.success(resultRespVO);
+        } else {
+            // 单个位置查询逻辑
+            LocationDeviceReportReqVO reqVO = LocationDeviceReportReqVO.of();
+            reqVO.setType(energyType);
+            reqVO.setInterval(interval);
+            reqVO.setLocationId(locationId);
+            reqVO.setStartTime(startTime);
+            reqVO.setEndTime(endTime);
+
+            return CommonResult.success(reportService.getDataList(reqVO));
+        }
     }
+
+
+    /**
+     * 累加两个LocationDeviceReportRespVO对象
+     */
+    private LocationDeviceReportRespVO addRespVO(LocationDeviceReportRespVO resp1, LocationDeviceReportRespVO resp2) {
+        if (resp1 == null) {
+            return resp2 != null ? resp2 : LocationDeviceReportRespVO.of();
+        }
+        if (resp2 == null) {
+            return resp1;
+        }
+
+        LocationDeviceReportRespVO result = LocationDeviceReportRespVO.of();
+
+        // 1. 累加total
+        BigDecimal total1 = resp1.getTotal() != null ? resp1.getTotal() : BigDecimal.ZERO;
+        BigDecimal total2 = resp2.getTotal() != null ? resp2.getTotal() : BigDecimal.ZERO;
+        result.setTotal(total1.add(total2));
+
+        // 2. 按时间维度合并list（关键修改）
+        result.setList(mergeListByTime(resp1.getList(), resp2.getList()));
+
+        // 3. 处理statisticTime（使用第一个非空值）
+        String statisticTime = StrUtil.isNotBlank(resp1.getStatisticTime()) ?
+                resp1.getStatisticTime() : resp2.getStatisticTime();
+        result.setStatisticTime(statisticTime);
+
+        // 4. 合并lastYearTrend
+        result.setLastYearTrend(mergeTrendByKey(resp1.getLastYearTrend(), resp2.getLastYearTrend()));
+
+        return result;
+    }
+
+    /**
+     * 按时间维度合并LocationDeviceReportDataRespVO列表
+     */
+    private List<LocationDeviceReportDataRespVO> mergeListByTime(
+            List<LocationDeviceReportDataRespVO> list1,
+            List<LocationDeviceReportDataRespVO> list2) {
+
+        Map<String, LocationDeviceReportDataRespVO> timeMap = new HashMap<>();
+
+        // 处理第一个列表
+        if (list1 != null) {
+            for (LocationDeviceReportDataRespVO item : list1) {
+                if (item != null && StrUtil.isNotBlank(item.getStatisticTime())) {
+                    timeMap.put(item.getStatisticTime(), copyItem(item));
+                }
+            }
+        }
+
+        // 处理第二个列表，如果时间相同则累加值
+        if (list2 != null) {
+            for (LocationDeviceReportDataRespVO item : list2) {
+                if (item != null && StrUtil.isNotBlank(item.getStatisticTime())) {
+                    String time = item.getStatisticTime();
+                    if (timeMap.containsKey(time)) {
+                        // 累加相同时间点的数据
+                        LocationDeviceReportDataRespVO existing = timeMap.get(time);
+                        existing.setValue(safeAdd(existing.getValue(), item.getValue()));
+                        existing.setCost(safeAdd(existing.getCost(), item.getCost()));
+                        existing.setCurrentTotal(safeAdd(existing.getCurrentTotal(), item.getCurrentTotal()));
+                    } else {
+                        timeMap.put(time, copyItem(item));
+                    }
+                }
+            }
+        }
+
+        // 按时间排序返回
+        return timeMap.values().stream()
+                .sorted(Comparator.comparing(LocationDeviceReportDataRespVO::getStatisticTime))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 合并趋势数据
+     */
+    private List<ProductDeviceReportRespVO.Dimension> mergeTrendByKey(
+            List<ProductDeviceReportRespVO.Dimension> trend1,
+            List<ProductDeviceReportRespVO.Dimension> trend2) {
+
+        Map<String, BigDecimal> trendMap = new HashMap<>();
+
+        // 处理第一个趋势列表
+        if (trend1 != null) {
+            for (ProductDeviceReportRespVO.Dimension dim : trend1) {
+                if (dim != null && StrUtil.isNotBlank(dim.getKey())) {
+                    trendMap.put(dim.getKey(), dim.getVal() != null ? dim.getVal() : BigDecimal.ZERO);
+                }
+            }
+        }
+
+        // 处理第二个趋势列表，累加相同key的值
+        if (trend2 != null) {
+            for (ProductDeviceReportRespVO.Dimension dim : trend2) {
+                if (dim != null && StrUtil.isNotBlank(dim.getKey())) {
+                    String key = dim.getKey();
+                    BigDecimal val = dim.getVal() != null ? dim.getVal() : BigDecimal.ZERO;
+                    trendMap.put(key, trendMap.getOrDefault(key, BigDecimal.ZERO).add(val));
+                }
+            }
+        }
+
+        // 转换回Dimension列表
+        return trendMap.entrySet().stream()
+                .map(entry -> ProductDeviceReportRespVO.Dimension.of(entry.getKey(), entry.getValue()))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 安全的BigDecimal加法
+     */
+    private BigDecimal safeAdd(BigDecimal val1, BigDecimal val2) {
+        BigDecimal v1 = val1 != null ? val1 : BigDecimal.ZERO;
+        BigDecimal v2 = val2 != null ? val2 : BigDecimal.ZERO;
+        return v1.add(v2);
+    }
+
+    /**
+     * 复制LocationDeviceReportDataRespVO对象
+     */
+    private LocationDeviceReportDataRespVO copyItem(LocationDeviceReportDataRespVO item) {
+        LocationDeviceReportDataRespVO copy = new LocationDeviceReportDataRespVO();
+        copy.setLocationName(item.getLocationName());
+        copy.setStatisticTime(item.getStatisticTime());
+        copy.setCurrentTotal(item.getCurrentTotal());
+        copy.setValue(item.getValue());
+        copy.setCost(item.getCost());
+        copy.setValueRate(item.getValueRate());
+        copy.setCostRate(item.getCostRate());
+        return copy;
+    }
+
+
 
     /**
      * 按天查询能源使用量

@@ -180,12 +180,15 @@ public class BimEnergyController {
         }
 
         Long tenantId = null;
+        List<String> locationIdList = null;
         if(StrUtil.isNotBlank(deviceLocationCode)){
             tenantId = ChPlatformTenantEnum.findByCode(deviceLocationCode);
+            List<EnergyLocationDTO> locationDTOList = meteringApi.levelConfig().getCheckedData();
+            locationIdList = locationDTOList.stream().map(EnergyLocationDTO::getLocationId).toList();
         }
 
         LocationDeviceReportRespVO respVO = meteringOverviewApi.getTimeEnergyUsageForBim(energyType,
-                date[0], date[1], tenantId, esInterval, dateFormat, locationId).getCheckedData();
+                date[0], date[1], tenantId, esInterval, dateFormat, locationId, locationIdList).getCheckedData();
 
         List<LocationDeviceReportDataRespVO> resultList = respVO.getList();
         // 传递dateFormat参数
