@@ -132,9 +132,9 @@
         LEFT JOIN `ch-assets`.assets_product prod ON dev.product_id = prod.id
         LEFT JOIN `ch-assets`.assets_product_category cate ON prod.classified_id = cate.id
         <where>
-<!--            <if test="dto.startTime != null and dto.endTime != null">-->
-<!--                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}-->
-<!--            </if>-->
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
             <if test="dto.systemCategoryName != null and dto.systemCategoryName.size() > 0">
                 AND cate.category_name IN
                 <foreach collection="dto.systemCategoryName" item="name" open="(" separator="," close=")">
