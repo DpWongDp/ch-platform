@@ -1,7 +1,6 @@
-package com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo;
+package com.sn.platform.module.energy.api.metering.vo;
 
 import cn.hutool.core.util.StrUtil;
-import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceReportRespVO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

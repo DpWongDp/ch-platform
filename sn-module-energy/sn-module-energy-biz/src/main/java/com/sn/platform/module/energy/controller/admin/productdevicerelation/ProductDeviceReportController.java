@@ -8,7 +8,7 @@ import com.sn.platform.framework.excel.core.util.ExcelUtils;
 import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceBannerRespVO;
 import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceReportDataExcelVO;
 import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceReportReqVO;
-import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceReportRespVO;
+import com.sn.platform.module.energy.api.metering.vo.ProductDeviceReportRespVO;
 import com.sn.platform.module.energy.service.productdevicerelation.ProductDeviceRelationReportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

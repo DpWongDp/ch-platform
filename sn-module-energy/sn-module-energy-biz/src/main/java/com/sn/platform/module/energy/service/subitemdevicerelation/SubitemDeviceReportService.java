@@ -93,7 +93,7 @@ public class SubitemDeviceReportService {
                 .map(SubitemLevelDO::getId)
                 .collect(Collectors.toSet());
         if (CollectionUtil.isEmpty(subitemIds)) {
-            log.warn("隶属旗下的分项获取 deviceI d错误");
+            log.warn("隶属旗下的分项获取 deviceId错误");
             return result;
         }
         // 分项绑定设备信息

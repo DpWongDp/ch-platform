@@ -28,6 +28,7 @@ import com.sn.platform.module.energy.controller.admin.devicelevel.vo.DeviceLevel
 import com.sn.platform.module.energy.api.metering.vo.LocationDeviceBannerRespVO;
 import com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo.LocationDeviceReportReqVO;
 import com.sn.platform.module.energy.api.metering.vo.SubitemDeviceBannerRespVO;
+import com.sn.platform.module.energy.api.metering.vo.LocationDeviceReportRespVO;
 import com.sn.platform.module.energy.controller.admin.subitemdevicerelation.vo.SubitemDeviceReportReqVO;
 import com.sn.platform.module.energy.dal.dataobject.devicelevel.DeviceLevelDO;
 import com.sn.platform.module.energy.dal.dataobject.location.LocationDO;
@@ -416,6 +417,17 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
                 LocalDateTimeUtils.getTimestamp(endTime), energyType, interval, dateformat));
     }
 
+    @Override
+    public CommonResult<LocationDeviceReportRespVO> getTimeEnergyUsageForBim(Integer energyType, LocalDateTime startTime, LocalDateTime endTime, Long tenantId, String interval, String dateformat, String locationId) {
+        LocationDeviceReportReqVO reqVO = LocationDeviceReportReqVO.of();
+        reqVO.setType(energyType);
+        reqVO.setInterval(interval);
+        reqVO.setLocationId(locationId);
+        reqVO.setStartTime(startTime);
+        reqVO.setEndTime(endTime);
+        return CommonResult.success(reportService.getDataList(reqVO));
+    }
+
     /**
      * 按天查询能源使用量
      * @param deviceIds 设备ids
@@ -720,6 +732,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
                     BeanUtil.copyProperties(reqDTO, reqVO);
                     reqVO.setId(Long.valueOf(locationId));
                     reqVO.setName(locationName);
+                    reqVO.setEnergyType(reqDTO.getType());
 
                     try {
                         SubitemDeviceBannerRespVO bannerRespVO = subitemDeviceReportService.getFixedBanner(reqVO);

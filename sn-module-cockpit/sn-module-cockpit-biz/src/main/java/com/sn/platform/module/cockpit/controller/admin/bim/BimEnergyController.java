@@ -11,6 +11,7 @@ import com.sn.platform.framework.common.pojo.echarts.XAxis;
 import com.sn.platform.framework.common.pojo.echarts.YAxis;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.cockpit.controller.admin.bim.utils.CollectionUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.EnergyRankingVO;
@@ -19,6 +20,8 @@ import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import com.sn.platform.module.energy.api.metering.MeteringApi;
 import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
 import com.sn.platform.module.energy.api.metering.dto.*;
+import com.sn.platform.module.energy.api.metering.vo.LocationDeviceReportDataRespVO;
+import com.sn.platform.module.energy.api.metering.vo.LocationDeviceReportRespVO;
 import com.sn.platform.module.energy.api.metering.vo.LocationEnergyUsageRespVO;
 import com.sn.platform.module.energy.api.metering.vo.LocationSubitemEnergyUsageRespVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -175,21 +178,20 @@ public class BimEnergyController {
         }else {
             return null;
         }
+
         Long tenantId = null;
         if(StrUtil.isNotBlank(deviceLocationCode)){
             tenantId = ChPlatformTenantEnum.findByCode(deviceLocationCode);
         }
-        List<EnergyUsageOverViewDTO> result = meteringOverviewApi.getTimeEnergyUsage(energyType,
-                date[0],date[1], tenantId, esInterval, dateFormat, locationId).getCheckedData();
 
-        List<Map<String, Object>> list = result.stream()
-                .map(dto -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put(dto.getName(), dto.getUsage());
-                    return map;
-                })
-                .toList();
-        return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(list));
+        LocationDeviceReportRespVO respVO = meteringOverviewApi.getTimeEnergyUsageForBim(energyType,
+                date[0], date[1], tenantId, esInterval, dateFormat, locationId).getCheckedData();
+
+        List<LocationDeviceReportDataRespVO> resultList = respVO.getList();
+        // 传递dateFormat参数
+        List<Map<String, Object>> mapList = CollectionUtils.convertToMapList(resultList, dateFormat);
+
+        return JSONUtil.toJsonStr(EchartsUtils.createEchartsRespData(mapList));
     }
 
     @GetMapping("/energyLocationAnalysis/countByLocationParentCode")
@@ -240,6 +242,7 @@ public class BimEnergyController {
         List<String> nameList = energyLocationDTOList.stream().map(EnergyLocationDTO::getLocationName).toList();
 
         LocationDeviceReportReqDTO reqDTO = new LocationDeviceReportReqDTO();
+        reqDTO.setType(energyType);
         reqDTO.setLocationIdList(idList);
         reqDTO.setLocationNameList(nameList);
         List<LocationSubitemEnergyUsageRespVO> respVOList = meteringOverviewApi.getBuildingEnergyUsageForBim(reqDTO).getCheckedData();

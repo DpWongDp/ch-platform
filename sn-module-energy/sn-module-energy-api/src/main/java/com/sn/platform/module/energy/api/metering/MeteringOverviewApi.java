@@ -2,6 +2,7 @@ package com.sn.platform.module.energy.api.metering;
 
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.module.energy.api.metering.dto.*;
+import com.sn.platform.module.energy.api.metering.vo.LocationDeviceReportRespVO;
 import com.sn.platform.module.energy.api.metering.vo.LocationEnergyUsageRespVO;
 import com.sn.platform.module.energy.api.metering.vo.LocationSubitemEnergyUsageRespVO;
 import com.sn.platform.module.energy.enums.ApiConstants;
@@ -43,14 +44,26 @@ public interface MeteringOverviewApi {
     @GetMapping(value = PREFIX + "/time-energy")
     @Operation(summary = "时间-用水用电概况", description = "根据时间维度获取用能情况")
     CommonResult<List<EnergyUsageOverViewDTO>> getTimeEnergyUsage(@RequestParam("energyType") Integer energyType,
-                                                                  @RequestParam(value = "startTime", required = false)
+                                                                @RequestParam(value = "startTime", required = false)
+                                                                @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
+                                                                @RequestParam(value = "endTime", required = false)
+                                                                @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime,
+                                                                @RequestParam(value = "tenantId", required = false) Long tenantId,
+                                                                @RequestParam("interval") String interval,
+                                                                @RequestParam("dateformat") String dateformat,
+                                                                @RequestParam(value = "locationId", required = false) String locationId);
+
+    @GetMapping(value = PREFIX + "/time-energy-bim")
+    @Operation(summary = "时间-用水用电概况-web端逻辑", description = "根据时间维度获取用能情况")
+    CommonResult<LocationDeviceReportRespVO> getTimeEnergyUsageForBim(@RequestParam("energyType") Integer energyType,
+                                                                      @RequestParam(value = "startTime", required = false)
                                                                   @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
-                                                                  @RequestParam(value = "endTime", required = false)
+                                                                      @RequestParam(value = "endTime", required = false)
                                                                   @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime,
-                                                                  @RequestParam(value = "tenantId", required = false) Long tenantId,
-                                                                  @RequestParam("interval") String interval,
-                                                                  @RequestParam("dateformat") String dateformat,
-                                                                  @RequestParam(value = "locationId", required = false) String locationId);
+                                                                      @RequestParam(value = "tenantId", required = false) Long tenantId,
+                                                                      @RequestParam("interval") String interval,
+                                                                      @RequestParam("dateformat") String dateformat,
+                                                                      @RequestParam(value = "locationId", required = false) String locationId);
 
     @GetMapping(value = PREFIX + "/count-locations-usage")
     @Operation(summary = "各区域-用水用电概况", description = "区域类型统计各楼栋的用电量")

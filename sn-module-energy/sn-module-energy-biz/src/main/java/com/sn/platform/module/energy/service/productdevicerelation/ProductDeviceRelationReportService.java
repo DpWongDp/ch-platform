@@ -10,7 +10,6 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
-import com.sn.platform.framework.es.utils.EsUtils;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceProductInfoDTO;
 import com.sn.platform.module.assets.api.product.ProductCategoryApi;
@@ -18,9 +17,9 @@ import com.sn.platform.module.assets.api.product.dto.ProductCategoryAndDeviceReq
 import com.sn.platform.module.assets.api.product.dto.ProductCategoryRespDTO;
 import com.sn.platform.module.assets.api.product.dto.ProductDeviceRespDTO;
 import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceBannerRespVO;
-import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceReportDataRespVO;
+import com.sn.platform.module.energy.api.metering.vo.ProductDeviceReportDataRespVO;
 import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceReportReqVO;
-import com.sn.platform.module.energy.controller.admin.productdevicerelation.vo.ProductDeviceReportRespVO;
+import com.sn.platform.module.energy.api.metering.vo.ProductDeviceReportRespVO;
 import com.sn.platform.module.energy.dal.dataobject.productdevicerelation.ProductDeviceRelationDO;
 import com.sn.platform.module.energy.utils.CalUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +40,6 @@ import org.elasticsearch.search.aggregations.metrics.ParsedSum;
 import org.elasticsearch.search.aggregations.metrics.ParsedTopHits;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;

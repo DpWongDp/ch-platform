@@ -1,4 +1,4 @@
-package com.sn.platform.module.energy.controller.admin.locationdevicerelation.vo;
+package com.sn.platform.module.energy.api.metering.vo;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

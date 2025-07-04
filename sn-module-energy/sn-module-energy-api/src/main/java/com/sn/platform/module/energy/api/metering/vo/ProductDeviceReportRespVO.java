@@ -1,4 +1,4 @@
-package com.sn.platform.module.energy.controller.admin.productdevicerelation.vo;
+package com.sn.platform.module.energy.api.metering.vo;
 
 import cn.hutool.core.util.StrUtil;
 import lombok.AllArgsConstructor;
