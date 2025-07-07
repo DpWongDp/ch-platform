@@ -49,8 +49,10 @@ public interface LocationMapper extends BaseMapperX<LocationDO> {
 	    return selectOne(LocationDO::getParentId, parentId, LocationDO::getName, name);
 	}
 
-    default List<LocationDO> selectByParentId(String parentId){
-        return selectList(LocationDO::getParentId, parentId);
+    default List<LocationDO> selectByParentId(String parentId, Long tenantId){
+        return selectList(new LambdaQueryWrapperX<LocationDO>()
+                .eqIfPresent(LocationDO::getParentId, parentId)
+                .eqIfPresent(LocationDO::getTenantId, tenantId));
     }
 
     default Long selectCountByParentId(String parentId) {

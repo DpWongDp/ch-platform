@@ -6,6 +6,7 @@ import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.ElectricMeterDocument;
 import com.sn.platform.framework.es.mapper.ElectricMeterMapper;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.energy.api.metering.dto.DeviceElectricityReqDTO;
@@ -120,8 +121,9 @@ public class MeteringApiImpl implements MeteringApi{
 
     @Override
     public CommonResult<List<EnergyLocationDTO>> levelConfig() {
+        Long tenantId = TenantContextHolder.getTenantId();
         List<EnergyLocationDTO> resultList = new ArrayList<>();
-        List<LocationDO> locationDOS = locationMapper.selectByParentId("0");
+        List<LocationDO> locationDOS = locationMapper.selectByParentId("0", tenantId);
         for (LocationDO locationDO : locationDOS) {
             EnergyLocationDTO energyLocationDTO = new EnergyLocationDTO();
             energyLocationDTO.setLocationId(locationDO.getId());
