@@ -1,8 +1,10 @@
 package com.sn.platform.module.security.api.personnelaccess.dto.resp;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * @author 鱼丝
@@ -12,6 +14,8 @@ import lombok.Data;
  */
 @Data
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class ComeGoIntervalRespDTO {
 
     @Schema(description = "标签")

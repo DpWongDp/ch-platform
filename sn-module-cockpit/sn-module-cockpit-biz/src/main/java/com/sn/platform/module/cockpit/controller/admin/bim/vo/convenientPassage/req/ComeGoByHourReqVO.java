@@ -25,4 +25,10 @@ public class ComeGoByHourReqVO {
 
     @Schema(description = "查询范围（0：今日，1：本月，3：本年）")
     private Integer interval;
+
+    @Schema(description = "进闸机")
+    private String enterDeviceIds;
+
+    @Schema(description = "出闸机")
+    private String exitDeviceIds;
 }

@@ -15,7 +15,7 @@ public enum BimAccessTypeEnum {
 
     ENTER("1","进"),
 
-    EXIT("2","出")
+    EXIT("0","出")
     ;
 
     private final String code;

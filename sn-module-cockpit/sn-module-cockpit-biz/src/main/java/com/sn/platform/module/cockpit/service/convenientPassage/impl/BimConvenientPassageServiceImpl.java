@@ -48,6 +48,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author 鱼丝
@@ -191,28 +192,48 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
         }else {
             return List.of();
         }
+        List<String> deviceIdList = new ArrayList<>();
+
+        if (StrUtil.isNotBlank(reqVO.getEnterDeviceIds()) || StrUtil.isNotBlank(reqVO.getExitDeviceIds())){
+            List<String> enterDeviceList = Arrays.asList(reqVO.getEnterDeviceIds().split(","));
+            List<String> exitDeviceList = Arrays.asList(reqVO.getExitDeviceIds().split(","));
+            deviceIdList.addAll(enterDeviceList);
+            deviceIdList.addAll(exitDeviceList);
+        }
+
         //执行查询
         ComeGoIntervalReqDTO reqDTO = ComeGoIntervalReqDTO.builder()
                 .startTime(dateTime[0])
                 .endTime(dateTime[1])
                 .interval(reqVO.getInterval())
                 .dateFormat(dateFormat)
+                .deviceIdList(CollUtil.isNotEmpty(deviceIdList) ? deviceIdList : null)
                 .build();
+
         //通行类型
         if (ObjectUtil.isNotNull(accessType)){
             reqDTO.setAccessType(accessType);
         }
         List<ComeGoIntervalRespDTO> countList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
+
+        reqDTO.setAccessType(3);
+        List<ComeGoIntervalRespDTO> thirdCountList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
+
+        // 合并两个列表的数据
+        List<ComeGoIntervalRespDTO> mergedList = mergeComeGoIntervalListStream(countList, thirdCountList);
+
         //数据处理
-        if (CollUtil.isEmpty(countList)){
+        if (CollUtil.isEmpty(mergedList)){
             return List.of();
         }
-        return countList.stream().map(e -> {
+
+        return mergedList.stream().map(e -> {
             Map<String, Object> map = new HashMap<>();
             map.put(e.getLabel(), e.getValue());
             return map;
         }).toList();
     }
+
 
     @Override
     public List<Map<String, Object>> parkingCountComeGoByHour(ComeGoByHourReqVO reqVO) {
@@ -400,4 +421,39 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
                 .build();
         return parkingReportApi.getParkingRecordPage(reqDTO).getCheckedData();
     }
+
+    /**
+     * 使用Stream API合并列表数据
+     */
+    private List<ComeGoIntervalRespDTO> mergeComeGoIntervalListStream(
+            List<ComeGoIntervalRespDTO> list1,
+            List<ComeGoIntervalRespDTO> list2) {
+
+        // 合并两个列表
+        List<ComeGoIntervalRespDTO> allList = new ArrayList<>();
+        if (CollUtil.isNotEmpty(list1)) {
+            allList.addAll(list1);
+        }
+        if (CollUtil.isNotEmpty(list2)) {
+            allList.addAll(list2);
+        }
+
+        // 按label分组并累加value，value为Long类型，使用summingLong
+        return allList.stream()
+                .filter(item -> item != null && StrUtil.isNotBlank(item.getLabel()))
+                .collect(Collectors.groupingBy(
+                        ComeGoIntervalRespDTO::getLabel,
+                        Collectors.summingLong(item -> item.getValue() != null ? item.getValue() : 0L)))
+                .entrySet().stream()
+                .map(entry -> {
+                    ComeGoIntervalRespDTO dto = new ComeGoIntervalRespDTO();
+                    dto.setLabel(entry.getKey());
+                    dto.setValue(entry.getValue());
+                    return dto;
+                })
+                .sorted(Comparator.comparing(ComeGoIntervalRespDTO::getLabel))
+                .collect(Collectors.toList());
+    }
+
+
 }

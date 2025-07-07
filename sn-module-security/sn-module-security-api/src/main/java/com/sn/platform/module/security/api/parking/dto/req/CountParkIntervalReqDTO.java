@@ -26,4 +26,6 @@ public class CountParkIntervalReqDTO {
     @Schema(description = "日期格式")
     private String dateFormat;
 
+    @Schema(description = "设备列表")
+    private List<String> deviceIdList;
 }

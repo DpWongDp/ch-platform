@@ -138,7 +138,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         result.setInsiderGo(insiderGoToday + insiderGoTodayOtherType);
         result.setVisitorGo(visitorGoToday + visitorGoTodayOtherType);
         result.setVisitorCome(visitorComeToday + visitorComeTodayOtherType);
-        return visitorGoToday + insiderGoToday + visitorComeToday + insiderComeToday + insiderGoTodayOtherType + insiderGoTodayOtherType + visitorComeTodayOtherType + insiderComeTodayOtherType;
+        return visitorGoToday + insiderGoToday + visitorComeToday + insiderComeToday + insiderGoTodayOtherType + visitorGoTodayOtherType + visitorComeTodayOtherType + insiderComeTodayOtherType;
     }
 
     // 获取本月统计
