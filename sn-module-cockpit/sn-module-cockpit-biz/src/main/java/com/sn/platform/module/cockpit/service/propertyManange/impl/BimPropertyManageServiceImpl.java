@@ -2,6 +2,7 @@ package com.sn.platform.module.cockpit.service.propertyManange.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONConfig;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
@@ -129,12 +130,22 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
         }else{
             return Collections.emptyList();
         }
+
+        List<String> deviceIdList = new ArrayList<>();
+        if (StrUtil.isNotBlank(reqVO.getExitDeviceIds()) && StrUtil.isNotBlank(reqVO.getEnterDeviceIds())){
+            List<String> exitDeviceIdList = Arrays.asList(reqVO.getExitDeviceIds().split(","));
+            List<String> enterDeviceIdList = Arrays.asList(reqVO.getEnterDeviceIds().split(","));
+            deviceIdList.addAll(exitDeviceIdList);
+            deviceIdList.addAll(enterDeviceIdList);
+        }
+
         //通行类型处理
         Integer accessType = bimProcessDataUtil.convertAccessType(reqVO.getType());
         //封装查询对象
         CountParkIntervalReqDTO reqDTO = CountParkIntervalReqDTO.builder()
                 .dateRangeList(dateRangeList)
                 .accessType(accessType)
+                .deviceIdList(CollUtil.isNotEmpty(deviceIdList) ? deviceIdList : null)
                 .dateFormat(dateFormat).build();
         //查询
         List<ComeGoIntervalRespDTO> countList = parkingReportApi.countParkInterval(reqDTO).getCheckedData();

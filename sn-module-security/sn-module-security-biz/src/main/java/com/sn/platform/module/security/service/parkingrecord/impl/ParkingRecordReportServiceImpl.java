@@ -66,7 +66,7 @@ public class ParkingRecordReportServiceImpl implements ParkingRecordReportServic
                             new LambdaQueryWrapperX<ParkingRecordDO>()
                                     .between(ParkingRecordDO::getOutTime, dateTimes[0], dateTimes[1])
                                     .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode())
-                                    .in(CollUtil.isNotEmpty(reqDTO.getDeviceIdList()), ParkingRecordDO::getExitItcDevChnid, reqDTO.getDeviceIdList())
+                                    .in(CollUtil.isNotEmpty(reqDTO.getDeviceIdList()), ParkingRecordDO::getEnterItcDevChnid, reqDTO.getDeviceIdList())
                     );
 
                     //数据填充
