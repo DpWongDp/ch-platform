@@ -120,16 +120,19 @@ public class BimMaintenanceController {
             countDTO.setTenantId(tenantId);
         }
 
-        //  获取所有系统类型
+        // 获取所有系统类型
         List<ProductCategoryRespDTO> productCategories = productCategoryApi.getTree("0").getCheckedData();
 
-        List<String> topSystemName = productCategories.stream().map(ProductCategoryRespDTO::getCategoryName).toList();
+        // 对系统名称进行去重处理，保持原有顺序
+        List<String> topSystemName = productCategories.stream()
+                .map(ProductCategoryRespDTO::getCategoryName)
+                .distinct()  // 去重
+                .collect(Collectors.toList());
 
         countDTO.setSystemCategoryName(topSystemName);
 
-        // 设置时间范围：
+        // 设置时间范围
         if (ObjectUtil.isNotNull(countVO.getInterval())) {
-            // 0:今日,1：本月,3:本年
             LocalDateTime[] timeRange = switch (countVO.getInterval()) {
                 case 0 -> LocalDateTimeUtils.today();
                 case 1 -> LocalDateTimeUtils.thisMonth();
@@ -150,40 +153,48 @@ public class BimMaintenanceController {
         // 1. 获取设备类型统计数据
         List<DeviceTypeOrderCountRespDTO> deviceTypeCounts = repairOrderApi.countByDeviceType(countDTO).getCheckedData();
 
-        // 2. 构建图表数据
+        // 2. 将数据库返回的结果转换为Map，便于查找
+        Map<String, Integer> countMap = deviceTypeCounts.stream()
+                .filter(item -> StrUtil.isNotBlank(item.getDeviceTypeName()))
+                .collect(Collectors.toMap(
+                        DeviceTypeOrderCountRespDTO::getDeviceTypeName,
+                        item -> Optional.ofNullable(item.getCount()).orElse(0),
+                        (existing, replacement) -> existing
+                ));
+
+        // 3. 构建图表数据
         Echarts echarts = new Echarts();
 
-        // 3. 设置X轴
+        // 4. 设置X轴 - 使用去重后的topSystemName
         XAxis xAxis = new XAxis();
         xAxis.setType("category");
-        List<String> xAxisList = deviceTypeCounts.stream()
-                .map(DeviceTypeOrderCountRespDTO::getDeviceTypeName)
-                .collect(Collectors.toList());
-        xAxis.setData(xAxisList);
+        xAxis.setData(topSystemName);
 
-        // 4. 设置Y轴
+        // 5. 设置Y轴
         YAxis yAxis = new YAxis();
         yAxis.setType("value");
 
-        // 5. 设置数据系列
+        // 6. 根据去重后的topSystemName构建数据
+        List<Integer> data = topSystemName.stream()
+                .map(systemName -> countMap.getOrDefault(systemName, 0))
+                .collect(Collectors.toList());
+
+        // 7. 设置数据系列
         List<Series> seriesList = new ArrayList<>();
         Series series = new Series();
         series.setType("bar");
-
-        // 获取统计数据
-        List<Integer> data = deviceTypeCounts.stream()
-                .map(DeviceTypeOrderCountRespDTO::getCount)
-                .collect(Collectors.toList());
         series.setData(data);
         seriesList.add(series);
 
-        // 6. 组装图表
+        // 8. 组装图表
         echarts.setxAxis(xAxis);
         echarts.setyAxis(yAxis);
         echarts.setSeries(seriesList);
 
         return JSONUtil.toJsonStr(echarts);
     }
+
+
 
     @PostMapping("/repairAnalysis/countByMonth")
     @Operation(summary = "总维修工单统计", description = "统计每年中每个月的维修工单数")

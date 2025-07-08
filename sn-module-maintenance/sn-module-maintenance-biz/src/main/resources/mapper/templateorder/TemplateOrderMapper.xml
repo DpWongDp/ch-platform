@@ -115,7 +115,7 @@
                 LEFT JOIN `ch-assets`.assets_product_category cate ON prod.classified_id = cate.id
         <where>
             <if test="dto.startTime != null and dto.endTime != null">
-                AND mpo.repair_time BETWEEN #{dto.startTime} AND #{dto.endTime}
+                AND mpo.create_time BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
         </where>
         GROUP BY

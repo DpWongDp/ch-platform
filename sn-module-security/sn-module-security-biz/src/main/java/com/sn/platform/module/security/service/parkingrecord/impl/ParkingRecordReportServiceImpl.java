@@ -64,7 +64,7 @@ public class ParkingRecordReportServiceImpl implements ParkingRecordReportServic
                     //统计出园数
                     Long exit = parkingRecordMapper.selectCount(
                             new LambdaQueryWrapperX<ParkingRecordDO>()
-                                    .between(ParkingRecordDO::getOutTime, dateTimes[0], dateTimes[1])
+                                    .between(ParkingRecordDO::getInTime, dateTimes[0], dateTimes[1])
                                     .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode())
                                     .in(CollUtil.isNotEmpty(reqDTO.getDeviceIdList()), ParkingRecordDO::getEnterItcDevChnid, reqDTO.getDeviceIdList())
                     );
