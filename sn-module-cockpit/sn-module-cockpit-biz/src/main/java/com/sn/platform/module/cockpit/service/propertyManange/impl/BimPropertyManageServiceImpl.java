@@ -613,6 +613,7 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     private DeviceAlarmReqDTO buildDeviceAlarmReqDTO(DeviceAlarmVO vo, PageModel<DeviceAlarmVO> pageModel) {
         return DeviceAlarmReqDTO.builder()
                 .alarmType(AlarmTypeEnum.getValueByCode(vo.getAlarmType()))
+                .alarmLevel(vo.getAlarmLevel())
                 .startTime(vo.getStartTime())
                 .endTime(vo.getEndTime())
                 .categoryName(vo.getCategoryName())

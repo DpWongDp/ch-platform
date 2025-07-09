@@ -421,6 +421,9 @@ public class SecurityApiImpl implements SecurityApi {
         if (StringUtils.isNotBlank(pageReqVO.getAlarmType())){
             reqVO.setAlarmType(Integer.valueOf(pageReqVO.getAlarmType()));
         }
+        if (StringUtils.isNotBlank(pageReqVO.getAlarmLevel())){
+            reqVO.setAlarmLevel(Integer.valueOf(pageReqVO.getAlarmLevel()));
+        }
         if (StringUtils.isNotBlank(pageReqVO.getStartTime())
                 && StringUtils.isNotBlank(pageReqVO.getEndTime())){
             reqVO.setStartTime(pageReqVO.getStartTime());

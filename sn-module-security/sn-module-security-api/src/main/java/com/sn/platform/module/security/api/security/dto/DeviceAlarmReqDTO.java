@@ -20,6 +20,12 @@ public class DeviceAlarmReqDTO {
     private String alarmType;
 
     /**
+     * 报警等级 （告警等级1紧急，2重要，3一般，4通知,详见字典(alarm_rules_level)）
+     */
+    @Schema(description = "报警等级(告警等级1紧急，2重要，3一般，4通知)", example = "1")
+    private String alarmLevel;
+
+    /**
      * 系统名称
      */
     @Schema(description = "系统名称", example = "视频监控系统")
