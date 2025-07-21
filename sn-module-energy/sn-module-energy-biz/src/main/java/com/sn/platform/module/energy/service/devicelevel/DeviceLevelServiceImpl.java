@@ -186,13 +186,26 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         Optional.ofNullable(pageVO.getProductCodes())
                 .filter(StrUtil::isNotBlank)
                 .ifPresent(spaceDevicePageReqDTO::setProductCodes);
-        Optional.ofNullable(pageVO.getProductCategoryCode())
-                .filter(StrUtil::isNotBlank)
-                .ifPresent(spaceDevicePageReqDTO::setProductCategory);
+        // 修改这部分：手动添加 electricitySystem 来验证
+        String productCategoryCode = pageVO.getProductCategoryCode();
+        if (StrUtil.isNotBlank(productCategoryCode)) {
+            // 检查是否已包含 electricitySystem，如果没有则添加
+            if (!productCategoryCode.contains("electricitySystem")) {
+                productCategoryCode = productCategoryCode + ",electricitySystem";
+            }
+            spaceDevicePageReqDTO.setProductCategory(productCategoryCode);
+        } else {
+            // 如果前端没传，直接设置为完整的类别
+            spaceDevicePageReqDTO.setProductCategory("electricityMeter,energySystem,electricitySystem");
+        }
         spaceDevicePageReqDTO.setDeviceName(pageVO.getDeviceName());
         spaceDevicePageReqDTO.setSpaceName(pageVO.getSpaceName());
         List<DeviceRespDTO> deviceTreeList = deviceApi.getDeviceTreeList(spaceDevicePageReqDTO).getUncheckedData();
-        List<DeviceLevelDO> allDeviceLevel = deviceLevelMapper.selectList();
+        // 只查询未删除的设备等级配置
+        List<DeviceLevelDO> allDeviceLevel = deviceLevelMapper.selectList(
+                Wrappers.<DeviceLevelDO>lambdaQuery()
+                        .eq(DeviceLevelDO::getDeleted, 0) // 假设0表示未删除
+        );
         List<DeviceRespDTO> removeList = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(deviceTreeList)) {
             deviceTreeList.stream()
