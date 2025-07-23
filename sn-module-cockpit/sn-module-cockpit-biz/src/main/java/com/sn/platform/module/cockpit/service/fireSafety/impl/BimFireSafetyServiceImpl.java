@@ -263,8 +263,8 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
 
     @Override
     public BimResultVO dealAlarmRecord(AlarmRecordSaveReqDTO alarmRecordSaveReqDTO) {
-        alarmRecordSaveReqDTO.setHandlerId(UserEnum.FJ_ADMIN.getUserId());
-        alarmRecordSaveReqDTO.setHandlerName(UserEnum.FJ_ADMIN.getUserName());
+        alarmRecordSaveReqDTO.setHandlerId(UserEnum.YW_USER.getUserId());
+        alarmRecordSaveReqDTO.setHandlerName(UserEnum.YW_USER.getUserName());
         Boolean dealResult = securityApi.dealAlarmRecord(alarmRecordSaveReqDTO).getCheckedData();
 
         BimResultVO vo = new BimResultVO();
