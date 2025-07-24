@@ -288,23 +288,33 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
             // total = 最新总量 + 增量
             BigDecimal total = dbRecord.getTotal().add(usage);
             document.setTotal(total);
-
             document.setLastCollectionTime(dbRecord.getCollectionTime());
 
             // 用量、花费
             document.setValue(usage);
             document.setCost(usage.multiply(document.getUnitPrice()));
-        }else {
-            // 说明是最新数据
+
+            // 9.1 有历史数据且用量为0时不入库，只打印日志
+            if (usage.compareTo(BigDecimal.ZERO) == 0) {
+                log.info("[水表数据]用量为0，跳过入库：deviceId:[{}], deviceCode:[{}], lastTotal:[{}], usage:[{}], collectionTime:[{}]",
+                        deviceRespDTO.getId(), message.getThingId(), document.getLastTotal(), usage, occurDateTime);
+                return;
+            }
+        } else {
+            // 首次数据必须入库，用于建立基准数据
             document.setTotal(document.getLastTotal());
             document.setValue(BigDecimal.ZERO);
             document.setCost(BigDecimal.ZERO);
+
+            log.info("[水表数据]首次数据，建立基准：deviceId:[{}], deviceCode:[{}], lastTotal:[{}], collectionTime:[{}]",
+                    deviceRespDTO.getId(), message.getThingId(), document.getLastTotal(), occurDateTime);
         }
 
         // 10. 入库 ES
         Integer insert = electricMeterMapper.insert(document, indexName);
         log.info("[水表数据]入库成功index:[{}],doc:[{}],insert:[{}]", indexName, JSONUtil.toJsonStr(document), insert);
     }
+
 
     /**
      * 电表数据落库到 ES (兼容老数据，没有 meterReading 的场景)
@@ -380,10 +390,8 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
             if (document.getLastTotal().compareTo(dbRecord.getLastTotal()) < 0) {
                 Integer negativeCount = getIntegerFromRedis(negativeKey);
                 if (negativeCount <= THRESHOLD) {
-                    // 错误数据，并且小于阈值
                     log.warn("[能源数据入库]存在上报错误数据，并且小于5次阈值，数据丢弃：deviceId:[{}],lastTotal:[{}],dbTotal:[{}]",
                             deviceRespDTO.getId(), document.getLastCollectionTime(), dbRecord.getLastTotal());
-                    // 错误则直接加一
                     redisUtil.set(negativeKey, negativeCount + 1);
                     return;
                 }
@@ -396,17 +404,26 @@ public class EnergyMessageConsumer implements Consumer<BaseMessage> {
             // total = 最新总量 + 增量
             BigDecimal total = dbRecord.getTotal().add(usage);
             document.setTotal(total);
-
             document.setLastCollectionTime(dbRecord.getCollectionTime());
 
             // 用量、花费
             document.setValue(usage);
             document.setCost(usage.multiply(document.getUnitPrice()));
-        }else {
-            // 说明是最新数据
+
+            // 9.1 有历史数据且用量为0时不入库，只打印日志
+            if (usage.compareTo(BigDecimal.ZERO) == 0) {
+                log.info("[电表数据]用量为0，跳过入库：deviceId:[{}], deviceCode:[{}], lastTotal:[{}], usage:[{}], collectionTime:[{}]",
+                        deviceRespDTO.getId(), message.getThingId(), document.getLastTotal(), usage, occurDateTime);
+                return;
+            }
+        } else {
+            // 首次数据必须入库，用于建立基准数据
             document.setTotal(document.getLastTotal());
             document.setValue(BigDecimal.ZERO);
             document.setCost(BigDecimal.ZERO);
+
+            log.info("[电表数据]首次数据，建立基准：deviceId:[{}], deviceCode:[{}], lastTotal:[{}], collectionTime:[{}]",
+                    deviceRespDTO.getId(), message.getThingId(), document.getLastTotal(), occurDateTime);
         }
 
         // 10. 入库 ES

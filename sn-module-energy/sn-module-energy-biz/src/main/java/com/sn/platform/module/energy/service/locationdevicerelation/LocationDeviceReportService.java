@@ -45,12 +45,17 @@ import org.elasticsearch.script.Script;
 import org.elasticsearch.script.ScriptType;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.SearchHits;
+import org.elasticsearch.search.aggregations.AggregationBuilder;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.AggregatorFactories;
 import org.elasticsearch.search.aggregations.BucketOrder;
+import org.elasticsearch.search.aggregations.bucket.filter.FilterAggregationBuilder;
+import org.elasticsearch.search.aggregations.bucket.filter.ParsedFilter;
+import org.elasticsearch.search.aggregations.bucket.global.ParsedGlobal;
 import org.elasticsearch.search.aggregations.bucket.histogram.DateHistogramAggregationBuilder;
 import org.elasticsearch.search.aggregations.bucket.histogram.LongBounds;
 import org.elasticsearch.search.aggregations.bucket.histogram.ParsedDateHistogram;
+import org.elasticsearch.search.aggregations.metrics.ParsedMax;
 import org.elasticsearch.search.aggregations.metrics.ParsedSum;
 import org.elasticsearch.search.aggregations.metrics.ParsedTopHits;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -400,6 +405,253 @@ public class LocationDeviceReportService {
         );
         result.setLastYearTrend(lastYearTrend);
         return result;
+    }
+
+    /**
+     * 获取数据列表 - 优化版本（合并ES查询）
+     *
+     * @param reportReqVO 请求参数
+     * @return 分页数据
+     */
+    @SuppressWarnings("Duplicates")
+    public LocationDeviceReportRespVO getDataListOptimized(LocationDeviceReportReqVO reportReqVO) {
+        LocationDeviceReportRespVO result = LocationDeviceReportRespVO.of();
+
+        String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
+                reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
+
+        // 只需要统计当前区域下的所有设备即可
+        List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
+        if (CollUtil.isEmpty(locationDeviceRelations)) {
+            log.debug("[{}] 当前区域层级[{}]没有类型[{}]设备", methodName, reportReqVO.getLocationId(), reportReqVO.getType());
+            return result;
+        }
+
+        // 获取设备 id
+        Set<String> deviceIds = tp4.getT2();
+        if (CollUtil.isEmpty(deviceIds)) {
+            log.debug("[{}] 设备列表转换失败: [{}]", methodName, deviceIds);
+            return result;
+        }
+
+        // 获取设备产品信息
+        List<DeviceProductInfoDTO> productInfoList = tp4.getT3();
+        if (CollectionUtil.isEmpty(productInfoList)) {
+            log.debug("[{}] 设备产品信息不存在: [{}]", methodName, JSONUtil.toJsonStr(deviceIds));
+            return result;
+        }
+
+        // 索引名称
+        Set<String> indexNames = tp4.getT4();
+        if (CollectionUtil.isEmpty(indexNames)) {
+            log.debug("[{}] 当前索引为空: [{}]", methodName, JSONObject.toJSONString(deviceIds));
+            return result;
+        }
+
+        // 🔥 核心优化：使用单一复合查询替代多次查询
+        SearchSourceBuilder searchSourceBuilder = buildOptimizedSearchQuery(indexNames, deviceIds, reportReqVO);
+
+        LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
+        queryWrapper.indexName(indexNames.toArray(new String[0]));
+        queryWrapper.setSearchSourceBuilder(searchSourceBuilder);
+
+        // 执行单一查询
+        SearchResponse searchResponse = electricMeterMapper.search(queryWrapper);
+
+        // 从单一响应中解析所有需要的数据
+        return parseOptimizedResponse(searchResponse, reportReqVO);
+    }
+
+    /**
+     * 构建优化的搜索查询 - 将4个查询合并为1个
+     */
+    private SearchSourceBuilder buildOptimizedSearchQuery(Set<String> indexNames, Set<String> deviceIds,
+                                                          LocationDeviceReportReqVO reportReqVO) {
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.size(0); // 只需要聚合结果
+
+        // 🔥 关键优化：使用global聚合包含所有子聚合，避免重复查询ES
+        AggregationBuilder globalAgg = AggregationBuilders.global("all_data")
+                // 当前时间段详细数据（替代原来的主查询）
+                .subAggregation(buildCurrentPeriodDetailAgg(reportReqVO))
+                // 当前时间段总计（替代原来的总cost和总value查询）
+                .subAggregation(buildCurrentPeriodTotalAgg(reportReqVO))
+                // 去年同期数据（替代原来的去年查询）
+                .subAggregation(buildLastYearPeriodAgg(reportReqVO));
+
+        searchSourceBuilder.aggregation(globalAgg);
+        return searchSourceBuilder;
+    }
+
+    /**
+     * 构建当前时间段详细聚合
+     */
+    private AggregationBuilder buildCurrentPeriodDetailAgg(LocationDeviceReportReqVO reportReqVO) {
+        FilterAggregationBuilder currentFilter = AggregationBuilders.filter("current_period",
+                QueryBuilders.rangeQuery(FieldUtils.val(ElectricMeterDocument::getTimestamp))
+                        .gte(LocalDateTimeUtils.getTimestamp(reportReqVO.getStartTime()))
+                        .lte(LocalDateTimeUtils.getTimestamp(reportReqVO.getEndTime())));
+
+        DateHistogramAggregationBuilder dateHistogram = AggregationBuilders.dateHistogram("date_histogram")
+                .field(FieldUtils.val(ElectricMeterDocument::getTimestamp))
+                .calendarInterval(CalUtils.getDateHistogramInterval(reportReqVO.getInterval()))
+                .timeZone(ZoneId.of("Asia/Shanghai"))
+                .order(BucketOrder.key(true))
+                .extendedBounds(new LongBounds(
+                        LocalDateTimeUtils.getTimestamp(reportReqVO.getStartTime()),
+                        LocalDateTimeUtils.getTimestamp(reportReqVO.getEndTime())))
+                .subAggregation(AggregationBuilders.sum("sum_value")
+                        .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getValue))))
+                .subAggregation(AggregationBuilders.sum("sum_cost")
+                        .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getCost))))
+                .subAggregation(AggregationBuilders.max("max_total")
+                        .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getTotal))));
+
+        return currentFilter.subAggregation(dateHistogram);
+    }
+
+    /**
+     * 构建当前时间段总计聚合
+     */
+    private AggregationBuilder buildCurrentPeriodTotalAgg(LocationDeviceReportReqVO reportReqVO) {
+        return AggregationBuilders.filter("current_total",
+                        QueryBuilders.rangeQuery(FieldUtils.val(ElectricMeterDocument::getTimestamp))
+                                .gte(LocalDateTimeUtils.getTimestamp(reportReqVO.getStartTime()))
+                                .lte(LocalDateTimeUtils.getTimestamp(reportReqVO.getEndTime())))
+                .subAggregation(AggregationBuilders.sum("total_cost")
+                        .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getCost))))
+                .subAggregation(AggregationBuilders.sum("total_value")
+                        .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getValue))));
+    }
+
+    /**
+     * 构建去年同期聚合
+     */
+    private AggregationBuilder buildLastYearPeriodAgg(LocationDeviceReportReqVO reportReqVO) {
+        FilterAggregationBuilder lastYearFilter = AggregationBuilders.filter("last_year_period",
+                QueryBuilders.rangeQuery(FieldUtils.val(ElectricMeterDocument::getTimestamp))
+                        .gte(LocalDateTimeUtils.getTimestamp(reportReqVO.getStartTime().plusYears(-1)))
+                        .lte(LocalDateTimeUtils.getTimestamp(reportReqVO.getEndTime().plusYears(-1))));
+
+        DateHistogramAggregationBuilder lastYearHistogram = AggregationBuilders.dateHistogram("last_year_histogram")
+                .field(FieldUtils.val(ElectricMeterDocument::getTimestamp))
+                .calendarInterval(CalUtils.getDateHistogramInterval(reportReqVO.getInterval()))
+                .timeZone(ZoneId.of("Asia/Shanghai"))
+                .order(BucketOrder.key(true))
+                .extendedBounds(new LongBounds(
+                        LocalDateTimeUtils.getTimestamp(reportReqVO.getStartTime().plusYears(-1)),
+                        LocalDateTimeUtils.getTimestamp(reportReqVO.getEndTime().plusYears(-1))))
+                .subAggregation(AggregationBuilders.sum("last_year_sum_value")
+                        .field(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getValue))));
+
+        return lastYearFilter.subAggregation(lastYearHistogram);
+    }
+
+    private LocationDeviceReportRespVO parseOptimizedResponse(SearchResponse searchResponse,
+                                                              LocationDeviceReportReqVO reportReqVO) {
+        LocationDeviceReportRespVO result = LocationDeviceReportRespVO.of();
+
+        // 解析全局聚合
+        ParsedGlobal globalAgg = searchResponse.getAggregations().get("all_data");
+
+        // 解析当前时间段详细数据
+        ParsedFilter currentPeriod = globalAgg.getAggregations().get("current_period");
+        ParsedDateHistogram dateHistogram = currentPeriod.getAggregations().get("date_histogram");
+
+        // 解析总计数据 - 使用安全转换
+        ParsedFilter currentTotalFilter = globalAgg.getAggregations().get("current_total");
+        BigDecimal allCost = safeValueOf(((ParsedSum) currentTotalFilter.getAggregations().get("total_cost")).getValue());
+        BigDecimal allValue = safeValueOf(((ParsedSum) currentTotalFilter.getAggregations().get("total_value")).getValue())
+                .setScale(2, RoundingMode.HALF_UP);
+
+        // 解析去年数据
+        ParsedFilter lastYearPeriod = globalAgg.getAggregations().get("last_year_period");
+        ParsedDateHistogram lastYearHistogram = lastYearPeriod.getAggregations().get("last_year_histogram");
+
+        DateTimeFormatter formatter = CalUtils.getDateIntervalEnum(reportReqVO.getInterval()).getFormatter();
+
+        // 获取位置名称
+        CommonResult<SpaceRespDTO> respDTOCommonResult = spaceApi.getSpaceById(reportReqVO.getLocationId());
+        String locationName = Optional.ofNullable(respDTOCommonResult)
+                .map(CommonResult::getData)
+                .map(SpaceRespDTO::getName)
+                .orElse(reportReqVO.getLocationName());
+
+        // 构建详细数据列表 - 使用安全转换
+        List<LocationDeviceReportDataRespVO> list = dateHistogram.getBuckets().stream()
+                .map(bucket -> {
+                    String statisticTime = ((ZonedDateTime) bucket.getKey())
+                            .withZoneSameInstant(ZoneId.of("Asia/Shanghai"))
+                            .toLocalDateTime()
+                            .format(formatter);
+
+                    // 🔥 使用安全转换方法
+                    BigDecimal value = (bucket.getDocCount() == 0) ? BigDecimal.ZERO :
+                            safeValueOf(((ParsedSum) bucket.getAggregations().get("sum_value")).getValue())
+                                    .setScale(2, RoundingMode.HALF_UP);
+
+                    BigDecimal cost = safeValueOf(((ParsedSum) bucket.getAggregations().get("sum_cost")).getValue());
+                    BigDecimal currentTotal = safeValueOf(((ParsedMax) bucket.getAggregations().get("max_total")).getValue())
+                            .setScale(2, RoundingMode.HALF_UP);
+
+                    return LocationDeviceReportDataRespVO.of(
+                            locationName,
+                            statisticTime,
+                            currentTotal,
+                            formatBigDecimal(value),
+                            formatBigDecimal(cost),
+                            CalUtils.calculateRate(value, allValue, 2),
+                            CalUtils.calculateRate(cost, allCost, 2)
+                    );
+                })
+                .collect(Collectors.toList());
+
+        // 构建去年趋势 - 使用安全转换
+        List<ProductDeviceReportRespVO.Dimension> lastYearTrend = lastYearHistogram.getBuckets().stream()
+                .map(bucket -> {
+                    String time = ((ZonedDateTime) bucket.getKey())
+                            .withZoneSameInstant(ZoneId.of("Asia/Shanghai"))
+                            .toLocalDateTime()
+                            .format(formatter);
+
+                    BigDecimal value = (bucket.getDocCount() == 0) ? BigDecimal.ZERO :
+                            safeValueOf(((ParsedSum) bucket.getAggregations().get("last_year_sum_value")).getValue())
+                                    .setScale(2, RoundingMode.HALF_UP);
+
+                    return ProductDeviceReportRespVO.Dimension.of(time, value);
+                })
+                .collect(Collectors.toList());
+
+        result.setList(list);
+        result.setTotal(allValue);
+        result.setStatisticTime(
+                reportReqVO.getStartTime().format(CalUtils.getDateIntervalEnum(reportReqVO.getInterval()).getFormatter())
+                        .concat(" ~ ")
+                        .concat(reportReqVO.getEndTime().format(CalUtils.getDateIntervalEnum(reportReqVO.getInterval()).getFormatter()))
+        );
+        result.setLastYearTrend(lastYearTrend);
+
+        log.info("优化ES查询解析完成，总用量: {}, 总成本: {}, 详细数据: {}条", allValue, allCost, list.size());
+        return result;
+    }
+
+    /**
+     * 安全的数值转换方法，处理Infinity和NaN等特殊值
+     */
+    private BigDecimal safeValueOf(double value) {
+        // 检查是否为无穷大或NaN
+        if (Double.isInfinite(value) || Double.isNaN(value)) {
+            log.warn("检测到无效数值: {}, 转换为0", value);
+            return BigDecimal.ZERO;
+        }
+
+        try {
+            return BigDecimal.valueOf(value);
+        } catch (NumberFormatException e) {
+            log.error("数值转换失败: {}, 使用默认值0", value, e);
+            return BigDecimal.ZERO;
+        }
     }
 
 
