@@ -511,4 +511,30 @@ public class AccountServiceImpl implements AccountService {
     public AccountRespVO getAccountRespVO(Long id) {
         return accountMapper.selectAccountRespVO(id);
     }
+
+    @Override
+    public AccountDO getAccountByPropertyCode(String propertyCode) {
+        AccountDO accountDO = accountMapper.selectByPropertyCode(propertyCode);
+        if (ObjectUtil.isNotEmpty(accountDO)) {
+            if (accountDO.getPropertyTypeId() != null) {
+                RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(accountDO.getPropertyTypeId());
+                accountDO.setRcategoryConfigDO(rcategoryConfig);
+            }
+            if (accountDO.getRfidId() != null) {
+                RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(accountDO.getRfidId());
+                accountDO.setRfidConfigDO(rfidConfig);
+            }
+            // 查询摄像头的数据
+            if (StringUtils.isNotEmpty(accountDO.getCameraIds())) {
+                List<DeviceRespDTO> respDTOList = new ArrayList<>();
+                String[] split = accountDO.getCameraIds().split(",");
+                for (String s : split) {
+                    CommonResult<DeviceRespDTO> device = deviceApi.getDevice(s);
+                    respDTOList.add(device.getData());
+                }
+                accountDO.setAssetsList(respDTOList);
+            }
+        }
+        return accountDO;
+    }
 }

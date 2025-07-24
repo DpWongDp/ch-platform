@@ -126,4 +126,12 @@ public interface AccountService {
      * @return 资产台账管理
      */
     AccountRespVO getAccountRespVO(Long id);
+
+    /**
+     * 获得资产台账管理
+     *
+     * @param propertyCode 资产编号
+     * @return 资产详情
+     */
+    AccountDO getAccountByPropertyCode(String propertyCode);
 }

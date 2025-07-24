@@ -167,4 +167,19 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
      * @return 资产信息
      */
     AccountDO selectAccountDODeleted(@Param("id") Long id);
+
+    /**
+     * 根据资产编码查找资产信息
+     * @param propertyCode 资产编码
+     * @return 资产信息
+     */
+    default AccountDO selectByPropertyCode(String propertyCode) {
+        if (StrUtil.isBlank(propertyCode)) {
+            return null;
+        }
+        return selectOne(new LambdaQueryWrapperX<AccountDO>()
+                .eq(AccountDO::getPropertyCode, propertyCode)
+                .last("LIMIT 1"));
+    }
+
 }
