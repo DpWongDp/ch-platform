@@ -24,39 +24,29 @@ public class CacheConfig {
 
     @Bean("energyCacheManager")
     public CacheManager energyCacheManager(RedisConnectionFactory redisConnectionFactory) {
-        log.info("开始创建energyCacheManager...");
+        log.info("开始创建 energyCacheManager...");
 
-        // 专门为能源接口设置的缓存配置 - 统一30秒
-        RedisCacheConfiguration energyConfig = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofSeconds(60))  // 统一30秒
-                .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
-                .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(new GenericJackson2JsonRedisSerializer()));
-
-        // 默认配置 - 使用全局的1小时
+        // 默认配置 - 1小时
         RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
                 .entryTtl(Duration.ofHours(1))
                 .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(new GenericJackson2JsonRedisSerializer()));
 
-        // 为不同缓存设置不同配置
+        // 专门的缓存配置
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
 
-        // 能源用量数据缓存 - 30秒
-        cacheConfigurations.put("energyData", energyConfig);
-        cacheConfigurations.put("energyDataHour", energyConfig);
-        cacheConfigurations.put("energyDataDay", energyConfig.entryTtl(Duration.ofMinutes(5)));
-        cacheConfigurations.put("energyDataMonth", energyConfig.entryTtl(Duration.ofMinutes(30)));
+        // 关键：确保缓存名称和TTL配置
+        cacheConfigurations.put("energyData_0", defaultConfig.entryTtl(Duration.ofMinutes(5)));    // 5分钟 = 300秒
+        cacheConfigurations.put("energyData_1", defaultConfig.entryTtl(Duration.ofHours(1)));      // 1小时 = 3600秒
+        cacheConfigurations.put("energyData_3", defaultConfig.entryTtl(Duration.ofDays(1)));       // 1天 = 86400秒
+        cacheConfigurations.put("energyData_default", defaultConfig.entryTtl(Duration.ofSeconds(60))); // 60秒
 
-        // 能耗排名缓存 - 30秒
-        cacheConfigurations.put("energyRanking", energyConfig);
-
-        // 分项能耗缓存 - 30秒
-        cacheConfigurations.put("energyItemization", energyConfig);
-
-        log.info("缓存配置完成：");
-        log.info("  energyData -> TTL: 60秒");
-        log.info("  energyRanking -> TTL: 60秒");
-        log.info("  energyItemization -> TTL: 60秒");
+        //  添加详细日志验证配置
+        log.info("缓存配置详情：");
+        cacheConfigurations.forEach((cacheName, config) -> {
+            Duration ttl = config.getTtl();
+            log.info("  {} -> TTL: {}秒 ({})", cacheName, ttl.getSeconds(), formatDuration(ttl));
+        });
 
         RedisCacheManager cacheManager = RedisCacheManager.builder(redisConnectionFactory)
                 .cacheDefaults(defaultConfig)
@@ -64,7 +54,16 @@ public class CacheConfig {
                 .transactionAware()
                 .build();
 
-        log.info("energyCacheManager创建完成");
+        log.info("energyCacheManager 创建完成");
         return cacheManager;
     }
+
+    private String formatDuration(Duration duration) {
+        long seconds = duration.getSeconds();
+        if (seconds < 60) return seconds + "秒";
+        if (seconds < 3600) return (seconds / 60) + "分钟";
+        if (seconds < 86400) return (seconds / 3600) + "小时";
+        return (seconds / 86400) + "天";
+    }
+
 }
