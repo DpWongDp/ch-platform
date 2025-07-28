@@ -68,9 +68,6 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ForkJoinPool;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -417,54 +414,33 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
     }
 
     @Override
-    public CommonResult<LocationDeviceReportRespVO> getTimeEnergyUsageForBim(
-            Integer energyType, LocalDateTime startTime, LocalDateTime endTime,
-            Long tenantId, String interval, String dateformat, String locationId,
-            List<String> locationIdList) {
+    public CommonResult<LocationDeviceReportRespVO> getTimeEnergyUsageForBim(Integer energyType, LocalDateTime startTime, LocalDateTime endTime
+            , Long tenantId, String interval, String dateformat, String locationId
+            , List<String> locationIdList) {
 
         if (CollUtil.isNotEmpty(locationIdList)) {
-            // 获取当前租户ID
-            Long currentTenantId = tenantId != null ? tenantId : TenantContextHolder.getTenantId();
-
-            log.info("开始异步处理 {} 个位置的能源数据，租户ID: {}", locationIdList.size(), currentTenantId);
-            long startTimeMs = System.currentTimeMillis();
-
-            // 🔥 使用CompletableFuture手动管理上下文
-            List<CompletableFuture<LocationDeviceReportRespVO>> futures = locationIdList.stream()
-                    .map(id -> CompletableFuture.supplyAsync(() -> {
-                        // 在异步任务中设置租户上下文
-                        TenantContextHolder.setTenantId(currentTenantId);
+            // 多个位置累加逻辑
+            LocationDeviceReportRespVO resultRespVO = locationIdList.stream()
+                    .map(id -> {
+                        LocationDeviceReportReqVO reqVO = LocationDeviceReportReqVO.of();
+                        reqVO.setType(energyType);
+                        reqVO.setInterval(interval);
+                        reqVO.setLocationId(id);
+                        reqVO.setStartTime(startTime);
+                        reqVO.setEndTime(endTime);
 
                         try {
-                            LocationDeviceReportReqVO reqVO = LocationDeviceReportReqVO.of();
-                            reqVO.setType(energyType);
-                            reqVO.setInterval(interval);
-                            reqVO.setLocationId(id);
-                            reqVO.setStartTime(startTime);
-                            reqVO.setEndTime(endTime);
-
-                            log.debug("异步处理位置: {}", id);
-                            return reportService.getDataListOptimized(reqVO);
+                            return reportService.getDataList(reqVO);
                         } catch (Exception e) {
                             log.error("获取位置[{}]的能源数据失败", id, e);
                             return LocationDeviceReportRespVO.of();
-                        } finally {
-                            TenantContextHolder.clear();
                         }
-                    }, ForkJoinPool.commonPool()))
-                    .collect(Collectors.toList());
-
-            // 等待所有任务完成并合并结果
-            LocationDeviceReportRespVO resultRespVO = futures.stream()
-                    .map(CompletableFuture::join)
+                    })
                     .reduce(LocationDeviceReportRespVO.of(), this::addRespVO);
-
-            long endTimeMs = System.currentTimeMillis();
-            log.info("异步处理完成，耗时: {}ms", endTimeMs - startTimeMs);
 
             return CommonResult.success(resultRespVO);
         } else {
-            // 单个位置查询逻辑保持不变
+            // 单个位置查询逻辑
             LocationDeviceReportReqVO reqVO = LocationDeviceReportReqVO.of();
             reqVO.setType(energyType);
             reqVO.setInterval(interval);
@@ -472,116 +448,42 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
             reqVO.setStartTime(startTime);
             reqVO.setEndTime(endTime);
 
-            return CommonResult.success(reportService.getDataListOptimized(reqVO));
+            return CommonResult.success(reportService.getDataList(reqVO));
         }
     }
 
 
     /**
-     * 优化的数据合并方法 - 修正版
+     * 累加两个LocationDeviceReportRespVO对象
      */
-    private LocationDeviceReportRespVO addRespVO(LocationDeviceReportRespVO result, LocationDeviceReportRespVO current) {
-        if (current == null || CollUtil.isEmpty(current.getList())) {
-            return result;
+    private LocationDeviceReportRespVO addRespVO(LocationDeviceReportRespVO resp1, LocationDeviceReportRespVO resp2) {
+        if (resp1 == null) {
+            return resp2 != null ? resp2 : LocationDeviceReportRespVO.of();
+        }
+        if (resp2 == null) {
+            return resp1;
         }
 
-        if (CollUtil.isEmpty(result.getList())) {
-            // 如果结果为空，直接返回当前数据
-            return current;
-        }
+        LocationDeviceReportRespVO result = LocationDeviceReportRespVO.of();
 
-        // 🔥 修正：使用正确的方法名 getStatisticTime
-        Map<String, LocationDeviceReportDataRespVO> resultMap = result.getList().parallelStream()
-                .collect(Collectors.toConcurrentMap(
-                        LocationDeviceReportDataRespVO::getStatisticTime, // 修正：使用正确的getter方法
-                        Function.identity(),
-                        (existing, replacement) -> existing
-                ));
+        // 1. 累加total
+        BigDecimal total1 = resp1.getTotal() != null ? resp1.getTotal() : BigDecimal.ZERO;
+        BigDecimal total2 = resp2.getTotal() != null ? resp2.getTotal() : BigDecimal.ZERO;
+        result.setTotal(total1.add(total2));
 
-        // 合并当前数据到结果中
-        current.getList().parallelStream().forEach(currentItem -> {
-            String timeKey = currentItem.getStatisticTime(); // 修正：使用正确的getter方法
+        // 2. 按时间维度合并list（关键修改）
+        result.setList(mergeListByTime(resp1.getList(), resp2.getList()));
 
-            resultMap.compute(timeKey, (key, existingItem) -> {
-                if (existingItem == null) {
-                    return currentItem;
-                } else {
-                    // 合并数据
-                    return mergeReportData(existingItem, currentItem);
-                }
-            });
-        });
+        // 3. 处理statisticTime（使用第一个非空值）
+        String statisticTime = StrUtil.isNotBlank(resp1.getStatisticTime()) ?
+                resp1.getStatisticTime() : resp2.getStatisticTime();
+        result.setStatisticTime(statisticTime);
 
-        // 转换回List并排序
-        List<LocationDeviceReportDataRespVO> mergedList = resultMap.values().stream()
-                .sorted(Comparator.comparing(LocationDeviceReportDataRespVO::getStatisticTime)) // 修正：使用正确的getter方法
-                .collect(Collectors.toList());
-
-        result.setList(mergedList);
-
-        // 合并总计
-        BigDecimal mergedTotal = result.getTotal().add(current.getTotal());
-        result.setTotal(mergedTotal);
-
-        // 合并去年趋势数据
-        if (CollUtil.isNotEmpty(current.getLastYearTrend())) {
-            List<ProductDeviceReportRespVO.Dimension> mergedLastYearTrend =
-                    mergeLastYearTrend(result.getLastYearTrend(), current.getLastYearTrend());
-            result.setLastYearTrend(mergedLastYearTrend);
-        }
+        // 4. 合并lastYearTrend
+        result.setLastYearTrend(mergeTrendByKey(resp1.getLastYearTrend(), resp2.getLastYearTrend()));
 
         return result;
     }
-
-    /**
-     * 合并去年趋势数据 - 修正版
-     */
-    private List<ProductDeviceReportRespVO.Dimension> mergeLastYearTrend(
-            List<ProductDeviceReportRespVO.Dimension> existing,
-            List<ProductDeviceReportRespVO.Dimension> current) {
-
-        if (CollUtil.isEmpty(existing)) {
-            return current;
-        }
-
-        if (CollUtil.isEmpty(current)) {
-            return existing;
-        }
-
-        // 确保 ProductDeviceReportRespVO.Dimension 有正确的 getTime() 方法
-        Map<String, BigDecimal> trendMap = existing.stream()
-                .collect(Collectors.toMap(
-                        ProductDeviceReportRespVO.Dimension::getKey, // 确保这个方法存在
-                        ProductDeviceReportRespVO.Dimension::getVal,
-                        BigDecimal::add
-                ));
-
-        current.forEach(item ->
-                trendMap.merge(item.getKey(), item.getVal(), BigDecimal::add));
-
-        return trendMap.entrySet().stream()
-                .map(entry -> ProductDeviceReportRespVO.Dimension.of(entry.getKey(), entry.getValue()))
-                .sorted(Comparator.comparing(ProductDeviceReportRespVO.Dimension::getKey))
-                .collect(Collectors.toList());
-    }
-
-
-    /**
-     * 合并单个报告数据项 - 修正版
-     */
-    private LocationDeviceReportDataRespVO mergeReportData(LocationDeviceReportDataRespVO existing,
-                                                           LocationDeviceReportDataRespVO current) {
-        return LocationDeviceReportDataRespVO.of(
-                "合并位置", // 可以根据需要调整位置名称
-                existing.getStatisticTime(), // 修正：使用正确的getter方法
-                existing.getCurrentTotal().add(current.getCurrentTotal()), // 修正：使用正确的字段名
-                existing.getValue().add(current.getValue()),
-                existing.getCost().add(current.getCost()),
-                existing.getValueRate(), // 比例需要重新计算
-                existing.getCostRate()   // 比例需要重新计算
-        );
-    }
-
 
     /**
      * 按时间维度合并LocationDeviceReportDataRespVO列表
@@ -697,7 +599,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
      * @return 结果
      */
     private List<EnergyUsageOverViewDTO> countEnergyUsage(Set<String> deviceIds, String[] indexNames, Long startTime,
-                                  Long endTime, Integer energyType, String interval, String dateformat) {
+                                                          Long endTime, Integer energyType, String interval, String dateformat) {
         LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<>();
         queryWrapper.indexName(indexNames);
         queryWrapper.in(StrUtil.toUnderlineCase(FieldUtils.val(ElectricMeterDocument::getDeviceId)), deviceIds);
