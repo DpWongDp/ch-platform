@@ -54,6 +54,9 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
     /** 读数倒退阈值：连续倒退达到该次数认为表重置 */
     private final Integer THRESHOLD = 5;
 
+    /** 最大用量阈值：超过了说明抄表异常，不做处理 */
+    private final BigDecimal MAX_USAGE = new BigDecimal("10000");
+
     /**
      * 消息接收入口，根据 meterType 分发到不同的处理方法
      * @param message 消息体，包含设备 ID、类型、读数、时间戳等
@@ -332,6 +335,11 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
         // 用量与总量计算
         if (last != null) {
             BigDecimal usage = doc.getLastTotal().subtract(last.getLastTotal()).max(BigDecimal.ZERO);
+            // 如果水电表读数异常，比如突然间出现超大数量的读数，就不处理
+            if (usage.compareTo(MAX_USAGE) >= 0){
+                log.info("本次抄表读数异常，不做处理，设备编号：[{}], 本次抄表读数:[{}]", doc.getDeviceCode(), doc.getLastTotal());
+                return false;
+            }
             doc.setValue(usage);
             doc.setTotal(last.getTotal().add(usage));
             doc.setLastCollectionTime(last.getCollectionTime());
