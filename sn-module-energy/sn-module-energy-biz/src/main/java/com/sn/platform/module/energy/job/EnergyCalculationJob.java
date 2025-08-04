@@ -364,10 +364,10 @@ public class EnergyCalculationJob {
     private void dispatchToConsumer(BaseMessage message, EnergyTypeEnum energyType) {
         switch (energyType) {
             case electric:
-                energyMessageConsumer.electToEs(message);
+                energyMessageConsumer.handleElectric(message);
                 break;
             case water:
-                energyMessageConsumer.waterToEs(message);
+                energyMessageConsumer.handleWater(message);
                 break;
             default:
                 log.warn("未知能源类型: {}", energyType);
