@@ -1733,12 +1733,34 @@ public class DeviceServiceImpl implements DeviceService {
         return resultPage;
     }
 
-    // 获取符合 categoryCode 的产品类别 IDs
+    /**
+     * 根据前端传入的 categoryCode 字符串（支持逗号分隔）查询所有匹配的分类 ID 列表
+     *
+     * @param categoryCode 前端传入的分类编码，形如 "electricitySystem,energySystem" 或单个 "electricitySystem"
+     * @return 匹配到的分类 ID 字符串列表；如果无匹配或参数为空，返回空列表
+     */
     private List<String> getCategoryIdsByCategoryCode(String categoryCode) {
-        if (categoryCode != null && !categoryCode.isEmpty()) {
-            LambdaQueryWrapper<ProductCategoryDO> categoryWrapper = new LambdaQueryWrapper<>();
-            categoryWrapper.eq(ProductCategoryDO::getCategoryCode, categoryCode);
-            List<ProductCategoryDO> matchingCategories = productCategoryService.getBaseMapper().selectList(categoryWrapper);
+        if (StrUtil.isNotBlank(categoryCode)) {
+            // 1. 按逗号分割，并去掉每个 code 前后空格，过滤掉空串
+            List<String> codeList = Arrays.stream(categoryCode.split(","))
+                    .map(String::trim)
+                    .filter(StrUtil::isNotBlank)
+                    .distinct() // 去重，避免重复查询
+                    .collect(Collectors.toList());
+
+            if (CollUtil.isEmpty(codeList)) {
+                return List.of();
+            }
+
+            // 2. 构建 Wrapper，一次性查询多个 categoryCode
+            LambdaQueryWrapper<ProductCategoryDO> wrapper = Wrappers.lambdaQuery(ProductCategoryDO.class)
+                    .in(ProductCategoryDO::getCategoryCode, codeList)
+                    .eq(ProductCategoryDO::getDeleted, 0); // 若有软删字段，可一并过滤
+
+            // 3. 执行查询
+            List<ProductCategoryDO> matchingCategories = productCategoryService.getBaseMapper().selectList(wrapper);
+
+            // 4. 返回 ID 列表
             return matchingCategories.stream()
                     .map(ProductCategoryDO::getId)
                     .map(String::valueOf)
