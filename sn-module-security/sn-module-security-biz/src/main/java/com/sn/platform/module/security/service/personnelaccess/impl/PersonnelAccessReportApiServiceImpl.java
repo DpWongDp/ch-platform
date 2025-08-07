@@ -37,10 +37,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -122,78 +119,172 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         return new LocalDateTime[]{startOfYear, endOfYear};
     }
 
-    // 获取今日统计
-    private Long getTodayStatistics(List<String> enterDeviceIdList, List<String> exitDeviceIdList, LocalDateTime startOfDay, LocalDateTime endOfDay, ComeGoStatisticsRespDTO result) {
-        Long visitorGoToday = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
-        Long insiderGoToday = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
-        Long visitorComeToday = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
-        Long insiderComeToday = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+    // ==================== getTodayStatistics ====================
+    private Long getTodayStatistics(
+            List<String> enterDeviceIdList,
+            List<String> exitDeviceIdList,
+            LocalDateTime startOfDay,
+            LocalDateTime endOfDay,
+            ComeGoStatisticsRespDTO result) {
 
-        Long visitorGoTodayOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
-        Long insiderGoTodayOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
-        Long visitorComeTodayOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.VISITOR.getCode(), startOfDay, endOfDay);
-        Long insiderComeTodayOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfDay, endOfDay);
+        Long visitorGoToday = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfDay, endOfDay);
 
+        Long insiderGoToday = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfDay, endOfDay);
+
+        Long visitorComeToday = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfDay, endOfDay);
+
+        Long insiderComeToday = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfDay, endOfDay);
+
+        Long visitorGoTodayOtherType = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfDay, endOfDay);
+
+        Long insiderGoTodayOtherType = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfDay, endOfDay);
+
+        Long visitorComeTodayOtherType = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfDay, endOfDay);
+
+        Long insiderComeTodayOtherType = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfDay, endOfDay);
+
+        // 设置返回值
         result.setInsiderCome(insiderComeToday + insiderComeTodayOtherType);
         result.setInsiderGo(insiderGoToday + insiderGoTodayOtherType);
         result.setVisitorGo(visitorGoToday + visitorGoTodayOtherType);
         result.setVisitorCome(visitorComeToday + visitorComeTodayOtherType);
-        return visitorGoToday + insiderGoToday + visitorComeToday + insiderComeToday + insiderGoTodayOtherType + visitorGoTodayOtherType + visitorComeTodayOtherType + insiderComeTodayOtherType;
+
+        Long total = visitorGoToday + insiderGoToday
+                + visitorComeToday + insiderComeToday
+                + visitorGoTodayOtherType + insiderGoTodayOtherType
+                + visitorComeTodayOtherType + insiderComeTodayOtherType;
+        return total;
     }
 
-    // 获取本月统计
-    private Long getMonthStatistics(List<String> enterDeviceIdList, List<String> exitDeviceIdList,
-                                    LocalDateTime startOfMonth, LocalDateTime endOfMonth) {
-        // 正常类型统计
-        Long visitorGoThisMonth = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
-        Long insiderGoThisMonth = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
-        Long visitorComeThisMonth = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
-        Long insiderComeThisMonth = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
+    // ==================== getMonthStatistics ====================
+    private Long getMonthStatistics(
+            List<String> enterDeviceIdList,
+            List<String> exitDeviceIdList,
+            LocalDateTime startOfMonth,
+            LocalDateTime endOfMonth) {
 
-        // OTHER_TYPE类型统计
-        Long visitorGoThisMonthOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
-        Long insiderGoThisMonthOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
-        Long visitorComeThisMonthOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfMonth, endOfMonth);
-        Long insiderComeThisMonthOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfMonth, endOfMonth);
+        Long visitorGoThisMonth = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfMonth, endOfMonth);
 
-        return visitorGoThisMonth + insiderGoThisMonth + visitorComeThisMonth + insiderComeThisMonth +
-                visitorGoThisMonthOtherType + insiderGoThisMonthOtherType + visitorComeThisMonthOtherType + insiderComeThisMonthOtherType;
+        Long insiderGoThisMonth = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfMonth, endOfMonth);
+
+        Long visitorComeThisMonth = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfMonth, endOfMonth);
+
+        Long insiderComeThisMonth = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfMonth, endOfMonth);
+
+        Long visitorGoThisMonthOtherType = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfMonth, endOfMonth);
+
+        Long insiderGoThisMonthOtherType = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfMonth, endOfMonth);
+
+        Long visitorComeThisMonthOtherType = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfMonth, endOfMonth);
+
+        Long insiderComeThisMonthOtherType = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfMonth, endOfMonth);
+
+        Long total = visitorGoThisMonth + insiderGoThisMonth
+                + visitorComeThisMonth + insiderComeThisMonth
+                + visitorGoThisMonthOtherType + insiderGoThisMonthOtherType
+                + visitorComeThisMonthOtherType + insiderComeThisMonthOtherType;
+        return total;
     }
 
+    // ==================== getYearStatistics ====================
+    private Long getYearStatistics(
+            List<String> enterDeviceIdList,
+            List<String> exitDeviceIdList,
+            LocalDateTime startOfYear,
+            LocalDateTime endOfYear) {
+        Long visitorGoThisYear = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfYear, endOfYear);
 
-    // 获取本年统计
-    private Long getYearStatistics(List<String> enterDeviceIdList, List<String> exitDeviceIdList,
-                                   LocalDateTime startOfYear, LocalDateTime endOfYear) {
-        // 正常类型统计
-        Long visitorGoThisYear = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
-        Long insiderGoThisYear = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.EXIT.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
-        Long visitorComeThisYear = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
-        Long insiderComeThisYear = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
+        Long insiderGoThisYear = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.EXIT.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfYear, endOfYear);
 
-        // OTHER_TYPE类型统计
-        Long visitorGoThisYearOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
-        Long insiderGoThisYearOtherType = getRecordCount(exitDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
-        Long visitorComeThisYearOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfYear, endOfYear);
-        Long insiderComeThisYearOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startOfYear, endOfYear);
+        Long visitorComeThisYear = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfYear, endOfYear);
 
-        return visitorGoThisYear + insiderGoThisYear + visitorComeThisYear + insiderComeThisYear +
-                visitorGoThisYearOtherType + insiderGoThisYearOtherType + visitorComeThisYearOtherType + insiderComeThisYearOtherType;
+        Long insiderComeThisYear = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfYear, endOfYear);
+
+        Long visitorGoThisYearOtherType = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfYear, endOfYear);
+
+        Long insiderGoThisYearOtherType = getRecordCount(exitDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfYear, endOfYear);
+
+        Long visitorComeThisYearOtherType = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(),
+                startOfYear, endOfYear);
+
+        Long insiderComeThisYearOtherType = getRecordCount(enterDeviceIdList,
+                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfYear, endOfYear);
+
+        Long total = visitorGoThisYear + insiderGoThisYear
+                + visitorComeThisYear + insiderComeThisYear
+                + visitorGoThisYearOtherType + insiderGoThisYearOtherType
+                + visitorComeThisYearOtherType + insiderComeThisYearOtherType;
+        return total;
     }
 
 
@@ -229,103 +320,81 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
                 .doubleValue();
     }
 
-
-
-
     @Override
     public List<ComeGoIntervalRespDTO> countComeGoByHour(ComeGoIntervalReqDTO reqDTO) {
-        //入参数据校验(起止时间和间隔类型)
-        if (ObjectUtil.isNull(reqDTO)
-                || ObjectUtil.isNull(reqDTO.getStartTime())
-                || ObjectUtil.isNull(reqDTO.getEndTime())
-                || ObjectUtil.isNull(reqDTO.getInterval())
-                || ObjectUtil.isNull(reqDTO.getDateFormat())) {
-            return null;
+        if (ObjectUtil.hasNull(reqDTO, reqDTO.getStartTime(), reqDTO.getEndTime(), reqDTO.getInterval(), reqDTO.getDateFormat())) {
+            return Collections.emptyList();
         }
-        //使用日期直方图统计
         List<ComeGoIntervalRespDTO> result = new ArrayList<>();
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
-        if (personnelAccessRecordMapper.existsIndex(indexName)){
-            //过滤条件
-            LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
-                    .indexName(indexName)
-                    .between(PersonnelAccessRecordDocument::getAccessTime,
-                            LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
-                            LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime()));
+        if (!personnelAccessRecordMapper.existsIndex(indexName)) {
+            return result;
+        }
 
-            //进出类型
-            if (ObjectUtil.isNotNull(reqDTO.getAccessType())){
-                queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, reqDTO.getAccessType());
+        // 构建查询条件
+        LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
+                .indexName(indexName)
+                .between(PersonnelAccessRecordDocument::getAccessTime,
+                        LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
+                        LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime()));
+
+        if (ObjectUtil.isNotNull(reqDTO.getAccessType())) {
+            queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, reqDTO.getAccessType());
+        }
+        if (ObjectUtil.isNotNull(reqDTO.getPersonnelType())) {
+            queryWrapper.eq(PersonnelAccessRecordDocument::getPersonnelType, reqDTO.getPersonnelType());
+        }
+        if (CollUtil.isNotEmpty(reqDTO.getDeviceIdList())) {
+            queryWrapper.in(PersonnelAccessRecordDocument::getDeviceId, reqDTO.getDeviceIdList());
+        }
+
+        // 选择日期间隔
+        DateHistogramInterval intervalEnum;
+        switch (reqDTO.getInterval()) {
+            case 0: intervalEnum = DateHistogramInterval.HOUR; break;
+            case 1: intervalEnum = DateHistogramInterval.DAY; break;
+            case 2: intervalEnum = DateHistogramInterval.WEEK; break;
+            case 3: intervalEnum = DateHistogramInterval.MONTH; break;
+            case 4: intervalEnum = DateHistogramInterval.QUARTER; break;
+            case 5: intervalEnum = DateHistogramInterval.YEAR; break;
+            default: intervalEnum = DateHistogramInterval.DAY;
+        }
+
+        // 构建 SearchSourceBuilder，不使用 timeZone
+        SearchSourceBuilder ssb = personnelAccessRecordMapper.getSearchSourceBuilder(queryWrapper);
+        ssb.aggregation(
+                AggregationBuilders.dateHistogram("dateHistogram")
+                        .field(StrUtil.toUnderlineCase(FieldUtils.val(PersonnelAccessRecordDocument::getAccessTime)))
+                        .calendarInterval(intervalEnum)
+                        .minDocCount(0)
+                        .extendedBounds(new LongBounds(
+                                LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
+                                LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime())
+                        ))
+        );
+        queryWrapper.setSearchSourceBuilder(ssb);
+
+        try {
+            SearchResponse response = personnelAccessRecordMapper.search(queryWrapper);
+            ParsedDateHistogram dh = response.getAggregations().get("dateHistogram");
+            if (dh != null) {
+                DateTimeFormatter fmt = DateIntervalEnum.getCustomFormatter(reqDTO.getDateFormat());
+                dh.getBuckets().forEach(bucket -> {
+                    // Elasticsearch 返回的是 UTC 时间，需要手动转为上海时区
+                    ZonedDateTime utc = (ZonedDateTime) bucket.getKey();
+                    LocalDateTime localTime = utc.withZoneSameInstant(ZoneId.of("Asia/Shanghai"))
+                            .toLocalDateTime();
+                    String label = localTime.format(fmt);
+                    result.add(ComeGoIntervalRespDTO.builder()
+                            .label(label)
+                            .value(bucket.getDocCount())
+                            .build());
+                });
             }
-            //人员类型
-            if (ObjectUtil.isNotNull(reqDTO.getPersonnelType())){
-                queryWrapper.eq(PersonnelAccessRecordDocument::getPersonnelType, reqDTO.getPersonnelType());
-            }
-            //设备id集合
-            if (CollUtil.isNotEmpty(reqDTO.getDeviceIdList())){
-                queryWrapper.in(PersonnelAccessRecordDocument::getDeviceId, reqDTO.getDeviceIdList());
-            }
-            //间隔
-            Integer interval = reqDTO.getInterval();
-            DateHistogramInterval dateHistogramInterval = null;
-            if (0 == interval){
-                //时
-                dateHistogramInterval = DateHistogramInterval.HOUR;
-            }else if (1 == interval){
-                dateHistogramInterval = DateHistogramInterval.DAY;
-            }else if (2 == interval){
-                dateHistogramInterval = DateHistogramInterval.WEEK;
-            }else if (3 == interval){
-                dateHistogramInterval = DateHistogramInterval.MONTH;
-            }else if (4 == interval){
-                dateHistogramInterval = DateHistogramInterval.QUARTER;
-            }else if (5 == interval){
-                dateHistogramInterval = DateHistogramInterval.YEAR;
-            }else {
-                //需要指定，不指定或者指定的不匹配则按日为间隔
-                dateHistogramInterval = DateHistogramInterval.DAY;
-            }
-            //构建聚合条件
-            SearchSourceBuilder searchSourceBuilder = personnelAccessRecordMapper.getSearchSourceBuilder(queryWrapper);
-            searchSourceBuilder.aggregation(
-                    AggregationBuilders.dateHistogram("dateHistogram")
-                            .field(StrUtil.toUnderlineCase(FieldUtils.val(PersonnelAccessRecordDocument::getAccessTime)))
-                            .calendarInterval(dateHistogramInterval)
-                            .minDocCount(0)
-                            .timeZone(ZoneId.of("Asia/Shanghai"))
-                            .extendedBounds(
-                                    new LongBounds(
-                                            LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
-                                            LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime())
-                                    )
-                            )
-            );
-            queryWrapper.setSearchSourceBuilder(searchSourceBuilder);
-            try{
-                //执行查询
-                SearchResponse response = personnelAccessRecordMapper.search(queryWrapper);
-                ParsedDateHistogram dateHistogram = (ParsedDateHistogram) response.getAggregations().asMap().get("dateHistogram");
-                if (ObjectUtil.isNotEmpty(dateHistogram)){
-                    DateTimeFormatter formatter = DateIntervalEnum.getCustomFormatter(reqDTO.getDateFormat());
-                    dateHistogram.getBuckets().forEach(
-                            bucket -> {
-                                String label = ((ZonedDateTime) bucket.getKey())
-                                        .withZoneSameInstant(ZoneId.of("Asia/Shanghai"))
-                                        .toLocalDateTime()
-                                        .format(formatter);
-                                ComeGoIntervalRespDTO groupResp = ComeGoIntervalRespDTO.builder()
-                                        .label(label)
-                                        .value(bucket.getDocCount()).build();
-                                result.add(groupResp);
-                            }
-                    );
-                }
-            }catch (Exception e){
-                log.error("[countComeGoInterval]-人员通行数量日期直方图获取失败，异常信息为：[{}],请求对象[{}]",
-                        e.getMessage(),
-                        JsonUtils.toJsonString(reqDTO));
-                throw exception("人员通行数量日期直方图获取失败!");
-            }
+        } catch (Exception e) {
+            log.error("[countComeGoInterval] 日期直方图聚合失败, req={}, error={}",
+                    JsonUtils.toJsonString(reqDTO), e.getMessage());
+            throw new RuntimeException("人员通行数量聚合失败", e);
         }
         return result;
     }
@@ -377,44 +446,51 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
      * @return 匹配数量
      */
     private Long getRecordCount(List<String> deviceIdList, Integer accessType, Integer personnelType, LocalDateTime startDate, LocalDateTime endDate) {
+        // 获取索引别名
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
+        boolean exists = personnelAccessRecordMapper.existsIndex(indexName);
+        // 枚举 thirdId 列表
+        List<String> enumDeviceIds = Arrays.stream(VisitorDeviceEnum.values())
+                .map(VisitorDeviceEnum::getDeviceId)
+                .toList();
+        // 打印所有关键参数
+        log.info("getRecordCount called with indexName={}, exists={}, deviceIds={}, accessType={}, personnelType={}, startDate={}, endDate={}, enumThirdIds={}",
+                indexName, exists, deviceIdList, accessType, personnelType, startDate, endDate,
+                String.join(",", enumDeviceIds));
         // 校验索引存在性
-        if (personnelAccessRecordMapper.existsIndex(indexName)) {
-            // 过滤条件
-            LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper =
-                    new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
-                            .indexName(indexName);
-
-            if (CollUtil.isNotEmpty(deviceIdList)) {
-                queryWrapper.in(PersonnelAccessRecordDocument::getDeviceId, deviceIdList);
-            }
-
-            if (ObjectUtil.isNotNull(accessType)) {
-                queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, accessType);
-            }
-
-            if (ObjectUtil.isNotNull(personnelType)) {
-                queryWrapper.eq(PersonnelAccessRecordDocument::getPersonnelType, personnelType);
-            }
-
-            // 获取枚举类中的所有设备ID值
-            List<String> enumDeviceIds = Arrays.stream(VisitorDeviceEnum.values())
-                    .map(VisitorDeviceEnum::getDeviceId)
-                    .toList();
-            queryWrapper.in(PersonnelAccessRecordDocument::getThirdId, enumDeviceIds);
-
-            // 日期范围处理，直接使用 LocalDateTime
-            if (startDate != null && endDate != null) {
-                // 使用 LocalDateTime 的方式进行查询
-                queryWrapper.between(PersonnelAccessRecordDocument::getAccessTime,
-                        LocalDateTimeUtils.getTimestamp(startDate),
-                        LocalDateTimeUtils.getTimestamp(endDate));
-            }
-
-            // 查询
-            return personnelAccessRecordMapper.selectCount(queryWrapper);
+        if (!exists) {
+            log.warn("Index {} does not exist. Returning 0.", indexName);
+            return 0L;
         }
-        return 0L;
+        // 过滤条件
+        LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper =
+                new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
+                        .indexName(indexName);
+
+        if (CollUtil.isNotEmpty(deviceIdList)) {
+            queryWrapper.in(PersonnelAccessRecordDocument::getDeviceId, deviceIdList);
+        }
+
+        if (ObjectUtil.isNotNull(accessType)) {
+            queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, accessType);
+        }
+
+        if (ObjectUtil.isNotNull(personnelType)) {
+            queryWrapper.eq(PersonnelAccessRecordDocument::getPersonnelType, personnelType);
+        }
+
+        queryWrapper.in(PersonnelAccessRecordDocument::getThirdId, enumDeviceIds);
+
+        // 日期范围处理，直接使用 LocalDateTime
+        if (startDate != null && endDate != null) {
+            // 使用 LocalDateTime 的方式进行查询
+            queryWrapper.between(PersonnelAccessRecordDocument::getAccessTime,
+                    LocalDateTimeUtils.getTimestamp(startDate),
+                    LocalDateTimeUtils.getTimestamp(endDate));
+        }
+
+        // 查询
+        return personnelAccessRecordMapper.selectCount(queryWrapper);
     }
 
     @Override
