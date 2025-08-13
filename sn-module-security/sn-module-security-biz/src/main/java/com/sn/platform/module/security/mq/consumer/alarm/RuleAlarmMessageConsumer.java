@@ -17,10 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 /**
  * <h1>告警规则消费者</h1>
@@ -65,6 +64,8 @@ public class RuleAlarmMessageConsumer implements Consumer<Message<RuleAlarmMessa
                 alarmRecordDOS.forEach(record -> {
                     record.setHandleResult(1);
                     record.setHandleSuggestion("系统自动消警");
+                    record.setHandleTime(LocalDateTime.now());
+                    record.setStatus(1);
                 });
                 alarmRecordService.updateBatchById(alarmRecordDOS);
                 log.info("[RuleAlarmMessageConsumer] deviceId: [{}], ruleId: [{}], 一共消警 [{}] 条数据",
