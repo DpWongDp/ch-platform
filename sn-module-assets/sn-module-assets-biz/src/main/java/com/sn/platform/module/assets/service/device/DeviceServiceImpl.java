@@ -1703,7 +1703,8 @@ public class DeviceServiceImpl implements DeviceService {
         // 5. 统计设备状态
         long onlineCount = devices.stream().filter(device -> "online".equals(device.getState())).count();
         long offlineCount = devices.stream().filter(device -> "offline".equals(device.getState())).count();
-        long faultCount = devices.stream().filter(device -> "fault".equals(device.getState())).count();
+        List<String> deviceIdList = devices.stream().map(DeviceDO::getId).toList();
+        Long faultCount = securityApi.countAlarmDevice(deviceIdList).getCheckedData();
 
         // 6. 将设备集合转换为 DeviceRespDTO 列表
         List<DeviceRespDTO> deviceRespDTOList = devices.stream()
