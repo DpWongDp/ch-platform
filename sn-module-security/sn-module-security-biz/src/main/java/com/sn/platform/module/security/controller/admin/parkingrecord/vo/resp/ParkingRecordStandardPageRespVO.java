@@ -58,4 +58,13 @@ public class ParkingRecordStandardPageRespVO {
     @Schema(description = "状态(0:出;1:进)",example = "1")
     private Integer accessType;
 
+    /**
+     * 入场卡口相机通道编码
+     */
+    private String enterItcDevChnid;
+
+    /**
+     * 出场卡口相机通道编码
+     */
+    private String exitItcDevChnid;
 }
