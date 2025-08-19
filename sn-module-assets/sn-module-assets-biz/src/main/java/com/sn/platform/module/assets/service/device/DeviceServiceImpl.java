@@ -1700,24 +1700,32 @@ public class DeviceServiceImpl implements DeviceService {
         // 4. 查询设备，同时按空间ID和产品ID进行过滤
         List<DeviceDO> devices = getDevicesBySpaceIds(allSpaceIds, matchingProductIds);
 
+        List<String> deviceIdList = devices.stream().map(DeviceDO::getId).toList();
+        List<String> alarmDeviceIdList = securityApi.listAlarmDeviceId(deviceIdList).getCheckedData();
+
         // 5. 统计设备状态
         long onlineCount = devices.stream().filter(device -> "online".equals(device.getState())).count();
         long offlineCount = devices.stream().filter(device -> "offline".equals(device.getState())).count();
-        List<String> deviceIdList = devices.stream().map(DeviceDO::getId).toList();
-        Long faultCount = securityApi.countAlarmDevice(deviceIdList).getCheckedData();
+        long alarmCount = alarmDeviceIdList.size();
 
         // 6. 将设备集合转换为 DeviceRespDTO 列表
         List<DeviceRespDTO> deviceRespDTOList = devices.stream()
                 .map(this::convertToDeviceRespDTO)
                 .collect(Collectors.toList());
 
-        // 7. 返回 DTO
+        // 7. 遍历设备，将告警设备的状态修改为"alarm"
+        for (DeviceRespDTO respDTO : deviceRespDTOList) {
+            if (alarmDeviceIdList.contains(respDTO.getId())) {
+                respDTO.setAlarmState("alarm");
+            }
+        }
+
+        // 8. 返回 DTO
         DeviceStatusBimDTO deviceStatusBimDTO = new DeviceStatusBimDTO();
         deviceStatusBimDTO.setDevices(deviceRespDTOList);
         deviceStatusBimDTO.setOnlineCount(onlineCount);
         deviceStatusBimDTO.setOfflineCount(offlineCount);
-        deviceStatusBimDTO.setFaultCount(faultCount);
-
+        deviceStatusBimDTO.setFaultCount(alarmCount);
         return deviceStatusBimDTO;
     }
 

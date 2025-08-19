@@ -61,6 +61,10 @@ public class DeviceRespDTO implements Serializable {
      */
     private String state;
     /**
+     * 告警状态
+     */
+    private String alarmState;
+    /**
      * 拓展字段
      */
     private String extended;
