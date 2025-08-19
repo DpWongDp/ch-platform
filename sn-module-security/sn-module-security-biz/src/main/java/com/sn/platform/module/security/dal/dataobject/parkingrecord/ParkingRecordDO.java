@@ -96,4 +96,9 @@ public class ParkingRecordDO extends BaseDO {
      */
     private String exitItcDevChnid;
 
+    /**
+     * 相机通道名称
+     */
+    private String channelName;
+
 }

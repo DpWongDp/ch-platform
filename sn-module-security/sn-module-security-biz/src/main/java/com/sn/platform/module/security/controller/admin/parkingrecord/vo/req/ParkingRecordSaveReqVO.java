@@ -51,4 +51,6 @@ public class ParkingRecordSaveReqVO {
     @Schema(description = "出场卡口相机通道编码")
     private String exitItcDevChnid;
 
+    @Schema(description = "相机通道名称")
+    private String channelName;
 }

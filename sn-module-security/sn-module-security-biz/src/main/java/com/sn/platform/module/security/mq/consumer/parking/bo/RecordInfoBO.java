@@ -88,4 +88,9 @@ public class RecordInfoBO {
      */
     private String exitItcDevChnid;
 
+    /**
+     * 相机通道名称
+     */
+    private String channelName;
+
 }
