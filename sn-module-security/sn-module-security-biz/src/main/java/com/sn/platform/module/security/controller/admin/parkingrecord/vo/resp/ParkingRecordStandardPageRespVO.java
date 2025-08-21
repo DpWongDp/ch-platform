@@ -67,4 +67,9 @@ public class ParkingRecordStandardPageRespVO {
      * 出场卡口相机通道编码
      */
     private String exitItcDevChnid;
+
+    /**
+     * 通道名称
+     * */
+    private String channelName;
 }
