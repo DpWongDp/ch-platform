@@ -2,8 +2,10 @@
 <!DOCTYPE flow PUBLIC  "liteflow" "liteflow.dtd">
 <flow>
     <chain name="ruleEngineChain">
-        THEN (
-            msgCheckCmp, SWITCH(triggerSwitchCmp).TO(matchAll, matchAny), triggerResultCmp
+        THEN(
+        msgCheckCmp,
+        matchAny,
+        triggerResultCmp
         );
     </chain>
 </flow>

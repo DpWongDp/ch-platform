@@ -101,6 +101,11 @@ public class CustomContext {
      * 不符合的规则列表(用于结果处理)
      */
     private List<RuleTriggerVO> mismatchTriggerVOList;
+
+    /**
+     * 链路追踪ID
+     */
+    private String traceId;
     
     
     public List<RuleTriggerVO> covertTriggerVOList() {

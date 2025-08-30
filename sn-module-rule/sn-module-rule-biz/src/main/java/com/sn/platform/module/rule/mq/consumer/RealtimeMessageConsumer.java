@@ -63,127 +63,217 @@ public class RealtimeMessageConsumer implements Consumer<Message<CustomMessage>>
 
     @Override
     public void accept(Message<CustomMessage> customMessage) {
-        CompletableFuture.runAsync(() -> processMessage(customMessage), messageProcessorExecutor)
+        CustomMessage message = customMessage.getPayload();
+        String traceId = IdUtil.fastSimpleUUID(); // 主 traceId
+
+        // **添加消息接收日志**
+        log.info("[TRACE-{}] [RealtimeMessageConsumer] 接收消息: thingId={}, tenantId={}, timestamp={}, messageId={}, payload={}",
+                traceId, message.getThingId(), message.getTenantId(), message.getTimestamp(),
+                message.getMessageId(), JSONUtil.toJsonStr(message));
+
+        CompletableFuture.runAsync(() -> processMessage(customMessage, traceId), messageProcessorExecutor)
                 .exceptionally(ex -> {
-                    log.error("[RealTimeMessageConsumer] 规则执行异常", ex);
+                    log.error("[TRACE-{}] [RealtimeMessageConsumer] 规则执行异常: thingId={}", traceId, message.getThingId(), ex);
                     return null;
                 });
     }
 
-    private void processMessage(Message<CustomMessage> customMessage) {
+    private void processMessage(Message<CustomMessage> customMessage, String traceId) {
         try {
             CustomMessage message = customMessage.getPayload();
-            log.debug("[RealTimeMessageConsumer] receive message: {}, msgTime: [{}]", message,
+            log.debug("[TRACE-{}] [RealtimeMessageConsumer] receive message: {}, msgTime: [{}]", traceId, message,
                     LocalDateTimeUtil.format(LocalDateTimeUtil.of(message.getTimestamp()),
                             FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND));
-            if (!message.validate() || ObjectUtil.isNull(message.getTenantId())) {
-                log.warn("[RealTimeMessageConsumer] 非法上报信息 message: [{}]", message);
+
+            // **消息验证日志**
+            if (!message.validate()) {
+                log.warn("[TRACE-{}] [RealtimeMessageConsumer] 消息验证失败: {}", traceId, JSONUtil.toJsonStr(message));
                 return;
             }
+
+            if (ObjectUtil.isNull(message.getTenantId())) {
+                log.warn("[TRACE-{}] [RealtimeMessageConsumer] 租户ID为空: {}", traceId, JSONUtil.toJsonStr(message));
+                return;
+            }
+
+            log.info("[TRACE-{}] [RealtimeMessageConsumer] 开始处理租户消息: tenantId={}", traceId, message.getTenantId());
+
             TenantUtils.execute(message.getTenantId(), () -> {
-                // 设备信息
+                // **设备信息获取**
                 String thingId = message.getThingId();
-                DeviceRespDTO deviceInfo = getDevice(thingId);
+                log.info("[TRACE-{}] [RealtimeMessageConsumer] 获取设备信息: thingId={}", traceId, thingId);
+                DeviceRespDTO deviceInfo = getDevice(thingId, traceId);
                 if (ObjectUtil.isNull(deviceInfo)) {
-                    log.warn("[RealTimeMessageConsumer] 设备不存在, thirdId: [{}] ", thingId);
+                    log.warn("[TRACE-{}] [RealtimeMessageConsumer] 设备不存在，处理终止: thingId={}", traceId, thingId);
                     return;
                 }
-                // 产品信息
+                log.info("[TRACE-{}] [RealtimeMessageConsumer] 设备信息获取成功: deviceId={}, deviceCode={}, productId={}, deviceName={}",
+                        traceId, deviceInfo.getId(), deviceInfo.getDeviceCode(), deviceInfo.getProductId(), deviceInfo.getDeviceName());
+
+                // **产品信息获取**
                 String productId = deviceInfo.getProductId();
-                ProductSimpleInfoDTO productInfo = this.getProductInfo(productId);
+                log.info("[TRACE-{}] [RealtimeMessageConsumer] 获取产品信息: productId={}", traceId, productId);
+                ProductSimpleInfoDTO productInfo = this.getProductInfo(productId, traceId);
                 if (ObjectUtil.isNull(productInfo)) {
-                    log.warn("[RealTimeMessageConsumer] 产品不存在, thirdId: [{}], productId: [{}]", thingId, productId);
+                    log.warn("[TRACE-{}] [RealtimeMessageConsumer] 产品不存在，处理终止: thingId={}, productId={}", traceId, thingId, productId);
                     return;
                 }
-                // 生效规则
-                List<RuleInfoRespVO> ruleInfoList = getRuleInfoList(productInfo.getId(), thingId);
+                log.info("[TRACE-{}] [RealtimeMessageConsumer] 产品信息获取成功: productName={}", traceId, productInfo.getProductName());
+
+                // **规则获取**
+                log.info("[TRACE-{}] [RealtimeMessageConsumer] 获取生效规则: productId={}, thingId={}", traceId, productInfo.getId(), thingId);
+                List<RuleInfoRespVO> ruleInfoList = getRuleInfoList(productInfo.getId(), thingId, traceId);
                 if (CollectionUtil.isEmpty(ruleInfoList)) {
-                    log.warn("[RealTimeMessageConsumer] 没有生效的规则, thirdId: [{}], productId: [{}]", thingId, productId);
+                    log.warn("[TRACE-{}] [RealtimeMessageConsumer] 没有生效的规则，处理终止: thingId={}, productId={}", traceId, thingId, productId);
                     return;
                 }
 
-                // 组装 ruleInfoContext
-                for (RuleInfoRespVO info : ruleInfoList) {
+                log.info("[TRACE-{}] [RealtimeMessageConsumer] 找到{}条生效规则，开始逐一处理", traceId, ruleInfoList.size());
+
+                // **规则执行 - 关键修改：通过Context传递TraceId**
+                for (int i = 0; i < ruleInfoList.size(); i++) {
+                    RuleInfoRespVO info = ruleInfoList.get(i);
+
+                    // 生成子TraceId
+                    String ruleTraceId = traceId + "_RULE_" + info.getId() + "_" + (i + 1);
+
+                    log.info("[TRACE-{}] [RealtimeMessageConsumer] 开始执行规则[{}/{}]: ruleId={}, ruleName={}, triggerType={}, frequency={}",
+                            ruleTraceId, i + 1, ruleInfoList.size(), info.getId(), info.getName(), info.getTriggerType(), info.getFrequency());
+
+                    // **添加规则详细信息日志**
+                    log.info("[TRACE-{}] [RealtimeMessageConsumer] 规则详细信息: autoCancel={}, alarmType={}, levelId={}",
+                            ruleTraceId, info.getAutoCancel(), info.getAlarmType(), info.getLevelId());
+
                     CustomContext customContext = BeanUtil.copyProperties(info, CustomContext.class);
                     customContext.setDeviceRespDTO(deviceInfo);
                     customContext.setProductSimpleInfoDTO(productInfo);
                     customContext.setNoticeLevelId(info.getLevelId());
 
-                    // success
-                    String traceId = Optional.ofNullable(message.getMessageId())
-                            .filter(StrUtil::isBlankIfStr)
-                            .orElse(IdUtil.fastSimpleUUID()) + "_" + info.getId();
-                    LiteflowResponse response = flowExecutor.execute2RespWithRid(
-                            "ruleEngineChain", message.getPayload(), traceId, customContext);
-                    log.debug("[RealTimeMessageConsumer] Liteflow Response execute chainId:[{}] success:[{}] message:[{}]",
-                            response.getChainId(), response.isSuccess(), response.getMessage());
+                    // **关键修改：通过Context传递TraceId**
+                    customContext.setTraceId(ruleTraceId);
+
+                    try {
+                        log.info("[TRACE-{}] [RealtimeMessageConsumer] 准备执行LiteFlow链路: chainName=ruleEngineChain", ruleTraceId);
+
+                        LiteflowResponse response = flowExecutor.execute2RespWithRid(
+                                "ruleEngineChain", message.getPayload(), ruleTraceId, customContext);
+
+                        log.info("[TRACE-{}] [RealtimeMessageConsumer] 规则执行完成: chainId={}, success={}, message={}, executeTime={}ms",
+                                ruleTraceId, response.getChainId(), response.isSuccess(), response.getMessage(), response.getExecuteStepStrWithTime());
+
+                        if (!response.isSuccess()) {
+                            log.error("[TRACE-{}] [RealtimeMessageConsumer] 规则执行失败: cause={}, executeSteps={}",
+                                    ruleTraceId, response.getCause(), response.getExecuteStepStr());
+                        }
+                    } catch (Exception e) {
+                        log.error("[TRACE-{}] [RealtimeMessageConsumer] 规则执行异常: ruleId={}", ruleTraceId, info.getId(), e);
+                    }
                 }
+
+                log.info("[TRACE-{}] [RealtimeMessageConsumer] 所有规则处理完成", traceId);
             });
         } catch (Throwable e) {
-            log.error("[RealTimeMessageConsumer] receive message error", e);
+            log.error("[TRACE-{}] [RealtimeMessageConsumer] 消息处理异常", traceId, e);
         }
     }
 
     /**
      * 获取生效的规则
-     *
-     * @param productId 产品ID
-     * @param thingId   第三方标识
-     * @return 生效的规则列表
      */
-    private List<RuleInfoRespVO> getRuleInfoList(String productId, String thingId) {
+    private List<RuleInfoRespVO> getRuleInfoList(String productId, String thingId, String traceId) {
         String redisKey = RedisKeyConstants.CACHE_PREFIX_RULE_INFO + thingId;
+
+        log.debug("[TRACE-{}] [RealtimeMessageConsumer] 检查规则缓存: key={}", traceId, redisKey);
         if (redisUtil.hasKey(redisKey)) {
             List<RuleInfoRespVO> resultList = JSONUtil.toList(redisUtil.getStr(redisKey), RuleInfoRespVO.class);
             if (CollectionUtil.isNotEmpty(resultList)) {
+                log.info("[TRACE-{}] [RealtimeMessageConsumer] 从缓存获取到{}条规则", traceId, resultList.size());
                 return resultList;
             }
         }
+
+        log.info("[TRACE-{}] [RealtimeMessageConsumer] 从数据库查询规则: productId={}, thingId={}", traceId, productId, thingId);
         List<RuleInfoDO> legalRuleInfoList = ruleInfoService.getLegalRuleInfoList(productId, thingId);
         if (CollectionUtil.isEmpty(legalRuleInfoList)) {
+            log.info("[TRACE-{}] [RealtimeMessageConsumer] 数据库查询结果为空", traceId);
             return List.of();
         }
+
         List<RuleInfoRespVO> data = legalRuleInfoList.stream()
                 .map(info -> BeanUtil.copyProperties(info, RuleInfoRespVO.class))
                 .collect(Collectors.toList());
-        redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180 + RandomUtil.randomInt(60));
+
+        int expireTime = 180 + RandomUtil.randomInt(60);
+        redisUtil.set(redisKey, JSONUtil.toJsonStr(data), expireTime);
+        log.info("[TRACE-{}] [RealtimeMessageConsumer] 规则缓存更新: 规则数量={}, 缓存时间={}秒", traceId, data.size(), expireTime);
+
         return data;
     }
 
     /**
      * 通过产品ID获取产品信息
      */
-    private ProductSimpleInfoDTO getProductInfo(String productId) {
+    private ProductSimpleInfoDTO getProductInfo(String productId, String traceId) {
         String redisKey = RedisKeyConstants.CACHE_PREFIX_PRODUCT + productId;
+
+        log.debug("[TRACE-{}] [RealtimeMessageConsumer] 检查产品缓存: key={}", traceId, redisKey);
         if (redisUtil.hasKey(redisKey)) {
             ProductSimpleInfoDTO result = JSONUtil.toBean(redisUtil.getStr(redisKey), ProductSimpleInfoDTO.class);
             if (ObjectUtil.isNotNull(result) && StrUtil.isNotBlank(result.getId())) {
+                log.info("[TRACE-{}] [RealtimeMessageConsumer] 从缓存获取产品信息成功", traceId);
                 return result;
             }
         }
+
+        log.info("[TRACE-{}] [RealtimeMessageConsumer] 调用产品API: productId={}", traceId, productId);
         ProductSimpleInfoDTO data = deviceApi.getProductInfo(productId).getUncheckedData();
         if (ObjectUtil.isEmpty(data)) {
+            log.warn("[TRACE-{}] [RealtimeMessageConsumer] 产品API返回空数据", traceId);
             return null;
         }
-        redisUtil.set(redisKey, JSONUtil.toJsonStr(data), 180 + RandomUtil.randomInt(60));
+
+        int expireTime = 180 + RandomUtil.randomInt(60);
+        redisUtil.set(redisKey, JSONUtil.toJsonStr(data), expireTime);
+        log.info("[TRACE-{}] [RealtimeMessageConsumer] 产品缓存更新: 缓存时间={}秒", traceId, expireTime);
+
         return data;
     }
 
     /**
      * 通过设备编号获取设备信息
      */
-    private DeviceRespDTO getDevice(@NonNull String thingId) {
+    private DeviceRespDTO getDevice(@NonNull String thingId, String traceId) {
+        log.info("[TRACE-{}] [RealtimeMessageConsumer] 调用设备API: thingId={}", traceId, thingId);
         CommonResult<DeviceRespDTO> byThirdId = deviceApi.getByThirdId(thingId);
-        log.info("getDevice: [{}]", JSONUtil.toJsonStr(byThirdId));
+        log.info("[TRACE-{}] [RealtimeMessageConsumer] 设备API响应: {}", traceId, JSONUtil.toJsonStr(byThirdId));
+
         DeviceRespDTO data = Optional.ofNullable(byThirdId)
-                .filter(CommonResult::isSuccess)
+                .filter(result -> {
+                    boolean success = result.isSuccess();
+                    log.debug("[TRACE-{}] [RealtimeMessageConsumer] 设备API调用成功: {}", traceId, success);
+                    return success;
+                })
                 .map(CommonResult::getData)
                 .orElse(null);
+
         if (ObjectUtil.isEmpty(data)) {
-            log.warn("[getDevice]获取设备信息失败:[{}]", JSONUtil.toJsonStr(data));
+            log.warn("[TRACE-{}] [RealtimeMessageConsumer] 获取设备信息失败: response={}", traceId, JSONUtil.toJsonStr(byThirdId));
             return null;
         }
+
         return data;
     }
 
+    // 兼容旧版本方法
+    private List<RuleInfoRespVO> getRuleInfoList(String productId, String thingId) {
+        return getRuleInfoList(productId, thingId, "LEGACY");
+    }
+
+    private ProductSimpleInfoDTO getProductInfo(String productId) {
+        return getProductInfo(productId, "LEGACY");
+    }
+
+    private DeviceRespDTO getDevice(@NonNull String thingId) {
+        return getDevice(thingId, "LEGACY");
+    }
 }
