@@ -192,6 +192,9 @@ public class DeviceApiImpl implements DeviceApi {
         if (StringUtils.isNotBlank(queryRespDTO.getDeviceName())) {
             deviceExportReqVO.setDeviceName(queryRespDTO.getDeviceName());
         }
+        if (StringUtils.isNotBlank(queryRespDTO.getThirdId())){
+            deviceExportReqVO.setThirdId(queryRespDTO.getThirdId());
+        }
         if (CollectionUtil.isEmpty(deviceService.getDeviceList(deviceExportReqVO))) {
             return error(500, "检查设备编号"+queryRespDTO.getDeviceCode());
         }

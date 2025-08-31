@@ -53,4 +53,14 @@ public class DeviceInfoServiceImpl implements DeviceInfoService {
                 .getCheckedData();
         return CommonResult.success(respMessageDTO);
     }
+
+    @Override
+    public CommonResult<BimDeviceInfoVO> getDeviceInfoByThirdId(String thirdId) {
+        DeviceQueryRespDTO dto = new DeviceQueryRespDTO();
+        dto.setThirdId(thirdId);
+        DeviceRespDTO respDTO = deviceApi.getByDeviceCode(dto).getCheckedData();
+        BimDeviceInfoVO deviceInfoVO = new BimDeviceInfoVO();
+        BeanUtil.copyProperties(respDTO, deviceInfoVO);
+        return CommonResult.success(deviceInfoVO);
+    }
 }

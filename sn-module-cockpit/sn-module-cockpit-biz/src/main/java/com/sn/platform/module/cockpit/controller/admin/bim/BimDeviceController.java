@@ -46,6 +46,19 @@ public class BimDeviceController {
     }
 
     /**
+     * 根据三方标识获取设备详情信息。
+     *
+     * @param thirdId 三方标识
+     * @return JSON格式的设备详情信息
+     */
+    @GetMapping("/device/getDeviceInfoByThirdId")
+    @Operation(summary = "获取设备详情信息", description = "获取设备详情信息")
+    @PermitAll
+    public String getDeviceInfoByThirdId(@RequestParam(value = "thirdId") String thirdId) {
+        return JSONUtil.toJsonStr(deviceInfoService.getDeviceInfoByThirdId(thirdId));
+    }
+
+    /**
      * 根据设备编号获取设备实时物模型信息。
      *
      * @param deviceCode 设备编号

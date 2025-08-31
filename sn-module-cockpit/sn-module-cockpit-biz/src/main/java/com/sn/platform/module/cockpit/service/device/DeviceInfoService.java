@@ -19,6 +19,15 @@ public interface DeviceInfoService {
     CommonResult<BimDeviceInfoVO> getDeviceInfoByDeviceCode(String deviceCode);
 
     /**
+     * 根据第三方标识获取设备详情信息。
+     *
+     * @param thirdId 设备编号
+     * @return 设备详情信息
+     */
+    CommonResult<BimDeviceInfoVO> getDeviceInfoByThirdId(String thirdId);
+
+
+    /**
      * 根据设备编号获取设备实时信息。
      *
      * @param deviceCode 设备编号
