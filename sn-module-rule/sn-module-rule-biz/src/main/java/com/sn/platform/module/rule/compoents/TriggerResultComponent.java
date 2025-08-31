@@ -94,6 +94,8 @@ public class TriggerResultComponent extends NodeComponent {
                 log.info("[TRACE-{}] [TriggerResultComponent] 生成告警消息: 匹配条件数={}", traceId, matchTriggerVOList.size());
                 alarmMessageDTO = convert(context, matchTriggerVOList, false, traceId);
                 resultProducer.send(alarmMessageDTO);
+                // **设置限流**
+                ruleRateLimiterUtils.ruleRateLimit(context,this.getRequestData());
             } else {
                 log.warn("[TRACE-{}] [TriggerResultComponent] 全匹配模式但无有效结果: context={}", traceId, JSONUtil.toJsonStr(context));
                 log.warn("[TriggerResultComponent] matchAll context but error: [{}]", context);
@@ -107,6 +109,8 @@ public class TriggerResultComponent extends NodeComponent {
                 log.info("[TRACE-{}] [TriggerResultComponent] 生成告警消息: 匹配条件数={}", traceId, matchTriggerVOList.size());
                 alarmMessageDTO = convert(context, matchTriggerVOList, false, traceId);
                 resultProducer.send(alarmMessageDTO);
+                // **设置限流**
+                ruleRateLimiterUtils.ruleRateLimit(context,this.getRequestData());
             } else if (autoCancel && CollectionUtil.isNotEmpty(mismatchTriggerVOList)) {
                 // 有自动消警 + 不匹配队列中也有数据，处理 mismatchTriggerVOList
                 // 存在匹配的规则，则需要产生告警记录，处理 matchTriggerVOList
@@ -130,15 +134,13 @@ public class TriggerResultComponent extends NodeComponent {
             log.info("[TRACE-{}] [TriggerResultComponent] 发送告警消息: deviceId={}, ruleId={}, alarmType={}, isCancel={}",
                     traceId, alarmMessageDTO.getDeviceId(), alarmMessageDTO.getRuleId(),
                     alarmMessageDTO.getAlarmType(), alarmMessageDTO.getAutoCancel());
-
             try {
                 log.info("[TRACE-{}] [TriggerResultComponent] 告警消息发送成功", traceId);
             } catch (Exception e) {
                 log.error("[TRACE-{}] [TriggerResultComponent] 告警消息发送失败", traceId, e);
             }
 
-            // **设置限流**
-            ruleRateLimiterUtils.ruleRateLimit(context,this.getRequestData());
+
             log.info("[TRACE-{}] [TriggerResultComponent] 限流设置完成: key={}", traceId, rateLimiterCmpKey);
         }
 
