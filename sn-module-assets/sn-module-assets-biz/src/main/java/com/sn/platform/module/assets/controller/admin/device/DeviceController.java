@@ -57,6 +57,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
@@ -634,5 +636,38 @@ public class DeviceController {
             @PathVariable("thirdId") String thirdId, DeviceControlReqMessageDTO controlMessage){
         Boolean isSuccess = messageGatewayUtil.sendControlAsync(thirdId, controlMessage);
         return isSuccess ? success(true) : error(DEVICE_FUNCTION_INVOKE_EXCEPTION);
+    }
+
+    @GetMapping("/getMessageInfoSsoUrl")
+    @Operation(summary = "获取信息发布免密登录URL")
+    public CommonResult<String> getMessageInfoSsoUrl() throws UnsupportedEncodingException {
+        String appid = "40E88161B7E3863F";
+        String secret = "WBxzuUjtmlXnvVUVepmv4oDyFULC/SeBe871FILa5EA=";
+        String userid = "0";
+        String roleid = "1";
+        String ts = System.currentTimeMillis()/1000 + "";
+        String redirectUrl = "http://192.168.7.51:5000";
+        // 第一步，构建待签名字符串，按照参数名称 ASCII 码递增排序（字母升序排序），如果遇到相同字符则按照第二个字符的键值 ASCII 码递增排序，以此类推
+        String buildString = "appid=" + appid + "&redirect_url=" + redirectUrl + "&ts=" + ts + "&userid=" + userid;
+        // 第二步，用secret对上一步得到的待签名字符串进行HMAC-SHA1哈希运算，并用Base64的方式编码
+        byte[] valSha1 = hmacSha1(buildString, secret);
+        String valBase64 = Base64.getEncoder().encodeToString(valSha1);
+        // 第三步，对上一步的结果进行urlencode得到sig参数的最终值
+        String sig = URLEncoder.encode(valBase64, "utf-8");
+        // 将sig拼接到请求url
+        String ssoUrl = "http://192.168.7.51:5000/sso?" + buildString + "&sig=" + sig;
+        return CommonResult.success(ssoUrl);
+    }
+
+    private static byte[] hmacSha1(String src, String key) {
+        try {
+            SecretKeySpec signingKey = new SecretKeySpec(key.getBytes("utf-8"), "HmacSHA1");
+            Mac mac = Mac.getInstance("HmacSHA1");
+            mac.init(signingKey);
+            byte[] rawHmac = mac.doFinal(src.getBytes("utf-8"));
+            return rawHmac;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }
