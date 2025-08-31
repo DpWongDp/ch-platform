@@ -24,6 +24,15 @@ public interface PersonnelAccessReportApiService {
      */
     ComeGoStatisticsRespDTO getComeGoStatisticsByDeviceIdList(List<String> enterDeviceIdList, List<String> exitDeviceIdList);
 
+
+    /**
+     * 根据设备列表统计各类通行记录 (缓存直拿版本)
+     * @param enterDeviceIdList 进的闸机集合
+     * @param exitDeviceIdList  出的闸机集合
+     * @return 统计数据
+     */
+    ComeGoStatisticsRespDTO getComeGoStatisticsByDeviceIdListWithRedis(List<String> enterDeviceIdList, List<String> exitDeviceIdList);
+
     /**
      * 按日统计人员通行数量
      * @param reqDTO 参数，包括:开始时间、结束时间、通行类型、人员类型、设备id集合

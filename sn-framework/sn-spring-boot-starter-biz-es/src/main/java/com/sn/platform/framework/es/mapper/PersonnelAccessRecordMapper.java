@@ -6,10 +6,12 @@ import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
 import org.dromara.easyes.annotation.rely.FieldType;
 import org.dromara.easyes.core.conditions.index.LambdaEsIndexWrapper;
+import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.dromara.easyes.core.kernel.BaseEsMapper;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -94,5 +96,22 @@ public interface PersonnelAccessRecordMapper extends BaseEsMapper<PersonnelAcces
                 createIndex.apply(indexWrapper);
             }
         }
+    }
+
+    /**
+     * 根据人员姓名和部门组合去重统计人数
+     */
+    default Long selectDistinctPersonCount(LambdaEsQueryWrapper<PersonnelAccessRecordDocument> wrapper) {
+        wrapper.select(PersonnelAccessRecordDocument::getPersonnelName,
+                PersonnelAccessRecordDocument::getOrganizationName);
+
+        List<PersonnelAccessRecordDocument> records = selectList(wrapper);
+
+        return records.stream()
+                .filter(record -> record.getPersonnelName() != null)
+                .map(record -> record.getPersonnelName() + "|" +
+                        (record.getOrganizationName() != null ? record.getOrganizationName() : ""))
+                .distinct()
+                .count();
     }
 }
