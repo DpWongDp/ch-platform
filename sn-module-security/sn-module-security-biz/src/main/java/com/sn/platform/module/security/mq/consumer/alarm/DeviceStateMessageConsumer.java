@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
+import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.util.TenantUtils;
 import com.sn.platform.module.security.api.alarm.message.DeviceStateMessage;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordSaveReqVO;
@@ -31,6 +32,7 @@ import java.util.function.Consumer;
 public class DeviceStateMessageConsumer implements Consumer<Message<DeviceStateMessage>> {
 
     private final AlarmRecordService alarmRecordService;
+    private final RedisUtil redisUtil;
 
     @Override
     public void accept(Message<DeviceStateMessage> stateMessageMessage) {
@@ -79,6 +81,9 @@ public class DeviceStateMessageConsumer implements Consumer<Message<DeviceStateM
      * 创建告警数据
      */
     private void createAlarmRecord(DeviceStateMessage message) {
+        if(redisUtil.hasKey("alarm_device:"+message.getDeviceId())){
+            return;
+        }
         AlarmRecordDO alarmRecordDO = alarmRecordService.getOne(
                 Wrappers.<AlarmRecordDO>lambdaQuery()
                         .eq(AlarmRecordDO::getDeviceId, message.getDeviceId())

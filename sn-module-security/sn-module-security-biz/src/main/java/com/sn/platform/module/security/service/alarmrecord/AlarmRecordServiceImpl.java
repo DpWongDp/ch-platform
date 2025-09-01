@@ -3,6 +3,7 @@ package com.sn.platform.module.security.service.alarmrecord;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.module.security.api.alarm.dto.AlarmRecordBimDTO;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderSaveReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordHandleReqVO;
@@ -35,11 +36,14 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
 
     private final AlarmRecordMapper alarmRecordMapper;
     private final AlarmOrderService alarmOrderService;
+    private final RedisUtil redisUtil;
 
-    public AlarmRecordServiceImpl(AlarmRecordMapper alarmRecordMapper, AlarmOrderService alarmOrderService){
+    public AlarmRecordServiceImpl(AlarmRecordMapper alarmRecordMapper, AlarmOrderService alarmOrderService,
+                                  RedisUtil redisUtil){
 
         this.alarmRecordMapper = alarmRecordMapper;
         this.alarmOrderService = alarmOrderService;
+        this.redisUtil = redisUtil;
     }
 
     @Override
@@ -61,6 +65,14 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
         updateObj.setHandleTime(LocalDateTime.now());
         updateObj.setStatus(AlarmRecordStatusEnum.confirmed.ordinal());
         alarmRecordMapper.updateById(updateObj);
+        try {
+            AlarmRecordDO alarmRecord = alarmRecordMapper.selectById(Long.valueOf(updateReqVO.getId()));
+            if (alarmRecord != null) {
+                redisUtil.set("alarm_device:" + alarmRecord.getDeviceId(), "1", 60 * 60 * 24);
+            }
+        } catch (Exception e) {
+            log.error("告警设备缓存设置异常",e);
+        }
 
         if(AlarmHandleResultEnum.manualDelivery.ordinal() == updateObj.getHandleResult()){
             // 手动派单则发起告警工单流程
@@ -91,8 +103,18 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
             alarmRecordDO.setHandlerId(handleReqVO.getHandlerId());
             alarmRecordDO.setHandlerName(handleReqVO.getHandlerName());
             list.add(alarmRecordDO);
+            try {
+                AlarmRecordDO alarmRecord = alarmRecordMapper.selectById(Long.valueOf(id));
+                if (alarmRecord != null) {
+                    redisUtil.set("alarm_device:" + alarmRecord.getDeviceId(), "1", 60 * 60 * 24);
+                }
+            } catch (Exception e) {
+                log.error("告警设备缓存设置异常",e);
+            }
         });
         alarmRecordMapper.updateBatch(list);
+
+
     }
 
     @Override
