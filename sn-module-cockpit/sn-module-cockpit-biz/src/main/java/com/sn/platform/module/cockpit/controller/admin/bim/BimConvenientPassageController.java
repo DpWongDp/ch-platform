@@ -178,4 +178,16 @@ public class BimConvenientPassageController {
         List<Map<String, Object>> list = bimConvenientPassageService.accessCountComeGoByHour(reqVO);
         return CommonResult.success(EchartsUtils.createEchartsRespData(list));
     }
+
+    @PostMapping("/accessControl/countComeGoStatisticsForWeb")
+    @Operation(summary = "东，西侧出口人员出入统计（WEB端）", description = "根据区域编码统计园区内访客和内部人员的出入人数（WEB端）")
+    @PermitAll
+    public CommonResult countComeGoStatisticsForWeb(@RequestParam(value = "enterDeviceIds") String enterDeviceIds,
+                                        @RequestParam(value = "exitDeviceIds") String exitDeviceIds){
+        BimResultVO vo = new BimResultVO();
+        ComeGoStatisticsRespDTO data = bimConvenientPassageService.countComeGoStatistics(enterDeviceIds, exitDeviceIds);
+        vo.setCode("200");
+        vo.setMsg(data);
+        return CommonResult.success(vo);
+    }
 }
