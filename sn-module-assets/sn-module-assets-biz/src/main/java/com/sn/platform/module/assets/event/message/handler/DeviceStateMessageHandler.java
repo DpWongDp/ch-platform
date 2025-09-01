@@ -16,6 +16,10 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
+import java.util.Map;
+
+import static com.sn.platform.module.assets.enums.device.DeviceStatusEnum.OFFLINE;
+
 /**
  * 设备在线状态事件处理类
  * 主要用于处理设备在离线故障状态
@@ -50,6 +54,17 @@ public class DeviceStateMessageHandler {
             log.warn("存在平台未录入的设备数据，设备第三方标识：[{}],消息丢弃：[{}]",message.getThingId(),
                     JSONUtil.toJsonStr(message));
             return;
+        }
+        if ("视频通道".equals(deviceDO.getProductName())){
+            Map<String, Object> properties = (Map<String, Object>) event.getMessage().getPayload();
+            Integer isOnline = (Integer) properties.get("isOnline");
+            if (isOnline == 0){
+                deviceDO.setState(OFFLINE.getValue());
+                deviceService.updateDevice(deviceDO);
+                redisUtil.del(RedisKeyConstants.DEVICE_STATUS + ":" + deviceDO.getId());
+                log.info("设备 [{}] 离线，更新数据库记录为离线", message.getThingId());
+                return;
+            }
         }
         //只要有设备上报，就更新缓存
         boolean result = redisUtil.set(RedisKeyConstants.DEVICE_STATUS + ":" + deviceDO.getId(),
