@@ -171,4 +171,11 @@ public class BimConvenientPassageController {
         return CommonResult.success(pageResult);
     }
 
+    @GetMapping("/accessControl/countComeGoByHourForWeb")
+    @Operation(summary = "人员进出统计(web端使用)", description = "人员进出统计(web端使用)")
+    @PermitAll
+    public CommonResult accessCountComeGoByHourForWeb(ComeGoByHourReqVO reqVO){
+        List<Map<String, Object>> list = bimConvenientPassageService.accessCountComeGoByHour(reqVO);
+        return CommonResult.success(EchartsUtils.createEchartsRespData(list));
+    }
 }
