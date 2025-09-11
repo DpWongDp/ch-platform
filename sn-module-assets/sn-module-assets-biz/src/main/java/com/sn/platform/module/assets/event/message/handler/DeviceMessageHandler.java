@@ -102,7 +102,7 @@ public class DeviceMessageHandler {
             return;
         }
         TenantUtils.execute(deviceDO.getTenantId(), () -> {
-            try {
+           /* try {
                 // 保存所有设备上报原始数据到ES（可能触发拒绝异常）
                 this.saveMessageToES(deviceDO, JSONUtil.toJsonStr(payload));
             } catch (RejectedExecutionException e) {
@@ -110,7 +110,7 @@ public class DeviceMessageHandler {
                 log.error("ES 写入任务被拒绝，设备ID：[{}]，原因：[{}]", deviceDO.getId(), e.getMessage());
             } catch (Exception e) {
                 log.error("保存设备数据到ES异常", e);
-            }
+            }*/
 
             try {
                 // 处理属性上报数据
@@ -163,7 +163,7 @@ public class DeviceMessageHandler {
                 log.error("更新Redis属性失败，设备ID：[{}]", device.getId(), e);
             }
             // property_* 所有属性信息,保存单独物模型数据到 ES
-            this.saveSingleModelMessageToES(properties, device);
+//            this.saveSingleModelMessageToES(properties, device);
         }
     }
 
