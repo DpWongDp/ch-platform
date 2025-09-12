@@ -1742,6 +1742,11 @@ public class DeviceServiceImpl implements DeviceService {
         return resultPage;
     }
 
+    @Override
+    public void updateDeviceStateByDeviceCode(List<String> deviceCodeList, List<String> state) {
+        deviceMapper.updateStateByDeviceCode(deviceCodeList, state);
+    }
+
     /**
      * 根据前端传入的 categoryCode 字符串（支持逗号分隔）查询所有匹配的分类 ID 列表
      *

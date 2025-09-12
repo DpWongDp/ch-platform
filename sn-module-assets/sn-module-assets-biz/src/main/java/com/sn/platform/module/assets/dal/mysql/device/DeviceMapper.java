@@ -251,4 +251,9 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * 设置 group_concat_max_len 参数
      */
     void setGroupConcatMaxLen();
+
+    /**
+     * 根据设备编号更新设备在离线状态
+     */
+    void updateStateByDeviceCode(@Param(value = "deviceCodeList") List<String> deviceCodeList, @Param(value = "state") List<String> state);
 }

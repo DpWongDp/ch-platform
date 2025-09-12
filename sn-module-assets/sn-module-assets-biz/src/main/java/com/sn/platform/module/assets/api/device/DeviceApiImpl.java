@@ -8,6 +8,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.annotation.InterceptorIgnore;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -996,5 +997,12 @@ public class DeviceApiImpl implements DeviceApi {
     @Override
     public CommonResult<PageResult<DeviceOfflineStatusDTO>> deviceOfflineList(String categoryCode, Integer pageNum, Integer pageSize) {
         return CommonResult.success(deviceService.getOfflineDevicePage(categoryCode, pageNum, pageSize));
+    }
+
+    @TenantIgnore
+    @Override
+    public CommonResult<String> updateDeviceStatusBatch(List<String> deviceCode, List<String> state) {
+        deviceService.updateDeviceStateByDeviceCode(deviceCode, state);
+        return CommonResult.success("设备状态更新完成");
     }
 }

@@ -275,4 +275,9 @@ public interface DeviceApi {
     CommonResult<PageResult<DeviceOfflineStatusDTO>> deviceOfflineList(@RequestParam(value = "categoryCode", required = false) String categoryCode,
                                                                              @RequestParam(value = "pageNum") Integer pageNum,
                                                                              @RequestParam(value = "pageSize") Integer pageSize);
+
+    @Operation(summary = "根据设备编号更新设备状态（MQTT建立断开连接使用）")
+    @GetMapping(PREFIX + "/update-device-status")
+    CommonResult<String> updateDeviceStatusBatch(@RequestParam(value = "deviceCodeList") List<String> deviceCode,
+                                            @RequestParam(value = "state") List<String> state);
 }

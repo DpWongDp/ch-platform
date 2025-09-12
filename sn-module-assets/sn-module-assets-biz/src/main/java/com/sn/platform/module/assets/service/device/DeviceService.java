@@ -420,4 +420,12 @@ public interface DeviceService {
      * @return 重点设备房
      */
     PageResult<DeviceOfflineStatusDTO> getOfflineDevicePage(String categoryCode, Integer pageNum, Integer pageSize);
+
+    /**
+     * 更新设备信息
+     * 只更新设备信息，不做其他处理
+     * @param deviceCodeList 设备编码集合
+     * @param state 设备状态
+     */
+    void updateDeviceStateByDeviceCode(List<String> deviceCodeList, List<String> state);
 }
