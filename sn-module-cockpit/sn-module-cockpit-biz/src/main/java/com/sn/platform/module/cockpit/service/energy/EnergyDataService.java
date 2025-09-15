@@ -51,18 +51,21 @@ public class EnergyDataService {
     @Qualifier("energyCacheManager")
     private CacheManager cacheManager;
 
-
-
-    // 移除@Cacheable注解
     public String getCachedEnergyData(String deviceLocationCode, Integer energyType, Integer interval, String locationId, Long tenantId) {
 
-        // 1. 根据interval选择缓存名称
+        // 1. 检查是否需要缓存
         String cacheName = determineCacheName(interval);
 
-        // 2. 构建缓存key
+        // 如果不需要缓存，直接执行业务逻辑
+        if (cacheName == null) {
+            log.info("该时间级别不使用缓存，直接查询 - interval: {}", interval);
+            return executeEnergyDataBusinessLogic(deviceLocationCode, energyType, interval, locationId, tenantId);
+        }
+
+        // 2. 构建缓存key（仅对需要缓存的情况）
         String cacheKey = buildCacheKey(deviceLocationCode, energyType, interval, locationId, tenantId);
 
-        // 🔥 3. 验证缓存管理器和配置
+        // 3. 验证缓存管理器和配置
         log.info("缓存信息 - CacheManager类型: {}, 缓存名称: {}",
                 cacheManager.getClass().getSimpleName(), cacheName);
 
@@ -74,7 +77,7 @@ public class EnergyDataService {
 
             String cachedResult = cache.get(cacheKey, String.class);
             if (cachedResult != null) {
-                log.info("缓存命中 - cacheName: {}, 预期TTL: {}, key: {}",
+                log.info("缓存命中 - cacheName: {}, TTL: {}, key: {}",
                         cacheName, getCacheTTLDescription(interval), cacheKey);
                 return cachedResult;
             }
@@ -83,7 +86,7 @@ public class EnergyDataService {
         }
 
         // 5. 缓存未命中，执行业务逻辑
-        log.info("缓存未命中，执行查询 - cacheName: {}, 预期TTL: {}",
+        log.info("缓存未命中，执行查询 - cacheName: {}, TTL: {}",
                 cacheName, getCacheTTLDescription(interval));
 
         String result = executeEnergyDataBusinessLogic(deviceLocationCode, energyType, interval, locationId, tenantId);
@@ -91,10 +94,9 @@ public class EnergyDataService {
         // 6. 将结果存入缓存
         if (cache != null && result != null) {
             cache.put(cacheKey, result);
-            log.info("数据已缓存 - cacheName: {}, 预期TTL: {}, dataLength: {}",
+            log.info("数据已缓存 - cacheName: {}, TTL: {}, dataLength: {}",
                     cacheName, getCacheTTLDescription(interval), result.length());
 
-            // 验证实际的Redis过期时间
             verifyRedisTTL(cacheName, cacheKey);
         }
 
@@ -102,7 +104,7 @@ public class EnergyDataService {
     }
 
     /**
-     * 🔥 验证Redis中的实际TTL
+     *  验证Redis中的实际TTL
      */
     private void verifyRedisTTL(String cacheName, String cacheKey) {
         try {
@@ -116,13 +118,13 @@ public class EnergyDataService {
 
     /**
      * 根据interval确定缓存名称
+     * 保留日级和月级缓存，只去掉小时级缓存以提高实时性
      */
     private String determineCacheName(Integer interval) {
         switch (interval) {
-            case 0: return "energyData_0";      // 5分钟缓存
-            case 1: return "energyData_1";      // 1小时缓存
-            case 3: return "energyData_3";      // 1天缓存
-            default: return "energyData_default"; // 60秒缓存
+            case 1: return "energyData_1";      // 日级别：1小时缓存
+            case 3: return "energyData_3";      // 月级别：1天缓存
+            default: return null;               // 小时级别不使用缓存
         }
     }
 
@@ -138,19 +140,16 @@ public class EnergyDataService {
      * 获取缓存TTL描述
      */
     private String getCacheTTLDescription(Integer interval) {
-        switch (interval) {
-            case 0: return "5分钟";
-            case 1: return "1小时";
-            case 3: return "1天";
-            default: return "60秒";
-        }
+        return switch (interval) {
+            case 1 -> "1小时";
+            case 3 -> "1天";
+            default -> "无缓存";
+        };
     }
-
     /**
      * 执行能源数据业务逻辑
      */
     private String executeEnergyDataBusinessLogic(String deviceLocationCode, Integer energyType, Integer interval, String locationId, Long tenantId) {
-        // 您原有的业务逻辑代码
         LocalDateTime[] date;
         String dateFormat;
         String esInterval;

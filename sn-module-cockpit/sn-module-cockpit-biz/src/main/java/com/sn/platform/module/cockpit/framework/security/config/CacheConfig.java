@@ -35,14 +35,16 @@ public class CacheConfig {
         // 专门的缓存配置
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
 
-        // 关键：确保缓存名称和TTL配置
-        cacheConfigurations.put("energyData_0", defaultConfig.entryTtl(Duration.ofMinutes(5)));    // 5分钟 = 300秒
-        cacheConfigurations.put("energyData_1", defaultConfig.entryTtl(Duration.ofHours(1)));      // 1小时 = 3600秒
-        cacheConfigurations.put("energyData_3", defaultConfig.entryTtl(Duration.ofDays(1)));       // 1天 = 86400秒
-        cacheConfigurations.put("energyData_default", defaultConfig.entryTtl(Duration.ofSeconds(60))); // 60秒
+        // 保留日级和月级缓存，去掉小时级缓存
+        cacheConfigurations.put("energyData_1", defaultConfig.entryTtl(Duration.ofSeconds(15)));      // 日级别：15s缓存
+        cacheConfigurations.put("energyData_3", defaultConfig.entryTtl(Duration.ofDays(1)));       // 月级别：1天缓存
 
-        //  添加详细日志验证配置
-        log.info("缓存配置详情：");
+        // 保留其他业务缓存
+        cacheConfigurations.put("energyRanking", defaultConfig.entryTtl(Duration.ofSeconds(30)));
+        cacheConfigurations.put("energyItemization", defaultConfig.entryTtl(Duration.ofSeconds(30)));
+
+        // 添加详细日志验证配置
+        log.info("缓存配置详情（已移除小时级缓存，保留日级和月级缓存）：");
         cacheConfigurations.forEach((cacheName, config) -> {
             Duration ttl = config.getTtl();
             log.info("  {} -> TTL: {}秒 ({})", cacheName, ttl.getSeconds(), formatDuration(ttl));
@@ -54,7 +56,7 @@ public class CacheConfig {
                 .transactionAware()
                 .build();
 
-        log.info("energyCacheManager 创建完成");
+        log.info("energyCacheManager 创建完成 - 平衡了性能和实时性");
         return cacheManager;
     }
 
