@@ -2,7 +2,6 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
-import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.enums.device.DeviceStatusEnum;
 import com.sn.platform.module.cockpit.service.device.DeviceStatusBatchProcessor;
 import jakarta.annotation.security.PermitAll;
@@ -20,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/cockpit/bim")
 public class DeviceWebHookController {
 
-    private final DeviceApi deviceApi;
     private final DeviceStatusBatchProcessor batchProcessor;
 
     @PostMapping(value = "/online/handler")

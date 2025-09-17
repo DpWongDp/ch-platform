@@ -186,6 +186,13 @@
             <artifactId>sn-module-emergency-api</artifactId>
             <version>${revision}</version>
         </dependency>
+
+        <!-- 消息队列相关 -->
+        <dependency>
+            <groupId>com.sn.platform</groupId>
+            <artifactId>sn-spring-boot-starter-mq</artifactId>
+        </dependency>
+
     </dependencies>
     <build>
         <!-- 设置构建的 jar 包名 -->

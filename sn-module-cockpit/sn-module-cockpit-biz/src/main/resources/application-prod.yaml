@@ -84,6 +84,15 @@ spring:
           name-server: 192.168.7.17:9876 # RocketMQ Namesrv 地址
       binding-retry-interval: 7200 # 消息绑定重试间隔时间，单位：秒，默认为 30 秒。考虑到本地可能不启动 RocketMQ 服务，设置为 2 小时
 
+rocketmq:
+  name-server: 192.168.7.17:9876
+  producer:
+    group: device-status-producer-group
+    send-message-timeout: 10000
+    retry-times-when-send-failed: 2
+  consumer:
+    consume-timeout: 30000
+    max-reconsume-times: 3
 --- #################### 定时任务相关配置 ####################
 xxl:
   job:
