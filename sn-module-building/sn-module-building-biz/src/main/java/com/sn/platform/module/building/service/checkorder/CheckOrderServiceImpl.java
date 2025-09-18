@@ -467,7 +467,8 @@ public class CheckOrderServiceImpl implements CheckOrderService {
                     .setUserType(UserTypeEnum.ADMIN.getValue()));
 
             // 检查是否超时未完成
-            if (!order.getCompleteEndTime().plusHours(48).isBefore(now)) {
+            LocalDateTime expireTime = order.getCompleteEndTime().plusHours(48);
+            if (now.isAfter(expireTime)) {
                 // 更新工单状态为超时未完成
                 order.setStatus(DictTypeConstants.TIMEOUT_NOT_COMPLETED_STATUS);
                 checkOrderMapper.updateById(order);
