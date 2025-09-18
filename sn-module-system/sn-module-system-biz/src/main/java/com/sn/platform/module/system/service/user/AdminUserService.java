@@ -218,4 +218,10 @@ public interface AdminUserService {
      * @return 用户信息
      */
     AdminUserDO getProcessUser();
+
+    /**
+     * 根据租户id获取流程默认发起人(过滤数据权限)
+     * @return 用户信息
+     */
+    AdminUserDO getProcessUserWithOutDpm();
 }

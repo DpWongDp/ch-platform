@@ -9,6 +9,9 @@ import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+import java.util.Set;
+
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
 @RestController // 提供 RESTful API 接口，给 Feign 调用
@@ -36,4 +39,8 @@ public class NotifyMessageSendApiImpl implements NotifyMessageSendApi {
                 reqDTO.getTemplateCode(), reqDTO.getTemplateParams()));
     }
 
+    @Override
+    public CommonResult<Set<String>> getExistingNotifyOrderIds(Long userId, String templateCode, List<String> orderIds) {
+        return CommonResult.success(notifySendService.getExistingNotifyOrderIds(userId, templateCode, orderIds));
+    }
 }

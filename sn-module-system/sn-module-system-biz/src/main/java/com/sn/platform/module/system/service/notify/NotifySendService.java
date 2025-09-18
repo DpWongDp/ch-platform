@@ -4,6 +4,7 @@ import com.sn.platform.module.system.api.notify.dto.SendResultDTO;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 站内信发送 Service 接口
@@ -62,4 +63,13 @@ public interface NotifySendService {
      * @return 发送结果
      */
     SendResultDTO sendBatchNotifyToAdmin(List<Long> userIds, String templateCode, Map<String, Object> templateParams);
+
+    /**
+     * 批量检查是否已存在相同工单的提醒
+     * @param userId 用户ID
+     * @param templateCode 模板编码
+     * @param orderIds 工单ID列表
+     * @return 已存在提醒的工单ID集合
+     */
+    Set<String> getExistingNotifyOrderIds(Long userId, String templateCode, List<String> orderIds);
 }

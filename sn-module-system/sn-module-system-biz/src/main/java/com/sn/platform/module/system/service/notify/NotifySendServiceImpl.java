@@ -3,18 +3,18 @@ package com.sn.platform.module.system.service.notify;
 import com.google.common.annotations.VisibleForTesting;
 import com.sn.platform.framework.common.enums.CommonStatusEnum;
 import com.sn.platform.framework.common.enums.UserTypeEnum;
+import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.system.api.notify.dto.SendResultDTO;
+import com.sn.platform.module.system.dal.dataobject.notify.NotifyMessageDO;
 import com.sn.platform.module.system.dal.dataobject.notify.NotifyTemplateDO;
+import com.sn.platform.module.system.dal.mysql.notify.NotifyMessageMapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -36,6 +36,9 @@ public class NotifySendServiceImpl implements NotifySendService {
 
     @Resource
     private NotifyMessageService notifyMessageService;
+
+    @Resource
+    private NotifyMessageMapper notifyMessageMapper;
 
     @Override
     public Long sendSingleNotifyToAdmin(Long userId, String templateCode, Map<String, Object> templateParams) {
@@ -122,5 +125,27 @@ public class NotifySendServiceImpl implements NotifySendService {
                 throw exception(NOTIFY_SEND_TEMPLATE_PARAM_MISS, key);
             }
         });
+    }
+
+    @Override
+    public Set<String> getExistingNotifyOrderIds(Long userId, String templateCode, List<String> orderIds) {
+        if (CollectionUtils.isEmpty(orderIds)) {
+            return Collections.emptySet();
+        }
+
+        List<NotifyMessageDO> messages = notifyMessageMapper.selectList(
+                new LambdaQueryWrapperX<NotifyMessageDO>()
+                        .eq(NotifyMessageDO::getUserId, userId)
+                        .eq(NotifyMessageDO::getTemplateCode, templateCode)
+        );
+
+        return messages.stream()
+                .map(msg -> extractOrderIdFromParams(msg.getTemplateParams()))
+                .filter(orderIds::contains)
+                .collect(Collectors.toSet());
+    }
+
+    private String extractOrderIdFromParams(Map<String, Object> params) {
+        return params != null ? (String) params.get("orderId") : null;
     }
 }

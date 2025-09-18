@@ -133,4 +133,11 @@ public interface AdminUserApi extends AutoTransable<AdminUserRespDTO> {
     @Operation(summary = "查询流程默认发起人")
     CommonResult<AdminUserRespDTO> getProcessUser();
 
+    /**
+     * 查询流程默认发起人（过滤数据权限）
+     * @return 未登录状态下的流程默认发起人
+     */
+    @GetMapping(PREFIX + "/get-process-user-without-dpm")
+    @Operation(summary = "查询流程默认发起人")
+    CommonResult<AdminUserRespDTO> getProcessUserWithOutDpm();
 }

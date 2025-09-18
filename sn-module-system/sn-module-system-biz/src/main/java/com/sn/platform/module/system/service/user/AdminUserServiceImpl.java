@@ -16,6 +16,7 @@ import com.sn.platform.framework.common.exception.ServiceException;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.collection.CollectionUtils;
 import com.sn.platform.framework.common.util.object.BeanUtils;
+import com.sn.platform.framework.datapermission.core.annotation.DataPermission;
 import com.sn.platform.framework.datapermission.core.util.DataPermissionUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.infra.api.config.ConfigApi;
@@ -566,5 +567,11 @@ public class AdminUserServiceImpl implements AdminUserService {
             return null;
         }
         return adminUserDOList.get(RandomUtil.randomInt(adminUserDOList.size()));
+    }
+
+    @DataPermission(enable = false)
+    @Override
+    public AdminUserDO getProcessUserWithOutDpm() {
+        return getProcessUser();
     }
 }

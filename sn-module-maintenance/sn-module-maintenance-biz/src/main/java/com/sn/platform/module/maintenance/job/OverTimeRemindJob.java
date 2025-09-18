@@ -24,19 +24,16 @@ import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
+import java.util.*;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 @Component
 @AllArgsConstructor
@@ -65,31 +62,31 @@ public class OverTimeRemindJob {
                 WorkOrderTypeEnum orderType = WorkOrderTypeEnum.fromOrderName(orderName);
                 switch (orderType) {
                     case MAINTENANCE:
-                        processOrders(
+                        processOrdersBatch(
                                 templateOrderService::getOrderListNeedRemind,
-                                this::handleTemplateOrder,
+                                this::extractTemplateOrderInfo,
                                 remindTime,
                                 orderType
                         );
                         break;
                     case INSPECTION:
-                        processOrders(
+                        processOrdersBatch(
                                 patrolOrderService::getOrderListNeedRemind,
-                                this::handlePatrolOrder,
+                                this::extractPatrolOrderInfo,
                                 remindTime,
                                 orderType
                         );
                         break;
                     case REPAIR:
-                        processOrders(
+                        processOrdersBatch(
                                 repairOrderService::getOrderNeedRemind,
-                                this::handleRepairOrder,
+                                this::extractRepairOrderInfo,
                                 remindTime,
                                 orderType
                         );
                         break;
                     case ALARM:
-                        handleAlarmOrders(remindTime);
+                        handleAlarmOrdersBatch(remindTime);
                         break;
                     default:
                         log.warn("未处理的工单类型: {}", orderType);
@@ -100,9 +97,10 @@ public class OverTimeRemindJob {
         });
     }
 
-    private <T> void processOrders(
+    // 批量处理方法（通用BPM工单）
+    private <T> void processOrdersBatch(
             Supplier<List<T>> orderSupplier,
-            BiConsumer<T, Integer> orderProcessor, // 改为BiConsumer
+            Function<T, OrderInfo> orderInfoExtractor,
             Integer remindTime,
             WorkOrderTypeEnum orderType
     ) {
@@ -112,142 +110,180 @@ public class OverTimeRemindJob {
             return;
         }
 
-        orders.forEach(order -> {
-            try {
-                orderProcessor.accept(order, remindTime); // 传递remindTime
-            } catch (Exception e) {
-                log.error("处理{}时发生异常", orderType.getOrderName(), e);
-            }
+        // 按租户分组处理
+        Map<Long, List<T>> ordersByTenant = orders.stream()
+                .collect(Collectors.groupingBy(order -> orderInfoExtractor.apply(order).getTenantId()));
+
+        ordersByTenant.forEach((tenantId, tenantOrders) -> {
+            processTenantOrdersBatch(tenantOrders, orderInfoExtractor, remindTime, orderType, tenantId);
         });
     }
 
-    // 维保工单处理 - 现在接受remindTime参数
-    private void handleTemplateOrder(TemplateOrderDO order, Integer remindTime) {
-        processOrder(
-                () -> Long.valueOf(order.getTenantId()),
-                order::getInstanceId,
-                taskInstance -> {
-                    if (shouldRemind(taskInstance.getStartTime(), remindTime)) {
-                        sendNotification(
-                                Long.valueOf(taskInstance.getAssignee()),
-                                String.valueOf(order.getId()),
-                                WorkOrderTypeEnum.MAINTENANCE
-                        );
-                    }
-                }
-        );
-    }
-
-    // 巡检工单处理 - 现在接受remindTime参数
-    private void handlePatrolOrder(PatrolOrderDO order, Integer remindTime) {
-        processOrder(
-                () -> Long.valueOf(order.getTenantId()),
-                order::getInstanceId,
-                taskInstance -> {
-                    if (shouldRemind(taskInstance.getStartTime(), remindTime)) {
-                        sendNotification(
-                                Long.valueOf(taskInstance.getAssignee()),
-                                String.valueOf(order.getId()),
-                                WorkOrderTypeEnum.INSPECTION
-                        );
-                    }
-                }
-        );
-    }
-
-    // 维修工单处理 - 现在接受remindTime参数
-    private void handleRepairOrder(RepairOrderDO order, Integer remindTime) {
-        processOrder(
-                order::getTenantId,
-                order::getInstanceId,
-                taskInstance -> {
-                    if (shouldRemind(taskInstance.getStartTime(), remindTime)) {
-                        sendNotification(
-                                Long.valueOf(taskInstance.getAssignee()),
-                                String.valueOf(order.getId()),
-                                WorkOrderTypeEnum.REPAIR
-                        );
-                    }
-                }
-        );
-    }
-
-    // 工单处理逻辑 - 现在只需要传递Consumer
-    private void processOrder(
-            Supplier<Long> tenantIdSupplier,
-            Supplier<String> instanceIdSupplier,
-            Consumer<BpmProcessTaskInstanceDTO> notificationSender
+    // 租户级别批量处理（BPM工单）
+    private <T> void processTenantOrdersBatch(
+            List<T> orders,
+            Function<T, OrderInfo> orderInfoExtractor,
+            Integer remindTime,
+            WorkOrderTypeEnum orderType,
+            Long tenantId
     ) {
-        Long tenantId = tenantIdSupplier.get();
         TenantContextHolder.setTenantId(tenantId);
         TenantContextHolder.setIgnore(false);
 
         try {
-            // 设置流程发起人
-            AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
+            // 设置用户上下文
+            AdminUserRespDTO userRespDTO = adminUserApi.getProcessUserWithOutDpm().getUncheckedData();
             LoginUser loginUser = new LoginUser();
             loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
             loginUser.setId(userRespDTO.getId());
             SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
 
-            // 获取任务实例
-            String instanceId = instanceIdSupplier.get();
-            List<BpmProcessTaskInstanceDTO> taskInstances = bpmInstanceBizApi.getTaskInstance(instanceId).getCheckedData();
+            // 收集所有需要检查的工单信息
+            Map<Long, List<String>> userOrderMap = new HashMap<>();
+            Map<String, OrderRemindInfo> orderRemindMap = new HashMap<>();
 
-            if (CollectionUtils.isEmpty(taskInstances)) {
-                log.warn("未找到任务实例: {}", instanceId);
+            for (T order : orders) {
+                OrderInfo orderInfo = orderInfoExtractor.apply(order);
+
+                // 获取BPM任务实例
+                List<BpmProcessTaskInstanceDTO> taskInstances = bpmInstanceBizApi
+                        .getTaskInstance(orderInfo.getInstanceId()).getCheckedData();
+
+                if (CollectionUtils.isEmpty(taskInstances)) {
+                    log.warn("未找到任务实例: {}", orderInfo.getInstanceId());
+                    continue;
+                }
+
+                BpmProcessTaskInstanceDTO taskInstance = taskInstances.get(0);
+                if (shouldRemind(taskInstance.getStartTime(), remindTime)) {
+                    Long userId = Long.valueOf(taskInstance.getAssignee());
+                    String orderId = orderInfo.getOrderId();
+
+                    userOrderMap.computeIfAbsent(userId, k -> new ArrayList<>()).add(orderId);
+                    orderRemindMap.put(orderId, new OrderRemindInfo(userId, orderId, orderType));
+                }
+            }
+
+            if (userOrderMap.isEmpty()) {
+                log.debug("租户{}没有需要提醒的{}", tenantId, orderType.getOrderName());
                 return;
             }
 
-            // 直接使用notificationSender回调
-            notificationSender.accept(taskInstances.get(0));
+            // 批量检查已存在的提醒
+            userOrderMap.forEach((userId, orderIds) -> {
+                Set<String> existingOrderIds = notifyMessageSendApi
+                        .getExistingNotifyOrderIds(userId, "OVER_TIME_ORDER", orderIds)
+                        .getCheckedData();
+
+                // 发送不存在的提醒
+                int newNotifications = 0;
+                for (String orderId : orderIds) {
+                    if (!existingOrderIds.contains(orderId)) {
+                        OrderRemindInfo remindInfo = orderRemindMap.get(orderId);
+                        sendNotificationDirect(remindInfo.getUserId(), remindInfo.getOrderId(), remindInfo.getOrderType());
+                        newNotifications++;
+                    }
+                }
+
+                log.info("租户{}，用户{}：{}{}个，已存在提醒{}个，新发送{}个",
+                        tenantId, userId, orderType.getOrderName(), orderIds.size(),
+                        existingOrderIds.size(), newNotifications);
+            });
+
         } catch (Exception e) {
-            log.error("处理租户{}的工单时发生异常", tenantId, e);
+            log.error("批量处理租户{}的{}时发生异常", tenantId, orderType.getOrderName(), e);
         } finally {
             TenantContextHolder.clear();
         }
     }
 
-    // 告警工单处理 - 已添加租户上下文
-    private void handleAlarmOrders(Integer remindTime) {
+    // 告警工单批量处理方法
+    private void handleAlarmOrdersBatch(Integer remindTime) {
         List<AlarmOrderRespDTO> alarmOrderList = Optional.ofNullable(
                 securityApi.getUnfinishedOrder().getCheckedData()
         ).orElse(Collections.emptyList());
 
-        alarmOrderList.forEach(order -> {
-            // 获取租户ID（根据实际情况调整）
-            String tenantId = order.getTenantId();
+        if (alarmOrderList.isEmpty()) {
+            log.debug("未找到需要处理的告警工单");
+            return;
+        }
 
-            TenantContextHolder.setTenantId(Long.valueOf(tenantId));
-            TenantContextHolder.setIgnore(false);
+        // 按租户分组处理
+        Map<String, List<AlarmOrderRespDTO>> ordersByTenant = alarmOrderList.stream()
+                .collect(Collectors.groupingBy(AlarmOrderRespDTO::getTenantId));
 
-            try {
-                // 设置用户上下文（与BPM工单一致）
-                AdminUserRespDTO userRespDTO = adminUserApi.getProcessUser().getUncheckedData();
-                if (userRespDTO != null) {
-                    LoginUser loginUser = new LoginUser();
-                    loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
-                    loginUser.setId(userRespDTO.getId());
-                    SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
-                }
-
-                if (shouldRemind(order.getCreateTime(), remindTime)) {
-                    sendNotification(
-                            Long.valueOf(order.getHandlerId()),
-                            order.getId(),
-                            WorkOrderTypeEnum.ALARM
-                    );
-                }
-            } catch (Exception e) {
-                log.error("处理告警工单{}时发生异常", order.getId(), e);
-            } finally {
-                TenantContextHolder.clear();
-            }
+        ordersByTenant.forEach((tenantId, tenantOrders) -> {
+            processAlarmOrdersByTenant(tenantOrders, remindTime, tenantId);
         });
     }
 
-    // 发送通知
-    private void sendNotification(Long userId, String orderId, WorkOrderTypeEnum orderType) {
+    // 租户级别告警工单批量处理
+    private void processAlarmOrdersByTenant(
+            List<AlarmOrderRespDTO> alarmOrders,
+            Integer remindTime,
+            String tenantId
+    ) {
+        TenantContextHolder.setTenantId(Long.valueOf(tenantId));
+        TenantContextHolder.setIgnore(false);
+
+        try {
+            // 设置用户上下文
+            AdminUserRespDTO userRespDTO = adminUserApi.getProcessUserWithOutDpm().getUncheckedData();
+            if (userRespDTO != null) {
+                LoginUser loginUser = new LoginUser();
+                loginUser.setUserType(UserTypeEnum.ADMIN.getValue());
+                loginUser.setId(userRespDTO.getId());
+                SecurityFrameworkUtils.setLoginUserNoRequest(loginUser);
+            }
+
+            // 收集需要提醒的告警工单信息
+            Map<Long, List<String>> userOrderMap = new HashMap<>();
+            Map<String, AlarmRemindInfo> alarmRemindMap = new HashMap<>();
+
+            for (AlarmOrderRespDTO order : alarmOrders) {
+                if (shouldRemind(order.getCreateTime(), remindTime)) {
+                    Long userId = Long.valueOf(order.getHandlerId());
+                    String orderId = order.getId();
+
+                    userOrderMap.computeIfAbsent(userId, k -> new ArrayList<>()).add(orderId);
+                    alarmRemindMap.put(orderId, new AlarmRemindInfo(userId, orderId, order));
+                }
+            }
+
+            if (userOrderMap.isEmpty()) {
+                log.debug("租户{}没有需要提醒的告警工单", tenantId);
+                return;
+            }
+
+            // 批量检查已存在的提醒
+            userOrderMap.forEach((userId, orderIds) -> {
+                Set<String> existingOrderIds = notifyMessageSendApi
+                        .getExistingNotifyOrderIds(userId, "OVER_TIME_ORDER", orderIds)
+                        .getCheckedData();
+
+                // 发送不存在的提醒
+                int newNotifications = 0;
+                for (String orderId : orderIds) {
+                    if (!existingOrderIds.contains(orderId)) {
+                        AlarmRemindInfo remindInfo = alarmRemindMap.get(orderId);
+                        sendNotificationDirect(remindInfo.getUserId(), remindInfo.getOrderId(), WorkOrderTypeEnum.ALARM);
+                        newNotifications++;
+                    }
+                }
+
+                log.info("租户{}，用户{}：告警工单{}个，已存在提醒{}个，新发送{}个",
+                        tenantId, userId, orderIds.size(), existingOrderIds.size(), newNotifications);
+            });
+
+        } catch (Exception e) {
+            log.error("批量处理租户{}的告警工单时发生异常", tenantId, e);
+        } finally {
+            TenantContextHolder.clear();
+        }
+    }
+
+    // 直接发送通知（不再检查重复）
+    private void sendNotificationDirect(Long userId, String orderId, WorkOrderTypeEnum orderType) {
         NotifySendSingleToUserReqDTO reqDTO = new NotifySendSingleToUserReqDTO();
         reqDTO.setUserId(userId);
         reqDTO.setTemplateCode("OVER_TIME_ORDER");
@@ -274,5 +310,43 @@ public class OverTimeRemindJob {
         }
 
         return startTime.plusMinutes(remindTime).isBefore(LocalDateTime.now());
+    }
+
+    // 信息提取方法
+    private OrderInfo extractTemplateOrderInfo(TemplateOrderDO order) {
+        return new OrderInfo(Long.valueOf(order.getTenantId()), order.getInstanceId(), String.valueOf(order.getId()));
+    }
+
+    private OrderInfo extractPatrolOrderInfo(PatrolOrderDO order) {
+        return new OrderInfo(Long.valueOf(order.getTenantId()), order.getInstanceId(), String.valueOf(order.getId()));
+    }
+
+    private OrderInfo extractRepairOrderInfo(RepairOrderDO order) {
+        return new OrderInfo(order.getTenantId(), order.getInstanceId(), String.valueOf(order.getId()));
+    }
+
+    // 辅助类
+    @Data
+    @AllArgsConstructor
+    private static class OrderInfo {
+        private Long tenantId;
+        private String instanceId;
+        private String orderId;
+    }
+
+    @Data
+    @AllArgsConstructor
+    private static class OrderRemindInfo {
+        private Long userId;
+        private String orderId;
+        private WorkOrderTypeEnum orderType;
+    }
+
+    @Data
+    @AllArgsConstructor
+    private static class AlarmRemindInfo {
+        private Long userId;
+        private String orderId;
+        private AlarmOrderRespDTO alarmOrder;
     }
 }

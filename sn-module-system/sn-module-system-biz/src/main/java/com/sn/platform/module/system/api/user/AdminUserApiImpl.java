@@ -126,4 +126,8 @@ public class AdminUserApiImpl implements AdminUserApi {
         return success(UserConvert.INSTANCE.convert4(userService.getProcessUser()));
     }
 
+    @Override
+    public CommonResult<AdminUserRespDTO> getProcessUserWithOutDpm() {
+        return success(UserConvert.INSTANCE.convert4(userService.getProcessUserWithOutDpm()));
+    }
 }
