@@ -1,6 +1,8 @@
 package com.sn.platform.module.assets.mq.consumer;
 
+import com.sn.platform.framework.common.message.BatchDeviceStatusMessage;
 import com.sn.platform.framework.common.message.DeviceStatusChangeMessage;
+import com.sn.platform.framework.common.message.DeviceStatusMessage;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.service.device.DeviceService;
 import lombok.Data;
@@ -11,10 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -26,12 +25,12 @@ import java.util.stream.Collectors;
         maxReconsumeTimes = 3,
         consumeTimeout = 30000L
 )
-public class DeviceStatusConsumer implements RocketMQListener<DeviceStatusChangeMessage> {
+public class DeviceStatusConsumer implements RocketMQListener<BatchDeviceStatusMessage> {
 
     @Autowired
     private DeviceService deviceService;
 
-    // 使用ConcurrentHashMap保证线程安全（消费者可能多线程）
+    // 使用ConcurrentHashMap保证线程安全
     private final Map<String, DeviceStatusInfo> deviceStatusBuffer = new ConcurrentHashMap<>();
 
     // 批处理配置
@@ -55,33 +54,62 @@ public class DeviceStatusConsumer implements RocketMQListener<DeviceStatusChange
     }
 
     /**
-     * 消费单条消息，加入批处理缓冲区
+     * 消费批量消息
      */
     @Override
-    public void onMessage(DeviceStatusChangeMessage message) {
+    public void onMessage(BatchDeviceStatusMessage batchMessage) {
         try {
-            // 相同设备的状态会覆盖，保留最新状态
-            DeviceStatusInfo statusInfo = new DeviceStatusInfo(
-                    message.getClientId(),
-                    message.getStatus(),
-                    message.getEventTimestamp()
-            );
+            log.info("接收批量设备状态变更消息，批量大小: {}", batchMessage.getBatchSize());
 
-            deviceStatusBuffer.put(message.getClientId(), statusInfo);
+            // 处理批量消息中的每一条
+            for (DeviceStatusMessage message : batchMessage.getMessages()) {
+                // 转换为原来的消息格式
+                DeviceStatusChangeMessage changeMessage = convertToChangeMessage(message);
 
-            log.debug("接收设备状态变更消息，设备: {}, 状态: {}, 当前缓冲区大小: {}",
-                    message.getClientId(), message.getStatus(), deviceStatusBuffer.size());
+                // 使用原来的逻辑处理单条消息（加入缓冲区）
+                processMessage(changeMessage);
+            }
 
-            // 达到批次大小且满足调用间隔，立即处理
+            // 检查是否需要立即处理
             if (deviceStatusBuffer.size() >= BATCH_SIZE &&
                     System.currentTimeMillis() - lastCallTime > MIN_CALL_INTERVAL) {
                 processBatchUpdate();
             }
 
+            log.debug("批量消息处理完成，当前缓冲区大小: {}", deviceStatusBuffer.size());
+
         } catch (Exception e) {
-            log.error("处理设备状态变更消息失败，设备: {}", message.getClientId(), e);
-            throw e; // 抛出异常触发重试
+            log.error("处理批量设备状态变更消息失败", e);
+            throw e;
         }
+    }
+
+    /**
+     * 转换消息格式
+     */
+    private DeviceStatusChangeMessage convertToChangeMessage(DeviceStatusMessage message) {
+        DeviceStatusChangeMessage changeMessage = new DeviceStatusChangeMessage();
+        changeMessage.setClientId(message.getDeviceId());
+        changeMessage.setStatus(message.getStatus());
+        changeMessage.setEventTimestamp(message.getTimestamp());
+        return changeMessage;
+    }
+
+    /**
+     * 处理单条消息（原来的逻辑）
+     */
+    private void processMessage(DeviceStatusChangeMessage message) {
+        // 相同设备的状态会覆盖，保留最新状态
+        DeviceStatusInfo statusInfo = new DeviceStatusInfo(
+                message.getClientId(),
+                message.getStatus(),
+                message.getEventTimestamp()
+        );
+
+        deviceStatusBuffer.put(message.getClientId(), statusInfo);
+
+        log.debug("处理设备状态变更消息，设备: {}, 状态: {}, 当前缓冲区大小: {}",
+                message.getClientId(), message.getStatus(), deviceStatusBuffer.size());
     }
 
     /**
@@ -129,7 +157,7 @@ public class DeviceStatusConsumer implements RocketMQListener<DeviceStatusChange
                 TenantContextHolder.setIgnore(true);
                 deviceService.updateDeviceStateByDeviceCode(deviceCodeList, stateList);
                 log.info("批量更新设备状态成功，设备数量: {}", currentBatch.size());
-            } catch (Exception e){
+            } catch (Exception e) {
                 log.error("批量更新设备状态失败: {}", e.getMessage());
                 // 失败时重新加入缓冲区
                 deviceStatusBuffer.putAll(currentBatch);

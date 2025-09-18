@@ -39,10 +39,10 @@ public class DeviceWebHookController {
             Long timestamp = jsonObject.getLong("timestamp");
 
             if ("client.connected".equals(event)) {
-                batchProcessor.addStatusChange(clientId, DeviceStatusEnum.ONLINE.getValue(), timestamp);
+                batchProcessor.addStatusChange(clientId, DeviceStatusEnum.ONLINE.getValue());
                 log.debug("设备上线事件加入队列 - ClientID: {}", clientId);
             } else if ("client.disconnected".equals(event)) {
-                batchProcessor.addStatusChange(clientId, DeviceStatusEnum.OFFLINE.getValue(), timestamp);
+                batchProcessor.addStatusChange(clientId, DeviceStatusEnum.OFFLINE.getValue());
                 log.debug("设备离线事件加入队列 - ClientID: {}", clientId);
             } else {
                 log.warn("未知的事件类型: {}", event);
