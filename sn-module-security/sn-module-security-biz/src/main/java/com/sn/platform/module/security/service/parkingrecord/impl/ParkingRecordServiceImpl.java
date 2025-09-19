@@ -295,7 +295,7 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
                         Long enter = parkingRecordMapper.selectCount(enterWrapper);
                         //统计出园数
                         LambdaQueryWrapper<ParkingRecordDO> exitWrapper = new LambdaQueryWrapperX<ParkingRecordDO>()
-                                .between(ParkingRecordDO::getOutTime, dateTimes[0], dateTimes[1])
+                                .between(ParkingRecordDO::getInTime, dateTimes[0], dateTimes[1])
                                 .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode());
                         if(StrUtil.isNotBlank(reqVO.getParkingCodes())){
                             exitWrapper.in(ParkingRecordDO::getParkCode, StrUtil.split(reqVO.getParkingCodes(), ","));
