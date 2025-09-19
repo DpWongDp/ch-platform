@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -234,7 +235,8 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
         do{
             DateTime thisDay = startDay;
             DateTime endDay = DateUtil.endOfDay(startDay);
-            dimension.add(DateUtil.format(startDay, "MM-dd"));
+            SimpleDateFormat sdf = new SimpleDateFormat("E", Locale.SIMPLIFIED_CHINESE);
+            dimension.add(sdf.format(startDay));
             //统计本次进园数
             LambdaQueryWrapper<ParkingRecordDO> enterWrapper = new LambdaQueryWrapperX<ParkingRecordDO>()
                     .between(ParkingRecordDO::getInTime, DateUtil.formatDateTime(thisDay), DateUtil.formatDateTime(endDay))
