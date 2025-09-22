@@ -328,9 +328,12 @@ public class CheckPlanServiceImpl implements CheckPlanService {
             log.error("[createPatrolOrderInfo] 当前盘点计划为空: [{}]", checkOrderSaveReqVO.getPlanId());
             return;
         }
+        //有效时长
+        Integer endPlusHour = Optional.ofNullable(patrolPlanDO.getPeriodOrderTime()).map(i -> i / 24).orElse(0);
         checkOrderSaveReqVO.setOrderNumber(PropertyEnum.PD.getAttr() + System.currentTimeMillis());
         checkOrderSaveReqVO.setPlanName(patrolPlanDO.getPlanName());
-        checkOrderSaveReqVO.setCompleteEndTime(patrolPlanDO.getPeriodEndTime());
+        //结束时间=有效时长+开始时间
+        checkOrderSaveReqVO.setCompleteEndTime(checkOrderSaveReqVO.getCompleteStartTime().plusHours(endPlusHour));
         checkOrderSaveReqVO.setPlanId(patrolPlanDO.getId());
         // 根据是否有处理人判断状态
         if (ObjectUtil.isNull(checkOrderSaveReqVO.getUserId())){
