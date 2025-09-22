@@ -97,7 +97,6 @@ public class MeetingServiceImpl implements MeetingService {
         List<MeetingRespVO> respVOS = new ArrayList<>();
         List<MeetingRespVO> resultList;
         // 2025年5月15日：只取状态为启用的会议室
-        pageReqVO.setStatus(1);
         List<MeetingDO> meetingList = meetingMapper.selectList(pageReqVO);
         List<String> existSpaceIds = new ArrayList<>();
         if (pageReqVO.getLocationId() != null) {

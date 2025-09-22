@@ -178,7 +178,7 @@
                 and d.device_name LIKE CONCAT('%',#{reqVO.deviceName,jdbcType=VARCHAR},'%')
             </if>
             <if test="reqVO.deviceCode != null and reqVO.deviceCode  !=''">
-                and (d.device_code = #{reqVO.deviceCode,jdbcType=VARCHAR} or d.third_id = #{reqVO.deviceCode,jdbcType=VARCHAR})
+                and d.device_code LIKE CONCAT('%',#{reqVO.deviceCode,jdbcType=VARCHAR},'%')
             </if>
             <if test="reqVO.thirdId != null and reqVO.thirdId  !=''">
                 and d.third_id LIKE CONCAT('%',#{reqVO.thirdId,jdbcType=VARCHAR},'%')
