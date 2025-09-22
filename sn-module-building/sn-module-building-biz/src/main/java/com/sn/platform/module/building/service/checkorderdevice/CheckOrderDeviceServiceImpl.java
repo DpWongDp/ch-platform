@@ -174,15 +174,15 @@ public class CheckOrderDeviceServiceImpl implements CheckOrderDeviceService {
                     excelRespVO.setPropertyName(account.getPropertyName());
                     excelRespVO.setTypeName(account.getRcategoryConfigDO().getTypeName());
                     if (ObjectUtil.isNotEmpty(account.getRfidConfigDO())){
-                        excelRespVO.setRfidCode(account.getRfidConfigDO().getRfidCode());
+                        //excelRespVO.setRfidCode(account.getRfidConfigDO().getRfidCode());
                     }
 
                     CommonResult<DictDataRespDTO> propertyCheckDeviceStatus = dictDataApi.getDictData("property_check_device_status", e.getStatus().toString());
                     if (propertyCheckDeviceStatus.isSuccess()){
                         excelRespVO.setStatusName(propertyCheckDeviceStatus.getData().getLabel());
                     }
-                    voList.add(excelRespVO);
                 }
+                voList.add(excelRespVO);
             });
         }
         return voList;

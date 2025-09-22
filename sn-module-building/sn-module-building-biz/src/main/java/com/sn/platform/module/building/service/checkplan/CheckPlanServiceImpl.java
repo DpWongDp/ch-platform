@@ -329,7 +329,11 @@ public class CheckPlanServiceImpl implements CheckPlanService {
             return;
         }
         //有效时长
-        Integer endPlusHour = Optional.ofNullable(patrolPlanDO.getPeriodOrderTime()).map(i -> i / 24).orElse(0);
+        int endPlusHour = Optional.ofNullable(patrolPlanDO.getPeriodOrderTime()).map(i -> i / 24).orElse(0);
+        //如果是日盘
+        if (Long.valueOf(4).equals(patrolPlanDO.getPatrolCycle())) {
+            endPlusHour = 1;
+        }
         checkOrderSaveReqVO.setOrderNumber(PropertyEnum.PD.getAttr() + System.currentTimeMillis());
         checkOrderSaveReqVO.setPlanName(patrolPlanDO.getPlanName());
         //结束时间=有效时长+开始时间

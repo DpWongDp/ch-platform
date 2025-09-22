@@ -1747,6 +1747,18 @@ public class DeviceServiceImpl implements DeviceService {
         deviceMapper.updateStateByDeviceCode(deviceCodeList, state);
     }
 
+    @Override
+    public DeviceRespVO getDeviceVo(String id) {
+        DeviceDO deviceDO = deviceMapper.selectById(id);
+        ProductCategoryDO productCategoryDO = productMapper.getCategoryById(deviceDO.getProductId());
+        DeviceRespVO deviceRespVO = DeviceConvert.INSTANCE.convert(deviceDO);
+        if (ObjectUtil.isNotNull(productCategoryDO)) {
+            deviceRespVO.setCategoryName(productCategoryDO.getCategoryName());
+            deviceRespVO.setCategoryCode(productCategoryDO.getCategoryCode());
+        }
+        return deviceRespVO;
+    }
+
     /**
      * 根据前端传入的 categoryCode 字符串（支持逗号分隔）查询所有匹配的分类 ID 列表
      *

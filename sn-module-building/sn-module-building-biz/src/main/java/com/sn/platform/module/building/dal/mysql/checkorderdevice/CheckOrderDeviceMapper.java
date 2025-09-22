@@ -46,7 +46,7 @@ public interface CheckOrderDeviceMapper extends BaseMapperX<CheckOrderDeviceDO> 
                 .leftJoin(CheckOrderDO.class, CheckOrderDO::getId, CheckOrderDeviceDO::getOrderId)
                 .eq(ObjectUtil.isNotEmpty(reqVO.getStatus()), CheckOrderDeviceDO::getStatus, reqVO.getStatus())
                 .like(ObjectUtil.isNotEmpty(reqVO.getPropertyCode()), AccountDO::getPropertyCode, reqVO.getPropertyCode())
-                .like(ObjectUtil.isNotEmpty(reqVO.getPlanName()), CheckOrderDO::getPlanName, reqVO.getPlanName());
+                .like(ObjectUtil.isNotEmpty(reqVO.getPlanName()), CheckOrderDO::getPlanName, reqVO.getPlanName()).orderByDesc(CheckOrderDO::getCompleteStartTime);
         if (ObjectUtil.isNotEmpty(reqVO.getStartTime()) && reqVO.getStartTime().length > 0) {
             mpjLambdaWrapper.ge(ObjectUtil.isNotEmpty(reqVO.getStartTime()), CheckOrderDO::getCompleteStartTime, reqVO.getStartTime()[0]);
         }

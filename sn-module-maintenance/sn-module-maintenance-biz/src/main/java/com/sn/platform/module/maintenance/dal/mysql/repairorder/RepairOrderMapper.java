@@ -68,7 +68,7 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
 
     default List<RepairOrderDO> selectList(RepairOrderExportReqVO reqVO) {
         return selectList(new LambdaQueryWrapperX<RepairOrderDO>()
-                .eqIfPresent(RepairOrderDO::getCaseNo, reqVO.getCaseNo())
+                .likeIfPresent(RepairOrderDO::getCaseNo, reqVO.getCaseNo())
                 .eqIfPresent(RepairOrderDO::getRepairType, reqVO.getRepairType())
                 .eqIfPresent(RepairOrderDO::getRepairUserId, reqVO.getRepairUserId())
                 .betweenIfPresent(RepairOrderDO::getRepairTime, reqVO.getRepairTime())

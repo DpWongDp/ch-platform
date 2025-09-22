@@ -67,12 +67,7 @@ public class CheckOrderDeviceExcelRespVO {
     @Schema(description = "位置", requiredMode = Schema.RequiredMode.REQUIRED, example = "3006")
     @ExcelProperty("位置")
     private String spaceName;
-    /**
-     * RFID编号code
-     */
-    @Schema(description = "RFID编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "3006")
-    @ExcelProperty("RFID编号")
-    private String rfidCode;
+
     @Schema(description = "盘点状态", example = "2")
     @ExcelProperty("盘点状态")
     private String statusName;

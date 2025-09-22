@@ -428,4 +428,11 @@ public interface DeviceService {
      * @param state 设备状态
      */
     void updateDeviceStateByDeviceCode(List<String> deviceCodeList, List<String> state);
+
+    /**
+     * 获取设备信息
+     * @param id 设备ID
+     * @return 设备信息
+     */
+    DeviceRespVO getDeviceVo(String id);
 }

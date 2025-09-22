@@ -142,8 +142,7 @@ public class DeviceController {
     @PermitAll
     @TenantIgnore
     public CommonResult<DeviceRespVO> getDevice(@RequestParam("id") String id) {
-        DeviceDO device = deviceService.getDeviceById(id);
-        return success(DeviceConvert.INSTANCE.convert(device));
+        return success(deviceService.getDeviceVo(id));
     }
     
     @GetMapping("/list-by-space")
