@@ -94,7 +94,7 @@ public class NotifyMessageServiceImplTest extends BaseDbUnitTest {
        notifyMessageMapper.insert(cloneIgnoreId(dbNotifyMessage, o -> o.setCreateTime(buildTime(2022, 2, 1))));
        // 准备参数
        NotifyMessagePageReqVO reqVO = new NotifyMessagePageReqVO();
-       reqVO.setUserId(1L);
+       reqVO.setUserId("1");
        reqVO.setUserType(UserTypeEnum.ADMIN.getValue());
        reqVO.setTemplateCode("est_01");
        reqVO.setTemplateType(10);
