@@ -18,7 +18,7 @@ import static com.sn.platform.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 public class NotifyMessagePageReqVO extends PageParam {
 
     @Schema(description = "用户编号", example = "25025")
-    private Long userId;
+    private String userId;
 
     @Schema(description = "用户类型", example = "1")
     private Integer userType;
