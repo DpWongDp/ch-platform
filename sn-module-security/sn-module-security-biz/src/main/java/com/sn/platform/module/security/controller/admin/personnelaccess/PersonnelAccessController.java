@@ -54,6 +54,8 @@ public class PersonnelAccessController {
     public void exportPersonnelAccessExcel(@Valid PersonnelAccessPageReqVO pageReqVO,
                HttpServletResponse response) throws IOException {
         List<PersonnelAccessRespVO> list = new ArrayList<>();
+        pageReqVO.setPageNo(1);
+        pageReqVO.setPageSize(5000);
         PageResult<PersonnelAccessRespVO> recordPage = personnelAccessService.getRecordPage(pageReqVO);
         if (ObjectUtil.isNotNull(recordPage)){
             list = recordPage.getList();
