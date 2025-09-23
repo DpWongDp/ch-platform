@@ -76,5 +76,5 @@ public class CheckOrderRespVO {
 
     @Schema(description = "完成率")
     @ExcelProperty("完成率")
-    private Integer completionRate;
+    private Float completionRate;
 }

@@ -35,6 +35,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -126,9 +128,15 @@ public class CheckOrderServiceImpl implements CheckOrderService {
                 e.setPatrolledAssetsTotal(patrolOrderDeviceTypeRespVO.getPatrolledAssetsTotal() != null ? patrolOrderDeviceTypeRespVO.getPatrolledAssetsTotal() : 0);
                 e.setPendingPatrolAssetsTotal(patrolOrderDeviceTypeRespVO.getPendingPatrolAssetsTotal() != null ? patrolOrderDeviceTypeRespVO.getPendingPatrolAssetsTotal() : 0);
                 if (e.getPatrolAssetsTotal() == 0) {
-                    e.setCompletionRate(0);
+                    e.setCompletionRate(0F);
                 } else {
-                    e.setCompletionRate(e.getPatrolledAssetsTotal() / e.getPatrolAssetsTotal() * 100);
+                    BigDecimal finishedBD = BigDecimal.valueOf(e.getPatrolledAssetsTotal());
+                    BigDecimal totalBD = BigDecimal.valueOf(e.getPatrolAssetsTotal());
+                    float completionRate = finishedBD
+                            .divide(totalBD, 4, RoundingMode.HALF_UP)
+                            .multiply(BigDecimal.valueOf(100))
+                            .setScale(2, RoundingMode.HALF_UP).floatValue();
+                    e.setCompletionRate(completionRate);
                 }
             });
         }
@@ -149,9 +157,16 @@ public class CheckOrderServiceImpl implements CheckOrderService {
                 e.setPatrolledAssetsTotal(patrolOrderDeviceTypeRespVO.getPatrolledAssetsTotal() != null ? patrolOrderDeviceTypeRespVO.getPatrolledAssetsTotal() : 0);
                 e.setPendingPatrolAssetsTotal(patrolOrderDeviceTypeRespVO.getPendingPatrolAssetsTotal() != null ? patrolOrderDeviceTypeRespVO.getPendingPatrolAssetsTotal() : 0);
                 if (e.getPatrolAssetsTotal() == 0) {
-                    e.setCompletionRate(0);
+                    e.setCompletionRate(0F);
                 } else {
-                    e.setCompletionRate(e.getPatrolledAssetsTotal() / e.getPatrolAssetsTotal() * 100);
+                    BigDecimal finishedBD = BigDecimal.valueOf(e.getPatrolledAssetsTotal());
+                    BigDecimal totalBD = BigDecimal.valueOf(e.getPatrolAssetsTotal());
+                    float completionRate = finishedBD
+                            .divide(totalBD, 4, RoundingMode.HALF_UP) // 先保留4位，避免中间计算精度丢失
+                            .multiply(BigDecimal.valueOf(100))
+                            .setScale(2, RoundingMode.HALF_UP).floatValue();
+                    e.setCompletionRate(completionRate);
+
                 }
             });
         }
@@ -271,8 +286,10 @@ public class CheckOrderServiceImpl implements CheckOrderService {
                             checkEventAlarmDO.setStatus(DictTypeConstants.ALARM_HANDLE_NOT_STATUS);
                             checkEventAlarmDO.setAlarmCode(PropertyEnum.GJ.getAttr() + System.currentTimeMillis());
                             checkEventAlarmDO.setKeepWatchTime(LocalDateTime.now());
-                            checkEventAlarmDO.setAlarmContent("[handlerMaintenance] 盘亏数据生成一张工单,内容:" + e.getRemarks() + "!");
+                            checkEventAlarmDO.setAlarmContent("盘亏数据生成一张工单,内容:" + e.getRemarks() + "!");
                             checkEventAlarmDO.setAlarmTime(LocalDateTime.now());
+                            checkEventAlarmDO.setOrderCode(currentCheckOrder.getOrderNumber());
+                            checkEventAlarmDO.setOrderName(currentCheckOrder.getPlanName());
                             checkEventAlarmDO.setAssetName(e.getAccountDO().getPropertyName());
                             checkEventAlarmDO.setAssetNumber(e.getAccountDO().getPropertyCode());
                             checkEventAlarmMapper.insert(checkEventAlarmDO);

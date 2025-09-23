@@ -46,7 +46,7 @@ public interface CheckEventAlarmMapper extends BaseMapperX<CheckEventAlarmDO> {
         if (StringUtils.isNotEmpty(reqVO.getAssetName())){
             lqw.like(true,CheckEventAlarmDO::getAssetName,reqVO.getAssetName());
         }
-        if (reqVO.getAlarmTime()!=null){
+        if (reqVO.getAlarmTime()!=null && reqVO.getAlarmTime().length > 1){
             lqw.ge(true,CheckEventAlarmDO::getAlarmTime,reqVO.getAlarmTime()[0]);
             lqw.lt(true,CheckEventAlarmDO::getAlarmTime,reqVO.getAlarmTime()[1]);
         }

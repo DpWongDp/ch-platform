@@ -93,5 +93,5 @@ public class CheckOrderDO extends TenantBaseDO {
 
     @Schema(description = "完成率")
     @TableField(exist = false)
-    private Integer completionRate;
+    private Float completionRate;
 }

@@ -13,13 +13,16 @@ import com.sn.platform.module.building.controller.admin.checkeventalarm.vo.Check
 import com.sn.platform.module.building.controller.admin.eventalarm.vo.EventAlarmSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.checkeventalarm.CheckEventAlarmDO;
 import com.sn.platform.module.building.dal.mysql.checkeventalarm.CheckEventAlarmMapper;
+import com.sn.platform.module.building.dal.mysql.checkorder.CheckOrderMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
+import com.sn.platform.module.building.service.checkorder.CheckOrderServiceImpl;
 import com.sn.platform.module.system.api.dict.DictDataApi;
 import com.sn.platform.module.system.api.dict.dto.DictDataRespDTO;
 import com.sn.platform.module.system.api.user.AdminUserApi;
 import com.sn.platform.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -43,6 +46,11 @@ public class CheckEventAlarmServiceImpl implements CheckEventAlarmService {
     private AdminUserApi adminUserApi;
     @Resource
     private DictDataApi dictDataApi;
+    @Autowired
+    private CheckOrderMapper checkOrderMapper;
+    @Autowired
+    private CheckOrderServiceImpl checkOrderServiceImpl;
+
     @Override
     public Long createCheckEventAlarm(CheckEventAlarmSaveReqVO createReqVO) {
         // 插入
@@ -85,6 +93,10 @@ public class CheckEventAlarmServiceImpl implements CheckEventAlarmService {
                 checkEventAlarmDO.setHandlePhone(user.getData().getMobile());
             }
 
+        }
+        CommonResult<AdminUserRespDTO> checkUser = adminUserApi.getUser(Long.valueOf(checkEventAlarmDO.getCreator()));
+        if (ObjectUtil.isNotEmpty(checkUser.getData())){
+            checkEventAlarmDO.setCheckUserName(checkUser.getData().getNickname());
         }
         return checkEventAlarmDO;
     }

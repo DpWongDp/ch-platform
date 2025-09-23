@@ -154,9 +154,10 @@ public class CheckOrderDeviceServiceImpl implements CheckOrderDeviceService {
     @Override
     public List<CheckOrderDeviceExcelRespVO> getCheckDeviceList(CheckOrderDevicePageReqVO pageReqVO) {
         List<CheckOrderDeviceExcelRespVO> voList=new ArrayList<>();
-        List<CheckOrderDeviceDO> checkOrderDeviceDOPageResult = checkOrderDeviceMapper.selectCheckOrderDeviceList(pageReqVO);
-        if (ObjectUtil.isNotEmpty(checkOrderDeviceDOPageResult)&&checkOrderDeviceDOPageResult.size()>0){
-            checkOrderDeviceDOPageResult.stream().forEach(e->{
+        PageResult<CheckOrderDeviceDO> checkOrderDeviceDOPageResult = checkOrderDeviceMapper.selectLeftPage(pageReqVO);
+        List<CheckOrderDeviceDO> list = checkOrderDeviceDOPageResult.getList();
+        if (ObjectUtil.isNotEmpty(list)&& !list.isEmpty()){
+            list.forEach(e->{
                 CheckOrderDeviceExcelRespVO excelRespVO=new CheckOrderDeviceExcelRespVO();
                 CheckOrderDO checkOrderDeviceDO = checkOrderService.getCheckOrder(e.getOrderId());
                 if (ObjectUtil.isNotEmpty(checkOrderDeviceDO)){
