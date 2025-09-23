@@ -95,6 +95,12 @@ public interface DictTypeConstants {
      * 日巡
      */
     Integer DAY_STATUS = 4;
+
+    /**
+     * 周巡
+     */
+    Integer WEEK_STATUS = 3;
+
     /**
      * 是否自动派单(0:未选执行人。1:已选执行人)
      */

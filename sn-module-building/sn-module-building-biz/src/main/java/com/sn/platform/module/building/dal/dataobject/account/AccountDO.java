@@ -143,6 +143,22 @@ public class AccountDO extends BaseDO {
      * 挂账人所属部门id
      */
     private Long userDeptId;
+
+    /**
+     * 供应商
+     */
+    private String supplier;
+
+    /**
+     * 制造商
+     */
+    private String manufacturer;
+
+    /**
+     * 备件号
+     */
+    private String sparePartNumber;
+
     /**
      * 品类信息
      */

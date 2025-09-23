@@ -142,4 +142,22 @@ public class AccountRespVO {
      */
     @Schema(description = "摄像头信息", requiredMode = Schema.RequiredMode.REQUIRED, example = "25221")
     private List<RfidConfigDO> assetsList;
+
+    /**
+     * 供应商
+     */
+    @Schema(description = "供应商")
+    private String supplier;
+
+    /**
+     * 制造商
+     */
+    @Schema(description = "制造商")
+    private String manufacturer;
+
+    /**
+     * 备件号
+     */
+    @Schema(description = "备件号")
+    private String sparePartNumber;
 }

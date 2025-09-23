@@ -90,4 +90,22 @@ public class AccountSaveReqVO {
     @Schema(description = "是否是原始资产(0:否;1:是)",requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer originalAccount;
 
+    /**
+     * 供应商
+     */
+    @Schema(description = "供应商")
+    private String supplier;
+
+    /**
+     * 制造商
+     */
+    @Schema(description = "制造商")
+    private String manufacturer;
+
+    /**
+     * 备件号
+     */
+    @Schema(description = "备件号")
+    private String sparePartNumber;
+
 }

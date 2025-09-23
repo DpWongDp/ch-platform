@@ -38,11 +38,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -144,15 +142,18 @@ public class CheckPlanServiceImpl implements CheckPlanService {
             // 转换为毫秒级时间戳
             long endTimestampMillis = endsTime.toEpochSecond(ZoneOffset.UTC) * 1000L;
             // 获取cron
-            CronPattern cronPattern = CronPattern.of(updateReqVO.getCronString());
             Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC+8")));
             calendar.setTime(new Date());
             calendar.add(Calendar.DAY_OF_MONTH, -1);
+            CronPattern cronPattern = CronPattern.of(updateReqVO.getCronString());
             List<Date> matchedDates = CronPatternUtil.matchedDates(cronPattern,
                     startTimetampMillis,
                     endTimestampMillis,
-                    25,
+                    100,
                     true);
+            updateObj.setCycleValue(matchedDates.size());
+        } else if (updateReqVO.getPatrolCycle() == DictTypeConstants.WEEK_STATUS.longValue()) {
+            List<Date> matchedDates = this.getWeekDates((updateReqVO.getCronString()));
             updateObj.setCycleValue(matchedDates.size());
         } else {
             updateObj.setCycleValue(1);
@@ -367,6 +368,26 @@ public class CheckPlanServiceImpl implements CheckPlanService {
                     return result;
                 })
                 .forEach(checkOrderDeviceMapper::insert);
+    }
+
+
+
+    private  List<Date> getWeekDates(String cron) {
+        // 获取本周一 00:00:00
+        LocalDateTime mondayStart = LocalDate.now()
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                .atStartOfDay();
+
+        // 获取本周日 23:59:59
+        LocalDateTime sundayEnd = LocalDate.now()
+                .with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
+                .atTime(23, 59, 59);
+
+        long start = mondayStart.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        long end = sundayEnd.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+
+        // 匹配本周的日期
+        return CronPatternUtil.matchedDates(cron, start, end, 20, true);
     }
 
 }

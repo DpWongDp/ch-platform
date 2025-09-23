@@ -124,4 +124,22 @@ public class AccountPageReqVO extends PageParam {
 
     @Schema(description = "资产分类ID")
     private Long typeId;
+
+    /**
+     * 供应商
+     */
+    @Schema(description = "供应商")
+    private String supplier;
+
+    /**
+     * 制造商
+     */
+    @Schema(description = "制造商")
+    private String manufacturer;
+
+    /**
+     * 备件号
+     */
+    @Schema(description = "备件号")
+    private String sparePartNumber;
 }
