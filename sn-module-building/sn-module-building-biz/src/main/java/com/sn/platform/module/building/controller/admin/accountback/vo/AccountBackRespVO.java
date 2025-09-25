@@ -18,13 +18,17 @@ public class AccountBackRespVO {
     @ExcelProperty("主键ID")
     private String id;
 
-    @Schema(description = "借调编码")
-    @ExcelProperty("借调编码")
+    @Schema(description = "归还编码")
+    @ExcelProperty("归还编码")
     private String code;
 
-    @Schema(description = "关联借调单", example = "5098")
-    @ExcelProperty("关联借调单")
+    @Schema(description = "关联借调单ID", example = "5098")
+    @ExcelProperty("关联借调单ID")
     private String lendId;
+
+    @Schema(description = "关联借调单号", example = "5098")
+    @ExcelProperty("关联借调单号")
+    private String lendCode;
 
     @Schema(description = "资产数量")
     @ExcelProperty("资产数量")

@@ -9,4 +9,28 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="selectPageWithoutBack" resultType="com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO">
+        SELECT
+            bal.*
+        FROM
+            building_account_lend bal
+                LEFT JOIN building_account_back bab ON bal.id = bab.lend_id
+        WHERE
+            bab.lend_id IS NULL
+        <if test="reqVO.status != null">
+            AND bal.status = #{reqVO.status}
+        </if>
+        <if test="reqVO.lender != null">
+            AND bal.lender = #{reqVO.lender}
+        </if>
+        <if test="reqVO.registrationTime != null">
+            AND bal.registration_time BETWEEN #{reqVO.registrationTime[0]} AND #{reqVO.registrationTime[1]}
+        </if>
+        <if test="reqVO.code != null and reqVO.code != ''">
+            AND bal.code = #{reqVO.code}
+        </if>
+        ORDER BY
+        bal.registration_time DESC
+    </select>
+
 </mapper>

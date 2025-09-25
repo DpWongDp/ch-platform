@@ -100,6 +100,13 @@ public class AccountLendController {
         return success(BeanUtils.toBean(pageResult, AccountLendRespVO.class));
     }
 
+    @GetMapping("/pageWithoutBack")
+    @Operation(summary = "查询资产已借调未归还的列表")
+    public CommonResult<PageResult<AccountLendRespVO>> pageWithoutBack(@Valid AccountLendPageReqVO pageReqVO) {
+        PageResult<AccountLendDO> pageResult = accountLendService.selectPageWithoutBack(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, AccountLendRespVO.class));
+    }
+
     @GetMapping("/export-excel")
     @Operation(summary = "导出资产借调 Excel")
     public void exportAccountLendExcel(@Valid AccountLendPageReqVO pageReqVO,

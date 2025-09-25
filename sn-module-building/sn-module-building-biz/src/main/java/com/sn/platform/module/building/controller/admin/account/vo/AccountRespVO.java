@@ -165,7 +165,7 @@ public class AccountRespVO {
      * 新的位置id
      */
     @Schema(description = "新的位置id")
-    private Long newSpaceId;
+    private String newSpaceId;
     /**
      * 新的位置
      */

@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Optional;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.ACCOUNT_BACK_NOT_EXISTS;
@@ -143,7 +144,12 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
 
     @Override
     public AccountBackDO getAccountBack(String id) {
-        return accountBackMapper.selectById(id);
+        AccountBackDO accountBackDO = accountBackMapper.selectById(id);
+        AccountLendDO accountLend = accountLendService.getAccountLend(accountBackDO.getLendId());
+        if (ObjectUtil.isNotNull(accountLend)) {
+            accountBackDO.setLendCode(accountLend.getCode());
+        }
+        return accountBackDO;
     }
 
     @Override

@@ -74,4 +74,12 @@ public interface AccountLendService extends IService<AccountLendDO> {
      * @return 资产列表
      */
     List<AccountDO> getAccountList(String accounts);
+
+    /**
+     * 查询资产已借调未归还的列表
+     * @param pageReqVO
+     * @return
+     */
+    PageResult<AccountLendDO> selectPageWithoutBack(AccountLendPageReqVO pageReqVO);
+
 }

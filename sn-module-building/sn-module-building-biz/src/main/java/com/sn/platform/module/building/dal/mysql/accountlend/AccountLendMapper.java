@@ -1,11 +1,13 @@
 package com.sn.platform.module.building.dal.mysql.accountlend;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendPageReqVO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -53,4 +55,11 @@ public interface AccountLendMapper extends BaseMapperX<AccountLendDO> {
                 .eqIfPresent(AccountLendDO::getStatus, reqVO.getStatus())
                 .orderByDesc(AccountLendDO::getId));
     }
+
+    /**
+     * 查询资产已借调未归还的列表
+     *
+     */
+    IPage<AccountLendDO> selectPageWithoutBack(IPage<AccountLendPageReqVO> page, @Param("reqVO") AccountLendPageReqVO reqVO);
+
 }

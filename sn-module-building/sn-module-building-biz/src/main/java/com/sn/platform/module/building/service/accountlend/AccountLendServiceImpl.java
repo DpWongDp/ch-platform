@@ -6,6 +6,8 @@ import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
@@ -29,7 +31,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.ACCOUNT_LEND_NOT_EXISTS;
@@ -60,11 +65,13 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
         if (StrUtil.isBlank(accountLend.getCode())) {
             accountLend.setCode("JD" + StrUtil.subSufByLength(IdUtil.getSnowflakeNextIdStr(), 8));
         }
+        List<AccountRespVO> accountList = createReqVO.getAccountList();
+        String accountIds = accountList.stream().map(AccountRespVO::getId).map(String::valueOf).collect(Collectors.joining(","));
+        accountLend.setAccounts(accountIds);
         accountLend.setStatus(0);
         accountLendMapper.insert(accountLend);
 
         //2、资产处理
-        List<AccountRespVO> accountList = createReqVO.getAccountList();
         if (CollectionUtil.isNotEmpty(accountList)) {
             accountList.forEach(item -> {
                 AccountDO account = accountMapper.selectById(item.getId());
@@ -85,8 +92,10 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
                     storeResourceMapper.insert(storeResource);
                     //2.2 资产当前流程更新为 借调(审批中)
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LEND_PENDING);
-                    account.setNewSpaceName(account.getNewSpaceName());
-                    account.setNewSpaceId(account.getNewSpaceId());                accountMapper.updateById(account);
+                    account.setNewSpaceName(item.getNewSpaceName());
+                    if (ObjectUtil.isNotNull(item.getNewSpaceId())) {
+                        account.setNewSpaceId(Long.valueOf(item.getNewSpaceId()));
+                    }
                     accountMapper.updateById(account);
                 }
             });
@@ -105,11 +114,13 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
         accountLendMapper.updateById(updateObj);
         //2、资产处理
         List<AccountRespVO> accountList = updateReqVO.getAccountList();
-        accountList.forEach(account -> {
-            AccountDO accountDO = accountMapper.selectById(account.getId());
+        accountList.forEach(item -> {
+            AccountDO accountDO = accountMapper.selectById(item.getId());
             //更新借出位置ID与借出位置
-            accountDO.setNewSpaceId(account.getNewSpaceId());
-            accountDO.setNewSpaceName(account.getNewSpaceName());
+            if (ObjectUtil.isNotNull(item.getNewSpaceId())) {
+                accountDO.setNewSpaceId(Long.valueOf(item.getNewSpaceId()));
+            }
+            accountDO.setNewSpaceName(item.getNewSpaceName());
             accountMapper.updateById(accountDO);
         });
 
@@ -195,5 +206,12 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
             return ids.stream().map(accountMapper::selectById).toList();
         }
         return List.of();
+    }
+
+    @Override
+    public PageResult<AccountLendDO> selectPageWithoutBack(AccountLendPageReqVO reqVO) {
+        IPage<AccountLendPageReqVO> iPage = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+        IPage<AccountLendDO> accountLendDOIPage = accountLendMapper.selectPageWithoutBack(iPage, reqVO);
+        return new PageResult<>(accountLendDOIPage.getRecords(), accountLendDOIPage.getTotal());
     }
 }
