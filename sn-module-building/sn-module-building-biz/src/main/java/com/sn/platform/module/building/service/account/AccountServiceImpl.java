@@ -343,7 +343,9 @@ public class AccountServiceImpl implements AccountService {
             list.forEach(e -> {
                 CommonResult<AdminUserRespDTO> user = adminUserApi.getUser(Long.valueOf(e.getUpdater()));
                 if (user.isSuccess()) {
-                    e.setUpdaterName(user.getData().getNickname());
+                    if (ObjectUtil.isNotNull(user.getData())) {
+                        e.setUpdaterName(user.getData().getNickname());
+                    }
                 }
             });
         }

@@ -160,4 +160,15 @@ public class AccountRespVO {
      */
     @Schema(description = "备件号")
     private String sparePartNumber;
+
+    /**
+     * 新的位置id
+     */
+    @Schema(description = "新的位置id")
+    private Long newSpaceId;
+    /**
+     * 新的位置
+     */
+    @Schema(description = "新的位置")
+    private String newSpaceName;
 }

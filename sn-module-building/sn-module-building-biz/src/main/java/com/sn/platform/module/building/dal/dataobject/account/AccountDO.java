@@ -182,11 +182,9 @@ public class AccountDO extends BaseDO {
     /**
      * 新的位置id
      */
-    @TableField(exist = false)
     private Long newSpaceId;
     /**
      * 新的位置
      */
-    @TableField(exist = false)
     private String newSpaceName;
 }

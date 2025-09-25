@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendPageReqVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
@@ -97,6 +98,16 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
         // 更新
         AccountLendDO updateObj = BeanUtils.toBean(updateReqVO, AccountLendDO.class);
         accountLendMapper.updateById(updateObj);
+        //2、资产处理
+        List<AccountRespVO> accountList = updateReqVO.getAccountList();
+        accountList.forEach(account -> {
+            AccountDO accountDO = accountMapper.selectById(account.getId());
+            //更新借出位置ID与借出位置
+            accountDO.setNewSpaceId(account.getNewSpaceId());
+            accountDO.setNewSpaceName(account.getNewSpaceName());
+            accountMapper.updateById(accountDO);
+        });
+
     }
 
     @Override

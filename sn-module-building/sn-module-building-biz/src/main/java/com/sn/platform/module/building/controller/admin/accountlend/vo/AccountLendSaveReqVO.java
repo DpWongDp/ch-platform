@@ -1,9 +1,12 @@
 package com.sn.platform.module.building.controller.admin.accountlend.vo;
 
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Schema(description = "管理后台 - 资产借调新增/修改 Request VO")
 @Data
@@ -56,4 +59,8 @@ public class AccountLendSaveReqVO {
 
     @Schema(description = "审批时间")
     private LocalDateTime approveTime;
+
+    @Schema(description = "资产列表")
+    private List<AccountRespVO> accountList;
+
 }
