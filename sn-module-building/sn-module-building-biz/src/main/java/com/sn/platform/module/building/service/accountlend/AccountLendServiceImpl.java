@@ -64,26 +64,31 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
         accountLendMapper.insert(accountLend);
 
         //2、资产处理
-        List<AccountDO> accountList = getAccountList(createReqVO.getAccounts());
+        List<AccountRespVO> accountList = createReqVO.getAccountList();
         if (CollectionUtil.isNotEmpty(accountList)) {
-            accountList.forEach(account -> {
-                //2.1 新增中间表 资产轨迹不展示
-                StoreResourceDO storeResource = StoreResourceDO.builder()
-                        .useNumber(accountLend.getCode())
-                        .propertyId(account.getId())
-                        .type(PropertyEnum.JD.getDescribe())
-                        .spaceId(account.getSpaceId())
-                        .spaceName(account.getSpaceName())
-                        .isDisplay(DictTypeConstants.IS_NO_DISPLAYED).build();
-                storeResource.setCreateTime(accountLend.getRegistrationTime());
-                if (ObjectUtil.isNotEmpty(account.getRfidId())) {
-                    RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());
-                    storeResource.setRfidCode(rfidConfig.getRfidCode());
+            accountList.forEach(item -> {
+                AccountDO account = accountMapper.selectById(item.getId());
+                if (ObjectUtil.isNotNull(account)) {
+                    //2.1 新增中间表 资产轨迹不展示
+                    StoreResourceDO storeResource = StoreResourceDO.builder()
+                            .useNumber(accountLend.getCode())
+                            .propertyId(account.getId())
+                            .type(PropertyEnum.JD.getDescribe())
+                            .spaceId(account.getSpaceId())
+                            .spaceName(account.getSpaceName())
+                            .isDisplay(DictTypeConstants.IS_NO_DISPLAYED).build();
+                    storeResource.setCreateTime(accountLend.getRegistrationTime());
+                    if (ObjectUtil.isNotEmpty(account.getRfidId())) {
+                        RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());
+                        storeResource.setRfidCode(rfidConfig.getRfidCode());
+                    }
+                    storeResourceMapper.insert(storeResource);
+                    //2.2 资产当前流程更新为 借调(审批中)
+                    account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LEND_PENDING);
+                    account.setNewSpaceName(account.getNewSpaceName());
+                    account.setNewSpaceId(account.getNewSpaceId());                accountMapper.updateById(account);
+                    accountMapper.updateById(account);
                 }
-                storeResourceMapper.insert(storeResource);
-                //2.2 资产当前流程更新为 借调(审批中)
-                account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LEND_PENDING);
-                accountMapper.updateById(account);
             });
         }
 
