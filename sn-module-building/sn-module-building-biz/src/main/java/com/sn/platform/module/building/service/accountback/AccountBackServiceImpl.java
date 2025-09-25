@@ -79,37 +79,38 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
         if (ObjectUtil.isNull(accountLend)){
             return accountBack.getId();
         }
-        List<AccountDO> accountList = accountLendService.getAccountList(accountLend.getAccounts());
+        List<AccountRespVO> accountList = createReqVO.getAccountList();
         if (CollUtil.isNotEmpty(accountList)){
-            accountList.forEach(account -> {
-                //2.2 新增资产轨迹，是否展示字段更新为是
-                StoreResourceDO storeResource = StoreResourceDO.builder()
-                        .useNumber(accountBack.getCode())
-                        .propertyId(account.getId())
-                        .type(PropertyEnum.GH.getDescribe())
-                        .spaceId(account.getSpaceId())
-                        .spaceName(account.getSpaceName())
-                        .isDisplay(DictTypeConstants.IS_YES_DISPLAYED).build();
-                if (ObjectUtil.isNotEmpty(account.getRfidId())) {
-                    RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());
-                    storeResource.setRfidCode(rfidConfig.getRfidCode());
+            accountList.forEach(item -> {
+                AccountDO account = accountMapper.selectById(item.getId());
+                if (ObjectUtil.isNotNull(account)) {
+                    //2.2 新增资产轨迹，是否展示字段更新为是
+                    StoreResourceDO storeResource = StoreResourceDO.builder()
+                            .useNumber(accountBack.getCode())
+                            .propertyId(account.getId())
+                            .type(PropertyEnum.GH.getDescribe())
+                            .spaceId(account.getSpaceId())
+                            .spaceName(account.getSpaceName())
+                            .isDisplay(DictTypeConstants.IS_YES_DISPLAYED).build();
+                    if (ObjectUtil.isNotEmpty(account.getRfidId())) {
+                        RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());
+                        storeResource.setRfidCode(rfidConfig.getRfidCode());
+                    }
+                    storeResourceMapper.insert(storeResource);
+                    //2.3 资产是否在仓库更新为【是】 资产状态改为【闲置中】
+                    account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
+                    account.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
+                    //2.3 资产仓库信息更新，位置更新为仓库所在位置
+                    //仓库信息更新
+                    if (ObjectUtil.isNotNull(item.getNewSpaceId())) {
+                        account.setStorehouseId(Long.valueOf(item.getNewSpaceId()));
+                        account.setSpaceId(Long.valueOf(item.getNewSpaceId()));
+
+                    }
+                    account.setSpaceName(item.getNewSpaceName());
+                    account.setStorehouseName(item.getNewSpaceName());
+                    accountMapper.updateById(account);
                 }
-                storeResourceMapper.insert(storeResource);
-                //2.3 资产是否在仓库更新为【是】 资产状态改为【闲置中】
-                account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);
-                account.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);
-                //2.3 资产仓库信息更新，位置更新为仓库所在位置
-                //仓库信息更新
-                account.setStorehouseId(account.getNewSpaceId());
-                account.setStorehouseName(account.getNewSpaceName());
-                //获取仓库信息
-                StoreConfigDO storeConfigDO = storeConfigMapper.selectById(account.getNewSpaceId());
-                if (ObjectUtil.isNotEmpty(storeConfigDO)){
-                    //位置信息更新
-                    account.setSpaceId(storeConfigDO.getLocationId());
-                    account.setSpaceName(storeConfigDO.getLocationName());
-                }
-                accountMapper.updateById(account);
             });
         }
         // 返回

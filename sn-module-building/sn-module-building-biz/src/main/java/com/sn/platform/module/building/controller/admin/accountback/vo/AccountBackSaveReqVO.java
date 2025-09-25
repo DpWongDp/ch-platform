@@ -1,9 +1,11 @@
 package com.sn.platform.module.building.controller.admin.accountback.vo;
 
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Schema(description = "管理后台 - 资产归还新增/修改 Request VO")
 @Data
@@ -38,5 +40,8 @@ public class AccountBackSaveReqVO {
 
     @Schema(description = "情况说明")
     private String remarks;
+
+    @Schema(description = "资产列表")
+    private List<AccountRespVO> accountList;
 
 }
