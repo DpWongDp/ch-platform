@@ -181,8 +181,8 @@ public class StoreBillServiceImpl implements StoreBillService {
                     //2.2.2 资产更新：仓库信息置空、位置更新、是否入库->[否]、使用状态->[在用中]、当前流程->[-]
                     account.setStorehouseId(null);
                     account.setStorehouseName(null);
-                    account.setSpaceId(account.getNewSpaceId());
-                    account.setSpaceName(account.getNewSpaceName());
+                    //account.setSpaceId(account.getNewSpaceId());
+                    //account.setSpaceName(account.getNewSpaceName());
                     account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_NO_STATUS);
                     account.setStatus(DictTypeConstants.PROPERTY_USE_INSTALL_STATUS);
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
