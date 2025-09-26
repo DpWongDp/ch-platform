@@ -44,7 +44,17 @@ public enum SubscribeTopicEnum {
     /**
      *  反控恢复Topic
      */
-    IOT_FUNCTION_INVOKE_REPLY_TOPIC("/iot/function/invoke/reply")
+    IOT_FUNCTION_INVOKE_REPLY_TOPIC("/iot/function/invoke/reply"),
+
+    /**
+     * (实时数据)设备在线topic
+     */
+    REAL_TIME_PROPERTIES_STATUS_ONLINE_TOPIC ("/iot/device/online"),
+
+    /**
+     * (实时数据)设备离线topic
+     */
+    REAL_TIME_PROPERTIES_STATUS_OFFLINE_TOPIC ("/iot/device/offline")
     ;
 
 
