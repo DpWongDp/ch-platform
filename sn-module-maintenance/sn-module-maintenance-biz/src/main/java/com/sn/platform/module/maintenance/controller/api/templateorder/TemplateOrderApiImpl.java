@@ -2,6 +2,7 @@ package com.sn.platform.module.maintenance.controller.api.templateorder;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
@@ -77,7 +78,8 @@ public class TemplateOrderApiImpl implements TemplateOrderApi {
         }else {
             TenantContextHolder.setIgnore(true);
         }
-        return success(templateOrderMapper.countByDeviceType(countDTO));
+        //templateOrderMapper.countByDeviceType(countDTO);
+        return success(Lists.newArrayList());
     }
 
     @Override

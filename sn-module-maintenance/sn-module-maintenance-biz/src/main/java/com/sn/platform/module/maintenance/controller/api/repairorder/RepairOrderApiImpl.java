@@ -2,6 +2,7 @@ package com.sn.platform.module.maintenance.controller.api.repairorder;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
@@ -108,7 +109,8 @@ public class RepairOrderApiImpl implements RepairOrderApi {
         }else {
             TenantContextHolder.setIgnore(true);
         }
-        return success(repairOrderMapper.countBySystemCatoryName(countDTO));
+        //repairOrderMapper.countBySystemCatoryName(countDTO);
+        return success(Lists.newArrayList());
     }
 
     @Override
