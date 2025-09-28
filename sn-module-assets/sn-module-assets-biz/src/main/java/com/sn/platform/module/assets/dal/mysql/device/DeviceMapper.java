@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
-import com.sn.platform.module.assets.api.device.dto.DeviceBimStatusDTO;
-import com.sn.platform.module.assets.api.device.dto.DeviceOfflineStatusDTO;
-import com.sn.platform.module.assets.api.device.dto.DeviceOnlineRateRespDTO;
-import com.sn.platform.module.assets.api.device.dto.DeviceSubSystemRespDTO;
+import com.sn.platform.module.assets.api.device.dto.*;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
 import com.sn.platform.module.assets.controller.admin.device.vo.*;
 import com.sn.platform.module.assets.controller.admin.devicevideorelation.vo.DeviceVideoRelationPageVO;
@@ -256,4 +253,12 @@ public interface DeviceMapper extends BaseMapperX<DeviceDO> {
      * 根据设备编号更新设备在离线状态
      */
     Long updateStateByDeviceCode(@Param(value = "deviceCodeList") List<String> deviceCodeList, @Param(value = "state") List<String> state);
+
+    /**
+     * 查询设备分类
+     *
+     * @param systemCategoryName 系统分类名称
+     * @return 设备分类
+     */
+    List<DeviceCategoryDTO> deviceCategory(@Param(value = "deviceIds") List<Long> deviceIds, @Param(value = "systemCategoryName") List<String> systemCategoryName);
 }

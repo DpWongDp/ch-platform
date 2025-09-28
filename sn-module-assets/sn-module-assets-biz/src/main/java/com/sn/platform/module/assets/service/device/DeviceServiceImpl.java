@@ -33,6 +33,7 @@ import com.sn.platform.framework.redis.utils.RedisUtil;
 import com.sn.platform.framework.tenant.core.aop.MultiTenant;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.assets.api.device.dto.DeviceCategoryDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceOfflineStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatusBimDTO;
@@ -1757,6 +1758,14 @@ public class DeviceServiceImpl implements DeviceService {
             deviceRespVO.setCategoryCode(productCategoryDO.getCategoryCode());
         }
         return deviceRespVO;
+    }
+
+    @Override
+    public List<DeviceCategoryDTO> deviceCategory(List<Long> deviceIds, List<String> systemCategoryName) {
+        if (CollUtil.isEmpty(deviceIds)) {
+            return List.of();
+        }
+        return deviceMapper.deviceCategory(deviceIds, systemCategoryName);
     }
 
     /**

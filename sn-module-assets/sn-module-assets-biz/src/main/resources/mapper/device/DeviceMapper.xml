@@ -847,4 +847,26 @@
         </foreach>
     </update>
 
+    <select id="deviceCategory" resultType="com.sn.platform.module.assets.api.device.dto.DeviceCategoryDTO">
+        SELECT dev.id AS deviceId, cate.category_name
+        FROM assets_device dev
+              join   assets_product prod ON dev.product_id = prod.id
+              join  assets_product_category cate ON prod.classified_id = cate.id
+        <where>
+            <if test="deviceIds != null">
+                dev.id IN
+                <foreach collection="deviceIds" item="deviceId" open="(" close=")" separator=",">
+                    #{deviceId}
+                </foreach>
+            </if>
+            <if test="systemCategoryName != null and systemCategoryName.size() > 0">
+                AND cate.category_name IN
+                <foreach collection="systemCategoryName" item="name" open="(" separator="," close=")">
+                    #{name}
+                </foreach>
+            </if>
+        </where>
+
+    </select>
+
 </mapper>

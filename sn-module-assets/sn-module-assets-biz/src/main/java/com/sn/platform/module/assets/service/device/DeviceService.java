@@ -3,6 +3,7 @@ package com.sn.platform.module.assets.service.device;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
+import com.sn.platform.module.assets.api.device.dto.DeviceCategoryDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceOfflineStatusDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceStatusBimDTO;
 import com.sn.platform.module.assets.api.space.dto.SpaceDevicePageReqDTO;
@@ -14,6 +15,7 @@ import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.controller.admin.space.vo.SpaceRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import jakarta.validation.Valid;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.Collection;
 import java.util.List;
@@ -435,4 +437,10 @@ public interface DeviceService {
      * @return 设备信息
      */
     DeviceRespVO getDeviceVo(String id);
+
+    /**
+     * 查询设备产品分类列表
+     */
+    List<DeviceCategoryDTO> deviceCategory(List<Long> deviceIds, List<String> systemCategoryName);
+
 }

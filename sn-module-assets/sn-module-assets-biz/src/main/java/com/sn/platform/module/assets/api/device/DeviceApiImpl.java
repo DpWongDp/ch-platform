@@ -1005,4 +1005,9 @@ public class DeviceApiImpl implements DeviceApi {
         deviceService.updateDeviceStateByDeviceCode(deviceCode, state);
         return CommonResult.success("设备状态更新完成");
     }
+
+    @Override
+    public CommonResult<List<DeviceCategoryDTO>> deviceCategory(List<Long> deviceIds, List<String> systemCategoryName) {
+        return CommonResult.success(deviceService.deviceCategory(deviceIds, systemCategoryName));
+    }
 }

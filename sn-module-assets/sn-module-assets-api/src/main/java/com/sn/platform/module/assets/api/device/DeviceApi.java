@@ -280,4 +280,10 @@ public interface DeviceApi {
     @GetMapping(PREFIX + "/update-device-status")
     CommonResult<String> updateDeviceStatusBatch(@RequestParam(value = "deviceCodeList") List<String> deviceCode,
                                             @RequestParam(value = "state") List<String> state);
+
+
+    @Operation(summary = "查询设备产品分类列表")
+    @GetMapping(PREFIX + "/deviceCategory")
+    CommonResult<List<DeviceCategoryDTO>> deviceCategory(@RequestParam(value = "deviceIds") List<Long> deviceIds,
+                                                 @RequestParam(value = "systemCategoryName") List<String> systemCategoryName);
 }
