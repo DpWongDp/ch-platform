@@ -15,6 +15,7 @@ import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderTrendRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.RepairDeviceCountDTO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateAnalysisRespVO;
 import com.sn.platform.module.maintenance.controller.admin.templateorder.vo.TemplateOrderExportReqVO;
@@ -219,4 +220,12 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
      * @return 每天的工单数量统计
      */
     List<OrderDayCountRespDTO> countByInterval(@Param("dto") BaseCountDTO countDTO);
+
+    /**
+     * 统计某段时间内的各设备巡检工单数量
+     * @param countDTO
+     * @return
+     */
+    List<RepairDeviceCountDTO> countPatrolOrderDevice(BaseCountDTO countDTO);
+
 }

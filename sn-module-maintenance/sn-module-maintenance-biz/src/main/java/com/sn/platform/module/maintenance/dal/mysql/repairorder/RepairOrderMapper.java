@@ -11,6 +11,7 @@ import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderTrendRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.RepairDeviceCountDTO;
 import com.sn.platform.module.maintenance.controller.admin.orderreport.vo.resp.ParkOrderStatisticsRespVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderExportReqVO;
 import com.sn.platform.module.maintenance.controller.admin.repairorder.vo.RepairOrderPageReqVO;
@@ -159,4 +160,12 @@ public interface RepairOrderMapper extends BaseMapperX<RepairOrderDO> {
      * @return 统计结果
      */
     List<OrderTrendRespDTO> countOrderTrend(@Param("reqBO") RepairOrderCountReqBO reqBO);
+
+    /**
+     * 统计某段时间内的各设备报修工单数量
+     * @return 统计结果
+     */
+    List<RepairDeviceCountDTO> countRepairDevice(BaseCountDTO countDTO);
+
+
 }

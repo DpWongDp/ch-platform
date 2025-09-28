@@ -193,4 +193,18 @@
         ORDER BY dimension
 
     </select>
+
+    <!--统计某段时间内的各设备巡检工单数量-->
+    <select id="countPatrolOrderDevice" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.resp.RepairDeviceCountDTO">
+        SELECT mpod.device_id, COUNT(DISTINCT mpo.id) AS count
+        FROM maintenance_patrol_order mpo
+        JOIN maintenance_patrol_order_device mpod ON mpo.id = mpod.order_id
+        <where>
+            <if test="startTime != null and endTime != null">
+                AND create_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+        </where>
+        GROUP BY mpod.device_id;
+
+    </select>
 </mapper>

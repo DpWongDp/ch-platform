@@ -1,12 +1,17 @@
 package com.sn.platform.module.maintenance.controller.api.templateorder;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.google.common.collect.Lists;
+import com.sn.platform.framework.common.exception.ServiceException;
+import com.sn.platform.framework.common.exception.enums.GlobalErrorCodeConstants;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.DateUtils;
 import com.sn.platform.framework.tenant.core.aop.TenantIgnore;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
+import com.sn.platform.module.assets.api.device.DeviceApi;
+import com.sn.platform.module.assets.api.device.dto.DeviceCategoryDTO;
 import com.sn.platform.module.maintenance.api.order.dto.DeviceTypeOrderCountRespDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderCountDTO;
 import com.sn.platform.module.maintenance.api.order.dto.OrderDayCountRespDTO;
@@ -14,17 +19,20 @@ import com.sn.platform.module.maintenance.api.order.dto.OrderMonthCountRespDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.BaseCountDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.req.CountOrderStatusReqDTO;
 import com.sn.platform.module.maintenance.api.repairorder.dto.resp.OrderCompletedRateRespDTO;
+import com.sn.platform.module.maintenance.api.repairorder.dto.resp.RepairDeviceCountDTO;
 import com.sn.platform.module.maintenance.api.templateorder.TemplateOrderApi;
 import com.sn.platform.module.maintenance.dal.mysql.templateorder.TemplateOrderMapper;
 import com.sn.platform.module.maintenance.enums.MaintenanceEnums;
 import com.sn.platform.module.maintenance.service.repairorder.bo.RepairOrderCountReqBO;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
@@ -34,9 +42,12 @@ import static com.sn.platform.framework.common.pojo.CommonResult.success;
  */
 @RestController
 @Validated
+@Slf4j
 public class TemplateOrderApiImpl implements TemplateOrderApi {
 
     private final TemplateOrderMapper templateOrderMapper;
+    @Resource
+    private DeviceApi deviceApi;
 
     public TemplateOrderApiImpl(TemplateOrderMapper templateOrderMapper) {
         this.templateOrderMapper = templateOrderMapper;
@@ -78,8 +89,36 @@ public class TemplateOrderApiImpl implements TemplateOrderApi {
         }else {
             TenantContextHolder.setIgnore(true);
         }
-        //templateOrderMapper.countByDeviceType(countDTO);
-        return success(Lists.newArrayList());
+        List<RepairDeviceCountDTO> patrolOrderDevice = templateOrderMapper.countPatrolOrderDevice(countDTO);
+        List<Long> deviceIds = patrolOrderDevice.stream().map(RepairDeviceCountDTO::getDeviceId).collect(Collectors.toList());
+        if (CollectionUtil.isEmpty(deviceIds)) {
+            return success(Lists.newArrayList());
+        }
+        //查询工单 -> deviceId -> count
+        Map<Long, Integer> parrolCountMap  = patrolOrderDevice.stream().collect(Collectors.toMap(RepairDeviceCountDTO::getDeviceId, RepairDeviceCountDTO::getCount));
+        //分批去 assets 库查 deviceId -> categoryName
+        List<DeviceCategoryDTO> deviceCategoryDTOS = Lists.partition(deviceIds, 50).stream().map(s -> this.listDeviceCategory(countDTO.getSystemCategoryName(), deviceIds)).flatMap(Collection::stream).toList();
+        Map<Long, String> deviceCategoryMap  = deviceCategoryDTOS.stream().collect(Collectors.toMap(DeviceCategoryDTO::getDeviceId, DeviceCategoryDTO::getCategoryName));
+        //聚合：categoryName -> totalCount
+        Map<String, Integer> categoryCountMap = new HashMap<>();
+        for (Map.Entry<Long, Integer> entry : parrolCountMap.entrySet()) {
+            Long deviceId = entry.getKey();
+            Integer count = entry.getValue();
+            String category = deviceCategoryMap.getOrDefault(deviceId, "其它");
+            categoryCountMap.merge(category, count, Integer::sum);
+        }
+        return success(categoryCountMap.entrySet().stream()
+                .map(entry -> DeviceTypeOrderCountRespDTO.of(entry.getKey(), entry.getValue()))
+                .sorted((o1, o2) -> o2.getCount().compareTo(o1.getCount()))
+                .collect(Collectors.toList()));
+    }
+    private List<DeviceCategoryDTO> listDeviceCategory(List<String> systemCategoryName, List<Long> deviceIds) {
+        CommonResult<List<DeviceCategoryDTO>> listCommonResult = deviceApi.deviceCategory(deviceIds, systemCategoryName);
+        if (!listCommonResult.isSuccess()) {
+            log.error("获取设备类别失败{}",listCommonResult.getMsg());
+            throw new ServiceException(GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR);
+        }
+        return listCommonResult.getData();
     }
 
     @Override

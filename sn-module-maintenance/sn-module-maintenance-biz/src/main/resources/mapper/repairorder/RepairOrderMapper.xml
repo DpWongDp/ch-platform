@@ -180,4 +180,19 @@
         WHERE
             order_status IN ('0', '1')
     </select>
+
+    <!--统计某段时间内的各设备报修工单数量-->
+    <select id="countRepairDevice" resultType="com.sn.platform.module.maintenance.api.repairorder.dto.resp.RepairDeviceCountDTO">
+        SELECT repair_device_id as deviceId, COUNT(id) AS count
+
+        FROM maintenance_repair_order
+        <where>
+            repair_device_id is not null
+            <if test="startTime != null and endTime != null">
+                AND create_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+        </where>
+        GROUP BY repair_device_id;
+
+    </select>
 </mapper>
