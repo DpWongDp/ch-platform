@@ -8,6 +8,7 @@ import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryC
 import jakarta.validation.Valid;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 资产品类管理 Service 接口
@@ -51,6 +52,15 @@ public interface RcategoryConfigService {
      * @return 资产品类管理
      */
     RcategoryConfigDO getRcategoryConfig(Long id);
+
+
+    /**
+     * 获得资产品类管理
+     *
+     * @param idList 编号无序集合
+     * @return 资产品类管理
+     */
+    List<RcategoryConfigDO> getRcategoryConfigBatch(List<Long> idList);
 
     /**
      * 获得实时库存详情管理

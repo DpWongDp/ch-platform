@@ -142,4 +142,7 @@ public class AccountPageReqVO extends PageParam {
      */
     @Schema(description = "备件号")
     private String sparePartNumber;
+
+    @Schema(description = "所在仓库名称")
+    private String storehouseName;
 }

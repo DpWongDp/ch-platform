@@ -60,6 +60,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -365,6 +366,15 @@ public class AccountServiceImpl implements AccountService {
             pageReqVO.setCategoryIdList(typeIds);
         }
         List<AccountDO> list = accountMapper.selectListByReqVO(pageReqVO);
+        List<Long> propertyTypeIdList = list.stream().map(AccountDO::getPropertyTypeId).distinct().filter(ObjectUtil::isNotNull).toList();
+        List<Integer> statusList = list.stream().map(AccountDO::getStatus).distinct().filter(ObjectUtil::isNotNull).toList();
+        Map<Integer, DictDataRespDTO> statusMap = statusList.stream().map(status -> {
+            CommonResult<DictDataRespDTO> dictData = dictDataApi.getDictData(PROPERTY_USE_TYPE, status.toString());
+            return dictData.getData();
+        }).collect(Collectors.toMap(DictDataRespDTO::getStatus, s -> s, (existing, replacement) -> existing));
+
+        List<RcategoryConfigDO> rcategoryConfigBatch = rcategoryConfigService.getRcategoryConfigBatch(propertyTypeIdList);
+        Map<Long, RcategoryConfigDO> rcategoryConfigMap = rcategoryConfigBatch.stream().collect(Collectors.toMap(RcategoryConfigDO::getId, s -> s));
         if (CollectionUtil.isNotEmpty(list)) {
             list.forEach(e -> {
                 AccountExcelRespVO accountExcelRespVO = new AccountExcelRespVO();
@@ -374,15 +384,15 @@ public class AccountServiceImpl implements AccountService {
                 accountExcelRespVO.setUserName(e.getUserName());
                 accountExcelRespVO.setUserDeptName(e.getUserDeptName());
                 accountExcelRespVO.setSpaceName(e.getSpaceName());
-                RcategoryConfigDO rcategoryConfig = rcategoryConfigService.getRcategoryConfig(e.getPropertyTypeId());
+                RcategoryConfigDO rcategoryConfig = rcategoryConfigMap.get(e.getPropertyTypeId());
                 if (ObjectUtil.isNotEmpty(rcategoryConfig)) {
                     accountExcelRespVO.setBrand(rcategoryConfig.getBrand());
                     accountExcelRespVO.setTypeName(rcategoryConfig.getTypeName());
                     accountExcelRespVO.setSpecificationModel(rcategoryConfig.getSpecificationModel());
                 }
-                CommonResult<DictDataRespDTO> dictData = dictDataApi.getDictData(PROPERTY_USE_TYPE, e.getStatus().toString());
-                if (dictData.isSuccess()) {
-                    accountExcelRespVO.setStatusName(dictData.getData().getLabel());
+                DictDataRespDTO dictData = statusMap.get(e.getStatus());
+                if (ObjectUtil.isNotNull(dictData)) {
+                    accountExcelRespVO.setStatusName(dictData.getLabel());
                 }
                 respVOList.add(accountExcelRespVO);
             });
@@ -392,6 +402,8 @@ public class AccountServiceImpl implements AccountService {
 
         return respVOList;
     }
+
+
 
     @Override
     public List<DeviceRespDTO> getDeviceInfo(Long id) {

@@ -1,5 +1,6 @@
 package com.sn.platform.module.building.dal.mysql.checkeventalarm;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -50,6 +51,7 @@ public interface CheckEventAlarmMapper extends BaseMapperX<CheckEventAlarmDO> {
             lqw.ge(true,CheckEventAlarmDO::getAlarmTime,reqVO.getAlarmTime()[0]);
             lqw.lt(true,CheckEventAlarmDO::getAlarmTime,reqVO.getAlarmTime()[1]);
         }
+        lqw.eq(ObjectUtil.isNotNull(reqVO.getStatus()), CheckEventAlarmDO::getStatus, reqVO.getStatus());
         return selectList(lqw);
     }
 

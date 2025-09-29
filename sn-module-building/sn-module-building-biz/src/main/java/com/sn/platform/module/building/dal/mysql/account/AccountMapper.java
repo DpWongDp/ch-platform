@@ -78,6 +78,7 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
                 .likeIfPresent(AccountDO::getSupplier, reqVO.getSupplier())
                 .likeIfPresent(AccountDO::getManufacturer, reqVO.getManufacturer())
                 .likeIfPresent(AccountDO::getSparePartNumber, reqVO.getSparePartNumber())
+                .likeIfPresent(AccountDO::getStorehouseName, reqVO.getStorehouseName())
                 .likeIfPresent(AccountDO::getConfigName, reqVO.getConfigName())
                 .eqIfPresent(AccountDO::getOriginalValue, reqVO.getOriginalValue())
                 .betweenIfPresent(AccountDO::getPurchaseTime, reqVO.getPurchaseTime())
@@ -159,6 +160,10 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
         if (CollUtil.isNotEmpty(reqVO.getCategoryIdList())){
             lqw.in(AccountDO::getPropertyTypeId, reqVO.getCategoryIdList());
         }
+        lqw.like(StrUtil.isNotBlank(reqVO.getSupplier()), AccountDO::getSupplier, reqVO.getSupplier());
+        lqw.like(StrUtil.isNotBlank(reqVO.getManufacturer()), AccountDO::getManufacturer, reqVO.getManufacturer());
+        lqw.like(StrUtil.isNotBlank(reqVO.getSparePartNumber()), AccountDO::getSparePartNumber, reqVO.getSparePartNumber());
+        lqw.like(StrUtil.isNotBlank(reqVO.getStorehouseName()), AccountDO::getStorehouseName, reqVO.getStorehouseName());
         return selectList(lqw);
     }
 

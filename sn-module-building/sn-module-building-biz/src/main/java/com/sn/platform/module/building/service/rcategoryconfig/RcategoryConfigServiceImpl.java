@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.building.controller.admin.rcategoryconfig.vo.RcategoryConfigPageReqVO;
@@ -21,7 +22,9 @@ import org.apache.commons.lang3.stream.Streams;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
+import org.thymeleaf.expression.Sets;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -96,6 +99,11 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
     @Override
     public RcategoryConfigDO getRcategoryConfig(Long id) {
         return rcategoryConfigMapper.selectById(id);
+    }
+
+    @Override
+    public List<RcategoryConfigDO> getRcategoryConfigBatch(List<Long> idList) {
+       return Lists.partition(idList, 500).stream().map(ids -> rcategoryConfigMapper.selectBatchIds(ids)).flatMap(Collection::stream).toList();
     }
 
     @Override
