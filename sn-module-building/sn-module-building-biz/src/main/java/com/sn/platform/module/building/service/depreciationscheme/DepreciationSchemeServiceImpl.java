@@ -82,6 +82,7 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void updateDepreciationScheme(DepreciationSchemeSaveReqVO updateReqVO) {
         // 获取旧对象
         DepreciationSchemeDO oldScheme = validateDepreciationSchemeExists(updateReqVO.getId());
@@ -109,11 +110,11 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
                 //允许停用
                 //更新资产品类【是否有折旧方案】状态->否
                 RcategoryConfigDO rcategoryConfigDO = new RcategoryConfigDO();
-                rcategoryConfigDO.setHasDepreciationScheme(0);
+              /*  rcategoryConfigDO.setHasDepreciationScheme(0);
                 rcategoryConfigMapper.update(
                         rcategoryConfigDO,
                         new LambdaQueryWrapper<RcategoryConfigDO>()
-                                .in(RcategoryConfigDO::getRcategoryCode, categoryCodeList));
+                                .in(RcategoryConfigDO::getRcategoryCode, categoryCodeList));*/
             }
         } else if (0 == oldScheme.getEnabled() && 1 == updateReqVO.getEnabled()) {
             //【停用】->【启用】

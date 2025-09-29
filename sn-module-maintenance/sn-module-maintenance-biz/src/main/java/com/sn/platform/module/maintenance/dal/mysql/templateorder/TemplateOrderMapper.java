@@ -2,6 +2,7 @@ package com.sn.platform.module.maintenance.dal.mysql.templateorder;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
@@ -173,14 +174,14 @@ public interface TemplateOrderMapper extends BaseMapperX<TemplateOrderDO> {
         MPJLambdaWrapper<TemplateOrderDO> mpjLambdaWrapper = new MPJLambdaWrapper<TemplateOrderDO>()
                 .selectAll(TemplateOrderDO.class)
                 .leftJoin(TemplateOrderDeviceDO.class, TemplateOrderDeviceDO::getOrderId, TemplateOrderDeviceDO::getId)
-                .eq(ObjectUtil.isNotEmpty(reqVO.getDeviceId()), TemplateOrderDeviceDO::getDeviceId, reqVO.getDeviceId())
-                .eq(ObjectUtil.isNotEmpty(reqVO.getStatus()), TemplateOrderDeviceDO::getStatus, reqVO.getStatus())
-                .like(ObjectUtil.isNotEmpty(reqVO.getOrderCode()), TemplateOrderDO::getOrderCode,reqVO.getOrderCode())
-                .like(ObjectUtil.isNotEmpty(reqVO.getName()),TemplateOrderDO::getName,reqVO.getName())
-                .eq(ObjectUtil.isNotEmpty(reqVO.getUserId()),TemplateOrderDO::getUserId,reqVO.getUserId());
+                .eq(StrUtil.isNotBlank(reqVO.getDeviceId()), TemplateOrderDeviceDO::getDeviceId, reqVO.getDeviceId())
+                .eq(ObjectUtil.isNotNull(reqVO.getStatus()), TemplateOrderDO::getStatus, reqVO.getStatus())
+                .like(StrUtil.isNotBlank(reqVO.getOrderCode()), TemplateOrderDO::getOrderCode,reqVO.getOrderCode())
+                .like(StrUtil.isNotBlank(reqVO.getName()),TemplateOrderDO::getName,reqVO.getName())
+                .eq(ObjectUtil.isNotNull(reqVO.getUserId()),TemplateOrderDO::getUserId,reqVO.getUserId());
         if (reqVO.getCompleteStartTime()!=null&&reqVO.getCompleteStartTime().length>0){
-            mpjLambdaWrapper.ge(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[0]);
-            mpjLambdaWrapper.le(ObjectUtil.isNotEmpty(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
+            mpjLambdaWrapper.ge(ObjectUtil.isNotNull(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[0]);
+            mpjLambdaWrapper.le(ObjectUtil.isNotNull(reqVO.getCompleteStartTime()),TemplateOrderDO::getCompleteStartTime,reqVO.getCompleteStartTime()[1]);
         }
         return selectJoinList(TemplateOrderDO.class, mpjLambdaWrapper);
     }
