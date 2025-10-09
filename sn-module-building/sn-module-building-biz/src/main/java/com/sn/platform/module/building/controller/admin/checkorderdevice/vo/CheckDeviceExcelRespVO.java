@@ -22,6 +22,13 @@ public class CheckDeviceExcelRespVO {
     @Schema(description = "资产名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "13691")
     @ExcelProperty("资产名称")
     private String propertyName;
+
+    /**
+     * 资产名称
+     */
+    @Schema(description = "资产名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "13691")
+    @ExcelProperty("资产类型")
+    private String propertyType;
     /**
      * 位置
      */
@@ -41,12 +48,7 @@ public class CheckDeviceExcelRespVO {
     @ExcelProperty("规格型号")
     private String specificationModel;
 
-    /**
-     * RFID编号code
-     */
-    @Schema(description = "RFID编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "13691")
-    @ExcelProperty("RFID编号")
-    private String rfidCode;
+
     @Schema(description = "状态(0:待盘,1:正常,2:盘盈,3:盘亏)", example = "2")
     @ExcelProperty("状态(0:待盘,1:正常,2:盘盈,3:盘亏)")
     private String statusName;

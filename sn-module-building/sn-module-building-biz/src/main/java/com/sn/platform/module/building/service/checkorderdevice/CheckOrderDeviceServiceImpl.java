@@ -11,6 +11,7 @@ import com.sn.platform.module.building.controller.admin.checkorderdevice.vo.Chec
 import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.checkorder.CheckOrderDO;
 import com.sn.platform.module.building.dal.dataobject.checkorderdevice.CheckOrderDeviceDO;
+import com.sn.platform.module.building.dal.dataobject.rcategoryconfig.RcategoryConfigDO;
 import com.sn.platform.module.building.dal.mysql.checkorderdevice.CheckOrderDeviceMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.service.account.AccountService;
@@ -130,10 +131,11 @@ public class CheckOrderDeviceServiceImpl implements CheckOrderDeviceService {
                         checkDeviceExcelRespVO.setBrand(account.getRcategoryConfigDO().getBrand());
                         checkDeviceExcelRespVO.setSpecificationModel(account.getRcategoryConfigDO().getSpecificationModel());
                         checkDeviceExcelRespVO.setPropertyName(account.getPropertyName());
-                        if (ObjectUtil.isNotEmpty(account.getRfidConfigDO())){
-                            checkDeviceExcelRespVO.setRfidCode(account.getRfidConfigDO().getRfidCode());
-                        }
                         checkDeviceExcelRespVO.setSpaceName(account.getSpaceName());
+                        RcategoryConfigDO rcategoryConfigDO = account.getRcategoryConfigDO();
+                        if (ObjectUtil.isNotNull(rcategoryConfigDO)) {
+                            checkDeviceExcelRespVO.setPropertyType(rcategoryConfigDO.getTypeName());
+                        }
                         CommonResult<DictDataRespDTO> propertyCheckDeviceStatus = dictDataApi.getDictData("property_check_device_status", e.getStatus().toString());
                         if (propertyCheckDeviceStatus.isSuccess()){
                             checkDeviceExcelRespVO.setStatusName(propertyCheckDeviceStatus.getData().getLabel());
