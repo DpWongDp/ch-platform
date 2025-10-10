@@ -59,21 +59,10 @@ public class ParkingRecordServiceImpl extends ServiceImpl<ParkingRecordMapper, P
     @Override
     public String createParkingRecord(ParkingRecordSaveReqVO createReqVO) {
         // 校验停车场、车牌、时间唯一，出现重复则不入库
-        ParkingRecordDO recordDO = null;
-        if(ParkingRecordAccessTypeEnum.ENTER.getCode().equals(createReqVO.getAccessType())){
-            // 进
-            recordDO = parkingRecordMapper.selectOne(new LambdaQueryWrapperX<ParkingRecordDO>()
-                    .eq(ParkingRecordDO::getParkCode, createReqVO.getParkCode())
-                    .eq(ParkingRecordDO::getInTime, createReqVO.getInTime())
-                    .eqIfPresent(ParkingRecordDO::getCarNumber, createReqVO.getCarNumber()));
-        }
-        if(ParkingRecordAccessTypeEnum.EXIT.getCode().equals(createReqVO.getAccessType())){
-            // 出
-            recordDO = parkingRecordMapper.selectOne(new LambdaQueryWrapperX<ParkingRecordDO>()
-                    .eq(ParkingRecordDO::getParkCode, createReqVO.getParkCode())
-                    .eq(ParkingRecordDO::getOutTime, createReqVO.getOutTime())
-                    .eqIfPresent(ParkingRecordDO::getCarNumber, createReqVO.getCarNumber()));
-        }
+        ParkingRecordDO recordDO = parkingRecordMapper.selectOne(new LambdaQueryWrapperX<ParkingRecordDO>()
+                        .eq(ParkingRecordDO::getParkCode, createReqVO.getParkCode())
+                        .eq(ParkingRecordDO::getInTime, createReqVO.getInTime())
+                        .eqIfPresent(ParkingRecordDO::getCarNumber, createReqVO.getCarNumber()));
         if(ObjectUtil.isNotNull(recordDO)){
             log.warn("[createParkingRecord]校验收到数据库已存在的数据不在进行落库:[{}]", JSONUtil.toJsonStr(createReqVO));
             return "";

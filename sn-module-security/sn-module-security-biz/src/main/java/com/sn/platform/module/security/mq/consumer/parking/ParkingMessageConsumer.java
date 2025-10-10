@@ -115,7 +115,6 @@ public class ParkingMessageConsumer implements Consumer<BaseMessage> {
             }
         } catch (Exception e) {
             log.error("[saveRecordInfo]过车记录信息落库失败：[{}]",e.getMessage());
-            e.printStackTrace();
         }
     }
 
