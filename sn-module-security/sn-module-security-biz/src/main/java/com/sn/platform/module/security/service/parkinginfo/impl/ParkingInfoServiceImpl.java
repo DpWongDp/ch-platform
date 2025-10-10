@@ -6,15 +6,18 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoPageReqVO;
 import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoSaveReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingCarVo;
 import com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingSpaceRespVO;
 import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
 import com.sn.platform.module.security.dal.mysql.parkinginfo.ParkingInfoMapper;
 import com.sn.platform.module.security.enums.parking.ParkingInfoEnum;
 import com.sn.platform.module.security.service.parkinginfo.ParkingInfoService;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,6 +35,18 @@ public class ParkingInfoServiceImpl extends ServiceImpl<ParkingInfoMapper, Parki
 
     @Resource
     private ParkingInfoMapper parkingInfoMapper;
+
+    @Value("${security.recentDay:30}")
+    private Integer recentDay;
+    /**
+     * 室内停车场编号
+     */
+    public static final String IN = "001";
+
+    /**
+     * 室外停车场编号
+     */
+    public static final String OUT = "02";
 
     @Override
     public String createParkingInfo(ParkingInfoSaveReqVO createReqVO) {
@@ -89,6 +104,7 @@ public class ParkingInfoServiceImpl extends ServiceImpl<ParkingInfoMapper, Parki
 
     @Override
     public ParkingSpaceRespVO getParkingSpace() {
+
         ParkingSpaceRespVO respVO = ParkingSpaceRespVO.of();
         List<ParkingInfoDO> parkingInfoList = parkingInfoMapper.selectList();
         if (CollUtil.isEmpty(parkingInfoList)) {
@@ -113,6 +129,27 @@ public class ParkingInfoServiceImpl extends ServiceImpl<ParkingInfoMapper, Parki
         respVO.setInUsed(respVO.getInTotal() - respVO.getInRemain());
         respVO.setOutUsed(respVO.getOutTotal() - respVO.getOutRemain());
         respVO.setUsed(respVO.getTotal() - respVO.getRemain());
+
+        LocalDateTime startTime = LocalDateTime.now().minusDays(recentDay);
+        List<ParkingCarVo> parkingCarCount = parkingInfoMapper.findParkingCarCount(startTime);
+        //项目车辆在场数（室外）
+        Integer totalCurrentCar = parkingCarCount.stream().filter(s -> OUT.equals(s.getParkCode())).findFirst().map(ParkingCarVo::getCurrentParkingCount).orElse(0);
+        //室内占用数
+        Integer inUsed = parkingCarCount.stream().filter(s -> IN.equals(s.getParkCode())).findFirst().map(ParkingCarVo::getCurrentParkingCount).orElse(0);
+        respVO.setInUsed(inUsed);
+        //室内空闲数=室内总车位数-室内占用数
+        int inRemain = respVO.getInTotal() - inUsed;
+        respVO.setInRemain(inRemain);
+        //室外占用数=项目车辆在场数-室内占用数
+        int outUsed = totalCurrentCar - inUsed;
+        respVO.setOutUsed(outUsed);
+        //室外空闲数=室外总车位数-室外占用数
+        int outRemain = respVO.getOutTotal() - outUsed;
+        respVO.setOutRemain(outRemain);
+        //总的空闲车位=室内空闲数+室外空闲数
+        respVO.setRemain(inRemain + outRemain);
+        //总的占用车位=室内占用数+室外占用数
+        respVO.setUsed(inUsed + outUsed);
         return respVO;
     }
 

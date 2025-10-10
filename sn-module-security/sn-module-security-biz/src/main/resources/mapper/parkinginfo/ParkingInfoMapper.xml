@@ -9,4 +9,17 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <!--查找停车场停车数据-->
+    <select id="findParkingCarCount" resultType="com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingCarVo">
+        SELECT
+            park_code,
+            COUNT(DISTINCT CASE WHEN access_type = 1 THEN car_number END) AS inParkingCount,
+            COUNT(DISTINCT CASE WHEN access_type = 0 THEN car_number END) AS out_parking_count,
+            COUNT(DISTINCT CASE WHEN access_type = 1 THEN car_number END)
+                - COUNT(DISTINCT CASE WHEN access_type = 0 THEN car_number END) AS currentParkingCount
+        FROM security_parking_record
+        WHERE in_time &gt;= #{startTime}
+          AND deleted = 0
+        GROUP BY park_code;
+    </select>
 </mapper>

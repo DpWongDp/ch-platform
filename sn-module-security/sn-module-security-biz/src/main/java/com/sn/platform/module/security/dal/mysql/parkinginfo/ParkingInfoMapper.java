@@ -4,9 +4,12 @@ import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.security.controller.admin.parkinginfo.vo.req.ParkingInfoPageReqVO;
+import com.sn.platform.module.security.controller.admin.parkinginfo.vo.resp.ParkingCarVo;
 import com.sn.platform.module.security.dal.dataobject.parkinginfo.ParkingInfoDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -44,5 +47,12 @@ public interface ParkingInfoMapper extends BaseMapperX<ParkingInfoDO> {
                 .betweenIfPresent(ParkingInfoDO::getCreateTime, reqVO.getCreateTime())
             .orderByDesc(ParkingInfoDO::getId));
     }
+
+    /**
+     * 查找停车场停车数据
+     * @param startTime
+     * @return
+     */
+    List<ParkingCarVo> findParkingCarCount(@Param("startTime") LocalDateTime startTime);
 
 }
