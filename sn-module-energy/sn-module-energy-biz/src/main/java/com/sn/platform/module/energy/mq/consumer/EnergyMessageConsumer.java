@@ -55,7 +55,7 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
     private final Integer THRESHOLD = 5;
 
     /** 最大用量阈值：超过了说明抄表异常，不做处理 */
-    private final BigDecimal MAX_USAGE = new BigDecimal("10000");
+    private final BigDecimal MAX_USAGE = new BigDecimal("1000");
 
     /**
      * 消息接收入口，根据 meterType 分发到不同的处理方法
@@ -342,6 +342,7 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
             }
             doc.setValue(usage);
             doc.setTotal(last.getTotal().add(usage));
+            doc.setTotal(doc.getLastTotal());
             doc.setLastCollectionTime(last.getCollectionTime());
         } else {
             // 全局首次或跨月无历史
