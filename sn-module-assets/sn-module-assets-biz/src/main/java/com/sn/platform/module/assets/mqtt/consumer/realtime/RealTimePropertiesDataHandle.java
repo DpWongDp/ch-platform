@@ -73,9 +73,9 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
             return;
         }
         // 通知设备上线
-        DeviceStateMessageEvent deviceStateMessageEvent = new DeviceStateMessageEvent();
+        /*DeviceStateMessageEvent deviceStateMessageEvent = new DeviceStateMessageEvent();
         deviceStateMessageEvent.setMessage(message);
-        publisher.publishEvent(deviceStateMessageEvent);
+        publisher.publishEvent(deviceStateMessageEvent);*/
 
         // 通知设备上报数据处理
         DeviceDataChangeVO payload = new DeviceDataChangeVO();
