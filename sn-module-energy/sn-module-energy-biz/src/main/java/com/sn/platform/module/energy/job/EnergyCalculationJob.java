@@ -97,6 +97,7 @@ public class EnergyCalculationJob {
 
                     // 5. 并行处理设备
                     pageDevices.parallelStream().forEach(device -> {
+                        XxlJobHelper.log("智能电表处理设备：" + device.getDeviceName() + "，编号：" + device.getDeviceCode() + "第三方标识：" + device.getThirdId());
                         processDeviceWithBatchData(device, energyType, startTime, batchData);
                     });
                 });
