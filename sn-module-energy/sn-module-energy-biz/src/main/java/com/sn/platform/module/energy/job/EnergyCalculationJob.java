@@ -97,7 +97,6 @@ public class EnergyCalculationJob {
 
                     // 5. 并行处理设备
                     pageDevices.parallelStream().forEach(device -> {
-                        XxlJobHelper.log("智能电表处理设备：" + device.getDeviceName() + "，编号：" + device.getDeviceCode() + "第三方标识：" + device.getThirdId());
                         processDeviceWithBatchData(device, energyType, startTime, batchData);
                     });
                 });
@@ -152,10 +151,10 @@ public class EnergyCalculationJob {
             String deviceKey = buildDeviceKey(device.getProductId(), device.getDeviceCode());
             Map<Object, Object> properties = batchData.get(deviceKey);
 
-            if (CollUtil.isEmpty(properties)) {
+       /*     if (CollUtil.isEmpty(properties)) {
                 log.debug("[{}] 设备数据为空: {}", energyType.getId(), device.getDeviceCode());
                 return;
-            }
+            }*/
 
             BaseMessage message = buildEnergyMessage(device, properties, energyType, startTime);
             dispatchToConsumer(message, energyType);
@@ -181,8 +180,8 @@ public class EnergyCalculationJob {
 
         // 构造payload
         Map<String, Object> payload = new HashMap<>();
-        BigDecimal reading = extractMeterReading(properties);
-        payload.put("WP", reading);
+        //BigDecimal reading = extractMeterReading(properties);
+        payload.put("WP", BigDecimal.valueOf(0));
         message.setPayload(JSONUtil.toJsonStr(payload));
 
         // 设置租户信息

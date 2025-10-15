@@ -23,11 +23,14 @@ import com.sn.platform.module.energy.service.unitprice.UnitPriceService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.kernel.EsWrappers;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.HashMap;
@@ -40,6 +43,7 @@ import java.util.function.Function;
  */
 @Slf4j
 @Component
+@RefreshScope
 public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMessage> {
 
     @Resource
@@ -53,6 +57,13 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
 
     /** 读数倒退阈值：连续倒退达到该次数认为表重置 */
     private final Integer THRESHOLD = 5;
+
+    /**
+     * 数据异常时间时间窗口,单位秒
+     */
+    @Value("${energy.negative-threshold.windows.seconds:3600}")
+    private Integer windowSeconds;
+
 
     /** 最大用量阈值：超过了说明抄表异常，不做处理 */
     private final BigDecimal MAX_USAGE = new BigDecimal("1000");
@@ -334,10 +345,15 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
 
         // 用量与总量计算
         if (last != null) {
+            LocalDateTime lastCollectionTime = last.getCollectionTime();
+            LocalDateTime nowCollectionTime = doc.getCollectionTime();
+            // 计算相差秒数
+            long seconds = Math.abs(Duration.between(lastCollectionTime, nowCollectionTime).getSeconds());
+            boolean isInExWindow = (seconds <= windowSeconds);
             //用能=当前仪表实时读取减上一次仪表度数
             BigDecimal usage = doc.getTotal().subtract(last.getTotal()).max(BigDecimal.ZERO);
-            // 如果水电表读数异常，比如突然间出现超大数量的读数，就不处理
-            if (usage.compareTo(MAX_USAGE) >= 0){
+            // 如果时间窗口内水电表读数异常，比如突然间出现超大数量的读数，就不处理
+            if (usage.compareTo(MAX_USAGE) >= 0 && isInExWindow){
                 log.info("本次抄表读数异常，不做处理，设备编号：[{}], 本次抄表读数:[{}]", doc.getDeviceCode(), doc.getLastTotal());
                 return false;
             }
@@ -380,4 +396,6 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
             );
         }
     }
+
+
 }
