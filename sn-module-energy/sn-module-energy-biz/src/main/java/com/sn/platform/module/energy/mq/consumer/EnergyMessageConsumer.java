@@ -245,13 +245,13 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
         d.setTimestamp(LocalDateTimeUtils.getTimestamp(time));
         d.setCreateTime(time);
         d.setType(type.getId());
-        // 提取并格式化最新读数
-        BigDecimal last = Optional.ofNullable(msg.getPayload())
+        // 提取并格式化最新读数,仪表实时读数
+        BigDecimal total = Optional.ofNullable(msg.getPayload())
                 .map(p -> JSONUtil.toBean((String)p, HashMap.class))
                 .map(m -> m.get("WP").toString())
                 .map(v -> new BigDecimal(v).setScale(2, RoundingMode.HALF_UP))
                 .orElse(BigDecimal.ZERO);
-        d.setLastTotal(last);
+        d.setTotal(total);
         return d;
     }
 
@@ -315,7 +315,7 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
                                               ElectricMeterDocument last,
                                               String negKey) {
         // 倒退检测
-        if (last != null && doc.getLastTotal().compareTo(last.getLastTotal()) < 0) {
+        if (last != null && doc.getTotal().compareTo(last.getTotal()) < 0) {
             Object val = redisUtil.get(negKey);
             int cnt;
             if (val instanceof Integer) {
@@ -334,20 +334,22 @@ public class EnergyMessageConsumer implements java.util.function.Consumer<BaseMe
 
         // 用量与总量计算
         if (last != null) {
-            BigDecimal usage = doc.getLastTotal().subtract(last.getLastTotal()).max(BigDecimal.ZERO);
+            //用能=当前仪表实时读取减上一次仪表度数
+            BigDecimal usage = doc.getTotal().subtract(last.getTotal()).max(BigDecimal.ZERO);
             // 如果水电表读数异常，比如突然间出现超大数量的读数，就不处理
             if (usage.compareTo(MAX_USAGE) >= 0){
                 log.info("本次抄表读数异常，不做处理，设备编号：[{}], 本次抄表读数:[{}]", doc.getDeviceCode(), doc.getLastTotal());
                 return false;
             }
             doc.setValue(usage);
-            doc.setTotal(last.getTotal().add(usage));
-            doc.setTotal(doc.getLastTotal());
+            //上一次的读数
+            doc.setLastTotal(last.getTotal());
             doc.setLastCollectionTime(last.getCollectionTime());
         } else {
             // 全局首次或跨月无历史
             doc.setValue(BigDecimal.ZERO);
-            doc.setTotal(doc.getLastTotal());
+            //当前仪表实时读数
+            doc.setTotal(doc.getTotal());
         }
         // 成本计算
         doc.setCost(doc.getValue().multiply(doc.getUnitPrice()));

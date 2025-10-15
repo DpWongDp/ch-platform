@@ -119,4 +119,10 @@
 
         ORDER BY edl.id DESC
     </select>
+
+    <update id="updateDeviceName">
+        UPDATE energy_device_level
+        SET device_name = #{deviceName}
+        WHERE id = #{id}
+    </update>
 </mapper>

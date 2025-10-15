@@ -120,4 +120,10 @@ public interface DeviceLevelMapper extends BaseMapperX<DeviceLevelDO> {
      * @return 分页结果，包含设备信息和位置名称
      */
     IPage<DeviceLevelDO> selectPageWithJoin(Page<?> page, @Param("reqVO") DeviceLevelPageReqVO reqVO);
+
+    /***
+     * 更新设备名称
+     * @param deviceLevelDO
+     */
+    void updateDeviceName(DeviceLevelDO deviceLevelDO);
 }

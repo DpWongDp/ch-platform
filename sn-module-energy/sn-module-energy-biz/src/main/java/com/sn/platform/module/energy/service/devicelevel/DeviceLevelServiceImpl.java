@@ -95,10 +95,10 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
         if (CollectionUtils.isEmpty(deviceLevelDOS)) {
             return;
         }
-        // 删除
-        deviceLevelMapper.deleteByIds(ids);
         // 递归删除子类
         deleteSubDeviceLevelDOS(ids);
+        // 删除
+        deviceLevelMapper.deleteByIds(ids);
     }
 
     private void deleteSubDeviceLevelDOS(Set<Long> ids) {
@@ -107,13 +107,16 @@ public class DeviceLevelServiceImpl implements DeviceLevelService {
                         .in(DeviceLevelDO::getParentId, ids)
                         .eq(DeviceLevelDO::getDeleted, 0)
         );
-        // 删除
-        deviceLevelMapper.deleteByIds(ids);
+        //如果没有返回则停止递归
         if (CollectionUtils.isEmpty(subDeviceLevelDOS)) {
             return;
         }
+        Set<Long> subDeviceLevelIds = subDeviceLevelDOS.stream().map(DeviceLevelDO::getId).collect(Collectors.toSet());
         // 递归删除子类
-        deleteSubDeviceLevelDOS(subDeviceLevelDOS.stream().map(DeviceLevelDO::getId).collect(Collectors.toSet()));
+        deleteSubDeviceLevelDOS(subDeviceLevelIds);
+        // 删除
+        deviceLevelMapper.deleteByIds(subDeviceLevelIds);
+
     }
 
     @SuppressWarnings("ALL")
