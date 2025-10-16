@@ -180,8 +180,8 @@ public class EnergyCalculationJob {
 
         // 构造payload
         Map<String, Object> payload = new HashMap<>();
-        //BigDecimal reading = extractMeterReading(properties);
-        payload.put("WP", BigDecimal.valueOf(0));
+        BigDecimal reading = extractMeterReading(properties);
+        payload.put("WP", reading);
         message.setPayload(JSONUtil.toJsonStr(payload));
 
         // 设置租户信息
