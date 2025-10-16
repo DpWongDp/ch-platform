@@ -53,7 +53,8 @@ public class ParkingRecordReportController {
     @Operation(summary = "统计分析(驾驶舱)-车辆通行记录趋势统计")
     public CommonResult<List<ParkingRecordTrendRespVO>> statisticsRecordTrend(ParkingRecordStatisticsReqVO reqVO){
         // FIXES 目前平台固定查询版本馆外的停车场数据(定制)
-        reqVO.setParkingCodes(ParkingInfoEnum.OUT.getCode());
+        String parkingCode = ParkingInfoEnum.OUT.getCode() + "," + ParkingInfoEnum.IN.getCode();
+        reqVO.setParkingCodes(parkingCode);
         return success(parkingRecordService.statisticsRecordTrend(reqVO));
     }
 
