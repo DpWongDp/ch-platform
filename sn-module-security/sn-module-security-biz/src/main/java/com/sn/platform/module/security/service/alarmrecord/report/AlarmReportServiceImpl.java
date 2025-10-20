@@ -29,10 +29,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static cn.hutool.core.date.LocalDateTimeUtil.formatNormal;
@@ -357,29 +354,51 @@ public class AlarmReportServiceImpl {
      * 工单耗时
      */
     public List<KeyValue<String, BigDecimal>> alarmOrderCostTime(ReportAlarmReqVO reqVO) {
-        return alarmOrderService.listMaps(
-                        Wrappers.<AlarmOrderDO>query()
-                                .select("count(*) as _value", """
-                                            CASE
-                                                WHEN cost_time >= 0 and cost_time <= 30*60*1000 THEN '0.5小时内'
-                                                WHEN cost_time > 30*60*1000 and cost_time <= 2*60*60*1000 THEN '0.5-2小时'
-                                                WHEN cost_time > 2*60*60*1000 and cost_time <= 6*60*60*1000 THEN '2-6小时'
-                                                WHEN cost_time > 6*60*60*1000 and cost_time <= 24*60*60*1000 THEN '6-24小时'
-                                                WHEN cost_time > 24*60*60*1000 and cost_time <= 48*60*60*1000 THEN '24小时-2天'
-                                                WHEN cost_time > 48*60*60*1000 THEN '2天以上'
-                                                ELSE '未知状态'
-                                            END AS _key
-                                        """)
-                                .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
-                                .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
-                                .groupBy("_key")
-                )
-                .stream()
-                .map(map -> new KeyValue<>(
-                        (String) map.get("_key"),
-                        BigDecimal.valueOf((long) map.get("_value"))
-                ))
-                .toList();
+        // 1.定义固定的时间区间顺序
+        List<String> orderKeys = Arrays.asList(
+                "0.5小时内",
+                "0.5-2小时",
+                "2-6小时",
+                "6-24小时",
+                "24小时-2天",
+                "2天以上",
+                "未知状态"
+        );
+
+        // 2.查询数据库
+        List<Map<String, Object>> list = alarmOrderService.listMaps(
+                Wrappers.<AlarmOrderDO>query()
+                        .select("count(*) as _value", """
+                            CASE
+                                WHEN cost_time >= 0 and cost_time <= 30*60*1000 THEN '0.5小时内'
+                                WHEN cost_time > 30*60*1000 and cost_time <= 2*60*60*1000 THEN '0.5-2小时'
+                                WHEN cost_time > 2*60*60*1000 and cost_time <= 6*60*60*1000 THEN '2-6小时'
+                                WHEN cost_time > 6*60*60*1000 and cost_time <= 24*60*60*1000 THEN '6-24小时'
+                                WHEN cost_time > 24*60*60*1000 and cost_time <= 48*60*60*1000 THEN '24小时-2天'
+                                WHEN cost_time > 48*60*60*1000 THEN '2天以上'
+                                ELSE '未知状态'
+                            END AS _key
+                        """)
+                        .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
+                        .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
+                        .groupBy("_key")
+        );
+
+        // 3.转换成 Map，方便查找
+        Map<String, BigDecimal> resultMap = new HashMap<>();
+        for (Map<String, Object> map : list) {
+            String key = (String) map.get("_key");
+            BigDecimal value = BigDecimal.valueOf((long) map.get("_value"));
+            resultMap.put(key, value);
+        }
+
+        // 4.按固定顺序构造返回结果
+        List<KeyValue<String, BigDecimal>> result = new ArrayList<>();
+        for (String key : orderKeys) {
+            BigDecimal value = resultMap.getOrDefault(key, BigDecimal.ZERO);
+            result.add(new KeyValue<>(key, value));
+        }
+        return result;
     }
 
     /**
