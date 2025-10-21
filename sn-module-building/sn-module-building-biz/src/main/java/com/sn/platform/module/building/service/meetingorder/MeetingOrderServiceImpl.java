@@ -174,7 +174,6 @@ public class MeetingOrderServiceImpl implements MeetingOrderService {
                 }
             }
         }
-        result.setTotal((long) resultList.size());
         result.setList(resultList);
         return result;
     }
