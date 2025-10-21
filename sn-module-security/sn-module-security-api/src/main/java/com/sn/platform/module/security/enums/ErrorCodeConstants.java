@@ -41,6 +41,7 @@ public interface ErrorCodeConstants {
     
     // ========== 告警处理人 1_001_015_001 ==========
     ErrorCode ALARM_HANDLER_NOT_EXISTS = new ErrorCode(1_001_015_001, "告警处理人不存在");
+    ErrorCode ALARM_HANDLER_EXISTS = new ErrorCode(1_001_015_002, "该人员已经是告警处理人");
 
     // ========== 访客 1_001_016_001 ==========
     ErrorCode APPOINTMENT_NOT_EXISTS = new ErrorCode(1_001_016_001, "访客预约不存在");
