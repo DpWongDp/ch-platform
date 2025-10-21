@@ -89,8 +89,8 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
                             .useNumber(accountBack.getCode())
                             .propertyId(account.getId())
                             .type(PropertyEnum.GH.getDescribe())
-                            .spaceId(account.getSpaceId())
-                            .spaceName(account.getSpaceName())
+                            .spaceId(account.getNewSpaceId())
+                            .spaceName(account.getNewSpaceName())
                             .isDisplay(DictTypeConstants.IS_YES_DISPLAYED).build();
                     if (ObjectUtil.isNotEmpty(account.getRfidId())) {
                         RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());

@@ -81,8 +81,8 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
                             .useNumber(accountLend.getCode())
                             .propertyId(account.getId())
                             .type(PropertyEnum.JD.getDescribe())
-                            .spaceId(account.getSpaceId())
-                            .spaceName(account.getSpaceName())
+                            .spaceId(account.getNewSpaceId())
+                            .spaceName(account.getNewSpaceName())
                             .isDisplay(DictTypeConstants.IS_NO_DISPLAYED).build();
                     storeResource.setCreateTime(accountLend.getRegistrationTime());
                     if (ObjectUtil.isNotEmpty(account.getRfidId())) {
