@@ -30,6 +30,12 @@ public class AccountSaveReqVO {
     @Schema(description = "是否入库(0:否,1:是)", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
     private Integer storeStatus;
 
+    @Schema(description = "仓库ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    private Long storehouseId;
+
+    @Schema(description = "仓库名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "仓库A")
+    private String storehouseName;
+
     @Schema(description = "资产使用状态(0:已登记,1:闲置中,2:在用中,3:维修中,4:已报废,5:已报丢)", example = "2")
     private Integer status;
 
