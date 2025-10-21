@@ -141,6 +141,11 @@ public class MeetingOrderServiceImpl implements MeetingOrderService {
         return respVO;
     }
 
+    /**
+     * 获得会议室预约分页
+     * @param pageReqVO 分页查询
+     * @return
+     */
     @Override
     public PageResult<MeetingOrderRespVO> getOrderPage(MeetingOrderPageReqVO pageReqVO) {
         PageResult<MeetingOrderRespVO> result = new PageResult<>();
