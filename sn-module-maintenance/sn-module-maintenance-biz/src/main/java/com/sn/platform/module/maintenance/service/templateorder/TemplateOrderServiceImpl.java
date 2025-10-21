@@ -430,7 +430,6 @@ public class TemplateOrderServiceImpl implements TemplateOrderService {
         TemplateOrderDO templateOrderDO = templateOrderMapper.selectById(templateOrderHandlingReqVo.getBusinessId());
         if (templateOrderDO != null) {
             templateOrderDO.setStatus(Integer.valueOf(MaintenanceAndPatrolOrderStateEnum.COMPLETED.getCode()));
-            templateOrderDO.setUserId(SecurityFrameworkUtils.getLoginUserId());
             templateOrderDO.setCompleteEndTime(new Date());
             templateOrderDO.setPeriodEndTime(new Date());
             templateOrderMapper.updateById(templateOrderDO);
