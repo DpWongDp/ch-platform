@@ -1666,6 +1666,7 @@ public class DeviceServiceImpl implements DeviceService {
         DeviceDO result = deviceMapper.selectOne(
                 Wrappers.<DeviceDO>lambdaQuery()
                         .eq(DeviceDO::getThirdId, thirdId)
+                        .eq(DeviceDO::getDeleted, 0)
         );
         if (ObjectUtil.isNull(result)) {
             redisUtil.del(key);
