@@ -280,15 +280,18 @@ public class AlarmReportServiceImpl {
             // 1设备：根据产品名称（产品管理）倒序统计告警事件数TOP5
             queryWrapper.select("device_product_id", "device_product_name as _key", "count(*) as _value")
                     .groupBy("device_product_id", "_key")
+                    .isNotNull("device_product_name")
                     .orderByDesc("_value");
         } else if (2 == reqVO.getType()) {
             // 2区域：根据设备安装位置（安装位置-按楼层）倒序统计告警事件数TOP5
             queryWrapper.select("device_space_id", "device_space as _key", "count(*) as _value")
+                    .isNotNull("device_space")
                     .groupBy("device_space_id", "_key")
                     .orderByDesc("_value");
         } else if (3 == reqVO.getType()) {
             // 3规则：根据触发告警规则（告警名称）倒序统计告警事件数TOP5
             queryWrapper.select("rule_id", "alarm_rule as _key", "count(*) as _value")
+                    .isNotNull("alarm_rule")
                     .groupBy("rule_id", "_key")
                     .orderByDesc("_value");
         } else {
