@@ -1541,7 +1541,8 @@ public class DeviceServiceImpl implements DeviceService {
                     .filter(truelyDeviceIdSet::contains)
                     .collect(Collectors.toList());
 
-            Long alarm = securityApi.countAlarmDevice(intersectionList).getCheckedData();
+            // 如果设备为空，则不需要查询告警数，直接返回零
+            Long alarm = intersectionList.isEmpty() ? 0 : securityApi.countAlarmDevice(intersectionList).getCheckedData();
             respVO.setAlarm(alarm);
         }
         return respVO;
