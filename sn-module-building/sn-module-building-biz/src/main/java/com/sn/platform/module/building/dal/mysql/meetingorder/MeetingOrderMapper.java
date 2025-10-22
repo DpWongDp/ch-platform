@@ -7,6 +7,7 @@ import com.sn.platform.module.building.controller.admin.meetingorder.vo.MeetingO
 import com.sn.platform.module.building.dal.dataobject.meetingorder.MeetingOrderDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -18,7 +19,7 @@ import java.util.List;
 public interface MeetingOrderMapper extends BaseMapperX<MeetingOrderDO> {
 
     default PageResult<MeetingOrderDO> selectPage(MeetingOrderPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<MeetingOrderDO>()
+        LambdaQueryWrapperX<MeetingOrderDO> wrapper = new LambdaQueryWrapperX<MeetingOrderDO>()
                 .eqIfPresent(MeetingOrderDO::getMeetingId, reqVO.getMeetingId())
                 .likeIfPresent(MeetingOrderDO::getTheme, reqVO.getTheme())
                 .eqIfPresent(MeetingOrderDO::getPeopleNum, reqVO.getPeopleNum())
@@ -26,8 +27,6 @@ public interface MeetingOrderMapper extends BaseMapperX<MeetingOrderDO> {
                 .eqIfPresent(MeetingOrderDO::getAppointmentPersonId, reqVO.getAppointmentPersonId())
                 .betweenIfPresent(MeetingOrderDO::getApplyTime, reqVO.getApplyTime())
                 .betweenIfPresent(MeetingOrderDO::getAppointmentDate, reqVO.getAppointmentDate())
-//                .betweenIfPresent(MeetingOrderDO::getStartTime, reqVO.getStartTime())
-//                .betweenIfPresent(MeetingOrderDO::getEndTime, reqVO.getEndTime())
                 .eqIfPresent(MeetingOrderDO::getAppointmentStatus, reqVO.getAppointmentStatus())
                 .betweenIfPresent(MeetingOrderDO::getMeetingTime, reqVO.getMeetingTime())
                 .eqIfPresent(MeetingOrderDO::getMeetingFiles, reqVO.getMeetingFiles())
@@ -38,7 +37,17 @@ public interface MeetingOrderMapper extends BaseMapperX<MeetingOrderDO> {
                 .eqIfPresent(MeetingOrderDO::getMobile, reqVO.getMobile())
                 .eqIfPresent(MeetingOrderDO::getMeetingPeople, reqVO.getMeetingPeople())
                 .eqIfPresent(MeetingOrderDO::getMeetingDetail, reqVO.getMeetingDetail())
-                .orderByDesc(MeetingOrderDO::getId));
+                .orderByDesc(MeetingOrderDO::getId);
+
+        // 添加时间重叠查询条件
+        if (reqVO.getStartTime() != null && reqVO.getStartTime().length > 0) {
+            Date start = reqVO.getStartTime()[0];
+            Date end = reqVO.getStartTime()[1];
+            wrapper.apply("(start_time BETWEEN {0} AND {1} OR end_time BETWEEN {0} AND {1} OR (start_time <= {0} AND end_time >= {1}))",
+                    start, end);
+        }
+
+        return selectPage(reqVO, wrapper);
     }
 
     default List<MeetingOrderDO> selectList(MeetingOrderPageReqVO reqVO) {

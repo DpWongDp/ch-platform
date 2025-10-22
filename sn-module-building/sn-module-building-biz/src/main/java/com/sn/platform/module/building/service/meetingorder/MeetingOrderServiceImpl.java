@@ -148,40 +148,43 @@ public class MeetingOrderServiceImpl implements MeetingOrderService {
      */
     @Override
     public PageResult<MeetingOrderRespVO> getOrderPage(MeetingOrderPageReqVO pageReqVO) {
-        PageResult<MeetingOrderRespVO> result = new PageResult<>();
+        // 1.分页查询
         PageResult<MeetingOrderDO> meetingOrderDOPageResult = orderMapper.selectPage(pageReqVO);
-        result =  BeanUtils.toBean(meetingOrderDOPageResult, MeetingOrderRespVO.class);
-        List<MeetingOrderRespVO> list = result.getList();
-        List<MeetingOrderRespVO> resultList = new ArrayList<>();
+
+        // 2.转换为VO
+        PageResult<MeetingOrderRespVO> result = BeanUtils.toBean(meetingOrderDOPageResult, MeetingOrderRespVO.class);
+
+        // 3.补充其他信息
         Date now = new Date();
-        if (result.getList().size() > 0) {
-            for (MeetingOrderRespVO meetingOrderRespVO : list) {
-                MeetingDO meetingDO = meetingMapper.selectOne(MeetingDO::getId, meetingOrderRespVO.getMeetingId());
-                if (meetingDO != null) {
-                    meetingOrderRespVO.setLocationId(meetingDO.getLocationId());
-                    meetingOrderRespVO.setAppointmentStatus(1);
-                    if (meetingOrderRespVO.getStartTime().compareTo(now) > 0) {
-                        // 已预约
-                        meetingOrderRespVO.setAppointmentStatus(0);
-                    }
-                    if (meetingOrderRespVO.getEndTime().compareTo(now) < 0) {
-                        // 已结束
-                        meetingOrderRespVO.setAppointmentStatus(2);
-                    }
-                    if (pageReqVO.getStartTime() != null && pageReqVO.getStartTime().length > 0) {
-                        Boolean check = filterTimesHasOverlap(meetingOrderRespVO.getStartTime(), meetingOrderRespVO.getEndTime(), pageReqVO.getStartTime()[0], pageReqVO.getStartTime()[1]);
-                        if(check){
-                            resultList.add(meetingOrderRespVO);
-                        }
-                    }else {
-                        resultList.add(meetingOrderRespVO);
-                    }
-                }
+        for (MeetingOrderRespVO meetingOrderRespVO : result.getList()) {
+            MeetingDO meetingDO = meetingMapper.selectOne(MeetingDO::getId, meetingOrderRespVO.getMeetingId());
+            if (meetingDO != null) {
+                meetingOrderRespVO.setLocationId(meetingDO.getLocationId());
+                // 设置预约状态
+                meetingOrderRespVO.setAppointmentStatus(calculateAppointmentStatus(
+                        meetingOrderRespVO.getStartTime(), meetingOrderRespVO.getEndTime(), now));
             }
         }
-        result.setList(resultList);
         return result;
     }
+
+    /**
+     * 预约状态
+     * @param startTime
+     * @param endTime
+     * @param now
+     * @return
+     */
+    private Integer calculateAppointmentStatus(Date startTime, Date endTime, Date now) {
+        if (startTime.compareTo(now) > 0) {
+            return 0; // 未开始
+        } else if (endTime.compareTo(now) < 0) {
+            return 2; // 已结束
+        } else {
+            return 1; // 进行中
+        }
+    }
+
     /**
      * 判断两个时间范围是否有交集
      *
