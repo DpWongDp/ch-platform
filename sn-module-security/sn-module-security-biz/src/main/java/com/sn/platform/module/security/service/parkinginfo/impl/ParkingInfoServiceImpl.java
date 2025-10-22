@@ -146,13 +146,10 @@ public class ParkingInfoServiceImpl extends ServiceImpl<ParkingInfoMapper, Parki
         Integer inUsedBaseValue = data.stream().filter(s -> "IN".equals(s.getLabel())).findFirst().map(DictDataRespDTO::getValue).map(Integer::parseInt).orElse(0);
         //室外占用车位数基准值
         Integer outUsedBaseValue = data.stream().filter(s -> "OUT".equals(s.getLabel())).findFirst().map(DictDataRespDTO::getValue).map(Integer::parseInt).orElse(0);
-
-        LocalDateTime startTime = LocalDateTime.now().minusDays(recentDay);
-        List<ParkingCarVo> parkingCarCount = parkingInfoMapper.findParkingCarCount(startTime);
         //项目车辆在场数（室外）
-        Integer totalCurrentCar = parkingCarCount.stream().filter(s -> OUT.equals(s.getParkCode())).findFirst().map(ParkingCarVo::getCurrentParkingCount).orElse(0);
+        Integer totalCurrentCar = parkingInfoList.stream().filter(s -> OUT.equals(s.getCode())).findFirst().map(ParkingInfoDO::getCurUsed).orElse(0);
         //室内占用数
-        Integer inUsed = parkingCarCount.stream().filter(s -> IN.equals(s.getParkCode())).findFirst().map(ParkingCarVo::getCurrentParkingCount).orElse(0);
+        Integer inUsed = parkingInfoList.stream().filter(s -> IN.equals(s.getCode())).findFirst().map(ParkingInfoDO::getCurUsed).orElse(0);
         inUsed = inUsed + inUsedBaseValue;
         respVO.setInUsed(inUsed);
         //室内空闲数=室内总车位数-室内占用数
