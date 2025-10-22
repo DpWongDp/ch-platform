@@ -55,4 +55,9 @@ public class ParkingInfoBO {
      */
     private Long tenantId;
 
+    /**
+     * 在场车辆数
+     */
+    private Integer curUsed;
+
 }

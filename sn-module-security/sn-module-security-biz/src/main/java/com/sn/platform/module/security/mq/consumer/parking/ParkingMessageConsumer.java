@@ -77,6 +77,7 @@ public class ParkingMessageConsumer implements Consumer<BaseMessage> {
                 Optional.ofNullable(parkingInfo.getTotalBookSpace()).ifPresent(oldParking::setTotalBookSpace);
                 Optional.ofNullable(parkingInfo.getRemainBookSpace()).ifPresent(oldParking::setRemainBookSpace);
                 Optional.ofNullable(parkingInfo.getStatus()).ifPresent(oldParking::setStatus);
+                Optional.ofNullable(parkingInfo.getCurUsed()).ifPresent(oldParking::setCurUsed);
                 ParkingInfoSaveReqVO reqVO = BeanUtil.copyProperties(oldParking, ParkingInfoSaveReqVO.class);
                 parkingInfoService.updateParkingInfo(reqVO);
             }else {
@@ -90,6 +91,7 @@ public class ParkingMessageConsumer implements Consumer<BaseMessage> {
                 Optional.ofNullable(parkingInfo.getTotalBookSpace()).ifPresent(reqVO::setTotalBookSpace);
                 Optional.ofNullable(parkingInfo.getRemainBookSpace()).ifPresent(reqVO::setRemainBookSpace);
                 Optional.ofNullable(parkingInfo.getStatus()).ifPresent(reqVO::setStatus);
+                Optional.ofNullable(parkingInfo.getCurUsed()).ifPresent(reqVO::setCurUsed);
                 parkingInfoService.createParkingInfo(reqVO);
             }
         }
