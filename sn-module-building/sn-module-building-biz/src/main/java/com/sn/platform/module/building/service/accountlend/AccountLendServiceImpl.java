@@ -1,10 +1,7 @@
 package com.sn.platform.module.building.service.accountlend;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.NumberUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.*;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -31,9 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -81,8 +76,8 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
                             .useNumber(accountLend.getCode())
                             .propertyId(account.getId())
                             .type(PropertyEnum.JD.getDescribe())
-                            .spaceId(account.getNewSpaceId())
-                            .spaceName(account.getNewSpaceName())
+                            .spaceId(Long.valueOf(item.getNewSpaceId()))
+                            .spaceName(item.getNewSpaceName())
                             .isDisplay(DictTypeConstants.IS_NO_DISPLAYED).build();
                     storeResource.setCreateTime(accountLend.getRegistrationTime());
                     if (ObjectUtil.isNotEmpty(account.getRfidId())) {

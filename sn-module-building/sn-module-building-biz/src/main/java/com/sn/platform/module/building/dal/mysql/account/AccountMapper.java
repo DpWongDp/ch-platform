@@ -190,4 +190,12 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
                 .last("LIMIT 1"));
     }
 
+    /**
+     * 根据userNumber获取资产轨迹信息
+     * @param userNumber userNumber
+     * @return 资产列表
+     */
+    List<AccountRespVO> selectByUseNumber(@Param("userNumber") String userNumber);
+
+
 }

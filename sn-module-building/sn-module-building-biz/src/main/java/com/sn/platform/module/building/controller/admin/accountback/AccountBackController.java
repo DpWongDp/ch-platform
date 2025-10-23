@@ -12,6 +12,7 @@ import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBa
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackRespVO;
 import com.sn.platform.module.building.controller.admin.accountback.vo.AccountBackSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.accountback.AccountBackDO;
+import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.service.accountback.AccountBackService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -19,6 +20,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,6 +38,9 @@ public class AccountBackController {
 
     @Resource
     private AccountBackService accountBackService;
+
+    @Autowired
+    private AccountMapper accountMapper;
 
     @PostMapping("/create")
     @Operation(summary = "创建资产归还")
@@ -64,10 +69,10 @@ public class AccountBackController {
     public CommonResult<AccountBackRespVO> getAccountBack(@RequestParam("id") String id) {
         AccountBackDO accountBack = accountBackService.getAccountBack(id);
         AccountBackRespVO result = BeanUtils.toBean(accountBack, AccountBackRespVO.class);
-        Optional.ofNullable(result.getLendId())
+        Optional.ofNullable(result.getCode())
                 .filter(StrUtil::isNotBlank)
-                .ifPresent(lendId -> {
-                    List<AccountRespVO> accountRespVOList = accountBackService.getAccountListByLendId(lendId);
+                .ifPresent(code -> {
+                    List<AccountRespVO> accountRespVOList = accountMapper.selectByUseNumber(code);
                     result.setAccountList(accountRespVOList);
                 });
         return success(result);

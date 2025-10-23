@@ -1,6 +1,5 @@
 package com.sn.platform.module.building.controller.admin.accountlend;
 
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageParam;
@@ -72,16 +71,19 @@ public class AccountLendController {
     public CommonResult<AccountLendRespVO> getAccountLend(@RequestParam("id") String id) {
         AccountLendDO accountLend = accountLendService.getAccountLend(id);
         AccountLendRespVO respVO = BeanUtils.toBean(accountLend, AccountLendRespVO.class);
-        if (StrUtil.isNotBlank(respVO.getAccounts())) {
-            List<String> accountIds = StrUtil.split(respVO.getAccounts(), StrUtil.COMMA, true, true);
-            if (CollectionUtil.isEmpty(accountIds)) {
-                return success(respVO);
-            }
-            List<Long> ids = accountIds.stream().mapToLong(Long::parseLong).boxed().toList();
-            if (CollectionUtil.isEmpty(ids)) {
-                return success(respVO);
-            }
-            respVO.setAccountList(ids.stream().map(accountMapper::selectAccountRespVO).toList());
+//        if (StrUtil.isNotBlank(respVO.getAccounts())) {
+//            List<String> accountIds = StrUtil.split(respVO.getAccounts(), StrUtil.COMMA, true, true);
+//            if (CollectionUtil.isEmpty(accountIds)) {
+//                return success(respVO);
+//            }
+//            List<Long> ids = accountIds.stream().mapToLong(Long::parseLong).boxed().toList();
+//            if (CollectionUtil.isEmpty(ids)) {
+//                return success(respVO);
+//            }
+//            respVO.setAccountList(ids.stream().map(accountMapper::selectAccountRespVO).toList());
+//        }
+        if (StrUtil.isNotBlank(accountLend.getCode())) {
+            respVO.setAccountList(accountMapper.selectByUseNumber(accountLend.getCode()));
         }
         return success(respVO);
     }

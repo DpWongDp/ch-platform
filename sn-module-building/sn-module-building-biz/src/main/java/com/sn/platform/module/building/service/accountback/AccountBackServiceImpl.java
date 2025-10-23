@@ -89,8 +89,8 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
                             .useNumber(accountBack.getCode())
                             .propertyId(account.getId())
                             .type(PropertyEnum.GH.getDescribe())
-                            .spaceId(account.getNewSpaceId())
-                            .spaceName(account.getNewSpaceName())
+                            .spaceId(Long.valueOf(item.getNewSpaceId()))
+                            .spaceName(item.getNewSpaceName())
                             .isDisplay(DictTypeConstants.IS_YES_DISPLAYED).build();
                     if (ObjectUtil.isNotEmpty(account.getRfidId())) {
                         RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());
@@ -107,7 +107,8 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
                         account.setSpaceId(Long.valueOf(item.getNewSpaceId()));
 
                     }
-                    account.setSpaceName(item.getNewSpaceName());
+                    account.setNewSpaceId(Long.valueOf(item.getNewSpaceId()));
+                    account.setNewSpaceName(item.getNewSpaceName());
                     account.setStorehouseName(item.getNewSpaceName());
                     accountMapper.updateById(account);
                 }

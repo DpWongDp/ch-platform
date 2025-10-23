@@ -192,4 +192,15 @@
         where id = #{id} and deleted = 1
     </select>
 
+
+    <select id="selectByUseNumber"
+            resultMap="accountRespVO">
+        select
+        <include refid="BaseStoreColumns"></include>
+        FROM building_account pa
+        LEFT JOIN building_store_resource psr ON pa.id = psr.property_id
+        LEFT JOIN building_rcategory_config ptc on pa.property_type_id=ptc.id
+        WHERE psr.use_number = #{userNumber}
+    </select>
+
 </mapper>
