@@ -19,6 +19,13 @@ public class DeviceRespVO extends DeviceBaseVO {
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime createTime;
     private String label;
+
+    /**
+     * 分类ID
+     */
+    @Schema(description = "分类ID")
+    private Long categoryId;
+
     /**
      * 分类编号
      */
@@ -29,6 +36,8 @@ public class DeviceRespVO extends DeviceBaseVO {
      */
     @Schema(description = "分类名称")
     private String  categoryName;
+
+
 
     /**
      * 产品编号
