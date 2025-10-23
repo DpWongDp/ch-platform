@@ -31,7 +31,7 @@ public class DeviceDrawingPageReqVO extends PageParam {
     private LocalDateTime[] createTime;
 
     @Schema(description = "产品分类", example = "2")
-    private Integer productType;
+    private Long productType;
 
     @Schema(description = "文件类型(information_file_type)", example = "1")
     private Integer fileType;
