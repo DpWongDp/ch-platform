@@ -57,4 +57,9 @@ public interface ProductCategoryApi {
     @GetMapping(PREFIX + "/list-first-level")
     @Operation(summary = "获取第一级产品分类信息")
     CommonResult<List<ProductCategoryRespDTO>> getFirstLevelList();
+
+    @PostMapping(PREFIX + "/getProductCategoryById")
+    @Operation(summary = "根据id获取产品分类")
+    CommonResult<ProductCategoryRespDTO> getProductCategoryById(@RequestParam("id") String id);
+
 }

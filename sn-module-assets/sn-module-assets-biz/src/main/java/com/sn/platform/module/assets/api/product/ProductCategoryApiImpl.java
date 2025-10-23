@@ -150,4 +150,15 @@ public class ProductCategoryApiImpl implements ProductCategoryApi {
         List<ProductCategoryRespDTO> resultList = BeanUtil.copyToList(categoryList, ProductCategoryRespDTO.class);
         return success(resultList);
     }
+
+    /**
+     * 根据id获取产品分类
+     * @param id 主键
+     * @return
+     */
+    @Override
+    public CommonResult<ProductCategoryRespDTO> getProductCategoryById(String id) {
+        ProductCategoryDO productCategoryDO=productCategoryService.getProductCategoryById(id);
+        return success(ProductCategoryConvert.INSTANCE.convertDTO(productCategoryDO));
+    }
 }

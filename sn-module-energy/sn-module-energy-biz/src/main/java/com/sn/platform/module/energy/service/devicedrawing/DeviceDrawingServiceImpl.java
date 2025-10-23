@@ -1,6 +1,7 @@
 package com.sn.platform.module.energy.service.devicedrawing;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
@@ -122,16 +123,23 @@ public class DeviceDrawingServiceImpl implements DeviceDrawingService {
         PageResult<DeviceDrawingRespVO> pageResult=DeviceDrawingConvert.INSTANCE.convertPage(devicePageResult);
         if (pageResult.getList().size()>0){
             pageResult.getList().forEach(e->{
+                String deviceId = e.getDeviceId();
                 //增加设备名字查询
-                CommonResult<DeviceRespDTO> device = deviceApi.getDevice(e.getDeviceId());
+                CommonResult<DeviceRespDTO> device = deviceApi.getDevice(deviceId);
                 if (device.isSuccess()){
                     if (ObjectUtil.isNotEmpty(device.getData())){
                         e.setDeviceName(device.getData().getDeviceName());
                     }
                 }
-                CommonResult<ProductCategoryRespDTO> category = productCategoryApi.getProductCategoryByDeviceId(e.getDeviceId());
-                //增加产品分类名字
-                if (category.getData()!=null){
+                CommonResult<ProductCategoryRespDTO> category = null;
+                if (StrUtil.isEmpty(deviceId) && e.getProductType() != null) {
+                    // 没有选关联设备，则通过产品分类查询分类名称
+                    category = productCategoryApi.getProductCategoryById(String.valueOf(e.getProductType()));
+                } else if (StrUtil.isNotEmpty(deviceId)) {
+                    category = productCategoryApi.getProductCategoryByDeviceId(deviceId);
+                }
+                // 增加产品分类名字
+                if (category != null && category.getData() != null) {
                     e.setProductTypeName(category.getData().getCategoryName());
                 }
                 //增加人的名字
