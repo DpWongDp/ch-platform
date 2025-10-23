@@ -92,6 +92,12 @@ public class RcategoryConfigController {
         List<RcategoryConfigDO> result = rcategoryConfigService.getAllRcategoryConfigWithDepreciationList(pageReqVO);
         return success(BeanUtils.toBean(result, RcategoryConfigRespVO.class));
     }
+    @GetMapping("/list/no-related")
+    @Operation(summary = "获得全部资产品类管理列表(未关联折旧方案)")
+    public CommonResult<List<RcategoryConfigRespVO>> getAllRcategoryConfigNoRelatedList(@Valid RcategoryConfigPageReqVO pageReqVO) {
+        List<RcategoryConfigDO> result = rcategoryConfigService.getAllRcategoryConfigNoRelatedList(pageReqVO);
+        return success(BeanUtils.toBean(result, RcategoryConfigRespVO.class));
+    }
 
     @GetMapping("/page")
     @Operation(summary = "获得资产品类管理分页")

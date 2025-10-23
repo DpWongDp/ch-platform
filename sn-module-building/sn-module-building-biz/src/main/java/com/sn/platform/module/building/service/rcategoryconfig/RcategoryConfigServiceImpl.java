@@ -203,4 +203,27 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
                 .toList();
     }
 
+    @Override
+    public List<RcategoryConfigDO> getAllRcategoryConfigNoRelatedList(RcategoryConfigPageReqVO pageReqVO) {
+        List<RcategoryConfigDO> resultList = rcategoryConfigMapper.selectListByReqVO(pageReqVO);
+        if (CollectionUtils.isEmpty(resultList)) {
+            return List.of();
+        }
+        List<DepreciationSchemeDO> schemeDOList = depreciationSchemeMapper.selectList();
+
+        if (CollectionUtils.isEmpty(schemeDOList)) {
+            return resultList;
+        }
+        Set<String> categorySet = schemeDOList.stream()
+                .flatMap(sche -> {
+                    String category = sche.getCategoryCode();
+                    String[] categories = category.split(",");
+                    return Streams.of(categories);
+                })
+                .collect(Collectors.toSet());
+        return resultList.stream()
+                .filter(sche -> !categorySet.contains(sche.getRcategoryCode()))
+                .toList();
+    }
+
 }

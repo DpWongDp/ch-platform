@@ -115,4 +115,6 @@ public interface RcategoryConfigService {
      * 获得实时库存管理列表(没有折旧方案已经使用的资产品类)
      */
     List<RcategoryConfigDO> getAllRcategoryConfigWithDepreciationList(@Valid RcategoryConfigPageReqVO pageReqVO);
+
+    List<RcategoryConfigDO> getAllRcategoryConfigNoRelatedList(RcategoryConfigPageReqVO pageReqVO);
 }
