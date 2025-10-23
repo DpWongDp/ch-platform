@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.security.core.util.SecurityFrameworkUtils;
 import com.sn.platform.module.security.api.alarm.dto.AlarmRecordBimDTO;
 import com.sn.platform.module.security.controller.admin.alarmorder.vo.AlarmOrderSaveReqVO;
 import com.sn.platform.module.security.controller.admin.alarmrecord.vo.AlarmRecordHandleReqVO;
@@ -64,6 +65,13 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
         AlarmRecordDO updateObj = BeanUtils.toBean(updateReqVO, AlarmRecordDO.class);
         updateObj.setHandleTime(LocalDateTime.now());
         updateObj.setStatus(AlarmRecordStatusEnum.confirmed.ordinal());
+        if (AlarmHandleResultEnum.manualDelivery.ordinal() == updateObj.getHandleResult()) {
+            if (SecurityFrameworkUtils.getLoginUserId() == null) {
+                throw new SecurityException("登录失效，请重新登录！");
+            }
+            updateObj.setHandlerId(SecurityFrameworkUtils.getLoginUserId().toString());
+            updateObj.setHandlerName(SecurityFrameworkUtils.getLoginUserNickname());
+        }
         alarmRecordMapper.updateById(updateObj);
         try {
             AlarmRecordDO alarmRecord = alarmRecordMapper.selectById(Long.valueOf(updateReqVO.getId()));
