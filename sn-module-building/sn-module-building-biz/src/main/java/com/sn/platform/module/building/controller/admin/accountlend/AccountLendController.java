@@ -1,16 +1,19 @@
 package com.sn.platform.module.building.controller.admin.accountlend;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageParam;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.common.util.object.BeanUtils;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
+import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendPageReqVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendRespVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendSaveReqVO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
+import com.sn.platform.module.building.enums.DictTypeConstants;
 import com.sn.platform.module.building.service.accountlend.AccountLendService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -84,6 +87,31 @@ public class AccountLendController {
 //        }
         if (StrUtil.isNotBlank(accountLend.getCode())) {
             respVO.setAccountList(accountMapper.selectByUseNumber(accountLend.getCode()));
+        }
+        return success(respVO);
+    }
+
+    @GetMapping("/get-account-list")
+    @Operation(summary = "获得资产借调(过滤掉已退库、维修中、已报废、已报丢及在流程中的资产)")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    public CommonResult<AccountLendRespVO> getAccountLendBack(@RequestParam("id") String id) {
+        AccountLendDO accountLend = accountLendService.getAccountLend(id);
+        AccountLendRespVO respVO = BeanUtils.toBean(accountLend, AccountLendRespVO.class);
+        if (StrUtil.isNotBlank(respVO.getAccounts())) {
+            List<String> accountIds = StrUtil.split(respVO.getAccounts(), StrUtil.COMMA, true, true);
+            if (CollectionUtil.isEmpty(accountIds)) {
+                return success(respVO);
+            }
+            List<Long> ids = accountIds.stream().mapToLong(Long::parseLong).boxed().toList();
+            if (CollectionUtil.isEmpty(ids)) {
+                return success(respVO);
+            }
+            List<AccountRespVO> list = ids.stream().map(accountMapper::selectAccountRespVO)
+                    .filter(
+                            accountDO -> DictTypeConstants.PROPERTY_USE_INSTALL_STATUS.equals(accountDO.getStatus())
+                                    && DictTypeConstants.CURRENT_PROCESS_STATUS_NULL.equals(accountDO.getExecuteStatus())
+                    ).toList();
+            respVO.setAccountList(list);
         }
         return success(respVO);
     }
