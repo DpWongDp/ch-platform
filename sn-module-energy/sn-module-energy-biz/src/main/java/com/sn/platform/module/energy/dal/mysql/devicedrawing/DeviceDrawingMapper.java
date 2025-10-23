@@ -19,14 +19,23 @@ import java.util.List;
 public interface DeviceDrawingMapper extends BaseMapperX<DeviceDrawingDO> {
 
     default PageResult<DeviceDrawingDO> selectPage(DeviceDrawingPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<DeviceDrawingDO>()
+        LambdaQueryWrapperX<DeviceDrawingDO> wrapper = new LambdaQueryWrapperX<DeviceDrawingDO>()
                 .likeIfPresent(DeviceDrawingDO::getEnergyDrawingName, reqVO.getEnergyDrawingName())
-                .eqIfPresent(DeviceDrawingDO::getDeviceId, reqVO.getDeviceId())
                 .eqIfPresent(DeviceDrawingDO::getFile, reqVO.getFile())
                 .betweenIfPresent(DeviceDrawingDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(DeviceDrawingDO::getProductType, Long.valueOf(reqVO.getProductType()))
                 .eqIfPresent(DeviceDrawingDO::getFileType, reqVO.getFileType())
-                .orderByDesc(DeviceDrawingDO::getId));
+                .orderByDesc(DeviceDrawingDO::getId);
+
+        // 兼容当没有选择指定关联设备时，即代表同一设备类型均可查看到此资料情况
+        if (reqVO.getDeviceId() != null || reqVO.getProductType() != null) {
+            wrapper.and(w -> w
+                    .eq(reqVO.getDeviceId() != null, DeviceDrawingDO::getDeviceId, reqVO.getDeviceId())
+                    .or()
+                    .eq(reqVO.getProductType() != null, DeviceDrawingDO::getProductType, reqVO.getProductType())
+            );
+        }
+
+        return selectPage(reqVO, wrapper);
     }
 
     default List<DeviceDrawingDO> selectList(DeviceDrawingExportReqVO reqVO) {
