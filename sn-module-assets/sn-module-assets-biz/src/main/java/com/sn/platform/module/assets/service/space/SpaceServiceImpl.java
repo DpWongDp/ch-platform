@@ -9,6 +9,7 @@ import com.google.common.collect.Lists;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.controller.admin.space.vo.*;
 import com.sn.platform.module.assets.convert.space.SpaceConvert;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
@@ -64,6 +65,7 @@ public class SpaceServiceImpl implements SpaceService {
     public String createSpace(SpaceCreateReqVO createReqVO) {
         // 插入
         SpaceDO space = SpaceConvert.INSTANCE.convert(createReqVO);
+        // 校验空间编号是否重复
         validateSpaceRepeat(space);
         spaceMapper.insert(space);
         // 返回
@@ -84,22 +86,34 @@ public class SpaceServiceImpl implements SpaceService {
         }
         // 更新
         SpaceDO updateObj = SpaceConvert.INSTANCE.convert(updateReqVO);
+        // 校验空间编号是否重复
         validateSpaceRepeat(updateObj);
         spaceMapper.updateById(updateObj);
     }
 
     @Override
     public void deleteSpace(String id) {
-        // 校验存在
-        validateSpaceExists(id);
-        // 删除
+        // 1.校验存在
+        SpaceDO space = validateSpaceExists(id);
+
+        // 2.逻辑删除时，给space_code添加删除标记和时间戳，避免唯一约束冲突
+        String deletedSpaceCode = space.getSpaceCode() + "_deleted_" + System.currentTimeMillis();
+
+        // 3.修改space_code
+        SpaceDO updateDO = new SpaceDO();
+        updateDO.setId(id);
+        updateDO.setSpaceCode(deletedSpaceCode);
+        spaceMapper.updateById(updateDO);
+        // 4删除
         spaceMapper.deleteById(id);
     }
 
-    private void validateSpaceExists(String id) {
-        if (spaceMapper.selectById(id) == null) {
+    private SpaceDO validateSpaceExists(String id) {
+        SpaceDO spaceDO = spaceMapper.selectById(id);
+        if (spaceDO == null) {
             throw exception(SPACE_NOT_EXISTS);
         }
+        return spaceDO;
     }
 
     @Override
@@ -292,14 +306,24 @@ public class SpaceServiceImpl implements SpaceService {
         return spaceMapper.selectList(query);
     }
 
+    /**
+     * 校验空间编号是否重复
+     * @param spaceDO
+     */
     private void validateSpaceRepeat(SpaceDO spaceDO) {
-        List<SpaceDO> spaceDOS = spaceMapper.selectList(new LambdaQueryWrapperX<SpaceDO>()
-                .eqIfPresent(SpaceDO::getSpaceCode, spaceDO.getSpaceCode()));
-        if (spaceDOS.size() > 0) {
-            Optional<SpaceDO> any = spaceDOS.stream().filter(a -> !a.getId().equals(spaceDO.getId())).findAny();
-            if (any.isPresent()) {
-                throw exception(SPACE_REPEAT);
-            }
+        Long tenantId = spaceDO.getTenantId();
+        if (tenantId == null) {
+            tenantId = TenantContextHolder.getTenantId(); // 获取当前租户ID
+        }
+
+        boolean exists = spaceMapper.exists(new LambdaQueryWrapperX<SpaceDO>()
+                .eq(SpaceDO::getTenantId, tenantId)
+                .eq(SpaceDO::getSpaceCode, spaceDO.getSpaceCode())
+                .eq(SpaceDO::getDeleted, false)  // 只检查未删除的记录
+                .ne(spaceDO.getId() != null, SpaceDO::getId, spaceDO.getId())); // 更新时排除自身
+
+        if (exists) {
+            throw exception(SPACE_REPEAT);
         }
     }
     @Override

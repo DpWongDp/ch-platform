@@ -60,4 +60,9 @@ public class ParkingInfoDO extends TenantBaseDO {
      */
     private Integer status;
 
+    /**
+     * 在场车辆数
+     */
+    private Integer curUsed;
+
 }

@@ -46,4 +46,8 @@ public class ParkingInfoSaveReqVO {
     @NotNull(message = "是否删除不能为空")
     private Integer deleted;
 
+
+    @Schema(description = "在场车辆数")
+    private Integer curUsed;
+
 }

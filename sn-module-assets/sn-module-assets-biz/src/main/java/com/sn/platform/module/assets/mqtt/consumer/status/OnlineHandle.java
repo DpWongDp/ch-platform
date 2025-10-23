@@ -49,7 +49,7 @@ public class OnlineHandle implements ConsumerMessage {
     @Override
     public void onMessage(String topic, BaseMessage message) {
         // 处理实时属性消息
-        this.handleRealTimeData(topic, message);
+        this.handleOnlineData(topic, message);
     }
     
     /**
@@ -57,28 +57,29 @@ public class OnlineHandle implements ConsumerMessage {
      * 消息体：
      * <code>
      * {"messageId":"00-92e2bf6ac6568ea6a7e0bfa3b48c0c2c-6d5006d6c2a031b2-01",
-     * "payload":{"wp":1},"thingId":"1f-electric-001","timestamp":1730381048519}
+     * "payload":{"status":"online"},"thingId":"1f-electric-001","timestamp":1730381048519}
      * </code>
      *
      * @param topic   标识
      * @param message 消息
      */
-    private void handleRealTimeData(String topic, BaseMessage message) {
+    private void handleOnlineData(String topic, BaseMessage message) {
         if (ObjectUtil.isNull(message)) {
-            log.warn("[RealTimePropertiesDataHandle] 设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(message));
+            log.warn("[OnlineHandle] 设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(message));
             return;
         }
+        log.info("[OnlineHandle] 开始处理设备在线数据,消息：{}", JSONUtil.parseObj(message));
 
         JSONObject jsonObject = JSONUtil.parseObj(message.getPayload());
         String status = jsonObject.getStr("status");
         DeviceDO deviceDO = deviceService.getDeviceByThirdId(message.getThingId());
         if (ObjectUtil.isNull(deviceDO)){
-            log.warn("平台不存在对应的第三方标识设备，不予处理，第三方标识：{}", message.getThingId());
+            log.warn("[OnlineHandle] 平台不存在对应的第三方标识设备，不予处理，第三方标识：{}", message.getThingId());
             return;
         }
         deviceDO.setState(status);
         deviceService.updateDevice(deviceDO);
-        log.info("设备编号为: {} ， 第三方标识为:{} 的设备状态更新成功，新状态为：{}",
+        log.info("[OnlineHandle] 设备编号为: {} ， 第三方标识为:{} 的设备状态更新成功，新状态为：{}",
                 deviceDO.getDeviceCode(),
                 deviceDO.getThirdId(),
                 deviceDO.getState());

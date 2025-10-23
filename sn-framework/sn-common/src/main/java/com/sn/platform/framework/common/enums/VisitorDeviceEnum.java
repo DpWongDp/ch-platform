@@ -8,7 +8,7 @@ public enum VisitorDeviceEnum {
     WEST_ENTRANCE_1("西岗亭A(进1)", "c89d08d9ad414004a769b69f5c832feb"),
     WEST_ENTRANCE_3("西岗亭A(进3)", "e77e62070aa64a1d8aa51524ded0f5f0"),
     WEST_EXIT_2("西岗亭A(出2)", "5368907e396b4ba7983815c58cad6a38"),
-    EAST_ENTRANCE_2("东岗亭C(进2)", "a8016e723fbe43a9a7ba32f2a38c5811"),
+    EAST_ENTRANCE_2("东岗亭C(进2)", "536eda52372645ed9088acbc2f70e65d"),
     EAST_EXIT_1("东岗亭C（出1）", "67facb68fe264d86a3ac6e7c7a839317"),
     EAST_EXIT_2("东岗亭C（出2）", "461b32eeb7224692a8ba4394f9bfb13c"),
     EAST_ENTRANCE_1("东岗亭C(进1)", "25be9a9b60f8430ba7709b21dd00cb8c");
