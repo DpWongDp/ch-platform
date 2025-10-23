@@ -24,7 +24,7 @@ public interface DeviceDrawingMapper extends BaseMapperX<DeviceDrawingDO> {
                 .eqIfPresent(DeviceDrawingDO::getDeviceId, reqVO.getDeviceId())
                 .eqIfPresent(DeviceDrawingDO::getFile, reqVO.getFile())
                 .betweenIfPresent(DeviceDrawingDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(DeviceDrawingDO::getProductType, reqVO.getProductType())
+                .eqIfPresent(DeviceDrawingDO::getProductType, Long.valueOf(reqVO.getProductType()))
                 .eqIfPresent(DeviceDrawingDO::getFileType, reqVO.getFileType())
                 .orderByDesc(DeviceDrawingDO::getId));
     }

@@ -24,7 +24,7 @@ public class DeviceRespVO extends DeviceBaseVO {
      * 分类ID
      */
     @Schema(description = "分类ID")
-    private Long categoryId;
+    private String categoryId;
 
     /**
      * 分类编号

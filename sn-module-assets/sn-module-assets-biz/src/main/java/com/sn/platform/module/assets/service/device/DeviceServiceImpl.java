@@ -1758,7 +1758,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (ObjectUtil.isNotNull(productCategoryDO)) {
             deviceRespVO.setCategoryName(productCategoryDO.getCategoryName());
             deviceRespVO.setCategoryCode(productCategoryDO.getCategoryCode());
-            deviceRespVO.setCategoryId(Long.valueOf(productCategoryDO.getId()));
+            deviceRespVO.setCategoryId(productCategoryDO.getId());
         }
         return deviceRespVO;
     }
