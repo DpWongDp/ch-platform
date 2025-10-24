@@ -60,6 +60,7 @@ import com.sn.platform.module.energy.dal.dataobject.productdevicerelation.Produc
 import com.sn.platform.module.energy.dal.dataobject.unitprice.UnitPriceDO;
 import com.sn.platform.module.energy.dal.mysql.carbondataconfiguration.CarbonDataConfigurationMapper;
 import com.sn.platform.module.energy.dal.mysql.devicelevel.DeviceLevelMapper;
+import com.sn.platform.module.energy.dal.mysql.location.LocationMapper;
 import com.sn.platform.module.energy.dal.mysql.locationdevicerelation.LocationDeviceRelationMapper;
 import com.sn.platform.module.energy.dal.mysql.metering.MeteringMapper;
 import com.sn.platform.module.energy.enums.DataTypeConstants;
@@ -141,6 +142,8 @@ public class MeteringServiceImpl implements MeteringService {
     private DeviceLevelMapper deviceLevelMapper;
     @Resource
     private LocationDeviceRelationMapper locationDeviceRelationMapper;
+    @Resource
+    private LocationMapper locationMapper;
     @Resource
     private DictDataApi dictDataApi;
     @Resource
@@ -781,6 +784,9 @@ public class MeteringServiceImpl implements MeteringService {
         if (null == reqVO.getLocalIds()) {
             return mapList;
         }
+        // 查询区域信息
+        List<LocationDO> locationList = locationMapper.selectList();
+
         // 遍历对比项
         for (List<String> ids : reqVO.getLocalIds()) {
             if (CollUtil.isEmpty(ids)) {
@@ -796,14 +802,24 @@ public class MeteringServiceImpl implements MeteringService {
                             .in(LocationDeviceRelationDO::getLocationId, ids)
                             .eq(LocationDeviceRelationDO::getType, reqVO.getType())
             );
-            // 区域信息
-            Set<LocationDO> locationDOSet = locationDeviceRelationDOS.stream()
-                    .mapToLong(el -> Long.parseLong(el.getLocationId()))
-                    .boxed()
-                    .map(locationService::getById)
-                    .collect(Collectors.toSet());
-            // 组装维度名称
-            String dimensionName = CollUtil.join(CollectionUtils.convertSet(locationDOSet, LocationDO::getName), "+");
+            String dimensionName = "";
+            if (CollUtil.isEmpty(locationDeviceRelationDOS) && CollUtil.isNotEmpty(locationList)) {
+                // 没有关联设备的情况，直接查询区域名称
+                dimensionName = locationList.stream()
+                        .filter(location -> ids.contains(String.valueOf(location.getId())))
+                        .map(LocationDO::getName)
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.joining("+"));
+            } else {
+                // 区域信息
+                Set<LocationDO> locationDOSet = locationDeviceRelationDOS.stream()
+                        .mapToLong(el -> Long.parseLong(el.getLocationId()))
+                        .boxed()
+                        .map(locationService::getById)
+                        .collect(Collectors.toSet());
+                // 组装维度名称
+                dimensionName = CollUtil.join(CollectionUtils.convertSet(locationDOSet, LocationDO::getName), "+");
+            }
             MeteringTypeOrderlyRespVO respVO = new MeteringTypeOrderlyRespVO();
             BigDecimal value = BigDecimal.ZERO;
             // 获取设备信息
