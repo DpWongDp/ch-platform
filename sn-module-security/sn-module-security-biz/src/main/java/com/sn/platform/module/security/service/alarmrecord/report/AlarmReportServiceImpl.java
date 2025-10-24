@@ -365,24 +365,22 @@ public class AlarmReportServiceImpl {
                 "2-6小时",
                 "6-24小时",
                 "24小时-2天",
-                "2天以上",
-                "未知状态"
+                "2天以上"
         );
 
         // 2.查询数据库
         List<Map<String, Object>> list = alarmOrderService.listMaps(
                 Wrappers.<AlarmOrderDO>query()
                         .select("count(*) as _value", """
-                            CASE
-                                WHEN cost_time >= 0 and cost_time <= 30*60*1000 THEN '0.5小时内'
-                                WHEN cost_time > 30*60*1000 and cost_time <= 2*60*60*1000 THEN '0.5-2小时'
-                                WHEN cost_time > 2*60*60*1000 and cost_time <= 6*60*60*1000 THEN '2-6小时'
-                                WHEN cost_time > 6*60*60*1000 and cost_time <= 24*60*60*1000 THEN '6-24小时'
-                                WHEN cost_time > 24*60*60*1000 and cost_time <= 48*60*60*1000 THEN '24小时-2天'
-                                WHEN cost_time > 48*60*60*1000 THEN '2天以上'
-                                ELSE '未知状态'
-                            END AS _key
-                        """)
+                        CASE
+                            WHEN cost_time >= 0 and cost_time <= 30*60*1000 THEN '0.5小时内'
+                            WHEN cost_time > 30*60*1000 and cost_time <= 2*60*60*1000 THEN '0.5-2小时'
+                            WHEN cost_time > 2*60*60*1000 and cost_time <= 6*60*60*1000 THEN '2-6小时'
+                            WHEN cost_time > 6*60*60*1000 and cost_time <= 24*60*60*1000 THEN '6-24小时'
+                            WHEN cost_time > 24*60*60*1000 and cost_time <= 48*60*60*1000 THEN '24小时-2天'
+                            WHEN cost_time > 48*60*60*1000 THEN '2天以上'
+                        END AS _key
+                    """)
                         .isNotNull(StrUtil.toUnderlineCase(FieldUtils.val(AlarmOrderDO::getCostTime)))
                         .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
                         .groupBy("_key")
