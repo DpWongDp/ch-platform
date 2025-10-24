@@ -225,7 +225,6 @@ public class UnitPriceServiceImpl implements UnitPriceService {
         // 判断是否存在重复区间
         List<UnitPriceDO> unitPriceDOS = unitPriceMapper.selectList(
                 Wrappers.<UnitPriceDO>lambdaQuery()
-                        .eq(UnitPriceDO::getName, unitPriceDO.getName())
                         .eq(UnitPriceDO::getEnergyType, unitPriceDO.getEnergyType())
                         .ne(isUpdate, UnitPriceDO::getId, unitPriceDO.getId())
                         // 未启用的数据不用计算规则
@@ -241,7 +240,7 @@ public class UnitPriceServiceImpl implements UnitPriceService {
         if (hasOverlap(unitPriceDOList.toArray(new LocalDateTime[0][0]))) {
             log.warn("当前名称({})存在重复区间: [{}, {}]", unitPriceDO.getName(),
                     DateUtil.format(unitPriceDO.getStartDate(), DateUtils.FORMAT_HOUR_MINUTE_SECOND),
-                    DateUtil.format(unitPriceDO.getStartDate(), DateUtils.FORMAT_HOUR_MINUTE_SECOND));
+                    DateUtil.format(unitPriceDO.getEndDate(), DateUtils.FORMAT_HOUR_MINUTE_SECOND));
             throw exception(UNIT_PRICE_TIME_ILLEGAL);
         }
     }
