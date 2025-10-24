@@ -84,6 +84,8 @@ public class DetachBillServiceImpl implements DetachBillService {
                 StoreResourceDO storeResourceDO = StoreResourceDO.builder()
                         .useNumber(detachBill.getInstallNumber())
                         .propertyId(accountDO.getId())
+                        .locationId(accountDO.getSpaceId())
+                        .locationName(accountDO.getSpaceName())
                         .spaceId(accountDO.getNewSpaceId())
                         .spaceName(accountDO.getNewSpaceName())
                         .isDisplay(DictTypeConstants.IS_YES_DISPLAYED)
@@ -98,8 +100,8 @@ public class DetachBillServiceImpl implements DetachBillService {
                     //安装
                     storeResourceDO.setType(PropertyEnum.AZ.getDescribe());
                     //位置更新
-                    accountDO.setSpaceId(accountDO.getNewSpaceId());
-                    accountDO.setSpaceName(accountDO.getNewSpaceName());
+                    accountDO.setNewSpaceId(accountDO.getNewSpaceId());
+                    accountDO.setNewSpaceName(accountDO.getNewSpaceName());
                     //仓库信息置空
                     accountDO.setStorehouseId(null);
                     accountDO.setStorehouseName(null);
@@ -118,6 +120,8 @@ public class DetachBillServiceImpl implements DetachBillService {
                         //位置信息更新为仓库位置
                         accountDO.setSpaceId(storeConfigDO.getLocationId());
                         accountDO.setSpaceName(storeConfigDO.getLocationName());
+                        storeResourceDO.setLocationId(storeConfigDO.getLocationId());
+                        storeResourceDO.setLocationName(storeConfigDO.getLocationName());
                     }
                     //资产状态更新为[闲置中] 是否入库更新为[是]
                     accountDO.setStatus(DictTypeConstants.PROPERTY_USE_IN_STATUS);

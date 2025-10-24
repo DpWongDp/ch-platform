@@ -76,6 +76,8 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
                             .useNumber(accountLend.getCode())
                             .propertyId(account.getId())
                             .type(PropertyEnum.JD.getDescribe())
+                            .locationId(account.getSpaceId())
+                            .locationName(account.getSpaceName())
                             .spaceId(Long.valueOf(item.getNewSpaceId()))
                             .spaceName(item.getNewSpaceName())
                             .isDisplay(DictTypeConstants.IS_NO_DISPLAYED).build();

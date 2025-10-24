@@ -94,6 +94,8 @@ public class ScrapBillServiceImpl implements ScrapBillService {
                 StoreResourceDO storeResource = StoreResourceDO.builder()
                         .useNumber(userNumber)
                         .propertyId(account.getId())
+                        .locationId(account.getSpaceId())
+                        .locationName(account.getSpaceName())
                         .remarks(account.getRemarks()).build();
                 if (ObjectUtil.isNotNull(account.getRfidId())){
                     RfidConfigDO rfidConfigDO = rfidConfigMapper.selectById(account.getRfidId());
@@ -136,6 +138,8 @@ public class ScrapBillServiceImpl implements ScrapBillService {
                         //更新位置信息
                         account.setSpaceId(storeConfigDO.getLocationId());
                         account.setSpaceName(storeConfigDO.getLocationName());
+                        storeResource.setLocationId(storeConfigDO.getLocationId());
+                        storeResource.setLocationName(storeConfigDO.getLocationName());
                     }
                 }
                 storeResourceMapper.insert(storeResource);

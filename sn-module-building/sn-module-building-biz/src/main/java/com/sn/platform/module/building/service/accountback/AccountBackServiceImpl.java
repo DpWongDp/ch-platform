@@ -96,6 +96,14 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
                         RfidConfigDO rfidConfig = rfidConfigService.getRfidConfig(account.getRfidId());
                         storeResource.setRfidCode(rfidConfig.getRfidCode());
                     }
+                    StoreConfigDO storeConfigDO = storeConfigMapper.selectById(item.getNewSpaceId());
+                    if (ObjectUtil.isNotEmpty(storeConfigDO)) {
+                        //位置信息更新为仓库位置
+                        account.setSpaceId(storeConfigDO.getLocationId());
+                        account.setSpaceName(storeConfigDO.getLocationName());
+                        storeResource.setLocationId(storeConfigDO.getLocationId());
+                        storeResource.setLocationName(storeConfigDO.getLocationName());
+                    }
                     storeResourceMapper.insert(storeResource);
                     //2.3 资产是否在仓库更新为【是】 资产状态改为【闲置中】
                     account.setStoreStatus(DictTypeConstants.IS_WAREHOUSE_YES_STATUS);

@@ -108,8 +108,6 @@
         pa.property_name,
         pa.store_status,
         pa.status,
-        pa.space_id,
-        pa.space_name,
         pa.config_name,
         pa.original_value,
         pa.purchase_time,
@@ -131,7 +129,9 @@
         ptc.brand,
         ptc.specification_model,
         psr.space_id as newSpaceId,
-        psr.space_name as newSpaceName
+        psr.space_name as newSpaceName,
+        psr.location_id as space_id,
+        psr.location_name as space_name
     </sql>
     <select id="selectListByStoreId" resultMap="BaseStoreResultMap">
         select

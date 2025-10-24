@@ -37,6 +37,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.USE_BILL_NOT_EXISTS;
@@ -106,6 +107,8 @@ public class UseBillServiceImpl implements UseBillService {
                         .propertyId(account.getId())
                         .type(typeDescribe)
                         .isDisplay(DictTypeConstants.IS_NO_DISPLAYED)
+                        .locationId(account.getSpaceId())
+                        .locationName(account.getSpaceName())
                         .spaceId(account.getNewSpaceId())
                         .spaceName(account.getNewSpaceName()).build();
                 if (ObjectUtil.isNotNull(account.getRfidId())){
@@ -142,6 +145,8 @@ public class UseBillServiceImpl implements UseBillService {
                         //位置更新为仓库所在位置
                         account.setSpaceId(storeConfigDO.getLocationId());
                         account.setSpaceName(storeConfigDO.getLocationName());
+                        storeResourceDO.setLocationId(storeConfigDO.getLocationId());
+                        storeResourceDO.setLocationName(storeConfigDO.getLocationName());
                     }
 
                     //2.2.2.3 领用轨迹 【是否退库】字段更新为是
@@ -306,7 +311,7 @@ public class UseBillServiceImpl implements UseBillService {
             resultList = storeResourceList.stream()
                     .map(storeResourceDO -> accountService.getAccountById(storeResourceDO.getPropertyId()))
                     .filter(
-                            accountDO -> DictTypeConstants.PROPERTY_USE_INSTALL_STATUS.equals(accountDO.getStatus())
+                            accountDO -> Objects.nonNull(accountDO) && DictTypeConstants.PROPERTY_USE_INSTALL_STATUS.equals(accountDO.getStatus())
                                     && DictTypeConstants.CURRENT_PROCESS_STATUS_NULL.equals(accountDO.getExecuteStatus())
                     )
                     .toList();

@@ -37,6 +37,12 @@ public class StoreResourceDO extends BaseDO {
     @Schema(description = "位置id(复用仓库和位置信息，根据需要设置)")
     private Long spaceId;
 
+    @Schema(description = "地址名字(复用仓库和位置信息，根据需要设置)")
+    private String locationName;
+
+    @Schema(description = "地址位置id(复用仓库和位置信息，根据需要设置)")
+    private Long locationId;
+
     @Schema(description = "rfidCode")
     private String rfidCode;
 

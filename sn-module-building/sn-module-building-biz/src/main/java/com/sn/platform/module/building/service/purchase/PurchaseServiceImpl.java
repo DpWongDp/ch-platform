@@ -134,7 +134,7 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
         //查询采购单
         PurchaseDO purchaseDO = purchaseMapper.selectById(id);
         PurchaseRespVO respVO = BeanUtils.toBean(purchaseDO, PurchaseRespVO.class);
-        List<AccountDO> accountList = getAccountListByPurchase(purchaseDO);
+        List<AccountDO> accountList = accountMapper.selectListByStoreId(purchaseDO.getPurchaseNumber());
         respVO.setAccountList(accountList);
         return respVO;
     }
@@ -153,7 +153,7 @@ public class PurchaseServiceImpl extends ServiceImpl<PurchaseMapper, PurchaseDO>
                 //采购单对象转换
                 PurchaseRespVO respVO = BeanUtils.toBean(purchase, PurchaseRespVO.class);
                 //查询资产列表信息
-                List<AccountDO> accountList = getAccountListByPurchase(purchase);
+                List<AccountDO> accountList = accountMapper.selectListByStoreId(purchase.getPurchaseNumber());
                 respVO.setAccountList(accountList);
             });
         }

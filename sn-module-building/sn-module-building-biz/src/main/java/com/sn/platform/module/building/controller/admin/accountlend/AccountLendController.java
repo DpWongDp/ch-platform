@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
@@ -108,7 +109,7 @@ public class AccountLendController {
             }
             List<AccountRespVO> list = ids.stream().map(accountMapper::selectAccountRespVO)
                     .filter(
-                            accountDO -> DictTypeConstants.PROPERTY_USE_INSTALL_STATUS.equals(accountDO.getStatus())
+                            accountDO -> Objects.nonNull(accountDO) && DictTypeConstants.PROPERTY_USE_INSTALL_STATUS.equals(accountDO.getStatus())
                                     && DictTypeConstants.CURRENT_PROCESS_STATUS_NULL.equals(accountDO.getExecuteStatus())
                     ).toList();
             respVO.setAccountList(list);

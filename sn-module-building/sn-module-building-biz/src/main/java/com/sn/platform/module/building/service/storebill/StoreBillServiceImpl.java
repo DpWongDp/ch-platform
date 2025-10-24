@@ -148,6 +148,11 @@ public class StoreBillServiceImpl implements StoreBillService {
                             storeResourceDO.setRfidCode(rfidConfigDO.getRfidCode());
                         }
                     }
+                    if (ObjectUtil.isNotNull(storeConfigDO)) {
+                        //位置信息更新为仓库位置
+                        storeResourceDO.setLocationId(storeConfigDO.getLocationId());
+                        storeResourceDO.setLocationName(storeConfigDO.getLocationName());
+                    }
                     storeResourceMapper.insert(storeResourceDO);
                     //2.1.2 资产更新：位置更新、是否入库->[是]、使用状态->[闲置中]
                     //仓库信息,资产入库时，需要更新仓库字段并把仓库所在位置更新为资产的位置信息
@@ -168,6 +173,8 @@ public class StoreBillServiceImpl implements StoreBillService {
                             .useNumber(code)
                             .propertyId(account.getId())
                             .type(PropertyEnum.CK.getDescribe())
+                            .locationId(account.getSpaceId())
+                            .locationName(account.getSpaceName())
                             .spaceId(account.getNewSpaceId())
                             .spaceName(account.getNewSpaceName())
                             .isDisplay(DictTypeConstants.IS_YES_DISPLAYED).build();
