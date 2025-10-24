@@ -26,10 +26,7 @@ import jakarta.annotation.Resource;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -269,39 +266,26 @@ public class UnitPriceServiceImpl implements UnitPriceService {
     private static LocalTime parseDate2LocalTime(Date date) {
         return LocalDateTimeUtil.of(date).toLocalTime();
     }
-    
+
     /**
      * 是否有重叠时间
-     * @param arr 时间二维数组 (需要做升序排序)
+     * @param intervals 时间区间数组，每个元素是 [start, end]
      * @return 有重叠 -> true, 没有重叠 -> false
      */
-    private Boolean hasOverlap(LocalDateTime[][] arr) {
-        if (null == arr || null == arr[0] || null == arr[0][0]) {
+    private Boolean hasOverlap(LocalDateTime[][] intervals) {
+        if (intervals == null || intervals.length < 2) {
             return false;
         }
-        if (arr.length < 2 || arr[0].length < 2) {
-            // log.info("arr 只有一个元素，返回 false");
-            return false;
-        }
-        for (int i = 1; i < arr.length; i++) {
-            // 当前元组内的数值不能违背前小后大的顺序(包含等于和大于)
-            if (!arr[i - 1][0].isBefore(arr[i - 1][1].plusNanos(-1)) || !arr[i][0].isBefore(arr[i][1].plusNanos(-1))) {
-                return true;
-            }
-            // 上一个开始时间不能不能大于当前开始时间
-            if (arr[i - 1][0].isAfter(arr[i][0])) {
-                return true;
-            }
-            // 上一个开始时间不能不能大于当前结束时间
-            if (arr[i - 1][0].isAfter(arr[i][1].plusNanos(-1))) {
-                return true;
-            }
-            // 上一个结束时间不能不能大于当前开始时间
-            if (!arr[i - 1][1].plusNanos(-1).isBefore(arr[i][0])) {
-                return true;
-            }
-            // 上一个结束时间不能不能大于当前结束时间
-            if (!arr[i - 1][1].plusNanos(-1).isBefore(arr[i][1].plusNanos(-1))) {
+
+        // 按开始时间排序
+        Arrays.sort(intervals, Comparator.comparing(interval -> interval[0]));
+
+        for (int i = 1; i < intervals.length; i++) {
+            LocalDateTime[] prev = intervals[i - 1];
+            LocalDateTime[] curr = intervals[i];
+
+            // 前一个区间的结束时间 > 当前区间的开始时间，说明有重叠
+            if (prev[1].isAfter(curr[0])) {
                 return true;
             }
         }
