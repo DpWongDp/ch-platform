@@ -46,6 +46,11 @@ public class AccountBackDO extends BaseDO {
      * 资产数量
      */
     private Long total;
+
+    /**
+     * 归还数量
+     */
+    private Long returnCount;
     /**
      * 登记人ID
      */

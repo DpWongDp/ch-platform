@@ -32,6 +32,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.sn.platform.module.building.enums.DictTypeConstants.*;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.ACCOUNT_LEND_NOT_EXISTS;
 
 /**
@@ -170,7 +171,7 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
                     //审批驳回 资产当前流程改为null
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_NULL);
                     accountMapper.updateById(account);
-                }else if (DictTypeConstants.ORDER_APPROVE_STATUS.equals(updateReqVO.getStatus())) {
+                }else if (ORDER_APPROVE_STATUS.equals(updateReqVO.getStatus())) {
                     //审批通过 资产当前流程改为 借调(待借调)  资产轨迹改为展示
                     account.setExecuteStatus(DictTypeConstants.CURRENT_PROCESS_STATUS_LEND_PROCEEDING);
                     accountMapper.updateById(account);
@@ -207,8 +208,37 @@ public class AccountLendServiceImpl extends ServiceImpl<AccountLendMapper, Accou
 
     @Override
     public PageResult<AccountLendDO> selectPageWithoutBack(AccountLendPageReqVO reqVO) {
-        IPage<AccountLendPageReqVO> iPage = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
-        IPage<AccountLendDO> accountLendDOIPage = accountLendMapper.selectPageWithoutBack(iPage, reqVO);
-        return new PageResult<>(accountLendDOIPage.getRecords(), accountLendDOIPage.getTotal());
-    }
+        if (reqVO.getStatus() != null && DictTypeConstants.ORDER_APPROVE_STATUS.equals(reqVO.getStatus())) {
+            IPage<AccountLendPageReqVO> iPage = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+            IPage<AccountLendDO> accountLendDOIPage = accountLendMapper.selectPageWithoutBack(iPage, reqVO);
+            return new PageResult<>(accountLendDOIPage.getRecords(), accountLendDOIPage.getTotal());
+        }
+
+        List<AccountLendDO> accountLendDOS = accountLendMapper.selectListWithoutBack(reqVO);
+        List<AccountLendDO> accountLendDOI = accountLendDOS
+                .stream().filter(al -> {
+                    if (al.getAccounts() == null || al.getAccounts().isEmpty()) {
+                        return false; // 如果没有accounts，则保留
+                    }
+                    Object[] accountArray = Arrays.stream(al.getAccounts().split(","))
+                            .map(Long::parseLong).toArray();
+                    LambdaUpdateWrapper<AccountDO> lqw = new LambdaUpdateWrapper<AccountDO>()
+                            .in(AccountDO::getId, accountArray)
+                            .eq(AccountDO::getStatus, PROPERTY_USE_INSTALL_STATUS)
+                            .eq(AccountDO::getExecuteStatus, PROPERTY_USE_LEAVE_STATUS);
+                    Long accounts = accountMapper.selectCount(lqw);;
+                    return  accounts > 0;
+                }).toList();
+        // 手动分页
+        int pageSize = reqVO.getPageSize();
+        int pageNo = reqVO.getPageNo();
+        int total = accountLendDOI.size();
+        int start = (pageNo - 1) * pageSize;
+        if (start >= total) {
+            return new PageResult<>(Collections.emptyList(), (long) total);
+        }
+        int end = Math.min(start + pageSize, total);
+        List<AccountLendDO> pageList = accountLendDOI.subList(start, end);
+
+        return new PageResult<>(pageList, (long) total);}
 }

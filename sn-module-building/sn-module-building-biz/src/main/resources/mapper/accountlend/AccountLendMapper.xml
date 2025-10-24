@@ -33,4 +33,33 @@
         bal.registration_time DESC
     </select>
 
+
+    <select id="selectListWithoutBack" resultType="com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO">
+        SELECT
+            bal.*
+        FROM
+            building_account_lend bal
+        WHERE
+            1 = 1
+        <choose>
+            <when test="reqVO.status != null and reqVO.status == 3">
+                AND bal.status = #{reqVO.status} AND bal.total > (select IFNULL(SUM(a.return_count), 0) from building_account_back a where a.lend_id = bal.id)
+            </when>
+            <otherwise>
+                AND bal.status = #{reqVO.status} AND NOT exists( select * from building_account_back a where a.lend_id = bal.id)
+            </otherwise>
+        </choose>
+        <if test="reqVO.lender != null">
+            AND bal.lender = #{reqVO.lender}
+        </if>
+        <if test="reqVO.registrationTime != null">
+            AND bal.registration_time BETWEEN #{reqVO.registrationTime[0]} AND #{reqVO.registrationTime[1]}
+        </if>
+        <if test="reqVO.code != null and reqVO.code != ''">
+            AND bal.code = #{reqVO.code}
+        </if>
+        ORDER BY
+        bal.registration_time DESC
+    </select>
+
 </mapper>

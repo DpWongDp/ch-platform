@@ -61,5 +61,6 @@ public interface AccountLendMapper extends BaseMapperX<AccountLendDO> {
      *
      */
     IPage<AccountLendDO> selectPageWithoutBack(IPage<AccountLendPageReqVO> page, @Param("reqVO") AccountLendPageReqVO reqVO);
+    List<AccountLendDO> selectListWithoutBack(@Param("reqVO") AccountLendPageReqVO reqVO);
 
 }

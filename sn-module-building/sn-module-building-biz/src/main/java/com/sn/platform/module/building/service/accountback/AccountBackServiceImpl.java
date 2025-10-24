@@ -68,6 +68,7 @@ public class AccountBackServiceImpl extends ServiceImpl<AccountBackMapper, Accou
         if (StrUtil.isBlank(accountBack.getCode())) {
             accountBack.setCode(PropertyEnum.GH.getAttr() + StrUtil.subSufByLength(IdUtil.getSnowflakeNextIdStr(), 8));
         }
+        accountBack.setReturnCount((long) createReqVO.getAccountList().size());
         accountBackMapper.insert(accountBack);
 
         // 2、资产处理
