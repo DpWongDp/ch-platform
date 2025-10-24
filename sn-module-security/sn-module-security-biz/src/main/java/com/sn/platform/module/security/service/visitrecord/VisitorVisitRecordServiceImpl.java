@@ -109,7 +109,13 @@ public class VisitorVisitRecordServiceImpl extends ServiceImpl<VisitorVisitRecor
     @Override
     public VisitorVisitRecordDetailVOVisitor getVisitRecord(String id) {
         VisitorVisitRecordDO visitRecord = visitorVisitRecordMapper.selectById(id);
+        if (ObjectUtil.isNull(visitRecord)) {
+            throw exception(VISIT_RECORD_NOT_EXISTS);
+        }
         VisitorAppointmentDO appointment = visitorAppointmentMapper.selectById(visitRecord.getAppointmentId());
+        if (ObjectUtil.isNull(appointment)) {
+            throw exception(APPOINTMENT_NOT_EXISTS);
+        }
         VisitorVisitRecordDetailVOVisitor result = BeanUtils.toBean(appointment, VisitorVisitRecordDetailVOVisitor.class);
         result.setId(visitRecord.getId());
         result.setAppointmentId(visitRecord.getAppointmentId());
