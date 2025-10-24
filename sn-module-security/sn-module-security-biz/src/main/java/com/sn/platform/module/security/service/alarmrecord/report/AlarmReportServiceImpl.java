@@ -322,7 +322,7 @@ public class AlarmReportServiceImpl {
                                             END AS _key
                                         """)
                                 .between("create_time", reqVO.getStartTime(), reqVO.getEndTime())
-                                .eq("handle_suggestion", "已处理")
+                                .eq("status", "1")
                                 .groupBy("_key")
                 )
                 .stream()
