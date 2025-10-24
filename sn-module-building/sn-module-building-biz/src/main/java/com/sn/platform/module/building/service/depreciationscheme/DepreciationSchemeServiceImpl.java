@@ -17,6 +17,7 @@ import com.sn.platform.module.building.dal.mysql.rcategoryconfig.RcategoryConfig
 import com.sn.platform.module.building.enums.depreciationscheme.DepreciationSchemeTypeEnums;
 import com.sn.platform.module.building.event.DepreciationDetailCreateEvent;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.stream.Streams;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -26,6 +27,8 @@ import org.springframework.validation.annotation.Validated;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.sn.platform.module.building.enums.ErrorCodeConstants.DEPRECIATION_SCHEME_NOT_EXISTS;
@@ -146,11 +149,41 @@ public class DepreciationSchemeServiceImpl implements DepreciationSchemeService 
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteDepreciationScheme(String id) {
         // 校验存在
-        validateDepreciationSchemeExists(id);
+        var entity = depreciationSchemeMapper.selectById(id);
+        if (entity == null) {
+            throw exception(DEPRECIATION_SCHEME_NOT_EXISTS);
+        }
         // 删除
         depreciationSchemeMapper.deleteById(id);
+
+        // 查询未被删除的所有折旧方案的资产品类
+        LambdaQueryWrapper<DepreciationSchemeDO> lqw = new LambdaQueryWrapper<DepreciationSchemeDO>()
+                .eq(DepreciationSchemeDO::getDeleted, 0);
+        List<DepreciationSchemeDO> schemeDOList = depreciationSchemeMapper.selectList(lqw);
+        Set<String> categorySet = schemeDOList.stream()
+                .flatMap(sche -> {
+                    String category = sche.getCategoryCode();
+                    String[] categories = category.split(",");
+                    return Streams.of(categories);
+                })
+                .collect(Collectors.toSet());
+
+        Set<String> categoryCode = Arrays.stream(entity.getCategoryCode().split(",")).collect(Collectors.toSet());
+        categoryCode.removeAll(categorySet);
+        if (categoryCode.isEmpty()) {
+            return;
+        }
+        // 新增未启用的是否折旧方案为 否
+
+        // 如果没有折旧方案关联，将是否折旧方案更新为 否
+        LambdaQueryWrapper<RcategoryConfigDO> rcLqw = new LambdaQueryWrapper<RcategoryConfigDO>()
+                .in(RcategoryConfigDO::getRcategoryCode, categoryCode);
+        RcategoryConfigDO configDO = new RcategoryConfigDO()
+                .setHasDepreciationScheme(0);
+        rcategoryConfigMapper.update(configDO, rcLqw);
     }
 
     private DepreciationSchemeDO validateDepreciationSchemeExists(String id) {

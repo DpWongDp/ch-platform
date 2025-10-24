@@ -209,7 +209,9 @@ public class RcategoryConfigServiceImpl implements RcategoryConfigService {
         if (CollectionUtils.isEmpty(resultList)) {
             return List.of();
         }
-        List<DepreciationSchemeDO> schemeDOList = depreciationSchemeMapper.selectList();
+        LambdaQueryWrapper<DepreciationSchemeDO> lqw = new LambdaQueryWrapper<DepreciationSchemeDO>()
+                .eq(DepreciationSchemeDO::getDeleted, 0);
+        List<DepreciationSchemeDO> schemeDOList = depreciationSchemeMapper.selectList(lqw);
 
         if (CollectionUtils.isEmpty(schemeDOList)) {
             return resultList;
