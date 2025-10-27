@@ -27,7 +27,7 @@ public class MeterDeviceGasExcelVO {
     private String spaceName;
 
     @ExcelProperty("第三方标识")
-    private String deviceCode;
+    private String thirdId;
 
     @ExcelProperty("备注")
     private String remarks;
