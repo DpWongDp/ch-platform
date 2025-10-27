@@ -264,6 +264,7 @@ public class DeviceServiceImpl implements DeviceService {
     private DeviceDO validateDeviceExists(String id) {
         DeviceDO deviceDO = deviceMapper.selectById(id);
         if (deviceDO == null) {
+            log.error("[设备信息 ServiceImpl] 设备信息不存在，id：{}", id);
             throw exception(DEVICE_NOT_EXISTS);
         }
         return deviceDO;
@@ -1677,7 +1678,14 @@ public class DeviceServiceImpl implements DeviceService {
         // 添加随机值，防止批量过期
         int solt = RandomUtil.randomInt(10, 100);
         redisUtil.set(key, JSONUtil.toJsonStr(result), 60 * 3 + solt);
-        return JSONUtil.toBean(redisUtil.getStr(key), DeviceDO.class);
+        return result;
+    }
+
+    public static void main(String[] args) {
+        String json = null;
+        DeviceDO bean = JSONUtil.toBean(json, DeviceDO.class);
+        System.out.println(bean);
+        System.out.println(ObjectUtil.isNotNull(bean) && StrUtil.isNotBlank(bean.getId()));
     }
 
     /**
