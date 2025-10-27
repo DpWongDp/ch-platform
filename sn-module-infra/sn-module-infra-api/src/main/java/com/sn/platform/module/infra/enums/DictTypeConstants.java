@@ -17,4 +17,13 @@ public interface DictTypeConstants {
 
     String OPERATE_TYPE = "infra_operate_type"; // 操作类型
 
+    String ALARM_LEVEL = "alarm_rules_level"; // 告警级别
+
+    String ALARM_TYPE_RULE = "alarm_type_rule"; // 告警类型
+
+    String ALARM_RECORD_STATUS = "alarm_record_status"; // 处理状态
+
+    String ALARM_HANDLE_RESULT = "alarm_handle_result"; // 处理结果
+
+    String ALARM_RULE_TYPE = "alarm_rule_type"; // 设备规则引擎告警类型
 }

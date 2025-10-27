@@ -53,6 +53,7 @@ public class RuleAlarmMessageConsumer implements Consumer<Message<RuleAlarmMessa
                         new AlarmRecordPageReqVO()
                                 .setDeviceId(message.getDeviceId())
                                 .setRuleId(message.getRuleId())
+                                .setRuleType(message.getRuleType())
                                 .setStatus(0)
                 );
                 if (ObjectUtil.isEmpty(alarmRecordDOS)) {

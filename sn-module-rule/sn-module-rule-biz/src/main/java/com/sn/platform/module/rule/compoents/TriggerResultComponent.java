@@ -154,6 +154,7 @@ public class TriggerResultComponent extends NodeComponent {
         DeviceRespDTO deviceRespDTO = context.getDeviceRespDTO();
         result.setDeviceId(deviceRespDTO.getId());
         result.setRuleId(context.getId());
+        result.setRuleType(context.getType());
         result.setDeviceCode(deviceRespDTO.getDeviceCode());
         result.setDeviceName(deviceRespDTO.getDeviceName());
         result.setDeviceSpaceId(deviceRespDTO.getDevicePlaceId());

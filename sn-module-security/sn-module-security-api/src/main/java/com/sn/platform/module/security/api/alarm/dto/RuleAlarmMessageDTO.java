@@ -28,6 +28,10 @@ public class RuleAlarmMessageDTO implements Serializable {
      */
     private String ruleId;
     /**
+     * 设备规则引擎告警类型
+     */
+    private String ruleType;
+    /**
      * 设备ID
      */
     private String deviceId;

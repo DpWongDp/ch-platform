@@ -2,6 +2,9 @@ package com.sn.platform.module.security.controller.admin.alarmrecord.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.sn.platform.framework.excel.core.annotations.DictFormat;
+import com.sn.platform.framework.excel.core.convert.DictConvert;
+import com.sn.platform.module.infra.enums.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -21,7 +24,8 @@ public class AlarmRecordRespVO {
     private String alarmName;
 
     @Schema(description = "告警等级,详见字典(alarm_rules_level)")
-    @ExcelProperty("告警等级,详见字典(alarm_rules_level)")
+    @ExcelProperty(value = "告警等级", converter = DictConvert.class)
+    @DictFormat(value = DictTypeConstants.ALARM_LEVEL)
     private Integer alarmLevel;
 
     @Schema(description = "告警时间")
@@ -29,7 +33,8 @@ public class AlarmRecordRespVO {
     private LocalDateTime alarmTime;
 
     @Schema(description = "告警类型,详见字典(alarm_type_rule)", example = "2")
-    @ExcelProperty("告警类型,详见字典(alarm_type_rule)")
+    @ExcelProperty(value = "告警类型", converter = DictConvert.class)
+    @DictFormat(value = DictTypeConstants.ALARM_TYPE_RULE)
     private Integer alarmType;
 
     @Schema(description = "告警描述")
@@ -65,7 +70,8 @@ public class AlarmRecordRespVO {
     private String deviceSpace;
 
     @Schema(description = "处理状态,详见字典(alarm_record_status)", example = "1")
-    @ExcelProperty("处理状态,详见字典(alarm_record_status)")
+    @ExcelProperty(value = "处理状态", converter = DictConvert.class)
+    @DictFormat(value = DictTypeConstants.ALARM_RECORD_STATUS)
     private Integer status;
 
     @Schema(description = "处理时间")
@@ -81,7 +87,8 @@ public class AlarmRecordRespVO {
     private String handlerName;
 
     @Schema(description = "处理结果,详见字典(alarm_handle_result)")
-    @ExcelProperty("处理结果,详见字典(alarm_handle_result)")
+    @ExcelProperty(value = "处理结果", converter = DictConvert.class)
+    @DictFormat(value = DictTypeConstants.ALARM_HANDLE_RESULT)
     private Integer handleResult;
 
     @Schema(description = "处理意见")
@@ -96,8 +103,9 @@ public class AlarmRecordRespVO {
     @ExcelProperty("告警规则")
     private String alarmRule;
 
-    @Schema(description = "设备规则引擎告警类型", example = "2")
-    @ExcelProperty("设备规则引擎告警类型")
+    @Schema(description = "设备规则引擎告警类型,详见字典(alarm_rule_type)", example = "2")
+    @ExcelProperty(value = "设备规则引擎告警类型", converter = DictConvert.class)
+    @DictFormat(value = DictTypeConstants.ALARM_RULE_TYPE)
     private String ruleType;
 
     @Schema(description = "创建时间")
