@@ -135,14 +135,19 @@ public class CustomSpaceCache {
     }
 
     public Long getDeviceCount(String spaceId, String productCategoryCode) {
-        String key = SPACE_DEVICE_COUNT_KEY + productCategoryCode;
+        long count = 0;
+        for (String code : productCategoryCode.split(",")) {
+            String key = SPACE_DEVICE_COUNT_KEY + code.trim();
 //        String s = redisUtil.getCacheMapValue(key, spaceId);
-        Map<String, String> countMap = SPACE_DEVICE_COUNT.get(key);
-        String s = countMap.get(spaceId);
-        if (StrUtil.isBlank(s)) {
-            return 0L;
+            Map<String, String> countMap = SPACE_DEVICE_COUNT.get(key);
+            String s = countMap.get(spaceId);
+            if (StrUtil.isBlank(s)) {
+                continue;
+            }
+            count += Long.parseLong(s);
         }
-        return Long.valueOf(s);
+
+        return count;
     }
 
     public void deviceCountChange(String spaceId, String productId, int count) {
