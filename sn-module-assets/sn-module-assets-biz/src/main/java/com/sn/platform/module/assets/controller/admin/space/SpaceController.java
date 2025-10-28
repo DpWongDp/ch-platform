@@ -1,5 +1,6 @@
 package com.sn.platform.module.assets.controller.admin.space;
 
+import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.excel.core.util.ExcelUtils;
@@ -91,9 +92,12 @@ public class SpaceController {
     @GetMapping("/tree")
     @Operation(summary = "获得空间树信息")
     @Parameter(name = "id", description = "编号", required = true, example = "0")
+    @Parameter(name = "productCategory", description = "产品品类", required = false, example = "0")
     @PreAuthorize("@ss.hasPermission('assets:space:query')")
-    public CommonResult<List<SpaceTreeRespVO>> getSpaceTree(@RequestParam("id") String id) {
-        List<SpaceDO> list = spaceService.getSpaceList(id);
+    public CommonResult<List<SpaceTreeRespVO>> getSpaceTree(
+            @RequestParam("id") String id,
+            @RequestParam(value = "productCategory",required = false) String productCategory) {
+        List<SpaceDO> list = StrUtil.isBlank(productCategory)? spaceService.getSpaceList(id) : spaceService.getSpaceList(id, productCategory);
         list.sort(Comparator.comparing(SpaceDO::getSort));
         return success(SpaceConvert.INSTANCE.buildSpaceTree(id, list));
     }

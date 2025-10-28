@@ -20,6 +20,7 @@ import com.sn.platform.module.assets.dal.mysql.device.DeviceMapper;
 import com.sn.platform.module.assets.dal.mysql.product.ProductCategoryMapper;
 import com.sn.platform.module.assets.dal.mysql.product.ProductMapper;
 import com.sn.platform.module.assets.enums.product.ProductStatusEnum;
+import com.sn.platform.module.assets.util.CustomSpaceCache;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang.StringUtils;
@@ -51,6 +52,9 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     @Resource
     private DeviceMapper deviceMapper;
 
+    @Resource
+    private CustomSpaceCache customSpaceCache;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createProductCategory(ProductCategoryCreateReqVO createReqVO) {
@@ -59,6 +63,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         productCategoryMapper.insert(productCategory);
         validateProductCategoryRepeat(productCategory);
         // 返回
+        customSpaceCache.updateDeviceCount(null, createReqVO.getCategoryCode());
         return Long.valueOf(productCategory.getId());
     }
 
@@ -66,7 +71,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     @Transactional(rollbackFor = Exception.class)
     public void updateProductCategory(ProductCategoryUpdateReqVO updateReqVO) {
         // 校验存在
-        validateProductCategoryExists(updateReqVO.getId());
+        ProductCategoryDO productCategoryDO = validateProductCategoryExists(updateReqVO.getId());
         Set<String> childSpaceList = getChildProductCategoryList(String.valueOf(updateReqVO.getId()), null)
                 .stream().map(ProductCategoryTreeDO::getId).collect(Collectors.toSet());
         childSpaceList.add(String.valueOf(updateReqVO.getId()));
@@ -76,34 +81,44 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         // 更新
         ProductCategoryDO updateObj = ProductCategoryConvert.INSTANCE.convert(updateReqVO);
         validateProductCategoryRepeat(updateObj);
+        if (!Objects.equals(productCategoryDO.getCategoryCode(), updateObj.getCategoryCode())) {
+            customSpaceCache.updateDeviceCount(productCategoryDO.getCategoryCode(), updateObj.getCategoryCode());
+        }
         productCategoryMapper.updateById(updateObj);
     }
 
     @Override
+    @Transactional
     public void deleteProductCategory(Long id) {
         // 校验存在
-        validateProductCategoryExists(id);
+        ProductCategoryDO productCategoryDO = validateProductCategoryExists(id);
         // 删除
         productCategoryMapper.deleteById(id);
+        customSpaceCache.updateDeviceCount(productCategoryDO.getCategoryCode(), null);
     }
 
-    private void validateProductCategoryExists(Long id) {
-        if (productCategoryMapper.selectById(id) == null) {
+    private ProductCategoryDO validateProductCategoryExists(Long id) {
+        ProductCategoryDO productCategoryDO = productCategoryMapper.selectById(id);
+        if (productCategoryDO == null) {
             throw exception(PRODUCT_CATEGORY_NOT_EXISTS);
         }
+        return productCategoryDO;
     }
 
     @Override
+    @Transactional
     public void deleteBatchProductCategory(Set<Long> ids) {
         // 校验存在
-        validateProductCategoryExists(ids);
+        validateProductCategoryExists(ids)
+                .forEach(p -> customSpaceCache.updateDeviceCount(p.getCategoryCode(), null));
         // 删除
         productCategoryMapper.deleteBatchIds(ids);
     }
 
-    private void validateProductCategoryExists(Set<Long> ids) {
-        Set<String> idResult = productCategoryMapper
-            .selectList(ProductCategoryDO::getId, ids)
+    private List<ProductCategoryDO> validateProductCategoryExists(Set<Long> ids) {
+        List<ProductCategoryDO> productCategoryDOS = productCategoryMapper
+                .selectList(ProductCategoryDO::getId, ids);
+        Set<String> idResult = productCategoryDOS
             .stream()
             .map(ProductCategoryDO::getId)
             .collect(Collectors.toSet());
@@ -114,6 +129,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
             .concat(SetUtils.disjunction(ids, idResult).toString()));
             throw exception(checkTypeNotExists);
             }
+        return productCategoryDOS;
     }
 
     @Override

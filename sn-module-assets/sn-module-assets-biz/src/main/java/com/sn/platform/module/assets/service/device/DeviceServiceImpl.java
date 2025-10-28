@@ -72,6 +72,7 @@ import com.sn.platform.module.assets.service.devicemodelhis.DeviceModelHisServic
 import com.sn.platform.module.assets.service.product.ProductCategoryService;
 import com.sn.platform.module.assets.service.product.ProductService;
 import com.sn.platform.module.assets.service.space.SpaceService;
+import com.sn.platform.module.assets.util.CustomSpaceCache;
 import com.sn.platform.module.assets.util.UniversityPlatformUtils;
 import com.sn.platform.module.assets.util.qrcode.QRcodeImageFont;
 import com.sn.platform.module.energy.api.metering.MeteringApi;
@@ -187,6 +188,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Resource
     private UniversityPlatformUtils universityPlatformUtils;
 
+    @Resource
+    private CustomSpaceCache customSpaceCache;
+
     private final static DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final static String ONLINE = "online";
@@ -217,6 +221,8 @@ public class DeviceServiceImpl implements DeviceService {
         }
         validateDeviceRepeat(device);
         updateQrCode(device.getId());
+        // 更新设备数量缓存
+        customSpaceCache.deviceCountChange(device.getSpaceId(), device.getProductId(), 1);
         // 返回
         return Long.valueOf(device.getId());
     }
@@ -239,7 +245,15 @@ public class DeviceServiceImpl implements DeviceService {
         // 更新产品物模型信息
         this.setProductProps(updateObj);
         deviceMapper.updateById(updateObj);
-        validateDeviceRepeat(updateObj);
+        DeviceDO deviceDO1 = validateDeviceRepeat(updateObj);
+        // 更新空间设备数量
+        if (!Objects.equals(deviceDO1.getProductId(), deviceDO.getProductId())) {
+            customSpaceCache.updateDeviceCountByProductId(deviceDO1.getProductId());
+            customSpaceCache.updateDeviceCountByProductId(deviceDO.getProductId());
+        } else if (!Objects.equals(deviceDO1.getSpaceId(), deviceDO.getSpaceId())) {
+            customSpaceCache.deviceCountChange(deviceDO.getSpaceId(), deviceDO.getProductId(), -1);
+            customSpaceCache.deviceCountChange(deviceDO1.getSpaceId(), deviceDO1.getProductId(), 1);
+        }
         updateQrCode(updateObj.getId());
         return String.valueOf(updateObj.getId());
     }
@@ -247,9 +261,17 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public void updateDevice(DeviceDO deviceDO) {
         // 校验存在
-        validateDeviceExists(deviceDO.getId());
+        DeviceDO deviceDO1 = validateDeviceExists(deviceDO.getId());
         redisUtil.del(RedisKeyConstants.DEVICE_INFO + ":" + deviceDO.getThirdId());
         deviceMapper.updateById(deviceDO);
+        // 更新空间设备数量
+        if (!Objects.equals(deviceDO1.getProductId(), deviceDO.getProductId())) {
+            customSpaceCache.updateDeviceCountByProductId(deviceDO1.getProductId());
+            customSpaceCache.updateDeviceCountByProductId(deviceDO.getProductId());
+        } else if (!Objects.equals(deviceDO1.getSpaceId(), deviceDO.getSpaceId())) {
+            customSpaceCache.deviceCountChange(deviceDO.getSpaceId(), deviceDO.getProductId(), -1);
+            customSpaceCache.deviceCountChange(deviceDO1.getSpaceId(), deviceDO1.getProductId(), 1);
+        }
     }
 
     @Override
@@ -259,6 +281,7 @@ public class DeviceServiceImpl implements DeviceService {
         redisUtil.del(RedisKeyConstants.DEVICE_INFO + ":" + deviceDO.getThirdId());
         // 删除
         deviceMapper.deleteById(id);
+        customSpaceCache.deviceCountChange(deviceDO.getSpaceId(), deviceDO.getProductId(), -1);
     }
 
     private DeviceDO validateDeviceExists(String id) {
@@ -395,6 +418,7 @@ public class DeviceServiceImpl implements DeviceService {
                 spaceRelationDO.setDeviceId(String.valueOf(device.getId()));
                 spaceRelationDO.setSpaceId(device.getSpaceId());
                 deviceSpaceRelationMapper.insert(spaceRelationDO);
+                customSpaceCache.deviceCountChange(device.getSpaceId(), device.getProductId(), 1);
             }
             count++;
         }
@@ -1456,7 +1480,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         return deviceMetaVOList;
     }
-    private void validateDeviceRepeat(DeviceDO deviceDO) {
+    private DeviceDO validateDeviceRepeat(DeviceDO deviceDO) {
         List<DeviceDO> spaceDOS = deviceMapper.selectList(new LambdaQueryWrapperX<DeviceDO>()
                 .eqIfPresent(DeviceDO::getDeviceCode, deviceDO.getDeviceCode()));
         if (!spaceDOS.isEmpty()) {
@@ -1465,6 +1489,7 @@ public class DeviceServiceImpl implements DeviceService {
                 throw exception(DEVICE_REPEAT);
             }
         }
+        return spaceDOS.get(0);
     }
 
     @Override

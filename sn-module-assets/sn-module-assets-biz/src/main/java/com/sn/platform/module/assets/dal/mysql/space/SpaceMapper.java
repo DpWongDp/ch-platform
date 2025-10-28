@@ -9,12 +9,14 @@ import com.sn.platform.module.assets.controller.admin.space.vo.SpacePageReqVO;
 import com.sn.platform.module.assets.convert.space.SpaceConvert;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceDO;
 import com.sn.platform.module.assets.dal.dataobject.space.SpaceDeviceDO;
+import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 空间信息 Mapper
@@ -68,4 +70,17 @@ public interface SpaceMapper extends BaseMapperX<SpaceDO> {
     List<SpaceDO> selectRecursiveSpaceById(@Param(value = "id") String id);
 
     Map<String, Object> getDeviceCountByParentSpaceId(@Param(value = "parentSpaceId") String parentSpaceId);
+
+    Integer getDeviceCountBySpaceCategory(@Param("spaceIds") String spaceIds, @Param("categoryCode") String categoryCode);
+
+    List<Map<String, Object>> getDeviceCountBySpaceCategoryList(@Param("spaceIds") String spaceIds, @Param("categoryCodes") Set<String> categoryCodes);
+
+    @MapKey("pId")
+    List<Map<String, Object>> getDeviceCountBySpaceMapCategory(@Param("idList") List<Map<String, String>> idList, @Param("categoryCode") String categoryCode);
+
+    List<Long> getAllSpaceIdsByParentId(@Param("spaceId") String spaceId);
+
+    List<Map<String, String>> getAllParentIds();
+
+    String getDeviceCategoryCode(@Param("productId") String productId);
 }

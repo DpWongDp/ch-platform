@@ -22,6 +22,7 @@ import com.sn.platform.module.assets.dal.mysql.space.SpaceMapper;
 import com.sn.platform.module.assets.service.device.DeviceService;
 import com.sn.platform.module.assets.service.product.ProductCategoryService;
 import com.sn.platform.module.assets.service.product.ProductService;
+import com.sn.platform.module.assets.util.CustomSpaceCache;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.beans.BeanUtils;
@@ -51,6 +52,10 @@ public class SpaceServiceImpl implements SpaceService {
 
     @Resource
     private SpaceMapper spaceMapper;
+
+    @Resource
+    private CustomSpaceCache customSpaceCache;
+
     @Resource
     private ProductService productService;
     @Resource
@@ -68,6 +73,9 @@ public class SpaceServiceImpl implements SpaceService {
         // 校验空间编号是否重复
         validateSpaceRepeat(space);
         spaceMapper.insert(space);
+        // 更新父子关系缓存
+        customSpaceCache.updateChildParentCache();
+        customSpaceCache.updateRelationCache(space.getParentId());
         // 返回
         return space.getId();
     }
@@ -76,7 +84,7 @@ public class SpaceServiceImpl implements SpaceService {
     @Transactional(rollbackFor = Exception.class)
     public void updateSpace(SpaceUpdateReqVO updateReqVO) {
         // 校验存在
-        validateSpaceExists(updateReqVO.getId());
+        SpaceDO spaceDO = validateSpaceExists(updateReqVO.getId());
 
         Set<String> childSpaceList = getChildSpaceList(updateReqVO.getId())
                 .stream().map(SpaceDO::getId).collect(Collectors.toSet());
@@ -89,9 +97,17 @@ public class SpaceServiceImpl implements SpaceService {
         // 校验空间编号是否重复
         validateSpaceRepeat(updateObj);
         spaceMapper.updateById(updateObj);
+
+        // 修改了父节点
+        if (!Objects.equals(spaceDO.getParentId(), updateObj.getParentId())){
+            customSpaceCache.updateChildParentCache();
+            customSpaceCache.updateRelationCache(spaceDO.getParentId());
+            customSpaceCache.updateRelationCache(updateObj.getParentId());
+        }
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteSpace(String id) {
         // 1.校验存在
         SpaceDO space = validateSpaceExists(id);
@@ -106,6 +122,9 @@ public class SpaceServiceImpl implements SpaceService {
         spaceMapper.updateById(updateDO);
         // 4删除
         spaceMapper.deleteById(id);
+
+        customSpaceCache.updateChildParentCache();
+        customSpaceCache.updateRelationCache(space.getParentId());
     }
 
     private SpaceDO validateSpaceExists(String id) {
@@ -117,16 +136,23 @@ public class SpaceServiceImpl implements SpaceService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteBatchSpace(Set<String> ids) {
         // 校验存在
-        validateSpaceExists(ids);
+        List<SpaceDO> spaceDOS = validateSpaceExists(ids);
         // 删除
         spaceMapper.deleteBatchIds(ids);
+
+        customSpaceCache.updateChildParentCache();
+        spaceDOS.stream().map(SpaceDO::getParentId)
+                .collect(Collectors.toSet())
+                .forEach(s -> customSpaceCache.updateRelationCache(s));
     }
 
-    private void validateSpaceExists(Set<String> ids) {
-        Set<String> idResult = spaceMapper
-                .selectList(SpaceDO::getId, ids)
+    private List<SpaceDO> validateSpaceExists(Set<String> ids) {
+        List<SpaceDO> spaceDOS = spaceMapper
+                .selectList(SpaceDO::getId, ids);
+        Set<String> idResult = spaceDOS
                 .stream()
                 .map(SpaceDO::getId)
                 .collect(Collectors.toSet());
@@ -137,6 +163,7 @@ public class SpaceServiceImpl implements SpaceService {
                             .concat(SetUtils.disjunction(ids, idResult).toString()));
             throw exception(checkTypeNotExists);
         }
+        return spaceDOS;
     }
 
     @Override
@@ -173,6 +200,37 @@ public class SpaceServiceImpl implements SpaceService {
             id = ROOT.getId();
         }
         return this.getChildSpaceList(id);
+    }
+
+    @Override
+    public List<SpaceDO> getSpaceList(String id, String categoryCode) {
+        if (ObjectUtil.isNull(id)) {
+            id = ROOT.getId();
+        }
+        List<SpaceDO> children = new LinkedList<>();
+        // 遍历每一层
+        Collection<String> parentIds = Collections.singleton(id);
+        for (int i = 0; i < Short.MAX_VALUE; i++) {
+            if (CollUtil.isEmpty(parentIds)) {
+                break;
+            }
+            // 查询当前层，所有的子项
+            List<SpaceDO> spaces = spaceMapper.selectListByParentId(parentIds);
+            // 1. 如果没有子项，则结束遍历
+            if (CollUtil.isEmpty(spaces)) {
+                break;
+            }
+            // 过滤没有设备的区域
+            List<SpaceDO> spaceDOS = spaces.stream().filter(u -> {
+                        Long deviceCount = customSpaceCache.getDeviceCount(u.getId(), categoryCode);
+                        return deviceCount != null && deviceCount > 0;
+                    }).toList();
+
+            // 2. 如果有子项，继续遍历
+            children.addAll(spaceDOS);
+            parentIds = convertSet(spaceDOS, SpaceDO::getId);
+        }
+        return children;
     }
 
     @Override
