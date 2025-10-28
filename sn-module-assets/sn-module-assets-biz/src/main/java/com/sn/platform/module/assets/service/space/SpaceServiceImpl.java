@@ -225,7 +225,10 @@ public class SpaceServiceImpl implements SpaceService {
                         Long deviceCount = customSpaceCache.getDeviceCount(u.getId(), categoryCode);
                         return deviceCount != null && deviceCount > 0;
                     }).toList();
-
+            // 跟节点都没有设备
+            if (i == 0 && spaceDOS.isEmpty()) {
+                return spaces;
+            }
             // 2. 如果有子项，继续遍历
             children.addAll(spaceDOS);
             parentIds = convertSet(spaceDOS, SpaceDO::getId);

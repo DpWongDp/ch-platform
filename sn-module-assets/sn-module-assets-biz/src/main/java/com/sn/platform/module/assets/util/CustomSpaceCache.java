@@ -19,6 +19,12 @@ import java.util.Set;
 import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
+/**
+ * 空间 -> 设备数量本地缓存
+ * SPACE_PARENT_CHILDREN： 表示当前节点与当前节点的子孙节点的关系： pId：childrenIds
+ * SPACE_CHILDREN_PARENT：表示当前节点与当前节点所有父节点的关系： id：pIds
+ * SPACE_DEVICE_COUNT: 空间 -> 设备数量本地缓存 (key + categoryCode) : MAP( id: deviceCount)
+ */
 @Component
 public class CustomSpaceCache {
     @Autowired
@@ -70,14 +76,16 @@ public class CustomSpaceCache {
                         SPACE_PARENT_CHILDREN.put(pChildkey, childrenIds);
                     }
 
-                    // 获取不同品类的空间设备数量
+                    // 获取不同品类的空间设备数量，如空间 2挂着不同产品的设备
                     for (Map<String, Object> map : spaceMapper.getDeviceCountBySpaceCategoryList(childrenIds, categoryCodes)) {
                         String code = (String) map.get("code");
                         if (code == null) {
                             continue;
                         }
+                        // 产品类型
                         String key = SPACE_DEVICE_COUNT_KEY + code;
                         Long deviceCountBySpaceCategory = (Long) map.getOrDefault("total_devices", 0);
+                        // 空间 设备数量
                         Map<String, String> countMap = SPACE_DEVICE_COUNT.getOrDefault(key, new HashMap<>());
                         countMap.put(id, String.valueOf(deviceCountBySpaceCategory));
 //                        keyCountMap.put(key, countMap);
@@ -139,7 +147,7 @@ public class CustomSpaceCache {
         for (String code : productCategoryCode.split(",")) {
             String key = SPACE_DEVICE_COUNT_KEY + code.trim();
 //        String s = redisUtil.getCacheMapValue(key, spaceId);
-            Map<String, String> countMap = SPACE_DEVICE_COUNT.get(key);
+            Map<String, String> countMap = SPACE_DEVICE_COUNT.getOrDefault(key, new HashMap<>());
             String s = countMap.get(spaceId);
             if (StrUtil.isBlank(s)) {
                 continue;
@@ -165,7 +173,7 @@ public class CustomSpaceCache {
         String key = SPACE_DEVICE_COUNT_KEY + deviceCategoryCode;
         for (String id : pIds.split(",")) {
 //            Map<String, String> countMap = redisUtil.getCacheMap(key);
-            Map<String, String> countMap = SPACE_DEVICE_COUNT.get(key);
+            Map<String, String> countMap = SPACE_DEVICE_COUNT.getOrDefault(key, new HashMap<>());
             long updateCount = Long.parseLong(countMap.getOrDefault(id, "0")) + count;
             updateCount = updateCount >= 0 ? updateCount : 0;
             countMap.put(id, Long.toString(updateCount));
@@ -225,7 +233,7 @@ public class CustomSpaceCache {
         }
         String key = SPACE_DEVICE_COUNT_KEY + categoryCode;
 //        Map<String, Object> cacheMap = redisUtil.getCacheMap(key);
-        Map<String, String> cacheMap = SPACE_DEVICE_COUNT.get(key);
+        Map<String, String> cacheMap = SPACE_DEVICE_COUNT.getOrDefault(key, new HashMap<>());
 //        redisUtil.del(key);
 
         if (StrUtil.isNotBlank(newCategoryCode)) {
