@@ -8,6 +8,7 @@ import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.message.BaseMessage;
 import com.sn.platform.framework.mqtt.message.ConsumerMessage;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.controller.admin.device.vo.DeviceUserRespVO;
 import com.sn.platform.module.assets.dal.dataobject.device.DeviceDO;
 import com.sn.platform.module.assets.enums.mqtt.SubscribeTopicEnum;
@@ -64,6 +65,7 @@ public class OnlineHandle implements ConsumerMessage {
      * @param message 消息
      */
     private void handleOnlineData(String topic, BaseMessage message) {
+        TenantContextHolder.setIgnore(true);
         if (ObjectUtil.isNull(message)) {
             log.warn("[OnlineHandle] 设备实时数据上报数据解析失败，消息丢弃：[{}]", JSONUtil.toJsonStr(message));
             return;
