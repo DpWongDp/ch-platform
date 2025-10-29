@@ -108,6 +108,33 @@ public class ParkingInfoServiceImpl extends ServiceImpl<ParkingInfoMapper, Parki
     }
 
     @Override
+    public List<ParkingInfoDO> getAllCarportStateList(ParkingInfoPageReqVO pageReqVO) {
+        List<ParkingInfoDO> parkingInfoDOS = parkingInfoMapper.selectAllList(pageReqVO);
+        //基准值
+        CommonResult<List<DictDataRespDTO>> dataListResult = dictDataApi.getDictDataList("car_park_basic_value");
+        List<DictDataRespDTO> data = dataListResult.getData();
+        //室内占用车位数基准值
+        Integer inUsedBaseValue = data.stream().filter(s -> "IN".equals(s.getLabel())).findFirst().map(DictDataRespDTO::getValue).map(Integer::parseInt).orElse(0);
+        //室外占用车位数基准值
+        Integer outUsedBaseValue = data.stream().filter(s -> "OUT".equals(s.getLabel())).findFirst().map(DictDataRespDTO::getValue).map(Integer::parseInt).orElse(0);
+        //项目车辆在场数（室外）
+        Integer totalCurrentCar = parkingInfoDOS.stream().filter(s -> OUT.equals(s.getCode())).findFirst().map(ParkingInfoDO::getCurUsed).orElse(0);
+        Integer inUsed = parkingInfoDOS.stream().filter(s -> IN.equals(s.getCode())).findFirst().map(ParkingInfoDO::getCurUsed).orElse(0);
+        inUsed = inUsed + inUsedBaseValue;
+
+        Integer finalInUsed = inUsed;
+
+        parkingInfoDOS.stream().filter(s -> IN.equals(s.getCode())).findFirst()
+                .ifPresent(p -> p.setRemainSpace(p.getTotalSpace() - finalInUsed));
+
+        //室外占用数=项目车辆在场数-室内占用数
+        int outUsed = totalCurrentCar - inUsed;
+        parkingInfoDOS.stream().filter(s -> OUT.equals(s.getCode())).findFirst()
+                .ifPresent(p -> p.setRemainSpace(p.getTotalSpace() - outUsed - outUsedBaseValue));
+        return parkingInfoDOS;
+    }
+
+    @Override
     public ParkingInfoDO getParkingInfoByThirdId(String thirdId) {
         return parkingInfoMapper.selectOne(ParkingInfoDO::getThirdId,thirdId);
     }

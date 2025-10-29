@@ -83,7 +83,7 @@ public class ParkingReportApiImpl implements ParkingReportApi {
     @TenantIgnore
     public CommonResult<List<ParkingInfoListRespDTO>> getParkingInfoList() {
         ParkingInfoPageReqVO reqVO = new ParkingInfoPageReqVO();
-        List<ParkingInfoDO> resultList = parkingInfoService.getAllParkingInfoList(reqVO);
+        List<ParkingInfoDO> resultList = parkingInfoService.getAllCarportStateList(reqVO);
         return success(BeanUtils.toBean(resultList, ParkingInfoListRespDTO.class));
     }
 

@@ -56,6 +56,13 @@ public interface ParkingInfoService extends IService<ParkingInfoDO> {
     List<ParkingInfoDO> getAllParkingInfoList(ParkingInfoPageReqVO pageReqVO);
 
     /**
+     *  获取停车场车位情况
+     * @param pageReqVO 查询参数
+     * @return 获取停车场车位情况
+     */
+    List<ParkingInfoDO> getAllCarportStateList(ParkingInfoPageReqVO pageReqVO);
+
+    /**
      * 获得停车场信息分页
      *
      * @param pageReqVO 分页查询
