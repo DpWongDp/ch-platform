@@ -19,6 +19,7 @@ import com.sn.platform.module.security.dal.dataobject.appointment.VisitorAppoint
 import com.sn.platform.module.security.dal.dataobject.visitrecord.VisitorVisitRecordDO;
 import com.sn.platform.module.security.dal.mysql.appointment.VisitorAppointmentMapper;
 import com.sn.platform.module.security.dal.mysql.visitrecord.VisitorVisitRecordMapper;
+import com.sn.platform.module.security.enums.appointment.VisitorAppointmentSourceTypeEnum;
 import com.sn.platform.module.security.enums.appointment.VisitorAppointmentStateEnum;
 import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
 import com.sn.platform.module.security.utils.IdGenerateUtil;
@@ -214,6 +215,7 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
                             .reasonType(0)
                             .address(record.getAccessLocation())
                             .passivityTime(accessTime)
+                            .sourceType(VisitorAppointmentSourceTypeEnum.THIRD_PARTY_MANUFACTURER.getCode())
                             .state(VisitorAppointmentStateEnum.SUCCEED.getCode()).build();
                     //访客记录
                     VisitorVisitRecordDO visitRecordDO = VisitorVisitRecordDO.builder()

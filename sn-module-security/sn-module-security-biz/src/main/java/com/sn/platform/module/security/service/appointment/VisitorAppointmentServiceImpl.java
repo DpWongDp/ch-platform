@@ -23,6 +23,7 @@ import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorAp
 import com.sn.platform.module.security.controller.admin.appointment.vo.VisitorConditionRespVO;
 import com.sn.platform.module.security.dal.dataobject.appointment.VisitorAppointmentDO;
 import com.sn.platform.module.security.dal.mysql.appointment.VisitorAppointmentMapper;
+import com.sn.platform.module.security.enums.appointment.VisitorAppointmentSourceTypeEnum;
 import com.sn.platform.module.security.enums.appointment.VisitorAppointmentStateEnum;
 import com.sn.platform.module.security.service.appointmentfollow.VisitorAppointmentFollowService;
 import com.sn.platform.module.security.utils.IdGenerateUtil;
@@ -77,6 +78,8 @@ public class VisitorAppointmentServiceImpl extends ServiceImpl<VisitorAppointmen
         VisitorAppointmentDO appointment = BeanUtils.toBean(createReqVO, VisitorAppointmentDO.class);
         appointment.setId(UUID.randomUUID().toString());
         appointment.setState(VisitorAppointmentStateEnum.WAITING_AUDIT.getCode());
+        // 数据来源为“系统新增”
+        appointment.setSourceType(VisitorAppointmentSourceTypeEnum.SYSTEM_NEW.getCode());
         // 生成二维码、生成预约编号
         appointment.setCode(IdGenerateUtil.generateVisitorCode());
         String uuid = IdUtil.simpleUUID();

@@ -93,4 +93,7 @@ public class VisitorAppointmentRespVO {
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 
+    @Schema(description = "数据来源，详见字典(visitor_source_type)", example = "0")
+    @ExcelProperty("数据来源，详见字典(visitor_source_type)")
+    private Integer sourceType;
 }

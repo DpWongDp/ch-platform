@@ -102,4 +102,9 @@ public class VisitorAppointmentDO extends TenantBaseDO {
      */
     private String remark;
 
+    /**
+     * 数据来源，详见字典(visitor_source_type)
+     */
+    private Integer sourceType;
+
 }
