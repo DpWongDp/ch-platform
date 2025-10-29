@@ -164,8 +164,8 @@
 
     <select id="getDeviceCategoryCode" resultType="java.lang.String">
         SELECT pc.category_code
-        FROM assets_product p ON d.product_id = p.id AND p.deleted = 0
+        FROM assets_product p
                  INNER JOIN assets_product_category pc ON p.classified_id = pc.id
-        WHERE d.id IN (${productId})
+        WHERE p.id IN (${productId})
     </select>
 </mapper>
