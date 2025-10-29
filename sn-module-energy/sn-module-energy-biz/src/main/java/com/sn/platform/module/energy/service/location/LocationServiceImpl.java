@@ -175,7 +175,16 @@ public class LocationServiceImpl extends ServiceImpl<LocationMapper, LocationDO>
         }
         return resultList;
     }
-    
+
+    /**
+     * 获取所有顶级能源区域列表
+     * @return
+     */
+    @Override
+    public List<LocationDO> getAllTopLocation() {
+        return locationMapper.selectAllTopLocation();
+    }
+
     @Override
     public List<LocationDO> getAllLocationList(LocationPageReqVO pageReqVO) {
         return locationMapper.selectAllList(pageReqVO);

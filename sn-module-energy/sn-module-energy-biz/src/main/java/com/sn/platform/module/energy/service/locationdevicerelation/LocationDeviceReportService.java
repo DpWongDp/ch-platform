@@ -115,8 +115,20 @@ public class LocationDeviceReportService {
         LocationDeviceBannerRespVO result = LocationDeviceBannerRespVO.of();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
-                reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
+        // 若是最顶层，则返回所有
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = null;
+        if ("1".equals(reportReqVO.getLocationId())) {
+            // 查询所以parentId等于0的
+            List<LocationDO> allTopLocationList = locationService.getAllTopLocation();
+            if (CollUtil.isNotEmpty(allTopLocationList)) {
+                tp4 = before(
+                        allTopLocationList.stream().map(LocationDO::getId)
+                                .collect(Collectors.toList()), reportReqVO.getType(), methodName);
+            }
+        } else {
+            tp4 = before(
+                    reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
+        }
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
         if (CollUtil.isEmpty(locationDeviceRelations)) {
@@ -213,8 +225,22 @@ public class LocationDeviceReportService {
         LocationDeviceReportRespVO result = LocationDeviceReportRespVO.of();
 
         String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
-        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = before(
-                reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
+
+        // 若是最顶层，则返回所有
+        Tuple4<List<LocationDeviceRelationDO>, Set<String>, List<DeviceProductInfoDTO>, Set<String>> tp4 = null;
+        if ("1".equals(reportReqVO.getLocationId())) {
+            // 查询所以parentId等于0的
+            List<LocationDO> allTopLocationList = locationService.getAllTopLocation();
+            if (CollUtil.isNotEmpty(allTopLocationList)) {
+                tp4 = before(
+                        allTopLocationList.stream().map(LocationDO::getId)
+                                .collect(Collectors.toList()), reportReqVO.getType(), methodName);
+            }
+        } else {
+            tp4 = before(
+                    reportReqVO.getLocationId(), reportReqVO.getType(), methodName);
+        }
+
         // 只需要统计当前区域下的所有设备即可
         List<LocationDeviceRelationDO> locationDeviceRelations = tp4.getT1();
         if (CollUtil.isEmpty(locationDeviceRelations)) {

@@ -59,4 +59,12 @@ public interface LocationMapper extends BaseMapperX<LocationDO> {
         return selectCount(LocationDO::getParentId, parentId);
     }
 
+    /**
+     * 获取所有顶级能源区域列表
+     * @return
+     */
+    default List<LocationDO> selectAllTopLocation() {
+        return selectList(new LambdaQueryWrapperX<LocationDO>()
+                .eq(LocationDO::getParentId, "0"));
+    }
 }

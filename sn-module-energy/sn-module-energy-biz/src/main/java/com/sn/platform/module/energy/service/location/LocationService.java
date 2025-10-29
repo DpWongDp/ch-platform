@@ -76,4 +76,11 @@ public interface LocationService extends IService<LocationDO> {
      * @return 能源区域维度列表
      */
     List<LocationRespVO> getLocationTree();
+
+    /**
+     * 获取所有顶级能源区域列表
+     * @return
+     */
+    List<LocationDO> getAllTopLocation();
+
 }
