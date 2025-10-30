@@ -461,6 +461,10 @@ public class BimPropertyManageServiceImpl implements BimPropertyManageService {
     @Override
     public String alarmList(DeviceAlarmVO vo, PageModel<DeviceAlarmVO> pageModel) {
         DeviceAlarmReqDTO dto = buildDeviceAlarmReqDTO(vo, pageModel);
+        // 仅查询未确认的
+        if("消防系统".equals(vo.getCategoryName())){
+            dto.setStatus(0);
+        }
         CommonResult<BimPageResult<AlarmBimRecordRtspDTO>> result = securityApi.getAlarmRecordPage(dto);
         return processResult(result);
     }

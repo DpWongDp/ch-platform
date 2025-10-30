@@ -384,17 +384,22 @@
         ELSE 0
         END), 0) AS lastMonth
         FROM
-        security_alarm_record
+        `security_alarm_record` sar
+        INNER JOIN `ch-assets`.assets_product ap ON sar.device_product_id = ap.id
+        INNER JOIN `ch-assets`.assets_product_category apc ON ap.classified_id = apc.id
         <where>
-            deleted = 0
+            sar.deleted = 0
             <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
-                AND alarm_time BETWEEN #{startTime} AND #{endTime}
+                AND sar.alarm_time BETWEEN #{startTime} AND #{endTime}
             </if>
             <if test="alarmType != null and alarmType != ''">
-                AND alarm_type = #{alarmType}
+                AND sar.alarm_type = #{alarmType}
             </if>
             <if test="deviceLocationCode != null and deviceLocationCode != ''">
-                AND tenant_id = #{deviceLocationCode}
+                AND sar.tenant_id = #{deviceLocationCode}
+            </if>
+            <if test="categoryCode != null and categoryCode != ''">
+                AND apc.category_code = #{categoryCode}
             </if>
         </where>
     </select>

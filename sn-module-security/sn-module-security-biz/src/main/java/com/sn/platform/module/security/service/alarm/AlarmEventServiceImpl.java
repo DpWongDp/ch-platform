@@ -663,7 +663,7 @@ public class AlarmEventServiceImpl extends ServiceImpl<AlarmEventMapper, AlarmEv
     @Override
     public Map<String, Object> countAlarmStatistics(BimAlarmQueryReqDTO reqDTO) {
         return alarmEventMapper.countAlarmStatistics(reqDTO.getStartTime(), reqDTO.getEndTime(),
-                reqDTO.getDeviceLocationCode(), reqDTO.getAlarmType());
+                reqDTO.getDeviceLocationCode(), reqDTO.getAlarmType(), reqDTO.getCategoryCode());
     }
 
     @Override

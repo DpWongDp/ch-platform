@@ -130,7 +130,8 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
     @Override
     public BimResultVO countAlarmStatistics(BimAlarmQueryReqDTO reqDTO) {
         BimResultVO vo = new BimResultVO();
-        reqDTO.setAlarmType(AlarmTypeEnum.getValueByCode(reqDTO.getAlarmType()));
+        reqDTO.setCategoryCode(AlarmTypeEnum.getAlarmCodeByCode(reqDTO.getAlarmType()));
+        reqDTO.setAlarmType(null);
         reqDTO.setDeviceLocationCode(TenantMeanEnum.getTenantIdByCode(reqDTO.getDeviceLocationCode()));
         CommonResult<Map<String, Object>> result = securityApi.countAlarmStatistics(reqDTO);
         if (result != null && 0 == result.getCode()) {

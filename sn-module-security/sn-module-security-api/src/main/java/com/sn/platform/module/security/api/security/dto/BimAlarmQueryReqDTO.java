@@ -25,4 +25,6 @@ public class BimAlarmQueryReqDTO {
 
     @Schema(description = "警报类型（YNAlarm用能警报，XFAlarm消防警报，AFAlarm安防警报，DEVAlarm设备报警）")
     private String alarmType;
+
+    private String categoryCode;
 }
