@@ -2,7 +2,7 @@ package com.sn.platform.module.security.service.parkingrecord.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.sn.platform.framework.common.enums.ChannelEnum;
+import com.sn.platform.framework.common.enums.VehicleVideoChannelEnum;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.security.api.parking.dto.req.CountParkIntervalReqDTO;
 import com.sn.platform.module.security.api.parking.dto.resp.ParkingRecordTypeStatisticsRespDTO;
@@ -53,19 +53,22 @@ public class ParkingRecordReportServiceImpl implements ParkingRecordReportServic
                             DateTimeFormatter.ofPattern(reqDTO.getDateFormat())
                     );
                     ComeGoIntervalRespDTO respDTO = ComeGoIntervalRespDTO.builder().label(label).build();
-                    //统计进园数
+                    //统计进园数【只统计A岗亭入口_视频通道_1、C岗亭入口_视频通道_1这两个室外入口的数据】
                     Long enter = parkingRecordMapper.selectCount(
                             new LambdaQueryWrapperX<ParkingRecordDO>()
                                     .between(ParkingRecordDO::getInTime, dateTimes[0], dateTimes[1])
                                     .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.ENTER.getCode())
+                                    .in(ParkingRecordDO::getEnterItcDevChnid, VehicleVideoChannelEnum.A_GUARD_ENTRANCE.getValue(),
+                                            VehicleVideoChannelEnum.C_GUARD_ENTRANCE.getValue())
                                     .in(CollUtil.isNotEmpty(reqDTO.getDeviceIdList()), ParkingRecordDO::getEnterItcDevChnid, reqDTO.getDeviceIdList())
                     );
-
-                    //统计出园数
+                    //统计出园数【只统计A岗亭出口_视频通道_1、C岗亭出口_视频通道_1这两个室外出口的数据】
                     Long exit = parkingRecordMapper.selectCount(
                             new LambdaQueryWrapperX<ParkingRecordDO>()
                                     .between(ParkingRecordDO::getInTime, dateTimes[0], dateTimes[1])
                                     .eq(ParkingRecordDO::getAccessType, ParkingRecordAccessTypeEnum.EXIT.getCode())
+                                    .in(ParkingRecordDO::getEnterItcDevChnid, VehicleVideoChannelEnum.A_GUARD_EXIT.getValue(),
+                                            VehicleVideoChannelEnum.C_GUARD_EXIT.getValue())
                                     .in(CollUtil.isNotEmpty(reqDTO.getDeviceIdList()), ParkingRecordDO::getEnterItcDevChnid, reqDTO.getDeviceIdList())
                     );
 
@@ -86,9 +89,8 @@ public class ParkingRecordReportServiceImpl implements ParkingRecordReportServic
 
     @Override
     public VehicleCountRespDTO getVehicleCountsAndComparisons() {
-        List<String> channelList = Arrays.stream(ChannelEnum.values())
-                .map(ChannelEnum::getValue)
-                .toList();
+        // 获取所有室外入口通道名称
+        List<String> channelList = VehicleVideoChannelEnum.getOutdoorEntranceChannels();
         return parkingRecordMapper.getVehicleCountsAndComparisons(channelList);
     }
 }
