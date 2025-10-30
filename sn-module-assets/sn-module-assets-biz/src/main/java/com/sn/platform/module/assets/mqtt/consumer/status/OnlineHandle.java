@@ -80,7 +80,7 @@ public class OnlineHandle implements ConsumerMessage {
             return;
         }
         deviceDO.setState(status);
-        deviceService.updateDevice(deviceDO);
+        deviceService.updateDeviceOlineOffline(deviceDO);
         log.info("[OnlineHandle] 设备编号为: {} ， 第三方标识为:{} 的设备状态更新成功，新状态为：{}",
                 deviceDO.getDeviceCode(),
                 deviceDO.getThirdId(),
