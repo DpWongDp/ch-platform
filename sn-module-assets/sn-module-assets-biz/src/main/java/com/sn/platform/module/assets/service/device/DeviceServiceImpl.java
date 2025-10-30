@@ -279,16 +279,16 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public void updateDeviceOlineOffline(DeviceDO deviceDO) {
         // 校验存在
-        DeviceDO deviceDO1 = validateDeviceExists(deviceDO.getId());
+        //DeviceDO deviceDO1 = validateDeviceExists(deviceDO.getId());
         deviceMapper.updateById(deviceDO);
         // 更新空间设备数量
-        if (!Objects.equals(deviceDO1.getProductId(), deviceDO.getProductId())) {
+        /*if (!Objects.equals(deviceDO1.getProductId(), deviceDO.getProductId())) {
             customSpaceCache.updateDeviceCountByProductId(deviceDO1.getProductId());
             customSpaceCache.updateDeviceCountByProductId(deviceDO.getProductId());
         } else if (!Objects.equals(deviceDO1.getSpaceId(), deviceDO.getSpaceId())) {
             customSpaceCache.deviceCountChange(deviceDO.getSpaceId(), deviceDO.getProductId(), -1);
             customSpaceCache.deviceCountChange(deviceDO1.getSpaceId(), deviceDO1.getProductId(), 1);
-        }
+        }*/
     }
 
     @Override
