@@ -42,4 +42,9 @@ public class VisitorVisitRecordRespVO {
 
     @Schema(description = "通行方式")
     private Integer type;
+    /**
+     * 数据来源，详见字典(visitor_source_type)
+     */
+    @Schema(description = "数据来源，详见字典(visitor_source_type)")
+    private Integer sourceType;
 }

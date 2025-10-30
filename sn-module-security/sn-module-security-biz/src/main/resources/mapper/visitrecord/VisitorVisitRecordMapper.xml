@@ -11,7 +11,7 @@
 
     <select id="findByPage" resultType="com.sn.platform.module.security.controller.admin.visitrecord.vo.VisitorVisitRecordRespVO">
         SELECT vvr.id,vvr.appointment_id,vvr.pass_address,vvr.pass_time,vvr.type,
-               va.code,va.name,va.phone,va.reason_type
+               va.code,va.name,va.phone,va.reason_type,va.source_type
         FROM security_visitor_visit_record vvr
         LEFT JOIN security_visitor_appointment va ON vvr.appointment_id = va.id
         <where>
