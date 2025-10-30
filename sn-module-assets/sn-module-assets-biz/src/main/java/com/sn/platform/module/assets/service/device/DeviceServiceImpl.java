@@ -280,7 +280,7 @@ public class DeviceServiceImpl implements DeviceService {
     public void updateDeviceOlineOffline(DeviceDO deviceDO) {
         // 校验存在
         DeviceDO deviceDO1 = validateDeviceExists(deviceDO.getId());
-        redisUtil.del(RedisKeyConstants.DEVICE_INFO + ":" + deviceDO.getThirdId());
+        deviceMapper.updateById(deviceDO);
         // 更新空间设备数量
         if (!Objects.equals(deviceDO1.getProductId(), deviceDO.getProductId())) {
             customSpaceCache.updateDeviceCountByProductId(deviceDO1.getProductId());
