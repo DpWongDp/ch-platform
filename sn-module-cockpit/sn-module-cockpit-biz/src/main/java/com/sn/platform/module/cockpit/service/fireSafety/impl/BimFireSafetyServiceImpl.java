@@ -2,6 +2,7 @@ package com.sn.platform.module.cockpit.service.fireSafety.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.StrUtil;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.sn.platform.framework.common.core.KeyValue;
@@ -130,8 +131,13 @@ public class BimFireSafetyServiceImpl implements BimFireSafetyService {
     @Override
     public BimResultVO countAlarmStatistics(BimAlarmQueryReqDTO reqDTO) {
         BimResultVO vo = new BimResultVO();
-        reqDTO.setCategoryCode(AlarmTypeEnum.getAlarmCodeByCode(reqDTO.getAlarmType()));
-        reqDTO.setAlarmType(null);
+        String alarmCodeByCode = AlarmTypeEnum.getAlarmCodeByCode(reqDTO.getAlarmType());
+        if (StrUtil.isNotBlank(alarmCodeByCode)) {
+            reqDTO.setCategoryCode(alarmCodeByCode);
+            reqDTO.setAlarmType(null);
+        } else {
+            reqDTO.setAlarmType(AlarmTypeEnum.getValueByCode(reqDTO.getAlarmType()));
+        }
         reqDTO.setDeviceLocationCode(TenantMeanEnum.getTenantIdByCode(reqDTO.getDeviceLocationCode()));
         CommonResult<Map<String, Object>> result = securityApi.countAlarmStatistics(reqDTO);
         if (result != null && 0 == result.getCode()) {
