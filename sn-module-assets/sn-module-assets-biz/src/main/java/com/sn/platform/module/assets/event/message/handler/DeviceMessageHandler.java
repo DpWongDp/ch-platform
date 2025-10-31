@@ -233,7 +233,12 @@ public class DeviceMessageHandler {
      */
     public void sendRulesMessage(DeviceDO device, DeviceMessageEvent event){
         BaseMessage message = event.getMessage();
-        if(ObjectUtil.isNull(message.getUserInfo()) || StrUtil.isBlank(message.getUserInfo().getTenantId())){
+  /*      if(ObjectUtil.isNull(message.getUserInfo()) || StrUtil.isBlank(message.getUserInfo().getTenantId())){
+            log.warn("[sendRulesMessage]存在无租户的消息，不推送规则引擎:[{}]", JSONUtil.toJsonStr(message));
+            return;
+        }*/
+
+        if(ObjectUtil.isNull(device.getTenantId())){
             log.warn("[sendRulesMessage]存在无租户的消息，不推送规则引擎:[{}]", JSONUtil.toJsonStr(message));
             return;
         }
