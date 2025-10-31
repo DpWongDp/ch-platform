@@ -55,4 +55,10 @@ public interface RedisKeyConstants {
      */
     String DEVICE_INFO = "device_info:device_third_id";
 
+
+    /**
+     * 缓存设备在线情况
+     * KEY 格式：device_status:device_id:{deviceId} VALUE 设备状态 TIME 过期时间：10min
+     */
+    String DEVICE_CODE_STATUS = "device_status:device_code";
 }

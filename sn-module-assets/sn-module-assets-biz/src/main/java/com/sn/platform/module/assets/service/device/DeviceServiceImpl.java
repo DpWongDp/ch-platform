@@ -258,6 +258,8 @@ public class DeviceServiceImpl implements DeviceService {
         return String.valueOf(updateObj.getId());
     }
 
+
+
     @Override
     public void updateDevice(DeviceDO deviceDO) {
         // 校验存在
@@ -272,6 +274,29 @@ public class DeviceServiceImpl implements DeviceService {
             customSpaceCache.deviceCountChange(deviceDO.getSpaceId(), deviceDO.getProductId(), -1);
             customSpaceCache.deviceCountChange(deviceDO1.getSpaceId(), deviceDO1.getProductId(), 1);
         }
+    }
+
+    @Override
+    public void updateDeviceOlineOffline(DeviceDO deviceDO) {
+        // 校验存在
+        if (ObjectUtil.isNotNull(deviceDO)){
+            String key = RedisKeyConstants.DEVICE_CODE_STATUS + deviceDO.getDeviceCode();
+            String deviceStatus = redisUtil.getStr(key);
+            boolean isChange = ObjectUtil.isNotNull(deviceDO.getState()) && !deviceDO.getState().equals(deviceStatus);
+            if (isChange){
+                deviceMapper.updateById(deviceDO);
+                redisUtil.set(key, deviceDO.getState(), 3600);
+                log.info("设备编号为: {} ， 第三方标识为:{} 的设备在离线状态更新成功，新状态为：{}",
+                        deviceDO.getDeviceCode(),
+                        deviceDO.getThirdId(),
+                        deviceDO.getState());
+            }else {
+                log.info("设备编号为: {} ， 第三方标识为:{} 的设备在离线状态没有变化，无需更新",deviceDO.getDeviceCode(),deviceDO.getThirdId());
+
+            }
+        }
+
+
     }
 
     @Override

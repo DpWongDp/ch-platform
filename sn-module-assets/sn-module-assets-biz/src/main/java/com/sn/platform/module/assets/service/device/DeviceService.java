@@ -51,6 +51,9 @@ public interface DeviceService {
      */
     void updateDevice(DeviceDO deviceDO);
 
+
+    void updateDeviceOlineOffline(DeviceDO deviceDO);
+
     /**
      * 删除设备信息
      *
