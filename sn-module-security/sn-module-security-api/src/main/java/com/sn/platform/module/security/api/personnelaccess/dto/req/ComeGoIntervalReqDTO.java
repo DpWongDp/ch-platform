@@ -37,4 +37,7 @@ public class ComeGoIntervalReqDTO {
 
     @Schema(description = "日期格式化")
     private String dateFormat;
+
+    @Schema(description = "是否根据人员去重")
+    private Boolean distinct;
 }

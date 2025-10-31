@@ -31,4 +31,7 @@ public class ComeGoByHourReqVO {
 
     @Schema(description = "出闸机")
     private String exitDeviceIds;
+
+    @Schema(description = "是否根据人员去重")
+    private Boolean distinct;
 }

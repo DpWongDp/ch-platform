@@ -208,6 +208,7 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
                 .interval(reqVO.getInterval())
                 .dateFormat(dateFormat)
                 .deviceIdList(CollUtil.isNotEmpty(deviceIdList) ? deviceIdList : null)
+                .distinct(reqVO.getInterval().equals(DateIntervalEnum.MONTH.getInterval()))
                 .build();
 
         //通行类型
