@@ -1448,7 +1448,8 @@ public class MeteringServiceImpl implements MeteringService {
                                 getTimestamp(DateUtil.parse(reqVO.getStartTime(), "yyyy-MM-dd HH:mm:ss")),
                                 getTimestamp(DateUtil.parse(reqVO.getEndTime(), "yyyy-MM-dd HH:mm:ss")))
                         .sum(ElectricMeterDocument::getValue));
-                value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue());
+                value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue())
+                        .setScale(2, RoundingMode.HALF_UP);
             }
             MeteringTypeOrderlyRespVO respVO = new MeteringTypeOrderlyRespVO();
             respVO.setName(stringBuilder.toString());
@@ -1559,7 +1560,8 @@ public class MeteringServiceImpl implements MeteringService {
                                     getTimestamp(startTime),
                                     getTimestamp(endTime))
                             .sum(ElectricMeterDocument::getValue));
-                    value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue());
+                    value = BigDecimal.valueOf(((ParsedSum) response.getAggregations().get("valueSum")).getValue())
+                            .setScale(2, RoundingMode.HALF_UP);
                     // 准备MeteringDeviceRespVO 的集合
                     meteringDeviceRespVO.setValue(value);
                 }
