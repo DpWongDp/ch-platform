@@ -290,9 +290,6 @@ public class DeviceServiceImpl implements DeviceService {
                         deviceDO.getDeviceCode(),
                         deviceDO.getThirdId(),
                         deviceDO.getState());
-            }else {
-                log.info("设备编号为: {} ， 第三方标识为:{} 的设备在离线状态没有变化，无需更新",deviceDO.getDeviceCode(),deviceDO.getThirdId());
-
             }
         }
 

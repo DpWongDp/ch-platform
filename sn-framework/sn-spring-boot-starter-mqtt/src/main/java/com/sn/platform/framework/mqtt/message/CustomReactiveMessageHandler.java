@@ -143,10 +143,14 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
             // 填充用户信息
             if (StrUtil.isNotBlank(baseMessage.getThingId())) {
                 BaseMessage userInfo = consumerMessage.getUserInfo(baseMessage.getThingId());
-                if (ObjectUtil.isNull(userInfo)) {
+             /*   if (ObjectUtil.isNull(userInfo)) {
                     log.warn("[CustomReactiveMessageHandler] 设备ID: {} 查询不到用户信息，消息将缺少用户上下文",
                             baseMessage.getThingId());
                 } else {
+                    baseMessage.setUserInfo(userInfo.getUserInfo());
+                    baseMessage.setExtension(userInfo.getExtension());
+                }*/
+                if (ObjectUtil.isNotNull(userInfo)){
                     baseMessage.setUserInfo(userInfo.getUserInfo());
                     baseMessage.setExtension(userInfo.getExtension());
                 }

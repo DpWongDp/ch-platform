@@ -89,7 +89,7 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
 
     @Override
     public BaseMessage getUserInfo(String deviceCode) {
-        String key = "REALTIME_PROPERTIES_CACHE:" + deviceCode;
+      /*  String key = "REALTIME_PROPERTIES_CACHE:" + deviceCode;
         String baseMessageJson = redisUtil.getStr(key);
         if (StrUtil.isNotBlank(baseMessageJson)) {
             return JSONUtil.toBean(baseMessageJson, BaseMessage.class);
@@ -115,6 +115,7 @@ public class RealTimePropertiesDataHandle implements ConsumerMessage {
         extension.put("spaceName", deviceUser.getSpaceName());
         baseMessage.setExtension(extension);
         redisUtil.set(key, JSONUtil.toJsonStr(baseMessage), 300 + RandomUtil.randomInt(100));
-        return baseMessage;
+        return baseMessage;*/
+        return null;
     }
 }

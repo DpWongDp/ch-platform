@@ -250,7 +250,8 @@ public class DeviceMessageHandler {
                     .messageType(RULE_MESSAGE)
                     .payload(map)
                     .timestamp(System.currentTimeMillis())
-                    .tenantId(Long.valueOf(message.getUserInfo().getTenantId()))
+//                    .tenantId(Long.valueOf(message.getUserInfo().getTenantId()))
+                    .tenantId(device.getTenantId())
                     .build();
             engineEventProducer.sendRulesMessage(ruleMessage);
         }
