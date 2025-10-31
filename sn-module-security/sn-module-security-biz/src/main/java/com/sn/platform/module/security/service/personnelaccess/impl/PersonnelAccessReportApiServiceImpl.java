@@ -26,7 +26,6 @@ import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.dromara.easyes.core.toolkit.FieldUtils;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.script.Script;
-import org.elasticsearch.search.aggregations.Aggregation;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.bucket.histogram.*;
 import org.elasticsearch.search.aggregations.metrics.Cardinality;
@@ -34,12 +33,7 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -584,8 +578,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
                 .indexName(indexName)
                 .between(PersonnelAccessRecordDocument::getAccessTime,
-                        LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
-                        LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime()));
+                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getStartTime()),
+                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getEndTime()));
 
         if (ObjectUtil.isNotNull(reqDTO.getAccessType())) {
             queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, reqDTO.getAccessType());
@@ -616,8 +610,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
                 .calendarInterval(intervalEnum)
                 .minDocCount(0)
                 .extendedBounds(new LongBounds(
-                        LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
-                        LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime())
+                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getStartTime()),
+                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getEndTime())
                 ));
         boolean distinct = reqDTO.getDistinct() != null && reqDTO.getDistinct();
         if (distinct) {
@@ -645,7 +639,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
 
         ssb.aggregation(
                 dateHistogram
-        );
+        ).size(0);
         queryWrapper.setSearchSourceBuilder(ssb);
 
         try {
@@ -771,8 +765,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         if (startDate != null && endDate != null) {
             // 使用 LocalDateTime 的方式进行查询
             queryWrapper.between(PersonnelAccessRecordDocument::getAccessTime,
-                    LocalDateTimeUtils.getTimestamp(startDate),
-                    LocalDateTimeUtils.getTimestamp(endDate));
+                    LocalDateTimeUtils.getTimestampUTC(startDate),
+                    LocalDateTimeUtils.getTimestampUTC(endDate));
         }
 
         // 查询

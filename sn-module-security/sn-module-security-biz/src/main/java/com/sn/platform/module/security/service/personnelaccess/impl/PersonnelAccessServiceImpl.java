@@ -136,8 +136,8 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
             if (ObjectUtil.isNotNull(accessTime[0]) && ObjectUtil.isNotNull(accessTime[1])){
                 wrapper.between(
                         PersonnelAccessRecordDocument::getAccessTime,
-                        LocalDateTimeUtils.getTimestamp(accessTime[0]),
-                        LocalDateTimeUtils.getTimestamp(accessTime[1]));
+                        LocalDateTimeUtils.getTimestampUTC(accessTime[0]),
+                        LocalDateTimeUtils.getTimestampUTC(accessTime[1]));
             }
         }
         Optional.ofNullable(reqVO.getAccessLocation())
@@ -344,8 +344,8 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                                 .map(end -> {
                                     wrapper.between(
                                             PersonnelAccessRecordDocument::getAccessTime,
-                                            LocalDateTimeUtils.getTimestamp(start),
-                                            LocalDateTimeUtils.getTimestamp(end));
+                                            LocalDateTimeUtils.getTimestampUTC(start),
+                                            LocalDateTimeUtils.getTimestampUTC(end));
                                     return null;
                                 })
                 );
@@ -550,8 +550,8 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
         wrapper.indexName(indexName);
         wrapper.between(
                 PersonnelAccessRecordDocument::getAccessTime,
-                LocalDateTimeUtils.getTimestamp(reqBO.getStartTime()),
-                LocalDateTimeUtils.getTimestamp(reqBO.getEndTime())
+                LocalDateTimeUtils.getTimestampUTC(reqBO.getStartTime()),
+                LocalDateTimeUtils.getTimestampUTC(reqBO.getEndTime())
         );
         if(CollUtil.isNotEmpty(deviceIdList)){
             wrapper.in(PersonnelAccessRecordDocument::getDeviceId,deviceIdList);
@@ -569,8 +569,8 @@ public class PersonnelAccessServiceImpl implements PersonnelAccessService {
                         .timeZone(ZoneId.of("Asia/Shanghai"))
                         .extendedBounds(
                                 new LongBounds(
-                                        LocalDateTimeUtils.getTimestamp(reqBO.getStartTime()),
-                                        LocalDateTimeUtils.getTimestamp(reqBO.getEndTime())
+                                        LocalDateTimeUtils.getTimestampUTC(reqBO.getStartTime()),
+                                        LocalDateTimeUtils.getTimestampUTC(reqBO.getEndTime())
                                 )
                         )
         );
