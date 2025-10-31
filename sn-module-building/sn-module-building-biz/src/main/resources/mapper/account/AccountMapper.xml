@@ -26,6 +26,7 @@
         <result column="property_label_id" jdbcType="VARCHAR" property="propertyLabelId"/>
         <result column="property_picture" jdbcType="TIMESTAMP" property="propertyPicture"/>
         <result column="userId" jdbcType="VARCHAR" property="userId"/>
+        <result column="execute_status" jdbcType="VARCHAR" property="executeStatus"/>
         <result column="rfid_id" jdbcType="VARCHAR" property="rfidId"/>
         <result column="camera_ids" jdbcType="VARCHAR" property="cameraIds"/>
         <result column="user_name" jdbcType="VARCHAR" property="userName"/>
@@ -94,6 +95,7 @@
         pa.user_name,
         pa.nickname,
         pa.user_dept_name ,
+        pa.execute_status,
         pa.user_dept_id ,
         ptc.rcategory_name ,
         ptc.property_name ,
@@ -123,6 +125,7 @@
         pa.nickname,
         pa.user_dept_name ,
         pa.user_dept_id ,
+        pa.execute_status,
         ptc.rcategory_name ,
         ptc.property_name ,
         ptc.type_name ,
@@ -201,6 +204,37 @@
         LEFT JOIN building_store_resource psr ON pa.id = psr.property_id
         LEFT JOIN building_rcategory_config ptc on pa.property_type_id=ptc.id
         WHERE psr.use_number = #{userNumber}
+    </select>
+
+    <select id="selectBackAccountByLend" resultMap="BaseResultMap">
+        SELECT pa.id AS id,
+               pa.property_code,
+               pa.property_type_id,
+               pa.property_name,
+               pa.store_status,
+               pa.status,
+               pa.space_id,
+               pa.space_name,
+               pa.config_name,
+               pa.original_value,
+               pa.purchase_time,
+               pa.remarks,
+               pa.warranty_time,
+               pa.create_time,
+               pa.property_label_id,
+               pa.property_picture,
+               pa.user_id,
+               pa.rfid_id,
+               pa.camera_ids,
+               pa.user_name,
+               pa.nickname,
+               pa.user_dept_name,
+               pa.user_dept_id,
+               pa.execute_status
+        FROM building_account pa
+                 LEFT JOIN building_store_resource r ON pa.id = r.property_id
+        WHERE r.use_number = (SELECT code FROM building_account_back WHERE lend_id = #{lendId})
+
     </select>
 
 </mapper>
