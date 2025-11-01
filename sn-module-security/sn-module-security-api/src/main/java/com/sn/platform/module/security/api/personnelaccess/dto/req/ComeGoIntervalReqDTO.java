@@ -40,4 +40,6 @@ public class ComeGoIntervalReqDTO {
 
     @Schema(description = "是否根据人员去重")
     private Boolean distinct;
+
+    private List<Integer> accessTypes;
 }

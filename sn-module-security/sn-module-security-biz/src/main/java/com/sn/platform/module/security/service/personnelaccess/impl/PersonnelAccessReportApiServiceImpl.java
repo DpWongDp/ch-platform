@@ -254,56 +254,33 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             LocalDateTime endOfDay,
             ComeGoStatisticsRespDTO result) {
         List<String> thirdDeviceIds = List.of();
-        Long visitorGoToday = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.EXIT.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(),
+        Long insiderCome = getRecordCountMultiAccessTypes(enterDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.ENTER.getCode()),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
                 startOfDay, endOfDay, thirdDeviceIds);
-
-        Long insiderGoToday = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.EXIT.getCode(),
+        Long insiderGo = getRecordCountMultiAccessTypes(exitDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.EXIT.getCode()),
                 PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
                 startOfDay, endOfDay, thirdDeviceIds);
 
-        Long visitorComeToday = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.ENTER.getCode(),
+        Long visitorGo = getRecordCountMultiAccessTypes(exitDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.EXIT.getCode()),
                 PersonnelTypeEnum.VISITOR.getCode(),
                 startOfDay, endOfDay, thirdDeviceIds);
 
-        Long insiderComeToday = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
-                startOfDay, endOfDay, thirdDeviceIds);
-
-        Long visitorGoTodayOtherType = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+        Long visitorCome = getRecordCountMultiAccessTypes(enterDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.ENTER.getCode()),
                 PersonnelTypeEnum.VISITOR.getCode(),
-                startOfDay, endOfDay, thirdDeviceIds);
-
-        Long insiderGoTodayOtherType = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
-                startOfDay, endOfDay, thirdDeviceIds);
-
-        Long visitorComeTodayOtherType = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(),
-                startOfDay, endOfDay, thirdDeviceIds);
-
-        Long insiderComeTodayOtherType = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
                 startOfDay, endOfDay, thirdDeviceIds);
 
         // 设置返回值
-        result.setInsiderCome(insiderComeToday + insiderComeTodayOtherType);
-        result.setInsiderGo(insiderGoToday + insiderGoTodayOtherType);
-        result.setVisitorGo(visitorGoToday + visitorGoTodayOtherType);
-        result.setVisitorCome(visitorComeToday + visitorComeTodayOtherType);
+        result.setInsiderCome(insiderCome);
+        result.setInsiderGo(insiderGo);
+        result.setVisitorGo(visitorGo);
+        result.setVisitorCome(visitorCome);
 
-        Long total = visitorGoToday + insiderGoToday
-                + visitorComeToday + insiderComeToday
-                + visitorGoTodayOtherType + insiderGoTodayOtherType
-                + visitorComeTodayOtherType + insiderComeTodayOtherType;
+        Long total = visitorGo + insiderGo
+                + visitorCome + insiderCome;
         return total;
     }
 
@@ -314,50 +291,28 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             LocalDateTime startOfMonth,
             LocalDateTime endOfMonth) {
         List<String> thirdDeviceIds = List.of();
-        Long visitorGoThisMonth = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.EXIT.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(),
-                startOfMonth, endOfMonth, thirdDeviceIds);
 
-        Long insiderGoThisMonth = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.EXIT.getCode(),
+        Long insiderCome = getRecordCountMultiAccessTypes(enterDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.ENTER.getCode()),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
+                startOfMonth, endOfMonth, thirdDeviceIds);
+        Long insiderGo = getRecordCountMultiAccessTypes(exitDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.EXIT.getCode()),
                 PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
                 startOfMonth, endOfMonth, thirdDeviceIds);
 
-        Long visitorComeThisMonth = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.ENTER.getCode(),
+        Long visitorGo = getRecordCountMultiAccessTypes(exitDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.EXIT.getCode()),
                 PersonnelTypeEnum.VISITOR.getCode(),
                 startOfMonth, endOfMonth, thirdDeviceIds);
 
-        Long insiderComeThisMonth = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
-                startOfMonth, endOfMonth, thirdDeviceIds);
-
-        Long visitorGoThisMonthOtherType = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+        Long visitorCome = getRecordCountMultiAccessTypes(enterDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.ENTER.getCode()),
                 PersonnelTypeEnum.VISITOR.getCode(),
                 startOfMonth, endOfMonth, thirdDeviceIds);
 
-        Long insiderGoThisMonthOtherType = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
-                startOfMonth, endOfMonth, thirdDeviceIds);
-
-        Long visitorComeThisMonthOtherType = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(),
-                startOfMonth, endOfMonth, thirdDeviceIds);
-
-        Long insiderComeThisMonthOtherType = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
-                startOfMonth, endOfMonth, thirdDeviceIds);
-
-        Long total = visitorGoThisMonth + insiderGoThisMonth
-                + visitorComeThisMonth + insiderComeThisMonth
-                + visitorGoThisMonthOtherType + insiderGoThisMonthOtherType
-                + visitorComeThisMonthOtherType + insiderComeThisMonthOtherType;
+        Long total = visitorGo + insiderGo
+                + visitorCome+ insiderCome;
         return total;
     }
 
@@ -368,50 +323,27 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             LocalDateTime startOfYear,
             LocalDateTime endOfYear) {
         List<String> thirdDeviceIds = List.of();
-        Long visitorGoThisYear = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.EXIT.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(),
+        Long insiderCome = getRecordCountMultiAccessTypes(enterDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.ENTER.getCode()),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
                 startOfYear, endOfYear, thirdDeviceIds);
-
-        Long insiderGoThisYear = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.EXIT.getCode(),
+        Long insiderGo = getRecordCountMultiAccessTypes(exitDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.EXIT.getCode()),
                 PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
                 startOfYear, endOfYear, thirdDeviceIds);
 
-        Long visitorComeThisYear = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.ENTER.getCode(),
+        Long visitorGo = getRecordCountMultiAccessTypes(exitDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.EXIT.getCode()),
                 PersonnelTypeEnum.VISITOR.getCode(),
                 startOfYear, endOfYear, thirdDeviceIds);
 
-        Long insiderComeThisYear = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
-                startOfYear, endOfYear, thirdDeviceIds);
-
-        Long visitorGoThisYearOtherType = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+        Long visitorCome = getRecordCountMultiAccessTypes(enterDeviceIdList,
+                List.of(PersonnelAccessTypeEnum.OTHER_TYPE.getCode(), PersonnelAccessTypeEnum.ENTER.getCode()),
                 PersonnelTypeEnum.VISITOR.getCode(),
                 startOfYear, endOfYear, thirdDeviceIds);
 
-        Long insiderGoThisYearOtherType = getRecordCount(exitDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
-                startOfYear, endOfYear, thirdDeviceIds);
-
-        Long visitorComeThisYearOtherType = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(),
-                startOfYear, endOfYear, thirdDeviceIds);
-
-        Long insiderComeThisYearOtherType = getRecordCount(enterDeviceIdList,
-                PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(),
-                startOfYear, endOfYear, thirdDeviceIds);
-
-        Long total = visitorGoThisYear + insiderGoThisYear
-                + visitorComeThisYear + insiderComeThisYear
-                + visitorGoThisYearOtherType + insiderGoThisYearOtherType
-                + visitorComeThisYearOtherType + insiderComeThisYearOtherType;
+        Long total = visitorGo + insiderGo
+                + visitorCome+ insiderCome;
         return total;
     }
 
@@ -519,24 +451,19 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
      * 获取指定时间段的总计数（访客进入+其他类型进入）
      */
     private Long getTotalCountForPeriod(List<String> enterDeviceIds, LocalDateTime startDate, LocalDateTime endDate) {
-        Long visitorCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startDate, endDate);
-        Long visitorOtherCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+        Long visitorCount = getRecordCountMultiAccessTypes(enterDeviceIds, List.of(PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelAccessTypeEnum.OTHER_TYPE.getCode()),
                 PersonnelTypeEnum.VISITOR.getCode(), startDate, endDate);
 
-        return visitorCount + visitorOtherCount;
+        return visitorCount;
     }
 
     /**
      * 获取指定时间段的总计数（园区普通人员进入+其他类型进入）
      */
     private Long getPersonnelTotalCountForPeriod(List<String> enterDeviceIds, LocalDateTime startDate, LocalDateTime endDate) {
-        Long visitorCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.ENTER.getCode(),
+        Long visitorCount = getRecordCountMultiAccessTypes(enterDeviceIds, List.of(PersonnelAccessTypeEnum.ENTER.getCode(), PersonnelAccessTypeEnum.OTHER_TYPE.getCode()),
                 PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startDate, endDate);
-        Long visitorOtherCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startDate, endDate);
-
-        return visitorCount + visitorOtherCount;
+        return visitorCount;
     }
     /**
      * 计算环比百分比
@@ -630,11 +557,13 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
                 .indexName(indexName)
                 .between(PersonnelAccessRecordDocument::getAccessTime,
-                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getStartTime()),
-                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getEndTime()));
+                        LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
+                        LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime()));
 
         if (ObjectUtil.isNotNull(reqDTO.getAccessType())) {
             queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, reqDTO.getAccessType());
+        } else if (ObjectUtil.isNotNull(reqDTO.getAccessTypes()) && !reqDTO.getAccessTypes().isEmpty()) {
+            queryWrapper.in(PersonnelAccessRecordDocument::getAccessType, reqDTO.getAccessTypes());
         }
         if (ObjectUtil.isNotNull(reqDTO.getPersonnelType())) {
             queryWrapper.eq(PersonnelAccessRecordDocument::getPersonnelType, reqDTO.getPersonnelType());
@@ -655,16 +584,34 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             default: intervalEnum = DateHistogramInterval.DAY;
         }
 
-        // 构建 SearchSourceBuilder，不使用 timeZone
+        // 1. 创建运行时字段, 解决无法使用自定义时区的问题
+        Map<String, Object> runtimeMappings = new HashMap<>();
+        Map<String, Object> runtimeFieldProps = new HashMap<>();
+        runtimeFieldProps.put("type", "date");
+        String scriptSource = """
+                def fieldValue = doc['access_time'].value;
+                if (fieldValue instanceof Long) {
+                    emit(fieldValue);
+                } else {
+                    emit(fieldValue.toInstant().toEpochMilli());
+                }""";
+
+        runtimeFieldProps.put("script", scriptSource);
+        runtimeMappings.put("access_time_date", runtimeFieldProps);
+        // 构建 SearchSourceBuilder，使用 timeZone
         SearchSourceBuilder ssb = personnelAccessRecordMapper.getSearchSourceBuilder(queryWrapper);
         DateHistogramAggregationBuilder dateHistogram = AggregationBuilders.dateHistogram("dateHistogram")
-                .field(StrUtil.toUnderlineCase(FieldUtils.val(PersonnelAccessRecordDocument::getAccessTime)))
+                .field("access_time_date")
                 .calendarInterval(intervalEnum)
                 .minDocCount(0)
+                .timeZone(ZoneId.of("Asia/Shanghai"))
                 .extendedBounds(new LongBounds(
-                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getStartTime()),
-                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getEndTime())
+                        LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
+                        LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime())
                 ));
+
+        ssb.runtimeMappings(runtimeMappings);
+
         boolean distinct = reqDTO.getDistinct() != null && reqDTO.getDistinct();
         if (distinct) {
 //            Script userIdentityScript = new Script(
@@ -679,6 +626,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
                             }
                             if (doc.containsKey('personnel_name.keyword') && !doc['personnel_name.keyword'].empty) {
                             person = doc['personnel_name.keyword'].value;
+                            } else {
+                            return null
                             }
                             return org + '-' + person;
                             """
@@ -702,8 +651,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
                 for( Histogram.Bucket bucket: dh.getBuckets()){
                     // Elasticsearch 返回的是 UTC 时间，需要手动转为上海时区
                     ZonedDateTime utc = (ZonedDateTime) bucket.getKey();
-                    LocalDateTime localTime = utc.withZoneSameInstant(ZoneId.of("Asia/Shanghai"))
-                            .toLocalDateTime();
+                    Long timestamp = LocalDateTimeUtils.getTimestampUTC(utc.toLocalDateTime());
+                    LocalDateTime localTime = LocalDateTimeUtils.getLocalDateTime(timestamp, ZoneId.of("Asia/Shanghai"));
                     String label = localTime.format(fmt);
                     ComeGoIntervalRespDTO.ComeGoIntervalRespDTOBuilder builder = ComeGoIntervalRespDTO.builder()
                             .label(label);
@@ -766,28 +715,29 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
     /**
      * 按过滤条件统计人员通信记录数
      * @param deviceIdList 设备id集合
-     * @param accessType 通行类型(0:出;1:进)
+     * @param accessTypes 通行类型(0:出;1:进)
      * @param personnelType 人员类型(0:园区普通人员;1:外部访客)
      * @param startDate 查询的开始日期
      * @param endDate 查询的结束日期
      * @return 匹配数量
      */
-    private Long getRecordCount(List<String> deviceIdList, Integer accessType, Integer personnelType, LocalDateTime startDate, LocalDateTime endDate) {
+    private Long getRecordCountMultiAccessTypes(List<String> deviceIdList, List<Integer> accessTypes, Integer personnelType, LocalDateTime startDate, LocalDateTime endDate) {
 
         // 枚举 thirdId 列表
         List<String> enumDeviceIds = Arrays.stream(VisitorDeviceEnum.values())
                 .map(VisitorDeviceEnum::getDeviceId)
                 .toList();
-        return getRecordCount(deviceIdList, accessType, personnelType, startDate, endDate, enumDeviceIds);
+        return getRecordCountMultiAccessTypes(deviceIdList, accessTypes, personnelType, startDate, endDate, enumDeviceIds);
     }
 
-    private Long getRecordCount(List<String> deviceIdList, Integer accessType, Integer personnelType, LocalDateTime startDate, LocalDateTime endDate, List<String> enumDeviceIds) {
+
+    private Long getRecordCountMultiAccessTypes(List<String> deviceIdList, List<Integer> accessTypes, Integer personnelType, LocalDateTime startDate, LocalDateTime endDate, List<String> enumDeviceIds) {
         // 获取索引别名
         String indexName = PersonnelAccessRecordMapper.getAndFormatIndexNameAlias.get();
         boolean exists = personnelAccessRecordMapper.existsIndex(indexName);
         // 打印所有关键参数
-        log.info("getRecordCount called with indexName={}, exists={}, deviceIds={}, accessType={}, personnelType={}, startDate={}, endDate={}, enumThirdIds={}",
-                indexName, exists, deviceIdList, accessType, personnelType, startDate, endDate,
+        log.info("getRecordCount called with indexName={}, exists={}, deviceIds={}, accessTypes={}, personnelType={}, startDate={}, endDate={}, enumThirdIds={}",
+                indexName, exists, deviceIdList, accessTypes, personnelType, startDate, endDate,
                 String.join(",", enumDeviceIds));
         // 校验索引存在性
         if (!exists) {
@@ -803,8 +753,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             queryWrapper.in(PersonnelAccessRecordDocument::getDeviceId, deviceIdList);
         }
 
-        if (ObjectUtil.isNotNull(accessType)) {
-            queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, accessType);
+        if (ObjectUtil.isNotNull(accessTypes) && !accessTypes.isEmpty()) {
+            queryWrapper.in(PersonnelAccessRecordDocument::getAccessType, accessTypes);
         }
 
         if (ObjectUtil.isNotNull(personnelType)) {
@@ -817,8 +767,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         if (startDate != null && endDate != null) {
             // 使用 LocalDateTime 的方式进行查询
             queryWrapper.between(PersonnelAccessRecordDocument::getAccessTime,
-                    LocalDateTimeUtils.getTimestampUTC(startDate),
-                    LocalDateTimeUtils.getTimestampUTC(endDate));
+                    LocalDateTimeUtils.getTimestamp(startDate),
+                    LocalDateTimeUtils.getTimestamp(endDate));
         }
 
         // 查询

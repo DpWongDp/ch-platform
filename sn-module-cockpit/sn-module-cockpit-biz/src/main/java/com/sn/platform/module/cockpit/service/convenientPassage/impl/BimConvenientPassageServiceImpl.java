@@ -212,13 +212,15 @@ public class BimConvenientPassageServiceImpl implements BimConvenientPassageServ
                 .build();
 
         //通行类型
-        if (ObjectUtil.isNotNull(accessType)){
-            reqDTO.setAccessType(accessType);
+        List<ComeGoIntervalRespDTO> thirdCountList = List.of();
+        if (ObjectUtil.isNotNull(accessType)) {
+            List<Integer> accessTypes = List.of(accessType, 3);
+            reqDTO.setAccessTypes(accessTypes);
+        } else {
+            reqDTO.setAccessType(3);
+            thirdCountList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
         }
         List<ComeGoIntervalRespDTO> countList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
-
-        reqDTO.setAccessType(3);
-        List<ComeGoIntervalRespDTO> thirdCountList = personnelAccessReportApi.countComeGoInterval(reqDTO).getCheckedData();
 
         // 合并两个列表的数据
         List<ComeGoIntervalRespDTO> mergedList = mergeComeGoIntervalListStream(countList, thirdCountList);

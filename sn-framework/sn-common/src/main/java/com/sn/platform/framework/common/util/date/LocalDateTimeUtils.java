@@ -647,5 +647,12 @@ public class LocalDateTimeUtils {
         return localDateTime.atZone(ZoneId.of("UTC")).toInstant().toEpochMilli();
     }
 
+    public static LocalDateTime getLocalDateTime(long timestamp, ZoneId zoneId) {
+        return LocalDateTime.ofInstant(
+                Instant.ofEpochMilli(timestamp),
+                zoneId
+        );
+    }
+
 
 }
