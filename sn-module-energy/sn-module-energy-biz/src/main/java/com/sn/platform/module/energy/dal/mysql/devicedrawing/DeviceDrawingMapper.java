@@ -1,5 +1,6 @@
 package com.sn.platform.module.energy.dal.mysql.devicedrawing;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.sn.platform.framework.common.pojo.PageResult;
 import com.sn.platform.framework.mybatis.core.mapper.BaseMapperX;
 import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -26,6 +27,14 @@ public interface DeviceDrawingMapper extends BaseMapperX<DeviceDrawingDO> {
                 .eqIfPresent(DeviceDrawingDO::getFileType, reqVO.getFileType())
                 .eqIfPresent(DeviceDrawingDO::getDeviceId, reqVO.getDeviceId())
                 .orderByDesc(DeviceDrawingDO::getId);
+
+        // 只有当productType有值时才添加 OR 条件
+        if (ObjectUtil.isNotEmpty(reqVO.getProductType())) {
+            wrapper.or(q -> q
+                    .eq(DeviceDrawingDO::getProductType, reqVO.getProductType())
+                    .eq(DeviceDrawingDO::getDeviceId, "")
+            );
+        }
         return selectPage(reqVO, wrapper);
     }
 
