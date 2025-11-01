@@ -1722,8 +1722,8 @@ public class DeviceServiceImpl implements DeviceService {
             log.warn("[getDeviceByThirdId] 当前第三方标识未录入系统:[{}]", thirdId);
             return null;
         }
-        // 添加随机值，防止批量过期
-        int solt = RandomUtil.randomInt(10, 100);
+        // 添加随机值，防止批量过期 上下浮动100秒到500秒，防止缓存雪崩
+        int solt = RandomUtil.randomInt(100, 500);
         redisUtil.set(key, JSONUtil.toJsonStr(result), 60 * 60 * 24 + solt);
         return result;
     }
