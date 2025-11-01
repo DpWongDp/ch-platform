@@ -1724,7 +1724,7 @@ public class DeviceServiceImpl implements DeviceService {
         }
         // 添加随机值，防止批量过期
         int solt = RandomUtil.randomInt(10, 100);
-        redisUtil.set(key, JSONUtil.toJsonStr(result), 60 * 3 + solt);
+        redisUtil.set(key, JSONUtil.toJsonStr(result), 60 * 60 * 24 + solt);
         return result;
     }
 
