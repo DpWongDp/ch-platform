@@ -554,34 +554,34 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
      * 实时计算月环比（降级方法）
      */
     private Double calculateMonthOnMonthComparisonRealTime(List<String> enterDeviceIdList) {
+        // 本月数据
+        LocalDateTime[] thisMonthRange = getMonthRange();
+        Long totalThisMonth = getTotalCountForPeriod(enterDeviceIdList, thisMonthRange[0], thisMonthRange[1]);
+
+        // 上月数据
         LocalDateTime lastMonth = LocalDateTime.now().minusMonths(1);
         LocalDateTime startOfLastMonth = lastMonth.withDayOfMonth(1).toLocalDate().atStartOfDay();
         LocalDateTime endOfLastMonth = startOfLastMonth.plusMonths(1).minusNanos(1);
+        Long totalLastMonth = getTotalCountForPeriod(enterDeviceIdList, startOfLastMonth, endOfLastMonth);
 
-        List<String> thirdDeviceIds = List.of();
-        Long totalLastMonth = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfLastMonth, endOfLastMonth, thirdDeviceIds);
-        Long totalLastMonthOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfLastMonth, endOfLastMonth, thirdDeviceIds);
-
-        return 0.0; // 实际实现时需要完善
+        return calculateComparisonPercentage(totalThisMonth, totalLastMonth);
     }
 
     /**
      * 实时计算年环比（降级方法）
      */
     private Double calculateYearOnYearComparisonRealTime(List<String> enterDeviceIdList) {
+        // 本年数据
+        LocalDateTime[] thisYearRange = getYearRange();
+        Long totalThisYear = getTotalCountForPeriod(enterDeviceIdList, thisYearRange[0], thisYearRange[1]);
+
+        // 去年数据
         LocalDateTime lastYear = LocalDateTime.now().minusYears(1);
         LocalDateTime startOfLastYear = lastYear.withDayOfYear(1).toLocalDate().atStartOfDay();
         LocalDateTime endOfLastYear = startOfLastYear.plusYears(1).minusNanos(1);
+        Long totalLastYear = getTotalCountForPeriod(enterDeviceIdList, startOfLastYear, endOfLastYear);
 
-        List<String> thirdDeviceIds = List.of();
-        Long totalLastYear = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfLastYear, endOfLastYear, thirdDeviceIds);
-        Long totalLastYearOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfLastYear, endOfLastYear, thirdDeviceIds);
-
-        return 0.0; // 实际实现时需要完善
+        return calculateComparisonPercentage(totalThisYear, totalLastYear);
     }
 
     /**
