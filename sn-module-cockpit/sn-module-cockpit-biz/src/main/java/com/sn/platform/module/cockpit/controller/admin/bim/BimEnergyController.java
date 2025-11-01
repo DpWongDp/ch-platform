@@ -3,6 +3,8 @@ package com.sn.platform.module.cockpit.controller.admin.bim;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Lists;
+import com.sn.platform.framework.common.enums.DateIntervalEnum;
+import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.echarts.Echarts;
 import com.sn.platform.framework.common.pojo.echarts.Series;
 import com.sn.platform.framework.common.pojo.echarts.XAxis;
@@ -11,15 +13,14 @@ import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.cockpit.controller.admin.bim.utils.EchartsUtils;
 import com.sn.platform.module.cockpit.controller.admin.bim.vo.BimResultVO;
+import com.sn.platform.module.cockpit.convert.ChartDataConverter;
 import com.sn.platform.module.cockpit.enums.ChPlatformTenantEnum;
 import com.sn.platform.module.cockpit.enums.TenantMeanEnum;
 import com.sn.platform.module.cockpit.service.energy.EnergyDataService;
-import com.sn.platform.module.energy.api.metering.MeteringApi;
+import com.sn.platform.module.cockpit.vo.EChartsVO;
+import com.sn.platform.module.energy.api.metering.EnergyCockpitApi;
 import com.sn.platform.module.energy.api.metering.MeteringOverviewApi;
-import com.sn.platform.module.energy.api.metering.dto.EnergyRealTimeDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyTendencyDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyUsageCountDTO;
-import com.sn.platform.module.energy.api.metering.dto.EnergyUsageOverViewDTO;
+import com.sn.platform.module.energy.api.metering.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
@@ -50,11 +51,14 @@ public class BimEnergyController {
 
     private final MeteringOverviewApi meteringOverviewApi;
 
+    private final EnergyCockpitApi energyCockpitApi;
+
     @Autowired
     private EnergyDataService energyDataService;
 
-    public BimEnergyController(MeteringOverviewApi meteringOverviewApi) {
+    public BimEnergyController(MeteringOverviewApi meteringOverviewApi, EnergyCockpitApi energyCockpitApi) {
         this.meteringOverviewApi = meteringOverviewApi;
+        this.energyCockpitApi = energyCockpitApi;
     }
 
     @GetMapping("/energyLocationAnalysis/countRateByBuilding")
@@ -78,6 +82,23 @@ public class BimEnergyController {
         Long tenantId = TenantContextHolder.getTenantId();
 
         long startTime = System.currentTimeMillis();
+        // 0.若是房建/洞库直接查询
+        if (ChPlatformTenantEnum.F.getCode().equals(deviceLocationCode) ||ChPlatformTenantEnum.D.getCode().equals(deviceLocationCode) ) {
+            String histogram = "";
+            if (DateIntervalEnum.HOUR.getInterval().equals(interval)) {
+                histogram = "day";
+            } else if (DateIntervalEnum.DAY.getInterval().equals(interval)) {
+                histogram = "month";
+            } else if (DateIntervalEnum.MONTH.getInterval().equals(interval)) {
+                histogram = "year";
+            }
+            CommonResult<List<HomeEnergyStatisticsRespDTO>> listCommonResult = energyCockpitApi.statisticsValue(energyType, histogram);
+            List<HomeEnergyStatisticsRespDTO> dataList = listCommonResult.getCheckedData();
+            // 自动识别时间粒度并转换
+            EChartsVO result = ChartDataConverter.convertToECharts(dataList);
+            return JSONUtil.toJsonStr(result);
+        }
+
         String result = energyDataService.getCachedEnergyData(deviceLocationCode, energyType, interval, locationId, tenantId);
         long endTime = System.currentTimeMillis();
 

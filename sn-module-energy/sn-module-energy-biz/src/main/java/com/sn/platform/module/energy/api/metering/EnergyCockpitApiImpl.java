@@ -2,6 +2,7 @@ package com.sn.platform.module.energy.api.metering;
 
 import cn.hutool.core.date.DateUtil;
 import com.sn.platform.framework.common.enums.DateIntervalEnum;
+import com.sn.platform.framework.common.exception.util.ServiceExceptionUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.module.energy.api.metering.dto.ElectricityStatisticsDTO;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -89,5 +91,40 @@ public class EnergyCockpitApiImpl implements EnergyCockpitApi {
                 : (dto.getMonthTotal().subtract(dto.getLastMonthTotal())).divide(dto.getLastMonthTotal(), 4, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(100)));
         return CommonResult.success(dto);
+    }
+
+    @Override
+    public CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsValue(Integer energyType,
+                                                                          String histogram) {
+        List<HomeEnergyStatisticsRespDTO> value = MeteringConvert.INSTANCE.converDTO(homeCockpitReportService.statisticsValue(
+                energyType, getDateHistogramInterval(histogram), getDateTimes(histogram), getFormatPattern(histogram)));
+        return CommonResult.success(value);
+    }
+
+    private  String getFormatPattern(String histogram) {
+        return switch (histogram) {
+            case "year" -> "yyyy-MM";
+            case "month" -> "yyyy-MM-dd";
+            case "day" -> "yyyy-MM-dd HH";
+            default -> throw ServiceExceptionUtil.exception("不支持维度:" + histogram);
+        };
+    }
+
+    private  LocalDateTime[] getDateTimes(String histogram) {
+        return switch (histogram) {
+            case "year" -> LocalDateTimeUtils.currentYear(LocalDateTime.now());
+            case "month" -> LocalDateTimeUtils.currentMonth(LocalDateTime.now());
+            case "day" -> LocalDateTimeUtils.today();
+            default -> throw ServiceExceptionUtil.exception("不支持维度:" + histogram);
+        };
+    }
+
+    private DateHistogramInterval getDateHistogramInterval(String histogram) {
+        return switch (histogram) {
+            case "year" -> DateHistogramInterval.MONTH;
+            case "month" -> DateHistogramInterval.DAY;
+            case "day" -> DateHistogramInterval.HOUR;
+            default -> throw ServiceExceptionUtil.exception("不支持维度:" + histogram);
+        };
     }
 }

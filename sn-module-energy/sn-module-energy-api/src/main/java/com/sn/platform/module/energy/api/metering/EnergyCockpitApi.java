@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
@@ -35,4 +36,10 @@ public interface EnergyCockpitApi {
     @GetMapping(PREFIX + "/statistics/compare")
     @Operation(summary = "能耗统计-用能对比（水、电）-近7日")
     CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsCompare(@RequestParam("energyType") Integer energyType);
+
+
+    @PostMapping(PREFIX + "/statistics/statisticsValue")
+    @Operation(summary = "统计的能耗信息")
+    CommonResult<List<HomeEnergyStatisticsRespDTO>> statisticsValue(@RequestParam("energyType") Integer energyType,
+                                                                   @RequestParam("histogram") String histogram);
 }
