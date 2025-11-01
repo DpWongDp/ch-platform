@@ -26,7 +26,6 @@ import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.dromara.easyes.core.toolkit.FieldUtils;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.script.Script;
-import org.elasticsearch.search.aggregations.Aggregation;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.bucket.histogram.*;
 import org.elasticsearch.search.aggregations.metrics.Cardinality;
@@ -36,10 +35,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -424,18 +420,27 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
      */
     private void calculateComparisons(ComeGoStatisticsRespDTO result, List<String> enterDeviceIdList, List<String> exitDeviceIdList) {
         try {
-            // 从缓存获取日环比
-            Double dayComparison = getComparisonFromCache(enterDeviceIdList, exitDeviceIdList, "day");
+            // 从缓存获取日环比【访客】
+            Double dayComparison = getComparisonFromCache(enterDeviceIdList, exitDeviceIdList, "day",PersonnelTypeEnum.VISITOR.getValue());
             if (dayComparison != null) {
-                result.setDayOnDayComparison(dayComparison);
-                log.info("日环比缓存命中: {}%", dayComparison);
+                result.setVisitorDayOnDayComparison(dayComparison);
+                log.info("【访客】日环比缓存命中: {}%", dayComparison);
             } else {
-                log.warn("日环比缓存未命中，执行实时计算");
-                result.setDayOnDayComparison(calculateDayOnDayComparisonRealTime(enterDeviceIdList));
+                log.warn("【访客】日环比缓存未命中，执行实时计算");
+                result.setVisitorDayOnDayComparison(calculateDayOnDayComparisonRealTime(enterDeviceIdList,PersonnelTypeEnum.VISITOR.getValue()));
+            }
+            // 从缓存获取日环比【园区普通员工】
+            Double personnelDayOnDayComparison = getComparisonFromCache(enterDeviceIdList, exitDeviceIdList, "day",PersonnelTypeEnum.PARK_PERSONNEL.getValue());
+            if (personnelDayOnDayComparison != null) {
+                result.setPersonnelDayOnDayComparison(personnelDayOnDayComparison);
+                log.info("【园区普通员工】日环比缓存命中: {}%", personnelDayOnDayComparison);
+            } else {
+                log.warn("【园区普通员工】日环比缓存未命中，执行实时计算");
+                result.setPersonnelDayOnDayComparison(calculateDayOnDayComparisonRealTime(enterDeviceIdList,PersonnelTypeEnum.PARK_PERSONNEL.getValue()));
             }
 
             // 从缓存获取月环比
-            Double monthComparison = getComparisonFromCache(enterDeviceIdList, exitDeviceIdList, "month");
+            Double monthComparison = getComparisonFromCache(enterDeviceIdList, exitDeviceIdList, "month", PersonnelTypeEnum.VISITOR.getValue());
             if (monthComparison != null) {
                 result.setMonthOnMonthComparison(monthComparison);
                 log.info("月环比缓存命中: {}%", monthComparison);
@@ -445,7 +450,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             }
 
             // 从缓存获取年环比
-            Double yearComparison = getComparisonFromCache(enterDeviceIdList, exitDeviceIdList, "year");
+            Double yearComparison = getComparisonFromCache(enterDeviceIdList, exitDeviceIdList, "year", PersonnelTypeEnum.VISITOR.getValue());
             if (yearComparison != null) {
                 result.setYearOnYearComparison(yearComparison);
                 log.info("年环比缓存命中: {}%", yearComparison);
@@ -457,7 +462,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         } catch (Exception e) {
             log.error("环比计算失败，使用默认值", e);
             // 设置默认值
-            result.setDayOnDayComparison(0.0);
+            result.setVisitorDayOnDayComparison(0.0);
+            result.setPersonnelDayOnDayComparison(0.0);
             result.setMonthOnMonthComparison(0.0);
             result.setYearOnYearComparison(0.0);
         }
@@ -466,9 +472,9 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
     /**
      * 从缓存获取环比数据
      */
-    private Double getComparisonFromCache(List<String> enterDeviceIds, List<String> exitDeviceIds, String type) {
+    private Double getComparisonFromCache(List<String> enterDeviceIds, List<String> exitDeviceIds, String type, String personnelType) {
         try {
-            String cacheKey = buildComparisonCacheKey(enterDeviceIds, exitDeviceIds, type);
+            String cacheKey = buildComparisonCacheKey(enterDeviceIds, exitDeviceIds, type, personnelType);
 
             Object cached = redisTemplate.opsForValue().get(cacheKey);
             if (cached != null) {
@@ -487,60 +493,101 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
     /**
      * 实时计算日环比（降级方法）
      */
-    private Double calculateDayOnDayComparisonRealTime(List<String> enterDeviceIdList) {
+    private Double calculateDayOnDayComparisonRealTime(List<String> enterDeviceIdList,String personnelType) {
+        // 今日数据
+        LocalDateTime[] todayRange = getDayRange();
+        Long totalToday = 0L;
+        if (PersonnelTypeEnum.VISITOR.getValue().equals(personnelType)) {
+            totalToday = getTotalCountForPeriod(enterDeviceIdList, todayRange[0], todayRange[1]);
+        } else if (PersonnelTypeEnum.PARK_PERSONNEL.getValue().equals(personnelType)) {
+            totalToday = getPersonnelTotalCountForPeriod(enterDeviceIdList, todayRange[0], todayRange[1]);
+        }
+
+        // 昨日数据
         LocalDateTime yesterday = LocalDateTime.now().minusDays(1);
         LocalDateTime startOfYesterday = yesterday.toLocalDate().atStartOfDay();
         LocalDateTime endOfYesterday = startOfYesterday.plusDays(1).minusNanos(1);
+        Long totalYesterday = 0L;
+        if (PersonnelTypeEnum.VISITOR.getValue().equals(personnelType)) {
+            totalYesterday = getTotalCountForPeriod(enterDeviceIdList, startOfYesterday, endOfYesterday);
+        } else if (PersonnelTypeEnum.PARK_PERSONNEL.getValue().equals(personnelType)) {
+            totalYesterday = getPersonnelTotalCountForPeriod(enterDeviceIdList, startOfYesterday, endOfYesterday);
+        }
+        return calculateComparisonPercentage(totalToday, totalYesterday);
+    }
+    /**
+     * 获取指定时间段的总计数（访客进入+其他类型进入）
+     */
+    private Long getTotalCountForPeriod(List<String> enterDeviceIds, LocalDateTime startDate, LocalDateTime endDate) {
+        Long visitorCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startDate, endDate);
+        Long visitorOtherCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.VISITOR.getCode(), startDate, endDate);
 
-        List<String> thirdDeviceIds = List.of();
-        Long totalYesterday = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfYesterday, endOfYesterday, thirdDeviceIds);
-        Long totalYesterdayOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfYesterday, endOfYesterday, thirdDeviceIds);
-
-        // 这里需要获取今日总数，可以从result中获取或重新计算
-        // 为了简化，暂时返回0，实际使用时需要传入今日总数
-        return 0.0; // 实际实现时需要完善
+        return visitorCount + visitorOtherCount;
     }
 
+    /**
+     * 获取指定时间段的总计数（园区普通人员进入+其他类型进入）
+     */
+    private Long getPersonnelTotalCountForPeriod(List<String> enterDeviceIds, LocalDateTime startDate, LocalDateTime endDate) {
+        Long visitorCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startDate, endDate);
+        Long visitorOtherCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startDate, endDate);
+
+        return visitorCount + visitorOtherCount;
+    }
+    /**
+     * 计算环比百分比
+     */
+    private Double calculateComparisonPercentage(Long currentValue, Long previousValue) {
+        if (previousValue == 0) {
+            return currentValue == 0 ? 0.0 : 100.0;
+        }
+        double result = (currentValue - previousValue) * 100.0 / previousValue;
+        return BigDecimal.valueOf(result)
+                .setScale(1, RoundingMode.HALF_UP)
+                .doubleValue();
+    }
     /**
      * 实时计算月环比（降级方法）
      */
     private Double calculateMonthOnMonthComparisonRealTime(List<String> enterDeviceIdList) {
+        // 本月数据
+        LocalDateTime[] thisMonthRange = getMonthRange();
+        Long totalThisMonth = getTotalCountForPeriod(enterDeviceIdList, thisMonthRange[0], thisMonthRange[1]);
+
+        // 上月数据
         LocalDateTime lastMonth = LocalDateTime.now().minusMonths(1);
         LocalDateTime startOfLastMonth = lastMonth.withDayOfMonth(1).toLocalDate().atStartOfDay();
         LocalDateTime endOfLastMonth = startOfLastMonth.plusMonths(1).minusNanos(1);
+        Long totalLastMonth = getTotalCountForPeriod(enterDeviceIdList, startOfLastMonth, endOfLastMonth);
 
-        List<String> thirdDeviceIds = List.of();
-        Long totalLastMonth = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfLastMonth, endOfLastMonth, thirdDeviceIds);
-        Long totalLastMonthOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfLastMonth, endOfLastMonth, thirdDeviceIds);
-
-        return 0.0; // 实际实现时需要完善
+        return calculateComparisonPercentage(totalThisMonth, totalLastMonth);
     }
 
     /**
      * 实时计算年环比（降级方法）
      */
     private Double calculateYearOnYearComparisonRealTime(List<String> enterDeviceIdList) {
+        // 本年数据
+        LocalDateTime[] thisYearRange = getYearRange();
+        Long totalThisYear = getTotalCountForPeriod(enterDeviceIdList, thisYearRange[0], thisYearRange[1]);
+
+        // 去年数据
         LocalDateTime lastYear = LocalDateTime.now().minusYears(1);
         LocalDateTime startOfLastYear = lastYear.withDayOfYear(1).toLocalDate().atStartOfDay();
         LocalDateTime endOfLastYear = startOfLastYear.plusYears(1).minusNanos(1);
+        Long totalLastYear = getTotalCountForPeriod(enterDeviceIdList, startOfLastYear, endOfLastYear);
 
-        List<String> thirdDeviceIds = List.of();
-        Long totalLastYear = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.ENTER.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfLastYear, endOfLastYear, thirdDeviceIds);
-        Long totalLastYearOtherType = getRecordCount(enterDeviceIdList, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
-                PersonnelTypeEnum.VISITOR.getCode(), startOfLastYear, endOfLastYear, thirdDeviceIds);
-
-        return 0.0; // 实际实现时需要完善
+        return calculateComparisonPercentage(totalThisYear, totalLastYear);
     }
 
     /**
      * 构建环比缓存Key（与定时任务保持一致）
      */
-    private String buildComparisonCacheKey(List<String> enterDeviceIds, List<String> exitDeviceIds, String type) {
+    private String buildComparisonCacheKey(List<String> enterDeviceIds, List<String> exitDeviceIds, String type,String personnelType) {
         List<String> sortedEnterDevices = new ArrayList<>(enterDeviceIds);
         List<String> sortedExitDevices = new ArrayList<>(exitDeviceIds);
         Collections.sort(sortedEnterDevices);
@@ -565,8 +612,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
             default:
                 dateKey = now.toLocalDate().toString();
         }
-
-        return CACHE_KEY_PREFIX + "comparison:" + type + ":" + dateKey + ":" + deviceHash;
+        return CACHE_KEY_PREFIX + "comparison:" + type + ":" + personnelType + ":" + dateKey + ":" + deviceHash;
     }
 
     @Override
@@ -584,8 +630,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         LambdaEsQueryWrapper<PersonnelAccessRecordDocument> queryWrapper = new LambdaEsQueryWrapper<PersonnelAccessRecordDocument>()
                 .indexName(indexName)
                 .between(PersonnelAccessRecordDocument::getAccessTime,
-                        LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
-                        LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime()));
+                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getStartTime()),
+                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getEndTime()));
 
         if (ObjectUtil.isNotNull(reqDTO.getAccessType())) {
             queryWrapper.eq(PersonnelAccessRecordDocument::getAccessType, reqDTO.getAccessType());
@@ -616,8 +662,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
                 .calendarInterval(intervalEnum)
                 .minDocCount(0)
                 .extendedBounds(new LongBounds(
-                        LocalDateTimeUtils.getTimestamp(reqDTO.getStartTime()),
-                        LocalDateTimeUtils.getTimestamp(reqDTO.getEndTime())
+                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getStartTime()),
+                        LocalDateTimeUtils.getTimestampUTC(reqDTO.getEndTime())
                 ));
         boolean distinct = reqDTO.getDistinct() != null && reqDTO.getDistinct();
         if (distinct) {
@@ -645,7 +691,7 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
 
         ssb.aggregation(
                 dateHistogram
-        );
+        ).size(0);
         queryWrapper.setSearchSourceBuilder(ssb);
 
         try {
@@ -771,8 +817,8 @@ public class PersonnelAccessReportApiServiceImpl implements PersonnelAccessRepor
         if (startDate != null && endDate != null) {
             // 使用 LocalDateTime 的方式进行查询
             queryWrapper.between(PersonnelAccessRecordDocument::getAccessTime,
-                    LocalDateTimeUtils.getTimestamp(startDate),
-                    LocalDateTimeUtils.getTimestamp(endDate));
+                    LocalDateTimeUtils.getTimestampUTC(startDate),
+                    LocalDateTimeUtils.getTimestampUTC(endDate));
         }
 
         // 查询

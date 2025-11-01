@@ -297,23 +297,28 @@ public class PersonnelStatisticsPreCalculateJob {
         try {
             log.info("开始预计算环比数据");
 
-            // 计算日环比
-            Double dayOnDayComparison = calculateDayOnDayComparison(enterDeviceIds);
-            String dayComparisonKey = buildComparisonCacheKey(enterDeviceIds, exitDeviceIds, "day");
-            setCacheResult(dayComparisonKey, dayOnDayComparison, 6 * 60 * 60); // 6小时过期
+            // 计算访客日环比
+            Double dayOnDayComparisonByVisitor = calculateDayOnDayComparison(enterDeviceIds,PersonnelTypeEnum.VISITOR.getValue());
+            String dayComparisonKeyByVisitor = buildComparisonCacheKey(enterDeviceIds, exitDeviceIds, "day", PersonnelTypeEnum.VISITOR.getValue());
+            setCacheResult(dayComparisonKeyByVisitor, dayOnDayComparisonByVisitor, 6 * 60 * 60); // 6小时过期
+
+            // 计算园区普通人员日环比
+            Double dayOnDayComparisonByPersonnel = calculateDayOnDayComparison(enterDeviceIds,PersonnelTypeEnum.PARK_PERSONNEL.getValue());
+            String dayComparisonKeyByPersonnel = buildComparisonCacheKey(enterDeviceIds, exitDeviceIds, "day", PersonnelTypeEnum.PARK_PERSONNEL.getValue());
+            setCacheResult(dayComparisonKeyByPersonnel, dayOnDayComparisonByPersonnel, 6 * 60 * 60); // 6小时过期
 
             // 计算月环比
             Double monthOnMonthComparison = calculateMonthOnMonthComparison(enterDeviceIds);
-            String monthComparisonKey = buildComparisonCacheKey(enterDeviceIds, exitDeviceIds, "month");
+            String monthComparisonKey = buildComparisonCacheKey(enterDeviceIds, exitDeviceIds, "month", PersonnelTypeEnum.VISITOR.getValue());
             setCacheResult(monthComparisonKey, monthOnMonthComparison, 12 * 60 * 60); // 12小时过期
 
             // 计算年环比
             Double yearOnYearComparison = calculateYearOnYearComparison(enterDeviceIds);
-            String yearComparisonKey = buildComparisonCacheKey(enterDeviceIds, exitDeviceIds, "year");
+            String yearComparisonKey = buildComparisonCacheKey(enterDeviceIds, exitDeviceIds, "year", PersonnelTypeEnum.VISITOR.getValue());
             setCacheResult(yearComparisonKey, yearOnYearComparison, 24 * 60 * 60); // 24小时过期
 
-            log.info("环比数据预计算完成 - 日环比: {}%, 月环比: {}%, 年环比: {}%",
-                    dayOnDayComparison, monthOnMonthComparison, yearOnYearComparison);
+            log.info("环比数据预计算完成 - 访客日环比: {}%, 园区普通人员日环比: {}%, 月环比: {}%, 年环比: {}%",
+                    dayOnDayComparisonByVisitor, dayOnDayComparisonByPersonnel, monthOnMonthComparison, yearOnYearComparison);
 
         } catch (Exception e) {
             log.error("环比数据预计算失败", e);
@@ -323,17 +328,26 @@ public class PersonnelStatisticsPreCalculateJob {
     /**
      * 计算日环比
      */
-    private Double calculateDayOnDayComparison(List<String> enterDeviceIds) {
+    private Double calculateDayOnDayComparison(List<String> enterDeviceIds, String personnelType) {
         // 今日数据
         LocalDateTime[] todayRange = getDayRange();
-        Long totalToday = getTotalCountForPeriod(enterDeviceIds, todayRange[0], todayRange[1]);
+        Long totalToday = 0L;
+        if (PersonnelTypeEnum.VISITOR.getValue().equals(personnelType)) {
+            totalToday = getTotalCountForPeriod(enterDeviceIds, todayRange[0], todayRange[1]);
+        } else if (PersonnelTypeEnum.PARK_PERSONNEL.getValue().equals(personnelType)) {
+            totalToday = getPersonnelTotalCountForPeriod(enterDeviceIds, todayRange[0], todayRange[1]);
+        }
 
         // 昨日数据
         LocalDateTime yesterday = LocalDateTime.now().minusDays(1);
         LocalDateTime startOfYesterday = yesterday.toLocalDate().atStartOfDay();
         LocalDateTime endOfYesterday = startOfYesterday.plusDays(1).minusNanos(1);
-        Long totalYesterday = getTotalCountForPeriod(enterDeviceIds, startOfYesterday, endOfYesterday);
-
+        Long totalYesterday = 0L;
+        if (PersonnelTypeEnum.VISITOR.getValue().equals(personnelType)) {
+            totalYesterday = getTotalCountForPeriod(enterDeviceIds, startOfYesterday, endOfYesterday);
+        } else if (PersonnelTypeEnum.PARK_PERSONNEL.getValue().equals(personnelType)) {
+            totalYesterday = getPersonnelTotalCountForPeriod(enterDeviceIds, startOfYesterday, endOfYesterday);
+        }
         return calculateComparisonPercentage(totalToday, totalYesterday);
     }
 
@@ -386,6 +400,18 @@ public class PersonnelStatisticsPreCalculateJob {
     }
 
     /**
+     * 获取指定时间段的总计数（园区普通人员进入+其他类型进入）
+     */
+    private Long getPersonnelTotalCountForPeriod(List<String> enterDeviceIds, LocalDateTime startDate, LocalDateTime endDate) {
+        Long visitorCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.ENTER.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startDate, endDate);
+        Long visitorOtherCount = getRecordCount(enterDeviceIds, PersonnelAccessTypeEnum.OTHER_TYPE.getCode(),
+                PersonnelTypeEnum.PARK_PERSONNEL.getCode(), startDate, endDate);
+
+        return visitorCount + visitorOtherCount;
+    }
+
+    /**
      * 计算环比百分比
      */
     private Double calculateComparisonPercentage(Long currentValue, Long previousValue) {
@@ -400,8 +426,13 @@ public class PersonnelStatisticsPreCalculateJob {
 
     /**
      * 构建环比缓存Key
+     * @param enterDeviceIds
+     * @param exitDeviceIds
+     * @param type
+     * @param personnelType 访客：visitor  园区普通人员：personnel
+     * @return
      */
-    private String buildComparisonCacheKey(List<String> enterDeviceIds, List<String> exitDeviceIds, String type) {
+    private String buildComparisonCacheKey(List<String> enterDeviceIds, List<String> exitDeviceIds, String type, String personnelType) {
         List<String> sortedEnterDevices = new ArrayList<>(enterDeviceIds);
         List<String> sortedExitDevices = new ArrayList<>(exitDeviceIds);
         Collections.sort(sortedEnterDevices);
@@ -427,7 +458,7 @@ public class PersonnelStatisticsPreCalculateJob {
                 dateKey = now.toLocalDate().toString();
         }
 
-        return CACHE_KEY_PREFIX + "comparison:" + type + ":" + dateKey + ":" + deviceHash;
+        return CACHE_KEY_PREFIX + "comparison:" + type + ":" + personnelType + ":" + dateKey + ":" + deviceHash;
     }
 
     // 构建缓存key的方法

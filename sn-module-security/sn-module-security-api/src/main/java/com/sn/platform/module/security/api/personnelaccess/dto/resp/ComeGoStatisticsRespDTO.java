@@ -40,8 +40,11 @@ public class ComeGoStatisticsRespDTO {
     @Schema(description = "本年总出入人数")
     private Long totalYear;
 
-    @Schema(description = "今日环比")
-    private Double dayOnDayComparison;
+    @Schema(description = "今日环比【访客】")
+    private Double visitorDayOnDayComparison;
+
+    @Schema(description = "今日环比【园区普通员工】")
+    private Double personnelDayOnDayComparison;
 
     @Schema(description = "本月环比")
     private Double monthOnMonthComparison;
@@ -60,7 +63,8 @@ public class ComeGoStatisticsRespDTO {
                 .blacklistGo(0L)
                 .totalMonth(0L)
                 .totalYear(0L)
-                .dayOnDayComparison(0.0)
+                .visitorDayOnDayComparison(0.0)
+                .personnelDayOnDayComparison(0.0)
                 .monthOnMonthComparison(0.0)
                 .yearOnYearComparison(0.0)
                 .build();

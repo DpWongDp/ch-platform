@@ -11,9 +11,11 @@ import com.sn.platform.module.building.controller.admin.account.vo.AccountRespVO
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendPageReqVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendRespVO;
 import com.sn.platform.module.building.controller.admin.accountlend.vo.AccountLendSaveReqVO;
+import com.sn.platform.module.building.dal.dataobject.account.AccountDO;
 import com.sn.platform.module.building.dal.dataobject.accountlend.AccountLendDO;
 import com.sn.platform.module.building.dal.mysql.account.AccountMapper;
 import com.sn.platform.module.building.enums.DictTypeConstants;
+import com.sn.platform.module.building.service.accountback.AccountBackService;
 import com.sn.platform.module.building.service.accountlend.AccountLendService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.sn.platform.framework.common.pojo.CommonResult.success;
 
@@ -38,6 +41,8 @@ public class AccountLendController {
 
     @Resource
     private AccountLendService accountLendService;
+    @Resource
+    private AccountBackService accountBackService;
     @Resource
     private AccountMapper accountMapper;
 
@@ -103,14 +108,17 @@ public class AccountLendController {
             if (CollectionUtil.isEmpty(accountIds)) {
                 return success(respVO);
             }
-            List<Long> ids = accountIds.stream().mapToLong(Long::parseLong).boxed().toList();
-            if (CollectionUtil.isEmpty(ids)) {
-                return success(respVO);
-            }
-            List<AccountRespVO> list = ids.stream().map(accountMapper::selectAccountRespVO)
-                    .filter(
+//            List<Long> ids = accountIds.stream().mapToLong(Long::parseLong).boxed().toList();
+//            if (CollectionUtil.isEmpty(ids)) {
+//                return success(respVO);
+//            }
+            List<Long> backIds = accountMapper.selectBackAccountByLend(id)
+                    .stream().map(AccountDO::getId).toList();
+            List<AccountRespVO> list = accountMapper.selectByUseNumber(accountLend.getCode())
+                    .stream().filter(
                             accountDO -> Objects.nonNull(accountDO) && DictTypeConstants.PROPERTY_USE_INSTALL_STATUS.equals(accountDO.getStatus())
                                     && DictTypeConstants.CURRENT_PROCESS_STATUS_NULL.equals(accountDO.getExecuteStatus())
+                                    && !backIds.contains(accountDO.getId())
                     ).toList();
             respVO.setAccountList(list);
         }

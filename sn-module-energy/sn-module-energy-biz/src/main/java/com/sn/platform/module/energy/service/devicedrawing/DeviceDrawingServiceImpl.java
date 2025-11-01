@@ -1,12 +1,10 @@
 package com.sn.platform.module.energy.service.devicedrawing;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.sn.platform.framework.common.exception.ErrorCode;
 import com.sn.platform.framework.common.pojo.CommonResult;
 import com.sn.platform.framework.common.pojo.PageResult;
-import com.sn.platform.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.product.ProductCategoryApi;
@@ -122,20 +120,6 @@ public class DeviceDrawingServiceImpl implements DeviceDrawingService {
     @Override
     public PageResult<DeviceDrawingRespVO> getDeviceDrawingPage(DeviceDrawingPageReqVO pageReqVO) {
         PageResult<DeviceDrawingDO> devicePageResult = deviceDrawingMapper.selectPage(pageReqVO);
-        // 兼容当没有选择指定关联设备时，即代表同一设备类型均可查看到此资料情况
-        if (CollUtil.isEmpty(devicePageResult.getList())) {
-            LambdaQueryWrapperX<DeviceDrawingDO> wrapper = new LambdaQueryWrapperX<DeviceDrawingDO>()
-                    .likeIfPresent(DeviceDrawingDO::getEnergyDrawingName, pageReqVO.getEnergyDrawingName())
-                    .eqIfPresent(DeviceDrawingDO::getFile, pageReqVO.getFile())
-                    .betweenIfPresent(DeviceDrawingDO::getCreateTime, pageReqVO.getCreateTime())
-                    .eqIfPresent(DeviceDrawingDO::getFileType, pageReqVO.getFileType())
-                    // 根据产品分类查询
-                    .eqIfPresent(DeviceDrawingDO::getProductType, pageReqVO.getProductType())
-                    // 添加设备ID等于空的条件
-                    .eq(DeviceDrawingDO::getDeviceId, "")
-                    .orderByDesc(DeviceDrawingDO::getId);
-            devicePageResult = deviceDrawingMapper.selectPage(pageReqVO, wrapper);
-        }
 
         PageResult<DeviceDrawingRespVO> pageResult=DeviceDrawingConvert.INSTANCE.convertPage(devicePageResult);
         if (pageResult.getList().size()>0){

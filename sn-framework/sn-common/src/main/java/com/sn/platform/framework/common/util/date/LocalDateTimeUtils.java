@@ -641,4 +641,11 @@ public class LocalDateTimeUtils {
             default -> throw new IllegalArgumentException("Unsupported interval: " + interval);
         }
     }
+
+    // 修改时间戳生成逻辑，使用UTC时区
+    public static long getTimestampUTC(LocalDateTime localDateTime) {
+        return localDateTime.atZone(ZoneId.of("UTC")).toInstant().toEpochMilli();
+    }
+
+
 }

@@ -198,4 +198,6 @@ public interface AccountMapper extends BaseMapperX<AccountDO> {
     List<AccountRespVO> selectByUseNumber(@Param("userNumber") String userNumber);
 
 
+    List<AccountDO> selectBackAccountByLend(@Param("lendId") String lendId);
+
 }

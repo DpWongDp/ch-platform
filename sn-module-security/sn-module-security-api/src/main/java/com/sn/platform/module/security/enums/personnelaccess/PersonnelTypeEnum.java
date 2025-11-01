@@ -13,12 +13,14 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum PersonnelTypeEnum {
 
-    PARK_PERSONNEL(0,"园区普通人员"),
+    PARK_PERSONNEL(0,"园区普通人员","personnel"),
 
-    VISITOR(1,"外部访客")
+    VISITOR(1,"外部访客","visitor")
     ;
 
     private final Integer code;
 
     private final String name;
+
+    private final String value;
 }
