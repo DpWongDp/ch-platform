@@ -329,7 +329,6 @@ public class SubitemDeviceReportService {
                     return SubitemDeviceReportRespVO.of(
                             rootLevelDO.getName(),
                             _time,
-                            _total,
                             formatBigDecimal(_value),
                             formatBigDecimal(_cost),
                             CalUtils.calculateRate(_value, allValue, 2),

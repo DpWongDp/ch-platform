@@ -513,7 +513,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
                         LocationDeviceReportDataRespVO existing = timeMap.get(time);
                         existing.setValue(safeAdd(existing.getValue(), item.getValue()));
                         existing.setCost(safeAdd(existing.getCost(), item.getCost()));
-                        existing.setCurrentTotal(safeAdd(existing.getCurrentTotal(), item.getCurrentTotal()));
+//                        existing.setCurrentTotal(safeAdd(existing.getCurrentTotal(), item.getCurrentTotal()));
                     } else {
                         timeMap.put(time, copyItem(item));
                     }
@@ -578,7 +578,7 @@ public class MeteringOverviewApiImpl implements MeteringOverviewApi {
         LocationDeviceReportDataRespVO copy = new LocationDeviceReportDataRespVO();
         copy.setLocationName(item.getLocationName());
         copy.setStatisticTime(item.getStatisticTime());
-        copy.setCurrentTotal(item.getCurrentTotal());
+//        copy.setCurrentTotal(item.getCurrentTotal());
         copy.setValue(item.getValue());
         copy.setCost(item.getCost());
         copy.setValueRate(item.getValueRate());

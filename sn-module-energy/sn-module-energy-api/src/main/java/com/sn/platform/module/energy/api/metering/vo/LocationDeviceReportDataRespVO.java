@@ -28,7 +28,7 @@ public class LocationDeviceReportDataRespVO implements Serializable {
     /**
      * 当前读数
      */
-    private BigDecimal currentTotal;
+//    private BigDecimal currentTotal;
     /**
      * 用量
      */

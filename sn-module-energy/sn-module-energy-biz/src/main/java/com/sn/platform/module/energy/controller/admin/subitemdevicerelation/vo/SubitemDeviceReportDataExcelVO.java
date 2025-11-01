@@ -31,8 +31,8 @@ public class SubitemDeviceReportDataExcelVO implements Serializable {
     /**
      * 当前读数
      */
-    @ExcelProperty("当前读数(kwh)")
-    private BigDecimal currentTotal;
+//    @ExcelProperty("当前读数(kwh)")
+//    private BigDecimal currentTotal;
     /**
      * 用量
      */
@@ -58,7 +58,7 @@ public class SubitemDeviceReportDataExcelVO implements Serializable {
         return SubitemDeviceReportDataExcelVO.of(
                 StrUtil.EMPTY,
                 StrUtil.EMPTY,
-                BigDecimal.ZERO,
+//                BigDecimal.ZERO,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
@@ -70,7 +70,7 @@ public class SubitemDeviceReportDataExcelVO implements Serializable {
         return SubitemDeviceReportDataExcelVO.of(
                 name,
                 StrUtil.EMPTY,
-                BigDecimal.ZERO,
+//                BigDecimal.ZERO,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,

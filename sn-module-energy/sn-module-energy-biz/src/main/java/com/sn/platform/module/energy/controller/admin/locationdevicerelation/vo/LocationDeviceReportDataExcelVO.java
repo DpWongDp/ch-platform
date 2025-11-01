@@ -20,8 +20,8 @@ public class LocationDeviceReportDataExcelVO {
     /**
      * 当前读数
      */
-    @ExcelProperty("当前读数")
-    private BigDecimal currentTotal;
+//    @ExcelProperty("当前读数")
+//    private BigDecimal currentTotal;
     /**
      * 用量
      */

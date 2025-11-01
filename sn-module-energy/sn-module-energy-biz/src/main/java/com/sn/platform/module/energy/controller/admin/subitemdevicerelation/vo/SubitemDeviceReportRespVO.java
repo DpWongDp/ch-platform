@@ -28,7 +28,7 @@ public class SubitemDeviceReportRespVO implements Serializable {
     /**
      * 当前读数
      */
-    private BigDecimal currentTotal;
+//    private BigDecimal currentTotal;
     /**
      * 用量
      */
@@ -53,7 +53,6 @@ public class SubitemDeviceReportRespVO implements Serializable {
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
-                BigDecimal.ZERO,
                 BigDecimal.ZERO
         );
     }
@@ -62,7 +61,6 @@ public class SubitemDeviceReportRespVO implements Serializable {
         return SubitemDeviceReportRespVO.of(
                 name,
                 StrUtil.EMPTY,
-                BigDecimal.ZERO,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,

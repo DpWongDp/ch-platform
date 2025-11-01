@@ -367,7 +367,7 @@ public class LocationDeviceReportService {
                     return LocationDeviceReportDataRespVO.of(
                             locationName,
                             _time,
-                            _total,
+//                            _total,
                             formatBigDecimal(_value),
                             formatBigDecimal(_cost),
                             CalUtils.calculateRate(_value, allValue, 2),
@@ -624,7 +624,7 @@ public class LocationDeviceReportService {
                     return LocationDeviceReportDataRespVO.of(
                             locationName,
                             statisticTime,
-                            currentTotal,
+//                            currentTotal,
                             formatBigDecimal(value),
                             formatBigDecimal(cost),
                             CalUtils.calculateRate(value, allValue, 2),
