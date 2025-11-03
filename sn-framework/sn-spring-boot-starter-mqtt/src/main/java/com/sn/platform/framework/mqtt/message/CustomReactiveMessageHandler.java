@@ -38,6 +38,8 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
     private final MqttPahoMessageDrivenChannelAdapter adapter;
     private final Map<String, ConsumerMessage> consumerMessageMap = new ConcurrentHashMap<>();
     private final Scheduler scheduler;
+    //分组前缀
+    private final String groupPrefix = "$share/assets/";
 
     public CustomReactiveMessageHandler(MqttPahoMessageDrivenChannelAdapter adapter) {
         this.adapter = adapter;
@@ -58,8 +60,9 @@ public class CustomReactiveMessageHandler implements ReactiveMessageHandler, App
             ConsumerMessage message = entry.getValue();
             // 需要保证消息抵达，所以将 qos 设置为 2
             int qos = Optional.of(message.getQoS()).orElse(0);
-            adapter.addTopic(message.subscribeTopic(), qos);
-            consumerMessageMap.put(message.subscribeTopic(), message);
+            adapter.addTopic(groupPrefix+message.subscribeTopic(), qos);
+
+            consumerMessageMap.put(message.subscribeTopic().replaceAll(groupPrefix, ""), message);
             log.info("[CustomReactiveMessageHandler] 订阅MQTT主题: {}, QoS: {}", message.subscribeTopic(), qos);
         }
     }
