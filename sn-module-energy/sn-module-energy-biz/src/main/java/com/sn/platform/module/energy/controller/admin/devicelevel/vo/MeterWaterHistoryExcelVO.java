@@ -34,8 +34,8 @@ public class MeterWaterHistoryExcelVO {
     @ExcelProperty("结束抄表时间")
     private String endTime;
 
-    @ExcelProperty("开始采集读数")
-    private BigDecimal startTotal;
+//    @ExcelProperty("开始采集读数")
+//    private BigDecimal startTotal;
 
     @ExcelProperty("结束采集读数")
     private BigDecimal endTotal;

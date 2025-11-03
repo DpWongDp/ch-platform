@@ -91,9 +91,7 @@ import org.elasticsearch.search.aggregations.Aggregation;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.bucket.terms.Terms;
 import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
-import org.elasticsearch.search.aggregations.metrics.ParsedSum;
-import org.elasticsearch.search.aggregations.metrics.TopHits;
-import org.elasticsearch.search.aggregations.metrics.TopHitsAggregationBuilder;
+import org.elasticsearch.search.aggregations.metrics.*;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.FieldSortBuilder;
 import org.elasticsearch.search.sort.SortOrder;
@@ -1063,6 +1061,193 @@ public class MeteringServiceImpl implements MeteringService {
         return result;
     }
 
+    /**
+     * 历史抄表
+     * 与上面历史抄表接口meteringDeviceReportHistory()的区别是用量统计的不同
+     * @param reqVO 请求参数
+     * @return
+     */
+    @Override
+    public List<DeviceLevelRespVO> meteringDeviceUsageReportHistory(DeviceReportHistoryReqVO reqVO) {
+        String methodName = Thread.currentThread().getStackTrace()[1].getMethodName();
+
+        if (ObjectUtil.isNull(reqVO)) {
+            log.error("[{}] 请求参数不能为空", methodName);
+            throw ServiceExceptionUtil.exception("请求参数不能为空");
+        }
+        // 获取所有设备 ID
+        Set<String> deviceIdSet;
+        // 如果没有 deviceIds 或者包含根目录 0，则都需要查询所有参数
+        if (ObjectUtil.isNull(reqVO.getDeviceIds()) || CollUtil.contains(reqVO.getDeviceIds(), 0L)
+                || CollUtil.isEmpty(reqVO.getDeviceIds())) {
+            // 首次进入页面(没有选择具体设备)，默认加载所有数据
+            deviceIdSet = deviceLevelMapper.selectList(DeviceLevelDO::getType, reqVO.getType())
+                    .stream()
+                    .map(DeviceLevelDO::getDeviceId)
+                    .filter(StrUtil::isNotBlank)
+                    .collect(Collectors.toSet());
+        } else {
+            deviceIdSet = reqVO.getDeviceIds()
+                    .stream()
+                    .filter(StrUtil::isNotBlank)
+                    .collect(Collectors.toSet());
+        }
+        if(CollUtil.isEmpty(deviceIdSet)){
+            return ListUtil.empty();
+        }
+        // 提前查每个设备对应的spaceName
+        List<DeviceRespDTO> deviceRespDTOList = deviceApi.getDeviceListByIds(deviceIdSet).getCheckedData();
+        if (CollUtil.isEmpty(deviceRespDTOList)) {
+            // 当前父节点下没有设备，不处理
+            log.warn("[{}] 当前父节点没有设备,{}", methodName, reqVO);
+            return null;
+        }
+        Map<String, DeviceRespDTO> deviceRespDTOMap = CollectionUtils.convertMap(deviceRespDTOList, DeviceRespDTO::getId);
+        // 拿到所有设备的产品id
+        List<DeviceProductInfoDTO> productList = deviceApi.getProductInfoByDeviceIds(deviceIdSet).getCheckedData();
+        if (CollUtil.isEmpty(productList)) {
+            // 当前父节点下没有设备，不处理
+            log.warn("[{}] 当前父节点设备产品ID不存在: {}", methodName, deviceIdSet);
+            return null;
+        }
+
+        Set<String> indexNameSet;
+        // 组装index
+        if (EnergyTypeConstants.ELECT.getKey().equals(reqVO.getType())) {
+            // 电
+            indexNameSet = esUtils.indexNamesToElectric(productList.stream()
+                    .map(dto -> String.valueOf(dto.getId()))
+                    .collect(Collectors.toSet()), ElectricMeterMapper.getAndFormatIndexNameAlias::get);
+        } else if (EnergyTypeConstants.WATER.getKey().equals(reqVO.getType())) {
+            // 水
+            indexNameSet = esUtils.indexNamesToWater(productList.stream()
+                    .map(dto -> String.valueOf(dto.getId()))
+                    .collect(Collectors.toSet()), WaterMeterMapper.getAndFormatIndexNameAlias::get);
+        } else {
+            // 气
+            indexNameSet = esUtils.indexNamesToGas(productList.stream()
+                    .map(dto -> String.valueOf(dto.getId()))
+                    .collect(Collectors.toSet()), GasMeterMapper.getAndFormatIndexNameAlias::get);
+        }
+        List<DeviceLevelRespVO> result = new ArrayList<>();
+        // 1.开始查询赋值
+        if (CollUtil.isNotEmpty(indexNameSet)) {
+            LambdaEsQueryWrapper<ElectricMeterDocument> queryWrapper = new LambdaEsQueryWrapper<ElectricMeterDocument>()
+                    .indexName(indexNameSet.toArray(new String[0]))
+                    .in(ElectricMeterDocument::getDeviceId, deviceIdSet)
+                    .between(ElectricMeterDocument::getCollectionTime,
+                            reqVO.getStartTime(),reqVO.getEndTime());
+            // 构建查询条件
+            SearchSourceBuilder sourceBuilder = electricMeterMapper.getSearchSourceBuilder(queryWrapper);
+
+            // 按device_id分组，并获取每个组的第一个和最后一个total，同时计算value总和
+            TermsAggregationBuilder termsAgg = AggregationBuilders.terms("by_device")
+                    .field("device_id.keyword")
+                    // 根据实际调整大小
+                    .size(10000);
+            // 第一个记录的聚合
+            TopHitsAggregationBuilder firstTotalAgg = AggregationBuilders.topHits("first_total")
+                    .size(1)
+                    .sort("collection_time", SortOrder.ASC);
+            termsAgg.subAggregation(firstTotalAgg);
+            // 最后一个记录的聚合
+            TopHitsAggregationBuilder lastTotalAgg = AggregationBuilders.topHits("last_total")
+                    .size(1)
+                    .sort("collection_time", SortOrder.DESC);
+            termsAgg.subAggregation(lastTotalAgg);
+
+            // 对value字段求和 - 计算时间段内用量总和
+            SumAggregationBuilder sumAgg = AggregationBuilders.sum("total_value").field("value");
+            termsAgg.subAggregation(sumAgg);
+
+            sourceBuilder.aggregation(termsAgg);
+            queryWrapper.setSearchSourceBuilder(sourceBuilder);
+
+            // 执行查询
+            SearchResponse response = electricMeterMapper.search(queryWrapper);
+
+            // 解析结果
+            Terms terms = response.getAggregations().get("by_device");
+            for (Terms.Bucket bucket : terms.getBuckets()) {
+                String deviceId = bucket.getKeyAsString();
+                DeviceRespDTO deviceRespDTO = deviceRespDTOMap.get(deviceId);
+
+                // 提取第一个total - 起始读数
+                TopHits firstHitsAgg = bucket.getAggregations().get("first_total");
+                BigDecimal firstTotal = BigDecimal.ZERO;
+                try {
+                    firstTotal = extractTotalFromHits(firstHitsAgg, true).setScale(2, RoundingMode.HALF_UP);
+                } catch (Exception e) {
+                    log.warn("[{}] 设备{}起始读数解析失败，使用默认值0: {}", methodName, deviceId, e.getMessage());
+                    firstTotal = BigDecimal.ZERO;
+                }
+                // 提取最后一个total - 结束读数
+                TopHits lastHitsAgg = bucket.getAggregations().get("last_total");
+                BigDecimal lastTotal = BigDecimal.ZERO;
+                try {
+                    lastTotal = extractTotalFromHits(lastHitsAgg, false).setScale(2, RoundingMode.HALF_UP);
+                } catch (Exception e) {
+                    log.warn("[{}] 设备{}结束读数解析失败，使用默认值0: {}", methodName, deviceId, e.getMessage());
+                    lastTotal = BigDecimal.ZERO;
+                }
+                // 获取value字段的总和 - 时间段内用量
+                Sum sumAggregation = bucket.getAggregations().get("total_value");
+                BigDecimal totalValue = BigDecimal.valueOf(sumAggregation.getValue()).setScale(2, RoundingMode.HALF_UP);
+
+                DeviceLevelRespVO deviceLevelRespVO = new DeviceLevelRespVO();
+                // 获取 id
+                DeviceLevelDO deviceLevel = deviceLevelMapper.selectOne(
+                        Wrappers.<DeviceLevelDO>lambdaQuery()
+                                .eq(DeviceLevelDO::getDeviceId, deviceId)
+                                .eq(DeviceLevelDO::getType, reqVO.getType())
+                                .last("limit 1")
+                );
+                BeanUtil.copyProperties(deviceLevel, deviceLevelRespVO);
+                Optional.ofNullable(deviceRespDTO)
+                        .map(DeviceRespDTO::getThirdId)
+                        .ifPresent(deviceLevelRespVO::setThirdId);
+                Optional.ofNullable(deviceRespDTO)
+                        .map(DeviceRespDTO::getSpaceName)
+                        .ifPresent(deviceLevelRespVO::setSpaceName);
+                deviceLevelRespVO.setStartTime(reqVO.getStartTime());
+                deviceLevelRespVO.setStartTotal(firstTotal);
+                deviceLevelRespVO.setEndTime(reqVO.getEndTime());
+                deviceLevelRespVO.setEndTotal(lastTotal);
+                deviceLevelRespVO.setValue(totalValue); // 使用时间段内的value总和作为用量
+                result.add(deviceLevelRespVO);
+            }
+        }
+        // 2. 空值填充
+        for(String deviceId: deviceIdSet){
+            if(result.stream().map(DeviceLevelRespVO::getDeviceId).anyMatch(deviceId::equals)){
+                continue;
+            }
+            DeviceRespDTO deviceRespDTO = deviceRespDTOMap.get(deviceId);
+            DeviceLevelRespVO deviceLevelRespVO = new DeviceLevelRespVO();
+            // 获取 id
+            DeviceLevelDO deviceLevel = deviceLevelMapper.selectOne(
+                    Wrappers.<DeviceLevelDO>lambdaQuery()
+                            .eq(DeviceLevelDO::getDeviceId, deviceId)
+                            .eq(DeviceLevelDO::getType, reqVO.getType())
+                            .last("limit 1")
+            );
+            BeanUtil.copyProperties(deviceLevel, deviceLevelRespVO);
+            Optional.ofNullable(deviceRespDTO)
+                    .map(DeviceRespDTO::getThirdId)
+                    .ifPresent(deviceLevelRespVO::setThirdId);
+            Optional.ofNullable(deviceRespDTO)
+                    .map(DeviceRespDTO::getSpaceName)
+                    .ifPresent(deviceLevelRespVO::setSpaceName);
+            deviceLevelRespVO.setStartTime(reqVO.getStartTime());
+            deviceLevelRespVO.setStartTotal(BigDecimal.ZERO);
+            deviceLevelRespVO.setEndTime(reqVO.getEndTime());
+            deviceLevelRespVO.setEndTotal(BigDecimal.ZERO);
+            deviceLevelRespVO.setValue(BigDecimal.ZERO);
+            result.add(deviceLevelRespVO);
+        }
+        return result;
+    }
+
     private BigDecimal extractTotalFromHits(TopHits hitsAgg, Boolean isFirstTotal) {
         if (hitsAgg.getHits().getHits().length == 0) {
             return BigDecimal.ZERO; // 无数据时返回零或根据需求处理
@@ -1901,6 +2086,56 @@ public class MeteringServiceImpl implements MeteringService {
     @Override
     public void meteringHistoryExportExcel(DeviceReportHistoryReqVO reqVO, HttpServletResponse response) {
         List<DeviceLevelRespVO> deviceLevelRespVOList = Optional.of(meteringDeviceReportHistory(reqVO))
+                .orElse(ListUtil.empty());
+        // 对象转换
+        List<MeterDeviceHistoryExcelVO> excelList = new ArrayList<>();
+        if (CollUtil.isNotEmpty(deviceLevelRespVOList)) {
+            excelList = deviceLevelRespVOList.stream()
+                    .map(dl -> {
+                        MeterDeviceHistoryExcelVO historyExcelVO = new MeterDeviceHistoryExcelVO();
+                        BeanUtils.copyProperties(dl, historyExcelVO);
+                        return historyExcelVO;
+                    })
+                    .collect(Collectors.toList());
+        }
+        // 分成三种情况
+        Class<?> excelClass = null;
+        switch (reqVO.getType()) {
+            case DataTypeConstants.ELECTRICITY_METER:
+                excelClass = MeterDeviceHistoryExcelVO.class;
+                break;
+            case DataTypeConstants.WATER_METERS:
+                excelClass = MeterWaterHistoryExcelVO.class;
+                break;
+            case DataTypeConstants.THE_GAS_METER:
+                excelClass = MeterGasHistoryExcelVO.class;
+                break;
+            default:
+                log.error("【历史抄表】设备类型不匹配");
+                throw exception("【历史抄表】传入父节点类型异常！");
+        }
+        try (
+                ExcelWriter excelWriter = EasyExcel.write(response.getOutputStream(), excelClass)
+                        .registerWriteHandler(this.getHorizontalCellStyleStrategy((short) 12))
+                        .build()
+        ) {
+            WriteSheet sheet = EasyExcel.writerSheet(0, "历史抄表").build();
+            excelWriter.write(excelList, sheet);
+        } catch (Exception e) {
+            log.error("[meteringHistoryExportExcel] 导出 excel 失败：[{}]", e.getLocalizedMessage(), e);
+            throw exception("导出历史抄表数据失败！");
+        }
+    }
+
+    /**
+     * 历史抄表-导出
+     * 与上面历史抄表-导出功能接口meteringHistoryExportExcel()的区别是用量统计的不同
+     * @param reqVO 请求参数
+     * @param response
+     */
+    @Override
+    public void meteringHistoryUsageExportExcel(DeviceReportHistoryReqVO reqVO, HttpServletResponse response) {
+        List<DeviceLevelRespVO> deviceLevelRespVOList = Optional.of(meteringDeviceUsageReportHistory(reqVO))
                 .orElse(ListUtil.empty());
         // 对象转换
         List<MeterDeviceHistoryExcelVO> excelList = new ArrayList<>();

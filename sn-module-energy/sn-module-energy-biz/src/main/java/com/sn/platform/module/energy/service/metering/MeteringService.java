@@ -147,6 +147,15 @@ public interface MeteringService {
      * @return
      */
     List<DeviceLevelRespVO> meteringDeviceReportHistory(DeviceReportHistoryReqVO reqVO);
+
+    /**
+     * 历史抄表
+     * 与上面历史抄表接口meteringDeviceReportHistory()的区别是用量统计的不同
+     * @param reqVO 请求参数
+     * @return
+     */
+    List<DeviceLevelRespVO> meteringDeviceUsageReportHistory(DeviceReportHistoryReqVO reqVO);
+
     /**
      * 区域用能
      *
@@ -210,6 +219,13 @@ public interface MeteringService {
      * @return
      */
     void meteringHistoryExportExcel( DeviceReportHistoryReqVO reqVO, HttpServletResponse response);
+    /**
+     * 历史抄表-导出
+     * 与上面历史抄表-导出功能接口meteringHistoryExportExcel()的区别是用量统计的不同
+     * @param reqVO 请求参数
+     * @return
+     */
+    void meteringHistoryUsageExportExcel(DeviceReportHistoryReqVO reqVO, HttpServletResponse response);
     /**
      * 历史抄表数据导入
      * @param file Excel文件

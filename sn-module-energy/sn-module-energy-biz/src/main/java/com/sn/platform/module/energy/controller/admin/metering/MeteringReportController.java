@@ -64,12 +64,46 @@ public class MeteringReportController {
             return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(), e.getMessage());
         }
     }
-    
+
+    /**
+     * 历史抄表
+     * 与上面历史抄表接口meteringDeviceReportHistory()的区别是用量统计的不同
+     * @param reqVO
+     * @return
+     */
+    @PostMapping("/metering-device-usage-report-history")
+    @Operation(summary = "历史抄表")
+    public CommonResult<List<DeviceLevelRespVO>> meteringDeviceUsageReportHistory(@RequestBody DeviceReportHistoryReqVO reqVO) {
+        try {
+            return CommonResult.success(meteringService.meteringDeviceUsageReportHistory(reqVO));
+        } catch (Exception e) {
+            log.error("统计历史抄表异常", e);
+            return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(), e.getMessage());
+        }
+    }
+
     @GetMapping("/metering-device-history-exportExcel")
     @Operation(summary = "历史抄表-导出功能")
     public void meteringHistoryExportExcel(@Valid DeviceReportHistoryReqVO reqVO, HttpServletResponse response) throws IOException {
         try {
             meteringService.meteringHistoryExportExcel(reqVO, response);
+        } catch (Exception e) {
+            log.error("历史抄表-导出功能异常", e);
+        }
+    }
+
+    /**
+     * 历史抄表-导出功能
+     * 与上面历史抄表-导出功能接口meteringHistoryExportExcel()的区别是用量统计的不同
+     * @param reqVO
+     * @param response
+     * @throws IOException
+     */
+    @GetMapping("/metering-device-history-usage-exportExcel")
+    @Operation(summary = "历史抄表-导出功能")
+    public void meteringHistoryUsageExportExcel(@Valid DeviceReportHistoryReqVO reqVO, HttpServletResponse response) throws IOException {
+        try {
+            meteringService.meteringHistoryUsageExportExcel(reqVO, response);
         } catch (Exception e) {
             log.error("历史抄表-导出功能异常", e);
         }
