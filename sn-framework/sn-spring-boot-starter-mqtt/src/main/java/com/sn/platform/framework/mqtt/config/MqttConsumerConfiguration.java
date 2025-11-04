@@ -43,12 +43,6 @@ public class MqttConsumerConfiguration {
         return adapter;
     }
 
-    @Bean
-    public IntegrationFlow flow(ReactiveMessageHandler handler) {
-        return IntegrationFlow.from("mqttInputChannel")
-                .handle(handler)
-                .get();
-    }
 
     @Bean
     @ServiceActivator(inputChannel = "mqttInputChannel")
