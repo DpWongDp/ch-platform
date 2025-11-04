@@ -64,13 +64,24 @@ public class TriggerResultComponent extends NodeComponent {
                     CollectionUtil.size(matchTriggerVOList), CollectionUtil.size(mismatchTriggerVOList));
         }
 
-        String rateLimiterCmpKey = ruleRateLimiterUtils.generateLimitKey(context,this.getRequestData());
-        // 如果为-1，则不设置频率限制
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(rateLimiterCmpKey))) {
-            log.warn("[TRACE-{}] [TriggerResultComponent] 触发限流，跳过结果处理: key={}", traceId, rateLimiterCmpKey);
+        // 判断是否为消警消息
+        boolean isCancelMessage = CollectionUtil.isEmpty(matchTriggerVOList)
+                && CollectionUtil.isNotEmpty(mismatchTriggerVOList)
+                && context.getAutoCancel();
+
+        log.info("[TRACE-{}] [TriggerResultComponent] 消息类型判断: isCancelMessage={}", traceId, isCancelMessage);
+
+        // 消警消息豁免限流
+        String rateLimiterCmpKey = ruleRateLimiterUtils.generateLimitKey(context, this.getRequestData());
+        if (!isCancelMessage && Boolean.TRUE.equals(redisTemplate.hasKey(rateLimiterCmpKey))) {
+            log.warn("[TRACE-{}] [TriggerResultComponent] 触发限流，跳过告警结果处理: key={}", traceId, rateLimiterCmpKey);
             log.warn("[TriggerSwitchComponent], 限流， key: [{}]，不执行后续逻辑", rateLimiterCmpKey);
             ending();
             return;
+        }
+
+        if (isCancelMessage) {
+            log.info("[TRACE-{}] [TriggerResultComponent] 消警消息豁免限流检查", traceId);
         }
 
         // 组装结果，通知到事件中心(告警记录)
@@ -89,13 +100,20 @@ public class TriggerResultComponent extends NodeComponent {
                 log.info("[TRACE-{}] [TriggerResultComponent] 生成消警消息: 不匹配条件数={}", traceId, mismatchTriggerVOList.size());
                 alarmMessageDTO = convert(context, mismatchTriggerVOList, true, traceId);
                 resultProducer.send(alarmMessageDTO);
+
+                // 消警成功后清除限流key
+                Boolean deleted = redisTemplate.delete(rateLimiterCmpKey);
+                log.info("[TRACE-{}] [TriggerResultComponent] 消警完成，清除限流: key={}, deleted={}",
+                        traceId, rateLimiterCmpKey, deleted);
+
             } else if (CollectionUtil.isNotEmpty(matchTriggerVOList)) {
-                // 存则匹配成功，只需要产生告警信息即可
+                // 存在匹配成功，只需要产生告警信息即可
                 log.info("[TRACE-{}] [TriggerResultComponent] 生成告警消息: 匹配条件数={}", traceId, matchTriggerVOList.size());
                 alarmMessageDTO = convert(context, matchTriggerVOList, false, traceId);
                 resultProducer.send(alarmMessageDTO);
                 // **设置限流**
-                ruleRateLimiterUtils.ruleRateLimit(context,this.getRequestData());
+                ruleRateLimiterUtils.ruleRateLimit(context, this.getRequestData());
+                log.info("[TRACE-{}] [TriggerResultComponent] 告警完成，设置限流: key={}", traceId, rateLimiterCmpKey);
             } else {
                 log.warn("[TRACE-{}] [TriggerResultComponent] 全匹配模式但无有效结果: context={}", traceId, JSONUtil.toJsonStr(context));
                 log.warn("[TriggerResultComponent] matchAll context but error: [{}]", context);
@@ -110,13 +128,20 @@ public class TriggerResultComponent extends NodeComponent {
                 alarmMessageDTO = convert(context, matchTriggerVOList, false, traceId);
                 resultProducer.send(alarmMessageDTO);
                 // **设置限流**
-                ruleRateLimiterUtils.ruleRateLimit(context,this.getRequestData());
+                ruleRateLimiterUtils.ruleRateLimit(context, this.getRequestData());
+                log.info("[TRACE-{}] [TriggerResultComponent] 告警完成，设置限流: key={}", traceId, rateLimiterCmpKey);
+
             } else if (autoCancel && CollectionUtil.isNotEmpty(mismatchTriggerVOList)) {
                 // 有自动消警 + 不匹配队列中也有数据，处理 mismatchTriggerVOList
-                // 存在匹配的规则，则需要产生告警记录，处理 matchTriggerVOList
                 log.info("[TRACE-{}] [TriggerResultComponent] 生成消警消息: 不匹配条件数={}", traceId, mismatchTriggerVOList.size());
                 alarmMessageDTO = convert(context, mismatchTriggerVOList, true, traceId);
                 resultProducer.send(alarmMessageDTO);
+
+                // 消警成功后清除限流key
+                Boolean deleted = redisTemplate.delete(rateLimiterCmpKey);
+                log.info("[TRACE-{}] [TriggerResultComponent] 消警完成，清除限流: key={}, deleted={}",
+                        traceId, rateLimiterCmpKey, deleted);
+
             } else {
                 // 乱七八糟的数据，不进行处理
                 log.warn("[TRACE-{}] [TriggerResultComponent] 任意匹配模式但无有效结果: context={}", traceId, JSONUtil.toJsonStr(context));
@@ -139,9 +164,6 @@ public class TriggerResultComponent extends NodeComponent {
             } catch (Exception e) {
                 log.error("[TRACE-{}] [TriggerResultComponent] 告警消息发送失败", traceId, e);
             }
-
-
-            log.info("[TRACE-{}] [TriggerResultComponent] 限流设置完成: key={}", traceId, rateLimiterCmpKey);
         }
 
         log.info("[TRACE-{}] [TriggerResultComponent] 触发结果处理完成", traceId);
