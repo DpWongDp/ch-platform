@@ -1,8 +1,8 @@
 package com.sn.platform.module.security.api.personnelaccess.dto.resp;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Builder;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 /**
  * @author 鱼丝
@@ -11,7 +11,7 @@ import lombok.Data;
  * @date 2025/1/3
  */
 @Data
-@Builder
+@Accessors(chain = true)
 public class ComeGoStatisticsRespDTO {
     @Schema(description = "访客出园人数")
     private Long visitorGo;
@@ -40,11 +40,17 @@ public class ComeGoStatisticsRespDTO {
     @Schema(description = "本年总出入人数")
     private Long totalYear;
 
-    @Schema(description = "今日环比【访客】")
+    @Schema(description = "今日环比【访客，今天/昨天】")
     private Double visitorDayOnDayComparison;
 
-    @Schema(description = "今日环比【园区普通员工】")
+    @Schema(description = "今日环比【园区普通员工，今天/昨天】")
     private Double personnelDayOnDayComparison;
+
+    @Schema(description = "今日环比【员工+访客】")
+    private Double dayOnDayComparison = 0.0;
+    @Schema(description = "今日环比【员工+访客】")
+    private Double comparison = 0.0;
+    private Double todayComparison = 0.0;
 
     @Schema(description = "本月环比")
     private Double monthOnMonthComparison;
@@ -53,20 +59,22 @@ public class ComeGoStatisticsRespDTO {
     private Double yearOnYearComparison;
 
     public static ComeGoStatisticsRespDTO of() {
-        return ComeGoStatisticsRespDTO.builder()
-                .visitorGo(0L)
-                .insiderGo(0L)
-                .totalToday(0L)
-                .visitorCome(0L)
-                .insiderCome(0L)
-                .blacklistCome(0L)
-                .blacklistGo(0L)
-                .totalMonth(0L)
-                .totalYear(0L)
-                .visitorDayOnDayComparison(0.0)
-                .personnelDayOnDayComparison(0.0)
-                .monthOnMonthComparison(0.0)
-                .yearOnYearComparison(0.0)
-                .build();
+        return new ComeGoStatisticsRespDTO()
+                .setVisitorGo(0L)
+                .setInsiderGo(0L)
+                .setTotalToday(0L)
+                .setVisitorCome(0L)
+                .setInsiderCome(0L)
+                .setBlacklistCome(0L)
+                .setBlacklistGo(0L)
+                .setTotalMonth(0L)
+                .setTotalYear(0L)
+                .setVisitorDayOnDayComparison(0.0)
+                .setPersonnelDayOnDayComparison(0.0)
+                .setMonthOnMonthComparison(0.0)
+                .setYearOnYearComparison(0.0)
+                .setDayOnDayComparison(0.0)
+                .setComparison(0.0)
+                .setTodayComparison(0.0);
     }
 }
