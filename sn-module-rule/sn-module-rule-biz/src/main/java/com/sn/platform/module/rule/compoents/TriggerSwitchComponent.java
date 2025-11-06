@@ -41,13 +41,12 @@ public class TriggerSwitchComponent extends NodeSwitchComponent {
         String traceId = context.getTraceId(); // 从Context获取TraceId
 
         String triggerType = context.getTriggerType();
-        log.info("[TRACE-{}] [TriggerSwitchComponent] 触发类型切换: ruleId={}, triggerType={}, frequency={}",
-                traceId, context.getId(), triggerType, context.getFrequency());
+        log.info("[TriggerSwitchComponent] 触发类型切换: ruleId={}, triggerType={}, frequency={}", context.getId(), triggerType, context.getFrequency());
 
-        log.debug("[TRACE-{}] [TriggerSwitchComponent] 消息载荷: {}", traceId, JSONUtil.toJsonStr(payload));
+        log.debug("[TriggerSwitchComponent] 消息载荷: {}", JSONUtil.toJsonStr(payload));
 
         if (log.isDebugEnabled()) {
-            log.debug("[TRACE-{}] [TriggerSwitchComponent] ruleInfo: [{}] switch cmp: [{}]", traceId, context.getId(), triggerType);
+            log.debug("[TriggerSwitchComponent] ruleInfo: [{}] switch cmp: [{}]", context.getId(), triggerType);
         }
         return triggerType;
     }
@@ -57,38 +56,37 @@ public class TriggerSwitchComponent extends NodeSwitchComponent {
         CustomContext context = this.getContextBean(CustomContext.class);
         String traceId = context.getTraceId();
 
-        log.info("[TRACE-{}] [TriggerSwitchComponent] 检查限流和访问权限", traceId);
+        log.info("[TriggerSwitchComponent] 检查限流和访问权限");
 
         if (ObjectUtil.isNull(context)) {
-            log.warn("[TRACE-{}] [TriggerSwitchComponent] 上下文为空，跳过处理", traceId);
+            log.warn("[TriggerSwitchComponent] 上下文为空，跳过处理");
             return false;
         }
 
         if (StrUtil.isBlank(context.getId()) || !ObjectUtil.isNotNull(context.getFrequency())) {
-            log.info("[TRACE-{}] [TriggerSwitchComponent] 无限流配置，直接通过", traceId);
+            log.info("[TriggerSwitchComponent] 无限流配置，直接通过");
             return true;
         }
 
         long expireSecond = Optional.ofNullable(context.getFrequency()).orElse(-1L);
         if (expireSecond <= 0) {
-            log.info("[TRACE-{}] [TriggerSwitchComponent] 频率限制为{}，直接通过", traceId, expireSecond);
+            log.info("[TriggerSwitchComponent] 频率限制为{}，直接通过", expireSecond);
             return true;
         }
 
         String rateLimiterCmpKey = ruleRateLimiterUtils.generateLimitKey(context, this.getRequestData());
         boolean isLimited = Boolean.TRUE.equals(redisTemplate.hasKey(rateLimiterCmpKey));
 
-        log.info("[TRACE-{}] [TriggerSwitchComponent] 限流检查: key={}, isLimited={}, frequency={}秒",
-                traceId, rateLimiterCmpKey, isLimited, expireSecond);
+        log.info("[TriggerSwitchComponent] 限流检查: key={}, isLimited={}, frequency={}秒", rateLimiterCmpKey, isLimited, expireSecond);
 
         if (isLimited) {
-            log.warn("[TRACE-{}] [TriggerSwitchComponent] 触发限流，流程结束", traceId);
+            log.warn("[TriggerSwitchComponent] 触发限流，流程结束");
             ending();
             return false;
         }
 
         // **添加最终返回日志**
-        log.info("[TRACE-{}] [TriggerSwitchComponent] isAccess检查完成，返回true", traceId);
+        log.info("[TriggerSwitchComponent] isAccess检查完成，返回true");
         return true;
     }
 

@@ -20,7 +20,7 @@ public class UnknownComponent extends NodeComponent {
         CustomContext context = this.getContextBean(CustomContext.class);
         String traceId = context.getTraceId(); // 从Context获取TraceId
 
-        log.error("[TRACE-{}] [UnknownComponent] 容错兜底组件触发", traceId);
+        log.error("[UnknownComponent] 容错兜底组件触发");
         log.error("[UnknownComponent] 容错兜底组件， ctx: [{}], param: [{}]",
                 JSONUtil.toJsonStr(this.getFirstContextBean()), JSONUtil.toJsonStr(this.getRequestData()));
         this.setIsEnd(true);

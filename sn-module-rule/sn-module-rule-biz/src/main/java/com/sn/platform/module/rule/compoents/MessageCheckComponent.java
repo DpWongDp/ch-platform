@@ -35,24 +35,22 @@ public class MessageCheckComponent extends NodeComponent {
         Map<String, Object> payload = this.getRequestData();
         String traceId = context.getTraceId(); // 从Context获取TraceId
 
-        log.info("[TRACE-{}] [MessageCheckComponent] 开始消息检查: ruleId={}, ruleName={}",
-                traceId, context.getId(), context.getName());
-        log.debug("[TRACE-{}] [MessageCheckComponent] 消息内容: payload={}", traceId, JSONUtil.toJsonStr(payload));
-        log.debug("[TRACE-{}] [MessageCheckComponent] 上下文信息: context={}", traceId, JSONUtil.toJsonStr(context, jsonConfig));
+        log.info("[MessageCheckComponent] 开始消息检查: ruleId={}, ruleName={}", context.getId(), context.getName());
+        log.debug("[MessageCheckComponent] 消息内容: payload={}", JSONUtil.toJsonStr(payload));
+        log.debug("[MessageCheckComponent] 上下文信息: context={}", JSONUtil.toJsonStr(context, jsonConfig));
 
         // **触发条件转换**
         List<RuleTriggerVO> ruleTriggerVOS = context.covertTriggerVOList();
         if (CollectionUtil.isEmpty(ruleTriggerVOS)) {
-            log.warn("[TRACE-{}] [MessageCheckComponent] 触发条件为空，流程结束: ruleId={}", traceId, context.getId());
+            log.warn("[MessageCheckComponent] 触发条件为空，流程结束: ruleId={}", context.getId());
             ending();
             return;
         }
 
-        log.info("[TRACE-{}] [MessageCheckComponent] 触发条件转换成功: 条件数量={}", traceId, ruleTriggerVOS.size());
+        log.info("[MessageCheckComponent] 触发条件转换成功: 条件数量={}", ruleTriggerVOS.size());
         for (int i = 0; i < ruleTriggerVOS.size(); i++) {
             RuleTriggerVO trigger = ruleTriggerVOS.get(i);
-            log.info("[TRACE-{}] [MessageCheckComponent] 触发条件[{}]: code={}, name={}, type={}, symbol={}, threshold={}",
-                    traceId, i + 1, trigger.getCode(), trigger.getName(), trigger.getType(), trigger.getSymbol(), trigger.getThreshold());
+            log.info("[MessageCheckComponent] 触发条件[{}]: code={}, name={}, type={}, symbol={}, threshold={}", i + 1, trigger.getCode(), trigger.getName(), trigger.getType(), trigger.getSymbol(), trigger.getThreshold());
         }
 
         context.setTriggerVOList(ruleTriggerVOS);
@@ -60,14 +58,14 @@ public class MessageCheckComponent extends NodeComponent {
         // **设备条件转换**
         List<RuleDeviceVO> ruleDeviceVOS = context.covertDeviceVOList();
         if (CollectionUtil.isNotEmpty(ruleDeviceVOS)) {
-            log.info("[TRACE-{}] [MessageCheckComponent] 设备条件转换成功: 设备条件数量={}", traceId, ruleDeviceVOS.size());
+            log.info("[MessageCheckComponent] 设备条件转换成功: 设备条件数量={}", ruleDeviceVOS.size());
             context.setDeviceVOList(ruleDeviceVOS);
         } else {
-            log.info("[TRACE-{}] [MessageCheckComponent] 无设备条件限制", traceId);
+            log.info("[MessageCheckComponent] 无设备条件限制");
         }
 
-        log.info("[TRACE-{}] [MessageCheckComponent] 消息检查完成，继续流程", traceId);
-        log.debug("[TRACE-{}] [MessageCheckComponent] ruleDeviceVOS: [{}]", traceId, JSONUtil.toJsonStr(context, jsonConfig));
+        log.info("[MessageCheckComponent] 消息检查完成，继续流程");
+        log.debug("[MessageCheckComponent] ruleDeviceVOS: [{}]", JSONUtil.toJsonStr(context, jsonConfig));
     }
 
     private void ending() {
@@ -79,23 +77,23 @@ public class MessageCheckComponent extends NodeComponent {
         CustomContext context = this.getContextBean(CustomContext.class);
         String traceId = context.getTraceId(); // 从Context获取TraceId
 
-        log.info("[TRACE-{}] [MessageCheckComponent] 检查访问权限", traceId);
+        log.info("[MessageCheckComponent] 检查访问权限");
 
         if (ObjectUtil.isNull(context)) {
-            log.warn("[TRACE-{}] [MessageCheckComponent] 上下文为空，跳过处理", traceId);
+            log.warn("[MessageCheckComponent] 上下文为空，跳过处理");
             return false;
         }
 
         Map<String, Object> payload = this.getRequestData();
         if (MapUtil.isEmpty(payload)) {
-            log.warn("[TRACE-{}] [MessageCheckComponent] 消息载荷为空，跳过处理", traceId);
+            log.warn("[MessageCheckComponent] 消息载荷为空，跳过处理");
             return false;
         }
 
         boolean hasProduct = !ObjectUtils.isEmpty(context.getProductSimpleInfoDTO());
         boolean hasDevice = !ObjectUtils.isEmpty(context.getDeviceRespDTO());
 
-        log.info("[TRACE-{}] [MessageCheckComponent] 访问权限检查: hasProduct={}, hasDevice={}", traceId, hasProduct, hasDevice);
+        log.info("[MessageCheckComponent] 访问权限检查: hasProduct={}, hasDevice={}", hasProduct, hasDevice);
 
         return hasProduct && hasDevice;
     }
