@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * <h1>自定义上下文</h1>
@@ -106,7 +107,12 @@ public class CustomContext {
      * 链路追踪ID
      */
     private String traceId;
-    
+
+    /**
+     * 新增：从Redis获取并合并后的完整设备属性数据
+     * 用于跨组件传递完整的设备状态
+     */
+    private Map<String, Object> mergedPayload;
     
     public List<RuleTriggerVO> covertTriggerVOList() {
         return JSON.parseArray(this.triggers, RuleTriggerVO.class);

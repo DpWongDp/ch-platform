@@ -3,23 +3,22 @@ package com.sn.platform.module.rule.compoents;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.BooleanUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.module.rule.controller.admin.ruleinfo.vo.RuleTriggerVO;
-import com.sn.platform.module.rule.enums.TriggerValueTypeEnum;
 import com.sn.platform.module.rule.solt.CustomContext;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import lombok.extern.slf4j.Slf4j;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
 import static com.sn.platform.module.rule.util.ExpressUtils.overThresholds;
 
 /**
- * <h1>匹配所有条件组件</h1>
+ * 匹配所有条件组件
+ * 改进：从Context中读取Redis合并后的完整设备数据进行规则匹配
+ * 修复：将Object类型转换为String后再调用overThresholds方法
+ *
  * @author laona
  * @since 2024-10-10
  */
@@ -30,8 +29,15 @@ public class MatchAllComponent extends NodeComponent {
     @Override
     public void process() throws Exception {
         CustomContext context = this.getContextBean(CustomContext.class);
-        Map<String, Object> payload = this.getRequestData();
-        String traceId = context.getTraceId(); // 从Context获取TraceId
+
+        // 从Context中读取合并后的完整设备数据
+        Map<String, Object> payload = context.getMergedPayload();
+
+        // 如果Context中没有合并数据，则使用请求数据（兼容旧逻辑）
+        if (MapUtil.isEmpty(payload)) {
+            payload = this.getRequestData();
+            log.warn("[MatchAllComponent] Context中无合并数据，使用请求数据");
+        }
 
         log.info("[MatchAllComponent] 开始全匹配检查: ruleId={}", context.getId());
 
@@ -39,148 +45,122 @@ public class MatchAllComponent extends NodeComponent {
         if (CollectionUtil.isEmpty(triggerVOList)) {
             log.warn("[MatchAllComponent] 触发条件列表为空，流程结束");
             ending();
-            log.warn("[MatchAllComponent] triggerVOList is empty, ruleInfoId: [{}]", context.getId());
             return;
         }
 
         log.info("[MatchAllComponent] 消息载荷字段: {}", payload.keySet());
         log.info("[MatchAllComponent] 需要检查的条件数量: {}", triggerVOList.size());
+        log.info("[MatchAllComponent] 处理消息: payload={}, 规则条件数量: {}",
+                JSONUtil.toJsonStr(payload), CollectionUtil.size(triggerVOList));
 
-        // **添加消息打印**
-        log.info("[MatchAllComponent] 处理消息: payload={}, 规则条件数量: {}", JSONUtil.toJsonStr(payload), CollectionUtil.size(context.getTriggerVOList()));
+        List<RuleTriggerVO> matchedTriggers = new ArrayList<>();
+        List<RuleTriggerVO> unmatchedTriggers = new ArrayList<>();
 
-        // 超过阈值结果
-        List<RuleTriggerVO> matchTriggerList = new ArrayList<>();
-        // 未超过阈值结果
-        List<RuleTriggerVO> mismatchTriggerList = new ArrayList<>();
+        // 基于完整的合并数据进行匹配检查
+        for (RuleTriggerVO trigger : triggerVOList) {
+            String code = trigger.getCode();
+            Object value = payload.get(code);
 
-        // **自动消警检查**
-        if (context.getAutoCancel()) {
-            List<RuleTriggerVO> missingFieldTriggers = triggerVOList.stream()
-                    .filter(vo -> !payload.containsKey(vo.getCode()))
-                    .toList();
-
-            if (!missingFieldTriggers.isEmpty()) {
-                log.info("[MatchAllComponent] 自动消警模式: 发现{}个字段缺失的条件", missingFieldTriggers.size());
-                missingFieldTriggers.forEach(trigger ->
-                        log.info("[MatchAllComponent] 缺失字段: code={}, name={}", trigger.getCode(), trigger.getName()));
-                mismatchTriggerList.addAll(missingFieldTriggers);
+            if (value == null) {
+                log.warn("[MatchAllComponent] 字段缺失: code={}, name={}", code, trigger.getName());
+                unmatchedTriggers.add(trigger);
+                continue;
             }
-        }
 
-        if (CollectionUtil.isNotEmpty(mismatchTriggerList)) {
-            // 有自动消警 + 未达到阈值的数据结果时，后续只需要处理消警的数据即可
-            log.info("[MatchAllComponent] 存在不匹配条件，仅处理消警逻辑");
-            return;
-        }
+            boolean isMatch = checkTriggerMatch(trigger, value);
 
-        // 是否为 matchAll
-        boolean matched = true;
-        log.info("[MatchAllComponent] 开始逐一检查所有条件");
-
-        for (int i = 0; i < triggerVOList.size(); i++) {
-            RuleTriggerVO triggerVO = triggerVOList.get(i);
-            String value = MapUtil.getStr(payload, triggerVO.getCode());
-            String thresholdValue = String.valueOf(triggerVO.getThreshold());
-
-            log.info("[MatchAllComponent] 检查条件[{}/{}]: code={}, name={}, type={}, 实际值={}, 阈值={}, 操作符={}", i + 1, triggerVOList.size(), triggerVO.getCode(), triggerVO.getName(),
-                    triggerVO.getType(), value, thresholdValue, triggerVO.getSymbol());
-
-            // 实时上报值
-            triggerVO.setValue(value);
-            boolean conditionResult = false;
-
-            if (StrUtil.equals(TriggerValueTypeEnum.number.getId(), triggerVO.getType())) {
-                // 数值类型
-                conditionResult = overThresholds(value, thresholdValue, triggerVO.getSymbol());
-                log.info("[MatchAllComponent] 数值型条件判断结果: {}", conditionResult);
-                if (conditionResult && matched) {
-                    matchTriggerList.add(triggerVO);
-                    log.info("[MatchAllComponent] 条件匹配成功，加入匹配列表");
-                } else if (context.getAutoCancel()) {
-                    matched = false;
-                    // for cancel alarm
-                    mismatchTriggerList.add(triggerVO);
-                    log.info("[MatchAllComponent] 条件不匹配，自动消警模式下加入不匹配列表");
-                } else {
-                    matched = false;
-                    log.info("[MatchAllComponent] 条件不匹配，全匹配失败");
-                }
-            } else if (StrUtil.equals(TriggerValueTypeEnum.bool.getId(), triggerVO.getType())) {
-                // bool 类型
-                boolean destination = BooleanUtil.toBoolean(thresholdValue);
-                boolean target = BooleanUtil.toBooleanObject(String.valueOf(value));
-                conditionResult = (destination == target);
-                log.info("[MatchAllComponent] 布尔型条件判断结果: target={}, destination={}, result={}", target, destination, conditionResult);
-                if (conditionResult && matched) {
-                    matchTriggerList.add(triggerVO);
-                    log.info("[MatchAllComponent] 条件匹配成功，加入匹配列表");
-                } else if (context.getAutoCancel()) {
-                    // for cancel alarm
-                    matched = false;
-                    mismatchTriggerList.add(triggerVO);
-                    log.info("[MatchAllComponent] 条件不匹配，自动消警模式下加入不匹配列表");
-                } else {
-                    matched = false;
-                    log.info("[MatchAllComponent] 条件不匹配，全匹配失败");
-                }
-            } else if (StrUtil.equals(TriggerValueTypeEnum.string.getId(), triggerVO.getType())) {
-                // 2025年4月9日: 支持字符串格式（当前类型只支持 == ）
-                String destination = StrUtil.toStringOrNull(thresholdValue);
-                String target = StrUtil.toStringOrNull(value);
-                conditionResult = StrUtil.equals(target, destination);
-                log.info("[MatchAllComponent] 字符串型条件判断结果: target='{}', destination='{}', result={}", target, destination, conditionResult);
-                if (conditionResult && matched) {
-                    matchTriggerList.add(triggerVO);
-                    log.info("[MatchAllComponent] 条件匹配成功，加入匹配列表");
-                } else if (context.getAutoCancel()) {
-                    matched = false;
-                    // for cancel alarm
-                    mismatchTriggerList.add(triggerVO);
-                    log.info("[MatchAllComponent] 条件不匹配，自动消警模式下加入不匹配列表");
-                } else {
-                    matched = false;
-                    log.info("[MatchAllComponent] 条件不匹配，全匹配失败");
-                }
+            if (isMatch) {
+                log.info("[MatchAllComponent] 条件匹配: code={}, value={}, symbol={}, threshold={}",
+                        code, value, trigger.getSymbol(), trigger.getThreshold());
+                matchedTriggers.add(trigger);
             } else {
-                // unknown
-                log.error("[MatchAllComponent] 不支持的条件类型: type={}, 详情: {}", triggerVO.getType(), JSONUtil.toJsonStr(triggerVO));
-                log.warn("[MatchAllComponent] 当前规则类型不匹配: [{}], 详细见 TriggerValueTypeEnum", JSONUtil.toJsonStr(triggerVO));
-                return;
+                log.info("[MatchAllComponent] 条件不匹配: code={}, value={}, symbol={}, threshold={}",
+                        code, value, trigger.getSymbol(), trigger.getThreshold());
+                unmatchedTriggers.add(trigger);
             }
         }
 
-        log.info("[MatchAllComponent] 全匹配检查完成: 匹配条件数={}, 不匹配条件数={}, 最终匹配结果={}", matchTriggerList.size(), mismatchTriggerList.size(), matched);
+        boolean isAllMatched = CollectionUtil.isEmpty(unmatchedTriggers)
+                && CollectionUtil.isNotEmpty(matchedTriggers);
 
-        if (CollectionUtil.isEmpty(mismatchTriggerList) && CollectionUtil.isEmpty(matchTriggerList)) {
-            // 处理结果没有一个符合，则不需要继续进行处理
-            log.warn("[MatchAllComponent] 没有任何匹配结果，流程结束");
-            ending();
-            log.warn("[MatchAllComponent] mismatchTriggerList and matchTriggerList are empty");
-            return;
+        if (isAllMatched) {
+            log.info("[MatchAllComponent] 全部条件匹配[{}/{}]，生成告警",
+                    matchedTriggers.size(), triggerVOList.size());
+            context.setMatchTriggerVOList(matchedTriggers);
+            context.setMismatchTriggerVOList(new ArrayList<>());
+        } else if (CollectionUtil.isNotEmpty(unmatchedTriggers) && isAutoCancelMode(context)) {
+            log.info("[MatchAllComponent] 自动消警模式: 部分条件不匹配[{}/{}]，触发消警逻辑",
+                    unmatchedTriggers.size(), triggerVOList.size());
+            context.setMatchTriggerVOList(new ArrayList<>());
+            context.setMismatchTriggerVOList(unmatchedTriggers);
+        } else {
+            log.info("[MatchAllComponent] 条件不满足，不生成告警或消警");
+            context.setMatchTriggerVOList(new ArrayList<>());
+            context.setMismatchTriggerVOList(new ArrayList<>());
         }
 
-        // 匹配只保留 matchTriggerList, 存在不匹配的只保留 mismatchTriggerList
-        if (matched) {
-            mismatchTriggerList.clear();
-            context.setMatchTriggerVOList(matchTriggerList);
-            log.info("[MatchAllComponent] 设置匹配结果，继续告警流程");
-        } else if (context.getAutoCancel()) {
-            matchTriggerList.clear();
-            context.setMismatchTriggerVOList(mismatchTriggerList);
-            log.info("[MatchAllComponent] 设置不匹配结果，继续消警流程");
-        } else {
-            // 没有成功，也没有失败
-            matchTriggerList.clear();
-            mismatchTriggerList.clear();
-            context.setMatchTriggerVOList(null);
-            context.setMismatchTriggerVOList(null);
-            log.info("[MatchAllComponent] 无匹配结果且无自动消警，流程结束");
-            ending();
+        log.info("[MatchAllComponent] 全匹配检查完成");
+    }
+
+    /**
+     * 检查单个触发条件是否匹配
+     * 关键：将Object类型的value和threshold转换为String后调用overThresholds
+     *
+     * @param trigger 触发条件
+     * @param value   实际值（Object类型：Boolean、Integer、String等）
+     * @return true 表示匹配
+     */
+    private boolean checkTriggerMatch(RuleTriggerVO trigger, Object value) {
+        try {
+            // 将Object类型转换为String
+            String targetStr = convertToString(value);
+            String thresholdStr = convertToString(trigger.getThreshold());
+            String symbol = trigger.getSymbol();
+
+            log.debug("[MatchAllComponent] 检查条件匹配: code={}, value={} -> {}, symbol={}, threshold={} -> {}",
+                    trigger.getCode(), value, targetStr, symbol, trigger.getThreshold(), thresholdStr);
+
+            // 调用overThresholds方法，所有参数都是String类型
+            return overThresholds(targetStr, thresholdStr, symbol);
+        } catch (Exception e) {
+            log.error("[MatchAllComponent] 检查触发条件异常: code={}, value={}, symbol={}, threshold={}",
+                    trigger.getCode(), value, trigger.getSymbol(), trigger.getThreshold(), e);
+            return false;
         }
     }
 
+    /**
+     * 将Object转换为String
+     * 处理各种类型：Boolean、Integer、Double、String等
+     *
+     * @param obj 需要转换的对象
+     * @return String表示
+     */
+    private String convertToString(Object obj) {
+        if (obj == null) {
+            return "";
+        }
+
+        // Boolean类型：转换为 "true"/"false" 或 "1"/"0"
+        if (obj instanceof Boolean) {
+            return ((Boolean) obj) ? "1" : "0";
+        }
+
+        // 直接调用toString()
+        return obj.toString();
+    }
+
+    /**
+     * 判断是否为自动消警模式
+     *
+     * @param context 上下文
+     * @return true 表示启用了自动消警
+     */
+    private boolean isAutoCancelMode(CustomContext context) {
+        return BooleanUtil.isTrue(context.getAutoCancel());
+    }
+
     private void ending() {
-        this.setIsEnd(true);
+        setIsEnd(true);
     }
 }

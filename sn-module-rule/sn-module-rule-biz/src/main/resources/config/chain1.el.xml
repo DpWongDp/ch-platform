@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE flow PUBLIC  "liteflow" "liteflow.dtd">
+<!DOCTYPE flow PUBLIC "liteflow" "liteflow.dtd">
 <flow>
     <chain name="ruleEngineChain">
         THEN(
         msgCheckCmp,
-        matchAny,
+        SWITCH(triggerSwitchCmp).to(
+        matchAll,
+        matchAny
+        ),
         triggerResultCmp
         );
     </chain>
