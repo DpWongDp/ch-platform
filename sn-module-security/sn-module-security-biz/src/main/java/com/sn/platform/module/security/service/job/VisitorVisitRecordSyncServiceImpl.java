@@ -186,7 +186,7 @@ public class VisitorVisitRecordSyncServiceImpl implements VisitorVisitRecordSync
      * 将人员通行记录中的访客记录同步到访客表中
      * @param recordList 人员通行记录中的访客记录
      */
-    private void synchronizeToVisitRecord(List<PersonnelAccessRecordDocument> recordList) {
+    public void synchronizeToVisitRecord(List<PersonnelAccessRecordDocument> recordList) {
         //准备待更新集合
         recordList.forEach(
                 record -> {

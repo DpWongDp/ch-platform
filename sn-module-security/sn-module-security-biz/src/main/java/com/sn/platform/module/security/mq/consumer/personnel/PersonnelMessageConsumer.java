@@ -1,27 +1,35 @@
 package com.sn.platform.module.security.mq.consumer.personnel;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.sn.platform.framework.common.pojo.CommonResult;
+import com.sn.platform.framework.common.util.date.LocalDateTimeUtils;
 import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
 import com.sn.platform.framework.es.mapper.PersonnelAccessRecordMapper;
 import com.sn.platform.framework.redis.utils.RedisUtil;
+import com.sn.platform.framework.tenant.core.context.TenantContextHolder;
 import com.sn.platform.module.assets.api.device.DeviceApi;
 import com.sn.platform.module.assets.api.device.dto.DeviceQueryRespDTO;
 import com.sn.platform.module.assets.api.device.dto.DeviceRespDTO;
 import com.sn.platform.module.assets.api.device.dto.PersonnelAccessMessageDTO;
+import com.sn.platform.module.security.enums.personnelaccess.PersonnelTypeEnum;
 import com.sn.platform.module.security.mq.consumer.personnel.bo.PersonnelAccessDataRecordBO;
+import com.sn.platform.module.security.service.job.VisitorVisitRecordSyncService;
+import com.sn.platform.module.system.api.tenant.TenantApi;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.easyes.core.conditions.select.LambdaEsQueryWrapper;
 import org.springframework.stereotype.Component;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Optional;
+import java.util.*;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 /**
@@ -36,12 +44,22 @@ public class PersonnelMessageConsumer implements Consumer<PersonnelAccessMessage
 
     @Resource
     private DeviceApi deviceApi;
+    @Resource
+    private TenantApi tenantApi;
+
+    @Resource
+    private Executor taskExecutor;
 
     @Resource
     private RedisUtil redisUtil;
 
     @Resource
     private PersonnelAccessRecordMapper personnelAccessRecordMapper;
+
+    @Resource
+    private VisitorVisitRecordSyncService visitorVisitRecordSyncService;
+
+    private final Map<String, Set<Long>> DATE_TENANT_ID = new HashMap<>();
 
     @Override
     public void accept(PersonnelAccessMessageDTO message) {
@@ -124,5 +142,39 @@ public class PersonnelMessageConsumer implements Consumer<PersonnelAccessMessage
         //6、插入
         Integer insert = personnelAccessRecordMapper.insert(document, indexName);
         log.info("[人员通行记录落库es]-成功插入[{}]:[{}]条数据",indexName,insert);
+        taskExecutor.execute(() -> {
+            if (Objects.equals(document.getPersonnelType(), PersonnelTypeEnum.VISITOR.getCode())) {
+                log.info("[访客通行记录落库db]，访客名称{}，进入时间{}", document.getPersonnelName(), LocalDateTimeUtils.getLocalDateTime(document.getAccessTime(), ZoneId.of("Asia/Shanghai")));
+                syncToDatabase(document);
+            }
+        });
+    }
+
+    private void syncToDatabase(PersonnelAccessRecordDocument document) {
+        Long tenantId = Long.valueOf(document.getTenantId());
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        String dateKey = simpleDateFormat.format(new Date());
+        if (!DATE_TENANT_ID.get(dateKey).contains(tenantId))
+        {
+            CommonResult<Boolean> validTenant = tenantApi.validTenant(tenantId);
+            if (Objects.isNull(validTenant.getCheckedData()) || !Objects.equals(validTenant.getCheckedData(), true)) {
+                log.info("当前通行记录的租户不合法，不处理！租户id为:[{}]", document.getTenantId());
+                return;
+            }
+            Set<Long> tenantIds = DATE_TENANT_ID.getOrDefault(dateKey, new HashSet<>());
+            DATE_TENANT_ID.clear();
+            tenantIds.add(tenantId);
+            DATE_TENANT_ID.put(dateKey, tenantIds);
+        }
+        //设置全局租户
+        TenantContextHolder.setTenantId(tenantId);
+        TenantContextHolder.setIgnore(false);
+        //查询设备列表
+        CommonResult<List<DeviceRespDTO>> deviceListResult = deviceApi.getMultiDeviceList("doorSystem");
+        if (ObjectUtil.isNull(deviceListResult) || CollUtil.isEmpty(deviceListResult.getCheckedData())) {
+            log.info("[synchronizeByTenant]-同步访客记录job-当前租户无设备信息！不处理！租户id为:[{}]", tenantId);
+            return;
+        }
+        visitorVisitRecordSyncService.synchronizeToVisitRecord(List.of(document));
     }
 }

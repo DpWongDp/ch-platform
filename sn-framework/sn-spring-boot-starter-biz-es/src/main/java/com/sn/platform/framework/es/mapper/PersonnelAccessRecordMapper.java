@@ -110,7 +110,8 @@ public interface PersonnelAccessRecordMapper extends BaseEsMapper<PersonnelAcces
         return records.stream()
                 .filter(record -> record.getPersonnelName() != null)
                 .map(record -> record.getPersonnelName() + "|" +
-                        (record.getOrganizationName() != null ? record.getOrganizationName() : ""))
+                        (record.getOrganizationName() != null ? record.getOrganizationName() : "") + "|" +
+                        (record.getPersonnelType() != null? record.getPersonnelType(): ""))
                 .distinct()
                 .count();
     }

@@ -1,5 +1,9 @@
 package com.sn.platform.module.security.service.job;
 
+import com.sn.platform.framework.es.doc.PersonnelAccessRecordDocument;
+
+import java.util.List;
+
 /**
  * @author 鱼丝
  * @version 1.0
@@ -14,4 +18,5 @@ public interface VisitorVisitRecordSyncService {
      */
     void synchronizeByTenant(Long tenantId);
 
+    void synchronizeToVisitRecord(List<PersonnelAccessRecordDocument> documents);
 }
